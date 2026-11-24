@@ -279,10 +279,12 @@ def dress(A):
         A.deco("gruta_roof_point", x, y_top, z=-2.25, scale=s, size=(0.5, 1.5, 0.5), tone="back")
 
     def outcrop(x, y):
-        """A small knob of rough rock standing out of the wall's near planes, a small growth of
-        dim crystal on its top (the sheet: here the plants are crystal)."""
-        A.deco("gruta_outcrop", x, y, z=round(NEAR + 0.175, 3), size=(0.9, 0.4, 0.35), tone="back2")
-        A.deco("gruta_growth", x, round(y + 0.4, 2), z=round(NEAR + 0.2, 3), size=(0.5, 0.45, 0.35), tone="back")
+        """GONE (the crystal cave's pass, w1, 11-23): the small knobs of rock with a growth of crystal
+        on top stood at one depth (NEAR + 0.175), so wherever the wall falls back into a bay they hung
+        in the air as floating dishes (3.1, 3.5, 3.7, 3.10). The back walls grow their own outcrops
+        on their own faces now (Top Dog Kit docs/GRUTA_ROCK_RULES.md). The calls stay as a record
+        of where they were; nothing is placed."""
+        return
 
     def dark_point(stem, x, y, rot, s=1.0, z=1.9):
         """The cave's only foreground: a dark crystal point in a bottom corner, in front of solid
