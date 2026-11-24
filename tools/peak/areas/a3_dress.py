@@ -352,11 +352,11 @@ def dress(A):
     # Rampa's foot to the sixth shaft, tiny points fringing it all the way; every shaft roots in it.
     back("gruta_crack_stair", -442.5, -409.5, FLOOR, 191.83, -1.6, -3.0, tone="back3")
     # The five shafts (skins: top face and point rough pale lilac, the under-face clear indigo),
-    # each one's lower half running back and down along its own line to its root on the rib, and
-    # round each root a fan of smaller points on a collar of rock, bluer and dimmer.
+    # each one's body running back and down along its own line into the rib (the skin carries it
+    # since the crystal cave's pass, note 121, 11-24: the separate `gruta_shaft_root` halves are
+    # gone), and round each root a fan of smaller points on a collar of rock, bluer and dimmer.
     for lx, ly in _LO:
         skin("gruta_wall_point", round(lx - 2.79, 2), round(lx + 0.07, 2), round(ly - 0.95, 2), round(ly + 1.13, 2))
-        A.deco("gruta_shaft_root", round(lx + 0.55, 2), round(ly - 1.9, 2), z=ROOT_Z, size=(2.2, 1.9, 1.75), tone="back")
         fan(round(lx + 1.37, 2), round(max(ly - 1.42, 176.9), 2), s=0.67)   # (the first shaft's root is at the floor: its fan sits on it)
     # The sixth, snapped: thicker, nearly level, its west end a flat glassy break; its body
     # carrying back (the shafts' lower half, laid at its 14 degrees), and its fan.
