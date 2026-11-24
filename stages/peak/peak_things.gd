@@ -22,7 +22,7 @@ const ROPE_MASS := {"rope": 0.3, "chain": 0.5, "vine": 0.3, "cable": 0.5, "banne
 const PLANK_MASS := 7.2  # a bridge's planks are stood on, not swung on: as they were
 const ROPE_DAMP := 0.03
 const ROPE_SPIN_DAMP := 0.15
-const ROPE_REACH := 0.3  # m: a hand or foot whose button is held, this near a rope, takes it (as LEVER_TAKE)
+const ROPE_REACH := 0.3  # m: the steered hand or foot, its button held, this near a rope, takes it (as LEVER_TAKE)
 const ROPE_LET_GO_S := 0.25  # s after letting go of a rope before that hand takes anything again
 const ROPE_TONE := {"rope": "#C9A36A", "chain": "#B5532A", "vine": "#7FA04A", "cable": "#B9B2A6", "banner": "#C9A36A",
 	"thread": "#C3A6EE"}  # (thread: the crystal cave's grown threads of lilac crystal, page 3.3; a chain's weight)
@@ -1265,8 +1265,10 @@ func _frame_glyphs() -> void:
 ## touching a button, making rope grabs like levers"). A hand or foot takes a rope only while its
 ## button is down and it comes within reach, and lets go the moment the button comes up. (It
 ## was the other way: any free limb, its button up, took a rope it touched, as it sticks to
-## rock.) The button, not the press stack's one active limb: a hand hanging on a rope keeps it
-## while another button is pressed to move another limb.
+## rock.) A hand hanging on a rope keeps it while another button is pressed to move another limb:
+## KEEPING is the button. TAKING is the steered limb only (Parker 11-23: "only the steered limb
+## should grab"): a limb whose button is still down but is not the one being moved (the press
+## stack's active limb) no longer catches a rope it swings past.
 func _tick_rope_grabs() -> void:
 	var c := peak.player
 	if c == null or c.state != Climber.State.LIVE or c.knockout_left > 0.0 or c.sinking:
@@ -1280,7 +1282,7 @@ func _tick_rope_grabs() -> void:
 				c.release(i)  # the button came up: let go
 				l.regrip = ROPE_LET_GO_S
 			continue
-		if not down or float(l.regrip) > 0.0:
+		if not down or i != c.active_limb() or float(l.regrip) > 0.0:
 			continue
 		var end: RigidBody3D = c.bodies[l.def.end]
 		var p := Vector2(end.global_position.x, end.global_position.y)

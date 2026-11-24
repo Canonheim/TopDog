@@ -4477,6 +4477,31 @@ func _run_peakrope() -> void:
 				if segs.has(o):
 					touches += 1
 	t("peak rope: let go of, the rope still passes the hand through (no contacts after)", passes and touches == 0, "every piece passes it: %s, contacts %d" % [passes, touches])
+	# ONLY THE STEERED LIMB TAKES A ROPE (Parker 11-23: "only the steered limb should grab"): a hand whose button
+	# is still held while another limb is being moved (the press stack's active limb) passes the rope by.
+	_put_hand(c, 1, Climber.pos2(seg) + Vector2(1.5, 0.0))  # (away from it: pressed alone, it would be steered and take it)
+	d.set_limb(1, true)
+	d.set_limb(0, true)  # pressed in the same tick: the other hand (the lower index) is the steered one
+	await pticks(pk, 2)
+	for l in c.limbs:
+		l.regrip = 0.0
+	var unsteered_took := false
+	for i in int(0.4 * Engine.physics_ticks_per_second):
+		_put_hand(c, 1, Climber.pos2(seg))
+		await pticks(pk, 1)
+		unsteered_took = unsteered_took or segs.has(c.limbs[1].grab_other)
+	t("peak rope: a held hand that is not the steered limb does not take the rope", c.active_limb() == 0 and not unsteered_took, "steered limb %d, took it: %s" % [c.active_limb(), unsteered_took])
+	d.set_limb(0, false)  # the hand steered again (its button still down): it takes it
+	var steered_took := false
+	for i in int(0.6 * Engine.physics_ticks_per_second):
+		d.point_limb(1, true, Climber.pos2(seg))
+		_put_hand(c, 1, Climber.pos2(seg))
+		await pticks(pk, 1)
+		if segs.has(c.limbs[1].grab_other):
+			steered_took = true
+			break
+	t("peak rope: steered again, that hand takes the rope", steered_took and c.active_limb() == 1, "steered limb %d" % c.active_limb())
+	d.clear()
 	c.remove()
 	pk.leave()
 	await pticks(pk, 2)
