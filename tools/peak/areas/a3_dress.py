@@ -518,9 +518,9 @@ def dress(A):
     outcrop(-367.5, 236.0)
 
     # ============================================================ 3.7 Pendulo de Cuarzo
-    # The swept band: on the back wall behind the swing, a band 1.2 m wide along the quartz's
-    # path, its small points short and all lying over the same way, the rock between polished.
-    A.deco("gruta_swept_band", -360.0, 227.8, z=-3.0, size=(17.8, 3.94, 0.4), tone="back2")
+    # The swept band: the quartz's path rubbed smooth on the rock behind the swing. It is painted
+    # on `gruta_pendulo_back_wall` itself now (the crystal cave's pass, 11-24: one worn arc, a tone
+    # lighter, soft-edged, broken at the plates' seams; the separate dotted band read as a track).
     # The roof crystal the pendulum hangs from, its tip worn into a cup where the thread's ball
     # sits, polished mirror-bright (skin), and the long glass fin east of it over R7 (skin); each
     # carrying back to the wall, wider behind than in front (origin: the middle of its top).
