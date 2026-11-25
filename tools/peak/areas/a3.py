@@ -282,7 +282,10 @@ A.challenge("3.2", "El Espejo", (-438.2, 189.5), 3, "B", moves=m32)
 A.cam((-447, 189, -437, 199), 8.5, bias=(1.0, -4.0))
 # The one who tried: reaching up at the mirror, grown over with clear crystal.
 A.statue(-443.4, 176.95, "reach")
-A.deco("crystal_shell_clear", -443.4, 176.0, z=0.4, size=(2.4, 3.6, 1.6), tone="accent")
+# (The crystal cave's pass, 11-25: `gruta_frozen_shell`, the cave's own crystal grown round him, dark glass with a lilac
+# frost film and nine frost points, in place of the old `crystal_shell_clear`, whose tall pure-white needles were the
+# brightest non-hold on the floor walk: reviewer.)
+A.deco("gruta_frozen_shell", -443.4, 176.0, z=0.4, size=(2.4, 3.6, 1.6), tone="accent")
 
 # ---------------------------------------------------------------- the crystal rhino beetle (note 120)
 # Parker, 11-14: "this whole long walk is boring, add a little crystal rhino beetle that walks back
