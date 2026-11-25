@@ -559,7 +559,9 @@ def dress(A):
         A.deco("gruta_crust_back", px, round(under(px) - 0.55, 2), z=ROOT_Z, rot=32.0, size=(1.4, 0.6, 1.75), tone="crystal")
     # The bright cluster on La Rampa under the slab, well back: it throws each crust's shadow up
     # the glass, and lights the slope.
-    A.deco("crystal_cluster_a", -331.0, round(slide_y(-331.0), 2), z=-4.25, size=(2.0, 3.0, 2.0), tone="crystal")
+    # (The crystal cave's pass, 11-24: the passed druse, `gruta_bright_cluster`, in place of the old
+    # pale `crystal_cluster_a`, which had become 3.8's brightest non-hold once the rest went quiet.)
+    A.deco("gruta_bright_cluster", -331.0, round(slide_y(-331.0), 2), z=-4.25, size=(2.0, 2.0, 1.4), tone="crystal")
     BRIGHT_LIGHTS.append((-331.0, round(slide_y(-331.0) + 1.4, 2)))
     # A mirror face below the middle of the crossing: you hanging from the ceiling, small.
     mirror("gruta_mirror_wide", -335.8, 228.8, -6.0)
