@@ -360,8 +360,7 @@ def dress(A):
         fan(round(lx + 1.37, 2), round(max(ly - 1.42, 176.9), 2), s=0.67)   # (the first shaft's root is at the floor: its fan sits on it)
     # The sixth, snapped: thicker, nearly level, its west end a flat glassy break; its body
     # carrying back (the shafts' lower half, laid at its 14 degrees), and its fan.
-    skin("gruta_wall_point_snapped", -439.33, -435.66, 187.34, 189.65)
-    A.deco("gruta_shaft_root", -434.94, 186.89, z=ROOT_Z, rot=16.0, size=(2.2, 1.9, 1.75), tone="back")
+    skin("gruta_wall_point_snapped", -439.33, -435.66, 187.34, 189.65)  # (its skin carries its body back now: no shaft_root)
     fan(-434.0, 187.55, s=0.77)
     # The one bright cluster of this area (also 3.2's floor), 4 m and more, on the back edge of the
     # floor under the third and fourth shafts: it lights the stair from below. One small dim
