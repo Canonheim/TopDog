@@ -175,7 +175,11 @@ for x0, x1, spans in (
         # 1 m into the forge's air: the forge's slab is that wall now. a6_dress 7a.)
         if (x0, y0) == (-294.0, 488):
             continue
-        A.solid([(x0, y0), (xe, y0), (xe, y1), (x0, y1)], "wet")
+        # (beside the crystal cave, y 176 .. 264, the west wall is the cave's own east wall, climbed against on its
+        # chimney: it wears the cave's rock, `gruta_well_wall_west`, placed by a3_dress. The crystal cave's pass, 11-25:
+        # drawn plain it was brown planks over half the screen on the chimney.)
+        skin = "gruta_well_wall_west" if (x0, y0) == (-310.0, 176) else None
+        A.solid([(x0, y0), (xe, y0), (xe, y1), (x0, y1)], "wet", skin=skin)
 # The cap over the well room (to the forge's wall line, x -291), open for the falls' shaft (note 147) through a THROAT,
 # x -299.8 .. -297.8, 10 m deep (494 .. 504), with a slick chamfer down to it from each of the shaft's walls. A body
 # sliding down a wall is turned into it, meets one of its sides and leaves it falling straight down, its middle at

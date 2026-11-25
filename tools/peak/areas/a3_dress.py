@@ -671,6 +671,11 @@ def dress(A):
     # no ledges, the darkest thing in the cave; far up it the one small pale dot of its mouth with a
     # faint grey shaft of light under it, gone before it reaches you.
     A.deco("gruta_well_back", -300.0, FLOOR, z=-3.875, size=(12.0, 114.0, 5.25), tone="back3")
+    # Its west wall, the hall's east wall from the floor to the door (st.py's wet solid, x -310 .. -306, y 176 .. 264,
+    # its skin named there): the cave's violet plates in shadow, a step darker than the rock behind the chimney's
+    # nubs, slanted inked joints, a dim wet sheen in short vertical runs, nothing pale (the crystal cave's pass,
+    # 11-25: drawn plain it was brown planks beside the chimney climb, w27).
+    skin("gruta_well_wall_west", -310.0, -306.0, FLOOR, 264.0, tone="back3")
     A.deco("gruta_well_dot", -300.0, 275.0, z=-6.4, size=(0.6, 10.0, 0.05), tone="bone")
     # East rim (the garden's side; the root that sticks out into the well, the three roots you
     # catch and the root sill are a4's course): the great root running back along the top of the
