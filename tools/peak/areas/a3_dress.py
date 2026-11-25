@@ -658,7 +658,13 @@ def dress(A):
     # The six glass prisms hanging from the roof, out of the route's reach (the one at -426 the
     # curtain that stops a flight over the geode): clear indigo, big flat faces (skins), each
     # carrying back to the wall wider than in front (origin of the body: the middle of its top).
+    # (The crystal cave's pass, 11-25: the short prisms c, d, e carry their own crystal back to the wall,
+    # so only the long ones, a and b, keep a separate back; the second d is mirrored, so the two d's are
+    # not a pair of equal shapes.)
+    seen_d = False
     for stem, x0, x1, y0, y1 in _PRISMS:
-        skin(stem, x0, x1, y0, y1)
-        long_ = (y1 - y0) > 6.0
-        A.deco("gruta_roof_prism_back", round((x0 + x1) / 2, 2), round(y1 - 1.2, 2), z=ROOT_Z, scale=1.0 if long_ else 0.6, size=(3.0, 7.5, 1.75), tone="back")
+        second_d = stem == "gruta_roof_prism_d" and seen_d
+        seen_d = seen_d or stem == "gruta_roof_prism_d"
+        skin(stem, x0, x1, y0, y1, flip=second_d)
+        if (y1 - y0) > 6.0:
+            A.deco("gruta_roof_prism_back", round((x0 + x1) / 2, 2), round(y1 - 1.2, 2), z=ROOT_Z, scale=1.0, size=(3.0, 7.5, 1.75), tone="back")
