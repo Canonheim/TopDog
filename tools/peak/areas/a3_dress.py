@@ -676,10 +676,14 @@ def dress(A):
     # catch and the root sill are a4's course): the great root running back along the top of the
     # far door, and behind the roots you catch three more, each as thick as a thigh, mossy, too
     # thick to take (origin of each: its top).
+    # (The crystal cave's pass, 11-25: the great root and the three remade in bark by facing, long grain, moss and
+    # crusts, no ring bands; and three different roots, not one placed three times in a row (reviewer): the thick
+    # one, the middle one with its kink, and the one broken off at 10 m, leaning, its foot swinging a metre east;
+    # the gaps uneven.)
     A.deco("gruta_root_great", -292.75, 278.55, z=-2.65, size=(7.5, 1.2, 2.7), tone="root")
-    A.deco("gruta_root_thick", -293.52, 278.6, z=-2.0, size=(0.45, 14.6, 0.45), tone="root")
-    A.deco("gruta_root_thick", -292.38, 278.6, z=-2.0, scale=0.9, size=(0.45, 14.6, 0.45), tone="root")
-    A.deco("gruta_root_thick", -291.22, 278.6, z=-2.0, size=(0.45, 14.6, 0.45), tone="root")
+    A.deco("gruta_root_thick_b", -293.70, 278.6, z=-2.0, size=(0.70, 14.79, 0.69), tone="root")
+    A.deco("gruta_root_thick", -292.25, 278.6, z=-2.0, size=(0.79, 14.68, 0.48), tone="root")
+    A.deco("gruta_root_thick_c", -291.45, 278.6, z=-2.0, rot=6.0, size=(0.50, 10.0, 0.45), tone="root")
     # The garden through the far door: the first mushroom, a small one (a bell mushroom, the
     # garden's scenery kind), a spore lantern's green light under it, glowing moss on the rock,
     # and one last small cluster of crystal, dull and grey, with roots grown round it.
