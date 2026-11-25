@@ -464,7 +464,7 @@ func _build_area(a: Dictionary) -> void:
 				zones.tag(str(s.tag), sb)
 			if hold != null:
 				if str((hold as Dictionary).get("type", "")) == "crumble" and CRACK_INK.has(kind):
-					_crack(sb, piece, pts, vz1, kind, rng)
+					_crack(sb, piece, pts, vz1, kind, rng, s.has("skin"))
 				things.add_hold(sb, hold, piece, kind_color(a, kind), tone(a, "slick"), a)
 			continue
 		var grips := kind_grips(kind)
@@ -729,7 +729,7 @@ static func _convex(pts: PackedVector2Array) -> bool:
 const CRACK_INK := {"brittle": "#4A3A2E", "rusty": "#5A2E16", "crazed": "#6A52B8"}
 
 
-func _crack(sb: Node, piece: Node3D, pts: PackedVector2Array, z: float, kind: String, rng: RandomNumberGenerator) -> void:
+func _crack(sb: Node, piece: Node3D, pts: PackedVector2Array, z: float, kind: String, rng: RandomNumberGenerator, skinned := false) -> void:
 	var lo := pts[0]
 	var hi := pts[0]
 	for p in pts:
@@ -761,8 +761,9 @@ func _crack(sb: Node, piece: Node3D, pts: PackedVector2Array, z: float, kind: St
 					mb.quad(Vector3(prev.x - w.x, prev.y - w.y, z + 0.013), Vector3(q.x - w.x, q.y - w.y, z + 0.013),
 						Vector3(q.x + w.x, q.y + w.y, z + 0.013), Vector3(prev.x + w.x, prev.y + w.y, z + 0.013), Vector3(0, 0, 1), uv)
 				prev = q
-		if stage == 0 and long > 0.6:
-			# a corner gone
+		if stage == 0 and long > 0.6 and not skinned:
+			# a corner gone (not on a hold with a landed skin: the skin draws its own chipped corner, and this
+			# triangle's tip stuck out past a skin's slanted end: the crystal cave's leaves, 11-25)
 			var c := Vector2(hi.x, hi.y) if rng.randf() < 0.5 else Vector2(lo.x, hi.y)
 			var inx := (-1.0 if c.x == hi.x else 1.0) * minf(0.22, long * 0.2)
 			mb.tri(Vector3(c.x, c.y, z + 0.014), Vector3(c.x + inx, c.y, z + 0.014), Vector3(c.x, c.y - minf(0.16, short * 0.6), z + 0.014), Vector3(0, 0, 1), uv)

@@ -379,6 +379,9 @@ A.cam((-416.5, 213, -386, 232), 14.0, bias=(0.0, -8.0))
 E5, E6 = (-383.2, 222.3), (-377.2, 231.8)
 SCALE = ["D4 (do)", "E4 (re)", "F#4 (mi)", "G4 (fa)", "A4 (sol)", "B4 (la)", "C#5 (ti)", "D5 (do)"]
 SHELF = []
+# Three variants of the leaf, dealt a b c a b c a b up the diagonal, so no two neighbours match (the
+# crystal cave's pass, 11-25: one model eight times read as a row of the same chip).
+LEAF_SKINS = ["gruta_crazed_plate", "gruta_crazed_plate_b", "gruta_crazed_plate_c"]
 for i in range(8):
     f = (i + 1) / 9.0
     x = E5[0] + (E6[0] - E5[0]) * f + (0.4 if i % 2 == 0 else -0.4)
@@ -386,7 +389,7 @@ for i in range(8):
     SHELF.append((x, y))
     # shelf i + 1 chimes SCALE[i]: D4, E4, F#4, G4, A4, B4, C#5, D5
     A.solid([(x - 0.5, y - 0.26), (x + 0.5, y - 0.26), (x + 0.38, y), (x - 0.38, y)], "crazed", tag="chime%d" % (i + 1),
-            skin="gruta_crazed_plate")  # (its skin goes with it when it breaks: peak.gd wears a held solid's skin)
+            skin=LEAF_SKINS[i % 3])  # (its skin goes with it when it breaks: peak.gd wears a held solid's skin)
 rest(-377.2, -369.1, 231.8, h=1.6, slick="e", skin="gruta_rest_r6")  # R6: the pendulum's side. Its east lip is glass
 m36 = [["reach", list(E5), list(SHELF[0])]]
 for i in range(7):

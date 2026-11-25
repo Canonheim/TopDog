@@ -406,9 +406,9 @@ def dress(A):
     # bed and under the bench. The nearest hold is 10 m and more off.)
     A.light(-434.48, 176.62, color="#FFB25A", rng=4.0, energy=2.6, z=-2.0)    # the bench lantern: a pool on the bench and the floor
     A.light(-437.80, 177.59, color="#FFB25A", rng=4.5, energy=2.4, z=-2.55)   # the hung lantern on the rock's foot
-    # The bay behind the camp is deep (its rock at z -6 and more: the start hall's wall), so the lanterns' glow is
-    # carried back to it: a soft warm circle on the rock behind the lean-to, as a lamp's circle on a wall (the house look).
-    A.light(-436.2, 177.9, color="#FFB25A", rng=4.0, energy=3.0, z=-4.9)
+    # Behind the lean-to stands the mirror giant's crystal face (the bay's rock is deeper, z -6 and more), so the
+    # lanterns' glow is carried onto that face: a soft warm patch behind the canvas, as a lamp's circle on a wall.
+    A.light(-436.0, 179.0, color="#FFB25A", rng=6.0, energy=4.0, z=-3.6)
     # The shaft's rim on the floor (the look of a3.py's kerb, solid 36: half a ring of the works' pale
     # stone, the other half already crystal); a2's dress placed it till 11-25, so a3 drew the kerb again.
     skin("aguas_shaft_rim", -448.95, -448.45, 176.0, 176.6, tone="stone")
@@ -529,7 +529,8 @@ def dress(A):
     for i, (x, y) in enumerate(_LEAVES):
         # The leaf (skin): pale crystal, a little see-through, crazed with white cracks, a corner
         # gone, the missing corner swapping sides from leaf to leaf.
-        skin("gruta_crazed_plate", round(x - 0.5, 2), round(x + 0.5, 2), round(y - 0.26, 2), y, tone="crazed", flip=(i % 2 == 1))
+        skin(["gruta_crazed_plate", "gruta_crazed_plate_b", "gruta_crazed_plate_c"][i % 3], round(x - 0.5, 2), round(x + 0.5, 2),
+             round(y - 0.26, 2), y, tone="crazed", flip=(i % 2 == 1))   # (a3.py's LEAF_SKINS, dealt a b c a b c a b)
         A.deco("gruta_leaf_stump", x, round(y - 0.28, 2), z=-1.45, flip=(i % 2 == 1), size=(1.0, 0.3, 0.3), tone="back")
     # The Prism: one clear six-sided crystal 10 m long lying along the wall on its side at La
     # Rampa's angle, a point at its upper end, rooted along its whole back; its top face, scratched
