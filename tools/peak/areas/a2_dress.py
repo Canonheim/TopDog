@@ -702,7 +702,6 @@ def dress(A):
     # (nothing sticks up); the last 2 m of the rungs crusted with rough pale lilac crystal.
     drawn("aguas_coping_crack_face", -446.45, 166.4, (0.35, 0.6, 0.02), tone="accent")
     drawn("aguas_coping_crack_face", -443.35, 166.4, (0.35, 0.6, 0.02), tone="accent")
-    drawn("aguas_rung_crust_face", -449.5, 176.0, (0.5, 2.2, 0.05), tone="accent")
-    # The shaft's rim on the cave's floor: half a ring of the works' pale stone, the other half
-    # already crystal (the look of a3.py's kerb: FOR THE AREA FILE item 5).
-    skin("aguas_shaft_rim", -448.95, -448.45, 176.0, 176.6, tone="stone")
+    # (The crystal cave's pass, 11-25: the rungs' crust card is gone (it read as a red-and-white post at the
+    # cave's entry), and the shaft's rim, the look of a3.py's kerb, is worn by a3's own dress now, so a3's
+    # kerb solid is covered and no longer drawn again as a pale cube.)

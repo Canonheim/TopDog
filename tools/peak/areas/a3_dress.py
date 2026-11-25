@@ -367,7 +367,7 @@ def dress(A):
     # cluster further along the floor's back edge.
     # (The crystal cave's pass, 11-25: the passed druse, `gruta_bright_cluster` at twice its size, in place of
     # the old pale `crystal_cluster_b`, the palest non-hold beside the floor walk and the camp: reviewer.)
-    A.deco("gruta_bright_cluster", -427.6, FLOOR, z=-2.8, size=(4.0, 4.0, 2.8), tone="crystal")
+    A.deco("gruta_bright_cluster", -426.9, FLOOR, z=-2.8, size=(4.0, 4.0, 2.8), tone="crystal")   # (0.7 m east, clear of the camp's rack)
     BRIGHT_LIGHTS.append((-427.6, 178.0))
     A.deco("crystal_cluster_c", -438.6, FLOOR, z=-2.1, size=(1.0, 1.5, 1.0), tone="back")
     # A mirror face behind the frozen climber: it shows his back, and you, small, walking past.
@@ -383,6 +383,29 @@ def dress(A):
     A.deco("gruta_snapped_point", -439.3, FLOOR, z=-1.75, size=(0.9, 0.45, 0.5), tone="crystal")
     outcrop(-414.5, 184.2)
     outcrop(-437.0, 181.6)
+    # ============================================================ THE MINERS' CAMP (Parker, 11-24: "add the camp")
+    # The cave's one made place, the exception to its natural law: crystal miners up from the works below
+    # camped on the hall's floor behind the climb, along the walk from the entry (note 120's long floor walk).
+    # Their lean-to against the rock, the cutter's bench with a frog at work at its vise, crates of cut
+    # crystal, the mine's tool rack, and two lanterns: the cave's one warm light, kept off the holds (range 4).
+    # (Placement from the camp maker's reviewed sheet, gruta_camp_review; `turn` swings +z toward +x.)
+    A.deco("gruta_camp_lean_to", -436.40, FLOOR, z=-2.35, size=(2.22, 1.99, 1.15), tone="wood")
+    A.deco("gruta_camp_bench", -433.80, FLOOR, z=-1.95, size=(1.62, 1.04, 0.68), tone="wood")
+    A.deco("gruta_camp_lantern", -434.48, 176.78, z=-2.15, size=(0.25, 0.45, 0.18), tone="gold")   # on the bench
+    A.decos[-1]["turn"] = -20.0
+    A.deco("gruta_camp_lantern", -435.34, 177.26, z=-2.65, size=(0.25, 0.45, 0.18), tone="gold")   # hung by the rock
+    A.decos[-1]["turn"] = 15.0
+    A.deco("frog_sit", -434.46, 176.832, z=-1.89, size=(0.26, 0.26, 0.27), tone="accent")         # at the vise
+    A.decos[-1]["turn"] = 70.0
+    A.deco("crate_ore", -431.00, FLOOR, z=-1.95, scale=0.667, size=(1.16, 1.13, 1.16), tone="wood")
+    A.deco("crate_ore", -430.96, 176.534, z=-2.00, scale=0.6, size=(1.16, 1.13, 1.16), tone="wood")
+    A.decos[-1]["turn"] = 9.0
+    A.deco("mina_tool_rack", -429.75, FLOOR, z=-2.86, size=(1.80, 1.87, 0.49), tone="wood")   # (its origin at its back)
+    A.light(-434.48, 176.92, color="#FFB25A", rng=4.0, energy=1.2, z=-2.15)
+    A.light(-435.34, 177.40, color="#FFB25A", rng=6.0, energy=2.0, z=-2.65)   # (the hung one throws its warm circle on the rock: the nearest hold is 13 m off)
+    # The shaft's rim on the floor (the look of a3.py's kerb, solid 36: half a ring of the works' pale
+    # stone, the other half already crystal); a2's dress placed it till 11-25, so a3 drew the kerb again.
+    skin("aguas_shaft_rim", -448.95, -448.45, 176.0, 176.6, tone="stone")
     # Foreground: two dark points rising from the bottom left corner in front of the floor's own
     # thickness, their tips below its top, east of the hole (nobody can be behind them).
     dark_point("gruta_dark_point", -447.4, 172.0, -8.0)
