@@ -343,7 +343,10 @@ GEO = (-420.4, 210.1)
 geo_shapes = chords(3.05, 0.3, "glass", skip=(5, 6)) + chords(2.75, 0.3, "crystal", skip=(5, 6))
 # (Note 29, page 3.4: it turns half as fast again, 2 rpm -> 3. A first guess.)
 A.mover("geode", GEO, geo_shapes, {"type": "spin", "rpm": 3.0, "phase": 0.0}, model="gruta_geode")
-A.box(-418.3, 214.05, 2.6, 0.7, "crystal", skin="gruta_spar")  # the spar: a broken shard, frosted all round, ending over the geode's crown
+A.box(-418.1, 214.05, 3.0, 0.7, "crystal", skin="gruta_spar")  # the spar: a broken shard, frosted all round, ending over the geode's crown
+# (The crystal cave's pass, 11-24: the spar's box runs 0.4 m further east, over R4's glass lip, its top
+# flush with R4's: the new skin grows the spar out of R4 and draws over the joint, so the 0.4 m V-shaped
+# notch the two solids left there, a slot for a hand under a drawn bridge, is closed.)
 rest(-417.0, -413.5, 214.4, h=1.4, slick="w", square="e", skin="gruta_rest_r4")  # R4: the first needle stands on its east end
 GAP_EDGE = polar(GEO, 2.6, 60)
 A.challenge("3.4", "La Geoda", (-425.0, 208.8), 3, "B", moves=[
