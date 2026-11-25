@@ -365,7 +365,9 @@ def dress(A):
     # The one bright cluster of this area (also 3.2's floor), 4 m and more, on the back edge of the
     # floor under the third and fourth shafts: it lights the stair from below. One small dim
     # cluster further along the floor's back edge.
-    A.deco("crystal_cluster_b", -427.6, FLOOR, z=-2.8, size=(4.0, 5.0, 3.0), tone="crystal")
+    # (The crystal cave's pass, 11-25: the passed druse, `gruta_bright_cluster` at twice its size, in place of
+    # the old pale `crystal_cluster_b`, the palest non-hold beside the floor walk and the camp: reviewer.)
+    A.deco("gruta_bright_cluster", -427.6, FLOOR, z=-2.8, size=(4.0, 4.0, 2.8), tone="crystal")
     BRIGHT_LIGHTS.append((-427.6, 178.0))
     A.deco("crystal_cluster_c", -438.6, FLOOR, z=-2.1, size=(1.0, 1.5, 1.0), tone="back")
     # A mirror face behind the frozen climber: it shows his back, and you, small, walking past.
