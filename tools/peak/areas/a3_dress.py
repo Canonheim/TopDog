@@ -600,13 +600,18 @@ def dress(A):
     BRIGHT_LIGHTS.append((-331.0, round(slide_y(-331.0) + 1.4, 2)))
     # A mirror face below the middle of the crossing: you hanging from the ceiling, small.
     mirror("gruta_mirror_wide", -335.8, 228.8, -6.0)
-    # The landing: the hall's own rock frosted over, carried back to the wall, a few small
-    # clusters on its back edge (3.8), and the bright one 3 m tall (3.9's: it lights the landing,
-    # the foot of the chimney and the first collar).
+    # The landing: the hall's own rock frosted over, carried back to the wall, and along its back
+    # edge THE CRYSTAL GARDEN with a frog in it (Parker's note 132, "make this area a crystal
+    # garden with a frog in it"): crystal flowers, ferns, shrubs and tufts grown on a low bank of
+    # the cave's rock, the frog on a moss hump a third in from the west, facing you. The white
+    # light stays (it lit the old bright cluster here: the garden is painted for it, and it lights
+    # the landing, the foot of the chimney and the first collar).
+    # (The crystal cave's pass, 11-25: the garden, `gruta_crystal_garden`, in place of the three old
+    # clusters on the back edge, `crystal_cluster_c` at -321.4 and -319.9 and `crystal_cluster_a`
+    # at -316.0, which read as pale white points beside the climb: reviewer.)
     back("gruta_landing_back", -324.3, -309.0, 238.5, 241.5, -1.25, -3.0, tone="rock2")
-    A.deco("crystal_cluster_c", -321.4, 241.5, z=-2.2, scale=1.2, size=(1.0, 1.5, 1.0), tone="back")
-    A.deco("crystal_cluster_c", -319.9, 241.5, z=-2.4, size=(1.0, 1.5, 1.0), tone="back")
-    A.deco("crystal_cluster_a", -316.0, 241.5, z=-2.4, size=(2.0, 3.0, 2.0), tone="crystal")
+    A.deco("gruta_crystal_garden", -317.5, 241.5, z=-2.15, size=(8.74, 2.24, 1.52), tone="crystal")
+    A.deco("frog_sit", -319.30, 241.64, z=-2.05, size=(0.26, 0.26, 0.27), tone="accent")      # in the garden
     BRIGHT_LIGHTS.append((-316.0, 243.2))
 
     # ============================================================ 3.9 La Columna
