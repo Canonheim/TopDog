@@ -252,7 +252,7 @@ def dress(A):
     def fan(x, y, s=1.0):
         """A root fan: three or four small points on a collar of rough rock, grown out of the wall
         towards the camera round a crystal's root. (x, y) is the collar's middle; made 3.0 across."""
-        A.deco("gruta_root_fan", x, round(y - 1.5 * s, 3), z=FAN_Z, scale=s, size=(3.0, 3.0, 1.6), tone="back")
+        A.deco("gruta_root_fan", x, round(y - 1.5 * s, 3), z=FAN_Z, scale=s, size=(3.0, 2.45, 1.6), tone="back")  # (11-25: made 2.45 tall, nothing over the root more than 0.95 m)
 
     def bright(x, y, z=FAN_Z, rot=0.0):
         """A bright white cluster grown out of the wall, lit (its light in BRIGHT_LIGHTS). (x, y)
@@ -372,7 +372,9 @@ def dress(A):
     # the old pale `crystal_cluster_b`, the palest non-hold beside the floor walk and the camp: reviewer.)
     A.deco("gruta_bright_cluster", -426.9, FLOOR, z=-2.8, size=(4.0, 4.0, 2.8), tone="crystal")   # (0.7 m east, clear of the camp's rack)
     BRIGHT_LIGHTS.append((-427.6, 178.0))
-    A.deco("crystal_cluster_c", -438.6, FLOOR, z=-2.1, size=(1.0, 1.5, 1.0), tone="back")
+    # (The crystal cave's pass, 11-25: the small cluster further along, `crystal_cluster_c` at -438.6, is gone:
+    # beside the camp's lean-to and in its lamps' warm pool it had become the walk's brightest non-hold
+    # once the shell went dark (reviewer, w28).)
     # A mirror face behind the frozen climber: it shows his back, and you, small, walking past.
     mirror("mirror_facet", -444.3, FLOOR, -7.0, scale=1.1)
     # The second giant, further back, leaning the other way, a faint light inside it.
