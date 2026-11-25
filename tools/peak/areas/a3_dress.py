@@ -393,7 +393,7 @@ def dress(A):
     A.deco("gruta_camp_bench", -433.80, FLOOR, z=-1.95, size=(1.62, 1.04, 0.68), tone="wood")
     A.deco("gruta_camp_lantern", -434.48, 176.78, z=-2.15, size=(0.25, 0.45, 0.18), tone="gold")   # on the bench
     A.decos[-1]["turn"] = -20.0
-    A.deco("gruta_camp_lantern", -435.34, 177.26, z=-2.65, size=(0.25, 0.45, 0.18), tone="gold")   # hung by the rock
+    A.deco("gruta_camp_lantern", -437.80, 177.45, z=-2.70, size=(0.25, 0.45, 0.18), tone="gold")   # on the rock west of the lean-to
     A.decos[-1]["turn"] = 15.0
     A.deco("frog_sit", -434.46, 176.832, z=-1.89, size=(0.26, 0.26, 0.27), tone="accent")         # at the vise
     A.decos[-1]["turn"] = 70.0
@@ -401,8 +401,14 @@ def dress(A):
     A.deco("crate_ore", -430.96, 176.534, z=-2.00, scale=0.6, size=(1.16, 1.13, 1.16), tone="wood")
     A.decos[-1]["turn"] = 9.0
     A.deco("mina_tool_rack", -429.75, FLOOR, z=-2.86, size=(1.80, 1.87, 0.49), tone="wood")   # (its origin at its back)
-    A.light(-434.48, 176.92, color="#FFB25A", rng=4.0, energy=1.2, z=-2.15)
-    A.light(-435.34, 177.40, color="#FFB25A", rng=6.0, energy=2.0, z=-2.65)   # (the hung one throws its warm circle on the rock: the nearest hold is 13 m off)
+    # (The reviewer, w21: the warm light only tinted the camp's own models. So the hung lantern moves onto the rock
+    # west of the lean-to, low, and both lamps throw more: a warm circle on the rock and pools on the floor by the
+    # bed and under the bench. The nearest hold is 10 m and more off.)
+    A.light(-434.48, 176.62, color="#FFB25A", rng=4.0, energy=2.6, z=-2.0)    # the bench lantern: a pool on the bench and the floor
+    A.light(-437.80, 177.59, color="#FFB25A", rng=4.5, energy=2.4, z=-2.55)   # the hung lantern on the rock's foot
+    # The bay behind the camp is deep (its rock at z -6 and more: the start hall's wall), so the lanterns' glow is
+    # carried back to it: a soft warm circle on the rock behind the lean-to, as a lamp's circle on a wall (the house look).
+    A.light(-436.2, 177.9, color="#FFB25A", rng=4.0, energy=3.0, z=-4.9)
     # The shaft's rim on the floor (the look of a3.py's kerb, solid 36: half a ring of the works' pale
     # stone, the other half already crystal); a2's dress placed it till 11-25, so a3 drew the kerb again.
     skin("aguas_shaft_rim", -448.95, -448.45, 176.0, 176.6, tone="stone")
