@@ -302,6 +302,9 @@ def dress(A):
     # face of the biggest crystal in the cave, scored with long pale scratches all running down.
     skin("gruta_floor_west", -462.0, -455.98, 173.0, 176.0, tone="rock")    # the frog's room's floor on its top
     skin("gruta_floor", -449.02, -410.28, 173.0, 176.0, tone="rock")        # with the drift of chips at its east end (3.1)
+    # The floor's broken front carried on east under La Rampa's foot, in front of a2's roof front (a flat grey
+    # box at 3.1's bottom right: the crystal cave's pass, 11-25). Foreground, inside solid rock: nothing walks there.
+    A.deco("gruta_floor_front_east", -405.74, 172.6, z=1.30, size=(9.08, 3.39, 0.20), tone="rock")
     skin("gruta_rampa", -410.32, -322.56, 173.0, 236.21)
     skin("gruta_landing", -324.45, -308.98, 233.74, 241.62, tone="rock")    # its frosted west face and lip
     skin("gruta_roof_east", -342.69, -308.98, 261.98, 281.0)
