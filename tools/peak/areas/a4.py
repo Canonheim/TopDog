@@ -107,7 +107,7 @@ A.opening(-295, 364, -291, 380)  # the exit, onto El Pozo
 A.beam((-291.4, 279.0), (-296.5, 279.0), t=0.45, kind="root")  # the root beam, out into the well
 for i, x in enumerate((-296.0, -295.2, -294.4)):
     A.rope("root_in%d" % i, (x, 279.0), 12.0, kind="vine")  # y 267 .. 279
-A.ledge(-295.0, -288.0, 264.0, "root", t=2.0)  # the sill: fills the wall's foot from y 262, 1 m into the well
+A.ledge(-295.0, -288.0, 264.0, "root", t=2.0, skin="jardin_entry_sill")  # the sill: fills the wall's foot from y 262, 1 m into the well
 A.cam((-300, 258, -287, 284), half_h=8.0, bias=(2.0, 0.0))
 
 # ---------------------------------------------------------------- 4.1 Sombreros (D2, miss S)

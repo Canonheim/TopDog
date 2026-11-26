@@ -387,6 +387,10 @@ def dress(A):
     # comes down the back of the door as a3's thick roots (the join's).
     A.deco("jardin_great_root_lying", -274.7, FLOOR, z=-2.2, size=(21.4, 1.8, 1.6), tone=ROOT_TONE)
     skin("jardin_root_stump", -289.6, -285.4, FLOOR, 267.2, tone="root")
+    # The sill at the entry door (a4.py's ledge, x -295 .. -288, y 262 .. 264): a living root lying across the door's
+    # foot, its top rolled and worn pale where you stand and grab, two roots clutching over its front, diving under
+    # the floor at -291. (The mushroom garden's pass, 11-26: the fitted kit drew it as planks with bolts and rope.)
+    skin("jardin_entry_sill", -295.0, -288.0, 262.0, 264.0, tone="root")
     # The four stalks, one behind each cap and the shelf, rooted on the great root and leaning
     # forward (the shelf's is the thickest: also 4.2's).
     stalk(-284.2, 264.75, -284.2, FLOOR)       # cap A
