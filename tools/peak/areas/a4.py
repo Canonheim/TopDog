@@ -477,8 +477,14 @@ A.effect("spores", (-240.3, 285, -235.7, 294), density=2.4, speed=0.9, tone="#F2
 # THE LIFT'S HAZE (the mushroom garden's pass, 11-26; the reviewer, w7: with the pocket wall's painted yellow column
 # gone, the white wind lines read as rain in a still, and nothing said "spores, and they carry you up"): soft gold
 # puffs rising straight up the column, dense at its foot and thinning as they go, no hard edge, under the caps' value.)
-A.effect("spores", (-240.1, 276.5, -235.9, 283.5), density=9.0, vel=(0.0, 1.7), life=3.2, tone="#E8C66A", size=3.4, alpha=0.15)
-A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=4.0, vel=(0.0, 1.0), life=2.6, tone="#E8C66A", size=2.8, alpha=0.10)
+# (w8: one size and softness read as evenly spread bokeh dots: now small ones, more of them; a few large and faint; and
+# tiny brighter specks, so it drifts as a spore cloud, not a pattern.)
+A.effect("spores", (-240.1, 276.5, -235.9, 283.5), density=5.0, vel=(0.0, 1.7), life=3.2, tone="#E8C66A", size=3.2, alpha=0.13)
+A.effect("spores", (-240.1, 276.5, -235.9, 284.5), density=11.0, vel=(0.0, 1.9), life=3.0, tone="#E8C66A", size=2.1, alpha=0.14)
+A.effect("spores", (-240.3, 276.5, -235.7, 286.0), density=1.2, vel=(0.0, 1.2), life=3.6, tone="#E8C66A", size=6.0, alpha=0.06)
+A.effect("spores", (-240.0, 276.5, -236.0, 288.0), density=7.0, vel=(0.0, 1.6), life=3.4, tone="#FFE9A8", size=0.55, alpha=0.75)  # specks
+A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=2.5, vel=(0.0, 1.0), life=2.6, tone="#E8C66A", size=2.8, alpha=0.09)
+A.effect("spores", (-240.1, 284.5, -235.9, 291.5), density=5.0, vel=(0.0, 1.1), life=2.4, tone="#E8C66A", size=1.9, alpha=0.10)
 for _y in (279.0, 288.0):
     A.light(-238.0, _y, color="#F2D88A", rng=6.0, energy=0.7, z=-0.6)
 A.effect("spores", (-262.5, 355, -249.5, 367), density=1.2, speed=3.0)  # the bridge's gusts
