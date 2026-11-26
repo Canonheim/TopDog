@@ -198,7 +198,17 @@ A.solid([(-297.8, 504.0), (-297.0, 504.0), (-297.0, 506.0)], "wet")
 # it moves him 4.4 m at most). Bodies bounce in a slick throat: one went in at the east side and left it moving west
 # onto the banner beam (the watch, 11-19).
 A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-298.8, 492.6], "vel": [0.0, -16.0]})
-A.card([(-312, 170), (-288, 170), (-288, 500), (-312, 500)], z=-5.0, tone="#0B0A10")
+# (The mushroom garden's pass, 11-26, a4_dress 7b: east of the well's east wall (x -294), the well's cards stood 6 m
+# into the garden's west hall, in front of its own walls, and read at 4.10 as a flat dark slab. The garden's stretch
+# (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
+def _well_card(pts, **kw):
+    from shapely.geometry import Polygon, box
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0))
+    for part in getattr(g, "geoms", [g]):
+        if part.geom_type == "Polygon" and part.area > 0.01:
+            A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
+
+_well_card([(-312, 170), (-288, 170), (-288, 500), (-312, 500)], z=-5.0, tone="#0B0A10")
 # THE WELL'S DARK IS MEANT, AND LOOKS IT (Parker 11-12, of flat black beside the garden's
 # great cap: "another one of those weird black spots"). The well had one flat near-black
 # card: it read as a piece missing. Now its sides step back into the depth, lighter near
@@ -217,7 +227,7 @@ for _z, _tone, _reach in ((-3.2, "#2B2634", 2.0), (-4.1, "#1B1722", 3.3)):
             _y += _w.uniform(5.0, 11.0)
             _in.append((_wall - _side * (_reach + _w.uniform(-0.5, 0.5)), min(_y, 498.0)))
         _pts += _in + [(_wall + (-6.0 if _side < 0 else 6.0), 498.0)]
-        A.card(_pts, z=_z, tone=_tone, edge=False)
+        _well_card(_pts, z=_z, tone=_tone, edge=False)
 for _i in range(46):
     _gx, _gy, _gs = _w.uniform(-301.6, -298.4), _w.uniform(180.0, 492.0), _w.uniform(0.07, 0.16)
     A.card([(_gx - _gs, _gy), (_gx, _gy - _gs * 1.6), (_gx + _gs, _gy), (_gx, _gy + _gs * 1.6)], z=-4.9, tone="#7E789C", edge=False)
