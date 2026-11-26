@@ -235,7 +235,8 @@ SHELL_SKINS = {
 LAMP_LIGHTS = []
 HUT_LIGHT = (-207.25, 319.75)
 EGG_LIGHT = (-223.5, 321.75)
-WEB_LIGHTS = [(-239.5, 349.6), (-239.5, 353.4), (-239.5, 356.9)]
+# (The mushroom garden's pass, 11-26: the remade slot back's three glow-moss knots, off one line, three sizes.)
+WEB_LIGHTS = [(-239.7, 349.8), (-238.2, 352.8), (-239.9, 357.6)]
 
 # 4.6: the five warts today (a4.py's WARTS); the second and the fourth stay (note 44).
 _SH = (-0.689, 0.724)

@@ -567,7 +567,30 @@ func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		pose.append(t.get_rotation())
 	c.apply_pose(pose)
 	c.freeze()
+	_wash_statue(c, a, str(def.get("tone", "bone")))
 	statues.append(c)
+
+
+## A STATUE'S TONE: "bone" (every statue till 11-26) keeps the climber's own colours; any other tone
+## washes the whole figure in it, multiplied through the cel shader's `color` on its own copy of each
+## material (the mushroom garden's pass, 11-26: its frozen climber grown over with moss, a step under
+## the caps, not a pale figure in the climber's own shape beside the route).
+func _wash_statue(c: Climber, a: Dictionary, tone_name: String) -> void:
+	if tone_name == "bone":
+		return
+	var wash := peak.tone(a, tone_name)
+	for b in c.bodies.values():
+		for ch in (b as Node).get_children():
+			if not (ch is MeshInstance3D) or (ch as MeshInstance3D).mesh == null:
+				continue
+			var mi := ch as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is ShaderMaterial:
+					var own := (m as ShaderMaterial).duplicate() as ShaderMaterial
+					var was: Color = own.get_shader_parameter("color") if own.get_shader_parameter("color") != null else Color.WHITE
+					own.set_shader_parameter("color", Color(was.r * wash.r, was.g * wash.g, was.b * wash.b, was.a))
+					mi.set_surface_override_material(si, own)
 
 
 # ================================================================ the player
