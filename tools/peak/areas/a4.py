@@ -445,9 +445,11 @@ A.cam((-300, 358, -284, 380), half_h=14.0, bias=(-6.0, 3.0))
 # play space. All of this file's cards and its props loop are gone; the great cap's skin, above, stays.)
 
 # light: green from the moss and the spores, orange where a cap matters. About one per 12 m of route.
+# (The mushroom garden's pass, 11-26: the one at (-273, 276.5) green, not orange: it fell on L1, a held rest, and orange
+# light on a rest that is not a bounce cap invites a misread of the bounce law (reviewer).)
 GREEN, ORANGE = "#A6FF9A", "#FFB45E"
 for x, y, col, rng, en in (
-        (-293.0, 273.0, GREEN, 9, 1.4), (-283.0, 269.5, ORANGE, 9, 1.5), (-273.0, 276.5, ORANGE, 9, 1.4),
+        (-293.0, 273.0, GREEN, 9, 1.4), (-283.0, 269.5, ORANGE, 9, 1.5), (-273.0, 276.5, GREEN, 9, 1.4),
         (-266.5, 279.5, GREEN, 8, 1.3), (-255.5, 282.0, GREEN, 10, 1.2), (-245.5, 281.0, GREEN, 9, 1.3),
         (-238.0, 287.0, "#C8FFB0", 9, 1.5), (-233.0, 298.0, GREEN, 8, 1.4), (-228.5, 295.0, ORANGE, 8, 1.4),
         (-221.0, 303.5, GREEN, 9, 1.2), (-217.2, 302.0, ORANGE, 8, 1.5), (-227.8, 314.0, GREEN, 8, 1.4),
