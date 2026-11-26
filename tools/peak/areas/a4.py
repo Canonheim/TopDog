@@ -335,7 +335,7 @@ _puente["plank_model"] = "jardin_bridge_tread"  # (page 4.8: its planks are shel
 _puente["cords"] = True  # (on two white mycelium cords)
 A.wind((-256.0, 356.5, -249.5, 366.0), (4.0, 0.8), gust={"on": 1.6, "off": 3.2, "phase": 0.0, "warn": 0.8}, look="spores")
 A.wind((-262.5, 356.5, -256.0, 366.0), (-3.0, 3.4), gust={"on": 1.6, "off": 3.2, "phase": 2.4, "warn": 0.8}, look="spores")
-A.ledge(-266.0, -263.0, 361.0, "root", t=0.6)  # L8
+A.ledge(-266.0, -263.0, 361.0, "root", t=0.6, skin="jardin_ledge_l8")  # L8
 A.challenge("4.8", "Puente de Micelio", (-246.0, 361.0), 3, "B")
 A.cam((-267, 350, -244, 368), half_h=10.0, bias=(0.0, -4.0))
 
@@ -474,6 +474,11 @@ A.effect("spores", (-291, 264, -266, 364), density=0.35)  # the west hall: slow,
 # small faint motes, many of them, and the column's own warm light, so it glows.)
 A.effect("spores", (-240.3, 276, -235.7, 285), density=6.0, speed=2.6, tone="#F2D88A", size=0.16, alpha=0.5)
 A.effect("spores", (-240.3, 285, -235.7, 294), density=2.4, speed=0.9, tone="#F2D88A", size=0.14, alpha=0.4)
+# THE LIFT'S HAZE (the mushroom garden's pass, 11-26; the reviewer, w7: with the pocket wall's painted yellow column
+# gone, the white wind lines read as rain in a still, and nothing said "spores, and they carry you up"): soft gold
+# puffs rising straight up the column, dense at its foot and thinning as they go, no hard edge, under the caps' value.)
+A.effect("spores", (-240.1, 276.5, -235.9, 283.5), density=9.0, vel=(0.0, 1.7), life=3.2, tone="#E8C66A", size=3.4, alpha=0.15)
+A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=4.0, vel=(0.0, 1.0), life=2.6, tone="#E8C66A", size=2.8, alpha=0.10)
 for _y in (279.0, 288.0):
     A.light(-238.0, _y, color="#F2D88A", rng=6.0, energy=0.7, z=-0.6)
 A.effect("spores", (-262.5, 355, -249.5, 367), density=1.2, speed=3.0)  # the bridge's gusts
