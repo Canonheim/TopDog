@@ -281,8 +281,8 @@ A.hold(-221.5, 336.6, r=0.26, kind="gill", skin="jardin_giant_cap")  # the knot:
 _sh = (-0.689, 0.724)  # up the east shoulder, from the brim to the crown (8.56 m)
 WARTS = [(-224.1 + _sh[0] * s + 0.07, 340.0 + _sh[1] * s + 0.07) for s in (1.3, 2.8, 4.3, 5.8, 7.2)]
 # (Note 44: two little mushrooms on the shoulder, not five: the second and the fourth stay.)
-for wx, wy in (WARTS[1], WARTS[3]):
-    A.hold(wx, wy, r=0.27, kind="gill", skin="jardin_shoulder_mushroom")
+for (wx, wy), _sk in ((WARTS[1], "jardin_shoulder_mushroom"), (WARTS[3], "jardin_shoulder_mushroom_b")):  # (11-26: two caps, each its own shape)
+    A.hold(wx, wy, r=0.27, kind="gill", skin=_sk)
 A.challenge("4.6", "El Hongo Gigante", (-229.0, 333.6), 4, "B",
             moves=[["reach", list(GILLS[0]), list(GILLS[1])], ["reach", list(GILLS[4]), list(GILLS[5])],
                    ["reach", list(GILLS[5]), [-221.5, 336.6]],

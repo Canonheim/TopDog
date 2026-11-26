@@ -580,9 +580,9 @@ def dress(A):
     # pale cream scales, the same cream as the gills and the brim (skin; FOR THE AREA FILE 6c).
     skin("jardin_giant_crown", -234.0, -230.0, 346.2, 346.5, tone="crazed")
     # The two little mushrooms on the slick shoulder, small, cream and dry (note 44: two, not five).
-    for i in (1, 3):
+    for i, _sk in ((1, "jardin_shoulder_mushroom"), (3, "jardin_shoulder_mushroom_b")):  # (11-26: each its own cap, in the crown's worn cream crust)
         wx, wy = _WARTS[i]
-        skin("jardin_shoulder_mushroom", round(wx - 0.235, 3), round(wx + 0.235, 3), round(wy - 0.27, 3), round(wy + 0.27, 3), tone="crazed")
+        skin(_sk, round(wx - 0.235, 3), round(wx + 0.235, 3), round(wy - 0.27, 3), round(wy + 0.27, 3), tone="crazed")
     # The cap carried back (oval, 19 across, 8 front to back): its dome falling away behind the
     # crown, and its underside, the gills as plates running 5 m back to the stalk, cream and dry
     # under the east half (a pleated ceiling, lit from below), slimed black and stuck in sheets
