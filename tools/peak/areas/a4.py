@@ -133,9 +133,9 @@ A.ledge(-270.5, -264.5, 276.0, "gill", t=0.6, skin="jardin_saucer_6")  # L1: a f
 # The one who never stopped bouncing: a big old cap gone soft (no spring left), and him on it.
 # (Parker 11-13, the orange-means-bounce rule: it doesn't throw, so it is moss, green, kind "rock".)
 A.box(-278.6, 264.7, 3.6, 1.4, "rock", skin="jardin_moss_mound")
-# (The mushroom garden's pass, 11-26: washed moss-grey, a step under the caps, so he reads as grown over, not as a
+# (The mushroom garden's pass, 11-26: washed moss green, a step under the caps (at #8C9A7C he read as bronze), so he reads as grown over, not as a
 # pale figure in the climber's own shape beside the route: reviewer. peak_things._wash_statue.)
-A.statue(-278.6, 265.75, "star", rot=90.0, tone="#8C9A7C")
+A.statue(-278.6, 265.75, "star", rot=90.0, tone="#A6BC8A")
 A.deco("jardin_moss_blanket", -278.6, 265.4, z=0.3, size=(2.0, 0.5, 0.8), tone="accent")  # moss grown over his legs and one arm
 A.challenge("4.1", "Sombreros", (-289.0, 264.0), 2, "S")
 A.cam((-291, 262, -264, 284), half_h=8.0, bias=(0.0, 3.0))
