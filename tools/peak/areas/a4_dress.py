@@ -483,7 +483,7 @@ def dress(A):
     # The root from the frog's garden: body-thick where it leaves the east wall under the garden's
     # lip, arching 6 m out over the pit a little behind you, its tip turning forward into the knot
     # (the knot's skin). Its lantern pod above the knot.
-    A.deco("jardin_root_arch", -218.28, 308.35, z=-1.86, size=(6.15, 5.0, 1.2), tone=ROOT_TONE)
+    A.deco("jardin_root_arch", -218.28, 308.35, z=-1.86, size=(6.46, 5.40, 2.56), tone=ROOT_TONE)
     skin("jardin_root_knot", -221.5, -220.7, 308.05, 308.35, tone="root")
     pod_lamp(-219.6, 311.9)
     # The wall cap's bent stalk: short and thick, out of the wall below the cap and bending up to
