@@ -307,10 +307,15 @@ def dress(A):
         """The kit's patch of glow moss (made 1.0 x 0.18 x 0.9), w metres across."""
         A.deco("glow_moss", x, y, z=z, scale=round(w, 2), size=(1.0, 0.18, 0.9), tone="#6FBF5A")
 
-    def shelf(x, y, s, z, flip=False):
-        """A shelf fungus growing out of a wall: cream and tan, dry, growth bands on top, gills
-        under (origin: the middle of its wall edge at its base; made 1.8 out from the wall)."""
-        A.deco("jardin_shelf_fungus", x, y, z=z, scale=s, flip=flip, size=(1.8, 0.45, 1.2), tone="#B5A27A")
+    SHELF_SIZES = {"jardin_shelf_fungus": (1.90, 0.70, 1.34), "jardin_shelf_fungus_b": (1.89, 0.71, 1.46),
+                   "jardin_shelf_fungus_c": (1.75, 0.65, 1.33)}
+
+    def shelf(x, y, s, z, flip=False, stem="jardin_shelf_fungus"):
+        """A shelf fungus growing out of a wall: an old woody bracket of fused lobes, olive-brown, never pale (it
+        is not a hold), a thick drooping lip (origin: the middle of its wall edge at its base). Three of them
+        (`_b`, `_c`), mixed along each wall at their own set-outs and scales, never a row. (The mushroom garden's
+        pass, 11-26: the old cream pill-shaped one read as a hold.)"""
+        A.deco(stem, x, y, z=z, scale=s, flip=flip, size=SHELF_SIZES[stem], tone="#6E6440")
 
     def stalactite(x, y_top, length, z):
         """A short thick mossy stalactite (made 1.3 across, 2.4 long; origin: the middle of its top)."""
@@ -386,7 +391,7 @@ def dress(A):
     # The great root lying along the floor 2 m behind the path, half under moss, humping up and
     # down: barrel-thick. Its near end broken off is the knee and the stump you climb (skin); it
     # comes down the back of the door as a3's thick roots (the join's).
-    A.deco("jardin_great_root_lying", -274.7, FLOOR, z=-2.2, size=(21.4, 1.8, 1.6), tone=ROOT_TONE)
+    A.deco("jardin_great_root_lying", -274.7, FLOOR, z=-2.2, size=(22.59, 2.95, 1.74), tone=ROOT_TONE)  # (11-26: remade, diving into the floor at both ends; its made size)
     skin("jardin_root_stump", -289.6, -285.4, FLOOR, 267.2, tone="root")
     # The sill at the entry door (a4.py's ledge, x -295 .. -288, y 262 .. 264): a living root lying across the door's
     # foot, its top rolled and worn pale where you stand and grab, two roots clutching over its front, diving under
@@ -492,8 +497,8 @@ def dress(A):
     skin("jardin_wall_cap_elbow", -216.2, -215.2, 297.0, 300.2)
     # The shelf you are thrown to (L4) is a shelf fungus on the snail wall (the fitted kit's); two
     # smaller ones grow under it in steps, further back (also 4.5's).
-    shelf(-229.5, 309.45, 1.06, -1.95)
-    shelf(-229.5, 308.4, 0.67, -2.3)
+    shelf(-229.5, 309.45, 1.06, -1.99)
+    shelf(-229.5, 308.4, 0.67, -2.3, stem="jardin_shelf_fungus_b")
     # Glow moss where the ramp meets the east wall.
     glow(-216.45, ramp(-216.45), 2.3, -2.6)
 
@@ -524,9 +529,9 @@ def dress(A):
     for x, s, z in ((-214.0, 0.9, -9.4), (-209.8, 0.75, -9.0), (-203.6, 1.2, -9.6), (-199.6, 0.85, -9.3), (-195.8, 1.0, -9.5), (-191.6, 0.8, -9.0)):
         boulder(x, GARDEN, s, z)
     # Shelf fungus up the room's east wall in three steps, 11 m up (one hangs there alone today).
-    shelf(-190.0, 328.5, 0.56, -1.9, flip=True)
-    shelf(-190.0, 329.6, 0.83, -1.9, flip=True)
-    shelf(-190.0, 330.9, 1.0, -1.9, flip=True)
+    shelf(-190.0, 328.5, 0.6, -2.15, flip=True, stem="jardin_shelf_fungus_c")
+    shelf(-190.0, 329.85, 0.83, -1.83, flip=True)
+    shelf(-190.0, 330.9, 0.95, -2.05, flip=True, stem="jardin_shelf_fungus_b")
     # The frog's snail, asleep beside the hut, 4 m back (the one that stands here today).
     snail(-196.4, GARDEN, 1.0, -4.0)
     # The frog's garden row: six knee-high bell sprouts in a straight row behind the hut on a strip
@@ -716,10 +721,10 @@ def dress(A):
     # ============================================================ the hall's walls and roof (4.1 to 4.10)
     # The west hall's west wall (the well's, item 7a; its face is st's, at x -290): shelf fungus in two sets of steps out of it,
     # up the 100 m of the hall (a4.py's three brackets, moved out of the play space).
-    shelf(-290.0, 300.0, 1.0, -2.0)
-    shelf(-290.0, 298.9, 0.6, -2.4)
-    shelf(-290.0, 328.0, 0.9, -2.0)
-    shelf(-290.0, 327.0, 0.55, -2.4)
+    shelf(-290.0, 300.0, 1.0, -2.0, stem="jardin_shelf_fungus_b")
+    shelf(-290.0, 298.9, 0.6, -2.3, stem="jardin_shelf_fungus_c")
+    shelf(-290.0, 328.0, 0.9, -2.1)
+    shelf(-290.0, 327.0, 0.55, -2.45, stem="jardin_shelf_fungus_c")
     # Two mossy stalactites under the roof over the east garden (a4.py's, made mossy).
     stalactite(-212.0, 361.65, 2.4, -2.4)
     stalactite(-198.0, 352.4, 2.6, -2.6)
