@@ -692,7 +692,10 @@ def dress(A):
     # The garden through the far door: the first mushroom, a small one (a bell mushroom, the
     # garden's scenery kind), a spore lantern's green light under it, glowing moss on the rock,
     # and one last small cluster of crystal, dull and grey, with roots grown round it.
-    A.deco("gruta_bell_mushroom", -289.0, 264.0, z=-3.6, size=(3.6, 3.6, 3.6), tone="#C9B48E")
+    # (The mushroom garden's pass, 11-26: the garden's own young bell, `jardin_bell_young`, thin, its cap small, 1.6 m
+    # east of where the 3.6 m `gruta_bell_mushroom` stood: that one read as a huge pale dome right behind the
+    # climber at 4.1's start (reviewer, w1).)
+    A.deco("jardin_bell_young", -287.4, 264.0, z=-3.6, size=(1.3, 4.0, 1.3), tone="#6FA89A")
     A.deco("spore_lantern", -290.6, 264.0, z=-2.5, size=(0.6, 0.8, 0.6), tone="#8FE07A")
     A.deco("glow_moss", -288.3, 264.0, z=-2.0, size=(3.0, 0.3, 1.0), tone="#6FBF5A")
     A.deco("crystal_cluster_c", -292.6, 264.0, z=-2.2, scale=0.87, size=(1.0, 1.5, 1.0), tone="back2")
