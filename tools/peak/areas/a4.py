@@ -205,7 +205,7 @@ VW = (0.0, -3.5)
 lw, pw, _v = throw(VW, -11.4, 11.8, 4.9)
 cap(-216.6, 299.2, 2.6, lw, pw, name="4.4 wall", v_in=VW)
 A.solid([(-215.2, 297.0), (-215.2, 300.2), (-216.2, 298.6)], "wet", skin="jardin_wall_cap_elbow")  # the bracket it grows on
-A.ledge(-229.5, -226.7, 311.0, "gill", t=0.6)  # L4: 2.6 m, the snail wall at its back
+A.ledge(-229.5, -226.7, 311.0, "gill", t=0.6, skin="jardin_saucer_l4")  # L4: 2.6 m, the snail wall at its back
 A.challenge("4.4", "Rebote Doble", (-233.0, 295.0), 4, "B")
 A.cam((-237, 282, -212, 320), half_h=14.0, bias=(2.0, 2.0))
 
@@ -468,36 +468,38 @@ for x, y, col, rng, en in (
 A.light(-295.5, 268.0, color="#BFE8C0", rng=10.0, energy=1.2)
 A.light(-296.5, 367.0, color="#BFE8C0", rng=12.0, energy=1.4)
 
-A.effect("spores", (-291, 264, -266, 364), density=0.35)  # the west hall: slow, all the way up
+# (The mushroom garden's pass, 11-26: every spore here round and a garden colour: untoned, they took the area's accent,
+# orange, and drew as square motes in every frame, orange scenery by the law (reviewer, w9).)
+A.effect("spores", (-291, 264, -266, 364), density=0.35, tone="#CDBB72", round=True)  # the west hall: slow, all the way up
 # the lift: a column of pale gold spores, dense and fast below 285, thin and slow above (note 38)
 # (the quality run's clean-up: at 0.7 m a mote and 2.4 dense it read as a flat yellow column. A curtain now:
 # small faint motes, many of them, and the column's own warm light, so it glows.)
-A.effect("spores", (-240.3, 276, -235.7, 285), density=6.0, speed=2.6, tone="#F2D88A", size=0.16, alpha=0.5)
-A.effect("spores", (-240.3, 285, -235.7, 294), density=2.4, speed=0.9, tone="#F2D88A", size=0.14, alpha=0.4)
+A.effect("spores", (-240.3, 276, -235.7, 285), density=6.0, speed=2.6, tone="#F2D88A", size=0.16, alpha=0.5, round=True)
+A.effect("spores", (-240.3, 285, -235.7, 294), density=2.4, speed=0.9, tone="#F2D88A", size=0.14, alpha=0.4, round=True)
 # THE LIFT'S HAZE (the mushroom garden's pass, 11-26; the reviewer, w7: with the pocket wall's painted yellow column
 # gone, the white wind lines read as rain in a still, and nothing said "spores, and they carry you up"): soft gold
 # puffs rising straight up the column, dense at its foot and thinning as they go, no hard edge, under the caps' value.)
 # (w8: one size and softness read as evenly spread bokeh dots: now small ones, more of them; a few large and faint; and
 # tiny brighter specks, so it drifts as a spore cloud, not a pattern.)
-A.effect("spores", (-240.1, 276.5, -235.9, 283.5), density=5.0, vel=(0.0, 1.7), life=3.2, tone="#E8C66A", size=3.2, alpha=0.13)
-A.effect("spores", (-240.1, 276.5, -235.9, 284.5), density=11.0, vel=(0.0, 1.9), life=3.0, tone="#E8C66A", size=2.1, alpha=0.14)
-A.effect("spores", (-240.3, 276.5, -235.7, 286.0), density=1.2, vel=(0.0, 1.2), life=3.6, tone="#E8C66A", size=6.0, alpha=0.06)
-A.effect("spores", (-240.0, 276.5, -236.0, 288.0), density=7.0, vel=(0.0, 1.6), life=3.4, tone="#FFE9A8", size=0.55, alpha=0.75)  # specks
-A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=2.5, vel=(0.0, 1.0), life=2.6, tone="#E8C66A", size=2.8, alpha=0.09)
-A.effect("spores", (-240.1, 284.5, -235.9, 291.5), density=5.0, vel=(0.0, 1.1), life=2.4, tone="#E8C66A", size=1.9, alpha=0.10)
+A.effect("spores", (-240.1, 276.5, -235.9, 283.5), density=5.0, vel=(0.0, 1.7), life=3.2, tone="#E8C66A", size=3.2, alpha=0.13, round=True)
+A.effect("spores", (-240.1, 276.5, -235.9, 284.5), density=11.0, vel=(0.0, 1.9), life=3.0, tone="#E8C66A", size=2.1, alpha=0.14, round=True)
+A.effect("spores", (-240.3, 276.5, -235.7, 286.0), density=1.2, vel=(0.0, 1.2), life=3.6, tone="#E8C66A", size=6.0, alpha=0.06, round=True)
+A.effect("spores", (-240.0, 276.5, -236.0, 288.0), density=7.0, vel=(0.0, 1.6), life=3.4, tone="#FFE9A8", size=0.55, alpha=0.75, round=True)  # specks
+A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=2.5, vel=(0.0, 1.0), life=2.6, tone="#E8C66A", size=2.8, alpha=0.09, round=True)
+A.effect("spores", (-240.1, 284.5, -235.9, 291.5), density=5.0, vel=(0.0, 1.1), life=2.4, tone="#E8C66A", size=1.9, alpha=0.10, round=True)
 for _y in (279.0, 288.0):
     A.light(-238.0, _y, color="#F2D88A", rng=6.0, energy=0.7, z=-0.6)
-A.effect("spores", (-262.5, 355, -249.5, 367), density=1.2, speed=3.0)  # the bridge's gusts
-A.effect("spores", (-266, 264, -215, 301), density=0.4)
-A.effect("spores", (-266, 334, -190, 370), density=0.3)
+A.effect("spores", (-262.5, 355, -249.5, 367), density=1.2, speed=3.0, tone="#CDBB72", round=True)  # the bridge's gusts
+A.effect("spores", (-266, 264, -215, 301), density=0.4, tone="#CDBB72", round=True)
+A.effect("spores", (-266, 334, -190, 370), density=0.3, tone="#CDBB72", round=True)
 A.effect("drips", (-266, 264, -246, 288), density=0.5)  # off the island's underside onto the vines
 A.effect("drips", (-229.5, 292, -224, 333), density=0.6)  # down the snail wall
 A.effect("drips", (-241.5, 333.6, -222.5, 340), density=0.3)  # off the giant's rim onto the terrace
 A.effect("mist", (-291, 264, -256, 267), density=0.5)
 A.effect("mist", (-215, 318, -190, 320.5), density=0.4)
 A.effect("steam", (-204.3, 322.8, -203.5, 325.5), density=0.8, tone="#A8A296", speed=0.4)  # a thin thread of smoke from the hut's chimney
-A.effect("spores", (-300.0, 365.0, -294.0, 377.0), density=0.5, speed=0.5, tone="#E6EFC4")  # spores drifting out of the west door over the well
-A.effect("spores", (-291, 264, -190, 378), density=0.02, z=2.2, tone="#E6EFC4")  # a few spores close to the camera (the sheet's foreground)
+A.effect("spores", (-300.0, 365.0, -294.0, 377.0), density=0.5, speed=0.5, tone="#E6EFC4", round=True)  # spores drifting out of the west door over the well
+A.effect("spores", (-291, 264, -190, 378), density=0.02, z=2.2, tone="#E6EFC4", round=True)  # a few spores close to the camera (the sheet's foreground)
 
 # ================================================================ the dress (the modelling run's)
 a4_dress.dress(A)

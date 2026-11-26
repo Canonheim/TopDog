@@ -466,6 +466,9 @@ def dress(A):
     pod_lamp(-233.5, 292.2)
     # L3, the shelf at 295 (skin), the same old saucer.
     skin("jardin_saucer_5", -235.5, -230.5, 294.4, 295.0, tone="crazed")
+    # L4 (a4.py's ledge, x -229.5 .. -226.7, y 310.4 .. 311): the family's old cap grown as a bracket from the snail wall,
+    # its gills back to a small root at the wall. (The mushroom garden's pass, 11-26: the fitted kit drew a cream ruled slab.)
+    skin("jardin_saucer_l4", -229.5, -226.7, 310.4, 311.0, tone="crazed")
 
     # ============================================================ 4.4 Rebote Doble
     # Three bell mushrooms on the back of the ramp in front of the pocket's back wall (it closes the

@@ -2039,6 +2039,10 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		c[5] = float(e.alpha)
 	var p := _particles(c[0], float(c[1]), int(clampf(w * h * float(c[2]) * density, 4, 220)), float(c[4]))
 	(p.material_override as StandardMaterial3D).albedo_color.a = float(c[5])
+	# (round: small motes drawn as a soft round dot, not a hard square: the mushroom garden's pass, 11-26, where
+	# the reviewer read its square motes as stray pixels. Big ones already take the soft puff.)
+	if bool(e.get("round", false)) and (p.material_override as StandardMaterial3D).albedo_texture == null:
+		(p.material_override as StandardMaterial3D).albedo_texture = _dot()
 	if kind == "rain" or kind == "drips":
 		(p.mesh as QuadMesh).size = Vector2(0.03, 0.5 if kind == "rain" else 0.16)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
