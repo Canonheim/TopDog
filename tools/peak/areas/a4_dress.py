@@ -646,7 +646,7 @@ def dress(A):
     LAMP_LIGHTS.append((-256.05, 357.8))
     # L8 is the bottom of a loop of root that comes down out of the low roof, leg-thick (not a
     # shelf on a 27 m stalk): the loop behind it.
-    A.deco("jardin_root_loop", -263.45, 361.0, z=-1.8, size=(0.9, 4.0, 1.0), tone=ROOT_TONE)
+    A.deco("jardin_root_loop", -263.45, 361.0, z=-1.8, size=(2.90, 5.12, 1.73), tone=ROOT_TONE)  # (11-26: remade, two legs crossing once, cradling L8)
     # L8 itself (a4.py's ledge, x -266 .. -263, y 360.4 .. 361): a bellied root shelf, its tread rolled and worn cream, its
     # west end a knuckle turning back into the wall. (The mushroom garden's pass, 11-26: the fitted kit drew it with orange trim.)
     skin("jardin_ledge_l8", -266.0, -263.0, 360.4, 361.0, tone="root")
