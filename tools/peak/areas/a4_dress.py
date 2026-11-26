@@ -511,7 +511,7 @@ def dress(A):
     A.deco("jardin_cove", -225.15, 306.5, z=-3.75, size=(8.7, 27.1, 4.5), tone="slick")
     # Two more of the herd asleep on the cove wall, 4 m back.
     snail(-223.0, 327.4, 0.89, -4.25, rot=70.0)
-    snail(-224.6, 313.8, 0.89, -4.25, rot=-20.0, flip=True)
+    snail(-224.6, 313.8, 0.89, -3.25, rot=-20.0, flip=True)  # (11-26: its back on the cove's face, not sunk in the rock)
     # The eggs: a clutch the size of footballs in a hollow of the cove wall, glowing faintly green:
     # the wall's lamp, the shells dark and round against their light.
     A.deco("jardin_snail_eggs", -223.5, 321.2, z=-4.0, size=(1.1, 0.8, 0.7), tone="#9CF07A")
