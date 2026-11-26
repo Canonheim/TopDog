@@ -362,8 +362,9 @@ A.cam((-267, 350, -244, 368), half_h=10.0, bias=(0.0, -4.0))
 A.dark((-282.0, 355.0, -262.0, 373.0), level=0.42)
 A.rope("ojo_v0", (-266.5, 365.0), 2.4, kind="vine")  # the way up off L8
 KNOTS = [(-267.5, 364.85), (-275.7, 364.85), (-277.0, 364.85), (-278.3, 364.85)]
-for kx, ky in KNOTS:
-    A.hold(kx, ky, r=0.26, kind="root")
+KNOT_SKINS = ["jardin_ojo_knot", "jardin_ojo_knot_b", "jardin_ojo_knot_c", "jardin_ojo_knot_d"]  # (11-26: four root fists, a worn cream grab, not orange discs)
+for (kx, ky), _sk in zip(KNOTS, KNOT_SKINS):
+    A.hold(kx, ky, r=0.26, kind="root", skin=_sk)
 A.rope("ojo_ra", (-268.5, 365.0), 3.3, kind="vine")  # down to y 361.7: the root over eye A
 A.rope("ojo_ca0", (-273.4, 372.0), 7.5, kind="vine")  # the catch in the dome, y 364.5 .. 372
 A.rope("ojo_ca1", (-274.2, 372.0), 7.5, kind="vine")

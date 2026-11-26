@@ -654,6 +654,10 @@ def dress(A):
     # L8 itself (a4.py's ledge, x -266 .. -263, y 360.4 .. 361): a bellied root shelf, its tread rolled and worn cream, its
     # west end a knuckle turning back into the wall. (The mushroom garden's pass, 11-26: the fitted kit drew it with orange trim.)
     skin("jardin_ledge_l8", -266.0, -263.0, 360.4, 361.0, tone="root")
+    # The four knots on the ceiling (a4.py's KNOTS, held): fists of root wood, each its own size and turn, the lower east
+    # half worn cream where the hand comes. (The mushroom garden's pass, 11-26: the fitted kit drew orange discs.)
+    for _kx, _sk in ((-267.5, "jardin_ojo_knot"), (-275.7, "jardin_ojo_knot_b"), (-277.0, "jardin_ojo_knot_c"), (-278.3, "jardin_ojo_knot_d")):
+        skin(_sk, round(_kx - 0.23, 2), round(_kx + 0.23, 2), 364.59, 365.11, tone="root")
 
     # ============================================================ 4.9 Los Ojos
     # (The far ledge and its west stands: the ledge is 4.8's.)
@@ -676,7 +680,7 @@ def dress(A):
     # the green glow on it (4.10's piece), one mossy stalactite hanging clear of the two roots you
     # catch there, and a thick root down the far wall under the high roof.
     stalactite(-281.6, 378.0, 2.6, -4.5)
-    A.deco("jardin_root_hang", -286.5, 378.0, z=-2.0, size=(0.8, 14.0, 0.8), tone=ROOT_TONE)
+    A.deco("jardin_root_hang", -286.5, 378.0, z=-2.0, size=(0.99, 14.0, 0.8), tone=ROOT_TONE)  # (11-26: remade, leaning and kinking once; its made width)
 
     # ============================================================ 4.10 El Salto del Pozo II (4 to 5)
     # The well (the mountain's shared structure, this stretch of it, 290 to 390; a3_dress.py has it
@@ -702,7 +706,7 @@ def dress(A):
     # The diving board's mother root: barrel-thick, down from the roof at the back of the cave mouth
     # and spreading into the sill; the post and the board are one branch of it turned toward the well
     # (their skin). A lantern pod grows on it above the board.
-    A.deco("jardin_mother_root", -289.65, 378.0, z=-1.85, size=(1.2, 14.0, 1.1), tone=ROOT_TONE)
+    A.deco("jardin_mother_root", -289.65, 378.0, z=-1.85, size=(1.36, 14.0, 1.1), tone=ROOT_TONE)  # (11-26: remade, one bend, a bulge at the board; its made width)
     skin("jardin_diving_board", -294.0, -283.2, 363.2, 370.5, tone="root")
     pod_lamp(-289.65, 373.4)
     # Foreground: one tuft from a crack in front of the solid rock under the garden's sill (a3's
