@@ -240,7 +240,7 @@ A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 # The east garden (y 318): where a fling off the giant mushroom's rim comes down if it goes wide.
 # The way back is a root arm over its west lip: hang from its end and drop-fling to L4 (9.4 m across,
 # 10.5 m down: 3.2 m/s).
-A.ledge(-215.2, -212.0, 318.08, "rock", t=0.3)  # (the far wall's slab ends a hair above the floor: cover its top with moss)
+A.ledge(-215.2, -212.0, 318.08, "rock", t=0.3, skin="jardin_floor_garden")  # (the far wall's slab ends a hair above the floor: cover its top with moss; 11-26: it wears the east garden floor's skin, not the fitted kit's plank)
 A.box(-214.4, 319.9, 0.5, 3.8, "root", skin="jardin_root_arm")
 A.beam((-214.4, 321.5), (-218.6, 321.5), t=0.36, kind="root", skin="jardin_root_arm")
 # THE FROG'S HUT HAS A REAL ROOF (note 41; Parker 11-13: "its roof is solid"): moss on the old
@@ -310,8 +310,9 @@ A.box(-233.0, 360.5, 6.0, 20.0, "slime", skin="jardin_stalactite_mass")  # the e
 A.box(-245.9, 352.45, 6.2, 15.9, "slime", skin="jardin_spur")  # the west mass: x -249 .. -242.8, y 344.5 .. 360.4
 A.ledge(-249.0, -242.8, 361.0, "rock", t=0.6, skin="jardin_spur")  # L7, on its top
 ROOTS47 = [(-232.6, 348.4), (-233.9, 348.9), (-235.2, 349.4)]  # the last is 2.2 m by hand from cap 3: out of reach
-for rx, ry in ROOTS47:
-    A.box(rx, (ry + 350.6) / 2, 0.2, 350.6 - ry, "root")
+ROOT_END_SKINS = ["jardin_root_end", "jardin_root_end_b", "jardin_root_end_c"]  # (11-26: three living root ends, not the fitted kit's orange segments)
+for (rx, ry), _sk in zip(ROOTS47, ROOT_END_SKINS):
+    A.box(rx, (ry + 350.6) / 2, 0.2, 350.6 - ry, "root", skin=_sk)
 V47 = (0.0, -3.5)
 lean, power, v = throw(V47, -6.0, 2.7, 2.3)
 cap(-235.6, 345.3, 2.4, lean, power, name="4.7 c1", v_in=V47)

@@ -603,6 +603,10 @@ def dress(A):
     # L7. Both black, glossy sheets with pale runs and slow drips, a wet ring round the foot of each
     # cap's stalk (4.7's play: "slime sheets on both walls").
     skin("jardin_stalactite_mass", -236.0, -230.0, 350.5, 370.5, tone="slick")
+    # The three root ends you go out along under it (a4.py's ROOTS47): three different living roots, each with a worn
+    # cream grab. (The mushroom garden's pass, 11-26: the fitted kit drew them as orange segments.)
+    for (_rx, _ry), _sk in (((-232.6, 348.4), "jardin_root_end"), ((-233.9, 348.9), "jardin_root_end_b"), ((-235.2, 349.4), "jardin_root_end_c")):
+        skin(_sk, _rx - 0.1, _rx + 0.1, _ry, 350.6, tone="root")
     skin("jardin_spur", -249.0, -242.8, 344.5, 361.0, tone="slick")
     # The slot's back wall: rounded wet rock joining the stalactite to the spur 3 m behind you, so
     # there is no black gap behind the caps. Spread flat on it the white mycelium web the caps are
