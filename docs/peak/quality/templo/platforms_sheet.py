@@ -25,18 +25,19 @@ VOID_TOP = 366.0
 
 # ---------------------------------------------------------------- the platforms (path points are the slab's TOP centre)
 # kind: pp = back and forth (eases in and out when it waits, as the game does), circle, stream (wrap: out of the wall, into it)
+A_MAX = 5.0
+def run_v(L):
+    return L / math.sqrt(6.0 * L / A_MAX)
 P = [
-    dict(n=1, name="La Barredora", fam="spine", kind="pp", pts=[(-344, 366), (-424, 370)], v=8.0, wait=1.2, w=4.0, ph=0.0),
-    dict(n=2, name="El Gran Ascensor", fam="spine", kind="pp", pts=[(-428, 370), (-428, 392)], v=6.0, wait=1.0, w=4.0, ph=0.0),
-    dict(n=3, name="La Corriente", fam="spine", kind="stream", pts=[(-419, 392), (-373.75, 392)], v=8.0, gap=1.6, w=4.0, ph=0.0, count=3),
-    dict(n=4, name="El Émbolo", fam="spine", kind="pp", pts=[(-369.25, 392), (-369.25, 399.6)], v=4.0, wait=2.0, w=4.0, ph=0.0),
-    dict(n=5, name="La Rueda", fam="field", kind="circle", c=(-404, 381), r=8.0, v=5.0, w=3.0, ph=0.0),
-    dict(n=6, name="Los Gemelos", fam="field", kind="pp", pts=[(-388, 373), (-388, 389)], v=5.0, wait=0.8, w=3.0, ph=0.0),
-    dict(n=6, name="", fam="field", kind="pp", pts=[(-381, 373), (-381, 389)], v=5.0, wait=0.8, w=3.0, ph=None),   # counterphase
-    dict(n=7, name="El Montacargas", fam="quick", kind="pp", pts=[(-336, 366), (-336, 384)], v=5.0, wait=1.5, w=4.0, ph=0.0),
-    dict(n=8, name="La Lanzadera", fam="quick", kind="once", pts=[(-344, 384), (-353, 384), (-360, 387.3)], v=10.0, w=4.0),
+    dict(n=1, name="La Barredora", kind="pp", pts=[(-344, 366), (-418, 370)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=2, name="La Rueda", kind="circle", c=(-421, 381.85), r=9.0, v=5.0, w=3.0, ph=0.0, count=3),
+    dict(n=4, name="La Vía Larga", kind="pp", pts=[(-403.5, 386), (-356.5, 386)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=5, name="Los Gemelos", kind="pp", pts=[(-352.5, 386), (-352.5, 391)], wait=1.95, w=4.0, ph=0.0),
+    dict(n=5, name="", kind="pp", pts=[(-348, 389), (-348, 396)], wait=1.5, w=4.0, ph=4.85),
+    dict(n=6, name="La Vía Corta", kind="pp", pts=[(-352, 396), (-365.25, 396)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=7, name="El Émbolo", kind="pp", pts=[(-369.25, 396), (-369.25, 399.6)], wait=2.0, w=4.0, ph=0.0),
 ]
-FIXED = {"LA ISLA": (-426, 391.2, -421, 392.0), "ISLA DEL ESTE": (-342, 383.2, -338, 384.0)}
+FIXED = {"LA ISLA": (-410.5, 385.2, -405.5, 386.0)}
 
 def plen(pts):
     return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
@@ -51,6 +52,8 @@ def along(pts, d):
 def ease(f):
     return f * f * (3 - 2 * f)
 def period(p):
+    if p["kind"] == "pp" and "v" not in p:
+        p["v"] = run_v(plen(p["pts"]))
     if p["kind"] == "pp":
         return 2 * (plen(p["pts"]) / p["v"] + p["wait"])
     if p["kind"] == "circle":
@@ -61,6 +64,7 @@ def period(p):
 def at(p, t, k=0):
     """Top centre of the slab at time t (None when a stream slab is inside the wall)."""
     if p["kind"] == "pp":
+        period(p)
         L = plen(p["pts"]); leg = L / p["v"]; w = p["wait"]
         c = (t + p["ph"]) % (2 * (leg + w))
         d = c * p["v"] if c < leg else (L if c < leg + w else (L - (c - leg - w) * p["v"] if c < 2 * leg + w else 0.0))
@@ -68,15 +72,15 @@ def at(p, t, k=0):
             d = ease(d / L) * L
         return along(p["pts"], d)
     if p["kind"] == "circle":
-        a = 2 * math.pi * ((t + p["ph"]) / period(p)) - math.pi / 2
+        a = 2 * math.pi * ((t + p["ph"] + k * period(p) / p.get("count", 1)) / period(p)) - math.pi / 2
         return (p["c"][0] + p["r"] * math.cos(a), p["c"][1] + p["r"] * math.sin(a))
     if p["kind"] == "stream":
         L = plen(p["pts"]); T = period(p)
         d = ((t + p["ph"] + k * T / p["count"]) % T) * p["v"]
         return along(p["pts"], d) if d <= L else None
     return p["pts"][0]
-# the second twin runs half a period behind the first
-P[6]["ph"] = period(P[5]) / 2
+for q in P:
+    period(q)
 
 # ---------------------------------------------------------------- the clearance check: no slab ever inside another's slab or rider space
 def boxes(p, t):
@@ -92,6 +96,8 @@ def boxes(p, t):
 def hit(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 moving = [p for p in P if p["kind"] != "once"]
+for nm, (x0, y0, x1, y1) in FIXED.items():
+    moving.append(dict(name=nm, kind="fixed", pts=[((x0 + x1) / 2, y1)], w=x1 - x0, ph=0.0))
 worst, clashes = 99.0, []
 T = 240.0
 t = 0.0
@@ -109,13 +115,13 @@ while t < T:
 print("clearance check over %d s: %d clashes%s" % (T, len(clashes), (" e.g. " + str(clashes[:4])) if clashes else ""))
 for p in P:
     if period(p):
-        print("  %-18s period %.1f s" % (p["name"] or "twin", period(p)))
+        print("  %-18s period %.1f s  avg %.1f m/s" % (p["name"] or "twin", period(p), p.get("v", 0)))
 
 # ---------------------------------------------------------------- the picture
 X0, X1, Y0, Y1 = -442.0, -298.0, 346.0, 432.0
 PX = 13.0
 MW, MH = (X1 - X0) * PX, (Y1 - Y0) * PX
-PH = 600.0
+PH = 560.0
 W, H = MW, MH + PH
 fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
 fig.patch.set_facecolor("#211B24")
@@ -184,7 +190,7 @@ ax.text(hx + 8.6, 369.6, "pop!", color="#B9A2E8", fontsize=12, fontweight="bold"
 # movement areas: each platform's whole sweep, soft; then its rail; then the slab at one moment
 FAMC = {"spine": GOLD, "field": FIELD, "quick": QUICK}
 for p in P:
-    col = FAMC[p["fam"]]
+    col = FAMC.get(p.get("fam", "spine"), GOLD)
     Tp = period(p) or 1.0
     for k in range(p.get("count", 1)):
         for i in range(160):
@@ -206,36 +212,38 @@ for p in P:
             continue
         ax.add_patch(Rectangle((q[0] - p["w"] / 2, q[1] - 0.8), p["w"], 0.8, fc=GRIP, ec="#E02020", lw=1.4, zorder=6))
 # the stream goes into the wall at its end: show the slot
-ax.add_patch(Rectangle((-375.75, 391.2), 0.0001, 0.8, fc="none", ec="none"))
-ax.text(-374.2, 390.4, "slides into\nthe wall", color=GOLD, fontsize=8, ha="center", va="top", zorder=9)
-ax.text(-419.0, 389.3, "out of\nthe wall", color=GOLD, fontsize=8, ha="center", va="top", zorder=9)
 
 def badge(x, y, n, col):
     ax.add_patch(Circle((x, y), 1.45, fc="#1A1418", ec=col, lw=2.0, zorder=9))
     ax.text(x, y - 0.05, str(n), color=col, fontsize=11.5, fontweight="bold", ha="center", va="center", zorder=10)
 def label(x, y, s, col=INK, ha="left", size=9.2):
     ax.text(x, y, s, color=col, fontsize=size, ha=ha, va="center", zorder=10, bbox=dict(fc="#000000A8", ec="none", pad=2.0))
-badge(-376, 372.4, 1, GOLD); label(-373.8, 372.4, "LA BARREDORA  80 m, 8 m/s (12 at full tilt)")
-badge(-428, 397.5, 2, GOLD); label(-425.8, 397.5, "EL GRAN ASCENSOR  22 m up", size=8.6)
-badge(-398, 395.4, 3, GOLD); label(-395.8, 395.4, "LA CORRIENTE  three slabs streaming east, 8 m/s")
-badge(-363.0, 397.9, 4, GOLD); label(-361.0, 397.9, "EL ÉMBOLO  up into the shaft", size=9)
-badge(-404, 381, 5, FIELD); label(-404, 377.6, "LA RUEDA\n16 m across", FIELD, ha="center", size=8.6)
-badge(-384.5, 386.4, 6, FIELD); label(-384.5, 383.0, "LOS GEMELOS", FIELD, ha="center", size=8.6)
-badge(-340.6, 375.6, 7, QUICK); label(-342.6, 375.6, "EL MONTACARGAS", QUICK, ha="right", size=8.6)
-badge(-351, 381.0, 8, QUICK); label(-349.0, 380.6, "LA LANZADERA  10 m/s, dead stop", QUICK, size=8.6)
-xs, ys = [], []
-for i in range(31):
-    tt = i * 0.03
-    xs.append(-360 - 9.06 * tt); ys.append(388.6 + 4.23 * tt - 1.395 * tt * tt)
-ax.plot(xs, ys, color=QUICK, lw=2.4, ls=(0, (4, 2)), zorder=8)
-ax.annotate("", xy=(xs[-1], ys[-1]), xytext=(xs[-4], ys[-4]), arrowprops=dict(arrowstyle="-|>", color=QUICK, lw=2, mutation_scale=16), zorder=8)
-label(-351.0, 393.0, "let go at the stop: 7 m to the\nplunger, only while it's down", QUICK, ha="center", size=8.4)
-ax.text(-423.5, 394.6, "LA ISLA (rest)", color=GOLD, fontsize=8.6, fontweight="bold", ha="center", zorder=10, bbox=dict(fc="#000000A8", ec="none", pad=1.4))
+# the one way through, drawn over everything
+route = [(-316, 366.4), (-344, 366.4)] + [(-344 + (-418 + 344) * f, 366.4 + 4 * f) for f in (0.5, 1.0)] + [(-420.2, 371.6)]
+for a in range(-75, 16, 6):
+    r = math.radians(a)
+    route.append((-421 + 9 * math.cos(r), 381.85 + 9 * math.sin(r) + 0.4))
+route += [(-409.5, 386.4), (-403.5, 386.4), (-356.5, 386.4), (-352.5, 386.4), (-352.5, 391.4), (-348, 389.4), (-348, 396.4),
+          (-352, 396.4), (-365.25, 396.4), (-369.25, 396.4), (-369.25, 400.4), (-369.25, 403.5)]
+ax.plot([q[0] for q in route], [q[1] + 0.9 for q in route], color="#000000", lw=6.5, alpha=0.35, solid_capstyle="round", solid_joinstyle="round", zorder=11)
+ax.plot([q[0] for q in route], [q[1] + 0.9 for q in route], color=GOLD, lw=3.2, alpha=0.95, solid_capstyle="round", solid_joinstyle="round", zorder=11.5)
+for i in (2, 9, 15, 19, 26):
+    a_, b_ = route[i], route[i + 1]
+    m = ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2 + 0.9)
+    d = (a_[0] + (b_[0] - a_[0]) * 0.4, a_[1] + (b_[1] - a_[1]) * 0.4 + 0.9)
+    ax.annotate("", xy=m, xytext=d, arrowprops=dict(arrowstyle="-|>", color=GOLD, lw=2.2, mutation_scale=18), zorder=12)
+badge(-381, 372.3, 1, GOLD); label(-378.8, 372.3, "LA BARREDORA  74 m, 8 m/s (12 at full tilt)")
+badge(-421, 381.85, 2, GOLD); label(-421, 378.4, "LA RUEDA\n18 m, three slabs", ha="center", size=8.6)
+ax.text(-408, 388.4, "LA ISLA (rest)", color=GOLD, fontsize=8.6, fontweight="bold", ha="center", zorder=13, bbox=dict(fc="#000000A8", ec="none", pad=1.4))
+badge(-384, 389.6, 3, GOLD); label(-381.8, 389.6, "LA VÍA LARGA  47 m, 6 m/s (9 at full tilt)")
+badge(-343.0, 391.6, 4, GOLD); label(-341.0, 391.6, "LOS GEMELOS  swap from one to the other", size=8.8)
+badge(-355.0, 399.0, 5, GOLD); label(-353.0, 399.0, "LA VÍA CORTA", size=8.8)
+badge(-376.4, 396.6, 6, GOLD); label(-378.4, 396.6, "EL ÉMBOLO", ha="right", size=8.8)
 label(-316.0, 364.5, "START: THE DOCK", "#7CE07C", ha="center", size=9)
-label(-386.0, 401.4, "5.3 LOS PISTONES: up the shaft  →", "#7CE07C", ha="center", size=9)
+label(-388.0, 401.4, "5.3 LOS PISTONES: up the shaft  →", "#7CE07C", ha="center", size=9)
 ax.text(-405, 419.0, "EL SALÓN DE LAS LOSAS", color=GOLD, fontsize=22, fontweight="bold", ha="center", zorder=10)
-ax.text(-405, 414.0, "the temple's lower hall: a field of fast platforms over a black void", color=INK, fontsize=11.5, ha="center", zorder=10)
-ax.text(-405, 410.6, "design v2  ·  nothing built  ·  soft bands = where each platform travels", color="#BBAA88", fontsize=10, ha="center", zorder=10)
+ax.text(-405, 414.0, "one way through a hall of fast platforms, over a black void", color=INK, fontsize=11.5, ha="center", zorder=10)
+ax.text(-405, 410.6, "design v3  ·  nothing built  ·  soft bands = where each platform travels", color="#BBAA88", fontsize=10, ha="center", zorder=10)
 
 ax.set_xlim(X0, X1); ax.set_ylim(Y0, Y1); ax.set_aspect("equal")
 ax.set_xticks(range(-440, -297, 10)); ax.set_yticks(range(350, 431, 10))
@@ -256,34 +264,32 @@ def col_text(x, y, items, gap=0.046):
     return y
 left = [
     ("h", "THE IDEA"),
-    ("p", "No maze: just one big hall full of fast stone platforms, each with a long way to travel.\n"
-          "Ride, hop, ride. Under all of it, a black void. Fall in and it pulls you down; a moment later\n"
-          "the First Top Dog spits you out of his mouth onto the dock, back at the start of the hall."),
-    ("h", "THE PLATFORMS  (8 machines, 11 slabs)"),
-    ("p", "1  La Barredora   dock to the far west wall, 80 m low over the void, 8 m/s (12 at full tilt).\n"
-          "2  El Gran Ascensor   up the west wall, 22 m, to La Isla (the rest between 5.1 and 5.2).\n"
-          "3  La Corriente   three slabs stream east out of the west wall, 8 m/s, and slide into the wall\n"
-          "    at the plunger. Step off onto the plunger before yours goes in.\n"
-          "4  El Émbolo   the plunger, up into the piston shaft. Down for 2 s in every 8.\n"
-          "5  La Rueda   a slab riding a 16 m circle.  6  Los Gemelos   two lifts, out of step.\n"
-          "    Both rise to just under La Corriente: hop up to it and skip the west wall.\n"
-          "7  El Montacargas + 8 La Lanzadera   the quick way: a lift, then a catapult that stops dead.\n"
-          "    Let go at the stop and fly 7 m to the plunger, only while it's down."),
+    ("p", "One way through, and every platform is on it. Each machine hands you to the next: nothing to\n"
+          "ride round, nothing to skip. Big rides over the black void; fall, and the First Top Dog spits\n"
+          "you out of his mouth onto the dock, back at the start of the hall."),
+    ("h", "THE WAY UP, IN ORDER  (6 machines, 9 slabs)"),
+    ("p", "1  La Barredora   ride it 74 m west, low over the void.\n"
+          "2  La Rueda   an 18 m wheel of three slabs turning past the Barredora's end. Catch one as it\n"
+          "    sweeps by low and ride it up; step off onto La Isla (the rest: the end of 5.1).\n"
+          "3  La Vía Larga   47 m back east, at mid height.\n"
+          "4  Los Gemelos   two lifts side by side. Ride the first up, step across to the second while\n"
+          "    it waits low, ride it to the top.\n"
+          "5  La Vía Corta   west under the great hall's pier to the plunger.\n"
+          "6  El Émbolo   up into the piston shaft: 5.3 starts at its top."),
 ]
 right = [
-    ("h", "WAYS THROUGH"),
-    ("p", "The big ride:  Barredora, Ascensor, La Isla, Corriente, Émbolo.  About 30 s.\n"
-          "Through the middle:  Barredora, then La Rueda or a Gemelo, hop to the Corriente.\n"
-          "The quick way:  Montacargas, Lanzadera, let go, Émbolo.  About 8 s, D5."),
-    ("h", "MISSES"),
-    ("p", "Every fall in the hall ends in the void and the dock (A).  Falls out of the piston shaft (5.3)\n"
-          "now fall all the way into the void too: dearer than today's (B)."),
+    ("h", "WHAT WENT"),
+    ("p", "The catapult, and the platforms in the middle you could ride round. What's left is all\n"
+          "on the one way."),
     ("h", "CHALLENGES  (the area keeps 11; the Peak keeps 111)"),
-    ("p", "5.1  La Barredora   dock to La Isla   D3 · A\n5.2  La Corriente   La Isla to the shaft   D4 · A"),
+    ("p", "5.1  La Rueda   dock to La Isla   D3 · A\n5.2  Los Gemelos   La Isla to the shaft   D4 · A"),
+    ("h", "MISSES"),
+    ("p", "Every fall ends in the void and the dock (A). 5.3's misses fall to the void too."),
     ("h", "FOR YOU TO CALL"),
     ("c", "1  The camera: one wide shot of the whole hall, or the usual follow camera?\n"
-          "2  Speeds: faster than 8 m/s on the long runs?     3  Keep the quick way (the catapult)?\n"
-          "4  5.3's misses: let them fall to the void, or catch them on a ledge under the shaft?"),
+          "2  Faster? The runs ease in and out at their ends. More speed means longer runs, or a jolt\n"
+          "    at each stop that can throw you off.\n"
+          "3  5.3's misses: let them fall to the void, or catch them on a ledge under the shaft?"),
 ]
 col_text(0.022, 0.955, left)
 col_text(0.51, 0.955, right)
