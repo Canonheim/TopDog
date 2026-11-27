@@ -154,7 +154,8 @@ _rp = [[round(RUEDA_C[0] + RUEDA_R * math.cos(math.radians(-90.0 - 15.0 * k)), 3
 _rT = sum(math.dist(a, b) for a, b in zip(_rp, _rp[1:] + _rp[:1])) / RUEDA_V
 for _k in range(3):
     A.mover("rueda%d" % (_k + 1), _rp[0], [(box_pts(0, 0, 3.0, 0.8), "stone")],
-            {"type": "path", "pts": _rp, "speed": RUEDA_V, "mode": "loop", "phase": round(_k * _rT / 3.0, 3)})
+            {"type": "path", "pts": _rp, "speed": RUEDA_V, "mode": "loop", "phase": round(_k * _rT / 3.0, 3)},
+            model=("templo_losa_rueda", "templo_losa_rueda_b", "templo_losa_rueda_c")[_k])   # (landed 11-27: the three never match)
 A.ledge(a5_dress.ISLA[0], a5_dress.ISLA[1], a5_dress.ISLA[2], "stone", t=0.8, skin="templo_isla")   # LA ISLA
 losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5, model="templo_losa_c")
 losa("tope_e", [(-356.5, 385.6), (-378.0, 385.6)], 9.0, 1.5, clack=(-2.0, 0.0))
@@ -210,7 +211,7 @@ for i in range(9):
 # piece), and the socket grinds and puffs dust half a second before it starts back.
 SOCK = 0.33
 A.solid([(-377.3, 399.6), (-374.9, 399.6), (-374.9, 411.4), (-377.3, 411.4)], "wet", skin="templo_shaft_wall_low")  # rock behind the west sockets (its old skin ran down to 385.5: 11-27)
-for pid, wall, top, ph in PIST:
+for _pi, (pid, wall, top, ph) in enumerate(PIST):
     if wall == "W":
         at, to = (-373.7 - SOCK, top - 0.45), [3.2 + SOCK, 0]
         face, into = -372.0, -1.0
@@ -219,7 +220,7 @@ for pid, wall, top, ph in PIST:
         face, into = -366.5, 1.0
     _p = A.mover(pid, at, [(box_pts(0, 0, 3.4, 0.9), "stone")],
                  {"type": "cycle", "to": to, "t_out": 1.0, "hold_out": 4.0, "t_in": 1.0, "hold_in": 4.0, "phase": ph},
-                 model="temple_piston_jade")  # (the same from both ends: no flip for the east pier's)
+                 model=("temple_piston_jade", "temple_piston_jade_b", "temple_piston_jade_c")[_pi % 3])  # (the same from both ends: no flip for the east pier's; three variants up the shaft, 11-27)
     _p["socket"] = [face, top - 0.45]
     # The socket you can see: a carved frame on the wall's cut face and the dark of the
     # channel in it. (In front of the plane, but over the wall's own rock and nothing else.)
