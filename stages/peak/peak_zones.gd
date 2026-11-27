@@ -587,7 +587,14 @@ func _tick_pipes(c: Climber) -> void:
 		row.next = peak.clock + 1.5
 		var to := Peak.v2(z.to)
 		var vel := Peak.v2(z.get("vel", [0, 0]))
-		splash_at(com, 1.0)
+		# THE VOID (Parker 11-27, the temple's lower hall: "a black void that sucks you in and makes you pop
+		# out of the dog's mouth"): `look: "void"` swallows you in a dark puff and spits you out with a pop.
+		var void_look := str(z.get("look", "")) == "void"
+		if void_look:
+			burst(com, "void", 1.6, Vector2.DOWN)
+			peak.audio.play("wind_gust", com, -2.0, 0.7)
+		else:
+			splash_at(com, 1.0)
 		c.release_all()
 		var p := c.pose()
 		var shift := to - com
@@ -598,6 +605,11 @@ func _tick_pipes(c: Climber) -> void:
 		for b: RigidBody3D in c.bodies.values():
 			b.linear_velocity = Vector3(vel.x, vel.y, 0)
 			b.angular_velocity = Vector3.ZERO
+		if void_look:
+			burst(to, "void", 1.2, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
+			burst(to, "dust", 1.0, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
+			peak.audio.play("puffball_pop", to, 3.0, 0.8)
+			return
 		burst(to, "drops", 1.4, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
 		splash_at(to, 0.8)
 		return
@@ -1867,6 +1879,7 @@ const BURSTS := {
 	"spores": [Color("#F2A040"), 0.8, 22, 1.1, 1.0, 3.2, Vector3(0, 0.8, 0), 70.0, false],
 	"drops": [Color("#BFE4F6"), 0.5, 8, 0.6, 0.6, 2.0, Vector3(0, -6.0, 0), 50.0, false],
 	"frost": [Color("#DFF4FF"), 0.5, 18, 0.7, 0.8, 2.6, Vector3(0, -2.0, 0), 80.0, false],
+	"void": [Color("#160C20"), 3.4, 18, 1.0, 0.6, 2.2, Vector3(0, -2.5, 0), 70.0, true],  # (the temple's void: a dark gulp)
 }
 
 
@@ -1909,8 +1922,8 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	var w := float(r[2]) - float(r[0])
 	var h := float(r[3]) - float(r[1])
 	var acc := Peak.v2(z.accel)
-	if acc.length() < 0.1:
-		return null
+	if acc.length() < 0.1 or str(z.get("look", "wind")) == "none":
+		return null  # (`look: "none"`: a pull you feel and don't see, the temple void's draw)
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(w, h)

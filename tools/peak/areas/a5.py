@@ -3,10 +3,10 @@ A5 EL TEMPLO DEL PRIMER PERRO: the buried temple of the First Top Dog.
   python tools/peak/areas/a5.py
 
 The plan (x negative = west, into the mountain):
-  LOWER HALL  y 366..400   the door (5.1 stairs west), the mask (5.2), the brow walk
+  LOWER HALL  y 348..404   EL SALON DE LAS LOSAS (5.1, 5.2): platforms over a black void (11-27)
   THE WORKS   y 396..430   the piston shaft (5.3) and the gear room (5.4), far west
   GREAT HALL  y 430..450   the champions (5.5) and the censers (5.6), heading back east
-                           over a slick ramp that pours down a drain to the entry floor
+                           over the open lower hall (its slanted floor gone, 11-27)
   GALLERY     y 453        the walk west along the hall's roof (the breath)
   UPPER WORKS y 453..473   the counterweight (5.7), the serpent (5.8), the phantom
                            blocks (5.9), heading east again
@@ -39,10 +39,10 @@ def torch(x, y, rng=10.0, energy=1.6):
 # same with the room's eight points. Only its floor can be stood on.)
 SHELL = a5_dress.SHELL_ROOM
 _n_shell = len(A.solids)
-A.cave(SHELL, {0: "stone",   # the entry floor: every great fall inside the temple ends here
-               7: "stone",   # the frog's room's floor
-               20: None,     # the exit door, onto the well's mouth
-               22: None},    # the entry door, onto the well
+A.cave(SHELL, {0: "stone",   # the dock: the void spits every fall inside the temple out here
+               12: "stone",  # the frog's room's floor
+               25: None,     # the exit door, onto the well's mouth
+               27: None},    # the entry door, onto the well
        default="wet", thick=3.0, skins=a5_dress.SHELL_SKINS_ROOM)
 
 
@@ -88,17 +88,10 @@ A.solid([(-309.1, 484), (-306, 484), (-306, 488.2), (-309.1, 488.2)], "wet", ski
 A.solid([(-309.1, 474), (-306, 474), (-306, 479.3), (-309.1, 479.3)], "wet", skin="templo_exit_door")
 
 # ================================================================ the great masses
-# The great hall's floor: a slick ramp (32 degrees) that is also the lower hall's roof.
-# Its foot stops 5 m short of the hood: that gap is THE DRAIN, 38 m straight down to the
-# entry floor. Every miss in 5.5 and 5.6 goes this way (cost A).
-RAMP0, RAMP1 = (-353.0, 429.0), (-318.0, 407.2)
-A.solid([(-357.2, 429.0), RAMP0, RAMP1, (-318, 404.0), (-357.2, 425.8)], "wet", skin="templo_hall_ramp")
-
-
-def ramp_y(x):
-    return RAMP0[1] + (x - RAMP0[0]) * (RAMP1[1] - RAMP0[1]) / (RAMP1[0] - RAMP0[0])
-
-
+# (The great hall's slanted floor, the slick ramp that was the lower hall's roof and poured every miss
+# in 5.5 and 5.6 down the drain to the entry floor, is gone: Parker 11-27, "remove this slanted part as
+# the above section can just fall down to the below area". A miss up there now falls through the
+# platform hall: onto a platform, or into the void and out on the dock.)
 A.solid([(-366.5, 400), (-357.2, 400), (-357.2, 429.0), (-360.2, 429.0), (-360.2, 411.2), (-366.5, 411.2)], "wet", skin="templo_pier")  # the pier + the gear room's east wall
 A.ledge(-368.2, -360.2, 412.0, "stone", t=0.9, skin="templo_pier_cornice")    # R3: the pier's top and its cornice (the shaft's last step)
 A.ledge(-365.0, -353.0, 430.0, "stone", t=1.0, skin="templo_balcony")    # the hall's west balcony
@@ -122,77 +115,86 @@ A.ledge(-331.5, -323.5, 468.9, "stone", t=1.2, skin="templo_threshold")    # TL:
 A.solid([(-312.5, 457), (-309, 457), (-309, 479.3), (-312.5, 479.3)], "wet", skin="templo_peg_wall")
 A.ledge(-312.5, -305.6, 480.0, "stone", t=0.8, skin="templo_sill")
 
-# ================================================================ 5.1 La Puerta
-# Six giant steps, 2.5 m each, carried by the back wall. Each is a slab 1 m thick: climb the
-# next one's front face. Steps 2, 4 and 5 slide back under the step above when you board
-# them (1.3 m/s: half gone in a second) and scrape you off against its face. Under the
-# stairs runs the drain slope: a miss slides you back to the foot (S).
-STEP_X = -332.0
-for k in range(1, 6):
-    x1 = STEP_X - 3.0 * (k - 1)
-    top = 366.0 + 2.5 * k
-    if k in (2, 4, 5):
-        at = (x1 - 1.5, top - 0.5)
-        A.mover("step%d" % k, at, [(box_pts(0, 0, 3.0, 1.0), "stone")],
-                {"type": "path", "pts": [list(at), [at[0] - 2.6, at[1]]], "speed": 1.3, "mode": "once",
-                 "trigger": "board", "reset": 4.0}, model="temple_step_jade")
-    else:
-        A.ledge(x1 - 3.0, x1, top, "stone", t=1.0, skin="templo_tier_true" if k in (1, 3) else None)
-A.ledge(-354.0, -347.0, 381.0, "stone", t=1.0, skin="templo_landing")    # the sixth step and the landing before the mask
-# (The small slick patches that stood on this area's rest ledges are gone, every one. Parker 11-12: "remove them all they feel like bugs".)
-m51 = []
-for k in range(0, 6):
-    x1 = STEP_X - 3.0 * k          # the next step's front face
-    y = 366.0 + 2.5 * k
-    m51 += [["reach", [x1 + 0.3, y], [x1, y + 1.6]], ["reach", [x1, y + 1.6], [x1 - 0.3, y + 2.5]]]
-A.challenge("5.1", "La Puerta", (-312.0, 366.0), 2, "S", moves=m51)
+# ================================================================ EL SALON DE LAS LOSAS (5.1, 5.2)
+# THE LOWER HALL REMADE (Parker 11-27; design v5, docs/peak/quality/templo/PLATFORMS_v5.png): "an open
+# air maze of moving platforms that [have] large movement areas and go fast", then "not a maze, just a
+# bunch of moving platforms", every one on the one way up ("there is no reason to engage in some parts
+# ... you can just follow the yellow path"), the two long runs pairs "that collide in the middle then
+# separate back and forth", the wheel clockwise, and "usual camera, hard stops nice and fast, fall into
+# void". The way up:
+#   the dock -> LAS BARREDORAS, two slabs driving at each other low over the void, meeting mid-hall
+#   (step across while they touch) -> LA RUEDA, a 9 m wheel of three slabs turning clockwise (catch one
+#   low as it comes down past you, ride it up the west side and over) -> LA ISLA, the rest (5.1 ends)
+#   -> LOS TOPES, the same pair at 386 -> LOS GEMELOS, two lifts side by side (swap from the first's
+#   top to the second's foot) -> LA VIA CORTA, west under the pier -> EL EMBOLO, up into the piston
+#   shaft (5.3 starts at its top).
+# Every back-and-forth stops hard (ease off). Under it all, THE VOID: a body that falls into it is drawn
+# down and taken (a pipe) to the First Top Dog's mouth on the dock, and spat out. The set was checked
+# for clearance (each slab and a standing rider's space against every machine and wall) over 300 s at
+# these speeds and phases: none. Change a speed or a phase and check it again.
 
-# ================================================================ 5.2 La Mascara
-# The First Top Dog's mask, 17 m of it (the face is a card; its features are the holds).
-# The jaw is a lift: board it at the landing's level, ride it 4.5 m up, and take a tooth
-# when it shuts (2.1 m of room is left: it does not bite). Then lip, nostril, cheek, eye,
-# brow. Falls outside the jaw go down the gullet: the drain slope under it, back to the
-# foot of the stairs (B).
-JAW = (-358.15, 380.6)
-jaw_shapes = [(box_pts(0, 0, 4.7, 0.8), "stone")]
-for dx in (-1.9, 1.9):
-    jaw_shapes.append((box_pts(dx, 0.6, 0.5, 0.4), "bone"))       # the two lower fangs
-jaw_shapes.append((box_pts(0, -0.85, 4.4, 0.9), "stone"))            # its chin (the model's, drawn 0.9 m under the lip)
-_jaw = A.mover("jaw", JAW, jaw_shapes, {"type": "cycle", "to": [0, 4.5], "t_out": 3.0, "hold_out": 1.4,
-                                        "t_in": 2.2, "hold_in": 2.4, "phase": 0.0}, model="mask_jaw_jade")
-# (Parker 11-12, riding it: "you should not be behind this part". The jaw's model reaches
-# a metre toward the camera, in front of whoever stands on it. Set back, its front lip is
-# at the climber's own depth and no nearer.)
-_jaw["model_at"] = [0.0, 0.0, -0.6]
-A.solid([(-359.7, 388.6), (-356.7, 388.6), (-356.7, 389.3), (-359.7, 389.3)], "stone", skin="templo_mask_lip")   # the upper lip
-for tx in (-359.3, -358.2, -357.1):
-    A.solid([(tx - 0.25, 388.65), (tx, 387.6), (tx + 0.25, 388.65)], "bone", skin="templo_mask_tooth")              # the upper teeth
-A.hold(-358.9, 391.1, 0.25, "stone", skin="templo_mask_ring")    # nostrils
-A.hold(-357.5, 391.1, 0.25, "stone", skin="templo_mask_ring")
-A.hold(-356.1, 392.3, 0.25, "stone", skin="templo_mask_stud")    # cheekbones
-A.hold(-360.3, 392.3, 0.25, "stone", skin="templo_mask_stud")
-A.ledge(-355.4, -353.0, 393.6, "stone", t=0.5, skin="templo_mask_lid")    # the right eye's rim
-A.ledge(-363.4, -361.0, 393.6, "stone", t=0.5, skin="templo_mask_lid")    # the left eye's rim
-A.ledge(-366.5, -354.2, 396.4, "stone", t=1.2, skin="templo_mask_brow")    # the brow, and the walk west to the pistons
-A.challenge("5.2", "La Máscara", (-349.5, 381.0), 3, "B", moves=[
-    ["reach", [-354.0, 381.0], [-355.8, 381.0]],       # landing to jaw (it waits low 2.4 s)
-    ["reach", [-357.1, 387.6], [-356.7, 389.3]],       # tooth to lip
-    ["reach", [-357.5, 389.3], [-357.5, 391.1]],       # lip to nostril
-    ["reach", [-357.5, 391.1], [-356.1, 392.3]],       # nostril to cheek
-    ["reach", [-356.1, 392.3], [-355.4, 393.6]],       # cheek to eye
-    ["reach", [-354.2, 393.6], [-354.2, 395.4]]])      # eye to the brow's end
+
+def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None):
+    """A slab on a back-and-forth road (pts: its middle's road), stopping hard at each end. `clack`:
+    where, from its middle, it strikes its partner at its far end (a knock and a puff of dust)."""
+    mo = {"type": "path", "pts": [list(p) for p in pts], "speed": speed, "mode": "pingpong", "wait": wait,
+          "ease": False, "phase": phase}
+    if clack:
+        mo["clack"] = list(clack)
+    return A.mover(mid, pts[0], [(box_pts(0, 0, w, 0.8), "stone")], mo)
+
+
+losa("barredora_e", [(-344.0, 365.6), (-379.0, 367.6)], 10.0, 1.5, clack=(-2.0, 0.0))
+losa("barredora_w", [(-418.0, 369.6), (-383.0, 367.6)], 10.0, 1.5)
+# La Rueda: three slabs on a 9 m circle (their tops round (-421, 381.7)), clockwise, 6 m/s.
+RUEDA_C, RUEDA_R, RUEDA_V = (-421.0, 381.3), 9.0, 6.0
+_rp = [[round(RUEDA_C[0] + RUEDA_R * math.cos(math.radians(-90.0 - 15.0 * k)), 3),
+        round(RUEDA_C[1] + RUEDA_R * math.sin(math.radians(-90.0 - 15.0 * k)), 3)] for k in range(24)]
+_rT = sum(math.dist(a, b) for a, b in zip(_rp, _rp[1:] + _rp[:1])) / RUEDA_V
+for _k in range(3):
+    A.mover("rueda%d" % (_k + 1), _rp[0], [(box_pts(0, 0, 3.0, 0.8), "stone")],
+            {"type": "path", "pts": _rp, "speed": RUEDA_V, "mode": "loop", "phase": round(_k * _rT / 3.0, 3)})
+A.ledge(a5_dress.ISLA[0], a5_dress.ISLA[1], a5_dress.ISLA[2], "stone", t=0.8, skin="templo_isla")   # LA ISLA
+losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5)
+losa("tope_e", [(-356.5, 385.6), (-378.0, 385.6)], 9.0, 1.5, clack=(-2.0, 0.0))
+losa("gemelo_1", [(-352.5, 385.6), (-352.5, 390.6)], 5.0, 1.5)
+losa("gemelo_2", [(-348.0, 389.1), (-348.0, 395.6)], 6.5, 1.5, phase=2.5)   # (waits low while the first waits high)
+losa("via_corta", [(-352.0, 395.6), (-366.0, 395.6)], 8.0, 1.5)
+losa("embolo", [(-370.0, 395.6), (-370.0, 399.2)], 4.0, 2.0)
+# THE THRESHOLD: a fixed lip in the piston shaft's mouth, east of the Embolo, under the east pistons: where
+# 5.2 ends and 5.3 starts (a start that is not a moving slab: a warp to 5.3 must not drop you in the void).
+A.ledge(-368.0, -366.5, 399.6, "stone", t=0.8, skin="templo_threshold_shaft")
+A.challenge("5.1", "La Rueda", (-336.0, 366.0), 3, "A", moves=[
+    ["reach", [-342.2, 366.0], [-342.6, 366.0]],           # the dock to the east Barredora
+    ["reach", [-380.9, 368.0], [-381.1, 368.0]],           # across where the pair meet
+    ["reach", [-419.6, 370.05], [-419.7, 371.9]],          # the west Barredora's end up to a wheel slab passing low
+    ["reach", [-411.04, 384.8], [-410.5, 386.0]]])         # off the wheel onto La Isla as it comes down level
+A.challenge("5.2", "Los Gemelos", (-408.0, 386.0), 4, "A", moves=[
+    ["reach", [-405.5, 386.0], [-405.6, 386.0]],           # La Isla to the west Tope
+    ["reach", [-380.1, 386.0], [-379.9, 386.0]],           # across where the Topes meet
+    ["reach", [-354.6, 386.0], [-354.4, 386.0]],           # the east Tope to the first Gemelo
+    ["reach", [-350.5, 391.0], [-350.0, 389.5]],           # the first's top to the second's foot
+    ["reach", [-350.0, 396.0], [-350.1, 396.0]],           # the second's top to the Via Corta
+    ["reach", [-367.9, 396.0], [-368.1, 396.0]],           # the Via Corta to the Embolo
+    ["reach", [-368.1, 399.6], [-367.9, 399.6]]])          # off the Embolo at the top onto the threshold
+# THE VOID: black, a pull you feel and don't see, dark as it closes over you; at its floor the pipe.
+A.zones.append({"type": "pipe", "rect": [-432.0, 348.0, -342.0, 356.0], "to": list(a5_dress.DOG_MOUTH),
+                "vel": [2.6, 3.2], "look": "void"})
+A.wind((-432.0, 348.0, -342.0, 366.0), (0.0, -3.0), look="none")
+A.dark((-432.0, 348.0, -342.0, 362.0), level=0.9)
+# (its black is far back, behind the hall's wall, which stops at the dock's level: a pit with no bottom)
+A.card([(-432, 344), (-342, 344), (-342, 363.4), (-432, 363.4)], z=-11.2, tone="#05030A", edge=False)
+A.card([(-432, 363.4), (-342, 363.4), (-342, 366.0), (-432, 366.0)], z=-11.25, tone="#120A1A", edge=False)
+A.effect("spores", (-432.0, 349.0, -342.0, 365.0), density=0.5, speed=0.6, tone="#3A2650", vel=(0.0, -1.4), round=True)
+A.cam((-432, 348, -313, 404), half_h=8.0)
 
 # ================================================================ 5.3 Los Pistones
-# The shaft x -372..-366.5 over the top of the drain slope. A plunger in the brow's end
+# The shaft x -372..-366.5 over the lower hall. El Embolo (the hall's last slab, 5.2)
 # lifts you 3.6 m to where the walls begin; then nine pistons, 1.2 m apart in height,
 # alternate walls and fire in a wave going up, 2 s apart (period 10 s). Each is out 4 s.
 # The piston 2.4 m above yours on the same wall comes out at chest height 3 s after yours
-# is fully out: that is the shove. Keep one step ahead of it. A fall goes down the 3.2 m
-# slot west of the plunger onto the drain slope and out to the stair foot (B); the
-# plunger and the brow catch the lucky (S).
-PL = (-367.65, 394.4)
-A.mover("plunger", PL, [(box_pts(0, 0, 2.3, 4.0), "stone")],
-        {"type": "cycle", "to": [0, 3.6], "t_out": 2.4, "hold_out": 2.5, "t_in": 2.4, "hold_in": 2.7, "phase": 0.0}, model="temple_plunger_jade")
+# is fully out: that is the shove. Keep one step ahead of it. A fall goes out of the
+# shaft's mouth into the hall: onto the Embolo or the Via Corta if lucky, else the void (A).
 PIST = []   # (id, wall, top y, phase)
 for i in range(9):
     PIST.append(("piston%d" % (i + 1), "W" if i % 2 == 0 else "E", 401.2 + 1.2 * i, (1.9 + 2.0 * i) % 10.0))
@@ -206,7 +208,7 @@ for i in range(9):
 # A hand on a piston going in is let go at the wall's face (the game's rule for any sliding
 # piece), and the socket grinds and puffs dust half a second before it starts back.
 SOCK = 0.33
-A.solid([(-377.3, 399.6), (-374.9, 399.6), (-374.9, 411.4), (-377.3, 411.4)], "wet", skin="templo_shaft_wall_west")  # rock behind the west sockets
+A.solid([(-377.3, 399.6), (-374.9, 399.6), (-374.9, 411.4), (-377.3, 411.4)], "wet", skin="templo_shaft_wall_low")  # rock behind the west sockets (its old skin ran down to 385.5: 11-27)
 for pid, wall, top, ph in PIST:
     if wall == "W":
         at, to = (-373.7 - SOCK, top - 0.45), [3.2 + SOCK, 0]
@@ -230,7 +232,7 @@ for i in range(8):
     xb = -369.7 if i % 2 == 0 else -368.8
     m53.append(["reach", [xa, 401.2 + 1.2 * i], [xb, 402.4 + 1.2 * i]])
 m53.append(["reach", [-368.8, 410.8], [-368.2, 412.0]])
-A.challenge("5.3", "Los Pistones", (-365.0, 396.4), 4, "B", moves=m53)
+A.challenge("5.3", "Los Pistones", (-367.25, 399.6), 4, "A", moves=m53)   # (from the threshold in the shaft's mouth)
 
 # ================================================================ 5.4 Engranajes
 # Four meshing gears zigzag up the gear room. The disc is greased; only the twelve teeth
@@ -265,8 +267,8 @@ A.challenge("5.4", "Engranajes", (-360.9, 412.0), 3, "B", moves=[
 # carries them). Climb one, go out along the east arm to the elbow, take the gilded fist
 # (the forearm itself is a card behind the plane, so the fist hangs free: the only thing
 # inside its 2.3 m circle is the elbow's tip, 1.85 m away, which the reach needs) and
-# fling to the next champion's raised west arm (3 m of forearm and a fist). A miss lands on
-# the ramp, slides to its foot and falls 38 m down the drain to the entry floor (A).
+# fling to the next champion's raised west arm (3 m of forearm and a fist). A miss falls
+# through the lower hall: a platform, or the void and the dock (A).
 
 
 def champion(sx, fy, plinth=True, stump=False):
@@ -309,7 +311,7 @@ A.cam((-366, 404, -309, 450), half_h=13.0, bias=(3.0, -3.0))
 # Three censers stepping up to the east balcony, 4.5 m apart, each swinging 1.6 m either
 # side, with periods 4, 5 and 6 s so they drift in and out of step. Their chains (rods)
 # hold: climb one and reach for the next bob when the two swing together. Under them is
-# the ramp's foot and the drain (A).
+# the dock (A).
 # (Note 50, page 5.6: one censer, the middle one. The first and the third are gone.)
 A.pendulum("censer2", (-320.0, 449.8), 7.8, 11.8, 5.0, phase=0.3, bob=(0.9, 0.8), kind="gold", rod_kind="iron", model="censer_l78_jade")
 A.ledge(-312.8, -309.0, 443.6, "stone", t=0.9, skin="templo_keeper_balcony")               # EB: the east balcony
@@ -479,17 +481,17 @@ A.cam((-312, 356, -296, 384), half_h=11.0, bias=(2.0, -3.0))   # the arrival: th
 # the two strings of paper are a5_dress's now, out of the play space: the mask set 0.5 m further
 # back, the altars in their niches, five banners high on far walls.)
 # ---- torches: about one per 12 m of route, and one wherever a drop wants showing
-for x, y in ((-311.5, 369.3), (-322.0, 369.3), (-338.0, 373.5), (-350.5, 384.0),      # the door, the stairs
-             (-360.0, 399.2), (-369.3, 398.5), (-369.3, 406.5),                        # the brow, the shaft
+for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0),      # the hall (a5_dress's torches)
+             (-408.0, 390.0), (-380.0, 391.0), (-345.0, 392.0),
+             (-360.0, 399.2), (-369.3, 398.5), (-369.3, 406.5),                        # under the pier, the shaft
              (-372.8, 418.0), (-362.2, 426.5),                                         # the gears
              (-362.5, 433.5), (-353.5, 441.0), (-339.5, 441.0), (-311.0, 446.8),       # the hall
              (-320.0, 455.4), (-334.0, 455.4), (-347.0, 455.4),                        # the gallery
              (-364.8, 457.6), (-356.0, 465.2), (-345.5, 465.2),                        # counterweight, serpent
-             (-335.5, 471.0), (-327.0, 471.5), (-311.0, 482.4),                        # blocks, altar, exit
-             (-316.0, 372.0), (-315.5, 400.0)):                                        # the drain's foot and throat
+             (-335.5, 471.0), (-327.0, 471.5), (-311.0, 482.4)):                       # blocks, altar, exit
     torch(x, y)
-A.light(-362.2, 394.6, color="#7CF0C8", rng=5.0, energy=1.4, flicker=False)             # the mask's jade eyes
-A.light(-354.2, 394.6, color="#7CF0C8", rng=5.0, energy=1.4, flicker=False)
+for _dx in (-4.05, 3.95):                                                                # the First Top Dog's jade eyes
+    A.light(a5_dress.DOG[0] + _dx, a5_dress.DOG[1] + 14.4, color="#7CF0C8", rng=5.0, energy=1.4, flicker=False)
 # (the altar's fire sits in the altar's bowl now, and the sacrifice stone's bowl burns too: placed
 # with the dress below)
 for x, y in ((-320.0, 442.0), (-303.0, 483.2), (-297.1, 483.2)):
@@ -497,22 +499,17 @@ for x, y in ((-320.0, 442.0), (-303.0, 483.2), (-297.1, 483.2)):
 A.light(-300.0, 476.0, color="#FFB050", rng=14.0, energy=1.0, z=2.5, flicker=True)     # the well's throat, lit: see the drop
 A.light(-302.0, 372.0, color="#FFB050", rng=12.0, energy=1.0, z=2.5, flicker=True)     # the arrival
 # ---- air
-A.effect("dust", (-366, 404, -309, 450), density=0.35)
+A.effect("dust", (-357, 366, -309, 450), density=0.35)
 A.effect("embers", (-328, 438, -312, 450), density=0.5)
 A.effect("embers", (-306, 478, -294, 494), density=0.7)
-A.effect("drips", (-349, 381, -347, 396), density=0.4)
 A.effect("drips", (-313, 444, -311.8, 450), density=0.4)
-A.effect("steam", (-318, 366, -313, 372), density=0.2)      # dust kicked up where the drain lands
 # (a5_dress item 9, the ones the effect kinds can show)
 A.effect("spores", (-312.0, 366.0, -305.0, 372.0), density=0.4, speed=0.5, tone="#E6EFC4")  # the garden's spores drifting in at the door (5.1)
-A.effect("drips", (-359.4, 381.5, -357.0, 387.6), density=0.5)                            # a slow drip from the upper teeth into the gullet (5.2)
-A.effect("dust", (-372.0, 396.0, -366.5, 412.0), density=0.3, speed=0.5)                  # grit trickling down the throat (5.3)
+A.effect("dust", (-372.0, 399.6, -366.5, 412.0), density=0.3, speed=0.5)                  # grit trickling down the throat (5.3)
 A.effect("drips", (-365.0, 412.5, -364.2, 414.0), density=0.8, tone="#2A2420")            # grease off the lowest wheel (5.4)
 for _fx in (-360.0, -354.0, -348.0):
     A.effect("drips", (_fx - 0.15, 459.6, _fx + 0.15, 463.5), density=0.6)                # a drip off each fang (5.8)
 # ---- cameras for the rest (the flings have their own above)
-A.cam((-356, 363, -313, 386), half_h=6.5)                    # the door and the stairs
-A.cam((-366.5, 376, -350, 400), half_h=8.5, bias=(0.0, 1.0)) # the mask, whole
 A.cam((-374.5, 396, -366.5, 412), half_h=6.5)                # the pistons
 A.cam((-374.5, 412, -360, 434), half_h=7.5)                  # the gears
 A.cam((-352, 452, -312.8, 457.5), half_h=5.0)                # the gallery
@@ -531,8 +528,6 @@ A.follow("templo_pan_hanger", (-360.75, 451.6), "cw_b", "ride")
 # gullet's counterweight goes down as the jaw comes up (its chain stretching), and the drum's
 # mallet lifts before each count of the blocks' bar and strikes on it, hardest on the first.
 A.follow("templo_scale_beam", (-357.78, 456.0), "cw_a", "tip", rise=3.0, span=5.95)
-A.follow("counterweight_hung", (-358.15, 386.4), "jaw", "ride", scale=-1.0)
-A.follow("counterweight_chain", (-358.15, 387.5), "jaw", "hang", scale=-1.0, len=2.2)
 A.follow("templo_mallet_arm", a5_dress.MALLET, None, "mallet", period=5.0, count=COUNT, lift=0.8)
 
 # The engine's `cycle` clock reads t + phase (a phase ADVANCES a mover). This file was
@@ -546,7 +541,7 @@ for _m in A.movers:
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
 # the body's grey-tan, or the sky.
-A.card([(-386, 356), (-305, 356), (-305, 494), (-386, 494)], z=-11.6, tone="back3", edge=False)
+A.card([(-440, 344), (-305, 344), (-305, 494), (-440, 494)], z=-11.6, tone="back3", edge=False)   # (west and down with the lower hall, 11-27)
 
 if __name__ == "__main__":
     A.save()

@@ -93,9 +93,9 @@ Teaches: timing on machines. Ends at the well's mouth, the third crossing.
 
 | Id | Name | What | D | Miss |
 |---|---|---|---|---|
-| 5.1 | La Puerta | Giant steps, 2.5 m each. Three of them slide back into the wall a second after you land. | D2 | S |
-| 5.2 | La Máscara | The First Top Dog's mask, three storeys tall. Eye sockets, nose and teeth are the holds. The jaw opens and shuts: ride it up. | D3 | B |
-| 5.3 | Los Pistones | A shaft where stone pistons push out of both walls in turn. They're your steps, and they'll shove you off. | D4 | B |
+| 5.1 | La Rueda | (Remade 11-27: the lower hall is a hall of fast platforms over a black void.) Las Barredoras, two slabs that drive at each other low over the void and meet mid-hall with a clack: step across while they touch. Then La Rueda, a 9 m wheel of three slabs turning clockwise: catch one low, ride it up and over, step off onto La Isla. | D3 | A |
+| 5.2 | Los Gemelos | Los Topes (the same meeting pair, higher), then Los Gemelos, two lifts side by side: swap from the first's top to the second's foot. La Vía Corta west under the pier, and El Émbolo up into the piston shaft. Every slab stops hard. A fall anywhere is the void: it swallows you and the First Top Dog spits you out of his mouth on the dock. | D4 | A |
+| 5.3 | Los Pistones | A shaft where stone pistons push out of both walls in turn. They're your steps, and they'll shove you off. (From El Émbolo's top; a fall drops out into the hall, 11-27.) | D4 | A |
 | 5.4 | Engranajes | Four meshing gears, each turning against the last. The teeth are holds. | D3 | B |
 | 5.5 | El Salón de los Campeones | The hall of statues: champions with arms raised. Fling from one statue's arm to the next, 6 to 8 m. F2 to F3. | D4 | A |
 | 5.6 | Incensarios | Three swinging censers, out of step with each other. | D4 | A |

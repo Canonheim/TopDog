@@ -1688,6 +1688,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 						d = 0.0
 					if bool(mo.get("ease", true)) and wait > 0.0:
 						d = _ease(d / total) * total
+					m["far_now"] = cyc >= leg and cyc < leg + wait  # (at its far end: `clack` below)
 				"once":
 					var trig := str(mo.get("trigger", "board"))
 					if not m.run and float(m.arrived) < 0.0:
@@ -1772,6 +1773,18 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				m.dist = d
 			var at: Array = _along(m, d)
 			m.offset = (at[0] as Vector2) - (m.home as Vector2)
+			if mo.has("clack"):
+				# THE PAIRS MEET (Parker 11-27, the temple's lower hall: "two platforms that collide in the
+				# middle then separate back and forth", "hard stops nice and fast"): the moment a back-and-forth
+				# slab reaches its far end it strikes its partner there, a knock of stone and a puff of dust
+				# at `clack` (metres from its middle). One of each pair carries it.
+				var far_now := bool(m.get("far_now", false))
+				if far_now and not bool(m.get("far_was", false)):
+					var ck: Array = mo.clack
+					var hit_p := (at[0] as Vector2) + Vector2(float(ck[0]), float(ck[1]))
+					peak.zones.burst(hit_p, "dust", 1.1, Vector2.UP)
+					peak.audio.play("rock_hit", hit_p, 2.0)
+				m["far_was"] = far_now
 			if bool(mo.get("tilt", false)):
 				var dir: Vector2 = at[1]
 				var want := atan2(dir.y, dir.x)

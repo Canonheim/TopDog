@@ -275,15 +275,27 @@ SHELL_SKINS = {
     13: "templo_east_wall",         # the temple's face of the well's west wall (item 7a)
 }
 # The same shell with the frog's room cut into the west wall (FOR THE AREA FILE item 6c).
-SHELL_ROOM = [(-309, 366), (-342, 366), (-372, 385.5), (-372, 411), (-374.5, 414.5), (-374.5, 434),
+# THE LOWER HALL REMADE (Parker 11-27, design v5, docs/peak/quality/templo/PLATFORMS_v5.png): La Puerta's
+# stairs, the mask and the chute are gone. The hall runs west to -432 over a black void (its floor at 348,
+# where the void's pipe takes a falling body to the First Top Dog's mouth on the dock), its roof at 404,
+# with the piston shaft's west wall hanging down to 399.6 over the plunger's mouth.
+SHELL_ROOM = [(-309, 366), (-342, 366), (-342, 348), (-432, 348), (-432, 404), (-377.3, 404), (-377.3, 399.6),
+              (-372, 399.6), (-372, 411), (-374.5, 414.5), (-374.5, 434),
               (-366, 434), (-366, 455), (-368.8, 455), (-368.8, 457), (-368.3, 457), (-368.3, 457.8),
               (-366.5, 457.8), (-366.5, 457), (-366, 457), (-366, 466.5), (-341, 466.5), (-341, 473),
               (-323.5, 473), (-323.5, 484), (-309, 484), (-309, 479), (-309, 382)]
-SHELL_SKINS_ROOM = {0: "templo_entry_floor", 1: "templo_chute", 2: "templo_shaft_wall_west",
-                    3: "templo_gear_wall_west", 4: "templo_gear_wall_west", 5: "templo_gear_roof",
-                    15: "templo_serpent_roof", 16: "templo_stair_roof", 17: "templo_stair_roof",
-                    18: "templo_altar_roof", 19: "templo_altar_roof", 21: "templo_east_wall"}
-SHELL_SKINS_ROOM.update({e: "templo_west_wall" for e in range(6, 15)})   # the room cut in its skin
+SHELL_SKINS_ROOM = {0: "templo_entry_floor", 1: "templo_dock_face", 2: "templo_void_floor",
+                    3: "templo_salon_wall_west", 4: "templo_salon_roof", 5: "templo_shaft_stub", 6: "templo_shaft_stub",
+                    7: "templo_shaft_wall_low",
+                    8: "templo_gear_wall_west", 9: "templo_gear_wall_west", 10: "templo_gear_roof",
+                    20: "templo_serpent_roof", 21: "templo_stair_roof", 22: "templo_stair_roof",
+                    23: "templo_altar_roof", 24: "templo_altar_roof", 26: "templo_east_wall"}
+SHELL_SKINS_ROOM.update({e: "templo_west_wall" for e in range(11, 20)})   # the room cut in its skin
+# The new hall's pieces (a5.py's EL SALON DE LAS LOSAS): La Isla, the rest between 5.1 and 5.2, and the
+# First Top Dog's head behind the dock, whose open mouth the void spits you out of.
+ISLA = (-410.5, -405.5, 386.0)
+DOG = (-325.5, 366.0)             # the head's origin: its chin's bottom, on the dock
+DOG_MOUTH = (-325.5, 369.6)       # where the void's pipe puts you, in front of the open mouth
 
 # Lights for a5.py (FOR THE AREA FILE item 2), filled by dress(): x, y (and z for the torches).
 TORCHES = []
@@ -379,8 +391,13 @@ def dress(A):
     # Each piece painted for its place (FOR THE AREA FILE item 5a): pale fitted stone where it is
     # held, polished black with pale runs where it is not.
     skin("templo_entry_floor", -342.02, -308.98, 363.0, 366.0)                  # the dish under the drain drawn on it (x -318 .. -313)
-    skin("templo_chute", -373.65, -341.98, 363.47, 385.51, tone="slick")
-    skin("templo_shaft_wall_west", -377.3, -372.0, 385.48, 411.4, tone="slick")  # with the rock behind the west sockets (line 183)
+    skin("templo_shaft_wall_low", -377.3, -372.0, 399.6, 411.4, tone="slick")    # with the rock behind the west sockets (the old
+    # templo_shaft_wall_west ran down to 385.5 over the chute: a new one for the shaft that ends at 399.6, 11-27)
+    # (the remade lower hall's: the dock's face down into the void, the hall's west wall and roof, the
+    # shaft's stub over the plunger's mouth; the void's floor is never seen)
+    skin("templo_dock_face", -345.0, -342.0, 345.0, 366.0, tone="slick")
+    skin("templo_salon_wall_west", -435.0, -432.0, 345.0, 407.0, tone="slick")
+    skin("templo_salon_roof", -432.0, -377.3, 404.0, 407.0, tone="slick")
     skin("templo_gear_wall_west", -377.5, -371.99, 409.24, 434.02, tone="slick")
     skin("templo_gear_roof", -374.52, -365.98, 434.0, 437.0, tone="slick")
     skin("templo_west_wall", -369.0, -366.0, 433.98, 466.52, tone="slick")      # the frog's room cut in it (item 6c)
@@ -389,42 +406,29 @@ def dress(A):
     skin("templo_altar_roof", -326.5, -308.98, 472.98, 487.0, tone="slick")
     skin("templo_east_wall", -309.0, -306.0, 381.98, 479.02, tone="slick")
 
-    # ============================================================ 5.1 La Puerta
-    # The entry hall's back wall (also 5.2's hall end wall): wall bays of pale fitted blocks painted
-    # in long courses, the carved band at 371.8, 377.6 and 383.4, 6 m back in brown shadow; it runs the
-    # whole width and out of the top (note 51): its top follows the great hall's ramp's underside
-    # ((-357.2, 425.8) down to (-318, 404)), level at 426 west of x -357.2 behind the pier, the shaft
-    # and the mask; open over the drain's slot (x -318 .. -313), where the fall strip goes on up.
-    back("templo_entry_back_wall", -372.0, -309.0, ENTRY, 426.0, -6.0, -7.0, tone="back3")
-    # The paving carried back to the wall, the chute's polished slope carried back under the platform.
+    # ============================================================ EL SALON DE LAS LOSAS (5.1, 5.2)
+    # (Parker 11-27: the stairs and the mask gone; a hall of moving platforms over a black void.) Its back
+    # wall: the old entry hall's wall carried west over the whole hall as the stand-in, 6 m back, and the
+    # great hall's far wall carried down to the dock, now that the hall's slanted floor is gone. The
+    # dock (the paving carried back) stays; the void's back is black (a5.py's cards).
+    back("templo_entry_back_wall", -432.0, -357.2, 366.0, 404.0, -6.0, -7.0, tone="back3")   # (over the void: nothing, black)
     back("templo_floor_back", -342.0, -309.0, 363.0, ENTRY, -1.25, -6.0, tone="rock2")
-    back("templo_chute_back", -372.0, -342.0, 363.0, 385.5, -1.25, -6.0, tone="back")
-    # Two stepped arch doorways, a stone pug plaque over each and a banner high above (the low string
-    # of cut paper and the 6 m mask go).
-    for x in (-327.5, -321.5):
-        arch(x, ENTRY, ENTRY_FACE)
-        plaque(x, 372.55, 1.5, ENTRY_FACE)
-        banner(x, 382.2, ENTRY_FACE)
-    # The fall strip, lower run: a carved strip 5 m wide of bones tumbling, up the back wall behind
-    # the drain's landing and out of the top (the upper run is 5.6's, on the great hall's far wall).
-    back("templo_fall_strip_low", -318.0, -313.0, ENTRY, 404.0, -5.6, -6.0, tone=STONE)
-    # Three broken forearms at its foot, lying back against the wall (two flat, one across them).
+    skin("templo_isla", ISLA[0], ISLA[1], ISLA[2] - 0.8, ISLA[2])
+    # The First Top Dog: the great mask, moved from the old hall to stand over the dock, set back so its
+    # face is behind you; its mouth open on the gullet. The void spits you out of it (a5.py's pipe).
+    A.deco("mask_first_dog", DOG[0], DOG[1], z=-3.4, scale=2.1, size=(9.0, 10.0, 2.0), tone="accent")
+    A.deco("templo_gullet", DOG[0], DOG[1], z=-3.5, size=(4.7, 8.4, 3.0), tone="back3")
+    for dx in (-4.05, 3.95):
+        A.deco("templo_jade_eye", round(DOG[0] + dx, 2), round(DOG[1] + 13.85, 2), z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
+    # Torches on the hall's back wall along the way: the dock, the Barredoras' meeting, the wheel, La
+    # Isla, the Topes' meeting, the Gemelos.
+    for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0), (-408.0, 390.0),
+                 (-380.0, 391.0), (-345.0, 392.0)):
+        torch(x, y, ENTRY_FACE if x < -357.2 else HALL_FACE)
     forearm(-316.8, ENTRY, -2.6)
     forearm(-314.4, ENTRY, -2.2, rot=-2.0)
     forearm(-316.05, 366.45, -2.4, rot=14.0)
-    # The platform the mask sits on: its body right behind the tiers, each tier the front edge of a
-    # terrace running 4 m back; on its face under each tier the carved band; its foot follows the
-    # chute; three slots cut along its face where the slot linings sit (made in place).
-    back("templo_platform", -354.0, -332.0, ENTRY, 381.0, -1.3, -5.5, tone=STONE)
-    # The three slots the false tiers ride in, lined with bronze: 5.7 m long, the 3 m the tier fills
-    # and 2.6 m of empty channel west of it, which shows how far it goes.
-    for x, top in _FALSE:
-        A.deco("templo_tier_slot", round(x - 2.85, 2), round(top - 1.1, 2), z=-1.825, size=(5.7, 1.15, 1.15), tone=BRONZE)
-    # The true tiers and the landing: their fronts carved deep and pale, pug faces and belts, bonded
-    # into the platform (skins); the chute's polish is on its skin.
-    skin("templo_tier_true", -335.0, -332.0, 367.5, 368.5)
-    skin("templo_tier_true", -341.0, -338.0, 372.5, 373.5)
-    skin("templo_landing", -354.0, -347.0, 380.0, 381.0)
+
     # The door through the well's wall (the join, 4 to 5): the doorway's side, the same pale blocks,
     # its head stepping out to carry the beam; the doorstep (skin: moss in its joints and three pale
     # bell sprouts drawn on it, the garden's); the beam and its corbel (skin), a chain boss under it
@@ -438,64 +442,20 @@ def dress(A):
     A.deco("jardin_root_flat", -305.8, 369.5, z=-1.34, rot=-50.6, scale=0.45, size=(0.7, 8.5, 0.4), tone="root")
     # The hood over the door (skin): polished black, the drain's east side.
     skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick")
-    # Torches: four on the back wall along the floor; the fifth on the platform's face, in a shallow
-    # torch niche cut into it (its face is 1.3 m behind: page 5.1 asks for both).
-    for x, y in ((-324.5, 369.0), (-311.5, 369.0), (-319.6, 371.0), (-330.0, 369.0)):
-        torch(x, y, ENTRY_FACE)
-    torch(-336.5, 368.0, -1.75)
-    sprig(-340.0, 383.0, ENTRY_FACE)
-    sprig(-311.8, 375.5, ENTRY_FACE)
     # Foreground: the low balustrade along the paving's front edge, a step down, its top below the floor.
     A.deco("templo_balustrade", -321.0, 364.9, z=1.45, size=(20.0, 0.8, 0.3), tone=STONE)
-
-    # ============================================================ 5.2 La Mascara
-    # (The hall's end wall is 5.1's back wall.) The great mask (the kit's, made 9 x 10 x 2, drawn at
-    # 21 m as today): terracotta, jade and cream, the ears and crown above the brow; set back so its
-    # whole face is 1.3 m behind you (FOR THE AREA FILE items 3 and 7c). Origin: its chin's bottom.
-    A.deco("mask_first_dog", -358.15, 380.2, z=-3.4, scale=2.1, size=(9.0, 10.0, 2.0), tone="accent")
-    # The gullet in its open mouth: black inside, a stepped throat going back and down to the chute;
-    # far back in it the jaw's counterweight, a 1 m stone block on a thick bronze chain.
-    A.deco("templo_gullet", -358.15, 380.2, z=-3.5, size=(4.7, 8.4, 3.0), tone="back3")
-    A.deco("counterweight_hung", -358.15, 386.4, z=-4.2, scale=0.62, size=(1.6, 1.71, 1.0), tone="iron")   # origin: its hanging point
-    A.deco("counterweight_chain", -358.15, 387.5, z=-4.2, size=(0.32, 2.2, 0.32), tone="iron")         # (stretched to its span; origin its middle)
-    # The jaw's two slots, one either side of the mouth, lined with bronze, 6.5 m tall.
-    for x in (-360.775, -355.525):
-        A.deco("templo_jaw_slot", x, 379.8, z=-1.65, size=(0.45, 6.5, 0.8), tone=BRONZE)
-    # The two jade eyes in the sockets, lit from inside (a5.py's jade lights).
-    for x in (-362.2, -354.2):
-        A.deco("templo_jade_eye", x, 394.05, z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
-    # The holds (skins): bone white with gold tips, rims and lines, each on a stem out of the face.
-    skin("templo_mask_lip", -359.7, -356.7, 388.6, 389.3, tone="bone")
-    for tx in (-359.3, -358.2, -357.1):
-        skin("templo_mask_tooth", tx - 0.25, tx + 0.25, 387.6, 388.65, tone="bone")
-    for x, y in ((-358.9, 391.1), (-357.5, 391.1)):
-        skin("templo_mask_ring", x - 0.25, x + 0.25, y - 0.25, y + 0.25, tone="bone")
-    for x, y in ((-356.1, 392.3), (-360.3, 392.3)):
-        skin("templo_mask_stud", x - 0.25, x + 0.25, y - 0.25, y + 0.25, tone="bone")
-    skin("templo_mask_lid", -355.4, -353.0, 393.1, 393.6, tone="bone")
-    skin("templo_mask_lid", -363.4, -361.0, 393.1, 393.6, tone="bone")
-    skin("templo_mask_brow", -366.5, -354.2, 395.2, 396.4, tone="bone")
-    # Torches: two on the wall east of the mask, one west of it.
-    for x, y in ((-348.0, 384.0), (-348.0, 393.0), (-368.6, 391.0)):
-        torch(x, y, ENTRY_FACE)
 
     # ============================================================ 5.3 Los Pistones
     # The shaft's back wall: fitted blocks a shade browner than the bolts, 2.2 m behind you, dry and
     # carved, down behind the throat, east under the pier behind the walk (the carved band along its
     # top, 399.2 .. 400) and up to the gear room (note 51).
-    back("templo_shaft_back_wall", -374.5, -354.0, 390.0, 412.0, -2.2, -2.7, tone="back2")
-    # The brow walk carried back to it under the pier.
-    back("templo_brow_back", -366.5, -354.2, 395.2, 396.4, -1.25, -2.2, tone=STONE)
+    back("templo_shaft_back_wall", -374.5, -354.0, 399.6, 412.0, -2.2, -2.7, tone="back2")
     # Nine tracks: each piston's back half runs in a bronze-lined track across the back wall, ending
     # in a bronze stop exactly where that piston's tip stops (the east ones flipped).
     for t in _PW:
         A.deco("templo_piston_track", -370.4, round(t - 0.95, 2), z=-1.725, size=(3.2, 1.0, 0.95), tone=BRONZE)
     for t in _PE:
         A.deco("templo_piston_track", -368.1, round(t - 0.95, 2), z=-1.725, flip=True, size=(3.2, 1.0, 0.95), tone=BRONZE)
-    # The plunger's guide: a slot 3.6 m taller than the plunger; the empty part shows its lift.
-    A.deco("templo_plunger_guide", -367.65, 392.4, z=-1.725, size=(1.3, 7.7, 0.95), tone=BRONZE)
-    # An offering niche beside the plunger at head height.
-    niche(-365.3, 397.6, SHAFT_FACE)
     # The walls (skins: edge 2's and the pier's) are the only polished black in the shaft; the pier
     # and its cornice, the shaft's last step.
     skin("templo_pier", -366.5, -357.2, 400.0, 429.0, tone="slick")
@@ -532,16 +492,14 @@ def dress(A):
     # The great hall's far wall (also 5.6's): wall bays from the ramp to the roof, 9 m back, brown
     # with shadow, the carved band at three heights; on east behind the keeper's balcony and the
     # chain to the well's wall (note 51); left plain behind the censer's swing (5.6).
-    back("templo_hall_far_wall", -366.0, -309.0, 404.0, GALLERY, HALL_FACE, -10.0, tone="back3")
+    back("templo_hall_far_wall", -366.0, -309.0, ENTRY, GALLERY, HALL_FACE, -10.0, tone="back3")   # (down to the dock: the ramp is gone, 11-27)
     # The ramp carried back to it: polished black with long pale scrapes, the lower hall's ceiling
     # painted on its underside; the gallery floor carried back over it as the hall's roof, the two
     # slots cut through all the way back (the far wall shows through them).
-    back("templo_ramp_back", -357.2, -318.0, 404.0, 429.0, -1.25, HALL_FACE, tone="back")
     back("templo_gallery_back", -352.0, -312.8, 450.0, GALLERY, -1.25, HALL_FACE, tone="back2")
     # The west balcony carried back to the wall behind it.
     back("templo_balcony_back", -365.0, -353.0, 429.0, BALCONY, -1.25, GEAR_FACE, tone=STONE)
     skin("templo_balcony", -365.0, -353.0, 429.0, BALCONY)
-    skin("templo_hall_ramp", -357.2, -318.0, 404.0, 429.0, tone="slick")
     # The far rank: two champions the same size and stone, arms down and whole, belts at the waist,
     # in tall stepped niches, browner; a banner over each, torches either side of each niche.
     for x, y in ((-353.5, 431.5), (-339.5, 432.0)):
@@ -566,8 +524,8 @@ def dress(A):
     # The two great pilasters rising from the ramp behind you, stepped heads reaching forward to carry
     # the plinths (skins); their feet cut to the ramp's 32 degrees (origin: the middle of the x span
     # at the shaft's east foot on the ramp). The third's is 5.6's last solid thing before the drain.
-    A.deco("templo_pilaster_short", -347.0, round(ramp_y(-345.7), 2), z=-1.95, size=(3.8, 5.4, 1.3), tone=STONE)
-    A.deco("templo_pilaster_tall", -331.5, round(ramp_y(-330.2), 2), z=-1.95, size=(3.8, 17.0, 1.3), tone=STONE)
+    # (the two pilasters that rose from the ramp to carry the plinths went with the ramp, 11-27: the
+    # plinths are the back wall's to carry)
     skin("templo_plinth", -348.3, -345.7, 429.8, 431.0)
     skin("templo_plinth", -332.8, -330.2, 431.8, 433.0)
     # The first champion's forearm on the balcony behind its feet, against the wall.
