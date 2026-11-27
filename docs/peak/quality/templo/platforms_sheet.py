@@ -29,9 +29,11 @@ A_MAX = 5.0
 def run_v(L):
     return L / math.sqrt(6.0 * L / A_MAX)
 P = [
-    dict(n=1, name="La Barredora", kind="pp", pts=[(-344, 366), (-418, 370)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=1, name="Barredora east", kind="pp", pts=[(-344, 366), (-379, 368)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=1, name="Barredora west", kind="pp", pts=[(-418, 370), (-383, 368)], wait=1.5, w=4.0, ph=0.0),
     dict(n=2, name="La Rueda", kind="circle", c=(-421, 381.85), r=9.0, v=5.0, w=3.0, ph=0.0, count=3),
-    dict(n=4, name="La Vía Larga", kind="pp", pts=[(-403.5, 386), (-356.5, 386)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=3, name="Tope west", kind="pp", pts=[(-403.5, 386), (-382, 386)], wait=1.5, w=4.0, ph=0.0),
+    dict(n=3, name="Tope east", kind="pp", pts=[(-356.5, 386), (-378, 386)], wait=1.5, w=4.0, ph=0.0),
     dict(n=5, name="Los Gemelos", kind="pp", pts=[(-352.5, 386), (-352.5, 391)], wait=1.95, w=4.0, ph=0.0),
     dict(n=5, name="", kind="pp", pts=[(-348, 389), (-348, 396)], wait=1.5, w=4.0, ph=4.85),
     dict(n=6, name="La Vía Corta", kind="pp", pts=[(-352, 396), (-365.25, 396)], wait=1.5, w=4.0, ph=0.0),
@@ -118,7 +120,7 @@ for p in P:
         print("  %-18s period %.1f s  avg %.1f m/s" % (p["name"] or "twin", period(p), p.get("v", 0)))
 
 # ---------------------------------------------------------------- the picture
-X0, X1, Y0, Y1 = -442.0, -298.0, 346.0, 432.0
+X0, X1, Y0, Y1 = -442.0, -298.0, 346.0, 452.0
 PX = 13.0
 MW, MH = (X1 - X0) * PX, (Y1 - Y0) * PX
 PH = 560.0
@@ -137,6 +139,8 @@ def keep_solid(s):
     ys = [p[1] for p in s["pts"]]
     if s.get("skin") in KEEP_SKINS:
         return True
+    if s.get("skin") == "templo_hall_ramp":
+        return False
     if s.get("skin") == "templo_shaft_wall_west" and min(ys) < 399:
         return False
     return min(ys) >= 399.0 or s.get("skin") in ("templo_hall_ramp", "templo_pier")
@@ -146,8 +150,8 @@ t5["statues"], t5["challenges"], t5["cards"], t5["spawners"] = [], [], [], []
 t5["entry"], t5["exit"] = [9999, 9999], [9999, 9999]
 for s in st["solids"]:
     ax.add_patch(MPoly(s["pts"], closed=True, fc=SLICK, ec="none", alpha=0.6, zorder=0.4))
-hall = [(-432, 350), (-342, 350), (-342, 366), (-309, 366), (-309, 382), (-313, 384), (-313, 404), (-318, 404),
-        (-357.2, 425.8), (-357.2, 400), (-366.5, 400), (-366.5, 412), (-372, 412), (-372, 404), (-432, 404)]
+hall = [(-432, 350), (-342, 350), (-342, 366), (-309, 366), (-309, 382), (-313, 384), (-313, 452), (-357.2, 452),
+        (-357.2, 400), (-366.5, 400), (-366.5, 412), (-372, 412), (-372, 404), (-432, 404)]
 ax.add_patch(MPoly(hall, closed=True, fc=AIR, ec="none", zorder=0.6))
 ax.add_patch(MPoly(hall, closed=True, fc="#FFFFFF", ec="none", alpha=0.035, zorder=0.61))
 preview.draw_area(ax, t5, labels=False, light=True)
@@ -219,35 +223,46 @@ def badge(x, y, n, col):
 def label(x, y, s, col=INK, ha="left", size=9.2):
     ax.text(x, y, s, color=col, fontsize=size, ha=ha, va="center", zorder=10, bbox=dict(fc="#000000A8", ec="none", pad=2.0))
 # the one way through, drawn over everything
-route = [(-316, 366.4), (-344, 366.4)] + [(-344 + (-418 + 344) * f, 366.4 + 4 * f) for f in (0.5, 1.0)] + [(-420.2, 371.6)]
+route = [(-316, 366.4), (-344, 366.4), (-379, 368.4), (-383, 368.4), (-418, 370.4), (-420.2, 371.6)]
 for a in range(-75, 16, 6):
     r = math.radians(a)
     route.append((-421 + 9 * math.cos(r), 381.85 + 9 * math.sin(r) + 0.4))
-route += [(-409.5, 386.4), (-403.5, 386.4), (-356.5, 386.4), (-352.5, 386.4), (-352.5, 391.4), (-348, 389.4), (-348, 396.4),
-          (-352, 396.4), (-365.25, 396.4), (-369.25, 396.4), (-369.25, 400.4), (-369.25, 403.5)]
+route += [(-409.5, 386.4), (-403.5, 386.4), (-382, 386.4), (-378, 386.4), (-356.5, 386.4), (-352.5, 386.4), (-352.5, 391.4),
+          (-348, 389.4), (-348, 396.4), (-352, 396.4), (-365.25, 396.4), (-369.25, 396.4), (-369.25, 400.4), (-369.25, 403.5)]
 ax.plot([q[0] for q in route], [q[1] + 0.9 for q in route], color="#000000", lw=6.5, alpha=0.35, solid_capstyle="round", solid_joinstyle="round", zorder=11)
 ax.plot([q[0] for q in route], [q[1] + 0.9 for q in route], color=GOLD, lw=3.2, alpha=0.95, solid_capstyle="round", solid_joinstyle="round", zorder=11.5)
-for i in (2, 9, 15, 19, 26):
+for i in (1, 3, 12, 23, 25, 29, 31):
     a_, b_ = route[i], route[i + 1]
     m = ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2 + 0.9)
     d = (a_[0] + (b_[0] - a_[0]) * 0.4, a_[1] + (b_[1] - a_[1]) * 0.4 + 0.9)
     ax.annotate("", xy=m, xytext=d, arrowprops=dict(arrowstyle="-|>", color=GOLD, lw=2.2, mutation_scale=18), zorder=12)
-badge(-381, 372.3, 1, GOLD); label(-378.8, 372.3, "LA BARREDORA  74 m, 8 m/s (12 at full tilt)")
+# where each pair meets
+for (mx, my) in ((-381, 368.0), (-380, 386.0)):
+    for k in range(8):
+        r = math.radians(k * 45 + 22.5)
+        ax.plot([mx + 0.9 * math.cos(r), mx + 1.9 * math.cos(r)], [my + 0.5 + 0.9 * math.sin(r), my + 0.5 + 1.9 * math.sin(r)], color="#FFF2B0", lw=1.6, zorder=12.5)
+    ax.text(mx, my + 3.1, "clack!", color="#FFF2B0", fontsize=10, fontweight="bold", ha="center", zorder=13)
+# the great hall's misses now fall straight through
+for x in (-350, -338, -326):
+    ax.annotate("", xy=(x, 404), xytext=(x, 427), arrowprops=dict(arrowstyle="-|>", color="#B9A2E8", lw=1.6, ls=(0, (4, 3)), mutation_scale=14), zorder=8)
+ax.text(-335.0, 416.0, "the great hall's slanted floor is gone:\nmisses in 5.5 and 5.6 fall straight down.\nLand on a platform, or the void takes you",
+        color="#D8C8F8", fontsize=9, ha="center", va="center", zorder=13, bbox=dict(fc="#000000B8", ec="none", pad=2.4))
+badge(-392.5, 363.6, 1, GOLD); label(-390.3, 363.6, "LAS BARREDORAS  two slabs, 35 m each: they meet in the middle, then part")
 badge(-421, 381.85, 2, GOLD); label(-421, 378.4, "LA RUEDA\n18 m, three slabs", ha="center", size=8.6)
 ax.text(-408, 388.4, "LA ISLA (rest)", color=GOLD, fontsize=8.6, fontweight="bold", ha="center", zorder=13, bbox=dict(fc="#000000A8", ec="none", pad=1.4))
-badge(-384, 389.6, 3, GOLD); label(-381.8, 389.6, "LA VÍA LARGA  47 m, 6 m/s (9 at full tilt)")
+badge(-395, 381.6, 3, GOLD); label(-392.8, 381.6, "LOS TOPES  the same pair, up high: 21 m each")
 badge(-343.0, 391.6, 4, GOLD); label(-341.0, 391.6, "LOS GEMELOS  swap from one to the other", size=8.8)
 badge(-355.0, 399.0, 5, GOLD); label(-353.0, 399.0, "LA VÍA CORTA", size=8.8)
 badge(-376.4, 396.6, 6, GOLD); label(-378.4, 396.6, "EL ÉMBOLO", ha="right", size=8.8)
 label(-316.0, 364.5, "START: THE DOCK", "#7CE07C", ha="center", size=9)
 label(-388.0, 401.4, "5.3 LOS PISTONES: up the shaft  →", "#7CE07C", ha="center", size=9)
-ax.text(-405, 419.0, "EL SALÓN DE LAS LOSAS", color=GOLD, fontsize=22, fontweight="bold", ha="center", zorder=10)
-ax.text(-405, 414.0, "one way through a hall of fast platforms, over a black void", color=INK, fontsize=11.5, ha="center", zorder=10)
-ax.text(-405, 410.6, "design v3  ·  nothing built  ·  soft bands = where each platform travels", color="#BBAA88", fontsize=10, ha="center", zorder=10)
+ax.text(-405, 437.0, "EL SALÓN DE LAS LOSAS", color=GOLD, fontsize=22, fontweight="bold", ha="center", zorder=10)
+ax.text(-405, 432.0, "one way through a hall of fast platforms, over a black void", color=INK, fontsize=11.5, ha="center", zorder=10)
+ax.text(-405, 428.6, "design v4  ·  nothing built  ·  soft bands = where each platform travels", color="#BBAA88", fontsize=10, ha="center", zorder=10)
 
 ax.set_xlim(X0, X1); ax.set_ylim(Y0, Y1); ax.set_aspect("equal")
-ax.set_xticks(range(-440, -297, 10)); ax.set_yticks(range(350, 431, 10))
-ax.set_yticklabels(["%d m" % v for v in range(350, 431, 10)])
+ax.set_xticks(range(-440, -297, 10)); ax.set_yticks(range(350, 451, 10))
+ax.set_yticklabels(["%d m" % v for v in range(350, 451, 10)])
 ax.grid(True, color="#FFFFFF", alpha=0.07, lw=0.5)
 ax.tick_params(direction="in", labelsize=8, colors="#FFFFFF", pad=-24)
 for sp in ax.spines.values():
@@ -265,30 +280,30 @@ def col_text(x, y, items, gap=0.046):
 left = [
     ("h", "THE IDEA"),
     ("p", "One way through, and every platform is on it. Each machine hands you to the next: nothing to\n"
-          "ride round, nothing to skip. Big rides over the black void; fall, and the First Top Dog spits\n"
-          "you out of his mouth onto the dock, back at the start of the hall."),
-    ("h", "THE WAY UP, IN ORDER  (6 machines, 9 slabs)"),
-    ("p", "1  La Barredora   ride it 74 m west, low over the void.\n"
-          "2  La Rueda   an 18 m wheel of three slabs turning past the Barredora's end. Catch one as it\n"
-          "    sweeps by low and ride it up; step off onto La Isla (the rest: the end of 5.1).\n"
-          "3  La Vía Larga   47 m back east, at mid height.\n"
+          "ride round, nothing to skip. Under it all, the black void; fall, and the First Top Dog spits you\n"
+          "out of his mouth onto the dock, back at the start of the hall."),
+    ("h", "THE WAY UP, IN ORDER  (6 machines, 11 slabs)"),
+    ("p", "1  Las Barredoras   two slabs, one from the dock and one from the west wall, drive at each other\n"
+          "    low over the void, meet in the middle with a clack, hold, and part. Step across while they touch.\n"
+          "2  La Rueda   an 18 m wheel of three slabs. Catch one as it sweeps by low and ride it up;\n"
+          "    step off onto La Isla (the rest: the end of 5.1).\n"
+          "3  Los Topes   the same pair at mid height: from La Isla to the middle, across, and on east.\n"
           "4  Los Gemelos   two lifts side by side. Ride the first up, step across to the second while\n"
           "    it waits low, ride it to the top.\n"
           "5  La Vía Corta   west under the great hall's pier to the plunger.\n"
           "6  El Émbolo   up into the piston shaft: 5.3 starts at its top."),
 ]
 right = [
-    ("h", "WHAT WENT"),
-    ("p", "The catapult, and the platforms in the middle you could ride round. What's left is all\n"
-          "on the one way."),
+    ("h", "WHAT CHANGED SINCE v3"),
+    ("p", "The two long runs are meeting pairs now. The great hall's slanted floor is gone: a miss\n"
+          "in 5.5 or 5.6 falls straight down through the platforms. Land on one and you're near the\n"
+          "plunger again; miss them all and the void spits you out on the dock."),
     ("h", "CHALLENGES  (the area keeps 11; the Peak keeps 111)"),
     ("p", "5.1  La Rueda   dock to La Isla   D3 · A\n5.2  Los Gemelos   La Isla to the shaft   D4 · A"),
-    ("h", "MISSES"),
-    ("p", "Every fall ends in the void and the dock (A). 5.3's misses fall to the void too."),
     ("h", "FOR YOU TO CALL"),
     ("c", "1  The camera: one wide shot of the whole hall, or the usual follow camera?\n"
-          "2  Faster? The runs ease in and out at their ends. More speed means longer runs, or a jolt\n"
-          "    at each stop that can throw you off.\n"
+          "2  Faster? The runs ease in and out at their ends; more speed means a jolt at each stop\n"
+          "    that can throw you off.\n"
           "3  5.3's misses: let them fall to the void, or catch them on a ledge under the shaft?"),
 ]
 col_text(0.022, 0.955, left)
