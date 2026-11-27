@@ -285,7 +285,7 @@ SHELL_ROOM = [(-309, 366), (-342, 366), (-342, 348), (-432, 348), (-432, 404), (
               (-366.5, 457.8), (-366.5, 457), (-366, 457), (-366, 466.5), (-341, 466.5), (-341, 473),
               (-323.5, 473), (-323.5, 484), (-309, 484), (-309, 479), (-309, 382)]
 SHELL_SKINS_ROOM = {0: "templo_entry_floor", 1: "templo_dock_face", 2: "templo_void_floor",
-                    3: "templo_salon_wall_west", 4: "templo_salon_roof", 5: "templo_shaft_stub", 6: "templo_shaft_stub",
+                    3: "templo_salon_wall_west", 4: "templo_salon_roof", 5: "templo_shaft_wall_low", 6: "templo_shaft_wall_low",
                     7: "templo_shaft_wall_low",
                     8: "templo_gear_wall_west", 9: "templo_gear_wall_west", 10: "templo_gear_roof",
                     20: "templo_serpent_roof", 21: "templo_stair_roof", 22: "templo_stair_roof",
@@ -338,10 +338,10 @@ def dress(A):
         A.deco("torch_wall", x, y, z=z, size=(0.4, 1.4, 0.4), tone=GOLD)
         TORCHES.append((x, y, z))
 
-    def banner(x, top, face):
+    def banner(x, top, face, stem="temple_banner"):
         """The kit's cut-paper banner (made 1.58 x 4.96, hung from its rod) at 0.6: 0.95 by 3 m,
         whole and bright, hung high on a wall (origin: the middle of its foot)."""
-        A.deco("temple_banner", x, round(top - 2.98, 2), z=round(face + 0.06, 3), scale=0.6, size=(1.58, 4.96, 0.11), tone="accent")
+        A.deco(stem, x, round(top - 2.98, 2), z=round(face + 0.06, 3), scale=0.6, size=(1.58, 4.96, 0.11), tone="accent")
 
     def plaque(x, y, w, face, stem="pug_mask"):
         """The kit's stone pug plaque (made 0.9 across, 0.1 thick), w metres across, on a wall."""
@@ -506,7 +506,7 @@ def dress(A):
     for x, y in ((-353.5, 431.5), (-339.5, 432.0)):
         A.deco("templo_niche_tall", x, y, z=-8.25, size=(4.2, 10.0, 1.5), tone="back3")
         A.deco("templo_champion_still", x, y, z=-8.3, size=(3.2, 9.0, 1.2), tone="back")
-        banner(x, 449.8, HALL_FACE)
+        banner(x, 449.8, HALL_FACE, stem="temple_banner_b" if x < -350 else "temple_banner")   # (two variants, 11-27)
     for x, y in ((-356.4, 436.0), (-350.6, 436.0), (-342.4, 436.4), (-336.6, 436.4)):
         torch(x, y, HALL_FACE)
     torch(-364.4, 432.0, GEAR_FACE)          # on the balcony, on the wall behind it
@@ -545,7 +545,7 @@ def dress(A):
     # The keeper's alcove: the balcony carried back to a wall 3 m behind it, a stepped doorway in it
     # with two incense jars and a long ladle beside it; and the chain's shaft above it to the stone
     # over the shaft at 457, the shaft's wall lit.
-    back("templo_keeper_alcove", -312.8, -309.0, 442.7, 457.0, -1.25, ALCOVE_FACE, tone="back2")
+    back("templo_keeper_alcove", -312.8, -309.0, 442.73, 457.0, -1.25, ALCOVE_FACE, tone="back2")   # (3 cm up off the new balcony's underside, 11-27)
     skin("templo_keeper_balcony", -312.8, -309.0, 442.7, 443.6)
     arch(-310.6, 443.6, ALCOVE_FACE, s=0.9)
     A.deco("templo_incense_jars", -312.4, 443.6, z=-2.6, size=(0.7, 2.0, 0.6), tone=BRONZE)

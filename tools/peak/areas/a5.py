@@ -222,12 +222,13 @@ for _pi, (pid, wall, top, ph) in enumerate(PIST):
                  {"type": "cycle", "to": to, "t_out": 1.0, "hold_out": 4.0, "t_in": 1.0, "hold_in": 4.0, "phase": ph},
                  model=("temple_piston_jade", "temple_piston_jade_b", "temple_piston_jade_c")[_pi % 3])  # (the same from both ends: no flip for the east pier's; three variants up the shaft, 11-27)
     _p["socket"] = [face, top - 0.45]
-    # The socket you can see: a carved frame on the wall's cut face and the dark of the
-    # channel in it. (In front of the plane, but over the wall's own rock and nothing else.)
-    xa, xb = sorted((face, face + into * 1.25))
-    A.card([(xa - 0.12 * (into < 0), top - 1.04), (xb + 0.12 * (into > 0), top - 1.04),
-            (xb + 0.12 * (into > 0), top + 0.14), (xa - 0.12 * (into < 0), top + 0.14)], z=1.27, tone="stone")
-    A.card([(xa, top - 0.94), (xb, top - 0.94), (xb, top + 0.04), (xa, top + 0.04)], z=1.3, tone="#1A1418")
+    # The socket you can see: a carved C frame in the wall's own dark stone round the channel's mouth
+    # (templo_piston_socket and its three variants, landed 11-27, in place of the two flat cards that
+    # read as "black sockets ringed in yellow" and a "cream west wall"). Origin: the middle of the
+    # channel's mouth on the wall's face line, at the socket's back; the pier's flipped.
+    _sock = (("templo_piston_socket", "templo_piston_socket_c", "templo_piston_socket_b", "templo_piston_socket_d", "templo_piston_socket")
+             [_pi // 2] if wall == "W" else ("templo_piston_socket_d", "templo_piston_socket", "templo_piston_socket_c", "templo_piston_socket_b")[_pi // 2])
+    A.deco(_sock, face, round(top - 0.45, 3), z=1.0, size=(1.46, 1.38, 0.34), tone="stone", flip=(wall == "E"))
 m53 = [["reach", [-368.8, 400.0], [-368.8, 401.2]]]
 for i in range(8):
     xa = -368.8 if i % 2 == 0 else -369.7
