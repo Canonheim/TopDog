@@ -134,18 +134,19 @@ A.ledge(-312.5, -305.6, 480.0, "stone", t=0.8, skin="templo_sill")
 # these speeds and phases: none. Change a speed or a phase and check it again.
 
 
-def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None):
+# (the slabs: templo_losa, _b, _c, landed 11-27, dealt so a pair never matches)
+def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None, model="templo_losa"):
     """A slab on a back-and-forth road (pts: its middle's road), stopping hard at each end. `clack`:
     where, from its middle, it strikes its partner at its far end (a knock and a puff of dust)."""
     mo = {"type": "path", "pts": [list(p) for p in pts], "speed": speed, "mode": "pingpong", "wait": wait,
           "ease": False, "phase": phase}
     if clack:
         mo["clack"] = list(clack)
-    return A.mover(mid, pts[0], [(box_pts(0, 0, w, 0.8), "stone")], mo)
+    return A.mover(mid, pts[0], [(box_pts(0, 0, w, 0.8), "stone")], mo, model=model)
 
 
 losa("barredora_e", [(-344.0, 365.6), (-379.0, 367.6)], 10.0, 1.5, clack=(-2.0, 0.0))
-losa("barredora_w", [(-418.0, 369.6), (-383.0, 367.6)], 10.0, 1.5)
+losa("barredora_w", [(-418.0, 369.6), (-383.0, 367.6)], 10.0, 1.5, model="templo_losa_b")
 # La Rueda: three slabs on a 9 m circle (their tops round (-421, 381.7)), clockwise, 6 m/s.
 RUEDA_C, RUEDA_R, RUEDA_V = (-421.0, 381.3), 9.0, 6.0
 _rp = [[round(RUEDA_C[0] + RUEDA_R * math.cos(math.radians(-90.0 - 15.0 * k)), 3),
@@ -155,12 +156,12 @@ for _k in range(3):
     A.mover("rueda%d" % (_k + 1), _rp[0], [(box_pts(0, 0, 3.0, 0.8), "stone")],
             {"type": "path", "pts": _rp, "speed": RUEDA_V, "mode": "loop", "phase": round(_k * _rT / 3.0, 3)})
 A.ledge(a5_dress.ISLA[0], a5_dress.ISLA[1], a5_dress.ISLA[2], "stone", t=0.8, skin="templo_isla")   # LA ISLA
-losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5)
+losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5, model="templo_losa_c")
 losa("tope_e", [(-356.5, 385.6), (-378.0, 385.6)], 9.0, 1.5, clack=(-2.0, 0.0))
-losa("gemelo_1", [(-352.5, 385.6), (-352.5, 390.6)], 5.0, 1.5)
-losa("gemelo_2", [(-348.0, 389.1), (-348.0, 395.6)], 6.5, 1.5, phase=2.5)   # (waits low while the first waits high)
+losa("gemelo_1", [(-352.5, 385.6), (-352.5, 390.6)], 5.0, 1.5, model="templo_losa_b")
+losa("gemelo_2", [(-348.0, 389.1), (-348.0, 395.6)], 6.5, 1.5, phase=2.5, model="templo_losa_c")   # (waits low while the first waits high)
 losa("via_corta", [(-352.0, 395.6), (-366.0, 395.6)], 8.0, 1.5)
-losa("embolo", [(-370.0, 395.6), (-370.0, 399.2)], 4.0, 2.0)
+losa("embolo", [(-370.0, 395.6), (-370.0, 399.2)], 4.0, 2.0, model="templo_losa_b")
 # THE THRESHOLD: a fixed lip in the piston shaft's mouth, east of the Embolo, under the east pistons: where
 # 5.2 ends and 5.3 starts (a start that is not a moving slab: a warp to 5.3 must not drop you in the void).
 A.ledge(-368.0, -366.5, 399.6, "stone", t=0.8, skin="templo_threshold_shaft")

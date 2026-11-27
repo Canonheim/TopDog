@@ -411,7 +411,7 @@ def dress(A):
     # wall: the old entry hall's wall carried west over the whole hall as the stand-in, 6 m back, and the
     # great hall's far wall carried down to the dock, now that the hall's slanted floor is gone. The
     # dock (the paving carried back) stays; the void's back is black (a5.py's cards).
-    back("templo_entry_back_wall", -432.0, -357.2, 366.0, 404.0, -6.0, -7.0, tone="back3")   # (over the void: nothing, black)
+    back("templo_salon_back_wall", -432.0, -357.2, 366.0, 404.0, -6.0, -7.0, tone="back3")   # (11-27, reviewer 8.5: its foot a broken lip falling dark over the void)
     back("templo_floor_back", -342.0, -309.0, 363.0, ENTRY, -1.25, -6.0, tone="rock2")
     skin("templo_isla", ISLA[0], ISLA[1], ISLA[2] - 0.8, ISLA[2])
     # The First Top Dog: the great mask, moved from the old hall to stand over the dock, set back so its
