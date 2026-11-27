@@ -624,8 +624,8 @@ def dress(A):
     A.deco("templo_serpent_bed", -353.45, 457.6, z=-1.75, size=(18.9, 1.2, 0.9), tone=STONE)
     cheeks(-363.25, 457.3, -1.75)
     # Nine ram slots up the back wall behind the vertebrae, bronze-lined, each as tall as its rise.
-    for cx in _SERP:
-        A.deco("templo_ram_slot", cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
+    for _ri, cx in enumerate(_SERP):   # (three heads dealt A C B A B C B A C west to east, 11-28)
+        A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
     # Three small serpent heads looking down out of the wall under the roof, mouths open, each fang
     # its one great tooth (the fangs are skins).
     for fx in _FANGS:

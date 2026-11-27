@@ -70,6 +70,11 @@ def _keep_out_of_the_air(n0):
 
 
 _keep_out_of_the_air(_n_shell)
+# The cave's corner filler at the frog room's door, (-366, 455) (-366, 458) (-369, 455), stood inside the room
+# itself (the room's box is spared by _keep_out_of_the_air), half filling it and the frog with it: out (11-28,
+# found by the west wall's maker).
+_FILLER = sorted([(-366.0, 455.0), (-366.0, 458.0), (-369.0, 455.0)])
+A.solids[:] = [_s for _s in A.solids if sorted((round(p[0], 2), round(p[1], 2)) for p in _s["pts"]) != _FILLER]
 A.opening(-309, 362, -305, 382)   # ENTRY, from the Pozo (a4's mushroom throws you at it)
 A.opening(-309, 474, -305, 488)   # EXIT, the well's mouth
 
@@ -410,11 +415,12 @@ A.cam((-344, 452, -323.5, 473), half_h=8.5, bias=(0.0, -2.0))
 # knock you out (the game's own rule: 2 m/s where it touches you). Cross low; keep moving.
 BEAM_T = 3.5
 _bx = [-323.5 + (9.1 / 6.0) * k for k in range(7)]
+_BRIDGE = ("templo_bridge_slab", "templo_bridge_slab_c", "templo_bridge_slab_b", "templo_bridge_slab", "templo_bridge_slab_b", "templo_bridge_slab_c")   # (three variants, 11-28)
 for k in range(6):
     A.ledge(_bx[k], _bx[k + 1], 468.9, "brittle", t=0.5, hold={"type": "crumble", "t": BEAM_T, "respawn": 8.0},
-            skin="templo_bridge_slab")
+            skin=_BRIDGE[k])
     # (its look: pale stone cracked right through, a corner gone; worn as the piece's own, so it breaks with it)
-    A.deco("templo_bridge_slab", round((_bx[k] + _bx[k + 1]) / 2, 3), 468.65, z=0.0, size=(1.52, 0.5, 2.4), tone="stone", skin=True)
+    A.deco(_BRIDGE[k], round((_bx[k] + _bx[k + 1]) / 2, 3), 468.65, z=0.0, size=(1.52, 0.5, 2.4), tone="stone", skin=True)
 A.wheel("altar_cross", (-318.0, 474.4), 5.0, 6.4, spokes=4, kind="stone", spoke_t=0.5, hub=0.9, phase=45.0, ko=True, model="altar_cross_jade")
 WALL_X = -312.72
 for y in (469.4, 470.8, 472.2):
