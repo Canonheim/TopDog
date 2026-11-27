@@ -343,9 +343,9 @@ def dress(A):
         whole and bright, hung high on a wall (origin: the middle of its foot)."""
         A.deco("temple_banner", x, round(top - 2.98, 2), z=round(face + 0.06, 3), scale=0.6, size=(1.58, 4.96, 0.11), tone="accent")
 
-    def plaque(x, y, w, face):
+    def plaque(x, y, w, face, stem="pug_mask"):
         """The kit's stone pug plaque (made 0.9 across, 0.1 thick), w metres across, on a wall."""
-        A.deco("pug_mask", x, y, z=round(face + 0.05 * w / 0.9, 3), scale=round(w / 0.9, 3), size=(0.9, 0.9, 0.1), tone=STONE)
+        A.deco(stem, x, y, z=round(face + 0.05 * w / 0.9, 3), scale=round(w / 0.9, 3), size=(0.9, 0.9, 0.1), tone=STONE)
 
     def arch(x, y, face, s=1.0):
         """A stepped arch doorway: two sides stepping in to a flat lintel, dark inside, its frame pale
@@ -395,7 +395,7 @@ def dress(A):
     # templo_shaft_wall_west ran down to 385.5 over the chute: a new one for the shaft that ends at 399.6, 11-27)
     # (the remade lower hall's: the dock's face down into the void, the hall's west wall and roof, the
     # shaft's stub over the plunger's mouth; the void's floor is never seen)
-    skin("templo_dock_face", -345.0, -342.0, 345.0, 366.0, tone="slick")
+    skin("templo_dock_face", -342.0, -339.0, 345.0, 363.0, tone="slick")   # (the shell slab behind edge 1 is on the dock side, x -342 .. -339)
     skin("templo_salon_wall_west", -435.0, -432.0, 345.0, 407.0, tone="slick")
     skin("templo_salon_roof", -432.0, -377.3, 404.0, 407.0, tone="slick")
     skin("templo_gear_wall_west", -377.5, -371.99, 409.24, 434.02, tone="slick")
@@ -414,6 +414,7 @@ def dress(A):
     back("templo_salon_back_wall", -432.0, -357.2, 366.0, 404.0, -6.0, -7.0, tone="back3")   # (11-27, reviewer 8.5: its foot a broken lip falling dark over the void)
     back("templo_floor_back", -342.0, -309.0, 363.0, ENTRY, -1.25, -6.0, tone="rock2")
     skin("templo_isla", ISLA[0], ISLA[1], ISLA[2] - 0.8, ISLA[2])
+    skin("templo_threshold_shaft", -368.0, -366.5, 398.8, 399.6)   # (5.3's start, in the shaft's mouth)
     # The First Top Dog: the great mask, moved from the old hall to stand over the dock, set back so its
     # face is behind you; its mouth open on the gullet. The void spits you out of it (a5.py's pipe).
     A.deco("mask_first_dog", DOG[0], DOG[1], z=-3.4, scale=2.1, size=(9.0, 10.0, 2.0), tone="accent")
@@ -537,8 +538,10 @@ def dress(A):
     # (The far wall and the last pilaster are 5.5's.) The fall strip's upper run: from the censer's
     # height down the far wall behind the drain's mouth (the same strip as at the door); a large stone
     # pug looking down the drain beside it.
-    back("templo_fall_strip_high", -318.0, -313.0, 404.0, 436.0, -8.6, HALL_FACE, tone=STONE)
-    plaque(-321.0, 411.4, 3.2, HALL_FACE)
+    # (The fall strip's upper run, the carved strip of tumbling bones down the far wall behind the drain's
+    # mouth, went with the drain, 11-27: the great hall's slanted floor is gone, and the reviewer read it at
+    # 5.6 as a bone-stamped dark block.)
+    plaque(-321.0, 411.4, 3.2, HALL_FACE, stem="pug_mask_b")   # (the second carving on the larger plaques, 11-27)
     # The keeper's alcove: the balcony carried back to a wall 3 m behind it, a stepped doorway in it
     # with two incense jars and a long ladle beside it; and the chain's shaft above it to the stone
     # over the shaft at 457, the shaft's wall lit.
@@ -695,7 +698,7 @@ def dress(A):
     # The stepped vault roofing the well's mouth: two corbel steps in from each side (1 m and 0.8 m)
     # to the flat cap (st's solid); the keystone pug 3.4 m across under the cap, between the chains.
     back("templo_well_vault", -306.0, -294.0, 489.6, 494.0, -1.25, -6.0, tone=STONE)
-    plaque(-300.0, 489.5, 3.4, -7.0)
+    plaque(-300.0, 489.5, 3.4, -7.0, stem="pug_mask_b")
     # The two great chain bosses, the same boss at its large size (1 m).
     boss(-303.0, 494.0, z=-1.8, s=1.11)
     boss(-297.075, 494.0, z=-1.8, s=1.11)

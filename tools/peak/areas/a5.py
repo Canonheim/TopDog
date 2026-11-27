@@ -243,18 +243,18 @@ A.challenge("5.3", "Los Pistones", (-367.25, 399.6), 4, "A", moves=m53)   # (fro
 # G4's top carries you east onto the hall's balcony. Under G2 and G4 is the piston shaft (B).
 
 
-def gear(gid, cx, cy, rpm, phase):
+def gear(gid, cx, cy, rpm, phase, model="temple_gear_jade"):
     shapes = [(ngon(0, 0, 2.3, 14), "grease")]
     for k in range(12):
         a = k * 30.0
         shapes.append((box_pts(math.cos(math.radians(a)) * 2.65, math.sin(math.radians(a)) * 2.65, 0.9, 0.55, a), "stone"))
-    A.mover(gid, (cx, cy), shapes, {"type": "spin", "rpm": rpm, "phase": phase}, model="temple_gear_jade")
+    A.mover(gid, (cx, cy), shapes, {"type": "spin", "rpm": rpm, "phase": phase}, model=model)
 
 
 # (Note 49, Parker 11-13: "Make them knock you out if you get crunched by them and also move 2x
 # as fast": 5 rpm, a turn in 12 s. The crunch is the mountain's rule, peak_things.gd.)
-GEARS = [("gear1", -364.6, 416.4, 5.0, 0.0), ("gear2", -368.56, 420.36, -5.0, 15.0),
-         ("gear3", -364.6, 424.32, 5.0, 0.0), ("gear4", -368.56, 428.28, -5.0, 15.0)]
+GEARS = [("gear1", -364.6, 416.4, 5.0, 0.0), ("gear2", -368.56, 420.36, -5.0, 15.0, "temple_gear_jade_b"),
+         ("gear3", -364.6, 424.32, 5.0, 0.0), ("gear4", -368.56, 428.28, -5.0, 15.0, "temple_gear_jade_b")]   # (two variants, 11-27)
 for g in GEARS:
     gear(*g)
 A.challenge("5.4", "Engranajes", (-360.9, 412.0), 3, "B", moves=[
@@ -336,7 +336,7 @@ A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")
 A.mover("cw_a", (-354.8, 454.2), [(box_pts(0, 0, 2.4, 0.8), "stone")],
         {"type": "sink", "to": [0, -3.0], "speed": 1.0, "back": 0.35}, model="temple_slab_jade")
 A.mover("cw_b", (-360.75, 451.2), [(box_pts(0, 0, 2.5, 0.8), "stone")],
-        {"type": "link", "to": "cw_a", "scale": -1.0}, model="temple_slab_jade")
+        {"type": "link", "to": "cw_a", "scale": -1.0}, model="temple_slab_jade_b")   # (its own variant, 11-27)
 A.ledge(-366.0, -362.3, 455.0, "stone", t=0.8, skin="templo_exit_ledge")               # XL: the exit ledge
 # (the two counterweight chains in the play space are gone: page 5.7; the pans hang from the dress's hangers)
 A.challenge("5.7", "El Contrapeso", (-350.5, 453.0), 3, "B", moves=[
@@ -452,16 +452,16 @@ A.cam((-331.5, 452, -309.5, 484), half_h=9.5, bias=(0.0, -3.0))
 #   censer 1 back out over 300 m of well. A miss is the Pozo (P).
 
 
-def great_censer(cid, px, period, phase):
+def great_censer(cid, px, period, phase, model="censer_jade"):
     L = 9.8
     shapes = [(box_pts(0, -L / 2, 0.14, L), "iron"),            # the chain
               (box_pts(0, -L, 1.4, 1.0), "gold"),               # the bowl
               (box_pts(0, -L - 1.25, 0.25, 1.5), "iron")]       # the tassel
-    A.mover(cid, (px, 493.0), shapes, {"type": "swing", "amp": 12.8, "period": period, "phase": phase}, model="censer_jade")
+    A.mover(cid, (px, 493.0), shapes, {"type": "swing", "amp": 12.8, "period": period, "phase": phase}, model=model)
 
 
 great_censer("sacrifice1", -303.0, 5.0, 0.0)
-great_censer("sacrifice2", -297.075, 6.0, 0.5417)
+great_censer("sacrifice2", -297.075, 6.0, 0.5417, model="censer_jade_b")
 A.challenge("5.11", "El Sacrificio", (-307.0, 480.0), 5, "P", moves=[
     ["reach", [-305.6, 480.0], [-305.61, 481.5]],          # the sill's end to tassel 1 (at its west end)
     ["reach", [-300.39, 481.5], [-299.69, 481.5]],         # tassel to tassel, mid-well
