@@ -77,11 +77,11 @@ for y in FLOORS[:3]:
 # ends in the side walls, a few boards hanging.
 F4 = FLOORS[3]
 ax.add_patch(Rectangle((GX0, F4 - 0.5), GX1 - GX0, 0.5, fc=FLOOR, ec=INK, alpha=0.22, ls="--"))
-for xa, xb, tip in ((GX0, GX0 + 2.6, 1), (GX1 - 2.6, GX1, -1)):  # the snapped ends in the walls
+for xa, xb, tip in ((GX0, GX0 + 2.6, 1),):  # the snapped end in the west wall (none by the ladder: Parker, "just the ladder is enough")
     pts = [(xa, F4), (xb, F4), (xb + 0.5 * tip, F4 - 0.25), (xb - 0.2 * tip, F4 - 0.5), (xa, F4 - 0.5)] if tip > 0 else \
         [(xb, F4), (xa, F4), (xa - 0.5, F4 - 0.25), (xa + 0.2, F4 - 0.5), (xb, F4 - 0.5)]
     ax.add_patch(Polygon(pts, fc=FLOOR, ec=INK, alpha=0.55))
-for x, a in ((-401.6, -62), (-382.4, 58), (-397.2, -80)):  # boards hanging from what is left
+for x, a in ((-401.6, -62), (-397.2, -80)):  # boards hanging from what is left
     ax.add_patch(Rectangle((x, F4 - 0.5), 1.5, 0.16, fc=FLOOR, ec=INK, alpha=0.55, angle=a))
 ax.text(-391.75, F4 + 0.25, "the fourth floor, broken away: only its line on the back wall is left", fontsize=8.5,
         ha="center", color="#7A6A55", style="italic")
