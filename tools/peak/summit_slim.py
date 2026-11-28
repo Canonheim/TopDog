@@ -178,6 +178,39 @@ def station(ax, z):
             bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
 
 
+def stairs(ax):
+    """THE OLD STAIRS TO THE STANDS (Parker 11-28: "put a broken staircase in the background only up to the stands"):
+    the spectators' stair up the gym's east wall, from the landing by the ticket booth to the top row. Drawn BEHIND
+    the climb and never held: four switchback flights, the second with its middle gone, the top one hanging."""
+    c, a, zo = "#9A7A55", 0.6, 1.5
+    x_in, x_out = -342.9, -335.2   # by the wall, and out at the stair's posts
+    flights = [((x_out, 1012.0), (x_in, 1018.0), None), ((x_in, 1018.0), (x_out, 1024.0), (0.38, 0.72)),
+               ((x_out, 1024.0), (x_in, 1030.0), None), ((x_in, 1030.0), (x_out, 1035.6), (0.62, 1.0))]
+    for (x0, y0), (x1, y1), gone in flights:
+        n = 12
+        for k in range(n):
+            t0, t1 = k / n, (k + 1) / n
+            if gone and gone[0] <= t0 < gone[1]:
+                continue
+            xa, ya = x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0
+            xb, yb = x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1
+            ax.plot([xa, xb], [ya, yb], color=c, lw=5, alpha=a, zorder=zo, solid_capstyle="butt")          # the stringer
+            ax.plot([xa, xb], [yb, yb], color=INK, lw=1, alpha=a, zorder=zo)                                # a tread
+        ax.plot([x0, x1], [y0 + 1.1, y1 + 1.1], color=c, lw=1.5, alpha=a * 0.8, zorder=zo,
+                ls=(0, (6, 3)) if gone else "-")                                                            # its handrail
+    for y in (1018.0, 1024.0, 1030.0):                                                                      # the landings
+        x = x_in if y != 1024.0 else x_out
+        ax.add_patch(Rectangle((x - 0.9, y - 0.25), 1.8, 0.25, fc=c, ec=INK, lw=0.6, alpha=a, zorder=zo))
+    for x, y0, y1 in ((x_out + 0.5, 1012.0, 1022.6), (x_out + 0.5, 1025.4, 1031.2), (x_in - 0.2, 1012.0, 1030.0)):   # its posts, one snapped
+        ax.plot([x, x], [y0, y1], color=c, lw=3, alpha=a, zorder=zo)
+    for x, y, tilt in ((-339.6, 1020.6, 68.0), (-338.2, 1019.2, -40.0), (-336.6, 1033.4, -72.0), (-337.6, 1031.9, 55.0)):  # hanging steps
+        ax.add_patch(Polygon(box(x, y, 1.3, 0.16, tilt), fc=c, ec=INK, lw=0.6, alpha=a, zorder=zo))
+    ax.add_patch(Polygon([(x_in - 0.4, 1036.4), (-340.6, 1036.4), (-340.1, 1036.1), (x_in - 0.4, 1036.1)], fc=c, ec=INK, lw=0.6,
+                         alpha=a, zorder=zo))                                                              # the stub left at the top row
+    for k, line in enumerate(("the spectators' old stairs up to", "the stands: BACKGROUND ONLY,", "broken, nothing on them is held")):
+        ax.text(-334.4, 1027.0 - 1.15 * k, line, fontsize=9, color="#6A5238", va="top", style="italic")
+
+
 def draw(ax):
     z = 0.5
     ax.add_patch(Polygon(FACE + TOP, fc=ROCK, ec=INK, lw=1.5, zorder=z))
@@ -226,6 +259,7 @@ def draw(ax):
     # ---- THE TURNSTILES, in the wreck of the entrance ramp: each on its piece of the ramp's deck, hung askew on chains
     # from what is left above; the ticket booth on what is left of the landing at the gym's east door
     px0, px1 = -344.5, -335.2
+    stairs(ax)
     ax.add_patch(Polygon([(px0, 1011.6), (px1 + 0.5, 1011.6), (px1 + 0.9, 1011.9), (px1, 1012.0), (px0, 1012.0)], fc=FLOOR, ec=INK))
     ax.add_patch(Rectangle((-339.2, 1012.0), 3.0, 2.7, fc="#B8432E", ec=INK, zorder=3))        # the booth
     ax.add_patch(Rectangle((-338.8, 1013.0), 2.2, 1.0, fc="#2A2A30", ec=INK, zorder=3))
