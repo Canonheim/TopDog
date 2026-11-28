@@ -349,7 +349,9 @@ A.challenge("5.5", "El Salón de los Campeones", (-363.5, 430.0), 4, "A", moves=
 # +3.17 up, 5.40 m/s. All F3: the designer tiered them by distance, the lint by speed.)
 A.cam((-366.0, 428.0, -350.0, 434.0), half_h=5.5, bias=(3.0, 0.0))   # the balcony and El Primero's belt to his launch tip: him whole, El Alto's belt in view (the reviewer's touch 5)
 A.cam((-347.0, 433.5, -340.5, 438.5), half_h=5.5, bias=(2.0, 1.0))   # El Alto's belt: from his launch, El Gigante's belt (the F3's landing) on screen; caught, you clear of the HUD
-A.cam((-334.5, 437.5, -327.5, 443.0), half_h=5.5, bias=(2.0, 1.5))   # El Gigante's belt (5.6's start): the censer's chain on screen
+A.cam((-334.5, 437.5, -327.5, 440.5), half_h=5.5, bias=(2.0, 1.5))   # hanging on El Gigante's belt (the catch, his launch): the censer's chain on screen
+A.cam((-334.5, 440.5, -327.5, 443.0), half_h=5.5, bias=(3.0, -2.5))  # on his belt's top (5.6's start): El Gigante whole above the HUD, you in the upper middle
+# (The two leans cancel the 3 m climb between them: the camera's aim stays at y 439.8 .. 440.5 all the way.)
 A.cam((-366, 404, -309, 450), half_h=13.0, bias=(3.0, -3.0))
 
 # ================================================================ 5.6 Incensarios
