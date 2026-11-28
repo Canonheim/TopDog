@@ -51,6 +51,21 @@ func _ready() -> void:
 	await shot("4_station")
 	print("WIPE done in %.2f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	print("WIPE loading shown %.2f s over %d frames; the longest frame %.0f ms" % [_loading_s, _loading_frames, _longest_ms])
+	# NEAR THINGS FIRST (Parker 11-28): only the areas round the start are dressed behind the star; the rest are
+	# dressed in play. --warp=ID jumps to a far challenge straight away and saves the screen: it must be dressed.
+	var pk: Peak = main.game.peak
+	print("WIPE areas still to dress as the star opens: ", ", ".join(pk._undressed.keys()))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--warp="):
+			pk.dev_warp = true
+			pk.warp(a.get_slice("=", 1))
+			await get_tree().create_timer(2.0).timeout
+			await shot("5_warp_" + a.get_slice("=", 1).replace(".", "_"))
+			print("WIPE after the warp, still to dress: ", ", ".join(pk._undressed.keys()))
+	var t1 := Time.get_ticks_msec()
+	while not pk._undressed.is_empty() and Time.get_ticks_msec() - t1 < 120000:
+		await get_tree().process_frame
+	print("WIPE the whole mountain dressed %.1f s after the star opened" % ((Time.get_ticks_msec() - t1) / 1000.0))
 	print("WIPE the mountain whole at %.2f s, the climber in at %.2f s; frames over 50 ms: %s" % [_built_at, _player_at, ", ".join(_long)])
 	get_tree().quit()
 

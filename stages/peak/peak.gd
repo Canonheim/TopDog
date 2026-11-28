@@ -348,7 +348,9 @@ func setup(p_game, sliced := false) -> void:
 			continue
 		var a: Dictionary = JSON.parse_string(t2)
 		areas.append(a)
-		await _build_area(a)
+		if sliced:
+			_prefetch(a)
+		await _build_area(a, not sliced)
 		for c in a.get("challenges", []):
 			var row: Dictionary = (c as Dictionary).duplicate()
 			row["area"] = a.id
@@ -366,6 +368,14 @@ func setup(p_game, sliced := false) -> void:
 	_lamp.shadow_enabled = false
 	add_child(_lamp)
 	_load()
+	# NEAR THINGS FIRST (Parker 11-28: "Maybe load only the things around you first?"): four fifths of the build
+	# is placing the props, about 3,000 models. Built in slices, every area's rock, holds, movers and zones are
+	# made here, but only the areas around where the climb starts are dressed; the rest are dressed a few props a
+	# tick while you climb (_dress_some), the nearest first, long before you can reach them.
+	var start := start_point()
+	for id in _undressed.keys():
+		if rect_has(_undressed[id][0].region, start, ACTIVE_PAD) or str(id) == "st":
+			await _dress_area(str(id))
 	_slicing = false
 
 
@@ -392,7 +402,7 @@ func kind_grips(kind: String) -> bool:
 	return bool(meta.kinds[kind].grip)
 
 
-func _build_area(a: Dictionary) -> void:
+func _build_area(a: Dictionary, dress := true) -> void:
 	var root := Node3D.new()
 	root.name = "Area_" + str(a.id)
 	add_child(root)
@@ -578,13 +588,11 @@ func _build_area(a: Dictionary) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 	# ---- props
-	for d in a.get("decos", []):
-		await _breathe()
-		var n := _deco(a, d)
-		if n != null:
-			root.add_child(n)
-	await _breathe()
-	_wear_skins(root)
+	# (its skinned holds wait with them: a hold's skin is one of the area's props)
+	_undressed[str(a.id)] = [a, root, _skin_pieces.duplicate(), 0]
+	_skin_pieces.clear()
+	if dress:
+		await _dress_area(str(a.id))
 	for l in a.get("lights", []):
 		var o := OmniLight3D.new()
 		o.position = Vector3(float(l.at[0]), float(l.at[1]), float(l.at[2]))
@@ -603,6 +611,76 @@ func _build_area(a: Dictionary) -> void:
 
 ## The held solids of the area being built whose skins have landed: [piece, skin, centre].
 var _skin_pieces: Array = []
+## The areas whose props are not placed yet: area id -> [the area, its root, its skinned holds, the next prop].
+var _undressed := {}
+const DRESS_MS := 5  # a tick's worth of placing props behind the play
+
+
+## An area's prop models asked for on the loader's own threads, so that placing them later finds them read
+## (reading one from disk on the spot held a frame for 0.1 s and more).
+var _prefetched := {}
+
+
+func _prefetch(a: Dictionary) -> void:
+	for d in a.get("decos", []):
+		var path := LuchaKit.KIT_DIR + str(d.model) + ".glb"
+		if not _prefetched.has(path) and ResourceLoader.exists(path):
+			_prefetched[path] = true
+			ResourceLoader.load_threaded_request(path)
+
+
+## Where the climb will start: where the save left the climber, or the station's entry.
+func start_point() -> Vector2:
+	if saved_pose.size() >= 2:
+		return local_of(Vector2(saved_pose[0], saved_pose[1]))
+	for a in areas:
+		if str(a.id) == "a0":
+			return v2(a.entry)
+	return v2(areas[0].entry) if not areas.is_empty() else Vector2.ZERO
+
+
+## Place an area's props, all of what is left of them (in slices, while setup is slicing).
+func _dress_area(id: String) -> void:
+	while _undressed.has(id):
+		await _breathe()
+		_dress_step(id)
+
+
+## One more prop of an area; after its last, its skinned holds put their skins on.
+func _dress_step(id: String) -> void:
+	var row: Array = _undressed[id]
+	var a: Dictionary = row[0]
+	var root: Node3D = row[1]
+	var decos: Array = a.get("decos", [])
+	var i := int(row[3])
+	if i < decos.size():
+		shine_for(id)
+		var n := _deco(a, decos[i])
+		if n != null:
+			root.add_child(n)
+		row[3] = i + 1
+		return
+	_skin_pieces = row[2]
+	_wear_skins(root)
+	_undressed.erase(id)
+
+
+## Behind the play: a few props of the nearest undressed area each tick (an area in view first, all at once).
+func _dress_some(p: Vector2) -> void:
+	if _undressed.is_empty():
+		return
+	var best := ""
+	var best_d := INF
+	for id in _undressed:
+		var r: Array = _undressed[id][0].region
+		var d := Vector2(maxf(maxf(float(r[0]) - p.x, p.x - float(r[2])), 0.0), maxf(maxf(float(r[1]) - p.y, p.y - float(r[3])), 0.0)).length()
+		if d < best_d:
+			best_d = d
+			best = str(id)
+	var t0 := Time.get_ticks_msec()
+	var near := best_d <= ACTIVE_PAD  # (it is switched on, in view or about to be: finish it now)
+	while _undressed.has(best) and (near or Time.get_ticks_msec() - t0 < DRESS_MS):
+		_dress_step(best)
 
 
 static func _centre(pts: PackedVector2Array) -> Vector2:
@@ -1301,6 +1379,7 @@ func tick(delta: float) -> void:
 			(_roots[a.id] as Node3D).visible = on
 	things.tick(delta)
 	zones.tick(delta)
+	_dress_some(p)
 	if player == null:
 		return
 	if not finished:
