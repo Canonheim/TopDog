@@ -15,13 +15,17 @@ GOLD, SAFE, BOOK, ROUTE, DROP = "#FFC93C", "#7FD0A0", "#B0352E", "#1F7A3A", "#C0
 fig, ax = plt.subplots(figsize=(22, 14), dpi=110)
 ax.set_facecolor("#F0B56A")
 # the mountain under it all, with the cleft
-ax.add_patch(Polygon([(-372, 1013), (-371.2, 1022), (-370.6, 1031), (-408, 1031), (-410.5, 1024), (-414, 1017),
-                      (-420, 1014), (-427, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996),
-                      (-366, 996), (-367, 1005)], fc=ROCK, ec=INK, lw=1.5))
+# (THE GYM STANDS FREE, Parker 11-28: "still built into the mountain, I want it to be it's own standing structure like
+# the bell tower": the rock stops at its footing, a shelf at 1012 from the east face to the cleft's rim; sky both sides.)
+ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-409.5, 1012), (-414, 1015.5), (-420, 1014), (-427, 1017.5),
+                      (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)], fc=ROCK, ec=INK, lw=1.5))
+ax.text(-374.6, 1022.0, "open sky: the hall", fontsize=10, color=INK, ha="center")
+ax.text(-374.6, 1020.8, "stands free", fontsize=10, color=INK, ha="center")
+ax.text(-409.0, 1022.0, "open sky", fontsize=10, color=INK, ha="center")
 # the chute under the gym, out to the east face
 ch = [(-421, 1017), (-420, 1014), (-414, 1008), (-400, 1004.6), (-385, 999.4), (-372, 996.5)]
 ax.plot([p[0] for p in ch], [p[1] for p in ch], color=AIR, lw=16, solid_capstyle="round")
-ax.text(-386, 1001.0, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=INK,
+ax.text(-386, 1001.0, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=AIR,
         fontsize=10, ha="left", va="top")
 
 # ---------------------------------------------------------------- the gym
@@ -31,7 +35,8 @@ ROOF = 1032.0
 PIT = (-394.0, -390.0)   # the broken bay, one above another on every floor
 ax.add_patch(Rectangle((GX0, 1011), GX1 - GX0, ROOF - 1011, fc=AIR, ec="none"))
 ax.add_patch(Rectangle((GX0 - 1.2, 1011), 1.2, ROOF - 1011, fc=WALL, ec=INK))            # west wall
-ax.add_patch(Rectangle((GX1, 1014.6), 1.2, ROOF - 1014.6, fc=WALL, ec=INK))             # east wall, over the door
+ax.add_patch(Rectangle((GX1, 1014.6), 1.2, ROOF - 1014.6, fc=WALL, ec=INK))
+ax.add_patch(Rectangle((GX0 - 1.8, 1011.2), GX1 - GX0 + 3.6, 0.8, fc=WALL, ec=INK))  # its footing on the shelf             # east wall, over the door
 ax.add_patch(Rectangle((PIT[0], 1004.6), PIT[1] - PIT[0], 1012 - 1004.6, fc=AIR, ec="none"))  # the pit, to the chute
 for y in FLOORS:
     for x0, x1 in ((GX0, PIT[0] - 2.0), (PIT[1] + 2.0, GX1)):
@@ -83,7 +88,7 @@ ax.annotate("", xy=(-433.6, 1033.2), xytext=(-411.9, 1035.0),
 ax.text(-423, 1038.6, "EL ULTIMO SALTO (as now): 20 m west to the rope,\nwhich now hangs at the tower's window",
         fontsize=10, ha="center", color=INK)
 ax.text(-391.7, 1041.0, "EL GIMNASIO DE LOS CAMPEONES", fontsize=17, ha="center", color=INK, weight="bold")
-ax.text(-391.7, 1039.7, "a free-standing hall where the library was: 4 floors, 5 m each, one broken bay through"
+ax.text(-391.7, 1039.7, "a hall standing free on the summit's shelf, as the tower does: 4 floors, 5 m each, one broken bay through"
         " them all", fontsize=10, ha="center", color=INK)
 
 # ---------------------------------------------------------------- the tower
