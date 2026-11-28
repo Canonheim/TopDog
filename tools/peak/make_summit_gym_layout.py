@@ -1,5 +1,6 @@
-"""THE SUMMIT'S GYM AND BOOK TOWER: the layout drawing (Parker 11-28: the library "is bad"; the gym replaces it, the
-bell tower becomes a falling-book shaft with the bell at the top and the belt above it). A proposal, in the course's
+"""THE SUMMIT'S GYM AND TROPHY TOWER: the layout drawing (Parker 11-28: the library "is bad"; the gym replaces it, the
+bell tower becomes the champions' trophy hall, cups and medals falling down its shaft, the announcer's perch
+and the ring bell at its top, the belt above). A proposal, in the course's
 own metres; nothing here is built.
   python tools/peak/make_summit_gym_layout.py  ->  docs/peak/playtest/design/summit_gym/GYM_TOWER_LAYOUT.png"""
 import os
@@ -215,33 +216,59 @@ for y, side in NICHES:
     x0 = TX0 - 0.3 if side == "W" else TX1 - 1.0
     ax.add_patch(Rectangle((x0, y), 1.3, 2.0, fc=SAFE, ec=INK))
     sx = TX0 + 1.3 if side == "W" else TX1 - 1.3
-    for k in (1, 2):  # two shelf-holds on the way across
+    for k in (1, 2):  # two case-top holds on the way across
         hx = prev[0] + (sx - prev[0]) * k / 3.0
         hy = prev[1] + (y + 0.3 - prev[1]) * k / 3.0
         ax.add_patch(Rectangle((hx - 0.45, hy), 0.9, 0.18, fc="#8A5A2A", ec=INK))
     ax.annotate("", xy=(sx, y + 0.5), xytext=prev, arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2))
     prev = (sx, y + 0.5)
-for x, y in ((-441.6, 1057.0), (-439.4, 1049.0), (-440.6, 1041.0), (-438.6, 1036.0), (-441.9, 1046.0)):
-    ax.add_patch(Rectangle((x - 0.3, y - 0.2), 0.6, 0.4, fc=BOOK, ec=INK, angle=20))
-    ax.annotate("", xy=(x, y - 1.6), xytext=(x, y - 0.3), arrowprops=dict(arrowstyle="-|>", color=BOOK, lw=1.5))
-ax.add_patch(Rectangle((TX0 + 1.0, 1059.6), 8.0, 0.5, fc="#8A5A2A", ec=INK, hatch="||"))  # the broken top shelves
+# THE TROPHY HALL (Parker 11-28: "instead of books, we will have it be medals and awards, the tower is a trophy hall
+# champions"): cups, medals and old belts tip off the broken top cases and fall down the middle.
+for k, (x, y) in enumerate(((-441.6, 1057.0), (-439.4, 1049.0), (-440.6, 1041.0), (-438.6, 1036.0), (-441.9, 1046.0))):
+    if k % 2 == 0:  # a cup
+        ax.add_patch(Polygon([(x - 0.35, y + 0.35), (x + 0.35, y + 0.35), (x + 0.15, y - 0.15), (x + 0.3, y - 0.4),
+                              (x - 0.3, y - 0.4), (x - 0.15, y - 0.15)], fc=GOLD, ec=INK))
+    else:  # a medal on its ribbon
+        ax.add_patch(Polygon([(x - 0.2, y + 0.5), (x + 0.2, y + 0.5), (x, y)], fc="#C0392B", ec=INK))
+        ax.add_patch(Circle((x, y - 0.15), 0.3, fc=GOLD, ec=INK))
+    ax.annotate("", xy=(x, y - 1.9), xytext=(x, y - 0.55), arrowprops=dict(arrowstyle="-|>", color=BOOK, lw=1.5))
+ax.add_patch(Rectangle((TX0 + 1.0, 1059.6), 8.0, 0.5, fc="#8A5A2A", ec=INK, hatch="||"))  # the broken top cases
 ax.add_patch(Rectangle((TX0 + 1.0, SH0 - 0.6), 8.0, 0.6, fc=FLOOR, ec=INK))
-ax.text(-440, 1031.3, "books heap here", fontsize=8, ha="center", color=INK)
-# the bell loft, the roof, the belt
+ax.text(-440, 1031.3, "trophies heap here", fontsize=8, ha="center", color=INK)
+# THE ANNOUNCER'S PERCH (Parker 11-28: "lets make the top of the bell tower an announcer's perch and have a balcony
+# for them, makes sense that they control the bell"): the box at the tower's top, its balcony out over the east wall
+# looking down on the stadium, the ring bell on its bracket with its pull cord, the announcer's horn. The roof and
+# the belt on the spire above.
 ax.add_patch(Rectangle((TX0 - 0.6, 1061.0), TX1 - TX0 + 1.2, 0.6, fc=FLOOR, ec=INK))
 ax.add_patch(Rectangle((TX0 + 0.6, 1061.6), 0.5, 4.2, fc=WALL, ec=INK))
-ax.add_patch(Rectangle((TX1 - 1.1, 1061.6), 0.5, 4.2, fc=WALL, ec=INK))
-ax.add_patch(Polygon([(-441.0, 1062.4), (-439.0, 1062.4), (-438.6, 1064.6), (-441.4, 1064.6)], fc=GOLD, ec=INK, lw=1.5))
+ax.add_patch(Rectangle((TX1 - 1.1, 1064.2), 0.5, 1.6, fc=WALL, ec=INK))     # the east side: open to the balcony
+BAL = (TX1 + 0.6, TX1 + 4.2)  # the balcony, out over the east wall
+ax.add_patch(Rectangle((BAL[0], 1061.0), BAL[1] - BAL[0], 0.5, fc=FLOOR, ec=INK))
+ax.plot([BAL[0], BAL[1] - 0.2], [1060.9, 1058.6], color="#6B4A2A", lw=4)     # its brace back to the wall
+ax.plot([TX1, BAL[1] - 0.2], [1058.6, 1058.6], color="#6B4A2A", lw=0)
+for bx in (BAL[0] + 0.9, BAL[0] + 1.9, BAL[1] - 0.1):                        # the railing
+    ax.plot([bx, bx], [1061.5, 1062.7], color=INK, lw=2)
+ax.plot([BAL[0], BAL[1]], [1062.7, 1062.7], color=INK, lw=3)
+ax.add_patch(Polygon([(BAL[1] - 0.6, 1063.2), (BAL[1] + 0.9, 1063.9), (BAL[1] + 0.9, 1062.7)], fc=GOLD, ec=INK))  # the horn
+ax.add_patch(Polygon([(BAL[0] + 0.1, 1062.7), (BAL[1] - 0.1, 1062.7), (BAL[1] - 0.5, 1061.6), (BAL[0] + 0.5, 1061.6)],
+                     fc="#C0392B", ec=INK, alpha=0.9))                         # the bunting on its front
+# the ring bell on its bracket inside, and its pull cord
+ax.plot([-441.6, -439.4], [1065.2, 1065.2], color=INK, lw=3)
+ax.add_patch(Circle((-440.5, 1064.2), 0.95, fc=GOLD, ec=INK, lw=1.5))
+ax.add_patch(Circle((-440.5, 1064.2), 0.3, fc="#B8860B", ec=INK))
+ax.plot([-439.5, -439.0, -439.0], [1064.2, 1064.0, 1062.0], color=ROPE_C, lw=2)
 ax.add_patch(Polygon([(TX0 - 1.4, 1065.8), (TX1 + 1.4, 1065.8), (-440.0, 1069.0)], fc="#7A2E2E", ec=INK, lw=1.5))
 ax.plot([-440.0, -440.0], [1069.0, 1070.6], color=INK, lw=3)
 ax.add_patch(Rectangle((-440.7, 1070.2), 1.4, 0.7, fc=GOLD, ec=INK, lw=1.5))
 ax.text(-433.0, 1070.4, "TOP DOG: the belt on the spire", fontsize=11, color=INK, weight="bold", va="center")
-ax.text(-433.0, 1063.4, "LA CAMPANA: the open bell loft;\nring it, then up the roof", fontsize=10, color=INK, va="center")
-ax.text(-447.0, 1047.0, "LA TORRE DE LOS LIBROS\n\n30 m of shaft, 8 m wide.\n\nBooks fall down the middle\nfrom the broken"
-        " top shelves\nin a set rhythm (the mine\nshaft's rocks): a shadow\nand a rustle 1.2 s before\neach; a hit knocks"
-        " you off.\n\nGREEN = reading niches,\nseven of them, left then\nright: nothing falls in one.\nCross between"
-        " waves on\nthe two shelf-holds.\n\nA fall lands on the heap\nat the bottom: it stays\ninside.", fontsize=10,
-        color=INK, ha="right", va="center")
+ax.text(-429.6, 1065.9, "EL PALCO DEL ANUNCIADOR: the announcer's perch", fontsize=10, color=INK, weight="bold")
+ax.text(-429.6, 1064.7, "and its balcony over the stadium. The ring bell is his:", fontsize=10, color=INK)
+ax.text(-429.6, 1063.5, "pull its cord (ding ding), then out by the balcony's rail and up the roof.", fontsize=10, color=INK)
+ax.text(-447.0, 1047.0, "LA TORRE DE LOS TROFEOS\n\nthe champions' trophy hall:\n30 m of shaft, 8 m wide.\n\nCups, medals"
+        " and old belts\ntip off the broken top cases\nand fall down the middle in\na set rhythm (the mine\nshaft's rocks): a"
+        " glint and\na rattle 1.2 s before each;\na hit knocks you off.\n\nGREEN = display alcoves,\nseven of them, left"
+        " then\nright: nothing falls in one.\nCross between waves on\nthe two case-top holds.\n\nA fall lands on the heap\nat"
+        " the bottom: it stays\ninside.", fontsize=10, color=INK, ha="right", va="center")
 ax.text(-447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nroof's west eave",
         fontsize=9, color=INK, ha="right")
 ax.plot([-446.4, -452.0], [1065.8, 1045.0], color="#333", lw=1.2)
@@ -250,7 +277,7 @@ ax.set_xlim(-462, -366)
 ax.set_ylim(996, 1073)
 ax.set_aspect("equal")
 ax.grid(True, color="#00000018")
-ax.set_title("LA CUMBRE: the gym for the library, the book tower for the bell tower (a proposal, 11-28; course metres)",
+ax.set_title("LA CUMBRE: the gym and its stadium for the library, the trophy tower for the bell tower (a proposal, 11-28; course metres)",
              fontsize=15, color=INK)
 fig.tight_layout()
 fig.savefig(OUT)
