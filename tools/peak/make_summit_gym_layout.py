@@ -3,7 +3,9 @@ bell tower becomes the champions' trophy hall, cups and medals falling down its 
 and the ring bell at its top, the belt above). A proposal, in the course's
 own metres; nothing here is built.
   python tools/peak/make_summit_gym_layout.py  ->  docs/peak/playtest/design/summit_gym/GYM_TOWER_LAYOUT.png"""
+import json
 import os
+import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -13,8 +15,88 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs
                    "summit_gym", "GYM_TOWER_LAYOUT.png")
 ROCK, WALL, FLOOR, ROT, AIR, INK = "#2A2140", "#6B4A3A", "#E8C58A", "#C8553A", "#F3E3C4", "#1E1626"
 GOLD, SAFE, BOOK, ROUTE, DROP = "#FFC93C", "#7FD0A0", "#B0352E", "#1F7A3A", "#C0392B"
-fig, ax = plt.subplots(figsize=(22, 14), dpi=110)
+# `whole`: the whole summit, the gate to the frogs' slide, the proposal set into the summit as it is built now
+# (SUMMIT_WHOLE.png). Everything outside the gym and the tower is drawn from the course file itself.
+WHOLE = "whole" in sys.argv
+if WHOLE:
+    OUT = os.path.join(os.path.dirname(OUT), "SUMMIT_WHOLE.png")
+fig, ax = plt.subplots(figsize=(41, 27) if WHOLE else (22, 14), dpi=110 if not WHOLE else 100)
 ax.set_facecolor("#F0B56A")
+ROOM, WATER = "#D9C3A0", "#4A6A8A"
+KIND_C = {"stone": "#C9B79A", "wood": "#B5651D", "iron": "#555560", "wet": "#3A2616", "rock": "#E8D5A0", "hot": "#E86A2A",
+          "paint": "#C0392B", "gill": "#C98A4B"}
+
+
+def draw_rest():
+    course = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "stages", "peak", "course", "a11.json")
+    a = json.load(open(course, encoding="utf-8"))
+    # the mountain as it would be: the east face and the west shoulder as built, the proposal's bowl between
+    ax.add_patch(Polygon([(-330.0, 968.6), (-338.0, 974.5), (-346.0, 981.0), (-354.0, 988.5), (-361.0, 996.5), (-367.0, 1005.0),
+                          (-372.0, 1012.0), (-374.2, 1012.0), (-376.0, 1008.5), (-390.0, 1003.6), (-390.0, 1002.0),
+                          (-394.0, 1002.6), (-394.0, 1004.2), (-414.0, 1007.0), (-419.4, 1012.6), (-421.6, 1016.4),
+                          (-427.0, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-458.3, 1019.2),
+                          (-468.0, 1023.0), (-478.0, 1010.0), (-488.0, 986.0), (-496.0, 962.0), (-498.0, 957.0),
+                          (-494.0, 957.0), (-494.0, 962.05), (-330.0, 962.05)], fc=ROCK, ec=INK, lw=1.5))
+    ax.add_patch(Rectangle((-360.0, 950.0), 40.0, 12.05, fc="#3A3050", ec=INK))  # a10's last ledge under the gate
+    ax.text(-340.0, 956.0, "from a10, La Cresta de la Tormenta", fontsize=10, color=AIR, ha="center")
+    # the rooms cut in it
+    for x0, y0, x1, y1 in ((-340.0, 964.0, -328.0, 968.2), (-362.0, 964.0, -339.5, 971.0), (-353.7, 970.5, -352.3, 982.4),
+                           (-352.3, 980.3, -347.8, 982.4), (-470.0, 1006.0, -452.0, 1018.5), (-458.3, 1017.5, -455.7, 1019.3),
+                           (-463.75, 1018.0, -463.4, 1021.4)):
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=ROOM, ec="none"))
+    ax.add_patch(Polygon([(-349.0, 980.3), (-347.8, 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)], fc=ROOM, ec="none"))
+    ax.add_patch(Rectangle((-466.0, 1006.6), 11.0, 1.6, fc=WATER, ec=INK))  # the frogs' pool
+    sl = [(-469.0, 1008.9), (-472.0, 1007.3), (-483.5, 999.7), (-486.2, 997.9), (-494.5, 975.0), (-497.0, 960.0), (-500.0, 951.0)]
+    ax.plot([q[0] for q in sl[:4]], [q[1] for q in sl[:4]], color=ROOM, lw=14, solid_capstyle="round")
+    ax.annotate("", xy=sl[-1], xytext=sl[3], arrowprops=dict(arrowstyle="-|>", color=DROP, lw=2.5, ls="--",
+                                                              connectionstyle="arc3,rad=-0.12"))
+    ax.text(-489.0, 968.0, "the frogs' slide: out of the west\nface and on down the mountain\n(a ride, not a fall)", fontsize=10,
+            color=AIR, ha="left")
+    # what stands as built, outside the gym's and the tower's ground
+    gone = ((-414.5, 1010.5, -372.6, 1046.0), (-447.0, 1020.3, -430.5, 1073.0))
+    for sd in a["solids"]:
+        if sd["kind"] == "blackice":
+            continue
+        cx = sum(q[0] for q in sd["pts"]) / len(sd["pts"])
+        cy = sum(q[1] for q in sd["pts"]) / len(sd["pts"])
+        if any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in gone) or cy > 1026.0 and cx < -447.0:
+            continue
+        ax.add_patch(Polygon(sd["pts"], fc=KIND_C.get(sd["kind"], "#999"), ec=INK, lw=0.6, alpha=0.6 if sd.get("ghost") else 1.0))
+    for m in a["movers"]:
+        if str(m["id"]).startswith("molino"):
+            for sh in m["shapes"]:
+                ax.add_patch(Polygon([(m["at"][0] + q[0], m["at"][1] + q[1]) for q in sh["pts"]], fc=KIND_C["wood"], ec=INK, lw=0.8))
+            ax.add_patch(Circle(m["at"], 1.55, fc="none", ec="#B5651D", lw=1, ls=":"))
+    for r in a["ropes"]:
+        if "to" in r and not any(g[0] <= r["at"][0] <= g[2] and g[1] <= r["at"][1] <= g[3] for g in gone):
+            ax.plot([r["at"][0], r["to"][0]], [r["at"][1], r["to"][1]], color="#C0392B", lw=2)
+    for d in a["decos"]:
+        if d["model"] == "frog_sit":
+            ax.add_patch(Circle((d["at"][0], d["at"][1] + 0.45), 0.5 * d["scale"] / 1.6, fc="#6ABF4B", ec=INK))
+    # the cable after the belt, whole: from the stand's west rail down to the hole
+    ax.plot([-446.4, -457.0], [1065.8, 1028.4], color="#333", lw=1.5)
+    ax.add_patch(Rectangle((-447.3, 1064.3), 0.9, 0.14, fc="#555560", ec=INK))
+    ax.add_patch(Rectangle((-458.8, 1019.2), 0.3, 9.6, fc=KIND_C["wood"], ec=INK, alpha=0.7))
+    ax.plot([-458.65, -457.0], [1028.55, 1028.45], color=KIND_C["wood"], lw=3)
+    ax.annotate("", xy=(-457.0, 1009.0), xytext=(-457.0, 1027.6), arrowprops=dict(arrowstyle="-|>", color=DROP, lw=2.5, ls="--"))
+    # the names
+    for cid, x, y, t in (("11.1", -359.0, 960.2, "11.1 LA CASA DE TE (as built): in at the gate, the frog's kitchen"),
+                         ("11.2", -336.0, 977.6, "11.2 LA ESCALERA DE LOS MONJES\n(as built today): the ladder up\nto the door on the east face"),
+                         ("11.3", -339.0, 987.5, "11.3 EL CLAUSTRO COLGANTE (as built):\nthree hung arches, fling to fling"),
+                         ("11.4", -352.5, 1001.5, "11.4 LOS MOLINOS DE ORACION (as built):\nthree prayer wheels carry you up\nand throw you on"),
+                         ("11.5", -361.0, 1013.5, "11.5 LAS TERRAZAS (as built): two lips in\nthe gusts, the banner line, then the\ngangway to the gym's door (new)"),
+                         ("11.11", -482.0, 1027.5, "LOS BANOS DE LAS RANAS (as built, the\nshoulder reshaped today): let go of the\ncable, down the hole, into the hot spring")):
+        ax.text(x, y, t, fontsize=10, color=AIR if cid == "11.1" else INK)
+    ax.text(-350.0, 1040.0, "THE WAY UP\n\n1  the gate and the tea house\n2  the ladder\n3  the hung arches\n4  the prayer wheels\n"
+            "5  the terraces, the gangway\n6  the gym: weights, bags, practice ring, rings\n7  the stadium: over the ring\n"
+            "8  the broken rope bridge\n9  the trophy tower\n10  the announcer's perch: the bell\n11  the winners' stand: the belt\n"
+            "then the cable, the frogs' spring, the slide\n\nA miss outside slides down the east face to\nthe balloon (a10); a fall "
+            "in or under the gym\nrides the chute out to it.", fontsize=12, color=INK, va="top",
+            bbox=dict(fc="#F7E7C6", ec=INK, pad=8))
+
+
+if WHOLE:
+    draw_rest()
 # the mountain under it all, with the cleft
 # (THE GYM STANDS FREE, Parker 11-28: "still built into the mountain, I want it to be it's own standing structure like
 # the bell tower": the rock stops at its footing, a shelf at 1012 from the east face to the cleft's rim; sky both sides.)
@@ -32,10 +114,11 @@ def ground(x):
     if x >= -390.0:
         return 1003.6 + (x + 390.0) * (1008.5 - 1003.6) / 14.0
     return 1003.9
-ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-374.2, 1012), (-376, 1008.5), (-390, 1003.6), (-390, 1002.0), (-394, 1002.6),
-                      (-394, 1004.2), (-414, 1007.0), (-419.4, 1012.6), (-421.6, 1016.4),
-                      (-427, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)],
-                     fc=ROCK, ec=INK, lw=1.5))
+if not WHOLE:  # (the whole summit's own outline is draw_rest's)
+    ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-374.2, 1012), (-376, 1008.5), (-390, 1003.6), (-390, 1002.0),
+                          (-394, 1002.6), (-394, 1004.2), (-414, 1007.0), (-419.4, 1012.6), (-421.6, 1016.4), (-427, 1017.5),
+                          (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)],
+                         fc=ROCK, ec=INK, lw=1.5))
 for xa, ya, xb, yb in ((-411, 1007.6, -396, 1005.6), (-378, 1008.8, -388.5, 1005.1)):
     ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="-|>", color=DROP, lw=2.5, ls="--"))
 LEGS = [-405.6, -399.0, -395.2, -388.8, -384.0, -378.0]
@@ -51,9 +134,9 @@ ax.text(-376.2, 1012.6, "gangway", fontsize=8, color=INK, ha="center")
 ax.text(-407.5, 1002.6, "ON STILTS over a bowl of slick rock:", fontsize=10, color=AIR, ha="center")
 ax.text(-407.5, 1001.4, "a fall anywhere under the hall slides into the chute", fontsize=10, color=AIR, ha="center")
 # the chute under the gym, out to the east face
-ch = [(-421, 1017), (-420, 1014), (-414, 1008), (-400, 1004.6), (-385, 999.4), (-372, 996.5)]
+ch = [(-421, 1017), (-420, 1014), (-414, 1008), (-400, 1004.6), (-385, 999.4), (-372, 994.6), (-364, 993.4), (-357.5, 993.4)]
 ax.plot([p[0] for p in ch], [p[1] for p in ch], color=AIR, lw=16, solid_capstyle="round")
-ax.text(-386, 1001.0, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=AIR,
+ax.text(-402.0, 997.6, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=AIR,
         fontsize=10, ha="left", va="top")
 
 # ---------------------------------------------------------------- the gym
@@ -318,20 +401,23 @@ ax.text(-431.6, 1068.3, "The belt waits on first place.", fontsize=11, color=INK
 ax.text(-429.6, 1065.9, "EL PALCO DEL ANUNCIADOR: the announcer's perch", fontsize=10, color=INK, weight="bold")
 ax.text(-429.6, 1064.7, "and its balcony over the stadium. The ring bell is his:", fontsize=10, color=INK)
 ax.text(-429.6, 1063.5, "pull its cord (ding ding), then up the ladder from the balcony to the stand.", fontsize=10, color=INK)
-ax.text(-447.0, 1047.0, "LA TORRE DE LOS TROFEOS\n\nthe champions' trophy hall:\n30 m of shaft, 8 m wide.\n\nCups, medals"
+ax.text(-453.5 if WHOLE else -447.0, 1047.0, "LA TORRE DE LOS TROFEOS\n\nthe champions' trophy hall:\n30 m of shaft, 8 m wide.\n\nCups, medals"
         " and old belts\ntip off the broken top cases\nand fall down the middle in\na set rhythm (the mine\nshaft's rocks): a"
         " glint and\na rattle 1.2 s before each;\na hit knocks you off.\n\nGREEN = display alcoves,\nseven of them, left"
         " then\nright: nothing falls in one.\nCross between waves on\nthe two case-top holds.\n\nA fall lands on the heap\nat"
         " the bottom: it stays\ninside.", fontsize=10, color=INK, ha="right", va="center")
-ax.text(-447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nstand's west rail",
+ax.text(-449.5 if WHOLE else -447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nstand's west rail",
         fontsize=9, color=INK, ha="right")
-ax.plot([-446.4, -452.0], [1065.8, 1045.0], color="#333", lw=1.2)
+if not WHOLE:
+    ax.plot([-446.4, -452.0], [1065.8, 1045.0], color="#333", lw=1.2)
 
-ax.set_xlim(-462, -366)
-ax.set_ylim(996, 1073)
+ax.set_xlim(*((-505, -322) if WHOLE else (-462, -366)))
+ax.set_ylim(*((948, 1075) if WHOLE else (996, 1073)))
 ax.set_aspect("equal")
 ax.grid(True, color="#00000018")
-ax.set_title("LA CUMBRE: the gym and its stadium for the library, the trophy tower for the bell tower (a proposal, 11-28; course metres)",
+ax.set_title(("LA CUMBRE, WHOLE: the summit as built, with the gym, its stadium, the broken bridge and the trophy tower set in"
+              " (a proposal, 11-28; course metres)") if WHOLE else
+             "LA CUMBRE: the gym and its stadium for the library, the trophy tower for the bell tower (a proposal, 11-28; course metres)",
              fontsize=15, color=INK)
 fig.tight_layout()
 fig.savefig(OUT)
