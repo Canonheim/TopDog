@@ -720,6 +720,37 @@ func _w_at(a: Array) -> void:
 	await shot(str(a[0]))
 
 
+## Hanging by one hand from a hold, seen by the game's own camera: hang:NAME:CHALLENGE:HX:HY[:WAIT]
+## (the climber's hand put on the point, welded to the static solid there). Prints the frame's
+## edges in course metres, so a launch can be checked for its landing being on screen.
+func _w_hang(a: Array) -> void:
+	pk.warp(str(a[1]))
+	await secs(0.4)
+	var hold := Vector2(float(a[2]), float(a[3]))
+	stand(hold + Vector2(0.0, -1.7))
+	await ticks(1)
+	put_limb(1, hold)
+	await ticks(1)
+	var space := get_viewport().world_3d.direct_space_state
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = Vector3(hold.x + Peak.ORIGIN.x, hold.y + Peak.ORIGIN.y, 0.0)
+	for h in space.intersect_point(q, 4):
+		if h.collider is StaticBody3D:
+			me().attach(1, h.collider)
+			break
+	_free_cam = false
+	await secs(float(a[4]) if a.size() > 4 else 3.0)
+	var cam: Camera3D = main.cam
+	var half: float = cam.position.z * tan(deg_to_rad(cam.fov * 0.5))
+	var vs := get_viewport().get_visible_rect().size
+	var wide: float = half * vs.x / maxf(1.0, vs.y)
+	var cx: float = cam.position.x - Peak.ORIGIN.x
+	var cy: float = cam.position.y - Peak.ORIGIN.y
+	print("WATCH hang %s: the hand on %s holding %s; climber at %s; the frame x %.2f .. %.2f, y %.2f .. %.2f" % [
+		a[0], hold, holds(), where(), cx - wide, cx + wide, cy - half, cy + half])
+	await shot(str(a[0]))
+
+
 ## Note 48: the temple's pistons. A hand on a piston going in is let go at the wall's face;
 ## a hand on the wall where a piston sleeps holds nothing.
 func _w_piston(_a: Array) -> void:

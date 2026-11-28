@@ -11,8 +11,8 @@ The plan (x negative = west, into the mountain):
   UPPER WORKS y 453..473   the counterweight (5.7), the serpent (5.8), the phantom
                            blocks (5.9), heading east again
   THE ALTAR   y 469..480   the turning cross (5.10), then the well room (5.11)
-In a side view nothing can stand on a slope without damming it, so the stairs, the mask
-and the champions are carried by the back wall (cards): they float clear of the chutes.
+In a side view nothing can stand on a slope without damming it, so the stairs and the mask
+are carried by the back wall; the champions stand behind the climb, only their belts and hands in it (11-28).
 
 Clock notes (what this file assumes of the engine; AUTHORING.md's table):
   cycle `phase` p: the mover begins going out p seconds after the clock's zero.
@@ -271,48 +271,85 @@ A.challenge("5.4", "Engranajes", (-360.9, 412.0), 3, "B", moves=[
     ["reach", [-366.4, 430.5], [-365.0, 430.0]]])         # G4's top-east onto the balcony
 
 # ================================================================ 5.5 El Salon de los Campeones
-# Three champions, 9 m tall, arms raised. Each stands clear of the ramp (the back wall
-# carries them). Climb one, go out along the east arm to the elbow, take the gilded fist
-# (the forearm itself is a card behind the plane, so the fist hangs free: the only thing
-# inside its 2.3 m circle is the elbow's tip, 1.85 m away, which the reach needs) and
-# fling to the next champion's raised west arm (3 m of forearm and a fist). A miss falls
-# through the lower hall: a platform, or the void and the dock (A).
-
-
-def champion(sx, fy, plinth=True, stump=False):
-    # Every solid of the statue names its skin (a5_dress places it): "templo_champion_broken" for
-    # the first and third, "templo_champion_handless" for the second. Until it lands the shapes
-    # are drawn as carved stone.
-    # (Parker 11-13, page 5.5: the forearm drawn between each east elbow and its hand comes off
-    # all three. The second loses the outer 1.6 m of its WEST arm: a 1.2 m stump, and its stone
-    # hand 1 m across gripping the belt, with no arm behind it. The stump's length is the one number.)
-    SK = "templo_champion_handless" if stump else "templo_champion_broken"
-    if plinth:
-        A.box(sx, fy - 0.6, 2.6, 1.2, "stone", skin="templo_plinth")
-    A.box(sx, fy + 2.9, 1.8, 5.8, "stone", skin=SK)                       # legs and trunk
-    A.box(sx, fy + 5.8, 2.4, 0.8, "stone", skin=SK)                       # shoulders
-    A.solid(ngon(sx, fy + 7.0, 0.95, 8, rot=22.5), "stone", skin=SK)      # the masked head
-    if stump:
-        A.beam((sx - 1.0, fy + 5.9), (sx - 1.95, fy + 6.63), 0.6, "stone", skin=SK)   # the west arm's stump, 1.2 m
-    else:
-        A.beam((sx - 1.0, fy + 5.9), (sx - 3.2, fy + 7.6), 0.6, "stone", skin=SK)   # the west arm: the catch
-    A.solid(ngon(sx - 3.4, fy + 7.75, 0.5, 8), "stone", skin=SK)
-    A.beam((sx + 1.0, fy + 5.9), (sx + 2.6, fy + 7.0), 0.5, "stone", skin=SK)   # the east upper arm, to the elbow
-    fist = (sx + 4.02, fy + 8.19)
-    A.solid(ngon(fist[0], fist[1], 0.45, 8), "gold", skin=SK)             # the fist: the launch hold
-    return fist
-
-
-F1 = champion(-360.0, 430.0, plinth=False)    # on the balcony
-F2 = champion(-347.0, 431.0, stump=True)
-F3 = champion(-331.5, 433.0)
+# (Parker 11-28: "completely re do those champions, they do not match the quality of the rest of
+# the art pass. Geometry and play space can all change to make them look better.") The First Top
+# Dog's three champions, carved stone, stand BEHIND the climb (their bodies z -1.25 and back), each
+# holding his championship belt up; only the belts and the hands come into the play space, and the
+# held solids below are exactly their outlines (Top Dog Kit source\templo_campeones_route.json
+# 'held', the models' own held parts). El Primero kneels on the west balcony; El Alto and El
+# Gigante stand on carved consoles out of the far wall's great and narrow pilasters. Catch a belt's
+# hanging west end, go up it and along, down the hanging east end, and fling from its tip: F2
+# 6.6 m, then F3 9.3 m, then (5.6) F3 7.3 m to the censer. Each launch tip has its 2.3 m circle
+# clear; the landings give 1.95 and 2.05 m of grip. A miss falls through the open hall to the
+# platforms or the void (A). (The old champions, their plinths, the held belts, the far rank and
+# the balcony's broken forearm are gone: the designer's d1, the reviewer's 8.5.)
+CAMPEONES = {
+    "templo_campeon_a": [   # EL PRIMERO, kneeling on the balcony: his belt held out across, its east end hanging
+        (-357.050, 432.524), (-357.078, 432.651), (-357.028, 432.729), (-356.389, 432.868),
+        (-356.312, 432.818), (-356.279, 432.667), (-354.886, 432.971), (-354.733, 433.209),
+        (-354.096, 433.348), (-353.858, 433.196), (-352.465, 433.500), (-352.498, 433.651),
+        (-352.448, 433.729), (-351.809, 433.868), (-351.732, 433.818), (-351.704, 433.691),
+        (-351.718, 433.669), (-351.687, 433.649), (-351.632, 433.400), (-351.342, 433.400),
+        (-351.374, 432.280), (-351.399, 432.210), (-351.443, 432.151), (-351.502, 432.107),
+        (-351.571, 432.083), (-351.669, 432.083), (-351.738, 432.107), (-351.814, 432.169),
+        (-351.851, 432.233), (-351.869, 432.304), (-351.884, 432.849), (-352.115, 432.798),
+        (-352.163, 432.829), (-352.202, 432.820), (-352.261, 432.858), (-352.270, 432.897),
+        (-352.329, 432.936), (-353.734, 432.629), (-353.887, 432.391), (-354.524, 432.252),
+        (-354.762, 432.404), (-356.167, 432.098), (-356.205, 432.038), (-356.197, 431.999),
+        (-356.235, 431.940), (-356.274, 431.931), (-356.304, 431.883), (-356.695, 431.798),
+        (-356.933, 431.951), (-357.048, 432.478), (-357.028, 432.510)],
+    "templo_campeon_b": [   # EL ALTO, on the great pilaster's console: his belt overhead, both ends hanging
+        (-346.007, 436.650), (-346.018, 436.950), (-345.957, 437.019), (-345.304, 437.059),
+        (-345.235, 436.999), (-345.216, 436.823), (-344.594, 436.840), (-344.367, 437.098),
+        (-343.692, 437.140), (-343.434, 436.913), (-342.815, 436.973), (-342.818, 437.150),
+        (-342.757, 437.219), (-342.104, 437.259), (-342.035, 437.199), (-342.005, 436.850),
+        (-341.741, 436.850), (-341.767, 435.309), (-341.784, 435.220), (-341.820, 435.161),
+        (-341.870, 435.115), (-341.932, 435.086), (-342.000, 435.076), (-342.068, 435.086),
+        (-342.130, 435.115), (-342.180, 435.161), (-342.216, 435.220), (-342.233, 435.309),
+        (-342.250, 436.288), (-342.570, 436.268), (-342.634, 436.325), (-342.654, 436.323),
+        (-342.760, 436.436), (-343.387, 436.375), (-343.627, 436.102), (-344.302, 436.060),
+        (-344.574, 436.301), (-345.203, 436.283), (-345.249, 436.231), (-345.248, 436.211),
+        (-345.371, 436.093), (-345.751, 436.070), (-345.777, 435.041), (-345.820, 434.961),
+        (-345.890, 434.903), (-345.977, 434.877), (-346.089, 434.894), (-346.180, 434.961),
+        (-346.216, 435.020), (-346.232, 435.086), (-346.259, 436.650)],
+    "templo_campeon_c": [   # EL GIGANTE, on the narrow pilaster's console: his belt overhead, both ends hanging
+        (-333.410, 440.880), (-333.444, 440.913), (-333.444, 441.043), (-333.380, 441.108),
+        (-332.726, 441.112), (-332.660, 441.047), (-332.660, 440.892), (-329.394, 440.908),
+        (-329.394, 441.063), (-329.330, 441.128), (-328.676, 441.132), (-328.610, 441.067),
+        (-328.610, 440.937), (-328.643, 440.903), (-328.601, 440.862), (-328.600, 440.690),
+        (-328.293, 440.690), (-328.324, 439.097), (-328.345, 438.991), (-328.425, 438.883),
+        (-328.546, 438.826), (-328.680, 438.833), (-328.754, 438.867), (-328.814, 438.922),
+        (-328.855, 438.991), (-328.875, 439.070), (-328.896, 440.121), (-329.278, 440.129),
+        (-329.328, 440.178), (-329.328, 440.248), (-329.348, 440.268), (-330.274, 440.264),
+        (-330.533, 440.002), (-331.513, 439.998), (-331.774, 440.256), (-332.698, 440.252),
+        (-332.718, 440.232), (-332.718, 440.162), (-332.768, 440.111), (-333.154, 440.099),
+        (-333.185, 438.997), (-333.236, 438.902), (-333.320, 438.833), (-333.450, 438.801),
+        (-333.556, 438.822), (-333.664, 438.902), (-333.705, 438.971), (-333.725, 439.050),
+        (-333.757, 440.670), (-333.450, 440.670), (-333.451, 440.838)],
+}
+for _stem, _pts in CAMPEONES.items():
+    A.solid(_pts, "stone", skin=_stem)
 A.challenge("5.5", "El Salón de los Campeones", (-363.5, 430.0), 4, "A", moves=[
-    ["reach", [-357.4, 437.0], list(F1)],
-    ["fling", list(F1), [-350.4, 438.75], "F2"],           # to the second's stone hand (to be tried)
-    ["reach", [-350.4, 438.75], [-348.95, 437.63]],        # the hand to the stump's end, 1.83 m (to be tried)
-    ["reach", [-348.95, 437.63], [-348.2, 437.2]],         # onto the shoulders
-    ["reach", [-344.4, 438.0], list(F2)],
-    ["fling", list(F2), [-333.5, 439.7], "F3"]])           # 9.5 m across, 0.5 up
+    ["reach", [-356.6, 430.2], [-356.6, 431.86]],
+    ["reach", [-356.6, 432.3], [-354.9, 432.67]],
+    ["reach", [-354.9, 432.67], [-353.2, 433.04]],
+    ["reach", [-353.2, 433.04], [-352.02, 433.3]],
+    ["reach", [-352.02, 433.3], [-351.62, 432.7]],
+    ["reach", [-351.62, 432.7], [-351.62, 432.29]],
+    ["fling", [-351.62, 432.29], [-346.0, 435.7], "F3"],              # 5.28 m/s (the lint's tiers are speeds: F2 is 4.8)
+    ["reach", [-346.0, 435.7], [-345.6, 436.55]],
+    ["reach", [-345.6, 436.55], [-344.0, 436.6]],
+    ["reach", [-344.0, 436.6], [-342.4, 436.75]],
+    ["reach", [-342.4, 436.75], [-341.99, 435.75]],
+    ["reach", [-341.99, 435.75], [-342.0, 435.55]],                   # (the hand 0.47 m up the hanging end, not at its tip: the F3 needs it)
+    ["fling", [-342.0, 435.55], [-333.45, 439.3], "F3"],              # 6.04 m/s, near F3's top (6.1): the hard one; caught 0.5 m up El Gigante's hanging end
+    ["reach", [-333.45, 439.3], [-333.05, 440.57]],
+    ["reach", [-333.05, 440.57], [-331.5, 440.9]]])
+# (The flings, measured: 5.62 across +3.41 up, 5.28 m/s; 8.55 across +3.75 up, 6.04 m/s; and 5.6's 6.55 across
+# +3.17 up, 5.40 m/s. All F3: the designer tiered them by distance, the lint by speed.)
+A.cam((-366.0, 428.0, -350.0, 434.0), half_h=5.5, bias=(3.0, 0.0))   # the balcony and El Primero's belt to his launch tip: him whole, El Alto's belt in view (the reviewer's touch 5)
+A.cam((-347.0, 433.5, -340.5, 438.5), half_h=5.5, bias=(2.0, 1.0))   # El Alto's belt: from his launch, El Gigante's belt (the F3's landing) on screen; caught, you clear of the HUD
+A.cam((-334.5, 437.5, -327.5, 443.0), half_h=5.5, bias=(2.0, 1.5))   # El Gigante's belt (5.6's start): the censer's chain on screen
 A.cam((-366, 404, -309, 450), half_h=13.0, bias=(3.0, -3.0))
 
 # ================================================================ 5.6 Incensarios
@@ -323,32 +360,13 @@ A.cam((-366, 404, -309, 450), half_h=13.0, bias=(3.0, -3.0))
 # (Note 50, page 5.6: one censer, the middle one. The first and the third are gone.)
 A.pendulum("censer2", (-320.0, 449.8), 7.8, 11.8, 5.0, phase=0.3, bob=(0.9, 0.8), kind="gold", rod_kind="iron", model="censer_l78_jade")
 A.ledge(-312.8, -309.0, 443.6, "stone", t=0.9, skin="templo_keeper_balcony")               # EB: the east balcony
-A.challenge("5.6", "Incensarios", (-331.5, 440.9), 4, "A", moves=[
-    ["reach", [-328.9, 440.0], list(F3)],
-    ["fling", list(F3), [-322.05, 442.2], "F3"],           # F3's fist to censer 2 at its west end: 7.3 m to a moving chain (to be tried)
-    ["fling", [-318.0, 442.2], [-312.8, 443.6], "F2"]])    # censer 2 at its east end to the balcony (to be tried)
-
-# ================================================================ the chain and the gallery (the breath)
-# From the east balcony a chain hangs in the 3.8 m shaft beside the well wall. Climb it
-# 9 m to the gallery, the hall's roof, and walk west 40 m over the champions' heads. Two
-# light slots in the floor are a step wide; what they cost is the whole temple.
-A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")
-
-# ================================================================ 5.7 El Contrapeso
-# Two slabs on one chain, over the open west end of the great hall (a miss lands on the
-# west balcony, 23 m down: back to the champions, B). Slab A sinks 3 m under you (1 m/s)
-# while slab B rises 3 m. Fling from A's west lip, low, to B, high; B then sinks back at
-# 0.35 m/s, and the exit ledge can only be reached from it while it is still up.
-A.mover("cw_a", (-354.8, 454.2), [(box_pts(0, 0, 2.4, 0.8), "stone")],
-        {"type": "sink", "to": [0, -3.0], "speed": 1.0, "back": 0.35}, model="temple_slab_jade")
-A.mover("cw_b", (-360.75, 451.2), [(box_pts(0, 0, 2.5, 0.8), "stone")],
-        {"type": "link", "to": "cw_a", "scale": -1.0}, model="temple_slab_jade_b")   # (its own variant, 11-27)
-A.ledge(-366.0, -362.3, 455.0, "stone", t=0.8, skin="templo_exit_ledge")               # XL: the exit ledge
-# (the two counterweight chains in the play space are gone: page 5.7; the pans hang from the dress's hangers)
-A.challenge("5.7", "El Contrapeso", (-350.5, 453.0), 3, "B", moves=[
-    ["reach", [-352.0, 453.0], [-353.6, 453.8]],           # gallery edge to slab A (at rest)
-    ["fling", [-356.0, 451.6], [-360.4, 454.6], "F3"],     # A sunk to B risen: 4.4 across, 3.0 up
-    ["reach", [-362.0, 454.6], [-362.3, 455.0]]])
+A.challenge("5.6", "Incensarios", (-331.5, 440.9), 4, "A", moves=[   # (on El Gigante's belt, its top 440.9 there)
+    ["reach", [-331.5, 440.9], [-329.7, 440.75]],
+    ["reach", [-329.7, 440.75], [-329.0, 440.59]],
+    ["reach", [-329.0, 440.59], [-328.61, 439.6]],
+    ["reach", [-328.61, 439.6], [-328.6, 439.03]],
+    ["fling", [-328.6, 439.03], [-322.05, 442.2], "F3"],              # 5.40 m/s (the old route's F3 too)
+    ["fling", [-318.0, 442.2], [-312.8, 443.6], "F2"]])
 A.cam((-366, 428, -350, 458), half_h=13.0, bias=(0.0, -6.0))
 
 # ================================================================ 5.8 La Serpiente
@@ -495,7 +513,7 @@ for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0),
              (-408.0, 390.0), (-380.0, 391.0), (-345.0, 392.0),
              (-360.0, 399.2), (-369.3, 398.5), (-369.3, 406.5),                        # under the pier, the shaft
              (-372.8, 418.0), (-362.2, 426.5),                                         # the gears
-             (-362.5, 433.5), (-353.5, 441.0), (-339.5, 441.0), (-311.0, 446.8),       # the hall
+             (-362.5, 433.5), (-349.5, 441.5), (-338.0, 442.5), (-311.0, 446.8),       # the hall (the champions' gaps, 11-28)
              (-320.0, 455.4), (-334.0, 455.4), (-347.0, 455.4),                        # the gallery
              (-364.8, 457.6), (-356.0, 465.2), (-345.5, 465.2),                        # counterweight, serpent
              (-335.5, 471.0), (-327.0, 471.5), (-311.0, 482.4)):                       # blocks, altar, exit

@@ -97,7 +97,7 @@ Teaches: timing on machines. Ends at the well's mouth, the third crossing.
 | 5.2 | Los Gemelos | Los Topes (the same meeting pair, higher), then Los Gemelos, two lifts side by side: swap from the first's top to the second's foot. La Vía Corta west under the pier, and El Émbolo up into the piston shaft. Every slab stops hard. A fall anywhere is the void: it swallows you and the First Top Dog spits you out of his mouth on the dock. | D4 | A |
 | 5.3 | Los Pistones | A shaft where stone pistons push out of both walls in turn. They're your steps, and they'll shove you off. (From El Émbolo's top; a fall drops out into the hall, 11-27.) | D4 | A |
 | 5.4 | Engranajes | Four meshing gears, each turning against the last. The teeth are holds. | D3 | B |
-| 5.5 | El Salón de los Campeones | The hall of statues: champions with arms raised. Fling from one statue's arm to the next, 6 to 8 m. F2 to F3. | D4 | A |
+| 5.5 | El Salón de los Campeones | The First Top Dog's three champions in stone, each holding his belt up over the hall. Catch a belt's hanging end, go along it, and fling from its other end to the next: 6.6 m, then 9.3 m. F3. (Remade 11-28.) | D4 | A |
 | 5.6 | Incensarios | Three swinging censers, out of step with each other. | D4 | A |
 | 5.7 | El Contrapeso | Two linked slabs. Stand on one and it sinks while the other rises; fling to the high one before they level. | D3 | B |
 | 5.8 | La Serpiente | A stone serpent whose back ripples along its length. Cross 20 m of it. | D3 | B |

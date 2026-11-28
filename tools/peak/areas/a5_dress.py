@@ -310,8 +310,6 @@ _PW = [401.2, 403.6, 406.0, 408.4, 410.8]
 _PE = [402.4, 404.8, 407.2, 409.6]
 # 5.4: the heights of the three meshes (all at x -366.58).
 _MESH = [418.38, 422.34, 426.3]
-# 5.5: where each climbed champion's feet are.
-_CHAMPS = [(-360.0, 430.0), (-347.0, 431.0), (-331.5, 433.0)]
 # 5.8: the vertebrae's middles and the fangs.
 _SERP = [-362.0 + 2.0 * i for i in range(9)]
 _FANGS = [-360.0, -354.0, -348.0]
@@ -502,36 +500,21 @@ def dress(A):
     # The west balcony carried back to the wall behind it.
     back("templo_balcony_back", -365.0, -353.0, 429.0, BALCONY, -1.25, GEAR_FACE, tone=STONE)
     skin("templo_balcony", -365.0, -353.0, 429.0, BALCONY)
-    # The far rank: two champions the same size and stone, arms down and whole, belts at the waist,
-    # in tall stepped niches, browner; a banner over each, torches either side of each niche.
-    for x, y in ((-353.5, 431.5), (-339.5, 432.0)):
-        A.deco("templo_niche_tall", x, y, z=-8.25, size=(4.2, 10.0, 1.5), tone="back3")
-        A.deco("templo_champion_still", x, y, z=-8.3, size=(3.2, 9.0, 1.2), tone="back")
+    # (The far rank, two still champions in tall niches, went with the old champions, 11-28: the three
+    # new ones stand in front of the far wall themselves.) A banner high over each gap between them;
+    # torches in the gaps, high, clear of the champions' bodies and belts.
+    for x in (-353.5, -339.5):
         banner(x, 449.8, HALL_FACE, stem="temple_banner_b" if x < -350 else "temple_banner")   # (two variants, 11-27)
-    for x, y in ((-356.4, 436.0), (-350.6, 436.0), (-342.4, 436.4), (-336.6, 436.4)):
+    for x, y in ((-349.5, 441.5), (-338.0, 442.5)):   # (above the belts: the far wall's 9 m of parallax put lower flames in the champions' fists)
         torch(x, y, HALL_FACE)
     torch(-364.4, 432.0, GEAR_FACE)          # on the balcony, on the wall behind it
-    # The three champions (skins, a re-make of statue_champion_reach): the first and third with the
-    # east forearm gone (the whole west arm, the east stump to the elbow, the gilded hand on the
-    # belt); the second with both arms gone (two shoulder stumps, a stone west hand, a gilded east
-    # hand). Origin between the feet. FOR THE AREA FILE items 5b and 6b.
-    A.deco("templo_champion_broken", -360.0, 430.0, z=0.0, size=(8.4, 8.7, 2.4), tone=STONE, skin=True)
-    A.deco("templo_champion_handless", -347.0, 431.0, z=0.0, size=(8.4, 8.7, 2.4), tone=STONE, skin=True)
-    A.deco("templo_champion_broken", -331.5, 433.0, z=0.0, size=(8.4, 8.7, 2.4), tone=STONE, skin=True)
-    # The three belts, held overhead: a stone band 8.4 m long and 0.9 tall with a round bronze plate
-    # in the middle, on a square pillar up the champion's back, just behind the play space; browner
-    # than the statues. Origin: the foot of its pillar, between the champion's feet.
-    for sx, fy in _CHAMPS:
-        A.deco("templo_belt_held", sx, fy, z=-1.6, size=(8.4, 8.8, 0.6), tone="back")
-    # The two great pilasters rising from the ramp behind you, stepped heads reaching forward to carry
-    # the plinths (skins); their feet cut to the ramp's 32 degrees (origin: the middle of the x span
-    # at the shaft's east foot on the ramp). The third's is 5.6's last solid thing before the drain.
-    # (the two pilasters that rose from the ramp to carry the plinths went with the ramp, 11-27: the
-    # plinths are the back wall's to carry)
-    skin("templo_plinth", -348.3, -345.7, 429.8, 431.0)
-    skin("templo_plinth", -332.8, -330.2, 431.8, 433.0)
-    # The first champion's forearm on the balcony behind its feet, against the wall.
-    forearm(-357.65, BALCONY, -2.0)
+    # The three champions (Parker 11-28, "completely re do those champions"): the skins of a5.py's
+    # CAMPEONES solids, their belts and hands. Origin: El Primero between his knees on the balcony;
+    # El Alto and El Gigante between their feet on their consoles' tops (each console runs back to
+    # its pilaster's face, z -9.15). Never rescaled.
+    A.deco("templo_campeon_a", -355.2, 430.0, z=-2.0, size=(6.19, 6.4, 3.18), tone=STONE, skin=True)   # El Primero
+    A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 18.59, 9.57), tone=STONE, skin=True)  # El Alto
+    A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.94, 19.73, 9.57), tone=STONE, skin=True)  # El Gigante
     sprig(-362.8, 444.6, HALL_FACE)
     sprig(-345.5, 443.8, HALL_FACE)
 
@@ -553,9 +536,9 @@ def dress(A):
     # Two chain bosses: over the censer under the hall's roof, and under the stone above the shaft.
     boss(-320.0, 450.0)
     boss(-311.0, 457.0)
-    # Torches: by the last champion, either side of the swing and well clear of it, in the shaft,
+    # Torches: either side of the swing and well clear of it, in the shaft,
     # and low by the drain so the drop is lit.
-    for x, y in ((-334.6, 437.2), (-325.4, 444.4), (-314.4, 444.8), (-320.5, 408.6)):
+    for x, y in ((-325.4, 444.4), (-314.4, 444.8), (-320.5, 408.6)):   # (the one by the last champion went: El Gigante stands there, 11-28)
         torch(x, y, HALL_FACE)
     torch(-309.8, 450.6, ALCOVE_FACE)
 
