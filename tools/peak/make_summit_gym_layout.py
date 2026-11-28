@@ -108,8 +108,8 @@ ax.plot([-380.4, -380.4], [1027.3, 1032.3], color="#B5651D", lw=4)
 # little non sensical with the ring on the roof"). The hall's walls carry on up past the fourth floor into an open-air
 # arena: the ring in the middle of its floor, tiered stands rising to the walls each side, floodlight masts at the
 # corners, the old champions' banners, an entrance arch. Up the ladder from floor 4 into the fighters' tunnel under
-# the east stands, out of its mouth to the ring. Then up the west stands to the top row, out along the west mast's
-# broken arm, and from the iron ring hanging off its end, the leap.
+# the east stands, out of its mouth to the ring, over the ring, and out by the west tunnel under the west stands onto
+# the rope bridge.
 STAND = "#7A5A44"
 RX0, RX1 = -396.75, -386.75   # the ring, in the middle of the arena (gym middle -391.75)
 ax.add_patch(Rectangle((RX0 - 0.6, ROOF), RX1 - RX0 + 1.2, 0.5, fc="#5A3A2A", ec=INK))   # its apron
@@ -133,18 +133,18 @@ for side in (-1, 1):
 ax.add_patch(Rectangle((RX1 + 1.2, ROOF), GX1 - (RX1 + 1.2) - 0.1, 1.9, fc="#3A2A20", ec=INK))
 ax.add_patch(Polygon([(RX1 + 1.2, ROOF), (RX1 + 1.2, ROOF + 1.9), (RX1 + 2.2, ROOF + 1.9)], fc=AIR, ec=INK))
 ax.text(-381.8, ROOF + 0.7, "the fighters' tunnel", fontsize=7.5, color=AIR, ha="center")
-# the walls carried up to the top row, the entrance arch over the tunnel's outer end
-ax.add_patch(Rectangle((GX0 - 1.2, ROOF), 1.2, 4.9, fc=WALL, ec=INK))
+# the west tunnel under the west stands: out of the arena through the west gate, onto the bridge
+ax.add_patch(Rectangle((GX0 - 1.2, ROOF), RX0 - 1.2 - GX0 + 1.2, 1.9, fc="#3A2A20", ec=INK))
+ax.add_patch(Polygon([(RX0 - 1.2, ROOF), (RX0 - 1.2, ROOF + 1.9), (RX0 - 2.2, ROOF + 1.9)], fc=AIR, ec=INK))
+ax.text(-401.6, ROOF + 0.7, "the west gate", fontsize=7.5, color=AIR, ha="center")
+# the walls carried up to the top row (the west one over its gate), the entrance arch over the east tunnel's end
+ax.add_patch(Rectangle((GX0 - 1.2, ROOF + 1.9), 1.2, 3.0, fc=WALL, ec=INK))
 ax.add_patch(Rectangle((GX1, ROOF), 1.2, 4.9, fc=WALL, ec=INK))
 ax.add_patch(Polygon([(GX1 - 0.4, ROOF + 4.9), (GX1 + 1.6, ROOF + 4.9), (GX1 + 0.6, ROOF + 6.4)], fc=GOLD, ec=INK))
-# floodlight masts at the corners; the west one's arm broken and leaning out west over the cleft
-ax.add_patch(Rectangle((GX1 + 0.35, ROOF + 4.9), 0.3, 6.5, fc="#4A4A55", ec=INK))
-ax.add_patch(Rectangle((GX1 - 0.8, ROOF + 11.0), 2.6, 0.9, fc="#F5E6A0", ec=INK))
-ax.add_patch(Rectangle((GX0 - 0.75, ROOF + 4.9), 0.3, 6.5, fc="#4A4A55", ec=INK))
-ax.plot([GX0 - 0.6, -411.5], [ROOF + 10.6, 1036.6], color="#4A4A55", lw=4)   # the broken arm, down to the west
-ax.add_patch(Rectangle((-412.6, 1036.3), 1.6, 0.7, fc="#F5E6A0", ec=INK, angle=-20))  # its smashed lamp frame
-ax.plot([-411.5, -411.5], [1036.4, 1035.45], color="#333", lw=1.5)
-ax.add_patch(Circle((-411.5, 1035.0), 0.45, fc="none", ec="#333", lw=3))
+# a floodlight mast at each corner
+for mx in (GX1 + 0.35, GX0 - 0.65):
+    ax.add_patch(Rectangle((mx, ROOF + 4.9), 0.3, 6.5, fc="#4A4A55", ec=INK))
+    ax.add_patch(Rectangle((mx - 1.15, ROOF + 11.0), 2.6, 0.9, fc="#F5E6A0", ec=INK))
 # the old champions' banners on the walls
 for x in (GX0 - 0.6, GX1 + 0.6):
     ax.add_patch(Polygon([(x - 0.7, ROOF + 4.6), (x + 0.7, ROOF + 4.6), (x + 0.7, ROOF + 2.4), (x, ROOF + 1.8),
@@ -152,18 +152,50 @@ for x in (GX0 - 0.6, GX1 + 0.6):
 # the route through the top
 ax.annotate("", xy=(RX1 + 0.6, ROOF + 1.0), xytext=(-380.4, ROOF + 0.9),
             arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2))
-ax.annotate("", xy=(GX0 + 0.6, ROOF + 4.6), xytext=(RX0 - 0.4, ROOF + 1.1),
-            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2, connectionstyle="arc3,rad=-0.15"))
-ax.annotate("", xy=(-411.2, 1036.9), xytext=(GX0 - 0.6, ROOF + 10.3),
-            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2, ls=":"))
+ax.annotate("", xy=(GX0 - 1.4, ROOF + 0.9), xytext=(RX0 - 0.4, ROOF + 1.1),
+            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2))
 ax.text(-391.75, ROOF + 6.2, "EL ESTADIO: the ring on the arena floor, the stands rising each side", fontsize=10,
         ha="center", color=INK, weight="bold")
-ax.text(-391.75, ROOF + 5.2, "out of the tunnel, over the ring, up the west stands, up the mast, out along its"
-        " broken arm", fontsize=9, ha="center", color=INK)
-ax.annotate("", xy=(-433.6, 1033.2), xytext=(-411.9, 1035.0),
-            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=3, connectionstyle="arc3,rad=-0.18"))
-ax.text(-423, 1041.6, "EL ULTIMO SALTO: from the ring on the broken", fontsize=10, ha="center", color=INK)
-ax.text(-423, 1040.4, "floodlight's arm, 20 m west to the rope at the tower's window", fontsize=10, ha="center", color=INK)
+ax.text(-391.75, ROOF + 5.2, "out of the fighters' tunnel, over the ring, out by the west gate onto the bridge",
+        fontsize=9, ha="center", color=INK)
+# THE BROKEN ROPE BRIDGE (Parker 11-28: "Lets make this area a broken rope bridge that you have to fling over. And
+# instead of a window, that is the main door. The rope you grab is the broken rope bridge rope"). It ran from the
+# stadium's west gate to the tower's main door, 29 m, and snapped. The gym's end still stands out 8 m on its two
+# posts, sagging to its broken last plank; the tower's end hangs straight down from the door's sill, planks and all.
+# Run out the stub, fling 20 m west and 2.7 m down to the hanging end, and climb its planks up to the door.
+ROPE_C, PLANK = "#8A6A3A", "#C9A46A"
+B0 = (GX0 - 1.2, ROOF)            # the gate's sill
+B1 = (-414.2, ROOF - 1.0)         # the stub's broken end
+DOOR = (-435.0, 1031.0)           # the door's sill (the shaft's floor)
+for dy in (0.0, 1.3):  # the deck rope and the hand rope of the stub
+    ax.plot([B0[0], B1[0]], [B0[1] + dy, B1[1] + dy], color=ROPE_C, lw=2.5)
+for k in range(9):  # its planks, and a hanger at every second one
+    t = k / 8.0
+    x, y = B0[0] + (B1[0] - B0[0]) * t, B0[1] + (B1[1] - B0[1]) * t
+    ax.add_patch(Rectangle((x - 0.42, y - 0.12), 0.84, 0.2, fc=PLANK, ec=INK, angle=7))
+    if k % 2 == 0:
+        ax.plot([x, x], [y, y + 1.3], color=ROPE_C, lw=1)
+ax.add_patch(Rectangle((B1[0] - 1.3, B1[1] - 0.9), 0.9, 0.2, fc=PLANK, ec=INK, angle=-55))  # a plank hanging off its end
+ax.plot([B1[0], B1[0] - 0.6], [B1[1] + 1.3, B1[1] + 0.2], color=ROPE_C, lw=2)              # the frayed hand rope
+for px in (B0[0] - 0.1,):  # the gate's bridge post
+    ax.add_patch(Rectangle((px - 0.2, ROOF), 0.4, 2.2, fc="#6B4A2A", ec=INK))
+# the tower's end, hanging from the door's sill
+HANG = 9.5
+ax.add_patch(Rectangle((DOOR[0] + 0.1, DOOR[1]), 0.4, 2.2, fc="#6B4A2A", ec=INK))   # the door's bridge post
+for dx in (0.25, 0.95):
+    ax.plot([DOOR[0] + dx, DOOR[0] + dx], [DOOR[1] + 0.1, DOOR[1] - HANG], color=ROPE_C, lw=2.5)
+for k in range(9):
+    y = DOOR[1] - 0.8 - k * 1.05
+    ax.add_patch(Rectangle((DOOR[0] + 0.15, y), 0.9, 0.2, fc=PLANK, ec=INK))
+CATCH = (DOOR[0] + 0.6, B1[1] - 2.7)
+ax.annotate("", xy=CATCH, xytext=(B1[0] - 0.3, B1[1] + 0.2),
+            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=3, connectionstyle="arc3,rad=-0.22"))
+ax.annotate("", xy=(DOOR[0] + 0.6, DOOR[1] + 0.3), xytext=(CATCH[0], CATCH[1] + 0.2),
+            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2))
+ax.text(-432.6, 1046.6, "EL PUENTE ROTO: the rope bridge from the stadium's west", fontsize=10, color=INK, weight="bold")
+ax.text(-432.6, 1045.3, "gate to the tower's main door, snapped.", fontsize=10, color=INK, weight="bold")
+ax.text(-432.6, 1044.1, "Out along the stub, fling 20 m west (2.7 m down) to the", fontsize=10, color=INK)
+ax.text(-432.6, 1042.8, "half hanging from the door, and climb its planks up to it.", fontsize=10, color=INK)
 ax.text(-391.7, 1048.6, "EL GIMNASIO DE LOS CAMPEONES", fontsize=17, ha="center", color=INK, weight="bold")
 ax.text(-391.7, 1047.3, "a hall on wooden stilts over the mountain: 4 floors, 5 m each, one broken bay through"
         " them all, a stadium on top", fontsize=10, ha="center", color=INK)
@@ -173,13 +205,12 @@ TX0, TX1 = -445.0, -435.0
 SH0, SH1 = 1031.0, 1061.0   # the shaft, floor to the bell loft
 ax.add_patch(Rectangle((TX0, 1020.6), TX1 - TX0, 1064.0 - 1020.6, fc=WALL, ec=INK, lw=1.5))
 ax.add_patch(Rectangle((TX0 + 1.0, SH0), TX1 - TX0 - 2.0, SH1 - SH0, fc=AIR, ec=INK))
-ax.add_patch(Rectangle((TX1 - 1.0, SH0 + 1.2), 1.0, 2.4, fc=AIR, ec=INK))   # the window in the east wall
-ax.plot([-433.6, -433.6], [1036.6, 1031.4], color="#8A6A3A", lw=4)           # the rope at the window
-ax.plot([-435.0, -433.2], [1036.6, 1036.6], color="#5A4030", lw=5)
-ax.text(-432.6, 1031.0, "the window:\nin at 1032", fontsize=9, color=INK, va="top")
+ax.add_patch(Rectangle((TX1 - 1.0, SH0), 1.0, 3.2, fc=AIR, ec=INK))        # the main door in the east wall
+ax.add_patch(Polygon([(TX1 - 1.0, SH0 + 3.2), (TX1, SH0 + 3.2), (TX1 - 0.5, SH0 + 4.0)], fc=GOLD, ec=INK))  # its arch
+ax.text(-433.4, 1034.6, "THE MAIN DOOR", fontsize=9, color=INK, weight="bold")
 # the niches, alternating, and the holds between
 NICHES = [(1034.5, "W"), (1038.5, "E"), (1042.5, "W"), (1046.5, "E"), (1050.5, "W"), (1054.5, "E"), (1058.0, "W")]
-prev = (-437.2, 1032.0)
+prev = (-436.4, 1031.4)
 for y, side in NICHES:
     x0 = TX0 - 0.3 if side == "W" else TX1 - 1.0
     ax.add_patch(Rectangle((x0, y), 1.3, 2.0, fc=SAFE, ec=INK))
