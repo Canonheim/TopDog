@@ -103,78 +103,121 @@ def turnstile(ax, hx, hy, tilt, turn):
     return rot([(hx - 2.1, hy - 2.1), (hx + 2.1, hy - 2.1)], hx, hy, tilt)  # the slab's two ends, for its chains
 
 
+def eyes(ax, cx, cy, w, tilt=0.0, blink=False):
+    """A crack or a hole in the hall's back wall, and what looks out of it."""
+    crack = rot([(cx - w, cy - 0.15), (cx - 0.5 * w, cy + 0.5), (cx - 0.1 * w, cy + 0.25), (cx + 0.4 * w, cy + 0.6), (cx + w, cy + 0.1),
+                 (cx + 0.5 * w, cy - 0.45), (cx, cy - 0.3), (cx - 0.5 * w, cy - 0.55)], cx, cy, tilt)
+    ax.add_patch(Polygon(crack, fc="#0E0A12", ec="#2A2028", lw=0.8, zorder=2.2))
+    for dx in (-0.32, 0.32):
+        ex, ey = rot([(cx + dx, cy + 0.02)], cx, cy, tilt)[0]
+        if blink and dx > 0:
+            ax.plot([ex - 0.16, ex + 0.16], [ey, ey], color="#FFE14A", lw=1.6, zorder=2.4)   # one eye shut, mid-blink
+            continue
+        ax.add_patch(Circle((ex, ey), 0.2, fc="#FFE14A", ec="#FF9A1A", lw=1.0, zorder=2.4))
+        ax.add_patch(Rectangle((ex - 0.035, ey - 0.15), 0.07, 0.3, fc="#0E0A12", ec="none", zorder=2.5))
+
+
 def station(ax, z):
-    """11.1 / 11.2: the summit's gondola station, in the mountain behind the gate."""
+    """11.1 / 11.2: the summit's gondola station, in the mountain behind the gate.
+    THE MACHINE ROOM IS A RACE (Parker 11-28: "the breaker opens a door to the machine room. Make it dark in there and
+    the lights flicker on once it is pulled and it all comes to life. Make the background have blinking creepy eyes that
+    glow from cracks and holes in the wall when it is lit. When it goes dark, if you are still in the machine room, you
+    hear thumps and crashes and get thrown out the door. Move the room slightly over to the left so the breaker can be
+    in front of the door"). The room is 7 m west of the first drawing, a wall of rock and a steel door between it and
+    the platform, the breaker on the platform by the door."""
     floor = 964.0
-    for x0, y0, x1, y1 in ((-340.0, 964.0, -328.0, 968.2), (-362.0, 964.0, -339.5, 971.0), (-400.0, 964.0, -357.0, 982.4),
-                           (-357.0, 980.3, -347.8, 982.4)):
-        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=ROOM, ec="none", zorder=z + 0.1))
+    dim = "#4A3F48"   # the machine room's own air: lit, but only just
+    w0, w1 = -364.0, -360.0   # the wall between the platform and the machine room
+    for x0, y0, x1, y1, c in ((-340.0, 964.0, -328.0, 968.2, ROOM), (w1, 964.0, -339.5, 971.0, ROOM), (-407.0, 964.0, w0, 982.4, dim),
+                              (w0, 964.0, w1, 967.2, dim), (w0, 980.3, -347.8, 982.4, ROOM), (w0, 970.05, w1, 970.5, dim)):
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=c, ec="none", zorder=z + 0.1))
     ax.add_patch(Polygon([(-349.0, 980.3), (-347.8, 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)], fc=ROOM,
                          ec="none", zorder=z + 0.1))
-    ax.add_patch(Rectangle((-400.0, floor - 1.0), 72.0, 1.0, fc=STONE, ec=INK, lw=0.8))                # the platform and the hall's floor
+    ax.add_patch(Rectangle((-407.0, floor - 1.0), 79.0, 1.0, fc=STONE, ec=INK, lw=0.8))                # the platform and the room's floor
     ax.add_patch(Rectangle((-341.45, 964.0), 0.5, 6.0, fc=STONE, ec=INK, lw=0.6, alpha=0.7))           # the gate's jamb
-    # the dead haul cable: in at the gate, along the platform's roof, round the bull wheel; out east it sags away down
-    hub = (-365.5, 969.7)
-    ax.plot([-312.0, -328.0, -340.0, -357.6, hub[0] - 0.4], [961.6, 967.2, 967.8, 970.2, hub[1] + 4.0], color="#222", lw=1.8, zorder=2)
-    ax.plot([hub[0] - 0.6, -357.8, -349.5], [hub[1] - 4.0, 965.4, 964.15], color="#222", lw=1.8, zorder=2)  # its other run, fallen slack
-    ax.add_patch(Circle((-357.6, 969.9), 0.5, fc=IRON, ec=INK, zorder=3))                                 # the deflection sheave
+    # the lamps: four under the roof, their light falling in cones (they flicker on at the breaker, and die with it)
+    for lx in (-400.5, -389.5, -378.5, -368.5):
+        ax.add_patch(Polygon([(lx - 0.5, 981.2), (lx + 0.5, 981.2), (lx + 4.6, 964.0), (lx - 4.6, 964.0)], fc="#FFE9A8", ec="none",
+                             alpha=0.2, zorder=1.2))
+        ax.add_patch(Polygon([(lx - 0.6, 981.2), (lx + 0.6, 981.2), (lx + 0.3, 981.9), (lx - 0.3, 981.9)], fc="#FFE9A8", ec=INK, zorder=3))
+    # the things in the walls: eyes in the cracks and holes of the back wall, blinking, seen only while the light is on
+    for cx, cy, w, tilt, blink in ((-403.6, 969.6, 1.0, 12.0, False), (-397.6, 975.4, 0.9, -20.0, True), (-385.2, 978.4, 1.1, 5.0, False),
+                                   (-384.9, 966.9, 0.8, 30.0, False), (-378.6, 976.2, 1.0, -8.0, False), (-366.8, 978.6, 0.9, 15.0, True),
+                                   (-367.3, 966.2, 0.9, -12.0, False), (-392.3, 971.0, 0.8, 80.0, False), (-374.0, 979.7, 0.7, -30.0, False)):
+        eyes(ax, cx, cy, w, tilt, blink)
+    # the steel door in the wall, run up into its slot by the breaker; the breaker on the platform beside it
+    ax.add_patch(Rectangle((-362.5, 967.2), 1.0, 2.7, fc=IRON, ec=INK, hatch="//", zorder=3))
+    arrow(ax, (-362.0, 967.0), (-362.0, 964.4), c="#B5651D", lw=1.5)
+    ax.add_patch(Rectangle((-359.6, 964.0), 1.0, 1.9, fc="#4A5A4A", ec=INK, zorder=3))
+    ax.plot([-359.1, -358.4], [965.4, 966.3], color="#C0392B", lw=3, zorder=3)
+    # the dead haul cable: in at the gate, along the platform's roof, through its slot in the wall, round the bull wheel
+    hub = (-372.5, 969.7)
+    ax.plot([-312.0, -328.0, -340.0, -360.4, hub[0] - 0.4], [961.6, 967.2, 967.8, 970.25, hub[1] + 4.0], color="#111", lw=1.8, zorder=2)
+    ax.add_patch(Circle((-360.6, 969.95), 0.45, fc=IRON, ec=INK, zorder=3))                              # the deflection sheave
     gondola(ax, -347.6, 967.2, -9.0)                                                                       # one still hangs in the bay
-    gondola(ax, -353.6, 966.55, 82.0, hang=False)                                                          # one lies on the platform
+    gondola(ax, -353.2, 966.55, 82.0, hang=False)                                                          # one lies on the platform
     gondola(ax, -321.0, 963.6, 14.0)                                                                       # one hangs dead outside
-    # the breaker
-    ax.add_patch(Rectangle((-360.4, 964.0), 1.0, 1.9, fc="#4A5A4A", ec=INK, zorder=3))
-    ax.plot([-359.9, -359.2], [965.4, 966.3], color="#C0392B", lw=3, zorder=3)
     # the bull wheel
-    ax.add_patch(Circle(hub, 4.0, fc="none", ec=IRON, lw=7, zorder=3))
+    ax.add_patch(Circle(hub, 4.0, fc="none", ec="#7A7A88", lw=7, zorder=3))
     ax.add_patch(Circle(hub, 4.0, fc="none", ec=INK, lw=1, zorder=3))
     for k in range(6):
         a = math.radians(15 + 60 * k)
-        ax.plot([hub[0], hub[0] + 3.8 * math.cos(a)], [hub[1], hub[1] + 3.8 * math.sin(a)], color=IRON, lw=4, zorder=3)
+        ax.plot([hub[0], hub[0] + 3.8 * math.cos(a)], [hub[1], hub[1] + 3.8 * math.sin(a)], color="#7A7A88", lw=4, zorder=3)
     ax.add_patch(Circle(hub, 0.7, fc=RUST, ec=INK, zorder=3))
-    ax.add_patch(Polygon([(hub[0] - 1.2, floor), (hub[0] + 1.2, floor), (hub[0] + 0.3, hub[1]), (hub[0] - 0.3, hub[1])], fc="#3A3A44",
+    ax.add_patch(Polygon([(hub[0] - 1.2, floor), (hub[0] + 1.2, floor), (hub[0] + 0.3, hub[1]), (hub[0] - 0.3, hub[1])], fc="#2A2A32",
                          ec=INK, zorder=2.5))                                                              # its A-frame
-    arrow(ax, (hub[0] + 4.7, hub[1] - 1.6), (hub[0] + 4.7, hub[1] + 1.6), c="#B5651D", lw=1.5, rad=0.5)
+    arrow(ax, (hub[0] + 4.7, hub[1] - 1.6), (hub[0] + 4.7, hub[1] + 1.6), c="#F5E6A0", lw=1.5, rad=0.5)
     # the gear train: three wheels in mesh, each turning against the last
-    gear(ax, -374.4, 969.6, 2.2, 12, 1)
-    gear(ax, -378.3, 970.5, 1.8, 10, -1)
-    gear(ax, -382.4, 971.4, 2.4, 14, 1)
-    ax.add_patch(Rectangle((-384.9, floor), 12.8, 3.2, fc="#3A3A44", ec=INK, zorder=2.5))                 # the gearbox's bed under them
+    gear(ax, -381.4, 969.6, 2.2, 12, 1)
+    gear(ax, -385.3, 970.5, 1.8, 10, -1)
+    gear(ax, -389.4, 971.4, 2.4, 14, 1)
+    ax.add_patch(Rectangle((-391.9, floor), 12.8, 3.2, fc="#2A2A32", ec=INK, zorder=2.5))                 # the gearbox's bed under them
     # the two counterweights in their pit, one up as the other comes down
-    for x, y, d in ((-388.2, 974.6, -1), (-393.4, 967.0, 1)):
-        ax.plot([x - 0.7, x - 0.7], [y + 1.5, 981.4], color="#333", lw=1.5, zorder=2)
-        ax.plot([x + 0.7, x + 0.7], [y + 1.5, 981.4], color="#333", lw=1.5, zorder=2)
-        ax.add_patch(Rectangle((x - 1.2, y - 1.5), 2.4, 3.0, fc="#6A6A76", ec=INK, lw=1.2, zorder=3))
+    for x, y, d in ((-395.2, 974.6, -1), (-400.4, 967.0, 1)):
+        ax.plot([x - 0.7, x - 0.7], [y + 1.5, 981.4], color="#111", lw=1.5, zorder=2)
+        ax.plot([x + 0.7, x + 0.7], [y + 1.5, 981.4], color="#111", lw=1.5, zorder=2)
+        ax.add_patch(Rectangle((x - 1.2, y - 1.5), 2.4, 3.0, fc="#7A7A88", ec=INK, lw=1.2, zorder=3))
         for k in (-0.8, 0.0, 0.8):
             ax.plot([x - 1.2, x + 1.2], [y + k, y + k], color=INK, lw=0.6, zorder=3)
-        arrow(ax, (x + 1.8, y - 1.2 * d), (x + 1.8, y + 1.6 * d), c="#B5651D", lw=1.5)
+        arrow(ax, (x + 1.8, y - 1.2 * d), (x + 1.8, y + 1.6 * d), c="#F5E6A0", lw=1.5)
         ax.add_patch(Circle((x, 981.6), 0.5, fc=IRON, ec=INK, zorder=3))
-    # the service gallery in the west, the trolley's rail under the roof, the trolley
-    ax.add_patch(Rectangle((-400.0, 978.2), 4.6, 0.4, fc=PLANK, ec=INK, zorder=3))
-    ax.plot([-399.6, -357.2], [981.9, 981.9], color=INK, lw=3, zorder=2)
-    ax.add_patch(Rectangle((-398.0, 981.3), 1.3, 0.5, fc=RUST, ec=INK, zorder=3))
-    ax.plot([-397.35, -397.35], [981.3, 980.2], color=INK, lw=2, zorder=3)
-    ax.plot([-397.8, -396.9], [980.2, 980.2], color=INK, lw=3, zorder=3)
+    # the service gallery in the west, the trolley's rail under the roof, the trolley; the way out at the rail's east end
+    ax.add_patch(Rectangle((-407.0, 978.2), 4.6, 0.4, fc=PLANK, ec=INK, zorder=3))
+    ax.plot([-406.6, -362.6], [981.95, 981.95], color="#111", lw=3, zorder=2)
+    ax.add_patch(Rectangle((-405.0, 981.35), 1.3, 0.5, fc=RUST, ec=INK, zorder=3))
+    ax.plot([-404.35, -404.35], [981.35, 980.2], color="#111", lw=2, zorder=3)
+    ax.plot([-404.8, -403.9], [980.2, 980.2], color="#111", lw=3, zorder=3)
+    ax.add_patch(Rectangle((w0 - 0.25, 980.3), 0.5, 2.1, fc="none", ec=GOLD, lw=2.5, zorder=3))           # the way out: safe past here
     # the way through
+    lit = "#7CFF9A"   # (the route inside the room, bright on the dark)
     arrow(ax, (-333.0, 964.5), (-345.0, 964.5))
-    arrow(ax, (-350.0, 964.5), (-359.0, 964.6), rad=-0.5)
-    arrow(ax, (-361.2, 968.0), (-366.5, 974.2), lw=2.5, rad=0.5)
-    arrow(ax, (-369.0, 973.2), (-374.0, 972.2), rad=0.2)
-    arrow(ax, (-375.4, 971.4), (-379.2, 968.4), rad=-0.5)
-    arrow(ax, (-379.9, 969.0), (-382.2, 974.0), rad=-0.5)
-    arrow(ax, (-384.0, 974.2), (-387.6, 976.4), rad=0.2)
-    arrow(ax, (-389.6, 976.6), (-392.8, 973.0), rad=0.3)
-    arrow(ax, (-394.8, 972.0), (-397.2, 978.8), rad=-0.4)
-    arrow(ax, (-396.2, 980.0), (-358.2, 980.9), lw=3)
-    arrow(ax, (-356.4, 980.8), (-348.2, 980.8))
-    for x, y, t in ((-365.5, 975.0, "the bull wheel"), (-378.4, 974.6, "the gear train"), (-390.8, 979.0, "the counterweights"),
-                    (-378.0, 982.6, "the service trolley on its rail"), (-359.9, 966.8, "the breaker")):
-        ax.text(x, y, t, fontsize=8.5, color=INK, ha="center", style="italic", zorder=7)
-    ax.text(-335.5, 981.6, "11.1  LA ESTACION DE LA CUMBRE (new, for the tea house)", fontsize=10.5, color=INK, va="top", weight="bold")
+    arrow(ax, (-350.0, 964.5), (-358.2, 964.6), rad=-0.5)
+    arrow(ax, (-360.6, 964.9), (-366.6, 965.0), c=lit)
+    arrow(ax, (-368.2, 968.0), (-373.5, 974.2), c=lit, lw=2.5, rad=0.5)
+    arrow(ax, (-376.0, 973.2), (-381.0, 972.2), c=lit, rad=0.2)
+    arrow(ax, (-382.4, 971.4), (-386.2, 968.4), c=lit, rad=-0.5)
+    arrow(ax, (-386.9, 969.0), (-389.2, 974.0), c=lit, rad=-0.5)
+    arrow(ax, (-391.0, 974.2), (-394.6, 976.4), c=lit, rad=0.2)
+    arrow(ax, (-396.6, 976.6), (-399.8, 973.0), c=lit, rad=0.3)
+    arrow(ax, (-401.8, 972.0), (-404.2, 978.8), c=lit, rad=-0.4)
+    arrow(ax, (-403.2, 980.0), (-365.0, 980.9), c=lit, lw=3)
+    arrow(ax, (-363.2, 980.8), (-348.2, 980.8))
+    # when the light dies: thrown out of the door, back onto the platform
+    arrow(ax, (-388.0, 965.4), (-356.2, 965.2), c="#FF5A4A", lw=3, ls="--", rad=-0.08)
+    for x, y, t in ((hub[0], 975.0, "the bull wheel"), (-385.4, 974.6, "the gear train"), (-397.8, 979.2, "the counterweights"),
+                    (-385.0, 982.7, "the service trolley on its rail"), (-376.5, 966.2, "THROWN OUT when the light dies")):
+        ax.text(x, y, t, fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
+    ax.text(-359.1, 966.9, "the breaker", fontsize=8.5, color=INK, ha="center", style="italic", zorder=7)
+    ax.text(-362.0, 970.9, "the door", fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
+    ax.text(-335.5, 981.6, "11.1  LA ESTACION DE LA CUMBRE (new, for the tea house)", fontsize=10.5, color=INK, va="top", weight="bold",
+            bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
     ax.text(-335.5, 980.3, "The gondolas from El Teleferico used to end here. In at\nthe gate onto the platform: one cabin still hangs in the"
-            " bay,\none lies on its side, the cable sags away down the mountain.\n\n11.2  LA SALA DE MAQUINAS, the whole hall behind it:\n"
-            "pull THE BREAKER and the station wakes for a minute.\nThe bull wheel carries you up and over; the gear train,\nover, under and"
-            " over; the two counterweights, one up as\nthe other comes down, to the gallery; the service trolley\nback east along its rail"
-            " to the passengers' door.\nA fall anywhere in it lands on the hall's floor: it stays inside.", fontsize=10, color=INK, va="top",
+            " bay,\none lies on its side, the cable sags away down the mountain.\nA steel door shuts off the machine room; THE BREAKER\nstands"
+            " on the platform beside it.\n\n11.2  LA SALA DE MAQUINAS: A RACE AGAINST THE LIGHT\nPull the breaker: the door runs up, the"
+            " lamps flicker on,\nthe machines wake. In the light, EYES blink at you from\nthe cracks and holes of the back wall. Bull wheel,"
+            " gears\n(over, under, over), counterweights, the gallery, the\nservice trolley east along its rail to the way out (gold).\nWhen"
+            " the light dies and you are still in the room: thumps,\ncrashes, and whatever lives in there THROWS YOU OUT of\nthe door onto"
+            " the platform. Pull the breaker again.\n(How long the light holds: to be tuned in play.)", fontsize=10, color=INK, va="top",
             bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
 
 
