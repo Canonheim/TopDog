@@ -20,20 +20,22 @@ ax.set_facecolor("#F0B56A")
 # ON STILTS (Parker 11-28: "make the gym on wooden stilts so the whole thing is suspended over the mountain"): the rock
 # falls away under it, from the cleft's rim down east; the hall stands 3 to 8 m over it on timber legs, and a plank
 # gangway comes in from the last crag of the east face to its door.
+# (Parker 11-28: the crag between the cleft and the hall "does not need to be here": gone, so the chute runs open on
+# the rock from the cleft down under the hall, and a miss off the leap drops straight into it.)
 # A BOWL UNDER IT (Parker: "there is more area under it to fall into the slide below"): the rock under the hall is one
 # wide funnel, falling from the cleft's rim and from the east crag to the chute's open mouth under the broken bay, so
 # a fall anywhere under or beside the hall slides into the chute.
 def ground(x):
     if x <= -394.0:
-        return 1004.2 + (-394.0 - x) * (1010.5 - 1004.2) / 16.0
+        return 1004.2 + (-394.0 - x) * (1007.0 - 1004.2) / 20.0
     if x >= -390.0:
         return 1003.6 + (x + 390.0) * (1008.5 - 1003.6) / 14.0
     return 1003.9
 ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-374.2, 1012), (-376, 1008.5), (-390, 1003.6), (-390, 1002.0), (-394, 1002.6),
-                      (-394, 1004.2), (-410, 1010.5), (-414, 1015.5), (-420, 1014),
+                      (-394, 1004.2), (-414, 1007.0), (-419.4, 1012.6), (-421.6, 1016.4),
                       (-427, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)],
                      fc=ROCK, ec=INK, lw=1.5))
-for xa, ya, xb, yb in ((-408, 1010.6, -396, 1005.9), (-378, 1008.8, -388.5, 1005.1)):
+for xa, ya, xb, yb in ((-411, 1007.6, -396, 1005.6), (-378, 1008.8, -388.5, 1005.1)):
     ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="-|>", color=DROP, lw=2.5, ls="--"))
 LEGS = [-405.6, -399.0, -395.2, -388.8, -384.0, -378.0]
 for x in LEGS:
