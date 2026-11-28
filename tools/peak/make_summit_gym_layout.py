@@ -17,8 +17,36 @@ ax.set_facecolor("#F0B56A")
 # the mountain under it all, with the cleft
 # (THE GYM STANDS FREE, Parker 11-28: "still built into the mountain, I want it to be it's own standing structure like
 # the bell tower": the rock stops at its footing, a shelf at 1012 from the east face to the cleft's rim; sky both sides.)
-ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-409.5, 1012), (-414, 1015.5), (-420, 1014), (-427, 1017.5),
-                      (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)], fc=ROCK, ec=INK, lw=1.5))
+# ON STILTS (Parker 11-28: "make the gym on wooden stilts so the whole thing is suspended over the mountain"): the rock
+# falls away under it, from the cleft's rim down east; the hall stands 3 to 8 m over it on timber legs, and a plank
+# gangway comes in from the last crag of the east face to its door.
+# A BOWL UNDER IT (Parker: "there is more area under it to fall into the slide below"): the rock under the hall is one
+# wide funnel, falling from the cleft's rim and from the east crag to the chute's open mouth under the broken bay, so
+# a fall anywhere under or beside the hall slides into the chute.
+def ground(x):
+    if x <= -394.0:
+        return 1004.2 + (-394.0 - x) * (1010.5 - 1004.2) / 16.0
+    if x >= -390.0:
+        return 1003.6 + (x + 390.0) * (1008.5 - 1003.6) / 14.0
+    return 1003.9
+ax.add_patch(Polygon([(-367, 1005), (-372, 1012), (-374.2, 1012), (-376, 1008.5), (-390, 1003.6), (-390, 1002.0), (-394, 1002.6),
+                      (-394, 1004.2), (-410, 1010.5), (-414, 1015.5), (-420, 1014),
+                      (-427, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996), (-366, 996)],
+                     fc=ROCK, ec=INK, lw=1.5))
+for xa, ya, xb, yb in ((-408, 1010.6, -396, 1005.9), (-378, 1008.8, -388.5, 1005.1)):
+    ax.annotate("", xy=(xb, yb), xytext=(xa, ya), arrowprops=dict(arrowstyle="-|>", color=DROP, lw=2.5, ls="--"))
+LEGS = [-405.6, -399.0, -395.2, -388.8, -384.0, -378.0]
+for x in LEGS:
+    ax.add_patch(Rectangle((x - 0.3, ground(x) - 0.6), 0.6, 1011.2 - ground(x) + 0.6, fc="#8A5A2A", ec=INK))
+for xa, xb in zip(LEGS, LEGS[1:]):
+    if (xa, xb) == (-395.2, -388.8):
+        continue  # (no brace across the bay's drop)
+    ax.plot([xa, xb], [ground(xa) + 0.4, 1010.8], color="#8A5A2A", lw=3)
+    ax.plot([xa, xb], [1010.8, ground(xb) + 0.4], color="#8A5A2A", lw=3)
+ax.add_patch(Rectangle((-378.5, 1011.6), 4.6, 0.3, fc=FLOOR, ec=INK))  # the gangway from the crag to the door
+ax.text(-376.2, 1012.6, "gangway", fontsize=8, color=INK, ha="center")
+ax.text(-407.5, 1002.6, "ON STILTS over a bowl of slick rock:", fontsize=10, color=AIR, ha="center")
+ax.text(-407.5, 1001.4, "a fall anywhere under the hall slides into the chute", fontsize=10, color=AIR, ha="center")
 ax.text(-374.6, 1022.0, "open sky: the hall", fontsize=10, color=INK, ha="center")
 ax.text(-374.6, 1020.8, "stands free", fontsize=10, color=INK, ha="center")
 ax.text(-409.0, 1022.0, "open sky", fontsize=10, color=INK, ha="center")
@@ -37,7 +65,7 @@ ax.add_patch(Rectangle((GX0, 1011), GX1 - GX0, ROOF - 1011, fc=AIR, ec="none"))
 ax.add_patch(Rectangle((GX0 - 1.2, 1011), 1.2, ROOF - 1011, fc=WALL, ec=INK))            # west wall
 ax.add_patch(Rectangle((GX1, 1014.6), 1.2, ROOF - 1014.6, fc=WALL, ec=INK))
 ax.add_patch(Rectangle((GX0 - 1.8, 1011.2), GX1 - GX0 + 3.6, 0.8, fc=WALL, ec=INK))  # its footing on the shelf             # east wall, over the door
-ax.add_patch(Rectangle((PIT[0], 1004.6), PIT[1] - PIT[0], 1012 - 1004.6, fc=AIR, ec="none"))  # the pit, to the chute
+pass
 for y in FLOORS:
     for x0, x1 in ((GX0, PIT[0] - 2.0), (PIT[1] + 2.0, GX1)):
         ax.add_patch(Rectangle((x0, y - 0.5), x1 - x0, 0.5, fc=FLOOR, ec=INK))
@@ -88,7 +116,7 @@ ax.annotate("", xy=(-433.6, 1033.2), xytext=(-411.9, 1035.0),
 ax.text(-423, 1038.6, "EL ULTIMO SALTO (as now): 20 m west to the rope,\nwhich now hangs at the tower's window",
         fontsize=10, ha="center", color=INK)
 ax.text(-391.7, 1041.0, "EL GIMNASIO DE LOS CAMPEONES", fontsize=17, ha="center", color=INK, weight="bold")
-ax.text(-391.7, 1039.7, "a hall standing free on the summit's shelf, as the tower does: 4 floors, 5 m each, one broken bay through"
+ax.text(-391.7, 1039.7, "a hall on wooden stilts over the mountain: 4 floors, 5 m each, one broken bay through"
         " them all", fontsize=10, ha="center", color=INK)
 
 # ---------------------------------------------------------------- the tower
