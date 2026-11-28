@@ -117,6 +117,44 @@ def eyes(ax, cx, cy, w, tilt=0.0, blink=False):
         ax.add_patch(Rectangle((ex - 0.035, ey - 0.15), 0.07, 0.3, fc="#0E0A12", ec="none", zorder=2.5))
 
 
+def void(ax):
+    """THE VOID (Parker 11-28: "make this area lead to a void pit that spits you out the door and also makes the room go
+    black if you fall in. Make it creepy in there"): the machine room has no floor. Under the machines the mountain is a
+    pit with no bottom to be seen, and it is full: eyes far down, one pair far too big, long arms up over its rim after
+    whatever is on the machines."""
+    x0, x1 = -407.0, -367.5
+    for y0, y1, c in ((960.6, 964.0, "#231A2A"), (956.4, 960.6, "#150F1A"), (948.0, 956.4, "#07050A")):   # darker the deeper
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=c, ec="none", zorder=0.7))
+    ax.add_patch(Polygon([(x1, 963.0), (x1, 961.2), (x1 - 0.9, 962.3), (x1 - 0.4, 960.2), (x1 - 1.6, 961.6), (x1 - 1.3, 963.0)], fc="#5E5648",
+                         ec=INK, lw=0.6, zorder=0.75))                                                     # the ledge's broken edge
+    for ex, ey, r, col in ((-403.2, 958.8, 0.2, "#FF5A3A"), (-399.4, 954.2, 0.16, "#FF5A3A"), (-395.5, 960.6, 0.18, "#FFE14A"),
+                           (-392.6, 951.2, 0.15, "#FF5A3A"), (-378.9, 959.4, 0.2, "#FFE14A"), (-375.3, 952.6, 0.16, "#FF5A3A"),
+                           (-371.2, 957.2, 0.18, "#FF5A3A"), (-381.6, 950.4, 0.14, "#FFE14A"), (-404.6, 952.0, 0.14, "#FFE14A"),
+                           (-369.6, 961.6, 0.15, "#FFE14A"), (-397.6, 950.0, 0.13, "#FF5A3A"), (-373.2, 962.2, 0.13, "#FF5A3A")):
+        for dx in (-1.6 * r, 1.6 * r):
+            ax.add_patch(Circle((ex + dx, ey), r, fc=col, ec="none", zorder=0.9))
+            ax.add_patch(Rectangle((ex + dx - 0.18 * r, ey - 0.75 * r), 0.36 * r, 1.5 * r, fc="#07050A", ec="none", zorder=0.95))
+    for ex in (-389.6, -384.4):                                                                            # the big pair
+        ax.add_patch(Circle((ex, 955.2), 1.5, fc="#FFD23A", ec="#FF8A1A", lw=2, zorder=0.9))
+        ax.add_patch(Polygon([(ex - 0.28, 956.5), (ex + 0.28, 956.5), (ex + 0.16, 955.2), (ex + 0.28, 953.9), (ex - 0.28, 953.9), (ex - 0.16, 955.2)],
+                             fc="#07050A", ec="none", zorder=0.95))
+        ax.add_patch(Polygon([(ex - 1.7, 955.9), (ex + 1.7, 956.6), (ex + 1.7, 957.2), (ex - 1.7, 957.2)], fc="#07050A", ec="none",
+                             zorder=0.96))                                                                 # its lid, half down
+    for pts, hand in (([(-398.6, 955.0), (-399.4, 960.0), (-397.9, 964.2), (-398.4, 966.9)], (-398.4, 966.9, 100.0)),
+                      ([(-379.6, 953.4), (-378.2, 959.5), (-379.3, 963.4), (-378.4, 966.0)], (-378.4, 966.0, 75.0)),
+                      ([(-370.6, 956.0), (-370.0, 961.0), (-369.4, 963.6), (-368.3, 965.2)], (-368.3, 965.2, 50.0)),
+                      ([(-404.2, 956.4), (-405.0, 961.2), (-404.0, 964.8)], (-404.0, 964.8, 80.0))):
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#07050A", lw=5, zorder=2.6, solid_capstyle="round")   # an arm
+        hx, hy, ha = hand
+        for da in (-28.0, 0.0, 28.0):                                                                       # its three long fingers
+            fx = hx + 1.1 * math.cos(math.radians(ha + da))
+            fy = hy + 1.1 * math.sin(math.radians(ha + da))
+            ax.plot([hx, fx], [hy, fy], color="#07050A", lw=2.2, zorder=2.6, solid_capstyle="round")
+    ax.text(-387.0, 962.3, "THE VOID", fontsize=17, color="#FF5A4A", ha="center", va="center", weight="bold", zorder=7)
+    ax.text(-387.0, 960.4, "no floor under the machines. Fall in: the room goes black, and it spits you out of the door",
+            fontsize=9, color=AIR, ha="center", va="center", style="italic", zorder=7)
+
+
 def station(ax, z):
     """11.1 / 11.2: the summit's gondola station, in the mountain behind the gate.
     THE MACHINE ROOM IS A RACE (Parker 11-28: "the breaker opens a door to the machine room. Make it dark in there and
@@ -133,7 +171,8 @@ def station(ax, z):
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=c, ec="none", zorder=z + 0.1))
     ax.add_patch(Polygon([(-349.0, 980.3), (-347.8, 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)], fc=ROOM,
                          ec="none", zorder=z + 0.1))
-    ax.add_patch(Rectangle((-407.0, floor - 1.0), 79.0, 1.0, fc=STONE, ec=INK, lw=0.8))                # the platform and the room's floor
+    ax.add_patch(Rectangle((-367.5, floor - 1.0), 39.5, 1.0, fc=STONE, ec=INK, lw=0.8))                # the platform; a ledge of it inside the door
+    void(ax)
     ax.add_patch(Rectangle((-341.45, 964.0), 0.5, 6.0, fc=STONE, ec=INK, lw=0.6, alpha=0.7))           # the gate's jamb
     # the lamps: four under the roof, their light falling in cones (they flicker on at the breaker, and die with it)
     for lx in (-400.5, -389.5, -378.5, -368.5):
@@ -164,14 +203,15 @@ def station(ax, z):
         a = math.radians(15 + 60 * k)
         ax.plot([hub[0], hub[0] + 3.8 * math.cos(a)], [hub[1], hub[1] + 3.8 * math.sin(a)], color="#7A7A88", lw=4, zorder=3)
     ax.add_patch(Circle(hub, 0.7, fc=RUST, ec=INK, zorder=3))
-    ax.add_patch(Polygon([(hub[0] - 1.2, floor), (hub[0] + 1.2, floor), (hub[0] + 0.3, hub[1]), (hub[0] - 0.3, hub[1])], fc="#2A2A32",
-                         ec=INK, zorder=2.5))                                                              # its A-frame
+    ax.add_patch(Polygon([(hub[0] - 1.5, 949.0), (hub[0] + 1.5, 949.0), (hub[0] + 0.3, hub[1]), (hub[0] - 0.3, hub[1])], fc="#2A2A32",
+                         ec=INK, zorder=2.5))                                                              # its pier, up out of the void
     arrow(ax, (hub[0] + 4.7, hub[1] - 1.6), (hub[0] + 4.7, hub[1] + 1.6), c="#F5E6A0", lw=1.5, rad=0.5)
     # the gear train: three wheels in mesh, each turning against the last
     gear(ax, -381.4, 969.6, 2.2, 12, 1)
     gear(ax, -385.3, 970.5, 1.8, 10, -1)
     gear(ax, -389.4, 971.4, 2.4, 14, 1)
-    ax.add_patch(Rectangle((-391.9, floor), 12.8, 3.2, fc="#2A2A32", ec=INK, zorder=2.5))                 # the gearbox's bed under them
+    for gx, gy in ((-381.4, 969.6), (-385.3, 970.5), (-389.4, 971.4)):                                    # their brackets on the back wall
+        ax.add_patch(Polygon([(gx - 0.5, gy), (gx + 0.5, gy), (gx + 1.1, gy + 4.6), (gx - 1.1, gy + 4.6)], fc="#2A2A32", ec=INK, zorder=2.5))
     # the two counterweights in their pit, one up as the other comes down
     for x, y, d in ((-395.2, 974.6, -1), (-400.4, 967.0, 1)):
         ax.plot([x - 0.7, x - 0.7], [y + 1.5, 981.4], color="#111", lw=1.5, zorder=2)
@@ -210,23 +250,23 @@ def station(ax, z):
     arrow(ax, (-401.8, 972.0), (-404.2, 978.8), c=lit, rad=-0.4)
     arrow(ax, (-403.2, 980.0), (-365.0, 980.9), c=lit, lw=3)
     arrow(ax, (-363.2, 980.8), (-342.2, 980.8))
-    # when the light dies: thrown out of the door, back onto the platform
-    arrow(ax, (-388.0, 965.4), (-356.2, 965.2), c="#FF5A4A", lw=3, ls="--", rad=-0.08)
+    # into the void, or still here when the light dies: black, and thrown out of the door onto the platform
+    arrow(ax, (-390.0, 958.6), (-356.2, 965.3), c="#FF5A4A", lw=3, ls="--", rad=-0.2)
     for x, y, t in ((hub[0], 975.0, "the bull wheel"), (-385.4, 974.6, "the gear train"), (-397.8, 979.2, "the counterweights"),
-                    (-385.0, 982.7, "the service trolley on its rail"), (-376.5, 966.2, "THROWN OUT when the light dies")):
+                    (-385.0, 982.7, "the service trolley on its rail")):
         ax.text(x, y, t, fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
     ax.text(-359.1, 966.9, "the breaker", fontsize=8.5, color=INK, ha="center", style="italic", zorder=7)
     ax.text(-362.0, 970.9, "the door", fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
     ax.text(-335.5, 981.6, "11.1  LA ESTACION DE LA CUMBRE (new, for the tea house)", fontsize=10.5, color=INK, va="top", weight="bold",
             bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
-    ax.text(-335.5, 980.3, "The passengers' hall. The gondolas from El Teleferico used\nto end here: in at the gate onto the platform, one cabin\n"
-            "still in the bay, one on its side, the big lift's car dead at\nthe foot of its shaft. A steel door shuts off the machine"
-            " room;\nTHE BREAKER stands beside it.\n\n11.2  LA SALA DE MAQUINAS: A RACE AGAINST THE LIGHT\nPull the breaker: the door runs"
-            " up, the lamps flicker on,\nthe machines wake, and EYES blink from the cracks in the\nback wall. Bull wheel, gears (over,"
-            " under, over), counter-\nweights, gallery, the service trolley east to the way out\n(gold), then the maintenance hallway to"
-            " the lift's landing.\nStill in the room when the light dies: thumps, crashes, and\nwhat lives in there THROWS YOU OUT of the"
-            " door.\n(How long the light holds: to be tuned in play.)", fontsize=10, color=INK, va="top",
-            bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
+    ax.text(-335.5, 980.3, "The passengers' hall. The gondolas from El Teleferico used\nto end here: in at the gate onto the platform, one cabin in\n"
+            "the bay, one on its side, the big lift's car dead in its shaft.\nA steel door shuts off the machine room; THE BREAKER by it.\n\n"
+            "11.2  LA SALA DE MAQUINAS: A RACE AGAINST THE LIGHT\nPull the breaker: the door runs up, the lamps flicker on,\nthe machines"
+            " wake, and EYES blink from the cracks in the\nback wall. There is no floor: the machines hang over THE\nVOID. Bull wheel, gears"
+            " (over, under, over), counterweights,\ngallery, the service trolley east to the way out (gold), then\nthe maintenance hallway"
+            " to the lift's landing.\nFall into the void, or still be in the room when the light\ndies: the room goes black, thumps,"
+            " crashes, and what lives\ndown there SPITS YOU OUT of the door.\n(How long the light holds: to be tuned in play.)",
+            fontsize=9.6, color=INK, va="top", bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
 
 
 def stairs(ax):
@@ -313,7 +353,8 @@ def lift(ax):
 def draw(ax):
     z = 0.5
     ax.add_patch(Polygon(FACE + TOP, fc=ROCK, ec=INK, lw=1.5, zorder=z))
-    ax.add_patch(Rectangle((-360.0, 950.0), 48.0, 12.05, fc="#3A3050", ec=INK, zorder=z))  # a10's last ledge under the gate
+    ax.add_patch(Rectangle((-458.0, 948.0), 98.0, 14.1, fc=ROCK, ec="none", zorder=z))    # the mountain on down, under the machine room
+    ax.add_patch(Rectangle((-360.0, 948.0), 48.0, 14.05, fc="#3A3050", ec=INK, zorder=z))  # a10's last ledge under the gate
     ax.text(-336.0, 955.5, "from a10, La Cresta de la Tormenta", fontsize=10, color=AIR, ha="center")
     ax.text(-312.6, 959.4, "the dead cable,\ndown to El Teleferico (a8)", fontsize=9, color=AIR, ha="right")
     station(ax, z)
