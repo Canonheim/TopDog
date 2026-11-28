@@ -453,10 +453,11 @@ def dress(A):
     back("templo_shaft_back_wall", -374.5, -354.0, 399.6, 412.0, -2.2, -2.7, tone="back2")
     # Nine tracks: each piston's back half runs in a bronze-lined track across the back wall, ending
     # in a bronze stop exactly where that piston's tip stops (the east ones flipped).
-    for t in _PW:
-        A.deco("templo_piston_track", -370.4, round(t - 0.95, 2), z=-1.725, size=(3.2, 1.0, 0.95), tone=BRONZE)
-    for t in _PE:
-        A.deco("templo_piston_track", -368.1, round(t - 0.95, 2), z=-1.725, flip=True, size=(3.2, 1.0, 0.95), tone=BRONZE)
+    _TV = ("templo_piston_track", "templo_piston_track_b", "templo_piston_track_c")   # (dealt a, b, c up the zigzag, 11-28)
+    for _k, t in enumerate(_PW):
+        A.deco(_TV[(2 * _k) % 3], -370.4, round(t - 0.95, 2), z=-1.725, size=(3.2, 1.0, 0.95), tone=BRONZE)
+    for _k, t in enumerate(_PE):
+        A.deco(_TV[(2 * _k + 1) % 3], -368.1, round(t - 0.95, 2), z=-1.725, flip=True, size=(3.2, 1.0, 0.95), tone=BRONZE)
     # The walls (skins: edge 2's and the pier's) are the only polished black in the shaft; the pier
     # and its cornice, the shaft's last step.
     skin("templo_pier", -366.5, -357.2, 400.0, 429.0, tone="slick")
