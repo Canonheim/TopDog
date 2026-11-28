@@ -444,8 +444,8 @@ ax.set_aspect("equal")
 ax.grid(True, color="#00000018")
 ax.set_title(("LA CUMBRE, WHOLE: the summit as built, with the gym, its stadium, the broken bridge and the trophy tower set in"
               " (a proposal, 11-28; course metres)") if WHOLE else
-             ("LA CUMBRE, SLIM: the gym out over the steep east face on stilts, the wheels hung under it, the tower and the"
-              " frogs' spring pulled in (a proposal, 11-28; course metres)") if SLIM else
+             ("LA CUMBRE, SLIM: the old gondola station, the wrecked entrance and its turnstiles, the gym out over the east face"
+              " on stilts, the tower and the frogs' spring pulled in (a proposal, 11-28; course metres)") if SLIM else
              "LA CUMBRE: the gym and its stadium for the library, the trophy tower for the bell tower (a proposal, 11-28; course metres)",
              fontsize=15, color=INK)
 fig.tight_layout()
