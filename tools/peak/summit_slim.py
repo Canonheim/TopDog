@@ -188,6 +188,14 @@ def station(ax, z):
     ax.plot([-404.35, -404.35], [981.35, 980.2], color="#111", lw=2, zorder=3)
     ax.plot([-404.8, -403.9], [980.2, 980.2], color="#111", lw=3, zorder=3)
     ax.add_patch(Rectangle((w0 - 0.25, 980.3), 0.5, 2.1, fc="none", ec=GOLD, lw=2.5, zorder=3))           # the way out: safe past here
+    # THE MAINTENANCE HALLWAY (Parker 11-28): the passage from the machine room's way out to the lift's middle landing
+    ax.plot([w0, -349.2], [982.15, 982.15], color=RUST, lw=3, zorder=2)                                  # its pipes under the roof
+    ax.plot([w0, -349.2], [981.8, 981.8], color=IRON, lw=2, zorder=2)
+    for vx in (-360.6, -353.4):
+        ax.add_patch(Circle((vx, 981.8), 0.33, fc="#C0392B", ec=INK, zorder=3))                          # a valve wheel
+    for lx in (-358.6, -357.6, -351.6):
+        ax.add_patch(Rectangle((lx, 980.3), 0.8, 1.35, fc="#5A6A7A", ec=INK, lw=0.7, zorder=2))            # lockers along its back wall
+    ax.text(-355.8, 982.75, "the maintenance hallway", fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
     # the way through
     lit = "#7CFF9A"   # (the route inside the room, bright on the dark)
     arrow(ax, (-333.0, 964.5), (-345.0, 964.5))
@@ -201,7 +209,7 @@ def station(ax, z):
     arrow(ax, (-396.6, 976.6), (-399.8, 973.0), c=lit, rad=0.3)
     arrow(ax, (-401.8, 972.0), (-404.2, 978.8), c=lit, rad=-0.4)
     arrow(ax, (-403.2, 980.0), (-365.0, 980.9), c=lit, lw=3)
-    arrow(ax, (-363.2, 980.8), (-348.2, 980.8))
+    arrow(ax, (-363.2, 980.8), (-342.2, 980.8))
     # when the light dies: thrown out of the door, back onto the platform
     arrow(ax, (-388.0, 965.4), (-356.2, 965.2), c="#FF5A4A", lw=3, ls="--", rad=-0.08)
     for x, y, t in ((hub[0], 975.0, "the bull wheel"), (-385.4, 974.6, "the gear train"), (-397.8, 979.2, "the counterweights"),
@@ -211,13 +219,13 @@ def station(ax, z):
     ax.text(-362.0, 970.9, "the door", fontsize=8.5, color=AIR, ha="center", style="italic", zorder=7)
     ax.text(-335.5, 981.6, "11.1  LA ESTACION DE LA CUMBRE (new, for the tea house)", fontsize=10.5, color=INK, va="top", weight="bold",
             bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
-    ax.text(-335.5, 980.3, "The gondolas from El Teleferico used to end here. In at\nthe gate onto the platform: one cabin still hangs in the"
-            " bay,\none lies on its side, the cable sags away down the mountain.\nA steel door shuts off the machine room; THE BREAKER\nstands"
-            " on the platform beside it.\n\n11.2  LA SALA DE MAQUINAS: A RACE AGAINST THE LIGHT\nPull the breaker: the door runs up, the"
-            " lamps flicker on,\nthe machines wake. In the light, EYES blink at you from\nthe cracks and holes of the back wall. Bull wheel,"
-            " gears\n(over, under, over), counterweights, the gallery, the\nservice trolley east along its rail to the way out (gold).\nWhen"
-            " the light dies and you are still in the room: thumps,\ncrashes, and whatever lives in there THROWS YOU OUT of\nthe door onto"
-            " the platform. Pull the breaker again.\n(How long the light holds: to be tuned in play.)", fontsize=10, color=INK, va="top",
+    ax.text(-335.5, 980.3, "The passengers' hall. The gondolas from El Teleferico used\nto end here: in at the gate onto the platform, one cabin\n"
+            "still in the bay, one on its side, the big lift's car dead at\nthe foot of its shaft. A steel door shuts off the machine"
+            " room;\nTHE BREAKER stands beside it.\n\n11.2  LA SALA DE MAQUINAS: A RACE AGAINST THE LIGHT\nPull the breaker: the door runs"
+            " up, the lamps flicker on,\nthe machines wake, and EYES blink from the cracks in the\nback wall. Bull wheel, gears (over,"
+            " under, over), counter-\nweights, gallery, the service trolley east to the way out\n(gold), then the maintenance hallway to"
+            " the lift's landing.\nStill in the room when the light dies: thumps, crashes, and\nwhat lives in there THROWS YOU OUT of the"
+            " door.\n(How long the light holds: to be tuned in play.)", fontsize=10, color=INK, va="top",
             bbox=dict(fc="#F0B56A", ec="none", pad=3), zorder=7)
 
 
@@ -254,6 +262,54 @@ def stairs(ax):
         ax.text(-334.4, 1027.0 - 1.15 * k, line, fontsize=9, color="#6A5238", va="top", style="italic")
 
 
+def lift(ax):
+    """EL ASCENSOR (Parker 11-28: "Have a broken large elevator in the gondola station area and have this area be a
+    landing of the elevator with the elevator going to the ticket booth all in the background"): the passengers' big
+    lift, from the station's platform up through the rock, out of the face at the passengers' door (its middle landing)
+    and on up its lattice tower to the landing by the ticket booth. All of it is BEHIND the climb and never held, but
+    the middle landing's deck, which is the floor you come out onto. It is dead: the car lies crooked at the bottom,
+    its cables snapped, its counterweight stuck up the tower."""
+    zo, steel, a = 0.8, "#6F6F7C", 0.75
+    x0, x1 = -345.0, -339.8
+    # its shaft through the rock, from the platform's roof to the face
+    ax.add_patch(Polygon([(x0, 971.0), (x1, 971.0), (x1, face_y(x1)), (x0, face_y(x0))], fc="#BFA888", ec="none", zorder=0.62))
+    # its two guide rails, the platform to the booth, and the tower's lattice outside the mountain
+    for x in (x0, x1):
+        ax.plot([x, x], [964.0, 1011.6], color=steel, lw=4, alpha=a, zorder=zo)
+    y = 982.6
+    k = 0
+    while y < 1010.5:
+        y2 = min(y + 4.0, 1011.6)
+        if k not in (3, 6):  # (two bays of bracing gone)
+            ax.plot([x0, x1] if k % 2 == 0 else [x1, x0], [y, y2], color=steel, lw=2, alpha=a, zorder=zo)
+        ax.plot([x0, x1], [y2, y2], color=steel, lw=2, alpha=a, zorder=zo)
+        y = y2
+        k += 1
+    ax.plot([x1, x1 + 1.4], [998.6, 996.9], color=steel, lw=2, alpha=a, zorder=zo)                # a brace hanging loose
+    # the car, crooked at the bottom of the shaft, its doors sprung
+    cx, cy = (x0 + x1) / 2, 966.35
+    ax.add_patch(Polygon(box(cx, cy, 4.7, 4.5, 5.0), fc="#8E7A52", ec=INK, lw=1.2, alpha=0.9, zorder=zo))
+    ax.add_patch(Polygon(box(cx, cy + 2.0, 4.9, 0.5, 5.0), fc="#5F5340", ec=INK, lw=1.0, alpha=0.9, zorder=zo))
+    ax.add_patch(Polygon(rot(box(cx - 1.05, cy - 0.3, 1.9, 3.4), cx, cy, 5.0), fc="#3A3A44", ec=INK, lw=1.0, alpha=0.9, zorder=zo))
+    ax.add_patch(Polygon(rot(box(cx + 1.25, cy - 0.5, 1.9, 3.4, 13.0), cx, cy, 5.0), fc="#4A4A55", ec=INK, lw=1.0, alpha=0.9, zorder=zo))
+    # its snapped cables: one coiled on the car's roof, two hanging short from the head of the tower
+    ax.plot([cx - 0.6, cx - 1.1, cx - 0.2, cx + 0.5, cx + 0.2], [968.9, 969.9, 970.4, 969.7, 969.2], color="#222", lw=1.4, alpha=a, zorder=zo)
+    for x, yb in ((cx - 0.5, 1002.4), (cx + 0.4, 996.8)):
+        ax.plot([x, x + 0.25], [1011.6, yb], color="#222", lw=1.4, alpha=a, zorder=zo)
+    ax.add_patch(Rectangle((x1 - 1.3, 999.2), 1.0, 3.4, fc="#5A5A66", ec=INK, lw=0.8, alpha=a, zorder=zo))      # the counterweight, stuck
+    ax.add_patch(Rectangle((x0 - 0.3, 1011.6), x1 - x0 + 0.6, 0.5, fc=steel, ec=INK, lw=0.8, alpha=a, zorder=zo))  # the head frame
+    # THE MIDDLE LANDING at the passengers' door: its deck is real, the floor you come out onto
+    ax.add_patch(Rectangle((-347.8, 979.95), 8.2, 0.35, fc=PLANK, ec=INK, lw=1.0, zorder=3))
+    for rx in (-339.75, -342.4):
+        ax.plot([rx, rx], [980.3, 981.5], color=INK, lw=2, zorder=3)
+    ax.plot([-342.4, -339.75], [981.5, 981.5], color=INK, lw=2.5, zorder=3)
+    ax.add_patch(Rectangle((x0 - 0.1, 980.3), x1 - x0 + 0.2, 3.0, fc="none", ec=steel, lw=2.5, alpha=a, zorder=zo))   # the lift's gate frame
+    ax.plot([x0 + 0.4, x1 - 0.9], [983.2, 980.5], color=steel, lw=1.5, alpha=a, zorder=zo)                         # its gate, off one hinge
+    for k2, line in enumerate(("EL ASCENSOR: the passengers' lift,", "platform to ticket booth. BACKGROUND", "ONLY, and dead: the car lies at",
+                               "the bottom, its cables snapped.")):
+        ax.text(-332.6, 988.6 - 1.15 * k2, line, fontsize=9, color="#6A5238", va="top", style="italic")
+
+
 def draw(ax):
     z = 0.5
     ax.add_patch(Polygon(FACE + TOP, fc=ROCK, ec=INK, lw=1.5, zorder=z))
@@ -261,6 +317,7 @@ def draw(ax):
     ax.text(-336.0, 955.5, "from a10, La Cresta de la Tormenta", fontsize=10, color=AIR, ha="center")
     ax.text(-312.6, 959.4, "the dead cable,\ndown to El Teleferico (a8)", fontsize=9, color=AIR, ha="right")
     station(ax, z)
+    lift(ax)
     # the frogs' grotto, DX east
     for x0, y0, x1, y1 in ((-436.0, 1006.0, -418.0, 1018.5), (-424.3, 1017.5, -421.7, 1019.3), (-429.75, 1018.0, -429.4, 1021.2)):
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=ROOM, ec="none", zorder=z + 0.1))
@@ -274,10 +331,9 @@ def draw(ax):
     arrow(ax, sl[-1], (-466.0, 951.0), c=DROP, lw=2.5, rad=-0.12, ls="--")
     ax.text(-456.0, 968.0, "the frogs' slide: out of the west\nface and on down the mountain\n(a ride, not a fall)", fontsize=10,
             color=AIR, ha="left")
-    # the passengers' door on the east face (as built), and the stub of the entrance ramp that left it
+    # the passengers' door on the east face (as built); the lift's middle landing is its doorstep now (lift())
     ax.add_patch(Polygon(box(-347.9, 982.2, 1.4, 0.4), fc=STONE, ec=INK, lw=0.6, alpha=0.7))
     ax.add_patch(Polygon(box(-348.75, 981.25, 0.3, 1.9), fc=STONE, ec=INK, lw=0.6, alpha=0.7))
-    ax.add_patch(Polygon([(-343.4, 978.9), (-340.6, 979.5), (-340.2, 979.0), (-341.2, 979.1), (-341.0, 978.6), (-343.3, 978.4)], fc=PLANK, ec=INK))
     # ---- the gym's stilts, down to the steep east face (none under the broken bay, x -360 .. -356)
     under = 1011.2
     for x in (-369.5, -362.0, -353.5):
@@ -322,7 +378,7 @@ def draw(ax):
                        (-350.4, 984.9, 27.0), (-347.3, 983.4, -14.0)):                          # boards hanging, and fallen on the face
         ax.add_patch(Polygon(box(x, y, 1.9, 0.2, tilt), fc=PLANK, ec=INK, lw=0.7, zorder=2.5))
     # ---- the route up what is left
-    way = [(-348.0, 980.5)] + [(x, y) for x, y, _c, _t in letters]
+    way = [(-341.6, 980.6)] + [(x, y) for x, y, _c, _t in letters]
     for p0, p1 in zip(way, way[1:]):
         arrow(ax, p0, p1, rad=-0.3)
     arrow(ax, (-351.5, 991.8), (-339.0, 989.6), lw=3, rad=-0.3)
@@ -340,9 +396,9 @@ def draw(ax):
     ax.plot([-424.65, -423.0], [1028.55, 1028.45], color="#B5651D", lw=3)
     arrow(ax, (-423.0, 1027.6), (-423.0, 1009.0), c=DROP, lw=2.5, ls="--")
     # ---- the names
-    ax.text(-332.6, 988.6, "11.3  EL LETRERO CAIDO (the hung arches'\nplaces and flings): three letters of the\nstadium's sign, still on"
+    ax.text(-332.6, 993.2, "11.3  EL LETRERO CAIDO (the hung arches'\nplaces and flings): three letters of the\nstadium's sign, still on"
             " their chains", fontsize=10, color=INK, va="top")
-    ax.text(-332.6, 994.2, "THE LONG FLING: 14 m east off the\nlast letter to the first turnstile (F3)", fontsize=10, color=INK,
+    ax.text(-332.6, 996.4, "THE LONG FLING: 14 m east off the\nlast letter to the first turnstile (F3)", fontsize=10, color=INK,
             va="top", weight="bold")
     ax.text(-332.6, 1004.2, "11.4  LOS TORNIQUETES (for the prayer\nwheels): the stadium's turnstiles, in the\nwreck of its entrance"
             " ramp. Each hangs\naskew on its piece of the deck and still\nturns: it carries you up and throws you\nto the next. East,"
