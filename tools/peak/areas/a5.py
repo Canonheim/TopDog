@@ -362,7 +362,8 @@ A.rope("serpent_tail", (-363.5, 459.9), 4.5, kind="chain")
 SERP = [-362.0 + 2.0 * i for i in range(9)]
 for i, cx in enumerate(SERP):
     A.mover("vertebra%d" % (i + 1), (cx, 459.6), [(box_pts(0, 0, 1.9, 1.2), "stone")],
-            {"type": "cycle", "to": [0, 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i}, model="serpent_segment_jade")
+            {"type": "cycle", "to": [0, 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i},
+            model="serpent_segment_jade" + ("", "_b", "_c", "_b", "", "_c", "", "_c", "_b")[i])   # (three variants, 11-28)
 for fx in (-360.0, -354.0, -348.0):
     A.solid([(fx - 0.8, 466.6), (fx + 0.8, 466.6), (fx, 463.5)], "wet", skin="templo_fang")   # a fang
 A.challenge("5.8", "La Serpiente", (-365.0, 460.2), 3, "B", moves=[
