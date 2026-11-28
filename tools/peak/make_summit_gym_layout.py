@@ -1,0 +1,144 @@
+"""THE SUMMIT'S GYM AND BOOK TOWER: the layout drawing (Parker 11-28: the library "is bad"; the gym replaces it, the
+bell tower becomes a falling-book shaft with the bell at the top and the belt above it). A proposal, in the course's
+own metres; nothing here is built.
+  python tools/peak/make_summit_gym_layout.py  ->  docs/peak/playtest/design/summit_gym/GYM_TOWER_LAYOUT.png"""
+import os
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, Polygon, Circle
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "peak", "playtest", "design",
+                   "summit_gym", "GYM_TOWER_LAYOUT.png")
+ROCK, WALL, FLOOR, ROT, AIR, INK = "#2A2140", "#6B4A3A", "#E8C58A", "#C8553A", "#F3E3C4", "#1E1626"
+GOLD, SAFE, BOOK, ROUTE, DROP = "#FFC93C", "#7FD0A0", "#B0352E", "#1F7A3A", "#C0392B"
+fig, ax = plt.subplots(figsize=(22, 14), dpi=110)
+ax.set_facecolor("#F0B56A")
+# the mountain under it all, with the cleft
+ax.add_patch(Polygon([(-372, 1013), (-371.2, 1022), (-370.6, 1031), (-408, 1031), (-410.5, 1024), (-414, 1017),
+                      (-420, 1014), (-427, 1017.5), (-434.8, 1021.2), (-445.2, 1021.6), (-455.7, 1019.2), (-455.7, 996),
+                      (-366, 996), (-367, 1005)], fc=ROCK, ec=INK, lw=1.5))
+# the chute under the gym, out to the east face
+ch = [(-421, 1017), (-420, 1014), (-414, 1008), (-400, 1004.6), (-385, 999.4), (-372, 996.5)]
+ax.plot([p[0] for p in ch], [p[1] for p in ch], color=AIR, lw=16, solid_capstyle="round")
+ax.text(-386, 1001.0, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=INK,
+        fontsize=10, ha="left", va="top")
+
+# ---------------------------------------------------------------- the gym
+GX0, GX1 = -405.0, -378.5
+FLOORS = [1012.0, 1017.0, 1022.0, 1027.0]
+ROOF = 1032.0
+PIT = (-394.0, -390.0)   # the broken bay, one above another on every floor
+ax.add_patch(Rectangle((GX0, 1011), GX1 - GX0, ROOF - 1011, fc=AIR, ec="none"))
+ax.add_patch(Rectangle((GX0 - 1.2, 1011), 1.2, ROOF - 1011, fc=WALL, ec=INK))            # west wall
+ax.add_patch(Rectangle((GX1, 1014.6), 1.2, ROOF - 1014.6, fc=WALL, ec=INK))             # east wall, over the door
+ax.add_patch(Rectangle((PIT[0], 1004.6), PIT[1] - PIT[0], 1012 - 1004.6, fc=AIR, ec="none"))  # the pit, to the chute
+for y in FLOORS:
+    for x0, x1 in ((GX0, PIT[0] - 2.0), (PIT[1] + 2.0, GX1)):
+        ax.add_patch(Rectangle((x0, y - 0.5), x1 - x0, 0.5, fc=FLOOR, ec=INK))
+    for x0 in (PIT[0] - 2.0, PIT[1]):  # the rotten boards beside the bay: they go 3 s after you land
+        ax.add_patch(Rectangle((x0, y - 0.35), 2.0, 0.35, fc=ROT, ec=INK, hatch="//"))
+ax.add_patch(Rectangle((GX0 - 1.2, ROOF - 0.6), GX1 - GX0 + 2.4, 0.6, fc=FLOOR, ec=INK))  # the roof: the court
+ax.add_patch(Rectangle((-381.2, ROOF - 0.6), 1.6, 0.6, fc=AIR, ec=INK))                    # its hatch
+ax.annotate("", xy=(-392, 1005.2), xytext=(-392, 1030.5), arrowprops=dict(arrowstyle="-|>", color=DROP, lw=3, ls="--"))
+ax.text(-391.6, 1009.3, "THE BROKEN BAY\nfall through every\nfloor into the chute", color=DROP, fontsize=10,
+        weight="bold")
+# floor 1: the weights
+for x in (-400.5, -398.5):
+    ax.add_patch(Rectangle((x - 0.6, 1012), 1.2, 0.9, fc="#3A3A44", ec=INK))
+ax.plot([-396, -388], [1015.2, 1015.2], color="#3A3A44", lw=5)  # the barbell across the bay
+for x in (-396, -388):
+    ax.add_patch(Circle((x, 1015.2), 0.7, fc="#3A3A44", ec=INK))
+ax.plot([-403.2, -403.2], [1012.3, 1017.6], color="#8A6A3A", lw=4)  # the climbing rope, west
+ax.text(-386.5, 1013.0, "1 LAS PESAS: in at the door, hand over\nhand along the bar over the bay,\nup the climbing"
+        " rope at the west wall", fontsize=9, color=INK)
+# floor 2: the heavy bags
+for x in (-399, -392, -385):
+    ax.plot([x, x], [1021.4, 1019.6], color="#555", lw=1.5)
+    ax.add_patch(Rectangle((x - 0.45, 1017.8), 0.9, 1.9, fc="#A0522D", ec=INK))
+ax.text(-404.4, 1019.9, "2 LOS COSTALES: three heavy bags on\nchains; swing east, bag to bag", fontsize=9, color=INK)
+ax.plot([-380.2, -380.2], [1017.3, 1022.6], color="#B5651D", lw=4)  # ladder east
+# floor 3: the practice ring
+ax.add_patch(Rectangle((-389.5, 1022.0), 7.5, 0.5, fc="#C0392B", ec=INK))
+ax.plot([-389.5, -385.8, -382.0], [1022.5, 1022.1, 1022.5], color="#F5F0E0", lw=4)  # the sagging canvas
+ax.annotate("", xy=(-392.0, 1027.6), xytext=(-386, 1022.6),
+            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2.5, connectionstyle="arc3,rad=0.35"))
+ax.text(-404.4, 1024.6, "3 EL RING DE PRACTICA: the sagging\ncanvas throws you west, over the bay,\nup through the"
+        " hole to floor 4", fontsize=9, color=INK)
+# floor 4: the rings
+for x in (-398.5, -393.5, -388.5, -383.5):
+    ax.plot([x, x], [1031.4, 1029.8], color="#555", lw=1.5)
+    ax.add_patch(Circle((x, 1029.4), 0.42, fc="none", ec=GOLD, lw=3))
+ax.text(-404.4, 1029.9, "4 LAS ARGOLLAS:", fontsize=9, color=INK, weight="bold")
+ax.text(-399.5, 1027.6, "gym rings, ring to ring east over the bay (F2, F3), up the hatch", fontsize=9, color=INK)
+ax.plot([-380.4, -380.4], [1027.3, 1032.3], color="#B5651D", lw=4)
+# the ring on the roof (as now) and the leap
+ax.add_patch(Rectangle((-399.5, 1032.0), 10.5, 0.8, fc="#C0392B", ec=INK))
+for x in (-399.5, -389.0):
+    ax.add_patch(Rectangle((x - 0.25, 1032.0), 0.5, 4.0, fc="#EEE", ec=INK))
+ax.text(-394.2, 1037.2, "EL RING (as now)", fontsize=10, ha="center", color=INK, weight="bold")
+ax.add_patch(Circle((-411.5, 1035.0), 0.45, fc="none", ec="#333", lw=3))
+ax.annotate("", xy=(-433.6, 1033.2), xytext=(-411.9, 1035.0),
+            arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=3, connectionstyle="arc3,rad=-0.18"))
+ax.text(-423, 1038.6, "EL ULTIMO SALTO (as now): 20 m west to the rope,\nwhich now hangs at the tower's window",
+        fontsize=10, ha="center", color=INK)
+ax.text(-391.7, 1041.0, "EL GIMNASIO DE LOS CAMPEONES", fontsize=17, ha="center", color=INK, weight="bold")
+ax.text(-391.7, 1039.7, "a free-standing hall where the library was: 4 floors, 5 m each, one broken bay through"
+        " them all", fontsize=10, ha="center", color=INK)
+
+# ---------------------------------------------------------------- the tower
+TX0, TX1 = -445.0, -435.0
+SH0, SH1 = 1031.0, 1061.0   # the shaft, floor to the bell loft
+ax.add_patch(Rectangle((TX0, 1020.6), TX1 - TX0, 1064.0 - 1020.6, fc=WALL, ec=INK, lw=1.5))
+ax.add_patch(Rectangle((TX0 + 1.0, SH0), TX1 - TX0 - 2.0, SH1 - SH0, fc=AIR, ec=INK))
+ax.add_patch(Rectangle((TX1 - 1.0, SH0 + 1.2), 1.0, 2.4, fc=AIR, ec=INK))   # the window in the east wall
+ax.plot([-433.6, -433.6], [1036.6, 1031.4], color="#8A6A3A", lw=4)           # the rope at the window
+ax.plot([-435.0, -433.2], [1036.6, 1036.6], color="#5A4030", lw=5)
+ax.text(-432.6, 1031.0, "the window:\nin at 1032", fontsize=9, color=INK, va="top")
+# the niches, alternating, and the holds between
+NICHES = [(1034.5, "W"), (1038.5, "E"), (1042.5, "W"), (1046.5, "E"), (1050.5, "W"), (1054.5, "E"), (1058.0, "W")]
+prev = (-437.2, 1032.0)
+for y, side in NICHES:
+    x0 = TX0 - 0.3 if side == "W" else TX1 - 1.0
+    ax.add_patch(Rectangle((x0, y), 1.3, 2.0, fc=SAFE, ec=INK))
+    sx = TX0 + 1.3 if side == "W" else TX1 - 1.3
+    for k in (1, 2):  # two shelf-holds on the way across
+        hx = prev[0] + (sx - prev[0]) * k / 3.0
+        hy = prev[1] + (y + 0.3 - prev[1]) * k / 3.0
+        ax.add_patch(Rectangle((hx - 0.45, hy), 0.9, 0.18, fc="#8A5A2A", ec=INK))
+    ax.annotate("", xy=(sx, y + 0.5), xytext=prev, arrowprops=dict(arrowstyle="-|>", color=ROUTE, lw=2))
+    prev = (sx, y + 0.5)
+for x, y in ((-441.6, 1057.0), (-439.4, 1049.0), (-440.6, 1041.0), (-438.6, 1036.0), (-441.9, 1046.0)):
+    ax.add_patch(Rectangle((x - 0.3, y - 0.2), 0.6, 0.4, fc=BOOK, ec=INK, angle=20))
+    ax.annotate("", xy=(x, y - 1.6), xytext=(x, y - 0.3), arrowprops=dict(arrowstyle="-|>", color=BOOK, lw=1.5))
+ax.add_patch(Rectangle((TX0 + 1.0, 1059.6), 8.0, 0.5, fc="#8A5A2A", ec=INK, hatch="||"))  # the broken top shelves
+ax.add_patch(Rectangle((TX0 + 1.0, SH0 - 0.6), 8.0, 0.6, fc=FLOOR, ec=INK))
+ax.text(-440, 1031.3, "books heap here", fontsize=8, ha="center", color=INK)
+# the bell loft, the roof, the belt
+ax.add_patch(Rectangle((TX0 - 0.6, 1061.0), TX1 - TX0 + 1.2, 0.6, fc=FLOOR, ec=INK))
+ax.add_patch(Rectangle((TX0 + 0.6, 1061.6), 0.5, 4.2, fc=WALL, ec=INK))
+ax.add_patch(Rectangle((TX1 - 1.1, 1061.6), 0.5, 4.2, fc=WALL, ec=INK))
+ax.add_patch(Polygon([(-441.0, 1062.4), (-439.0, 1062.4), (-438.6, 1064.6), (-441.4, 1064.6)], fc=GOLD, ec=INK, lw=1.5))
+ax.add_patch(Polygon([(TX0 - 1.4, 1065.8), (TX1 + 1.4, 1065.8), (-440.0, 1069.0)], fc="#7A2E2E", ec=INK, lw=1.5))
+ax.plot([-440.0, -440.0], [1069.0, 1070.6], color=INK, lw=3)
+ax.add_patch(Rectangle((-440.7, 1070.2), 1.4, 0.7, fc=GOLD, ec=INK, lw=1.5))
+ax.text(-433.0, 1070.4, "TOP DOG: the belt on the spire", fontsize=11, color=INK, weight="bold", va="center")
+ax.text(-433.0, 1063.4, "LA CAMPANA: the open bell loft;\nring it, then up the roof", fontsize=10, color=INK, va="center")
+ax.text(-447.0, 1047.0, "LA TORRE DE LOS LIBROS\n\n30 m of shaft, 8 m wide.\n\nBooks fall down the middle\nfrom the broken"
+        " top shelves\nin a set rhythm (the mine\nshaft's rocks): a shadow\nand a rustle 1.2 s before\neach; a hit knocks"
+        " you off.\n\nGREEN = reading niches,\nseven of them, left then\nright: nothing falls in one.\nCross between"
+        " waves on\nthe two shelf-holds.\n\nA fall lands on the heap\nat the bottom: it stays\ninside.", fontsize=10,
+        color=INK, ha="right", va="center")
+ax.text(-447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nroof's west eave",
+        fontsize=9, color=INK, ha="right")
+ax.plot([-446.4, -452.0], [1065.8, 1045.0], color="#333", lw=1.2)
+
+ax.set_xlim(-462, -366)
+ax.set_ylim(996, 1073)
+ax.set_aspect("equal")
+ax.grid(True, color="#00000018")
+ax.set_title("LA CUMBRE: the gym for the library, the book tower for the bell tower (a proposal, 11-28; course metres)",
+             fontsize=15, color=INK)
+fig.tight_layout()
+fig.savefig(OUT)
+print(os.path.normpath(OUT))
