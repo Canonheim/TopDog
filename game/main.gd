@@ -641,7 +641,7 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 	# Black: let two frames be drawn so the black (and LOADING) is what stays on screen while it builds.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	work.call()
+	await work.call()  # (the climb's build gives frames back as it goes, so LOADING's star keeps turning)
 	if ready.is_valid():
 		for i in 900:
 			await get_tree().process_frame
@@ -659,7 +659,11 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 func start_peak_wiped() -> void:
 	# Open on the climber standing at the station: wait until he is in and settled (the camera snaps to him
 	# then), as the watch scenes do, and past the climb's first hitching frames.
-	await _wipe_through(_start_peak, func() -> bool:
+	# The mountain is built first, a slice a frame (game.prebuild_peak): the star turns all through it.
+	var build := func():
+		await game.prebuild_peak()
+		_start_peak()
+	await _wipe_through(build, func() -> bool:
 		var pk: Peak = game.peak
 		return pk != null and pk.player != null and is_instance_valid(pk.player) and pk.player.live_time > 0.4)
 

@@ -305,13 +305,32 @@ func player_at() -> Vector2:
 
 # ================================================================ build
 
-func setup(p_game) -> void:
+## THE LOADING STAR KEEPS TURNING (Parker 11-28: "can this star be a gif or something so it is always
+## spinning?"): it was spinning, but the climb's first build held the game for seconds and nothing is drawn
+## while it does (a gif would have stopped the same). `setup(game, true)` builds a slice at a time behind
+## the shut star, a frame drawn between slices, so the star beside LOADING turns the whole time. Plain
+## setup() builds in one go, as before (the --peak launch and the tests).
+const SLICE_MS := 12  # building this long, then a frame is drawn (12 + the frame's own draw fits a 60 Hz frame)
+var _slicing := false
+var _slice_t0 := 0
+
+
+## While slicing: once this slice has run its time, wait for the next frame.
+func _breathe() -> void:
+	if _slicing and Time.get_ticks_msec() - _slice_t0 >= SLICE_MS:
+		await get_tree().process_frame
+		_slice_t0 = Time.get_ticks_msec()
+
+
+func setup(p_game, sliced := false) -> void:
 	game = p_game
 	position = ORIGIN
 	name = "Peak"
 	if built:
 		return
 	built = true
+	_slicing = sliced
+	_slice_t0 = Time.get_ticks_msec()
 	var text := FileAccess.get_file_as_string(course_dir + "_meta.json")
 	meta = JSON.parse_string(text) if not text.is_empty() else {}
 	if meta.is_empty():
@@ -329,14 +348,17 @@ func setup(p_game) -> void:
 			continue
 		var a: Dictionary = JSON.parse_string(t2)
 		areas.append(a)
-		_build_area(a)
+		await _build_area(a)
 		for c in a.get("challenges", []):
 			var row: Dictionary = (c as Dictionary).duplicate()
 			row["area"] = a.id
 			challenges.append(row)
+		await _breathe()
 	zones.build_late()  # (the effects that need every area built: st's great falls)
 	challenges.sort_custom(func(x, y): return _cid_key(str(x.id)) < _cid_key(str(y.id)))
+	await _breathe()
 	backdrop = PeakBackdrop.build(self, ORIGIN)  # the far layers: the valley, the ranges, the sea of cloud (the Environment Maker's)
+	await _breathe()
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color("#FFD9A0")
 	_lamp.omni_range = LAMP_RANGE
@@ -344,6 +366,7 @@ func setup(p_game) -> void:
 	_lamp.shadow_enabled = false
 	add_child(_lamp)
 	_load()
+	_slicing = false
 
 
 static func _cid_key(id: String) -> float:
@@ -390,6 +413,7 @@ func _build_area(a: Dictionary) -> void:
 	# THE FITTED KIT: a box wears the kit's modules where they have landed (peak_fit.gd).
 	var fit := PeakFit.new(self, a, root)
 	for s in a.get("solids", []):
+		await _breathe()
 		var kind := str(s.kind)
 		var pts := _pts(s.pts)
 		var hold = s.get("hold", meta.kinds[kind].get("hold"))
@@ -541,6 +565,7 @@ func _build_area(a: Dictionary) -> void:
 
 	# ---- the painted cards behind and in front
 	for c in a.get("cards", []):
+		await _breathe()
 		var pts := _pts(c.pts)
 		if Geometry2D.triangulate_polygon(pts).is_empty():
 			continue
@@ -554,9 +579,11 @@ func _build_area(a: Dictionary) -> void:
 		root.add_child(mi)
 	# ---- props
 	for d in a.get("decos", []):
+		await _breathe()
 		var n := _deco(a, d)
 		if n != null:
 			root.add_child(n)
+	await _breathe()
 	_wear_skins(root)
 	for l in a.get("lights", []):
 		var o := OmniLight3D.new()
@@ -568,7 +595,9 @@ func _build_area(a: Dictionary) -> void:
 		o.visible = false
 		root.add_child(o)
 		_lights.append([o, float(l.energy), bool(l.get("flicker", false)), a.id, randf() * 10.0, 0.0])
+	await _breathe()
 	things.build_area(a, root)
+	await _breathe()
 	zones.build_area(a, root)
 
 

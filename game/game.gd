@@ -199,6 +199,18 @@ func host_start(p_settings: Dictionary, p_roster: Array) -> bool:
 	return true
 
 
+## The solo climb's mountain built ahead of its start, a slice a frame (peak.gd setup), so the loading star
+## keeps turning behind the star wipe. main.start_peak_wiped awaits this before host_start, which then finds
+## it built. It is only handed to `peak` once whole, so nothing reads a half-built mountain.
+func prebuild_peak() -> void:
+	if peak != null:
+		return
+	var p := Peak.new()
+	world.add_child(p)
+	await p.setup(self, true)
+	peak = p
+
+
 @rpc("authority", "call_local", "reliable")
 func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 	_clear_arena_props()

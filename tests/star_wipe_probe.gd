@@ -3,9 +3,19 @@ extends Node
 ## main.start_peak_wiped(), the screen saved as the star closes, while it is black, and as it opens on the
 ## station. Run it with APPDATA pointed at a scratch folder (main reads the player's own settings):
 ##   Godot --path . --audio-driver Dummy res://tests/star_wipe_probe.tscn -- --no-steam --out=DIR
+## THE STAR KEEPS TURNING (Parker 11-28): it also times every frame while LOADING shows and prints the
+## longest. The climb's first build used to hold one frame for seconds (the star stood still); built a
+## slice a frame now, no frame should run much past a 60 Hz frame or two.
 var out := "user://star_wipe"
 var main: Node
 var n := 0
+var _last_us := 0
+var _loading_frames := 0
+var _loading_s := 0.0
+var _longest_ms := 0.0
+var _long: Array = []  # the frames over 50 ms: "ms at s"
+var _built_at := -1.0  # when the mountain was whole, seconds into LOADING
+var _player_at := -1.0  # when the climber was in
 
 
 func _ready() -> void:
@@ -40,7 +50,27 @@ func _ready() -> void:
 	await get_tree().create_timer(0.3).timeout
 	await shot("4_station")
 	print("WIPE done in %.2f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	print("WIPE loading shown %.2f s over %d frames; the longest frame %.0f ms" % [_loading_s, _loading_frames, _longest_ms])
+	print("WIPE the mountain whole at %.2f s, the climber in at %.2f s; frames over 50 ms: %s" % [_built_at, _player_at, ", ".join(_long)])
 	get_tree().quit()
+
+
+## Every frame while LOADING shows: how long since the last one.
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	var shown: bool = main != null and main.get("_loading") != null and main._loading.visible
+	if shown and _last_us > 0:
+		var gap := (now - _last_us) / 1000.0
+		_loading_frames += 1
+		_loading_s += gap / 1000.0
+		_longest_ms = maxf(_longest_ms, gap)
+		if gap > 50.0:
+			_long.append("%d ms at %.1f s" % [int(gap), _loading_s])
+		if _built_at < 0.0 and main.game.peak != null:
+			_built_at = _loading_s
+		if _player_at < 0.0 and main.game.peak != null and main.game.peak.player != null:
+			_player_at = _loading_s
+	_last_us = now
 
 
 func shot(name: String) -> void:
