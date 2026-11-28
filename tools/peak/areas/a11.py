@@ -61,8 +61,14 @@ MASS = EAST + [
     (-410.5, 1024.0), (-414.0, 1017.0),     # the cleft's east side
     (-420.0, 1014.0),                       # its bottom (the chute's mouth)
     (-427.0, 1017.5), (-434.8, 1021.2),     # its west side, up to the tower's foot (a slope: nothing rests on it)
-    (-445.2, 1021.6), (-456.0, 1026.0),     # the tower's foot, the shoulder's hump
-    (-468.0, 1023.0), (-478.0, 1010.0),     # the west shoulder
+    # THE SHOULDER FALLS INTO THE FROGS' HOLE (Parker 11-28: "it is possible to get stuck here, fix that so the area
+    # slopes towards the frog oasis hole"). It was a hump at the mouth (1026) falling east to the tower's foot, and
+    # whoever let go of the cable short slid into the corner against the tower's wet wall and stayed. Now the mouth
+    # is the low point: from the tower's foot down to its east lip, and up again west of it to the shoulder's crown,
+    # so whatever lands anywhere between slides in.
+    (-445.2, 1021.6), (-455.7, 1019.2),     # the tower's foot, down to the mouth's east lip
+    (-458.3, 1019.2),                       # its west lip (the mouth between them: air_box below)
+    (-468.0, 1023.0), (-478.0, 1010.0),     # up to the west shoulder's crown, and down it
     (-488.0, 986.0), (-496.0, 962.0),       # the west flank
     (-498.0, 957.0), (-494.0, 957.0), (-494.0, BOTTOM),  # its last lip, down into the frogs' slide's mouth (st.py)
     (-330.0, BOTTOM)]
@@ -108,37 +114,28 @@ A.cam((-342.0, 962.0, -328.0, 970.0), half_h=5.5, bias=(-2.0, 1.0))   # the gate
 A.cam((-362.0, 962.0, -342.0, 971.0), half_h=5.0, bias=(-3.5, 0.8))    # the kitchen (the counter, the frog, the stove)
 
 # ================================================================ 11.2 La Escalera de los Monjes
-# From the kitchen's west end the stair climbs east, free stone steps over the kitchen, then up its own tunnel to a
-# door on the east face at 980.3. THE DOOR'S SILL IS UNDER THE ROCK: the last step stands back under the lintel, and
-# the doorway's floor beyond it is the face's own slick rock, sloping out, so a body sliding down the face from the
-# arches or the wheels drops past the step and slides on out (the drop probe, 11-19: a sill out on the face caught
-# every slow miss from 984 to 1007 m).
-S0 = (-361.0, 964.0)
-SLOPE = 1.2311
-STEP_W = 1.1
-STAIR_TOP_X = -347.8
-
-
-def stair_b(x):
-    return S0[1] + SLOPE * (x - S0[0])
-
-
-air_poly([(-361.6, 963.0), (S0[0], 963.0), (STAIR_TOP_X, stair_b(STAIR_TOP_X) - 1.0), (STAIR_TOP_X, stair_b(STAIR_TOP_X) + 3.0),
-          (-361.6, stair_b(-361.6) + 3.0)])
-air_poly([(-349.0, 980.3), (STAIR_TOP_X, 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)])  # the door: its floor slopes out
-STAIR = []
-xa = S0[0]
-while xa + STEP_W <= STAIR_TOP_X + 1e-6:
-    xb = xa + STEP_W
-    top = round(stair_b(xb) + 0.05, 3)
-    A.solid([(xa, max(stair_b(xa) - 1.0, FLOOR)), (xb, max(stair_b(xb) - 1.0, FLOOR)), (xb, top), (xa, top)], "stone")
-    STAIR.append((round(xb - 0.3, 2), top))
-    xa = xb
-DOOR_Y = STAIR[-1][1]
+# A LADDER NOW (Parker 11-28: the room "is impassible as the stairs cut accross the room. Replace it with a ladder").
+# The stone stair climbed east from the kitchen's west end, right across the room: its underside came down to the
+# floor before its foot, so nobody walking in from the gate could get to it. Now an iron ladder stands in the middle
+# of the kitchen, between the counter and the stove, up its own shaft through the ceiling to a landing, and the
+# landing runs east to the same door on the east face at 980.3. THE DOOR'S SILL IS UNDER THE ROCK, as before: the
+# landing ends back under the lintel, and the doorway's floor beyond it is the face's own slick rock, sloping out, so
+# a body sliding down the face from the arches or the wheels drops past it and slides on out (the drop probe, 11-19).
+LADDER_X = -353.0
+DOOR_Y = 980.3
+LAND = (-352.3, -347.8)  # the landing, from the shaft to the sill
+air_box(LADDER_X - 0.7, 970.5, LADDER_X + 0.7, 982.4)   # the ladder's shaft, up out of the kitchen's ceiling
+air_box(LAND[0], DOOR_Y - 0.6, LAND[1], 982.4)           # the landing's passage
+air_poly([(-349.0, 980.3), (LAND[1], 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)])  # the door: its floor slopes out
+A.ledge(LAND[0], LAND[1], DOOR_Y, "stone", t=0.6)        # the landing's floor
+RUNGS_UP = [round(FLOOR + 0.7 + 0.65 * i, 2) for i in range(25)]  # 964.7 .. 980.3
+A.ladder(LADDER_X, RUNGS_UP, w=0.8, kind="iron")
 A.dark((-361.6, 971.0, -348.5, 982.0), level=0.4)
 A.light(-353.0, 975.0, color="#FFC070", rng=6.0, energy=1.0, z=0.6, flicker=True)
-A.challenge("11.2", "La Escalera de los Monjes", (-361.3, FLOOR), 1, "X", moves=(
-    [["reach", [-361.3, FLOOR], list(STAIR[0])]] + [["reach", list(a), list(b)] for a, b in zip(STAIR, STAIR[1:])]
+A.challenge("11.2", "La Escalera de los Monjes", (LADDER_X, FLOOR), 1, "X", moves=(
+    [["reach", [LADDER_X, FLOOR], [LADDER_X, RUNGS_UP[1]]]]
+    + [["reach", [LADDER_X, a], [LADDER_X, b]] for a, b in zip(RUNGS_UP[1::2], RUNGS_UP[3::2])]
+    + [["reach", [LADDER_X, RUNGS_UP[-1]], [LAND[0] + 0.6, DOOR_Y]]]
 ))
 A.cam((-362.0, 964.0, -342.0, 984.0), half_h=6.5, bias=(1.0, 2.0))
 
@@ -461,7 +458,10 @@ A.mover("cable_trolley", CABLE_TOP, [(box_pts(0.0, -0.7, 0.9, 0.12), "iron"), (b
 _dx, _dy = CABLE_FOOT[0] - CABLE_TOP[0], CABLE_FOOT[1] - CABLE_TOP[1]
 A.beam((CABLE_TOP[0] + 0.0, CABLE_TOP[1] + 0.05), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.06, kind="iron", ghost=True,
        z=(-0.25, -0.15))  # the cable
-A.solid(box_pts(CABLE_FOOT[0] - 0.9, 1027.4, 0.3, 2.4), "wood", ghost=True, z=GHOST_BACK)  # its anchor post at the mouth
+# Its anchor post, on the mouth's west lip now the hump is gone (the shoulder falls into the hole: the mass above),
+# and an arm out from its top to the cable's end over the hole.
+A.solid(box_pts(-458.65, (1019.2 + 1028.8) / 2, 0.3, 1028.8 - 1019.2), "wood", ghost=True, z=GHOST_BACK)
+A.beam((-458.65, 1028.55), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.12, kind="wood", ghost=True, z=GHOST_BACK)
 air_box(-458.3, 1017.5, -455.7, 1027.5)  # the mouth, down into the grotto
 GROTTO = (-470.0, 1006.0, -452.0, 1018.5)
 air_box(*GROTTO)
@@ -482,7 +482,7 @@ A.dark((GROTTO[0], GROTTO[1], GROTTO[2], GROTTO[3]), level=0.25)
 A.ride((-504.0, 956.0, -444.0, 1066.5))  # the cable, the drop, the pool, the slide (st.py's ride carries on below)
 A.challenge("11.11", "Los Baños de las Ranas", (-467.0, 1008.4), 1, "", moves=[])
 A.cam((-460.0, 1026.0, -444.0, 1066.0), half_h=10.0, bias=(-2.0, -3.0))  # the cable
-A.cam((-471.0, 1005.0, -451.0, 1027.0), half_h=6.5, bias=(0.0, 1.0))     # the spring
+A.cam((-471.0, 1005.0, -444.0, 1027.0), half_h=6.5, bias=(0.0, 1.0))     # the spring (and the shoulder falling into it)
 A.cam((-500.0, 955.0, -470.0, 1005.0), half_h=8.0, bias=(0.0, -2.0))     # the slide out
 
 # ================================================================ the misses
