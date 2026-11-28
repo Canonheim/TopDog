@@ -18,9 +18,23 @@ GOLD, SAFE, BOOK, ROUTE, DROP = "#FFC93C", "#7FD0A0", "#B0352E", "#1F7A3A", "#C0
 # `whole`: the whole summit, the gate to the frogs' slide, the proposal set into the summit as it is built now
 # (SUMMIT_WHOLE.png). Everything outside the gym and the tower is drawn from the course file itself.
 WHOLE = "whole" in sys.argv
+# `slim`: the slimmer, steeper summit (summit_slim.py): this file's gym and tower moved east as one, the mountain redrawn
+# round them (SUMMIT_SLIM.png).
+SLIM = "slim" in sys.argv
 if WHOLE:
     OUT = os.path.join(os.path.dirname(OUT), "SUMMIT_WHOLE.png")
-fig, ax = plt.subplots(figsize=(41, 27) if WHOLE else (22, 14), dpi=110 if not WHOLE else 100)
+if SLIM:
+    OUT = os.path.join(os.path.dirname(OUT), "SUMMIT_SLIM.png")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import summit_slim
+fig, ax = plt.subplots(figsize=(41, 27) if WHOLE else (36, 28) if SLIM else (22, 14), dpi=100 if WHOLE or SLIM else 110)
+
+
+def made():
+    """Everything drawn so far."""
+    return set(ax.patches) | set(ax.lines) | set(ax.texts)
+
+
 ax.set_facecolor("#F0B56A")
 ROOM, WATER = "#D9C3A0", "#4A6A8A"
 KIND_C = {"stone": "#C9B79A", "wood": "#B5651D", "iron": "#555560", "wet": "#3A2616", "rock": "#E8D5A0", "hot": "#E86A2A",
@@ -97,6 +111,7 @@ def draw_rest():
 
 if WHOLE:
     draw_rest()
+_m0 = made()
 # the mountain under it all, with the cleft
 # (THE GYM STANDS FREE, Parker 11-28: "still built into the mountain, I want it to be it's own standing structure like
 # the bell tower": the rock stops at its footing, a shelf at 1012 from the east face to the cleft's rim; sky both sides.)
@@ -139,6 +154,7 @@ ax.plot([p[0] for p in ch], [p[1] for p in ch], color=AIR, lw=16, solid_capstyle
 ax.text(-402.0, 997.6, "THE CHUTE (as now): out of the east face,\nover the arches, to the balloon", color=AIR,
         fontsize=10, ha="left", va="top")
 
+_m1 = made()
 # ---------------------------------------------------------------- the gym
 GX0, GX1 = -405.0, -378.5
 FLOORS = [1012.0, 1017.0, 1022.0, 1027.0]
@@ -401,22 +417,35 @@ ax.text(-431.6, 1068.3, "The belt waits on first place.", fontsize=11, color=INK
 ax.text(-429.6, 1065.9, "EL PALCO DEL ANUNCIADOR: the announcer's perch", fontsize=10, color=INK, weight="bold")
 ax.text(-429.6, 1064.7, "and its balcony over the stadium. The ring bell is his:", fontsize=10, color=INK)
 ax.text(-429.6, 1063.5, "pull its cord (ding ding), then up the ladder from the balcony to the stand.", fontsize=10, color=INK)
-ax.text(-453.5 if WHOLE else -447.0, 1047.0, "LA TORRE DE LOS TROFEOS\n\nthe champions' trophy hall:\n30 m of shaft, 8 m wide.\n\nCups, medals"
+ax.text(-453.5 if WHOLE else -456.0 if SLIM else -447.0, 1047.0, "LA TORRE DE LOS TROFEOS\n\nthe champions' trophy hall:\n30 m of shaft, 8 m wide.\n\nCups, medals"
         " and old belts\ntip off the broken top cases\nand fall down the middle in\na set rhythm (the mine\nshaft's rocks): a"
         " glint and\na rattle 1.2 s before each;\na hit knocks you off.\n\nGREEN = display alcoves,\nseven of them, left"
         " then\nright: nothing falls in one.\nCross between waves on\nthe two case-top holds.\n\nA fall lands on the heap\nat"
         " the bottom: it stays\ninside.", fontsize=10, color=INK, ha="right", va="center")
-ax.text(-449.5 if WHOLE else -447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nstand's west rail",
+ax.text(-449.5 if WHOLE or SLIM else -447.0, 1068.0, "after the belt: the cable down to the\nfrogs' hot spring (as now), from the\nstand's west rail",
         fontsize=9, color=INK, ha="right")
-if not WHOLE:
+if not WHOLE and not SLIM:
     ax.plot([-446.4, -452.0], [1065.8, 1045.0], color="#333", lw=1.2)
 
-ax.set_xlim(*((-505, -322) if WHOLE else (-462, -366)))
-ax.set_ylim(*((948, 1075) if WHOLE else (996, 1073)))
+if SLIM:
+    # the first drawing's ground (its chute, bowl and stilts) goes; the gym and the tower move east; the slim mountain
+    for art in _m1 - _m0:
+        art.remove()
+    for art in made() - _m1:
+        if art.get_text().startswith("THE BROKEN BAY") if hasattr(art, "get_text") else False:
+            art.set_text("THE BROKEN BAY\nfall through every\nfloor, onto the face")
+        if hasattr(art, "xy") and hasattr(art, "arrow_patch") and tuple(art.xy) == (-392, 1005.2):
+            art.xy = (-392, 995.0)
+    summit_slim.shift(ax, made() - _m1)
+    summit_slim.draw(ax)
+ax.set_xlim(*((-505, -322) if WHOLE else (-470, -312) if SLIM else (-462, -366)))
+ax.set_ylim(*((948, 1075) if WHOLE or SLIM else (996, 1073)))
 ax.set_aspect("equal")
 ax.grid(True, color="#00000018")
 ax.set_title(("LA CUMBRE, WHOLE: the summit as built, with the gym, its stadium, the broken bridge and the trophy tower set in"
               " (a proposal, 11-28; course metres)") if WHOLE else
+             ("LA CUMBRE, SLIM: the gym out over the steep east face on stilts, the wheels hung under it, the tower and the"
+              " frogs' spring pulled in (a proposal, 11-28; course metres)") if SLIM else
              "LA CUMBRE: the gym and its stadium for the library, the trophy tower for the bell tower (a proposal, 11-28; course metres)",
              fontsize=15, color=INK)
 fig.tight_layout()
