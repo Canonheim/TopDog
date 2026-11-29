@@ -851,6 +851,17 @@ func _run_net() -> void:
 	t("net: each machine owns its own climber and puppets the other",
 		a0 != null and b1 != null and a0.state == Climber.State.LIVE and b1.state == Climber.State.LIVE
 		and a1.state == Climber.State.PUPPET and b0.state == Climber.State.PUPPET)
+	for m in machines:m.game.set_physics_process(false)
+	var strain_test:=PackedByteArray([1,85,170,255])
+	B._rpc_grip_strain.rpc(b1.climber_id,1000000,strain_test)
+	await frames(6)
+	t("net: owner strain reaches host and spectator",a1.remote_strain==strain_test and machines[2].game.climbers[b1.climber_id].remote_strain==strain_test)
+	A._rpc_grip_strain.rpc(b1.climber_id,1000001,PackedByteArray([0,0,0,0]))
+	await frames(6)
+	t("net: another peer cannot spoof limb strain",machines[2].game.climbers[b1.climber_id].remote_strain==strain_test)
+	for m in machines:
+		m.game.climbers[b1.climber_id].remote_strain_seq=-1
+		m.game.set_physics_process(true)
 	# Every approved bell clip reaches host, client and spectator unchanged.
 	var bell_audio: Array = []
 	for m in machines:
@@ -4945,3 +4956,127 @@ func _run_chairreplica() -> void:
 	g.queue_free()
 	c.remove()
 	await frames(2)
+
+
+func _run_devnetworknpc() -> void:
+	await _dev_npc_profile(0.0,0.0,0.0)
+	await _dev_npc_profile(.05,.015,.01)
+	await _dev_npc_profile(.1,.025,.03)
+
+func _dev_npc_profile(latency: float,jitter: float,loss: float) -> void:
+	var g:=make_game("practice",1,60,"plaza")
+	await wait_phase(g,"turn")
+	t("dev NPC: host may add test actor",g.add_dev_network_npc())
+	if not is_instance_valid(g.dev_network_npc):return
+	var sim=g.dev_network_npc
+	sim.one_way=latency;sim.jitter=jitter;sim.loss=loss
+	var owner: Climber=sim.actor
+	var visible: Climber=g.climbers[g.dev_npc_cid]
+	t("dev NPC: owner physics isolated from host world",owner.bodies.pelvis.get_world_3d()!=visible.bodies.pelvis.get_world_3d())
+	t("dev NPC: displayed actor is a remote puppet",visible.state==Climber.State.PUPPET)
+	t("dev NPC: excludes test match from XP",not g.xp_tracker.eligible)
+	await frames(180)
+	t("dev NPC: delayed quantized poses delivered",sim.sent>0 and sim.delivered>0 and g._puppet_buf.has(g.dev_npc_cid))
+	var player: Climber=g.climbers[g.live[0]]
+	var controls: Drivers.ScriptDriver=player.driver
+	var offset: Vector3=visible.bodies.hand_l.global_position-player.bodies.hand_r.global_position
+	player.release_all()
+	for piece: RigidBody3D in player.bodies.values():
+		piece.global_position+=offset;piece.linear_velocity=Vector3.ZERO;piece.angular_velocity=Vector3.ZERO;Climber.sync_server(piece)
+	player.attach(1,visible.bodies.hand_l)
+	var peak_gap:=0.0
+	var peak_spin:=0.0
+	var release_count:=0
+	var held_before:=true
+	for tick in 360:
+		# Control both players: neutral, slight input, opposing pull, release.
+		if tick==90:sim.driver.set_limb(0,true,Vector2.RIGHT,.15)
+		if tick==180:
+			controls.set_limb(0,true,Vector2.UP,.7)
+			sim.driver.set_limb(0,true,Vector2.RIGHT,.7)
+		if tick==270:controls.clear();sim.driver.clear()
+		await frames(1)
+		peak_gap=maxf(peak_gap,visible.centre_of_mass().distance_to(owner.centre_of_mass()))
+		peak_spin=maxf(peak_spin,absf(player.bodies.hand_r.angular_velocity.z-player.bodies.arm_r_lo.angular_velocity.z))
+		var held_now: bool=player.limbs[1].grab_climber==visible
+		if held_before and not held_now:release_count+=1
+		held_before=held_now
+	print("DEV_NPC_INTERACTION rtt_ms=",latency*2000," peak_display_gap=",peak_gap," peak_relative_wrist=",peak_spin," releases=",release_count," sent=",sim.sent," dropped=",sim.dropped," delivered=",sim.delivered," kinds=",sim.received_kinds)
+	# Explicitly swap holder roles instead of depending on an accidental reciprocal catch.
+	player.release_all();owner.release_all();await frames(45)
+	var mirror: Climber=sim.mirrors[player.climber_id]
+	var end: RigidBody3D=owner.bodies.hand_l
+	end.global_position=mirror.bodies.pelvis.global_position;Climber.sync_server(end)
+	owner.attach(0,mirror.bodies.pelvis)
+	await frames(45)
+	t("dev NPC: interaction forces transported in both directions",int(sim.received_kinds.get("load",0))>0 and int(sim.received_kinds.get("force",0))>0)
+	t("dev NPC: both controlled simulations remain finite",owner.centre_of_mass().is_finite() and player.centre_of_mass().is_finite())
+	var old_id:=g.dev_npc_cid
+	t("dev NPC: reset replaces existing actor",g.add_dev_network_npc() and g.dev_npc_cid!=old_id and not g.climbers.has(old_id))
+	g.end_match()
+	t("dev NPC: match exit clears simulator and puppet",g.dev_network_npc==null and g.dev_npc_cid==-1)
+	g.queue_free();await frames(3)
+
+
+func _run_gripfeedback() -> void:
+	var a:=spawn(Vector2(0,8));var blocked:=spawn(Vector2(3,8));var valid:=spawn(Vector2(6,8))
+	for c in [a,blocked,valid]:
+		c.set_physics_process(false);c.release_all();c._free_joints()
+		for body: RigidBody3D in c.bodies.values():
+			body.freeze=true;body.collision_mask=0
+	var hand: RigidBody3D=a.bodies.hand_r
+	blocked.bodies.hand_l.global_position=hand.global_position;Climber.sync_server(blocked.bodies.hand_l)
+	valid.bodies.hand_l.global_position=hand.global_position+Vector3(.01,0,0);Climber.sync_server(valid.bodies.hand_l)
+	blocked.attach(0,a.bodies.pelvis)
+	a._grab_candidates(1,[blocked.bodies.hand_l,valid.bodies.hand_l])
+	t("passive catch: cyclic nearest target cannot hide a valid contact",a.limbs[1].grab_climber==valid)
+	a.release(1)
+	a._grab_candidates(1,[blocked.bodies.hand_l])
+	t("passive catch: still rejects a circular player grip",a.limbs[1].grab_other==null)
+	a.attach(1,valid.bodies.hand_l)
+	a.limbs[1].strain_time=Feel.get_k("grapple_strain_limit")*.5
+	var bytes:=a.grip_strain_bytes()
+	t("feedback: own strain uses real release threshold",absi(int(bytes[1])-128)<=1 and bytes[0]==0)
+	var before: float=a.limbs[1].strain_time
+	valid.make_puppet();valid.accept_grip_strain(bytes,100)
+	t("feedback: remote sample matches owner",valid.displayed_grip_strain()==bytes)
+	valid.accept_grip_strain(PackedByteArray([0,0,0,0]),99)
+	t("feedback: stale packet cannot erase current strain",valid.displayed_grip_strain()==bytes)
+	valid.accept_grip_strain(PackedByteArray([255]),101)
+	t("feedback: malformed sample rejected",valid.displayed_grip_strain()==bytes)
+	valid.remote_strain_at-=1
+	t("feedback: lost stream clears remote glow",valid.displayed_grip_strain()==PackedByteArray([0,0,0,0]))
+	t("feedback: observation never changes grip physics",is_equal_approx(before,a.limbs[1].strain_time))
+	a.release(1)
+	t("feedback: release clears indicator immediately",a.grip_strain_bytes()[1]==0)
+	# Real Jolt contact against an interpolated/kinematic remote body, with no stick input.
+	blocked.remove();a.release_all();valid.release_all()
+	for c in [a,valid]:
+		for body: RigidBody3D in c.bodies.values():body.collision_layer=0
+	var target: RigidBody3D=valid.bodies.arm_l_lo
+	target.collision_layer=Climber.LAYER_LIVE
+	hand.freeze=false;hand.gravity_scale=0;hand.collision_layer=Climber.LAYER_LIVE;hand.collision_mask=Climber.LAYER_LIVE
+	hand.global_position=target.global_position;Climber.sync_server(hand)
+	var caught:=false
+	for tick in 12:
+		await frames(1)
+		a._try_grab(1)
+		if a.limbs[1].grab_climber==valid:caught=true;break
+	t("passive catch: actual puppet collision latches without directional input",caught)
+	if DisplayServer.get_name()!="headless":
+		a.release_all();hand.freeze=true
+		a.set_glyphs([{"text":"W"},{"text":"A"},{"text":"S"},{"text":"D"}])
+		var camera:=Camera3D.new();world.add_child(camera);camera.position=Vector3(0,0,10);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=4;camera.current=true
+		for i in 4:
+			var end: RigidBody3D=a.bodies[a.limbs[i].def.end]
+			end.global_position=Vector3(-2.3+i*1.5,.7,0);Climber.sync_server(end)
+			a.attach(i,target);a.limbs[i].strain_time=Feel.get_k("grapple_strain_limit")*float(i+1)/4.0
+			var remote_end: RigidBody3D=valid.bodies[valid.limbs[i].def.end]
+			remote_end.global_position=Vector3(-2.3+i*1.5,-.7,0);Climber.sync_server(remote_end)
+			var marker:=MeshInstance3D.new();marker.mesh=SphereMesh.new();marker.scale=Vector3.ONE*.14;remote_end.add_child(marker)
+		for frame in 12:
+			valid.accept_grip_strain(a.grip_strain_bytes(),200+frame)
+			await frames(1)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("C:/Users/growi/AppData/Local/Temp/topdog-grip-feedback.png")
+		camera.queue_free()

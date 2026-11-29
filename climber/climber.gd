@@ -131,6 +131,11 @@ var _neutral_angles := {}
 var _buttons_down := [false, false, false, false]
 var _gravity_scale := -1.0
 var _root: Node3D
+var strain_overlay: Node2D
+var remote_strain := PackedByteArray()
+var remote_strain_at := -1.0
+var remote_strain_seq := -1
+var strain_visible := true
 var _glyphs: Array = []  # per limb: the Sprite3D / Label3D riding the hand or foot
 var _hand_meshes := {}  # hand piece -> [mesh, its rest transform on the body]: THE DRAWN WRIST
 var _wrists := {}  # hand piece -> [forearm body, hand body, the wrist in the forearm's frame]
@@ -259,7 +264,7 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		body.collision_layer = LAYER_LIVE
 		body.collision_mask = SOLID_MASK | LAYER_PROP
 		body.contact_monitor = true
-		body.max_contacts_reported = 6
+		body.max_contacts_reported = 16 if _is_end(pname) else 6
 		if _is_end(pname):
 			body.continuous_cd = true
 		body.set_meta("climber", self)
@@ -537,6 +542,7 @@ func set_tint(c: Color) -> void:
 ## items: [{"tex": Texture2D or null, "text"}].
 ## The glyphs draw over everything (no depth test): hidden under the pause menu.
 func set_glyphs_visible(on: bool) -> void:
+	strain_visible = on
 	for g in _glyphs:
 		if is_instance_valid(g) and g.visible != on:
 			g.visible = on
@@ -662,6 +668,10 @@ static func _make_disc(tex: Texture2D, disc := true) -> Texture2D:
 
 
 func _process(_delta: float) -> void:
+	if strain_overlay == null and not bodies.is_empty() and DisplayServer.get_name() != "headless":
+		strain_overlay = preload("res://climber/grip_strain_overlay.gd").new()
+		strain_overlay.actor = self
+		add_child(strain_overlay)
 	if growing():
 		return
 	_draw_wrists()
@@ -1261,6 +1271,11 @@ func _try_grab(i: int) -> void:
 	if hits.is_empty():
 		l.peeled_from = 0
 		return
+	_grab_candidates(i, hits)
+
+func _grab_candidates(i: int, hits: Array) -> void:
+	var l: Dictionary = limbs[i]
+	var end: RigidBody3D = bodies[l.def.end]
 	# Prefer the arena and frozen stack when the same end touches both.
 	var still_touching_peeled := false
 	var best: Object = null
@@ -1278,6 +1293,9 @@ func _try_grab(i: int) -> void:
 			if oc.state != State.FROZEN:
 				if oc.get_instance_id() == l.peeled_from:
 					still_touching_peeled = true
+					continue
+				# A rejected reciprocal grip must not hide another valid contact.
+				if oc._grips_reach(self):
 					continue
 				score += 1.0
 		if o is Node3D:
@@ -2372,3 +2390,24 @@ func _limb_has_incoming_grip(limb: Dictionary) -> bool:
 	for sample in remote_pulls.values():
 		if sample.get("piece", "") in names: return true
 	return false
+
+## Read-only feedback: zero encodes no live grip; 1..255 encodes its release progress.
+func grip_strain_bytes() -> PackedByteArray:
+	var out:=PackedByteArray([0,0,0,0])
+	for i in mini(4,limbs.size()):
+		var l: Dictionary=limbs[i]
+		if not is_instance_valid(l.grab_climber) or l.grab_climber.state==State.FROZEN or not is_instance_valid(l.grab_other):continue
+		var end: RigidBody3D=bodies[l.def.end]
+		var gap: float=l.grab_other.to_global(l.contact_offset).distance_to(end.to_global(l.end_offset))
+		var progress:=maxf(float(l.strain_time)/Feel.get_k("grapple_strain_limit"),gap/Feel.get_k("grapple_max_stretch"))
+		out[i]=1+roundi(clampf(progress,0,1)*254)
+	return out
+
+func accept_grip_strain(data: PackedByteArray,seq: int) -> void:
+	if data.size()!=4 or seq<=remote_strain_seq:return
+	remote_strain_seq=seq;remote_strain=data.duplicate();remote_strain_at=Time.get_ticks_msec()/1000.0
+
+func displayed_grip_strain() -> PackedByteArray:
+	if state!=State.PUPPET:return grip_strain_bytes()
+	if Time.get_ticks_msec()/1000.0-remote_strain_at>.35:return PackedByteArray([0,0,0,0])
+	return remote_strain

@@ -442,6 +442,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not dev_mode or not _rebind_wait.is_empty(): return
+	if key == KEY_KP_MULTIPLY and screen in ["hud","pause"]:
+		if game.is_host(): game.add_dev_network_npc()
+		get_viewport().set_input_as_handled()
+		return
 	if not game.practice or game.peak_on or Net.online: return
 	if screen not in ["hud", "pause", "practice_ai", "results"]: return
 	if screen == "results" and not _dev_results_preview: return
