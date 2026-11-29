@@ -1324,9 +1324,12 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 	_dark = lerpf(_dark, dark_want, 1.0 - exp(-_delta * DARK_EASE))
 	if absf(_dark - dark_want) < 0.002:
 		_dark = dark_want
+	_frame_gated_falls(_delta)
 	for ch in _churns:
 		if peak.clock < float(ch[3]) or not bool(peak._area_active.get(ch[4], true)):
 			continue
+		if ch.size() > 5 and not (ch[5] as Dictionary).is_empty() and float((ch[5] as Dictionary).k) < 0.5:
+			continue  # (its fall is shut off)
 		ch[3] = peak.clock + randf_range(0.12, 0.22) / clampf((float(ch[2]) - float(ch[1])) / 0.9, 1.0, 4.0)  # (a broad foot sprays more often)
 		var z: Dictionary = (ch[0] as Dictionary).def
 		var at := Vector2(randf_range(float(ch[1]), float(ch[2])), float(z.surface))
@@ -1752,6 +1755,22 @@ func _fall_lip(a: Dictionary, r: Array) -> Dictionary:
 ## In the data: "x" places a fall that no pool in this area feeds, "head" (0..1) is how
 ## white its top is then, "through" says it carries on into the area below (no foot),
 ## "density" under 1 is a thinner one.
+const FALL_GATE_S := 0.25
+var _gated_falls: Array = []  # {mover, m, deg, node, k}: falls that run only while their mover is open (note 161)
+
+
+func _frame_gated_falls(delta: float) -> void:
+	for g: Dictionary in _gated_falls:
+		var m: Dictionary = peak.things.movers.get(str(g.mover), {})
+		var open := false
+		if not m.is_empty():
+			open = (m.get("offset", Vector2.ZERO) as Vector2).length() > float(g.m) or absf(rad_to_deg(float(m.get("angle", 0.0)))) > float(g.deg)
+		g.k = move_toward(float(g.k), 1.0 if open else 0.0, delta / FALL_GATE_S)
+		var n: MeshInstance3D = g.node
+		if is_instance_valid(n):
+			n.transparency = 1.0 - float(g.k)  # (its visible is a lock's, when it stands in one: _lock_falls)
+
+
 func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var r: Array = e.rect
 	var density := float(e.get("density", 1.0))
@@ -1840,6 +1859,14 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	sheet.position = Vector3(0, 0, lip_front - 0.01 if in_front else float(e.get("z", -0.4)))  # (at its pool's front)
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.extra_cull_margin = 1.0
+	var gate := {}
+	if e.has("while"):
+		# A FALL THAT RUNS ONLY WHILE A MOVER IS OPEN (note 161, La Esclusa's slot flap): `while` names the mover;
+		# the sheet shows (fading over FALL_GATE_S) while it is more than `while_m` (default 0.05 m) or `while_deg`
+		# (default 3) away from home, and its foot churns only then. Without `while` it runs always, as before.
+		gate = {"mover": str(e["while"]), "m": float(e.get("while_m", 0.05)), "deg": float(e.get("while_deg", 3.0)), "node": sheet, "k": 0.0}
+		_gated_falls.append(gate)
+		sheet.transparency = 1.0
 	if bool(e.get("ribbon", true)):
 		root.add_child(sheet)
 	else:
@@ -1865,7 +1892,7 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var hw := maxf(0.45, width * 0.5)
 	var foot := _water_row(Vector2(xr, foot_y))
 	if not foot.is_empty():
-		_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id)])
+		_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id), gate])
 		if foot.has("body"):
 			var n_foam := clampi(int(round(hw / 0.9)), 1, 4)
 			for k in n_foam:
