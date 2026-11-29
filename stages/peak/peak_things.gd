@@ -200,11 +200,21 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		tb.position = Vector3(home.x, home.y, 0)
 		root.add_child(tb)
 		Climber.sync_server(tb)
-		var tmesh := _shapes_mesh(a, [tdef])
-		tb.add_child(tmesh)
 		var ta := deg_to_rad(float(tdef.a))
-		teeth.append({"node": tb, "mesh": tmesh, "a": ta, "h": float(tdef.h), "dir": Vector3(cos(ta), sin(ta), 0.0),
-			"ext": 1.0 if sin(ta) > TOOTH_UP else 0.0, "solid": true})
+		# Its look: the gear's own tooth model once it has landed (origin the tooth's middle, +y out from the
+		# hub), set on the tooth's place and turned to point out; till then its shape, plain.
+		var tmesh: Node3D = Peak.kit(str(def.tooth_model)) if def.has("tooth_model") else null
+		if tmesh != null:
+			var mid := Vector2.ZERO
+			for p in tdef.pts:
+				mid += Peak.v2(p)
+			mid /= float((tdef.pts as Array).size())
+			tmesh.transform = Transform3D(Basis(Vector3.BACK, ta - PI / 2.0), Vector3(mid.x, mid.y, 0.0))
+		else:
+			tmesh = _shapes_mesh(a, [tdef])
+		tb.add_child(tmesh)
+		teeth.append({"node": tb, "mesh": tmesh, "base": tmesh.position, "a": ta, "h": float(tdef.h),
+			"dir": Vector3(cos(ta), sin(ta), 0.0), "ext": 1.0 if sin(ta) > TOOTH_UP else 0.0, "solid": true})
 		nodes.append(tb)
 	var vis: Node3D = Peak.kit(str(def.model)) if def.has("model") else null
 	if vis == null:
@@ -1613,7 +1623,7 @@ func _tick_teeth(m: Dictionary, delta: float) -> void:
 	for tt: Dictionary in m.teeth:
 		var want := 1.0 if sin(float(tt.a) + float(m.angle)) > TOOTH_UP else 0.0
 		tt.ext = move_toward(float(tt.ext), want, delta * TOOTH_RATE)
-		(tt.mesh as Node3D).position = (tt.dir as Vector3) * -(1.0 - float(tt.ext)) * float(tt.h)
+		(tt.mesh as Node3D).position = (tt.base as Vector3) - (tt.dir as Vector3) * (1.0 - float(tt.ext)) * float(tt.h)
 		var solid := float(tt.ext) > 0.6
 		if solid != bool(tt.solid):
 			tt.solid = solid

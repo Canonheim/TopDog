@@ -494,7 +494,7 @@ class Area:
         return self.mover(mid, at, shapes, {"type": "spin", "rpm": _f(rpm), "phase": _f(phase)}, **kw)
 
     def roller(self, mid, start, end, r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9, reset=12.0, kind="stone",
-               disc_kind="wet", **kw):
+               disc_kind="wet", tooth_model=None, **kw):
         """A ROLLING GEAR (Parker 11-28, a5: "a gear that rotates once you get on it, starting on the right, it moves
         to the left, transporting you. The teeth of the gears though only pop up on the upper 180 degrees, and sink
         into the gear on the bottom 180 degrees, and the middle is not grabbable"). A disc of `disc_kind` (slick: it
@@ -504,7 +504,8 @@ class Area:
         as its middle: a rider climbs back east over the top against the turn to stay on. Its `teeth` (w across,
         h out of the rim, of `kind`) stand out only over its upper half; each sinks into the disc as it passes
         below the middle, letting go of whatever held it, and comes out again as it rises (the engine's
-        "teeth")."""
+        "teeth"). model: the disc's model (origin its middle); tooth_model: one tooth's (origin the tooth's middle,
+        +y out from the hub, w across x, h + 0.1 up y), set on every tooth."""
         m = self.mover(mid, start, [(ngon(0, 0, r, 28), disc_kind)],
                        {"type": "path", "pts": [_pt(start), _pt(end)], "speed": _f(speed), "mode": "once", "trigger": "grab",
                         "reset": _f(reset), "roll": _f(r + tooth[1])}, **kw)
@@ -515,6 +516,8 @@ class Area:
             rc = r + tooth[1] / 2.0 - 0.05
             pts = box_pts(math.cos(math.radians(a)) * rc, math.sin(math.radians(a)) * rc, tooth[0], tooth[1] + 0.1, a - 90.0)
             m["teeth"].append({"pts": _pts(ccw(pts)), "kind": kind, "a": _f(a), "h": _f(tooth[1])})
+        if tooth_model:
+            m["tooth_model"] = tooth_model
         assert kind in KINDS and disc_kind in KINDS
         return m
 

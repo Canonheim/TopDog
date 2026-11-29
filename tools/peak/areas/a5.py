@@ -379,9 +379,9 @@ A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")
 GEAR_Y = 452.4               # its axle (its teeth's tips 454.9 at the top; the censer's pivot at 449.8 under it)
 GEAR_FROM, GEAR_TO = -314.2, -359.6
 A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9,
-         reset=12.0, kind="stone", disc_kind="wet")
+         reset=12.0, kind="stone", disc_kind="wet", model="templo_engranaje", tooth_model="templo_engranaje_diente")
 A.solid([(-362.4, GEAR_Y - 0.22), (-311.2, GEAR_Y - 0.22), (-311.2, GEAR_Y + 0.22), (-362.4, GEAR_Y + 0.22)], "iron",
-        ghost=True, z=(-1.6, -1.3))                                                     # the axle's slot in the back wall
+        ghost=True, z=(-1.6, -1.3), skin="templo_engranaje_riel")                       # the axle's slot in the back wall
 A.solid([(-320.35, 449.75), (-319.65, 449.75), (-319.65, 451.0), (-320.35, 451.0)], "iron", ghost=True,
         z=(-1.15, -0.75))                                                               # the censer's bracket, out of the wall
 A.ledge(-366.0, -362.3, 455.0, "stone", t=0.8, skin="templo_exit_ledge")               # XL: the exit ledge
