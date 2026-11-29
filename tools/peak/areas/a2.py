@@ -479,8 +479,11 @@ A.cam((-459, 150, -426, 176), 7.0, bias=(-1.5, 2.0))  # the dam
 # dress places what takes their places, out of the play space.)
 # (The two cool joints' valve wheels are their holds' own skins now, `aguas_valve_hold`: note 174.)
 A.light(-300, 121.0, color="#DDF2EC", rng=14.0, energy=0.9, z=-2.0)  # the well's far daylight on the pool
-# (Note 161, Parker 11-28: the slot's curl is out: the waterfall over the lip onto the lock's flap, through the slot. The
-# flap's sheet comes back as a fall shown only while the flap is open, once the zones' "while" key lands.)
+# THE RIVER OVER ITS LIP (note 161; the scene review, 11-29: "the river doesn't go over its lip"): the fall curls off the
+# river's own end at x -244 (this area's pool: the lip, its depth and its 2.4 m/s), out about a metre and down to 89.4,
+# the shut flap's top, where it lands. While the flap is open (each rise) La Esclusa's sheet (a1.py, `while`
+# "compuerta") carries it on from there down into the lock, at this curl's foot (x -243.0, 0.5 thick, z 1.43).
+A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True, mist=False)
 # (`mist=False` on every one: no mist balls at their feet and no spatter, the floating white spray balls at 2.1, 2.9 and
 # 2.10, as the mine's went (F-C11; the black waters' first look, 11-20). Where they land in water they still churn and
 # foam. The cascade's mist effect over 2.10 is out for the same reason.)

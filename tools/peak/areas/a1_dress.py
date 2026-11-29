@@ -456,6 +456,10 @@ def dress(A):
     wall_lantern(-174.6, 9.47, CAVE_WALL_Z)
     hang(-183.85, 8.70, -2.30)  # (on the drift portal's own bracket, quality run E7)
     A.deco("papel_tatters", -184.5, 10.6, z=-2.85, size=(8.0, 1.0, 0.05), tone="accent")  # nailed along the wall
+    # (Its two ends tied to iron eyes in the wall (the scene review, 11-29: its west end's knot read as tied to nothing, in
+    # mid-air): the kit's eye bolt plate on the wall's face, z -2.9 (flat there), the line through each ring.)
+    for x in (-188.45, -180.55):
+        A.deco("eye_bolt_plate", x, 11.5, z=-2.9, size=(0.35, 0.35, 0.21), tone="iron")
     # Drawn on the five nailed lengths' front faces: two rows of nail heads each. (The four
     # grey boards show none; their crack and lost corner are the game's breakable look.)
     for x0, x1, top in ((-178.2, -176.0, 6.0), (-181.6, -179.6, 5.9), (-186.3, -184.3, 5.8), (-190.1, -187.7, 5.95), (-192.8, -190.2, 6.0)):

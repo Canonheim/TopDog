@@ -957,14 +957,14 @@ ESCLUSA_HANDLES = [(-235.6, 89.2, "iron_staple_cubo", False), (-232.4, 89.2, "ir
 for x, y, _look, _flip in ESCLUSA_HANDLES:
     A.box(x, y, 1.0, 0.14, "iron", skin=_look)
     A.deco(_look, x, y, z=0.0, flip=_flip, size=(0.93, 0.18, 0.44), tone="iron", skin=True)
-# THE FLAP'S SHEET (note 161, Parker 11-28: "this water fall is messed up"; a2 took out the river's short curl that
-# ended in the air over the lock's ceiling beam). The river comes through the slot only while the flap is open (the
-# engine's `while`, 516a2128: shown while `compuerta` is away from home, fading 0.25 s): over the bed's end at x -244
-# and down through the open flap into the lock during each rise, its foot under the rising water (through: no foot of
-# its own). At x -243, 1.2 m wide, behind the climb at z -1.0: clear of L1 and of the lantern by it (in a sheet it read
-# as a lantern in a waterfall, q38) and of the cistern's fill; it passes inside the wicket's sill (L0) only in the rise's
-# first second, before the water covers it.
-A.effect("waterfall", (-243.6, LOCK_LOW, -242.4, 90.9), x=-243.0, width=1.2, z=-1.0, through=True, mist=False, **{"while": "compuerta"})
+# THE FLAP'S SHEET (note 161, Parker 11-28: "this water fall is messed up"). The river curls over its own lip in a2
+# (a2.py, its pool's fall, down to 89.4, the shut flap's top). While the flap is open (the engine's `while`, 516a2128 and
+# e77a0e87: shown while `compuerta` is away from home, in depth too, fading 0.25 s) this sheet carries it on from the
+# curl's foot down through the slot into the lock: the curl's own line there (x -243.0, about 0.5 thick, at its pool's
+# front, z 1.43, so the two read as one fall). It stands in the lock, so the lock clips it at the water and rings the
+# surface where it lands (peak_zones _lock_falls: the foam where it meets the lock water). (Scene review 11-29: at z -1.0,
+# 1.2 wide and from 90.9 it started beside the spout, east of the river's flat end.) Clear of L1 and its lantern.
+A.effect("waterfall", (-243.3, LOCK_LOW, -242.7, 89.45), x=-243.0, width=0.5, z=1.43, through=True, mist=False, **{"while": "compuerta"})
 A.challenge("1.13", "La Esclusa", (-249.3, 79.4), 3, "B", moves=[["reach", [-233.0, 88.6], [-232.45, 89.2]],
                                                                   ["reach", [-232.45, 89.2], [-232.0, 90.0]]])
 # ---------------------------------------------------------------- the section's cameras, light and stand-ins
