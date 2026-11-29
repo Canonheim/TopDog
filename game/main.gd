@@ -117,6 +117,9 @@ func _ready() -> void:
 	game.world = world
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)
+	var reset_overlay:=preload("res://ui/reset_overlay.gd").new()
+	reset_overlay.main=self
+	add_child(reset_overlay)
 	game.announce.connect(_on_announce)
 	game.phase_changed.connect(_on_phase)
 	game.match_over.connect(_on_over)

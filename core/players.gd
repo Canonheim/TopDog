@@ -870,3 +870,19 @@ func _on_joy_connection_changed(dev: int, connected: bool) -> void:
 ## Camera controls use the same raw/Steam/device ownership path as locomotion.
 func camera_button(slot: int, action: String) -> bool:
 	return focused and action in ["camera_players", "camera_loot"] and _action(_dev(slot), action)
+
+## Hold the left bumper on this player's controller to reset.
+func reset_held(slot: int) -> bool:
+	if not focused:return false
+	var dev:=_dev(slot)
+	var pads: Array=_all_pads() if dev==ANY else [dev]
+	for pad: int in pads:
+		if _is_steam_dev(pad):
+			var si=_si()
+			if si!=null and si.button(pad,"reset_left"):return true
+		elif fake.has(pad):
+			var buttons: Dictionary=fake[pad].get("buttons",{})
+			if buttons.get("reset_left",false):return true
+		elif pad>=0 and Input.get_connected_joypads().has(pad):
+			if raw_button(pad,JOY_BUTTON_LEFT_SHOULDER):return true
+	return false

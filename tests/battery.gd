@@ -5230,3 +5230,98 @@ func _run_chairrigresponse() -> void:
 			if jointed:t("intact %s has a small measurable reaction"%part,body.global_position.x-origin.x>.01 and body.global_position.x-origin.x<.08 and peak<1.5)
 			c.remove();await frames(2)
 	g.queue_free();await frames(2)
+
+
+func _run_roundreset() -> void:
+	var hold=preload("res://core/reset_hold.gd").new()
+	t("reset: begins at three",not hold.tick(true,true,.01) and hold.remaining()==3)
+	hold.tick(true,true,.99);t("reset: two after one real second",hold.remaining()==2)
+	hold.tick(true,true,1);t("reset: one after two real seconds",hold.remaining()==1)
+	t("reset: waits the whole last second",not hold.tick(true,true,.99))
+	t("reset: completes at three seconds",hold.tick(true,true,.01) and hold.elapsed==0)
+	t("reset: holding after success cannot repeat",not hold.tick(true,true,4))
+	hold.tick(false,true,0);hold.tick(true,true,2);hold.tick(false,true,0)
+	t("reset: release cancels all progress",hold.elapsed==0 and not hold.latched)
+	hold.tick(true,true,2);hold.tick(true,false,.1)
+	t("reset: pause cancels progress",hold.elapsed==0)
+	var old_slots:=Players.slots.duplicate(true);var old_fake:=Players.fake.duplicate(true);var old_focus:=Players.focused
+	Players.focused=true;Players.slots=[{"device":1000}];Players.fake={1000:{"buttons":{"reset_left":true}},1001:{"buttons":{"reset_left":true}}}
+	t("reset: left bumper alone starts reset",Players.reset_held(0))
+	Players.fake[1000].buttons={"reset_right":true,"fart":true}
+	t("reset: right bumper alone does not reset",not Players.reset_held(0) and Players.fart_held(0))
+	Players.fake[1000].buttons={"reset_left":true,"fart":true}
+	t("reset: right bumper remains independent",Players.reset_held(0) and Players.fart_held(0))
+	Players.focused=false;t("reset: focus loss cancels input",not Players.reset_held(0))
+	Players.slots=old_slots;Players.fake=old_fake;Players.focused=old_focus
+	var g:=make_game("practice",1,60,"plaza")
+	await wait_phase(g,"turn");g.set_physics_process(false)
+	var c: Climber=g.climbers[g.live[0]]
+	var original:=c.spawn_at;var old_id:=c.climber_id;var name_before:=c.display_name
+	g._rpc_spawn(0,999,original+Vector2(0,5),name_before)
+	t("reset: ordinary respawn preserves round origin",g._round_reset_spawns[0].feet==original)
+	g.request_round_reset(999)
+	var reset: Climber=g.climbers[g.live[0]]
+	t("reset: returns to round origin and retains name",reset.spawn_at.distance_to(original)<.01 and reset.display_name==name_before and reset.climber_id!=999)
+	var fresh:=reset.climber_id
+	g.request_round_reset(999);t("reset: stale actor request rejected",g.live[0]==fresh)
+	g._reset_used_at.clear();reset.freeze();g.request_round_reset(fresh)
+	t("reset: locked player cannot reset",g.live[0]==fresh)
+	var overlay=preload("res://ui/reset_overlay.gd").new();add_child(overlay)
+	overlay.show_progress(2.2,1)
+	t("reset: centered countdown and desaturation progress",overlay.visible and overlay.label.text=="Reset in 1..." and is_equal_approx(float(overlay.shade.material.get_shader_parameter("amount")),2.2/3))
+	overlay.show_progress(0,3);t("reset: success/cancel clear visual",not overlay.visible and overlay.label.text=="" and overlay.shade.material.get_shader_parameter("amount")==0.0)
+	overlay.queue_free();g.end_match();g.queue_free();await frames(3)
+
+
+func _run_resetnet() -> void:
+	var machines: Array=[]
+	for nm in ["ResetHost","ResetClient"]:
+		var holder:=Node.new();holder.name=nm;add_child(holder)
+		var viewport:=SubViewport.new();viewport.own_world_3d=true;holder.add_child(viewport)
+		var w:=Node3D.new();viewport.add_child(w)
+		var api:=SceneMultiplayer.new();get_tree().set_multiplayer(api,holder.get_path())
+		var g:=GameScript.new();g.name="Game";g.world=w;g.dress=false;holder.add_child(g)
+		machines.append({"holder":holder,"api":api,"game":g})
+	var host:=ENetMultiplayerPeer.new();var client:=ENetMultiplayerPeer.new();var port:=7850+randi()%40
+	t("reset net: server starts",host.create_server(port,2)==OK);machines[0].api.multiplayer_peer=host
+	client.create_client("127.0.0.1",port);machines[1].api.multiplayer_peer=client
+	for tick in 180:
+		await frames(1)
+		if client.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED and machines[0].api.get_peers().size()==1:break
+	var A: Game=machines[0].game;var B: Game=machines[1].game
+	A.bot_drivers[0]=Drivers.ScriptDriver.new();B.bot_drivers[1]=Drivers.ScriptDriver.new()
+	A.host_start({"mode":"scramble","timer":60.0,"spawn":"alternate","stage":"plaza","base":"barrel"},[{"pid":0,"name":"Host","tint":Color.RED,"peer":1,"slot":0},{"pid":1,"name":"Client","tint":Color.BLUE,"peer":client.get_unique_id(),"slot":0}])
+	t("reset net: peers connected",machines[0].api.get_peers().size()==1)
+	await wait_phase(A,"round",6);await wait_phase(B,"round",6);await frames(20)
+	print("RESET_PHASES ",A.phase," / ",B.phase)
+	if not A.live.has(1) or not B.live.has(1):
+		t("reset net: both players spawned",false)
+		for m in machines:m.game.set_physics_process(false);m.game.end_match();m.api.multiplayer_peer.close();m.holder.queue_free()
+		await frames(3);return
+	var host_id: int=A.live[0];var client_id: int=A.live[1];var origin: Vector2=A._round_reset_spawns[1].feet
+	B.request_round_reset(host_id);await frames(15)
+	t("reset net: cannot reset another owner",A.live[0]==host_id)
+	B.request_round_reset(client_id);await frames(25)
+	t("reset net: client reset replicated by host",A.live[1]!=client_id and A.live[1]==B.live[1])
+	t("reset net: original round location preserved",A._round_reset_spawns[1].feet==origin and B._round_reset_spawns[1].feet==origin)
+	var fresh: int=A.live[1]
+	B.request_round_reset(client_id);B.request_round_reset(fresh);await frames(15)
+	t("reset net: stale and rapid duplicate requests rejected",A.live[1]==fresh)
+	for m in machines:
+		m.game.set_physics_process(false)
+		m.game.end_match()
+	await frames(3)
+	for m in machines:
+		m.api.multiplayer_peer.close();m.holder.queue_free()
+	await frames(3)
+
+func _run_resetvisual() -> void:
+	var backdrop:=Control.new();add_child(backdrop);backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for i in 3:
+		var panel:=ColorRect.new();panel.color=[Color.RED,Color.GREEN,Color.BLUE][i];panel.position=Vector2(get_viewport().get_visible_rect().size.x*i/3,0);panel.size=Vector2(get_viewport().get_visible_rect().size.x/3,get_viewport().get_visible_rect().size.y);backdrop.add_child(panel)
+	var overlay=preload("res://ui/reset_overlay.gd").new();add_child(overlay)
+	for value in [0.01,1.5,2.99,0.0]:
+		overlay.show_progress(value,maxi(1,ceili(3-value)))
+		await frames(2);await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("C:/Users/growi/AppData/Local/Temp/topdog-reset-%d.png"%roundi(value*100))
+	overlay.queue_free();backdrop.queue_free();await frames(2)

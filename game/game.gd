@@ -99,6 +99,8 @@ var clock := 0.0
 var phase := "idle"  # idle | turn | round | between | over
 var turn_order: Array = []
 var turn_i := -1
+var _round_reset_spawns: Dictionary={}
+var _reset_used_at: Dictionary={}
 var round_n := 0
 var round_players: Array = []
 var _pairings: Array = []
@@ -593,7 +595,7 @@ const SPAWN_TRIES := 64
 const SPAWN_MAX_RISE := 200.0  # m: no spawn is searched for higher than this above its spot
 
 
-func _open_spawn(preferred: Vector2) -> Vector2:
+func _open_spawn(preferred: Vector2,ignored_id: int = -999999) -> Vector2:
 	if stage.delmar:
 		return preferred  # the pier's two spawns, 3 m apart (Stage.spawn_point)
 	var scale_factor := Feel.get_k("body_scale")
@@ -607,6 +609,7 @@ func _open_spawn(preferred: Vector2) -> Vector2:
 	if is_instance_valid(partner) and not partner.removed:
 		actors.append(partner)
 	for c: Climber in actors:
+		if c.climber_id==ignored_id:continue
 		var bounds := c.pose_bounds(c.pose())
 		var buffer: Array = _puppet_buf.get(c.climber_id, [])
 		if not buffer.is_empty():
@@ -720,6 +723,8 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 	var r := roster_entry(pid)
 	if r.is_empty():
 		return
+	if not _round_reset_spawns.has(pid) or _round_reset_spawns[pid].round!=round_n or _is_new_character(pid):
+		_round_reset_spawns[pid]={"round":round_n,"feet":feet}
 	_last_spawn_sides[pid] = -1 if feet.x < 0.0 else 1
 	r.name = nm  # banners, tags and results follow the climber now climbing
 	if phase == "turn" and _is_new_character(pid) and not peak_on:
@@ -2481,6 +2486,7 @@ func _clear_dev_npc() -> void:
 
 
 func _clear_climbers() -> void:
+	_round_reset_spawns.clear();_reset_used_at.clear()
 	_clear_dev_npc()
 	if is_instance_valid(partner):
 		_remove_partner()
@@ -2625,3 +2631,25 @@ func _rpc_grip_strain(cid: int,seq: int,data: PackedByteArray) -> void:
 	var c: Climber=climbers.get(cid)
 	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id():return
 	c.accept_grip_strain(data,seq)
+
+func request_round_reset(cid: int) -> void:
+	if is_host():_rpc_round_reset(cid)
+	else:_rpc_round_reset.rpc_id(1,cid)
+
+@rpc("any_peer","call_remote","reliable")
+func _rpc_round_reset(cid: int) -> void:
+	if not is_host() or phase not in ["turn","round"]:return
+	var c: Climber=climbers.get(cid)
+	var sender:=multiplayer.get_remote_sender_id()
+	if sender==0:sender=me()
+	if c==null or c.owner_peer!=sender or c.state==Climber.State.FROZEN or live.get(c.player_id,-1)!=cid:return
+	var pid:=c.player_id
+	if not _round_reset_spawns.has(pid):return
+	var now:=Time.get_ticks_msec()
+	if now-int(_reset_used_at.get(pid,-10000))<3000:return
+	_reset_used_at[pid]=now
+	if chair!=null and chair.holder==cid:
+		chair.drop(c,get_physics_process_delta_time());_send_chair_transition()
+	var feet: Vector2=_round_reset_spawns[pid].feet
+	var next:=_cid_next;_cid_next+=1
+	_rpc_spawn.rpc(pid,next,feet if peak_on else _open_spawn(feet,cid),c.display_name)

@@ -1286,3 +1286,35 @@ Batteries springgrapple, neutralgrapple, chairreplica and chairhandoff completed
 
 ## Absolute Zero smaller fallback (2026-11-28)
 If regular placements leave fewer than6icicles, retry half-size then quarter-size placements, stopping at6. Smaller passes use size-aware separation and permit more than2per part, keeping tower/body blocking and fitted-root checks. Each pass caps expensive attempts at64 and retains frame slicing/cancellation; maximum count10 and render budgets unchanged. Rendered actual-body validation: regular6, forced small-only6/6 across2runs, impossible fitting0 with clean completion; zero geometry readbacks. Observed max CPU setup slice5.990ms on first normal run,1.621/1.678ms fallback runs,1.593ms no-fit; no universal hitch-free claim. Cannot promise6when even tiny placements have no safe surface. Source only, no new build. Evidence workspace crystal-growth-enclosure/frost_small_check.log. Emerald/Topaz saturation changes also remain source-only.
+
+## Build 0.3.156 (2026-11-28)
+Rebuilt the single builds/TopDog.exe from main32a609f3, including restored spring grappling, chair replica correction, cosmetic updates and pulled Peak changes. Local version bumped to0.3.156. Export returned0; importer logged f.is_null errors. Bounded rendered packaged launch returned native access-violation code -1073741819; atlas UID fallback warnings appeared. Build completed but runtime validation is not clean. Logs: %TEMP%/topdog-build156.log and topdog-build156-launch.log. No push performed; GitHub version remains0.3.155.
+
+## Correction: 0.3.156 shutdown diagnosis (2026-11-28)
+The earlier reported startup failure was a test-path error: --quit-after bypassed Main.quit_game and reproduced the documented exported Godot native teardown access violation. The unchanged0.3.156 executable rendered its title and exited0 using --shot through the real quit path. Existing tools/check_windows_build.ps1 title and demo checks both returnedPASS/exit0 with no runtime errors. Inspected title shows0.3.156; demo capture shows only the arena, so gameplay entry is not verified. Engine forced-teardown behavior itself is not repaired; normal game shutdown already has the workaround. Added explicit supported validation guidance to CLAUDE.md to prevent repeating this mistake.
+Import also regenerated palette/house_atlas.png.import with a different UID and default settings, causing atlas UID fallback warnings in the packaged build. Restored the tracked canonical import file without changing atlas pixels or shaders; current binary still contains fallback warnings until re-export. No rebuild/version change/push in this diagnosis. Evidence: %TEMP%/topdog156-real-quit.log, topdog156-title.png, topdog-check-b43bc722d3ed498e9164448f63e9b524, topdog-check-97f21f3f42fa45ec9b01610d40defc78.
+
+## Immediate Absolute Zero branch (2026-11-28)
+Branch codex/absolute-zero-immediate-lock. Frost material and world bounds are bound synchronously before first yield; visible onset begins at10percent progress, continuing3.5s freeze timing while icicles fit in bounded background slices. Preview and match share this path; nonanimated restoration starts settled and preserves age. No extra meshes/passes or runtime readbacks. Test immediate film/process visibility, age monotonicity through setup,6-10icicles, settled restoration and cancellation material cleanup passed. Synchronous activation226/202us, setup max5.958ms cold and1.521ms subsequent (cold fitting spike remains; not a zero-hitch claim). Source only, no export/push. Evidence workspace crystal-growth-enclosure/frost_immediate.log; reusable tests/absolute_zero_immediate.tscn.
+
+
+
+### 2026-11-29 — Host development network NPC and grappling investigation
+
+F4 development mode, then numpad * during a hosted match adds one Network test NPC; repeating replaces it. The NPC uses a separate physics world and exchanges quantized poses and interaction forces through a synthetic delay/loss queue (100 ms RTT, +/-15 ms one-way jitter, 1% packet loss). It is a passive physical target with a ScriptDriver for controlled tests, not a competitive AI player or an actual Steam client. Test matches are excluded from XP. It does not take a turn or lock in. Moving props are sampled collision proxies, so this harness is not a chair ownership or Steam routing test.
+
+Battery --devnetworknpc controls both actors through neutral, light-input, opposing-pull, and released-input phases at 0/100/200 ms RTT. Functional checks cover isolated ownership, delayed pose delivery, bidirectional forces, replacement, finite simulation, and cleanup. The stress fixture aligns a hand contact directly and can introduce overlap; measured instability is a reproduction lead, not a representative real-network benchmark. All three initial profiles reproduced rapid relative wrist rotation and a grip release. Existing springgrapple and chairreplica checks also passed. No general grappling feel constants changed in this task.
+
+Proposed follow-up: first stabilize spring response to remote contact-point corrections and neutral wrist constraints; then ramp newly caught forces, require briefly stable contact before catching, and expose strain before sustained-load breakaway. Preserve swings and cooperative pulls. These are proposals, not changes already applied.
+
+
+## Grapple feedback and passive-catch trial (2026-11-29)
+Isolated on codex/grapple-feedback-passive-catches. See docs/GRAPPLE_FEEDBACK_TRIAL.md for implementation, verified tests and remaining jitter limitations. Local glyph strain arcs and remote limb glow only; no shake or latch dwell. Skips cycle-blocked candidates before passive-contact selection; end contact capacity increased. No main-build replacement or push.
+
+
+## Neutral grappling jitter investigation (2026-11-29)
+Experiment branch codex/grapple-feedback-passive-catches; see docs/GRAPPLE_JITTER_TESTS.md for reproducible cases, fixes, measurements and limitations. Receiving-side grip collision suppression, reliable held-limb state across force packet gaps, coupled planar spring solve, instant catch with50ms force ramp, neutral-only end damping and passive folded-joint braking. No camera or limb shake effects. No export/main push.
+
+
+## Chair body-hit nudge audit (2026-11-29)
+Confirmed6f8c3956 selectively restored grappling, retained chair changes, and added chair replica orientation correction. Body-hit nudge was still present but piece-mass capping made it nearly disappear into intact joints. Experiment branch now budgets articulated arm/leg nudges by connected limb mass; incoming impulse remains capped, head-only KO unchanged. See docs/CHAIR_BODY_NUDGE.md for before/after measurements and validation.
