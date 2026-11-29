@@ -251,6 +251,7 @@
 <tr><td>188</td><td><a href="#n188">El Salto del Pozo I (3.10): the great horn should grow out of the ground; its low end only lies on R9</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>189</td><td><a href="#n189">The mushroom garden: the caps aren&#x27;t joined to their stalks; fix it everywhere</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>190</td><td><a href="#n190">The white puffs in the air (the garden&#x27;s mist, and every drifting effect): fade in and out, not pop in and out</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>191</td><td><a href="#n191">El Ascensor de Esporas (4.3): the spore pods under the updraft should fill up and then blow, so the gust stays constant but you can see they are what&#x27;s blowing</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5080,6 +5081,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>The mushroom garden's floor mist (<code>a4.py</code>: <code>A.effect("mist", (-291, 264, -256, 267), density=0.5)</code>, and one higher at 318) and, in the same code, every drifting area effect on the mountain (mist, spores, dust, snow, steam, embers, drips, rain, clouds: <code>peak_zones</code>, the <code>cfg</code> table, built by <code>_particles</code>). Each mote is a billboard quad with one flat colour and alpha for its whole life; there is no fade over its life (no colour ramp, no scale curve), so a mote is born at full strength and is gone at full strength: it pops in and out. The big ones (mist, steam, clouds) show it most, as soft round puffs that blink.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) In <code>_particles</code>, for every area effect at once: each mote fades in over the first part of its life and out over the last (a colour ramp on its alpha, about 0 to full over the first 20% and back to 0 over the last 30%), and the big soft ones also grow a little as they fade in and shrink a little as they go, so a puff swells into being and thins away. 2) Their strength as now in the middle of their lives (so the scenes the reviewer passed keep their look); the bursts (dust, steam, smoke) get the same fade-out at their ends. 3) Look at it in the garden in Parker's framing, and spot-check the other biomes' mists, spores and snow.</p>
+</div>
+
+<div class="note" id="n191">
+  <div class="head"><span class="num">191</span><h3>El Ascensor de Esporas (4.3): the spore pods under the updraft should fill up and then blow, so the gust stays constant but you can see they are what&#x27;s blowing</h3><span class="time">11-28 22:20</span></div>
+  <blockquote>"make these things filling up and then blowing, so the gust is still constant, but it looks like they are blowing things"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/191_ascensor_pod_bed.webp" alt="Parker&#x27;s picture (cropped to the game): the climber on L2, the updraft&#x27;s white streaks rising over the ramp, and the row of green spore pods along the ramp at the column&#x27;s foot; his arrow at the pods, standing still.">
+    <figcaption>Parker&#x27;s picture (cropped to the game): the climber on L2, the updraft&#x27;s white streaks rising over the ramp, and the row of green spore pods along the ramp at the column&#x27;s foot; his arrow at the pods, standing still.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>4.3 (<code>a4.py</code>): the updraft is two wind boxes up the column (3.70 then 2.00 m/s), always on, drawn as the column's streaks and gold spores. The pods are one still model in the ramp's hollow at its foot (<code>a4_dress.py</code>: <code>A.deco("jardin_pod_bed", -238.0, ...)</code>, 'five barrel-fat spore pods in a row'). Its header's list of things for the area file asks for exactly this, never done: 'each of the pod bed's five pods swelling a moment before it puffs, in turn (4.3)'. So the pods sit still while the air rises over them, and nothing says they make it.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) THE PODS BREATHE: the pod bed's five pods each a moving part (the model split into its pods, or five pod models), each on its own loop: it fills, swelling slowly over about 1.5 s (fatter and a little taller, its skin tightening), then blows: a quick squash as it empties, a burst of gold spores and a rush straight up its mouth into the column, then it sags and fills again. 2) IN TURN, SO THE GUST IS CONSTANT: the five are staggered round the loop so one is always blowing as the next fills; the wind boxes themselves are untouched (the float is exactly as now), and the column's streaks rise from the mouth that's blowing. 3) A soft whump with each blow under the column's rushing sound. 4) Look at it in the game in Parker's framing: the pods plainly drive the column.</p>
 </div>
 
 </main>
