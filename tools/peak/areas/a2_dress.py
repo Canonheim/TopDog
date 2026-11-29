@@ -332,7 +332,7 @@ def dress(A):
     # upstream of the weir two round culvert mouths open at the waterline (-257.3 .. -254.3 and
     # -251.3 .. -248.3, black water going back under them); on the ledge one arch bricked up
     # (-231.3 .. -228.7). Behind the slot it goes down to 86 with the weir's sheet on it.
-    wall("aguas_borde_back_wall", -288.0, -226.0, 86.0, 96.0, TUNNEL_WALL, 0.6)
+    A.deco("aguas_borde_back_wall", -257.0, 86.0, z=-2.9, size=(65.0, 10.6, 0.6), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The weir carried on behind: the same pale stone lip, from the play space back to the wall.
     A.deco("aguas_weir_lip_back", -244.2, 90.55, z=-1.925, size=(0.8, 0.45, 1.35), tone="stone")
     # (No coping in the play space: a solid at the very lip would be a hold that stops the fall
@@ -371,7 +371,7 @@ def dress(A):
     # 100.0), then the aqueduct's back half: its four piers standing proud to z -1.3 behind the
     # four pier tops, the three round arches still whole between them (-246.6 .. -242.6,
     # -240.6 .. -235.95, -233.95 .. -228.25), open, and plain brick above them to the roof.
-    A.deco("aguas_mill_back_wall", -240.7, RB, z=-1.925, size=(29.4, 10.6, 1.25), tone="brick")
+    A.deco("aguas_mill_back_wall", -240.7, RB, z=-1.925, size=(32.4, 11.1, 1.25), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # Through the arches, far back: the race going back under a second arcade in the dark, and
     # the dark of the wheel's arch (one painted piece, lit only by the shimmer).
     A.deco("aguas_mill_far_arcade", -240.7, RB, z=-6.25, size=(29.4, 7.0, 0.5), tone="back3")
@@ -409,7 +409,7 @@ def dress(A):
     # ============================================================ 2.4 Brazo de Molino
     # The wash house's back wall: brick with two round arches barred with iron (-243.2 ..
     # -240.6 and -239.4 .. -236.8, springing 111.6), open, the far blue-black through the bars.
-    wall("aguas_brazo_back_wall", -249.2, -226.0, MB, L2C, BRAZO_WALL, 0.6)
+    A.deco("aguas_brazo_back_wall", -237.6, MB, z=-4.7, size=(27.2, 22.6, 0.6), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The inlet culvert at the west end: a round arch at the waterline with a rack of bars,
     # its short vault running back to the wall; the channel's water slides out of it.
     A.deco("aguas_culvert_barred", -245.1, MB, z=-2.825, size=(3.0, 3.1, 3.15), tone="brick")
@@ -438,7 +438,7 @@ def dress(A):
     # ============================================================ 2.5 Las Compuertas
     # The gate hall's back wall: brick 20 m tall, black and wet low down where the gates leak,
     # paler above.
-    wall("aguas_compuertas_back_wall", -255.6, -249.2, MB, WINC, GATE_WALL, 0.6)
+    wall("aguas_compuertas_back_wall", -255.6, -249.2, MB, 129.2, GATE_WALL, 0.6)  # (note 166: grown to 129.2, behind the roof)
     # The three sluice gates in their cast-iron frames (a rack and gear, seized, in each head),
     # each behind its ram; the leaf in each (FOR THE AREA FILE item 8: it rides with its ram);
     # the pug cast in each frame's head.
@@ -457,7 +457,7 @@ def dress(A):
     # The catch chamber's back wall: brick, one round arch barred with iron high on the west
     # side (-271.4 .. -268.6, springing 124.0), carried on down behind the hopper and the lower
     # pipe to the river's roof. Its outline: the chamber's, from x -272 to -255.6.
-    A.deco("aguas_cadenas_back_wall", -263.8, T0C, z=-3.9, size=(16.4, 32.6, 0.6), tone="brick")
+    A.deco("aguas_cadenas_back_wall", -263.8, T0C, z=-3.9, size=(18.9, 33.8, 0.6), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The hopper's back half: riveted plates, dull green-black and wet, sloping to the lower
     # pipe; two plates missing, the back wall's brick showing through.
     A.deco("aguas_hopper_back", -264.7, 114.0, z=-2.43, size=(13.0, 6.7, 2.34), tone="iron")
@@ -475,7 +475,7 @@ def dress(A):
     for x in (-258.9, -265.3, -269.3):
         A.deco("aguas_hoist_block", x, 126.8, z=-1.5, size=(0.7, 0.9, 0.35), tone="iron")
     # The fitters' gallery's back wall, and the three plates they lifted out, leaning on it.
-    wall("aguas_gallery_back_wall", -284.0, -272.0, 120.7, 125.6, GALLERY_WALL, 0.6)
+    wall("aguas_gallery_back_wall", -284.0, -272.0, 120.7, 126.8, GALLERY_WALL, 0.6)  # (note 166: grown to 126.8, behind the roof)
     for x, r in ((-275.3, -14.0), (-274.5, -12.0), (-273.7, -16.0)):
         A.deco("aguas_hopper_plate", x, 121.0, z=-2.5, rot=r, size=(0.6, 2.3, 0.6), tone="iron")
     # The lantern on the wall over the landing (it hung in the air between the chains).
@@ -504,8 +504,8 @@ def dress(A):
     # The hall's two brick flanks, 15 m tall, each ending in a brick pier against the well's
     # rock (x -307.1 .. -306.5 and -293.5 .. -292.9); a bricked-up round arch in the east flank
     # (-292.3 .. -287.1, springing 119.4).
-    wall("aguas_charco_flank_west", -320.5, -306.5, 113.0, 128.0, FLANK, 1.0)
-    wall("aguas_charco_flank_east", -293.5, -284.0, 113.0, 128.0, FLANK, 1.0)
+    A.deco("aguas_charco_flank_west", -313.5, 113.0, z=-6.0, size=(16.3, 18.0, 1.0), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
+    A.deco("aguas_charco_flank_east", -288.75, 113.0, z=-6.0, size=(11.1, 18.0, 1.0), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # Between them no brick: the throat, the look up the well built the way a paper diorama
     # builds a tunnel. Five rings of black rock cut out of card, each smaller, further back and
     # higher (12, 8.4, 5.6, 3.4 and 1.8 m across, z -2 back to -8), a thin pale edge on each
@@ -546,7 +546,7 @@ def dress(A):
     # The flume's back wall: brick, black and wet to a tide line 1 m over the water, three round
     # culvert mouths at the waterline, one beside each pillar (-328.0 .. -325.2, -333.5 ..
     # -330.7, -339.0 .. -336.2, springing 116.6), open.
-    wall("aguas_flume_back_wall", -346.0, -320.5, 114.5, 122.5, FLUME_WALL, 0.6)
+    wall("aguas_flume_back_wall", -346.0, -320.5, 114.5, 122.9, FLUME_WALL, 0.6)  # (note 166: grown to 122.9, behind the roof)
     # The three pillars on the bed, bed to vault, each with its pale band at the waterline and
     # its stone nose to the current (the kit's, made 7 m: stretched to the flume's 8), and the
     # second row far back, seen through the culverts.
@@ -570,7 +570,7 @@ def dress(A):
     # ============================================================ 2.9 Tuberia
     # The boiler house's back wall: brick 27 m tall, sooty above the boiler, wet at the west end
     # where the pool above spills down it.
-    wall("aguas_tuberia_back_wall", -380.0, -346.0, 114.5, 142.0, BOILER_WALL, 0.8)
+    A.deco("aguas_tuberia_back_wall", -363.0, 114.5, z=-5.6, size=(44.5, 46.5, 0.8), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The three piers standing in the tail pool, each a storey taller than the last, a pale
     # stone coping on each and a round arch through each at the waterline.
     for (x0, x1, top), stem in zip(_PIERS, ("aguas_boiler_pier_low", "aguas_boiler_pier_mid", "aguas_boiler_pier_high")):
@@ -613,7 +613,7 @@ def dress(A):
     # The weir hall's back wall: brick 23 m tall, black and streaming at the west end beside the
     # fall, drier to the east; a round culvert mouth at the pool (-388.6 .. -385.8, springing
     # 136.2) and a round barred eye high up (2.2 across at (-383.4, 153.6)), both open.
-    wall("aguas_cascada_back_wall", -392.0, -380.0, 134.5, 158.0, WEIR_WALL, 1.0)
+    A.deco("aguas_cascada_back_wall", -386.0, 134.5, z=-3.1, size=(17.5, 25.6, 1.0), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The keepers' stair on the wall behind your holds: the lower flight's stone string, the
     # dead iron ladder's two rails with a stump where every rung was, the upper flight's string.
     A.deco("aguas_stair_string_low", -387.1, 139.0, z=-2.45, size=(5.1, 5.7, 0.3), tone="stone")
@@ -634,7 +634,7 @@ def dress(A):
     # ============================================================ 2.10b The catwalk over the upper reach
     # The channel's back wall: brick, a round culvert mouth at the waterline every 6 or 7 m
     # (x -396.5, -402.3, -408.6, -415.6, -422.4, 2.8 across, springing 150.8), open.
-    wall("aguas_reach_back_wall", -425.5, -392.0, 149.5, 158.0, REACH_WALL, 0.6)
+    A.deco("aguas_reach_back_wall", -408.75, 149.5, z=-2.5, size=(35.5, 22.1, 0.6), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
     # The catwalk's cast brackets out of the wall: two under each sound plate, one bent under
     # each rusted length. (Note 175, 11-29: the one standing empty in each gap is out: it held nothing.)
     for x in _BRK_SOUND:
