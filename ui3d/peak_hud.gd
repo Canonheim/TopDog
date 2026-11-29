@@ -490,6 +490,7 @@ func _process(delta: float) -> void:
 	var vals := drum_values(shown_m)
 	for i in _drums.size():
 		(_drums[i] as Node3D).rotation.x = -float(vals[i]) * DIGIT_STEP
+	_hide_reel()
 	if _minus != null:
 		_minus.visible = shown_m < -0.5
 		_first_digits.visible = not _minus.visible
@@ -643,11 +644,23 @@ func _tick_see_through(delta: float) -> void:
 					gis.append(r)
 				gis.append_array((r as Node).find_children("*", "GeometryInstance3D", true, false))
 			g["gis"] = gis
+			# (its box on the screen is the case's, not the reel's digits': they are hidden while it is faded, and a
+			# box that shrank with them let go of the body behind it, and the odometer blinked)
+			var boxed: Array = []
+			for gi in gis:
+				var up: Node = (gi as Node).get_parent()
+				var reel := false
+				while up != null and not reel:
+					reel = up.name == &"digits"
+					up = up.get_parent()
+				if not reel:
+					boxed.append(gi)
+			g["box_gis"] = boxed
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	_see_n += 1
 	for g: Dictionary in _see.values():
 		if cam != null and (_see_n % 4 == 1 or not g.has("rect")):
-			g["rect"] = _screen_box(g.gis, cam)
+			g["rect"] = _screen_box(g.box_gis, cam)
 		var behind := false
 		var box: Rect2 = g.get("rect", Rect2())
 		if cam != null and box.has_area() and visible:
@@ -670,6 +683,32 @@ func _tick_see_through(delta: float) -> void:
 			for gi in g.gis:
 				if is_instance_valid(gi):
 					(gi as GeometryInstance3D).transparency = 1.0 - a
+
+
+## THE REEL SHOWS ONLY ITS WINDOW WHILE THE ODOMETER IS SEE-THROUGH (note 178 again, the a3 scene review: faded to
+## 25%, the case no longer hid the drums' other digits, and they showed above and below its window). While the
+## odometer is faded, a drum's digit turned more than REEL_WINDOW from the window's middle is not drawn (the one
+## being read, and the one rolling in as the drum turns, are); solid again, every digit is drawn as it was.
+const REEL_WINDOW := 0.33  # rad either side of the window's middle (a digit is 0.63 rad round the drum from the next)
+var reel_hidden := 0  # (for the probes: how many digits are not drawn now)
+
+
+func _hide_reel() -> void:
+	var faded := see_alpha("odometer") < 0.999
+	if not faded and reel_hidden == 0:
+		return
+	var n := 0
+	for spin: Node3D in _drums:
+		var digits := spin.get_node_or_null("digits") as Node3D
+		if digits == null:
+			continue
+		for d: Node3D in digits.get_children():
+			var p := spin.transform * (digits.transform * d.position)  # (in the drum's own frame: +z is the window)
+			var show := not faded or absf(atan2(p.y, p.z)) <= REEL_WINDOW
+			d.visible = show
+			if not show:
+				n += 1
+	reel_hidden = n
 
 
 ## The screen box round every drawn part in `gis` (px).
