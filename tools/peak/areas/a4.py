@@ -4,7 +4,7 @@ A4 EL JARDIN DE HONGOS: the mushroom garden. Bounce and breath.
 
 The room in one look (x negative = west, the well is at the far left):
 
-  y 378  roof .. [4.10 great cap at the west door] <- 4.9 dark ceiling <- 4.8 bridge <- 4.7 cap shaft
+  y 378  roof .. [4.10 great cap at the west door] <- 4.9 dark ceiling <- 4.8 eyes' school <- 4.7 cap shaft
   y 334  THE TERRACE (top of the slime island): 4.6 the giant mushroom stands on it
   y 311  L4 and the snail wall (4.5) up the island's east face        EAST GARDEN (y 318): the catch
   y 295  L3 -> 4.4 cap, vine, wall cap          (all of 4.2-4.4 hangs over ONE slime ramp
@@ -219,22 +219,30 @@ _u = ((WALL_TOP[0] - WALL_FOOT[0]) / 21.868, (WALL_TOP[1] - WALL_FOOT[1]) / 21.8
 _n = (_u[1], -_u[0])  # out of the wall
 _tilt = math.degrees(math.atan2(_u[1], _u[0]))
 SNAIL_ROUND = 2.0 * (2.2 / 0.45 + 1.6)
+# THE TOP SNAIL STOPS SHORT OF THE LIP (note 194, Parker 11-28: "fix this clipping issue with the snail"): its
+# model's eye stalks stand 1.23 m over its point, so at the top of a 2.2 m crawl from 19.2 they went 1.07 m up into
+# the terrace's mossy lip (measured on the two meshes, in the snail's own depth). Its crawl is 19.2 to 20.2 now, the
+# stalks' tips 0.10 m under the lip, and it goes slower, so its round is still SNAIL_ROUND: it meets snail 4 at the
+# bottom on the same beat (shells 2.3 m apart, as before). Its shell at the top to the terrace's corner: 1.81 m.
+SNAIL_RUN = [2.2, 2.2, 2.2, 2.2, 1.0]
 for i in range(5):
     s0 = 1.2 + 4.5 * i
+    run = SNAIL_RUN[i]
     lo = (WALL_FOOT[0] + _u[0] * s0, WALL_FOOT[1] + _u[1] * s0)
-    hi = (lo[0] + _u[0] * 2.2, lo[1] + _u[1] * 2.2)
+    hi = (lo[0] + _u[0] * run, lo[1] + _u[1] * run)
     A.mover("snail%d" % (i + 1), lo, [
         (ngon(_n[0] * 0.7, _n[1] * 0.7, 0.5, 10), "shell"),  # the shell: the hold
         (box_pts(_n[0] * 0.17, _n[1] * 0.17, 1.9, 0.34, _tilt), "slime"),  # the foot, on the wall
         (ngon(_u[0] * 1.0 + _n[0] * 0.38, _u[1] * 1.0 + _n[1] * 0.38, 0.24, 6), "slime"),  # the head
-    ], {"type": "path", "pts": [list(lo), list(hi)], "speed": 0.45, "mode": "pingpong", "wait": 1.6,
+    ], {"type": "path", "pts": [list(lo), list(hi)], "speed": round(0.45 * run / 2.2, 4), "mode": "pingpong", "wait": 1.6,
         "phase": (SNAIL_ROUND / 2.0) * (i % 2)}, model="snail_wall")
 _s1 = (WALL_FOOT[0] + _u[0] * 3.4 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 3.4 + _n[1] * 0.7)  # snail 1's shell, at its top
 _s2 = (WALL_FOOT[0] + _u[0] * 5.7 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 5.7 + _n[1] * 0.7)  # snail 2's, at its bottom
+_s5 = (WALL_FOOT[0] + _u[0] * 20.2 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 20.2 + _n[1] * 0.7)  # snail 5's, at its top
 A.challenge("4.5", "La Baba", (-228.0, 311.0), 3, "B",
             moves=[["reach", [-228.4, 312.3], [-228.57, 313.1]],
                    ["reach", [_s1[0] + _u[0] * 0.5, _s1[1] + _u[1] * 0.5], [_s2[0] - _u[0] * 0.5, _s2[1] - _u[1] * 0.5]],
-                   ["reach", [-224.3, 332.9], [-225.0, 333.6]]])
+                   ["reach", [round(_s5[0], 3), round(_s5[1], 3)], [-225.0, 333.0]]])
 A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 
 # The east garden (y 318): where a fling off the giant mushroom's rim comes down if it goes wide.
@@ -249,6 +257,12 @@ A.beam((-214.4, 321.5), (-218.6, 321.5), t=0.36, kind="root", skin="jardin_root_
 # the door. The hut itself is the dress's.
 A.solid([(-207.9, 320.1), (-207.0, 320.6), (-204.0, 320.6), (-203.1, 320.1), (-203.3, 321.0), (-204.06, 321.68),
          (-205.5, 321.9), (-206.94, 321.68), (-207.7, 321.0)], "rock", skin="jardin_hut_roof")
+# THE BIG BUG (note 193, Parker 11-28: "Put a big ol bug here looking to the left. If you touch him, he head butts you
+# to the left"): the maker's `jardin_big_bug` at the floor's east end, facing west, his rear 0.3 m off the east wall (so
+# nothing lodges behind him), his head at x -193. Solid and slick, his back no hold; touch him from the front, the top
+# or behind and he butts you west at 7 m/s and a little up (2), not knocked out, then rests 1 s. A butt along the floor
+# carries you toward the hut, whose roof's east eave stops you. (CODE-THINGS' helper; the numbers are its defaults.)
+A.big_bug("bicho_grande", -191.45, 318.0)
 
 # ---------------------------------------------------------------- 4.6 El Hongo Gigante (D4, miss B)
 # It stands on the terrace: a slick stalk (painted, behind you), a cap 19 m across. Only three things on it grip: the cream
@@ -326,19 +340,48 @@ A.challenge("4.7", "Trampolín en Cadena", (-232.0, 346.5), 4, "B",
             moves=[["reach", list(ROOTS47[0]), list(ROOTS47[1])], ["reach", list(ROOTS47[1]), list(ROOTS47[2])]])
 A.cam((-251, 336, -229, 368), half_h=14.0, bias=(-2.0, 2.0))
 
-# ---------------------------------------------------------------- 4.8 Puente de Micelio (D3, miss B)
-# 14 m of mycelium rope and boards from L7 to a root shelf (L8), hung 6% slack: it sags about 2 m.
-# Two gust boxes, out of step: the east half shoves you back toward L7, the west half lifts you off
-# the boards (3.4 up beats gravity by 0.6) and pushes on west. Hold on through each; move between.
-# Under all of it is the terrace, 27 m down: the start of 4.6.
-_puente = A.rope("puente", (-249.0, 361.0), 14.0, kind="rope", to=(-263.0, 361.0), planks=15, slack=1.06)
-_puente["plank_model"] = "jardin_bridge_tread"  # (page 4.8: its planks are shelf-fungus treads; until it lands, boards)
-_puente["cords"] = True  # (on two white mycelium cords)
-A.wind((-256.0, 356.5, -249.5, 366.0), (4.0, 0.8), gust={"on": 1.6, "off": 3.2, "phase": 0.0, "warn": 0.8}, look="spores")
-A.wind((-262.5, 356.5, -256.0, 366.0), (-3.0, 3.4), gust={"on": 1.6, "off": 3.2, "phase": 2.4, "warn": 0.8}, look="spores")
+# ---------------------------------------------------------------- 4.8 La Escuela de los Ojos (D2, miss A)
+# THE EYES' SCHOOL (notes 196 and 198, Parker 11-28: "we are going to change it to be a little safe area that is a bridge
+# of the eyes. So you learn how to bounce over it using the eyes and if you fall you land in a spot that lets you climb
+# back up and try again on the right"). The rope bridge and its two gusts are gone. From L7 west to L8, 14 m: four eyes
+# in a row, each a little under the ledges, and over each a root hanging from the roof, its end 2.2 m above the eye and
+# 0.6 m west of its middle (4.9's eye A, the same rule taught in safety). Slide down a root: your feet find its eye
+# with your middle 0.6 m west and 1.3 m above its centre, and it throws you about 22 degrees west of straight up
+# (tests/peak_a4_eyes_probe, a real climber let go 0.15 m either side of each root: 16 to 29 degrees). Each throw
+# carries you onto the next root's line, your middle crossing it at 361.4 to 363.4, and you catch it. The last eye
+# throws a little softer (4.8: its arc tops out under the low roof of 4.9, y 365), onto L8. Under it all, THE PIT: a
+# mossy floor 7 m down (top y 354), from the spur's foot west to
+# a lip under L8, and on the right the way back up: three root holds up the spur's west face to L7's lip.
+# (Why roots: the eyes throw you straight away from their middle, so arriving from the east your first touch is on
+# the eye's east side and it throws you back east. Eye to eye with nothing between, a sweep of 28 launches through four
+# eyes made it across once. Each eye's own root sets where you touch it, every time.)
+# (The first eye stands 1.6 m out from the spur so the climb back up its face passes it at 0.9 m and more, out of its
+# reach; a root knob on L7's west lip is the hand you lean out from to the first root.)
+ESC_Y = 358.6  # the four eyes' height: 2.4 m under the ledges
+ESC_ROOTS = [-251.2, -254.5, -257.8, -261.1]  # each root's x; its eye is 0.6 m east of it
+ESC_POWER = [5.0, 5.0, 5.0, 4.8]  # (the last onto L8)
+ESC_EYES = [(rx + 0.6, ESC_Y) for rx in ESC_ROOTS]
+for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
+    A.rope("escuela_r%d" % i, (rx, 370.0), 370.0 - (ey + 2.2), kind="vine")  # from the roof down to 2.2 m over its eye
+    A.puff(ex, ey, 0.6, ep, respawn=4.0)
+    A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
+ARCS.append(("4.8 eye", -25.0, 5.0, (-5.0 * math.sin(math.radians(25.0)), 5.0 * math.cos(math.radians(25.0)))))
+ARCS.append(("4.8 last", -25.0, 4.8, (-4.8 * math.sin(math.radians(25.0)), 4.8 * math.cos(math.radians(25.0)))))
+A.hold(-249.7, 361.1, r=0.22, kind="root")  # the knob on L7's west lip: lean out from it to the first root
+# THE PIT: moss on a sling of root and mycelium from the spur's foot to under L8, its west end turned up in a lip
+# so nothing rolls off into the west hall (the hall's 100 m drop is 4.9's).
+A.solid([(-267.0, 355.6), (-266.2, 355.6), (-265.0, 354.4), (-252.0, 354.0), (-249.0, 354.2), (-249.0, 352.6),
+         (-258.0, 352.3), (-265.5, 352.9), (-267.0, 354.0)], "rock")
+PIT_CLIMB = [(-249.3, 355.9), (-249.3, 357.6), (-249.3, 359.3)]  # root holds up the spur's west face: the way back to L7
+for hx, hy in PIT_CLIMB:
+    A.hold(hx, hy, r=0.22, kind="root")
 A.ledge(-266.0, -263.0, 361.0, "root", t=0.6, skin="jardin_ledge_l8")  # L8
-A.challenge("4.8", "Puente de Micelio", (-246.0, 361.0), 3, "B")
-A.cam((-267, 350, -244, 368), half_h=10.0, bias=(0.0, -4.0))
+A.challenge("4.8", "La Escuela de los Ojos", (-246.0, 361.0), 2, "A",
+            moves=[["reach", [-249.0, 361.0], [-249.7, 361.1]], ["reach", [-249.7, 361.1], [ESC_ROOTS[0], 361.5]],
+                   # the way back up from the pit (the miss): floor, three root holds, L7's lip
+                   ["reach", [-249.6, 354.1], list(PIT_CLIMB[0])], ["reach", list(PIT_CLIMB[0]), list(PIT_CLIMB[1])],
+                   ["reach", list(PIT_CLIMB[1]), list(PIT_CLIMB[2])], ["reach", list(PIT_CLIMB[2]), [-249.0, 361.0]]])
+A.cam((-267, 350, -244, 370), half_h=10.0, bias=(0.0, -3.0))
 
 # ---------------------------------------------------------------- 4.9 Los Ojos (D4, miss A)
 # The low dark ceiling over the west hall: 100 m of air under it, 4.1's floor at the bottom. Root knots
@@ -429,8 +472,19 @@ C_W = (C_MID[0] - _d[0] * 0.5, C_MID[1] - _d[1] * 0.5)
 C_E = (C_MID[0] + _d[0] * 0.5, C_MID[1] + _d[1] * 0.5)
 F_E = (C_E[0] + 1.9 * math.cos(math.radians(12.0)), C_E[1] - 1.9 * math.sin(math.radians(12.0)))
 F_W = (C_W[0] - 1.5 * math.cos(math.radians(40.0)), C_W[1] - 1.5 * math.sin(math.radians(40.0)))
-A.solid([F_W, (F_W[0] + 0.4, 364.3), (-294.0, 364.0), (F_E[0], 364.0), F_E, C_E, C_W], "cap", skin="shroom_great_cap")  # the great cap
-A.deco("shroom_great_cap", C_MID[0], C_MID[1], z=0.0, skin=True)  # (the Building Maker's, made to these seven points about C_MID)
+# THE GREAT CAP REMADE (note 199, Parker 11-28: "fix this ... you can rework its geometry into literally anything
+# else"): a real mushroom, its domed top's three faces the three bounce lines below (C_W .. C_E the middle, F_E and
+# F_W the flanks: every arc as before), a fat rim rolling under, and its own thick stalk rooted in the sill under its
+# middle. The solid is the model's outline: the cap's top from F_W round to C_E, its underside, and the stalk down to
+# the sill (x -293.45 .. -291.94 at y 364). Under the east rim, between the stalk and the rim's lip, it leaves open air
+# over the sill (1.35 to 1.6 m of headroom: a body can lie there and crawl out along the grip sill).
+A.solid([(-293.799, 366.162), (-294.948, 365.197), (-295.015, 365.078), (-295.0, 364.942), (-294.908, 364.84),
+         (-294.774, 364.812), (-294.148, 365.284), (-293.532, 365.54), (-293.439, 365.36), (-293.518, 365.08),
+         (-293.302, 364.95), (-293.283, 364.5), (-293.448, 364.0), (-291.938, 364.0), (-292.184, 364.5),
+         (-292.298, 364.95), (-292.205, 365.08), (-292.337, 365.36), (-292.332, 365.54), (-291.129, 365.597),
+         (-291.039, 365.523), (-290.921, 365.526), (-290.835, 365.605), (-290.822, 365.722), (-290.943, 365.843),
+         (-292.801, 366.238)], "cap", skin="shroom_great_cap")  # the great cap
+A.deco("shroom_great_cap", C_MID[0], C_MID[1], z=0.0, skin=True)  # (the Building Maker's, remade 11-29 to the points above, about C_MID)
 A.bounce(C_W, C_E, power_c)  # the middle: listed first, so a body over both it and a flank gets the true throw
 A.bounce(C_E, F_E, 5.0)  # the east flank
 A.bounce(F_W, C_W, 3.0)  # the west flank
@@ -491,7 +545,6 @@ A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=2.5, vel=(0.0, 1.0), 
 A.effect("spores", (-240.1, 284.5, -235.9, 291.5), density=5.0, vel=(0.0, 1.1), life=2.4, tone="#E8C66A", size=1.9, alpha=0.10, round=True)
 for _y in (279.0, 288.0):
     A.light(-238.0, _y, color="#F2D88A", rng=6.0, energy=0.7, z=-0.6)
-A.effect("spores", (-262.5, 355, -249.5, 367), density=1.2, speed=3.0, tone="#CDBB72", round=True)  # the bridge's gusts
 A.effect("spores", (-266, 264, -215, 301), density=0.4, tone="#CDBB72", round=True)
 A.effect("spores", (-266, 334, -190, 370), density=0.3, tone="#CDBB72", round=True)
 A.effect("drips", (-266, 264, -246, 288), density=0.5)  # off the island's underside onto the vines

@@ -280,27 +280,22 @@ def dress(A):
         """A giant snail asleep, drawn into its shell (made with a shell 1.8 across)."""
         A.deco("jardin_snail_asleep", x, y, z=z, rot=rot, scale=s, flip=flip, size=(2.4, 1.9, 1.2), tone="back")
 
-    def stalk(top_x, top_y, foot_x, foot_y):
-        """The stalk of a mushroom whose cap or saucer is in the play space: cream, a skirt part
-        way up, its top spreading into a ring of gills under the cap; rooted 2 m back and leaning
-        forward (its top 0.6 east of its foot and 1.7 nearer the camera), so the cap hangs over
-        the path and the floor under it stays clear. Made at four heights, each scaled to fit."""
-        h = top_y - foot_y
-        if h <= 1.5:
-            stem, made = "jardin_stalk_stub", (1.6, 1.0, 2.0)
-        elif h <= 6.0:
-            stem, made = "jardin_stalk_4", (1.8, 4.5, 2.0)
-        elif h <= 12.0:
-            stem, made = "jardin_stalk_10", (2.0, 10.0, 2.0)
-        else:
-            stem, made = "jardin_stalk_15", (2.0, 15.4, 2.0)
-        s = round(h / made[1], 2)
-        A.deco(stem, foot_x, round(foot_y, 2), z=round(-1.27 - s * made[2] / 2, 3), scale=s, size=made, tone=STALK_TONE)
+    STALKS = {"jardin_stalk_stub": (1.6, 1.0, 2.0), "jardin_stalk_4": (1.8, 4.5, 2.0), "jardin_stalk_10": (2.0, 10.0, 2.0),
+              "jardin_stalk_15": (2.0, 15.4, 2.0), "jardin_bent_stalk": (1.3, 1.3, 0.7)}
 
-    def pod_lamp(x, y):
+    def stalk(stem, x, y, z, s, flip=False, rot=0.0):
+        """The stalk of a mushroom whose cap or saucer is in the play space: cream, a skirt part way up, its
+        top spreading into a ring of gills under the cap. NOTE 189 (Parker 11-28: "these mushroom heads are not
+        connected to the stalks ... make sure that is fixed everwhere"): each foot, scale, flip and lean is the
+        makers' fit (Top Dog Kit\\previews\\check\\jardin_stalk_10_n189_fits_final.json), set so the stalk's
+        gill ring sits up inside its cap's underside at the cap's middle in x, y and z, at rest and squashed.
+        No written top points: the numbers are the fit's."""
+        A.deco(stem, x, y, z=z, rot=rot, scale=s, flip=flip, size=STALKS[stem], tone=STALK_TONE)
+
+    def pod_lamp(x, y, z=POD_Z):
         """A spore lantern pod growing out of the side of a stalk or root on a short neck (the
         kit's spore_lantern, grown sideways): pale green ribs, a cream collar. Lit."""
-        A.deco("jardin_pod_lamp", x, y, z=POD_Z, size=(0.5, 0.6, 0.45), tone="#8FE07A")
+        A.deco("jardin_pod_lamp", x, y, z=z, size=(0.5, 0.6, 0.45), tone="#8FE07A")
         LAMP_LIGHTS.append((x, round(y + 0.1, 2)))
 
     def glow(x, y, w, z):
@@ -327,11 +322,11 @@ def dress(A):
         A.deco("jardin_outcrop", x, y, z=round(z + 0.2, 3), size=(0.9, 0.45, 0.4), tone="back2")
         A.deco("jardin_outcrop_plant", x, round(y + 0.45, 2), z=round(z + 0.25, 3), size=(0.6, 0.5, 0.04), tone="#6FA89A")
 
-    def fern(x, y, z=1.6):
+    def fern(x, y, z=1.32):
         """Foreground: one low flat painted card of dark fern fronds, below a floor's top."""
         A.deco("jardin_fern_low", x, y, z=z, size=(4.0, 1.7, 0.05), tone="#3F6B3A")
 
-    def bell_card(x, y, z=1.7):
+    def bell_card(x, y, z=1.36):
         """Foreground: one small bell mushroom as a dark flat painted card."""
         A.deco("jardin_bell_card_dark", x, y, z=z, size=(0.8, 1.6, 0.05), tone="#3F5E58")
 
@@ -355,7 +350,7 @@ def dress(A):
     skin("jardin_roof_west", -291.02, -276.9, 378.0, 381.0)
     # The floors and the ramp's bed carried back to the far wall, the bell stands standing on them
     # (the ramp's bed only to the pocket's back wall east of x -244); the east garden carried back.
-    back("jardin_floor_back", -291.0, -255.1, 261.0, FLOOR, -1.25, BACK, tone="rock2")
+    back("jardin_floor_back", -291.0, -255.1, 260.97, FLOOR - 0.03, -1.25, BACK, tone="rock2")  # (11-29: 3 cm under the floor skin's top, which reaches back to z -4.3 over it: one top, no flicker)
     back("jardin_ramp_back", -255.1, -215.2, 261.0, 291.93, -1.25, BACK, tone="back")
     back("jardin_garden_back", -215.2, -190.0, 315.0, GARDEN, -1.25, BACK, tone="rock2")
     # The roof's underside over the east half, carried back to the far wall (from 346 at the east
@@ -397,12 +392,12 @@ def dress(A):
     # foot, its top rolled and worn pale where you stand and grab, two roots clutching over its front, diving under
     # the floor at -291. (The mushroom garden's pass, 11-26: the fitted kit drew it as planks with bolts and rope.)
     skin("jardin_entry_sill", -295.0, -288.0, 262.0, 264.0, tone="root")
-    # The four stalks, one behind each cap and the shelf, rooted on the great root and leaning
-    # forward (the shelf's is the thickest: also 4.2's).
-    stalk(-284.2, 264.75, -284.2, FLOOR)       # cap A
-    stalk(-279.2, 268.1, -279.7, FLOOR)        # cap B
-    stalk(-274.2, 271.6, -274.8, FLOOR)        # cap C
-    stalk(-267.5, 275.4, -268.2, FLOOR)        # L1 (4.2 leaves from it)
+    # The four stalks, one under each cap and the shelf, rooted on the floor (the shelf's is the
+    # thickest: also 4.2's). (Note 189: each meets its cap; the makers' fit.)
+    stalk("jardin_stalk_stub", -285.005, FLOOR, -1.853, 1.02, rot=-6.62)  # cap A
+    stalk("jardin_stalk_4", -279.788, FLOOR, -1.786, 0.974)                # cap B
+    stalk("jardin_stalk_10", -274.706, FLOOR, -1.521, 0.788)               # cap C
+    stalk("jardin_stalk_10", -268.2, FLOOR, -2.41, 1.1425)                 # L1 (4.2 leaves from it)
     # L1, the family's eldest: an old cap turned up like a saucer, cream and dry, its gills on top
     # as fine lines running out from its middle, no orange left (skin).
     skin("jardin_saucer_6", -270.5, -264.5, 275.4, 276.0, tone="crazed")
@@ -414,11 +409,11 @@ def dress(A):
     # beside the shelf today moves onto the shelf's stalk), so the caps are lit from underneath.
     glow(-282.3, 265.45, 1.5, -2.2)
     glow(-269.6, 265.6, 1.5, -2.2)
-    pod_lamp(-274.8, 268.3)
+    pod_lamp(-274.648, 268.3, z=-1.07)  # (note 189: on cap C's stalk where it stands now)
     pod_lamp(-268.2, 273.9)
     # Foreground: a fern clump and one small dark bell at the bottom right corner, below the floor.
-    fern(-265.8, 260.0, z=1.7)
-    bell_card(-263.1, 260.0, z=1.75)
+    fern(-265.8, 260.0, z=1.32)
+    bell_card(-263.1, 260.0, z=1.36)
 
     # ============================================================ 4.2 Lianas
     # Two stands of bell mushrooms far back, one on the floor and one on the back of the ramp, their
@@ -435,7 +430,7 @@ def dress(A):
     for x in _VINES42:
         A.deco("jardin_leaf_collar", x, 288.0, z=-1.75, size=(1.8, 1.0, 1.0), tone="#4F7A45")
     # L2's stalk, short, rooted in the ramp (L1's is 4.1's).
-    stalk(-242.5, 276.9, -242.9, ramp(-242.9))
+    stalk("jardin_stalk_4", -242.9, ramp(-242.9), -2.24, 0.9744)
     # L2, the shelf you land on: the same old saucer, smaller; the last half metre of its east lip
     # gold with spores, the step into the lift (4.3) (skin).
     skin("jardin_saucer_4", -244.5, -240.5, 276.9, 277.5, tone="crazed")
@@ -462,12 +457,16 @@ def dress(A):
     # step in, under the whole width of the column; they puff in turn (made in place on the ramp's
     # 35 degrees; origin: the middle of its x span at the ramp's height at its west end).
     A.deco("jardin_pod_bed", -238.0, ramp(-240.3), z=-1.95, size=(4.6, 4.3, 1.3), tone="#8FB46A")
+    # (Note 191, Parker 11-28: "make these things filling up and then blowing, so the gust is still constant": the
+    # landed pod bed's five bladders fill and blow in turn, the wind boxes untouched; the maker's contract is the
+    # helper's defaults; each blow puffs soft gold motes, the zones' "gold_puff".)
+    A.breathe("jardin_pod_bed", (-238.0, ramp(-240.3)), puff="gold_puff")
     LAMP_LIGHTS.append((-238.0, 277.0))
     # The knot of root in the middle of the gold fur that the three vines hang from (origin: its top;
     # the knot is made 2.3 across for 4.9's dome: here at 1.2).
     A.deco("jardin_root_knot_roof", -237.9, 301.5, z=-1.8, scale=0.52, size=(2.3, 2.3, 1.0), tone=ROOT_TONE)
     # L3's tall thin stalk, 15 m, from the ramp well clear of the column, a lantern pod under its cap.
-    stalk(-233.0, 294.4, -233.6, ramp(-233.6))
+    stalk("jardin_stalk_15", -233.6, ramp(-233.6), -2.27, 1.0)  # (note 189: not in the fit's table; as it stood)
     pod_lamp(-233.5, 292.2)
     # L3, the shelf at 295 (skin), the same old saucer.
     skin("jardin_saucer_5", -235.5, -230.5, 294.4, 295.0, tone="crazed")
@@ -482,18 +481,18 @@ def dress(A):
     stand([(-225.6, ramp(-225.6), 11.5), (-224.4, ramp(-224.4), 12.2), (-223.4, ramp(-223.4), 9.0)], (-4.5, -4.6, -4.4))
     for x, s in ((-226.6, 1.0), (-222.0, 0.9), (-219.4, 1.1), (-216.6, 0.95)):
         boulder(x, ramp(x), s, -5.4)
-    # The first cap's stalk: 10 m of it from the ramp, rooted 2 m back, its skirt near the top.
-    stalk(-229.0, 291.6, -229.7, ramp(-229.7))
-    pod_lamp(-229.5, 290.0)
+    # The first cap's stalk: the tall one from the ramp, its skirt near the top. (Note 189: the 15 m stalk,
+    # flipped and leaning, so its ring meets the cap; the lantern pod moves onto it.)
+    stalk("jardin_stalk_15", -229.77, 281.731, -1.447, 0.665, flip=True, rot=-5.8)
+    pod_lamp(-229.30, 290.0, z=-0.68)
     # The root from the frog's garden: body-thick where it leaves the east wall under the garden's
     # lip, arching 6 m out over the pit a little behind you, its tip turning forward into the knot
     # (the knot's skin). Its lantern pod above the knot.
     A.deco("jardin_root_arch", -218.28, 308.35, z=-1.86, size=(6.46, 5.40, 2.56), tone=ROOT_TONE)
     skin("jardin_root_knot", -221.5, -220.7, 308.05, 308.35, tone="root")
     pod_lamp(-219.6, 311.9)
-    # The wall cap's bent stalk: short and thick, out of the wall below the cap and bending up to
-    # it; its elbow is the wet bracket you see today (skin).
-    A.deco("jardin_bent_stalk", -215.2, 295.6, z=-1.9, scale=1.7, flip=True, size=(1.3, 1.3, 0.7), tone=STALK_TONE)
+    # The wall cap's stalk is its elbow (skin): short and thick, out of the wall below the cap and bending up into
+    # it. (Note 189: the landed elbow is the stalk now; the separate bent stalk that stood behind it is gone.)
     skin("jardin_wall_cap_elbow", -216.2, -215.2, 297.0, 300.2)
     # The shelf you are thrown to (L4) is a shelf fungus on the snail wall (the fitted kit's); two
     # smaller ones grow under it in steps, further back (also 4.5's).
@@ -529,7 +528,7 @@ def dress(A):
     for x, s, z in ((-214.0, 0.9, -9.4), (-209.8, 0.75, -9.0), (-203.6, 1.2, -9.6), (-199.6, 0.85, -9.3), (-195.8, 1.0, -9.5), (-191.6, 0.8, -9.0)):
         boulder(x, GARDEN, s, z)
     # Shelf fungus up the room's east wall in three steps, 11 m up (one hangs there alone today).
-    shelf(-190.0, 328.5, 0.6, -2.15, flip=True, stem="jardin_shelf_fungus_c")
+    shelf(-190.0, 328.5, 0.6, -1.75, flip=True, stem="jardin_shelf_fungus_c")  # (11-29: against the wall's face; it stood 0.5 m off it)
     shelf(-190.0, 329.85, 0.83, -1.83, flip=True)
     shelf(-190.0, 330.9, 0.95, -2.05, flip=True, stem="jardin_shelf_fungus_b")
     # The frog's snail, asleep beside the hut, 4 m back (the one that stands here today).
@@ -547,10 +546,11 @@ def dress(A):
     A.deco("jardin_hut_roof_back", -205.5, 320.1, z=-2.27, size=(4.8, 2.7, 2.0), tone="rock2")
     # The frog on a toadstool stool against the back wall; a shelf with three jars; a small clay
     # stove whose pipe goes up through the ceiling into the chimney (note 41: friendly, nothing more).
-    A.deco("jardin_toadstool_stool", -204.95, GARDEN, z=-1.75, size=(0.5, 0.5, 0.4), tone="#C9B48E")
-    A.deco("frog_sit", -204.95, 318.5, z=-1.75, size=(0.26, 0.26, 0.27), tone="accent")
+    # (Note 192, 11-29: the hut remade; the stool and the frog a step west, the stove where its pipe meets the ceiling's collar.)
+    A.deco("jardin_toadstool_stool", -205.2, GARDEN, z=-1.75, size=(0.5, 0.5, 0.4), tone="#C9B48E")
+    A.deco("frog_sit", -205.2, 318.5, z=-1.75, size=(0.26, 0.26, 0.27), tone="accent")
     A.deco("jardin_jar_shelf", -206.0, 319.45, z=-2.4, size=(0.8, 0.4, 0.3), tone="back")     # origin: the middle of its foot line on the wall
-    A.deco("jardin_clay_stove", -204.3, GARDEN, z=-2.15, size=(0.5, 2.6, 0.5), tone="#9A6A4A")
+    A.deco("jardin_clay_stove", -204.55, GARDEN, z=-1.95, size=(0.5, 2.6, 0.5), tone="#9A6A4A")
     # The lantern by the door: a spore pod on a hook of root at the west end of the back wall,
     # glowing warm, the one warm light on this floor, seen from the snail wall (origin: the hook's top).
     A.deco("jardin_hook_lantern", -207.25, 320.25, z=-1.5, size=(0.45, 0.7, 0.4), tone="#FFC27A")
@@ -597,7 +597,7 @@ def dress(A):
     glow(-241.7, TERRACE, 2.6, -3.0)
     # Foreground: a fern clump and one small dark bell at the bottom left, in front of the island's
     # rock, below the terrace's floor.
-    fern(-243.7, 330.0, z=1.65)
+    fern(-243.7, 330.0)
     bell_card(-240.6, 330.0)
 
     # ============================================================ 4.7 Trampolin en Cadena
@@ -618,41 +618,46 @@ def dress(A):
     # the fruit of: its thick cords run cap to cap in the zigzag you bounce, thin strands between,
     # three knots in it green (lit: WEB_LIGHTS).
     A.deco("jardin_slot_back", -239.4, 344.5, z=-3.0, size=(6.8, 23.0, 0.8), tone="back2")
-    # The four bent stalks, each out of a wall below its cap and bending up, its foot in the web.
-    A.deco("jardin_bent_stalk", -242.8, 346.0, z=-1.65, size=(1.3, 1.3, 0.7), tone=STALK_TONE)
-    A.deco("jardin_bent_stalk", -242.8, 353.5, z=-1.65, size=(1.3, 1.3, 0.7), tone=STALK_TONE)
-    A.deco("jardin_bent_stalk", -236.0, 350.6, z=-1.65, flip=True, size=(1.3, 1.3, 0.7), tone=STALK_TONE)
-    A.deco("jardin_bent_stalk", -236.0, 357.2, z=-1.65, flip=True, size=(1.3, 1.3, 0.7), tone=STALK_TONE)
+    # The four bent stalks, each out of a wall below its cap and bending up into it. (Note 189: the makers' fit.)
+    stalk("jardin_bent_stalk", -243.02, 347.098, -0.602, 0.719, rot=-7.76)             # cap 2
+    stalk("jardin_bent_stalk", -243.02, 354.482, -0.617, 0.762, rot=-6.90)             # cap 4
+    stalk("jardin_bent_stalk", -235.82, 350.946, -0.646, 0.847, flip=True, rot=13.56)  # cap 3
+    stalk("jardin_bent_stalk", -235.82, 358.266, -0.606, 0.733, flip=True, rot=17.91)  # cap 5
     # The root down the stalactite's east face from the roof, leg-thick, going in under its foot:
     # the three root ends you hold are where it comes out again (origin: its top).
     A.deco("jardin_root_down_face", -229.6, 367.5, z=-1.6, size=(0.8, 17.0, 0.5), tone=ROOT_TONE)
     # Two short thick mossy stalactites under the spur, over the giant's west rim.
-    stalactite(-247.5, 344.5, 2.2, -2.1)
+    stalactite(-247.5, 344.5, 2.2, -2.0)  # (11-29: 10 cm nearer, so its top is in the spur's underside, not 2 mm behind it)
     stalactite(-244.9, 344.5, 2.8, -2.1)
     # The boulder at the back of the top ledge with a lantern pod on it, the light you bounce up
     # toward (also 4.8's: the bridge's two cords are wound round it).
     A.deco("jardin_bridge_anchor", -247.75, 361.0, z=-2.05, size=(2.3, 1.7, 1.5), tone="back2")
-    A.deco("spore_lantern", -246.75, 362.3, z=-2.0, size=(0.6, 0.8, 0.57), tone="#8FE07A")
-    LAMP_LIGHTS.append((-246.75, 362.6))
+    # (Note 195, Parker 11-28: "this thing is floating": it stood 1.0 m east of the boulder's middle at 362.3, where the
+    # round boulder's top has fallen to 361.9. It stands on the boulder's crown now, read from the boulder's mesh: the
+    # crown is 1.66 .. 1.69 m up at 0.2 m east of its middle, the lantern's foot 3 to 5 cm down into the moss.)
+    A.deco("spore_lantern", -247.55, 362.64, z=-2.15, size=(0.6, 0.8, 0.57), tone="#8FE07A")
+    LAMP_LIGHTS.append((-247.55, 362.94))
 
-    # ============================================================ 4.8 Puente de Micelio
-    # The far ledge, on the far wall under the bridge and the low roof (also 4.9's): one long shelf of
-    # mossy rock, its east part 8 m under the bridge, stepping up 2 m to the west; young bell stands
+    # ============================================================ 4.8 La Escuela de los Ojos (notes 196, 198)
+    # (The rope bridge, its gusts and the pod nest the gusts came from are gone: the room is the eyes' school, four eyes
+    # under four roots, and a mossy pit under them with a way back up the spur. a4.py places the eyes, the roots, the
+    # pit and its holds; until the pit's own model lands it wears the fitted kit's moss.)
+    # The far ledge, on the far wall under the eyes and the low roof (also 4.9's): one long shelf of
+    # mossy rock, its east part 8 m under the ledges, stepping up 2 m to the west; young bell stands
     # on it, seen from above (it tells you how high you are). Under it the wall drops away.
     A.deco("jardin_far_ledge", -267.0, 350.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
     stand([(-263.6, 351.6, 3.4), (-262.5, 351.8, 4.6), (-261.5, 351.8, 2.9), (-252.7, 351.9, 4.0), (-251.6, 351.9, 4.8), (-250.6, 351.8, 3.2)],
           (-8.9, -9.2, -8.8, -9.0, -9.3, -8.8))
-    # The curtain: a net of mycelium with holes a hand wide, hanging from the roof's stalactites to
-    # the bridge, leaning back (3 m behind you at the top, touching the bridge's line at the bottom),
-    # dim grey-green, plainly a sheet; its bottom edge grown thick is the bridge (4.8: "nobody built
-    # the bridge"). The four short mossy stalactites it is draped from (the two long ones go).
+    # The curtain: a net of mycelium with holes a hand wide, hanging from the roof's stalactites,
+    # leaning back (3 m behind you at the top), dim grey-green, plainly a sheet: the four eyes grow out of
+    # it on their necks. The four short mossy stalactites it is draped from, one over each of the school's
+    # roots (a4.py's ESC_ROOTS: each root comes down beside its stalactite).
     A.deco("jardin_curtain", -255.5, 356.5, z=-2.15, size=(14.0, 13.5, 1.75), tone="#7C8F78")
-    for x in (-250.6, -254.2, -257.8, -261.2):
+    for x in (-251.2, -254.5, -257.8, -261.1):
         stalactite(x, 370.0, 2.0, -2.4)
-    # The pod nest in a pouch of the curtain under the bridge's middle: two fat pods (the east one
-    # points east, the west one up and west) and three small ones. The gusts come from them.
-    A.deco("jardin_pod_nest", -256.05, 356.7, z=-1.8, size=(2.6, 2.0, 0.9), tone="#8FB46A")
-    LAMP_LIGHTS.append((-256.05, 357.8))
+    # The way back up from the pit: a leg-thick root down the spur's west face from L7 to the spur's foot, flat on
+    # the rock (origin: its top); the three root holds up it are a4.py's PIT_CLIMB.
+    A.deco("jardin_root_down_face", -249.35, 361.0, z=-1.6, size=(0.8, 17.0, 0.5), tone=ROOT_TONE)
     # L8 is the bottom of a loop of root that comes down out of the low roof, leg-thick (not a
     # shelf on a 27 m stalk): the loop behind it.
     A.deco("jardin_root_loop", -263.45, 361.0, z=-1.8, size=(2.90, 5.12, 1.73), tone=ROOT_TONE)  # (11-26: remade, two legs crossing once, cradling L8)
@@ -704,10 +709,8 @@ def dress(A):
     glow(-286.4, 364.0, 2.4, -3.0)
     outcrop(-282.8, 371.5, -6.0)
     outcrop(-291.4, 367.4, -6.0)
-    # The great cap's stalk: short and very thick (1.8), out of a crack in the well's wall 4 m below
-    # the rim, behind the play space, leaning out and forward to hold the cap over the drop; its
-    # skirt, and gills fanning out under the cap's west lip (the cap is a4.py's `shroom_great_cap`).
-    A.deco("jardin_great_cap_stalk", -295.45, 359.2, z=-2.35, size=(2.9, 5.2, 2.2), tone=STALK_TONE)
+    # (The great cap's stalk is inside its own model now: note 199, the remade `shroom_great_cap`, its thick stalk
+    # rooted in the sill under the cap's middle. The separate `jardin_great_cap_stalk` that stood beside it is retired.)
     # The diving board's mother root: barrel-thick, down from the roof at the back of the cave mouth
     # and spreading into the sill; the post and the board are one branch of it turned toward the well
     # (their skin). A lantern pod grows on it above the board.
@@ -716,15 +719,19 @@ def dress(A):
     pod_lamp(-289.65, 373.4)
     # Foreground: one tuft from a crack in front of the solid rock under the garden's sill (a3's
     # flat fern card); nothing stands in front of the well, the chains or either rim.
-    A.deco("gruta_fern_clump", -291.9, 357.2, z=1.6, size=(2.4, 2.2, 0.05), tone="#3F6B3A")
+    # (The change pass, 11-29: the rock it stood before is the well's own wall, not this area's: it is seated on the
+    # front of the sill now, its top at the sill's, so it grows from under the garden's sill (nothing floats, note 215).)
+    A.deco("gruta_fern_clump", -291.9, 361.8, z=1.32, size=(2.4, 2.2, 0.05), tone="#3F6B3A")
 
     # ============================================================ the hall's walls and roof (4.1 to 4.10)
-    # The west hall's west wall (the well's, item 7a; its face is st's, at x -290): shelf fungus in two sets of steps out of it,
-    # up the 100 m of the hall (a4.py's three brackets, moved out of the play space).
-    shelf(-290.0, 300.0, 1.0, -2.0, stem="jardin_shelf_fungus_b")
-    shelf(-290.0, 298.9, 0.6, -2.3, stem="jardin_shelf_fungus_c")
-    shelf(-290.0, 328.0, 0.9, -2.1)
-    shelf(-290.0, 327.0, 0.55, -2.45, stem="jardin_shelf_fungus_c")
+    # Shelf fungus in two sets of steps up the west hall, out of the slime island's west face (its body carried back,
+    # `jardin_island_back`, x -266), growing west into the hall. (The change pass, 11-29: they stood on the west wall at
+    # x -290, but that wall is the well's, its face at x -291 and only 1.2 m deep: behind it nothing held them, 0.9 m
+    # off it in the air. Nothing floats, note 215.)
+    shelf(-266.0, 300.0, 1.0, -2.0, flip=True, stem="jardin_shelf_fungus_b")
+    shelf(-266.0, 298.9, 0.6, -2.3, flip=True, stem="jardin_shelf_fungus_c")
+    shelf(-266.0, 328.0, 0.9, -2.1, flip=True)
+    shelf(-266.0, 327.0, 0.55, -2.45, flip=True, stem="jardin_shelf_fungus_c")
     # Two mossy stalactites under the roof over the east garden (a4.py's, made mossy).
     stalactite(-212.0, 361.65, 2.4, -2.4)
     stalactite(-198.0, 352.4, 2.6, -2.6)
