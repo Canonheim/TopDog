@@ -231,13 +231,13 @@ def dress(A):
     # solids they dress, z -1.2 .. 1.2). Origin: the middle of each one's foot.
     # El Diente (quality run, reviewer 8.5, 11-18): the pillar, its body carried back, El Tio over the
     # shoulder, the ore lenses of 1.6 in black clay, the hand-cut arch and its drowned sets in the Sump.
-    # (El Diente and the east mass 1.2 cm east, the upper works 1.2 cm west, 11-29: the sweeps' ZFIGHT found their faces in one plane
+    # (El Diente and the east mass 1.2 cm east, 11-29: the sweeps' ZFIGHT found their faces in one plane
     # with the ends of the grip laid on them: the pillar's top and the shoulder's landing at x -208.9 and -197.9, the ladder
-    # head's west end at -176, the upper gallery's floor at -230 and La Esclusa's pier coping at -297 after the move.)
+    # head's west end at -176.)
     A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(12.6, 74.2, 4.36), tone="rock2", skin=True)
     A.deco("mine_east_mass", -169.988, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
     A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 37.7, 2.4), tone="rock2", skin=True)
-    A.deco("mine_upper_works_mass", -226.262, 55.0, z=0.0, size=(23.5, 35.0, 2.4), tone="rock2", skin=True)  # (1.2 cm WEST, the upper works: east, its underside ran on under the chamber roof's at y 55)
+    A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(23.5, 35.0, 2.4), tone="rock2", skin=True)  # (where it was: moved, it met the chamber roof's underside or the stubs' sockets; the floor and the pier's coping moved off it)
     A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(8.0, 127.0, 2.4), tone="rock2", skin=True)
     if _sw.model_bounds("mine_frog_mouth") is not None:  # (origin: the middle of its foot)
         A.deco("mine_frog_mouth", -254.7, -31.5, z=0.0, size=(5.4, 10.7, 2.4), tone="rock2", skin=True)
@@ -479,8 +479,18 @@ def dress(A):
     drawn("mine_side_splintered", -192.87, 5.78, (0.3, 0.36, 0.02), tone="wood", scale=0.611)  # (on the plank's end: it was 6 cm past it, in the air)
 
     # ============================================================ 1.5 El Cubo
-    # The pulley set back against the hoistway, grey.
-    A.deco("pulley", -188.95, 31.4, z=-2.2, size=(0.8, 0.8, 0.2), tone="back")
+    # THE HOIST'S SHEAVE AND ITS TWO LINES (note 150, Parker 11-28: "there is not a rope on this pulley ... the pulley
+    # should look like it is moving the rope which moves the two moving things"; the makers' five pieces, 11-29). In place
+    # of the 0.8 m pulley: a sheave 2.4 m across (r 1.25 at the line), its rim over both weights, on its fixed hanger; a
+    # dark wire rope off each side of it down to each weight, drawn only (no hand can take it: the held ropes are the
+    # bright tan and rust ones in front), the counterweight's into its socket, the bucket's onto its yoke. Both tops are
+    # fixed at y 31.4 and the two trade length one for one (19.33 m in all). a1.py makes them turn, hang and ride.
+    A.deco("mina_hoist_sheave", -188.95, 31.4, z=-1.56, size=(2.373, 2.373, 0.63), tone="back")
+    A.deco("mina_hoist_sheave_hanger", -188.95, 31.4, z=-1.56, size=(2.62, 1.53, 0.433), tone="back")
+    A.deco("mina_hoist_cable", -190.2, 23.635, z=-1.56, size=(0.126, 15.53, 0.126), tone="back")  # (origin its middle: the counterweight's line)
+    A.deco("mina_hoist_cable", -187.7, 29.5, z=-1.56, size=(0.126, 3.8, 0.126), tone="back")  # (the bucket's)
+    A.deco("mina_hoist_cable_socket", -190.2, 15.59, z=-1.56, size=(0.168, 0.415, 0.168), tone="back")
+    A.deco("mina_hoist_bucket_yoke", -187.7, 27.02, z=0.0, size=(0.58, 1.07, 1.981), tone="back")
     # THE HEADFRAME (quality run, E6: reviewer 8.5 PASS, 11-14): the lift's gallows, guide rails and back-stay to
     # El Diente in one piece, in place of a1.py's two hoistway cards. Origin: its main post's foot on the deck.
     A.deco("mina_hoist_headframe", -193.0, 26.2, z=-2.05, size=(16.27, 24.92, 1.23), tone="back")
@@ -610,14 +620,14 @@ def dress(A):
     # The chimney the rocks fall out of: torn planking and snapped roof timbers hanging round
     # its mouth (origin: the middle under its lowest timber), black inside.
     A.deco("mine_chimney_mouth", -220.3, 75.0, z=-1.9, size=(3.6, 2.0, 1.3), tone="back")
-    A.deco("mine_dark_hole", -220.3, 77.0, z=-2.5, size=(2.0, 4.2, 0.1), tone="back3")
+    A.deco("mine_dark_hole", -220.3, 77.0, z=-2.5, size=(2.95, 7.0, 1.34), tone="back3")  # (remade to the taller chute, note 155)
     A.deco("mine_hoist_wheel_bent", -219.35, 76.0, z=-2.0, size=(1.4, 1.4, 0.3), tone="back")  # origin: the hub; knocked crooked, no cable
     # The shaft's back wall: plank lining with a frame every 1.3 m, two bays gone to rock, and
     # two pale scars down its middle where the rocks scrape.
     A.deco("mine_lining_derrumbe", -220.3, 61.7, z=-2.55, size=(3.6, 15.3, 0.3), tone="back")
     # The ladder way: a half landing behind every stub, and the short ladders between.
     for side, top in (("E", 63.0), ("E", 64.3), ("W", 65.2), ("W", 66.5), ("W", 67.8), ("E", 68.7), ("E", 70.0), ("W", 70.9)):
-        A.deco("mine_half_landing", -219.3 if side == "E" else -221.3, round(top - 0.34, 2), z=-1.85,
+        A.deco("mine_half_landing", -219.3 if side == "E" else -221.3, round(top - 0.34, 2), z=-1.9,  # (back to -2.4, on the lining's frames: 154)
                flip=side == "W", size=(1.6, 0.14, 1.0), tone="back")
     A.deco("mine_ladder", -219.0, 62.2, z=-2.1, scale=0.9, size=(0.5, 2.0, 0.08), tone="back")
     A.deco("mine_ladder", -221.6, 65.1, z=-2.1, scale=1.2, size=(0.5, 2.0, 0.08), tone="back")
@@ -644,29 +654,19 @@ def dress(A):
         post(x, DRIFT_Y, 75.8, -1.6)
     hbeam(-230.0, -222.1, 75.65, -1.6)
     A.deco("mine_hand_winch", -223.5, DRIFT_Y, z=-2.0, size=(1.6, 1.4, 0.8), tone="back")
-    # Drawn on the rock's face: each stub's square sawn end beside it, and three more up the
-    # east wall; each stub's splintered tip; an empty socket in both walls at each lunge. (The
-    # ore seam and the drill holes on the rock between the levels are painted on
-    # mine_upper_works_mass.) The stubs themselves wear their own skin.
+    # The stubs (note 154, the maker's remake, 11-29): socketed broken timbers, z -0.38 .. 0.38 (they were 2.4 m deep
+    # flat-faced slabs that read as cards head-on), their sockets their own. (The ore seam and the drill holes on the rock
+    # between the levels are painted on mine_upper_works_mass.)
+    # (Out with them, Parker's "weird stuff on the walls": the eleven sawn ends drawn on the rock's face beside the stubs
+    # and up the east wall, the eight splintered tips at z 1.2, the six empty sockets at the lunges, and the east front
+    # post's four broken lengths at z 1.41, which floated.)
     stubs = (("E", 63.0, 0.75), ("E", 64.3, 0.75), ("W", 65.2, 0.75), ("W", 66.5, 0.6), ("W", 67.8, 0.75),
              ("E", 68.7, 0.75), ("E", 70.0, 0.6), ("W", 70.9, 0.75))
     for side, top, length in stubs:
-        A.deco("sawn_end", -222.7 if side == "W" else -217.95, top - 0.15, z=FACE, scale=1.25, size=(0.2, 0.2, 0.05), tone="wood")
         tip = -218.5 - length if side == "E" else -222.1 + length
-        drawn("mine_side_splintered", round(tip + 0.1 if side == "E" else tip - 0.1, 2), top - 0.3, (0.3, 0.36, 0.02), tone="wood",
-              scale=0.833)
         A.deco("mine_stub" if length == 0.75 else "mine_stub_short", round((-218.3 + tip) / 2 if side == "E" else (-222.3 + tip) / 2, 3),
-               top - 0.3, z=0.0, flip=side == "W", size=(length + 0.2, 0.3, 2.4), tone="wood", skin=True)
-    for y in (72.2, 73.5, 74.8):
-        A.deco("sawn_end", -217.95, y - 0.15, z=FACE, scale=1.25, size=(0.2, 0.2, 0.05), tone="wood")
-    for y in (65.05, 68.55, 70.75):
-        drawn("mine_socket_empty", -222.4, y - 0.15, (0.3, 0.3, 0.02), tone="back3")
-        drawn("mine_socket_empty", -218.2, y - 0.15, (0.3, 0.3, 0.02), tone="back3")
-    # Foreground: the shaft's two front posts in broken lengths, in front of the rock either
-    # side, never in front of the shaft; and the low lip of rubble along the frame's foot.
-    # (The west one's broken lengths are out, q32, as the mouth's above: group 7 re-places it.)
-    for y0, y1 in ((61.9, 63.4), (65.0, 68.0), (70.6, 74.2), (75.2, 77.0)):
-        front_post(-218.33, y0, y1)
+               top - 0.3, z=0.0, flip=side == "W", size=(length + 0.2, 0.4, 0.76), tone="wood", skin=True)
+    # The low lip of rubble along the frame's foot.
     A.deco("mine_rubble_lip", -226.9, 54.4, z=LIP_Z, size=(10.0, 1.0, 0.7), tone="back2")
     A.deco("mine_rubble_lip", -216.6, 54.4, z=LIP_Z, size=(10.0, 1.0, 0.7), tone="back2")
 
