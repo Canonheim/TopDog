@@ -182,14 +182,21 @@ RAM = 5.6
 # it sits on the gland. Its two models are a maker's (the head and stop ring as aguas_ram_head, the rod shorter; the
 # housing taller): until both land, gate 1 is as it was.
 RAM1, RAM1_HOUSING = 4.35, 2.25
+# NOTE 164 (Parker 11-28, "make these go way faster and have random timing"): up in 0.6 s, held up 0.7, slammed down in 0.2,
+# held down 1.5 (a beat of about 3 s, it was 6.2), each hold drawn fresh every cycle (up 0.4 .. 1.2 s, down 0.5 .. 2.5 s),
+# never under 0.5 s; each gate on its own seeded stream and phase, so the three never fall into step and the same run
+# plays every time; each head shudders and hisses for 0.3 s before it slams.
+GATE_SEED = (1641, 1642, 1643)
+GATE_PHASE = (0.0, 1.1, 2.3)
 GATE1_SHORT = bool(_cope("aguas_ram_head_short")) and bool(_cope("aguas_ram_housing_tall"))
 for i, (cx, low) in enumerate(GATES):
     short = i == 0 and GATE1_SHORT
     ram, hh = (RAM1, RAM1_HOUSING) if short else (RAM, 1.0)
     A.mover("compuerta%d" % (i + 1), (cx, low),
             [(box_pts(0, -ram / 2, 2.05, ram), "grease"), (box_pts(0, -0.12, 2.05, 0.24), "iron")],
-            {"type": "cycle", "to": [0, GT], "t_out": 1.8, "hold_out": 2.0, "t_in": 0.4, "hold_in": 2.0,
-             "phase": 3.1 if i == 1 else 0.0}, model="aguas_ram_head_short" if short else "aguas_ram_head")
+            A.cycle([0, GT], t_out=0.6, hold_out=0.7, t_in=0.2, hold_in=1.5, phase=GATE_PHASE[i],
+                    jitter={"hold_out": (0.4, 1.2), "hold_in": (0.5, 2.5)}, seed=GATE_SEED[i], floor=0.5, warn=0.3),
+            model="aguas_ram_head_short" if short else "aguas_ram_head")
     step = low - GH
     housing = "aguas_ram_housing_tall" if short else "aguas_ram_housing"
     A.solid([(cx - 1.025, step), (cx + 1.025, step), (cx + 1.025, step + hh), (cx - 1.025, step + hh)], "grease",
@@ -431,7 +438,8 @@ A.cam((-459, 150, -426, 176), 7.0, bias=(-1.5, 2.0))  # the dam
 # dress places what takes their places, out of the play space.)
 # (The two cool joints' valve wheels are their holds' own skins now, `aguas_valve_hold`: note 174.)
 A.light(-300, 121.0, color="#DDF2EC", rng=14.0, energy=0.9, z=-2.0)  # the well's far daylight on the pool
-A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True)  # over the lip, onto the lock's flap (La Esclusa, a1, carries it on down its back wall)
+# (Note 161, Parker 11-28: the slot's curl is out: the waterfall over the lip onto the lock's flap, through the slot. The
+# flap's sheet comes back as a fall shown only while the flap is open, once the zones' "while" key lands.)
 # (`mist=False` on every one: no mist balls at their feet and no spatter, the floating white spray balls at 2.1, 2.9 and
 # 2.10, as the mine's went (F-C11; the black waters' first look, 11-20). Where they land in water they still churn and
 # foam. The cascade's mist effect over 2.10 is out for the same reason.)
