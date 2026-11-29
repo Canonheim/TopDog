@@ -559,6 +559,9 @@ def dress(A):
     # The gear's axle slot (the skin of a5.py's drawn-only slot): two cheeks of long stones, the near-black channel,
     # its east stop set into the keeper's doorway's west jamb, three-course corbels back to the wall (reviewer PASS r2).
     A.deco("templo_engranaje_riel", -337.6, 452.18, z=-1.45, size=(49.6, 1.56, 2.14), tone=STONE, skin=True)
+    # The censer's bracket (the skin of a5.py's drawn-only bracket): a stepped dark stone corbel out of the upper back wall,
+    # a level dark iron arm to the play plane, a matte bronze ring at the pivot (reviewer PASS r1).
+    A.deco("templo_censer_bracket", -320.0, 449.4, z=-1.25, size=(1.1, 0.92, 2.66), tone=STONE, skin=True)
     torch(-364.8, 457.0, UPPER_FACE)
 
     # ============================================================ 5.0 The frog's room
