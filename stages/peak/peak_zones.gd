@@ -1764,7 +1764,7 @@ func _frame_gated_falls(delta: float) -> void:
 		var m: Dictionary = peak.things.movers.get(str(g.mover), {})
 		var open := false
 		if not m.is_empty():
-			open = (m.get("offset", Vector2.ZERO) as Vector2).length() > float(g.m) or absf(rad_to_deg(float(m.get("angle", 0.0)))) > float(g.deg)
+			open = (m.get("offset", Vector2.ZERO) as Vector2).length() > float(g.m) or absf(float(m.get("zoff", 0.0))) > float(g.m) 					or absf(rad_to_deg(float(m.get("angle", 0.0)))) > float(g.deg)  # (a flap may open in depth only: zoff)
 		g.k = move_toward(float(g.k), 1.0 if open else 0.0, delta / FALL_GATE_S)
 		var n: MeshInstance3D = g.node
 		if is_instance_valid(n):
@@ -1862,7 +1862,7 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var gate := {}
 	if e.has("while"):
 		# A FALL THAT RUNS ONLY WHILE A MOVER IS OPEN (note 161, La Esclusa's slot flap): `while` names the mover;
-		# the sheet shows (fading over FALL_GATE_S) while it is more than `while_m` (default 0.05 m) or `while_deg`
+		# the sheet shows (fading over FALL_GATE_S) while it is more than `while_m` (default 0.05 m, across or in depth) or `while_deg`
 		# (default 3) away from home, and its foot churns only then. Without `while` it runs always, as before.
 		gate = {"mover": str(e["while"]), "m": float(e.get("while_m", 0.05)), "deg": float(e.get("while_deg", 3.0)), "node": sheet, "k": 0.0}
 		_gated_falls.append(gate)
