@@ -46,16 +46,27 @@ func _ready() -> void:
 	await _wait(0.3)
 	var box := hud.see_rect("mountain")
 	_check("the mountain map has a box on the screen", box.has_area(), box)
-	var depth := cam.global_position.z
-	var under := cam.project_position(box.get_center(), depth)
-	var clear := cam.project_position(get_viewport().get_visible_rect().size * Vector2(0.6, 0.4), depth)
+	# THE POINTS ARE TAKEN AFRESH EVERY FRAME (11-29: the game camera is still easing in, and the HUD rides it, so a
+	# world point taken once drifts off the mountain's box on the screen; the old one-shot point failed the edge and
+	# the hold checks for that reason, counted below as `stale`)
+	var vs := get_viewport().get_visible_rect().size
+	var under_at := func() -> Vector3:
+		return cam.project_position(hud.see_rect("mountain").get_center(), cam.global_position.z)
+	var clear_at := func() -> Vector3:
+		return cam.project_position(vs * Vector2(0.6, 0.4), cam.global_position.z)
+	var stale: Vector3 = under_at.call()
+	var stale_off := 0
+	var frames := 0
 	var t0 := Time.get_ticks_msec()
 	var faded_in := -1.0
 	while Time.get_ticks_msec() - t0 < 900:
-		hud.set_body([under])
+		hud.set_body([under_at.call()])
 		main.set("_peak_hud", null)  # (the game's own call would hand it the real climber: held off for the check)
 		await get_tree().process_frame
 		main.set("_peak_hud", hud)
+		frames += 1
+		if not hud.see_rect("mountain").has_point(cam.unproject_position(stale)):
+			stale_off += 1
 		if faded_in < 0.0 and hud.see_alpha("mountain") <= 0.26:
 			faded_in = (Time.get_ticks_msec() - t0) / 1000.0
 	_check("178: a body behind the mountain fades it to 25% in about a quarter second", faded_in > 0.1 and faded_in < 0.45, "%.2f s, at %.2f" % [faded_in, hud.see_alpha("mountain")])
@@ -65,22 +76,26 @@ func _ready() -> void:
 	t0 = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 1200:
 		var on := ((Time.get_ticks_msec() - t0) / 100) % 2 == 0
-		hud.set_body([under] if on else [clear])
+		hud.set_body([under_at.call()] if on else [clear_at.call()])
 		main.set("_peak_hud", null)
 		await get_tree().process_frame
 		main.set("_peak_hud", hud)
+		frames += 1
+		if not hud.see_rect("mountain").has_point(cam.unproject_position(stale)):
+			stale_off += 1
 		lowest_high = maxf(lowest_high, hud.see_alpha("mountain"))
 	_check("178: a body on the edge (in and out every 0.1 s) doesn't make it flicker", lowest_high < 0.3, "it rose to %.2f at most" % lowest_high)
 	t0 = Time.get_ticks_msec()
 	var back := -1.0
 	while Time.get_ticks_msec() - t0 < 1500:
-		hud.set_body([clear])
+		hud.set_body([clear_at.call()])
 		main.set("_peak_hud", null)
 		await get_tree().process_frame
 		main.set("_peak_hud", hud)
 		if back < 0.0 and hud.see_alpha("mountain") >= 0.999:
 			back = (Time.get_ticks_msec() - t0) / 1000.0
 	_check("178: clear of it, it comes back after its hold", back > 0.3 and back < 0.9, "%.2f s" % back)
+	print("(the cause: a point taken once was off the mountain's box in %d of %d frames as the camera eased)" % [stale_off, frames])
 	# ---------------------------------------------------------------- 183
 	peak.long_jump_near(Vector2.ZERO)  # (builds the list)
 	var jumps: Array = peak._long_jumps
