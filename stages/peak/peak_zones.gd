@@ -2044,34 +2044,94 @@ func _frame_bounces(delta: float) -> void:
 ## like a slow moving water drip you can watch fall down and get them wet"). The drip is
 ## the tell AND the cause: a hold on the line turns wet as a drip reaches it (its own
 ## `wet` clock is set to this line's by the course: peaklib's drip_phase).
+## THE METABALL DRIP (note 157, Parker 11-28: "these water drops look awful. Lets use some metaballs like the fire but
+## to make it a water ball dripping down"): each drip is a small raymarched volume (stages/peak/peak_drip_metaball:
+## the fire's way, its own shader), three lobes set here every frame. Its clock is the line's as before: a drip is
+## at s = speed x (clock + phase) mod gap + gap x i along the line, so the holds' wet (peaklib.drip_phase) still
+## goes off as it arrives. With `stops` (the staples on the line, [[x, y], ...], top to bottom, from the area file)
+## it lives a real drop's life between each two: it gathers as a bead under the staple, swells, necks and pinches off,
+## falls stretched into a teardrop with a small satellite that catches it up and merges, and splats over the next
+## bar the moment it reaches it, then gathers again underneath. Without `stops` it falls the line as a teardrop.
+const DRIP_BOX := Vector3(0.5, 0.9, 0.4)  # the volume each drip is drawn in (m)
+const DRIP_R := 0.08  # a full drop's radius (0.16 m across)
+const DRIP_HANG := 0.55  # of each staple-to-staple run spent gathering under the staple
+const DRIP_SPLAT := 0.12  # ... and the first part of it splatted over the bar
+const DRIP_SHADER := preload("res://stages/peak/peak_drip_metaball.gdshader")
+static var _drip_mat: ShaderMaterial = null
+
+
 func _drips_vis(z: Dictionary, root: Node3D, row: Dictionary) -> void:
-	var length := Peak.v2(z.a).distance_to(Peak.v2(z.b))
+	var a := Peak.v2(z.a)
+	var b := Peak.v2(z.b)
+	var length := a.distance_to(b)
 	var count := int(ceil(length / maxf(1.0, float(z.gap)))) + 1
+	if _drip_mat == null:
+		_drip_mat = ShaderMaterial.new()
+		_drip_mat.shader = DRIP_SHADER
+		_drip_mat.set_shader_parameter("half_box", DRIP_BOX * 0.5)
+	var box := BoxMesh.new()
+	box.size = DRIP_BOX
 	var nodes: Array = []
 	for i in count:
-		# (A thin running streak, no ball: its head a bright sliver where the wet is, a short fainter trail over it.
-		# The fat ball and its 1.5 m tail read as floating pale balls beside the staples: the reviewer's q28, note 4.)
-		var drop := Node3D.new()
-		var head := MeshInstance3D.new()
-		var hq := QuadMesh.new()
-		hq.size = Vector2(0.05, 0.2)
-		head.mesh = hq
-		head.material_override = _flat(Color("#CFEFFF"), 0.7)
-		head.position = Vector3(0, 0.1, 0)
-		head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		drop.add_child(head)
-		var tail := MeshInstance3D.new()  # the wet it leaves behind it
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.03, 0.7)
-		tail.mesh = qm
-		tail.material_override = _flat(Color("#9FD0F0"), 0.28)
-		tail.position = Vector3(0, 0.55, -0.01)
-		tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		drop.add_child(tail)
+		var drop := MeshInstance3D.new()
+		drop.mesh = box
+		drop.material_override = _drip_mat
+		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		drop.custom_aabb = AABB(-DRIP_BOX * 0.5, DRIP_BOX)
 		drop.visible = false
 		root.add_child(drop)
 		nodes.append(drop)
 	row["nodes"] = nodes
+	# the staples' distances down the line
+	var stops := PackedFloat32Array()
+	for st in z.get("stops", []):
+		var p := Peak.v2(st)
+		var d := clampf((p - a).dot((b - a) / maxf(length, 0.001)), 0.0, length)
+		stops.append(d)
+	stops.sort()
+	row["stops"] = stops
+
+
+## Where a drip whose clock puts it `s` down the line is drawn, and its three lobes: [s shown, lobe0, shape0,
+## lobe1, lobe2] (lobes: Vector4 x, y, z, radius in the drip's frame, +y up the line; shape0: the drop's stretch).
+static func drip_shape(s: float, stops: PackedFloat32Array, length: float) -> Array:
+	var r := DRIP_R
+	if stops.is_empty():
+		# no staples: a teardrop falling the line, its satellite just behind it
+		return [s, Vector4(0, 0, 0, r * 0.9), Vector2(1.0, 1.5), Vector4.ZERO, Vector4(0, r * 1.9, 0, r * 0.35)]
+	var top := 0.0
+	var bot := stops[0]
+	for i in stops.size():
+		if stops[i] <= s:
+			top = stops[i]
+			bot = stops[i + 1] if i + 1 < stops.size() else length
+	var run := maxf(bot - top, 0.01)
+	var u := clampf((s - top) / run, 0.0, 1.0)
+	var under := 0.07  # a bead hangs this far under its bar
+	if u < DRIP_HANG:
+		var g := u / DRIP_HANG
+		var at := top + under
+		if u < DRIP_SPLAT and top > 0.0:
+			# splatted over the bar: flattened and spread, gathering back in
+			var k := u / DRIP_SPLAT
+			return [top + 0.02, Vector4(0, 0, 0, r * lerpf(0.95, 0.55, k)), Vector2(lerpf(1.9, 1.1, k), lerpf(0.35, 0.9, k)),
+				Vector4(0, -under * k, 0, r * 0.4 * k), Vector4.ZERO]
+		# gathering: the bead swells under the bar; near the end it necks (the drop sags away from what stays)
+		var neck := smoothstep(0.7, 1.0, g)
+		var drop_r := r * lerpf(0.45, 1.0, smoothstep(0.0, 0.8, g))
+		return [at + neck * 0.09, Vector4(0, 0, 0, drop_r), Vector2(1.0, lerpf(1.0, 1.25, neck)),
+			Vector4(0, neck * 0.09, 0, r * 0.45 * neck), Vector4.ZERO]
+	# falling: pinched off, stretched into a teardrop, the bead left under the bar shrinking back, the satellite
+	# behind it catching up and merging
+	var f := (u - DRIP_HANG) / (1.0 - DRIP_HANG)
+	var fall := f * f
+	var shown := top + under + 0.09 + (bot - top - under - 0.09) * fall
+	var behind := shown - (top + under)
+	var bead := Vector4(0, behind, 0, r * 0.45 * (1.0 - smoothstep(0.0, 0.25, f)))
+	var sat := Vector4(0, lerpf(r * 2.2, r * 0.6, smoothstep(0.1, 0.7, f)), 0, r * 0.38 * (1.0 - smoothstep(0.6, 0.75, f)))
+	if behind > DRIP_BOX.y * 0.5 - 0.05:
+		bead.w = 0.0
+	return [shown, Vector4(0, 0, 0, r), Vector2(lerpf(1.0, 0.85, fall), lerpf(1.3, 1.7, fall)), bead, sat]
 
 
 func _frame_drips() -> void:
@@ -2086,14 +2146,20 @@ func _frame_drips() -> void:
 		var gap := maxf(1.0, float(z.gap))
 		var head := fposmod(float(z.speed) * (peak.clock + float(z.get("phase", 0.0))), gap)
 		var nodes: Array = row.nodes
+		var stops: PackedFloat32Array = row.get("stops", PackedFloat32Array())
 		for i in nodes.size():
 			var s := head + gap * i
-			var n: Node3D = nodes[i]
+			var n: MeshInstance3D = nodes[i]
 			n.visible = on and s <= length
 			if n.visible:
-				var p := a.lerp(b, s / length)
+				var sh := drip_shape(s, stops, length)
+				var p := a.lerp(b, clampf(float(sh[0]) / length, 0.0, 1.0))
 				n.position = Vector3(p.x, p.y, -0.25)  # (behind the climber's plane, in front of the staples' wall)
 				n.rotation.z = (b - a).angle() + PI * 0.5
+				n.set_instance_shader_parameter("lobe0", sh[1])
+				n.set_instance_shader_parameter("shape0", sh[2])
+				n.set_instance_shader_parameter("lobe1", sh[3])
+				n.set_instance_shader_parameter("lobe2", sh[4])
 
 
 static var _puff_tex: GradientTexture2D
