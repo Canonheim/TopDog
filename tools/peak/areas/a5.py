@@ -255,8 +255,13 @@ def gear(gid, cx, cy, rpm, phase, model="temple_gear_jade"):
 
 # (Note 49, Parker 11-13: "Make them knock you out if you get crunched by them and also move 2x
 # as fast": 5 rpm, a turn in 12 s. The crunch is the mountain's rule, peak_things.gd.)
-GEARS = [("gear1", -364.6, 416.4, 5.0, 0.0), ("gear2", -368.56, 420.36, -5.0, 15.0, "temple_gear_jade_b"),
-         ("gear3", -364.6, 424.32, 5.0, 0.0), ("gear4", -368.56, 428.28, -5.0, 15.0, "temple_gear_jade_b")]   # (two variants, 11-27)
+# (Notes 206/208's frames: the teeth seemed to pass through each other at the meshes. Measured on the models' own outlines over a
+# full turn, they never touched, but cleared by only 9.1 cm, and with the teeth 1 m deep the camera drew them crossing. The
+# east pair 0.15 m further east and the west pair 0.15 m further west (centres 5.82 m apart, not 5.60) and the phases re-found
+# for the new mesh angle: 15.5 cm clear at every mesh all the way round, no overlap. COURSE-a5, 11-29.)
+GEAR_E, GEAR_W = -364.45, -368.71
+GEARS = [("gear1", GEAR_E, 416.4, 5.0, 0.0), ("gear2", GEAR_W, 420.36, -5.0, 19.0, "temple_gear_jade_b"),
+         ("gear3", GEAR_E, 424.32, 5.0, 22.0), ("gear4", GEAR_W, 428.28, -5.0, 27.0, "temple_gear_jade_b")]   # (two variants, 11-27)
 for g in GEARS:
     gear(*g)
 A.challenge("5.4", "Engranajes", (-360.9, 412.0), 3, "B", moves=[
@@ -633,7 +638,7 @@ a5_dress.dress(A)
 # The First Top Dog's jade eyes follow you (note 209, Parker 11-28: "make his little eye rock parts follow you and look at
 # you while you move around"): each slides in its socket toward you and turns to look, a slow stone stare; its light goes with it.
 for _dx in (-4.05, 3.95):
-    A.look_at_climber("templo_jade_eye", (round(a5_dress.DOG[0] + _dx, 2), round(a5_dress.DOG[1] + 13.85, 2)))
+    A.look_at_climber("templo_jade_eye", (round(a5_dress.DOG[0] + _dx, 2), round(a5_dress.DOG[1] + 13.85, 2)), slide=0.45, turn=0.7)   # (the frames: they barely moved at 0.2 / 0.45)
 for x, y in a5_dress.ALTAR_LIGHTS:  # the altar's bowl and the sacrifice stone's bowl
     A.light(x, y, color="#FF9040", rng=5.0, energy=1.0, flicker=True)
 for x, y in a5_dress.FROG_LAMPS:  # the frog's two small lamps
@@ -653,7 +658,7 @@ for _m in A.movers:
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
 # the body's grey-tan, or the sky.
-A.card([(-440, 344), (-305, 344), (-305, 494), (-440, 494)], z=-11.6, tone="back3", edge=False)   # (west and down with the lower hall, 11-27)
+A.card([(-440, 344), (-305, 344), (-305, 500), (-440, 500)], z=-11.6, tone="back3", edge=False)   # (west and down with the lower hall, 11-27; up to 500 over the well room's top, note 221's frame)
 
 if __name__ == "__main__":
     A.save()

@@ -488,8 +488,8 @@ def dress(A):
     # Two square carved posts from floor to roof, pug capitals, two pairs of axle cheeks each, black
     # runs of grease down them from every axle; the west one stands on a stepped corbel over the open
     # shaft (its foot is in the model): the east post carries wheels 1 and 3, the west 2 and 4.
-    A.deco("templo_gear_post", -368.56, 411.9, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
-    A.deco("templo_gear_post", -364.6, 412.0, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
+    A.deco("templo_gear_post", -368.71, 411.9, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)   # (under the gears' axles, moved 0.15 m apart with them)
+    A.deco("templo_gear_post", -364.45, 412.0, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
     # Three bronze jaws: a dark bronze plate cast as a pug's open jaws behind each mesh.
     for y in _MESH:
         A.deco("templo_bronze_jaws", -366.58, round(y - 0.9, 2), z=-1.5, size=(2.8, 1.8, 0.4), tone=BRONZE)
@@ -610,8 +610,9 @@ def dress(A):
         A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
     # Three small serpent heads looking down out of the wall under the roof, mouths open, in the gaps between the
     # rattles (note 214: they stood behind them, hidden); the rattles are skins.
-    for hx in (-363.0, -357.0, -351.0):
-        A.deco("templo_serpent_head_down", hx, 464.9, z=-1.95, size=(2.6, 1.6, 1.3), tone=STONE)
+    # (Not in a ruled row, the frames: each a little higher or lower, the middle one turned the other way and tipped.)
+    for hx, hy, fl, rt in ((-363.0, 465.03, False, 0.0), (-357.0, 464.76, True, -4.0), (-351.0, 464.98, False, 0.0)):
+        A.deco("templo_serpent_head_down", hx, hy, z=-1.95, rot=rt, flip=fl, size=(2.6, 1.6, 1.3), tone=STONE)
     for fx in _FANGS:
         skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
