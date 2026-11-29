@@ -160,12 +160,12 @@ _dark_rock(-289.0, 384.5, -238.0, 469.5, 25)        # east, between the garden a
 # Its walls where no area stands beside it, with the six doors left open.
 for x0, x1, spans in (
     (-310.0, -306.0, [(176, 264), (278, 362), (382, 474), (488, 498)]),  # west wall
-    (-294.0, -290.0, [(176, 262), (280, 364), (380, 474), (488, 498)]),  # east wall
+    (-294.0, -290.0, [(176, 262), (280, 363.2), (380, 474), (488, 498)]),  # east wall
 ):
     for y0, y1 in spans:
         # (beside the mushroom garden, y 280 .. 364, the east wall stood 1 m into the garden's hall,
         # x -291 .. -290: it stops at the garden's own wall line there. a4_dress 7a.)
-        xe = -291.0 if (x0, y0) == (-294.0, 280) else x1
+        xe = -291.0 if (x0, y0) == (-294.0, 280) else x1  # (its top at 363.2, under the diving board's sill: the wall's lit top showed as a white strip beside the great cap, note 199, 11-29)
         # (beside the temple, y 382 .. 474, the west wall reached 1 m into the temple's air and lay
         # on the temple's own east slab: two faces in one place. The temple's slab is that wall
         # now (its skin templo_east_wall). a5_dress 7a.)
