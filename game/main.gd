@@ -898,6 +898,10 @@ func _peak_camera(delta: float) -> void:
 		bias *= cap / half
 		half = cap
 	bias.y = maxf(bias.y, -PEAK_CAM_DOWN_MAX)
+	var cut: bool = peak.zones.cam_cut
+	peak.zones.cam_cut = false  # (a pipe moved the climber while unseen, notes 159 and 202: cut there)
+	if cut:
+		_cam_com_prev = _cam_com_now
 	var com := peak.player.centre_of_mass()
 	var v := _cam_v
 	if _cam_com_now != Vector2.INF:
@@ -917,7 +921,7 @@ func _peak_camera(delta: float) -> void:
 	var rate := 3.2 + v.length() * 0.35
 	# THE FOLLOW is what it was, kept in its own place (_peak_cam_base): the look-around and
 	# the zoom are laid over it, so neither is slowed by the follow's own easing.
-	if _peak_cam_base == Vector3.ZERO or _peak_cam_base.distance_to(_cam_target) > 60.0:
+	if cut or _peak_cam_base == Vector3.ZERO or _peak_cam_base.distance_to(_cam_target) > 60.0:
 		_peak_cam_base = _cam_target  # (a warp, or the first frame)
 	_peak_cam_base = Vector3(
 		lerpf(_peak_cam_base.x, _cam_target.x, 1.0 - exp(-delta * rate)),

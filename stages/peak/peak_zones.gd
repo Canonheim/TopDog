@@ -279,6 +279,8 @@ func tick(delta: float) -> void:
 	_tick_locks()
 	if c == null or c.state != Climber.State.LIVE:
 		_clear_through()
+		if not _pipe_run.is_empty():
+			_pipe_abort()
 		return
 	if c.get_instance_id() != _torn_seen:
 		_torn_seen = c.get_instance_id()
@@ -286,6 +288,8 @@ func tick(delta: float) -> void:
 	var crunch_t = peak.things.get("_crunch_t")  # (the crunch timing a squeeze has first claim: CODE-THINGS's)
 	c.torn_hold = crunch_t != null and float(crunch_t) > 0.0
 	_tick_pipes(c)
+	if c.carried:
+		return  # (a pipe has it: nothing else of the water, the wind or a bounce takes it on the way)
 	_tick_ride_through(c)
 	_tick_water(c, delta)
 	_tick_wind(c)
@@ -584,41 +588,279 @@ func _clear_through() -> void:
 ## water in `rect` is taken: it lets go of everything and comes out of the pipe's mouth at `to`, moving at
 ## `vel`, with a splash at each end. (A ride zone round both, in the area file, keeps it from counting as
 ## a fall.)
+## OVER A SECOND, ANIMATED (notes 159 and 202, Parker 11-28: "have it take a second and have an animation when
+## you get sucked into the tube instead of an instant teleport"; of the void: "some kind of animation to voiding
+## out when you fall"). One pipe code, each pipe its own `look`:
+## - the waterworks' (the default): caught limp, swung once round the eye with the swirl (`eye` [x, y], default
+##   the rect's middle at its top; `spin` +1 counter-clockwise, -1 clockwise), drawn down and squashed into it with
+##   a gurgle and bubbles, a beat gone in the pipe (its sound running off under the floor), then spat out of the
+##   mouth with a gush, on at `vel`;
+## - "void" (the temple's lower hall): drawn down limp while the dark closes over you from the edges of the
+##   screen, a deep rush falling away, a beat of black, then out at the dog's mouth (note 203: its jaw opens as
+##   you come and shuts after: `jaw`, below).
+## Every fall in still comes out at `to`. PIPE_TIMES are the steps (s from caught), one row per look.
+const PIPE_TIMES := {
+	"": {"swirl": 0.5, "down": 0.75, "out": 1.0},
+	"void": {"swirl": 0.0, "down": 0.6, "out": 1.0},
+}
+## THE MOUTH THAT SPITS YOU OUT (note 203, Parker 11-28: "the mouth should open to spit you out"): a void pipe's
+## `jaw` names the part that opens: {"deco": a deco's model id in the pipe's area (default "mask_first_dog"),
+## "node": a part inside that model to move, or "" to move the whole deco (default "mask_jaw", the part the head
+## is made with), "hinge": [y, z] in the moved node's parent's units, about which it tips (default its own origin),
+## "open": the tip in degrees, its front edge down and out (default 14), "drop": metres it drops (default 0.5)}.
+## It opens over JAW_OPEN_S just before you come out, holds while you leave, and shuts over JAW_SHUT_S.
+## `"jaw": {}` turns the defaults on for any pipe; `"jaw": false` keeps a void's mouth still.
+const JAW_OPEN_S := 0.22
+const JAW_HOLD_S := 0.55
+const JAW_SHUT_S := 0.5
+var _pipe_run: Dictionary = {}  # the pipe taking the climber now: {row, c, t, look, from, eye, ...}
+var _jaws: Array = []  # [row, node, rest transform, seconds since it began to open, spec]
+var _void_dark := 0.0  # 0..1: how far the dark has closed over the screen (the void's look)
+var _void_layer: CanvasLayer = null
+var _void_rect: ColorRect = null
+var cam_cut := false  # set every tick a pipe holds the climber unseen far away: main's camera is put there (it clears it)
+const VOID_SHADER := preload("res://stages/peak/peak_void_dark.gdshader")
+
+
+## True while a pipe has the climber (probes read it).
+func pipe_busy() -> bool:
+	return not _pipe_run.is_empty()
+
+
 func _tick_pipes(c: Climber) -> void:
+	if not _pipe_run.is_empty():
+		_tick_pipe_run(c)
+		return
 	var com := peak.local_of(c.centre_of_mass())
 	for row in pipes:
 		var z: Dictionary = row.def
 		if peak.clock < float(row.next) or not Peak.rect_has(z.rect, com):
 			continue
-		row.next = peak.clock + 1.5
-		var to := Peak.v2(z.to)
-		var vel := Peak.v2(z.get("vel", [0, 0]))
-		# THE VOID (Parker 11-27, the temple's lower hall: "a black void that sucks you in and makes you pop
-		# out of the dog's mouth"): `look: "void"` swallows you in a dark puff and spits you out with a pop.
-		var void_look := str(z.get("look", "")) == "void"
-		if void_look:
+		var look := "void" if str(z.get("look", "")) == "void" else ""
+		var rect: Array = z.rect
+		var eye := Peak.v2(z.eye) if z.has("eye") else Vector2((float(rect[0]) + float(rect[2])) * 0.5, float(rect[3]) - 0.3)
+		if look == "void":
+			eye = Vector2(com.x, com.y - 1.6)  # (the void takes you straight down where you fell)
 			burst(com, "void", 1.6, Vector2.DOWN)
-			peak.audio.play("wind_gust", com, -2.0, 0.7)
+			peak.audio.play("wind_gust", com, -1.0, 0.55)  # the deep rush, falling away
+			peak.audio.play("fall_wind_loop", com, -4.0, 0.5)
 		else:
 			splash_at(com, 1.0)
-		c.release_all()
-		var p := c.pose()
-		var shift := to - com
-		for k in range(0, p.size(), 3):
-			p[k] += shift.x
-			p[k + 1] += shift.y
-		c.apply_pose(p)
-		for b: RigidBody3D in c.bodies.values():
-			b.linear_velocity = Vector3(vel.x, vel.y, 0)
-			b.angular_velocity = Vector3.ZERO
-		if void_look:
-			burst(to, "void", 1.2, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-			burst(to, "dust", 1.0, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-			peak.audio.play("puffball_pop", to, 3.0, 0.8)
-			return
-		burst(to, "drops", 1.4, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-		splash_at(to, 0.8)
+			peak.audio.play("water_paddle", com, 0.0, 0.6)
+		c.carry_begin()
+		var off := com - eye
+		var sp := float(z.get("spin", 1.0))
+		_pipe_run = {"row": row, "c": c, "t": 0.0, "look": look, "from": com, "eye": eye,
+			"r0": clampf(off.length(), 0.25, 1.0), "a0": off.angle() if off.length() > 0.05 else PI * 0.5,
+			"spin": -1.0 if sp < 0.0 else 1.0, "gone": false, "jaw": false, "gurgled": false}
 		return
+
+
+## One tick of the pipe that has the climber (the steps: PIPE_TIMES).
+func _tick_pipe_run(c: Climber) -> void:
+	var run := _pipe_run
+	if run.c != c or not c.carried:
+		_pipe_abort()
+		return
+	run.t = float(run.t) + 1.0 / Engine.physics_ticks_per_second
+	var t := float(run.t)
+	var z: Dictionary = (run.row as Dictionary).def
+	var tm: Dictionary = PIPE_TIMES[run.look]
+	var to := Peak.v2(z.to)
+	var vel := Peak.v2(z.get("vel", [0, 0]))
+	var eye: Vector2 = run.eye
+	var from: Vector2 = run.from
+	if t >= float(tm.out):
+		_pipe_out(c, to, vel)
+		return
+	if run.look == "void":
+		# drawn down limp, turning a little, the dark closing over the screen from its edges
+		var down := float(tm.down)
+		if t < down:
+			var e := pow(t / down, 2.0)
+			_void_dark = smoothstep(0.0, 1.0, t / down)
+			c.carry_to(peak.world_of(from.lerp(eye, e)), 0.6 * e * float(run.spin), Vector2.ONE * lerpf(1.0, 0.75, e), lerpf(1.0, 0.8, e))
+		else:
+			_void_dark = 1.0
+			run.gone = true
+			cam_cut = true  # (every tick while black: the camera waits at the mouth)
+			c.carry_to(peak.world_of(to), 0.0, Vector2.ONE * 0.6, 0.6, false)  # (gone: waiting in the mouth, unseen)
+			if not bool(run.jaw) and t >= float(tm.out) - JAW_OPEN_S:
+				run.jaw = true
+				_jaw_open(run.row)
+		return
+	# the waterworks': once round the eye with the swirl, the circle tightening, then down and squashed into it
+	var swirl := float(tm.swirl)
+	var sink := float(tm.down)
+	if t < swirl:
+		var k := t / swirl
+		var a := float(run.a0) + float(run.spin) * TAU * k  # (once round, the circle tightening)
+		var r := lerpf(float(run.r0), 0.3, k)
+		var at := eye + Vector2(cos(a) * r, 0.0)  # (the swirl lies in the water: seen edge-on, it swings side to side)
+		at.y = lerpf(from.y, eye.y + 0.15, k) + sin(a) * r * 0.12
+		at = from.lerp(at, smoothstep(0.0, 0.2, k))  # (taken from where it was: no snap onto the circle)
+		c.carry_to(peak.world_of(at), float(run.spin) * TAU * k * 1.2, Vector2.ONE, 1.0)
+		if randf() < 0.25:
+			burst(at + Vector2(randf_range(-0.4, 0.4), 0.1), "drops", 0.35, Vector2.UP, 0.4)
+	elif t < sink:
+		var k := (t - swirl) / (sink - swirl)
+		if not bool(run.gurgled):
+			run.gurgled = true
+			peak.audio.play("water_paddle", eye, 2.0, 0.45)  # the gurgle
+			peak.audio.play("drip", eye, 0.0, 0.6)
+			burst(eye + Vector2(0, 0.1), "drops", 1.0, Vector2.UP, 0.4)
+		var at := eye + Vector2(0.0, 0.15 - 0.9 * k * k)
+		var sq := Vector2(lerpf(1.0, 0.35, k), lerpf(1.0, 0.12, k))  # squashed into the eye: narrowed, then flattened
+		c.carry_to(peak.world_of(at), float(run.spin) * TAU * (1.2 + k * 0.8), sq, lerpf(1.0, 0.25, k))
+		if randf() < 0.5:
+			burst(eye + Vector2(randf_range(-0.3, 0.3), 0.05), "drops", 0.4, Vector2.UP, 0.3)  # bubbles
+	else:
+		if not bool(run.gone):
+			run.gone = true
+			peak.audio.play("water_paddle", eye.lerp(to, 0.5) + Vector2(0, -1.0), -2.0, 0.5)  # the pipe running off under the floor
+		if eye.distance_to(to) > 20.0:
+			cam_cut = true  # (a long pipe: the camera cuts to its mouth; a short one follows you along it)
+		c.carry_to(peak.world_of(to), 0.0, Vector2.ONE * 0.5, 0.5, false)  # (in the pipe: unseen)
+
+
+func _pipe_out(c: Climber, to: Vector2, vel: Vector2) -> void:
+	var run := _pipe_run
+	_pipe_run = {}
+	var row: Dictionary = run.row
+	row.next = peak.clock + 1.5
+	if run.look == "void" and not bool(run.jaw):
+		_jaw_open(row)
+	c.carry_to(peak.world_of(to), 0.0, Vector2.ONE, 1.0, true)
+	c.carry_end(vel)
+	var d := vel.normalized() if vel.length() > 0.01 else Vector2.UP
+	if run.look == "void":
+		burst(to, "void", 1.2, d)
+		burst(to, "dust", 1.0, d)
+		peak.audio.play("puffball_pop", to, 3.0, 0.8)
+		return
+	burst(to, "drops", 1.6, d)
+	burst(to, "drops", 1.0, d.rotated(0.3))
+	splash_at(to, 0.9)
+	peak.audio.play("water_paddle", to, 3.0, 0.8)  # the gush
+
+
+func _pipe_abort() -> void:
+	var run := _pipe_run
+	_pipe_run = {}
+	_void_dark = 0.0
+	var c = run.get("c")
+	if c != null and is_instance_valid(c) and (c as Climber).carried:
+		(c as Climber).carry_end()
+
+
+## The jaw's part (note 203), found once: [the node, its rest transform, the spec], or [] when there is none.
+func _jaw_of(row: Dictionary) -> Array:
+	if row.has("jaw_node"):
+		return row.jaw_node
+	row["jaw_node"] = []
+	var z: Dictionary = row.def
+	var spec = z.get("jaw", {} if str(z.get("look", "")) == "void" else null)
+	if not spec is Dictionary:
+		return row.jaw_node
+	var root: Node = peak._roots.get(row.area)
+	if root == null:
+		return row.jaw_node
+	var want := str((spec as Dictionary).get("deco", "mask_first_dog"))
+	var part := str((spec as Dictionary).get("node", "mask_jaw"))
+	for n in root.find_children("*", "Node3D", true, false):
+		if str(n.get_meta("deco", "")) != want:
+			continue
+		var target: Node3D = n
+		if part != "":
+			target = n.find_child(part, true, false) as Node3D
+		if target != null:
+			row["jaw_node"] = [target, target.transform, spec]
+		break
+	return row.jaw_node
+
+
+func _jaw_open(row: Dictionary) -> void:
+	var j := _jaw_of(row)
+	if j.is_empty():
+		return
+	for e in _jaws:
+		if e[1] == j[0]:
+			e[3] = 0.0
+			return
+	_jaws.append([row, j[0], j[1], 0.0, j[2]])
+	peak.audio.play("stone_grind_loop", Peak.v2(row.def.to), -3.0, 0.6)  # the grind of stone
+
+
+func _frame_jaws(delta: float) -> void:
+	for i in range(_jaws.size() - 1, -1, -1):
+		var e: Array = _jaws[i]
+		var n: Node3D = e[1]
+		if not is_instance_valid(n):
+			_jaws.remove_at(i)
+			continue
+		e[3] = float(e[3]) + delta
+		var t := float(e[3])
+		var rest: Transform3D = e[2]
+		if t >= JAW_OPEN_S + JAW_HOLD_S + JAW_SHUT_S:
+			n.transform = rest
+			_jaws.remove_at(i)
+			continue
+		var k := 1.0
+		if t < JAW_OPEN_S:
+			k = smoothstep(0.0, 1.0, t / JAW_OPEN_S)
+		elif t > JAW_OPEN_S + JAW_HOLD_S:
+			k = 1.0 - smoothstep(0.0, 1.0, (t - JAW_OPEN_S - JAW_HOLD_S) / JAW_SHUT_S)
+		n.transform = jaw_pose(rest, e[4], k, n)
+
+
+## The jaw `k` of the way open (0 shut at rest, 1 open), in its parent's frame.
+static func jaw_pose(rest: Transform3D, spec: Dictionary, k: float, n: Node3D) -> Transform3D:
+	var hinge := rest.origin
+	if spec.has("hinge"):
+		hinge = Vector3(rest.origin.x, float(spec.hinge[0]), float(spec.hinge[1]))
+	var tip := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(spec.get("open", 14.0))) * k), Vector3.ZERO)
+	var moved := Transform3D(Basis(), hinge) * tip * Transform3D(Basis(), -hinge) * rest
+	var sc := 1.0
+	var par := n.get_parent() as Node3D
+	if par != null:
+		sc = maxf(par.global_basis.get_scale().y, 0.01)
+	moved.origin.y -= float(spec.get("drop", 0.5)) * k / sc
+	return moved
+
+
+## The void's dark over the screen: a ring closing in from the edges on the climber, then black; it opens
+## again as you come out.
+func _frame_void(delta: float, cam: Camera3D) -> void:
+	if _pipe_run.is_empty() or str(_pipe_run.look) != "void":
+		_void_dark = maxf(0.0, _void_dark - delta / 0.3)
+	if _void_dark <= 0.0 and _void_layer == null:
+		return
+	if _void_layer == null:
+		_void_layer = CanvasLayer.new()
+		_void_layer.layer = 0  # (over the world and its 3D HUD, under main's menus)
+		_void_rect = ColorRect.new()
+		_void_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_void_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = VOID_SHADER
+		_void_rect.material = m
+		_void_layer.add_child(_void_rect)
+		peak.add_child(_void_layer)
+	_void_layer.visible = _void_dark > 0.0
+	if not _void_layer.visible:
+		return
+	var vs := _void_rect.get_viewport_rect().size
+	var mid := Vector2(0.5, 0.5)
+	if cam != null and peak.player != null and is_instance_valid(peak.player) and not bool(_pipe_run.get("gone", false)):
+		var com := peak.player.centre_of_mass()
+		var sp := cam.unproject_position(Vector3(com.x, com.y, 0.0))
+		mid = Vector2(clampf(sp.x / maxf(vs.x, 1.0), 0.0, 1.0), clampf(sp.y / maxf(vs.y, 1.0), 0.0, 1.0))
+	var mat := _void_rect.material as ShaderMaterial
+	if bool(_pipe_run.get("gone", false)) or _pipe_run.is_empty():
+		mid = Vector2(0.5, 0.5) if _void_dark >= 0.99 else (mat.get_shader_parameter("centre") as Vector2)
+	mat.set_shader_parameter("centre", mid)
+	mat.set_shader_parameter("aspect", vs.x / maxf(vs.y, 1.0))
+	mat.set_shader_parameter("close", _void_dark)
 
 
 func _tick_water(c: Climber, _delta: float) -> void:
@@ -1006,6 +1248,8 @@ func _bolt(row: Dictionary, tip: Vector2) -> void:
 
 func frame(_delta: float, _cam: Camera3D) -> void:
 	_frame_bounces(_delta)
+	_frame_jaws(_delta)
+	_frame_void(_delta, _cam)
 	_frame_drips()
 	_frame_sheds()
 	if peak.clock < _drip_until and peak.clock >= _drip_next and peak.player != null and not _wet:

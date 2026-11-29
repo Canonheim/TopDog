@@ -1171,6 +1171,8 @@ func _physics_process(delta: float) -> void:
 	if removed or state != State.LIVE:
 		return
 	live_time += delta
+	if carried:
+		return  # (a pipe has it: CARRIED, below)
 	if sinking:
 		_tick_sink(delta)
 		return
@@ -1258,6 +1260,93 @@ func _tick_sink(delta: float) -> void:
 			v.y += 9.8 * body.gravity_scale * delta * 0.8  # the water bears most of the weight
 			body.linear_velocity = v.lerp(Vector3(v.x * 0.25, -SINK_SPEED, 0.0), k)
 			body.angular_velocity *= 1.0 - k * 0.6
+
+
+## CARRIED (notes 159 and 202, Parker 11-28: going down a pipe or into the void "take a second and have an
+## animation ... instead of an instant teleport"): the whole body is taken limp, every grip let go, its pieces
+## held (no physics, no collisions) in the shape they were in, and drawn wherever the carrier puts it each tick:
+## turned, squashed (its pieces drawn closer and smaller), or hidden. carry_end lets it go moving at `vel`.
+var carried := false
+var _carry_rel := {}  # piece -> its Transform2D in the frame of the body's middle when it was taken
+var _carry_kids := {}  # Node3D child of a piece -> its own local transform
+
+
+func carry_begin() -> void:
+	if carried or bodies.is_empty() or removed:
+		return
+	if growing():
+		_end_grow()
+	release_all()
+	_active_limb = -1
+	_press_stack.clear()
+	_buttons_down.fill(false)
+	_neutral_angles.clear()
+	limb_selected.emit(-1, Vector3.ZERO)
+	for l in limbs:
+		l.held = false
+		l.driving = false
+	for joint in joints.values():
+		PhysicsServer3D.hinge_joint_set_param(joint.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, 0)
+	var mid := Transform2D(0.0, centre_of_mass()).affine_inverse()
+	_carry_rel.clear()
+	_carry_kids.clear()
+	for b: RigidBody3D in bodies.values():
+		_carry_rel[b] = mid * xf2(b)
+		for ch in b.get_children():
+			if ch is Node3D and not ch is CollisionShape3D:
+				_carry_kids[ch] = (ch as Node3D).transform
+		b.collision_layer = 0
+		b.collision_mask = 0
+		b.linear_velocity = Vector3.ZERO
+		b.angular_velocity = Vector3.ZERO
+		b.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		b.freeze = true
+	carried = true
+
+
+## Draw the carried body with its middle at `at`, turned by `turn` (rad) from how it was taken, its shape
+## squashed by `squash` (x and y on the screen: 1 = as it was) and its pieces drawn at `size` of their own.
+func carry_to(at: Vector2, turn: float, squash := Vector2.ONE, size := 1.0, shown := true) -> void:
+	if not carried:
+		return
+	for b: RigidBody3D in _carry_rel:
+		if not is_instance_valid(b):
+			continue
+		var rel: Transform2D = _carry_rel[b]
+		var o := rel.origin.rotated(turn) * squash
+		var to := Vector3(at.x + o.x, at.y + o.y, 0.0)
+		var jumped := b.global_position.distance_to(to) > 2.0
+		b.global_transform = Transform3D(Basis(Vector3.BACK, rel.get_rotation() + turn), to)
+		if jumped:
+			b.reset_physics_interpolation()
+		b.visible = shown
+	var k := maxf(size, 0.02)
+	for ch in _carry_kids:
+		if is_instance_valid(ch):
+			var t: Transform3D = _carry_kids[ch]
+			(ch as Node3D).transform = Transform3D(t.basis.scaled(Vector3.ONE * k), t.origin * k)
+
+
+func carry_end(vel := Vector2.ZERO) -> void:
+	if not carried:
+		return
+	carried = false
+	for ch in _carry_kids:
+		if is_instance_valid(ch):
+			(ch as Node3D).transform = _carry_kids[ch]
+	for b: RigidBody3D in _carry_rel:
+		if not is_instance_valid(b):
+			continue
+		b.visible = true
+		b.collision_layer = LAYER_FROZEN if state == State.FROZEN else LAYER_LIVE
+		b.collision_mask = LIVE_MASK  # (not other climbers: THE SOFT BODIES)
+		if state == State.LIVE:
+			b.freeze = false
+		b.linear_velocity = Vector3(vel.x, vel.y, 0.0)
+		b.angular_velocity = Vector3.ZERO
+		sync_server(b)
+	_carry_rel.clear()
+	_carry_kids.clear()
 
 
 ## True during the spawn's grow-in.
@@ -2673,6 +2762,8 @@ func apply_pose(p: PackedFloat32Array) -> void:
 		return
 	if growing():
 		_end_grow()  # a pose from outside ends the grow-in: it must not be overwritten
+	if carried:
+		carry_end()  # (and a carry: a warp or a respawn mid-pipe)
 	var k := 0
 	for pname in Layout.ORDER:
 		var b: RigidBody3D = bodies[pname]
