@@ -611,7 +611,8 @@ class Area:
         chandelier, a bell); a model's origin is its hanging point.
         to: its other end, if both ends are tied (a bridge; planks > 0 lays boards on it).
         anchor: a mover's id, if its top rides a mover (a chair, a kite, a balloon).
-        look: how it is drawn, if not as its kind is ("hemp": a round laid rope with its twist, whipped and frayed at the foot)."""
+        look: how it is drawn, if not as its kind is ("hemp": a round laid rope with its twist, whipped and frayed at the foot;
+        "vine": a pale knotted stem whose thickness wanders, a knot every 0.4-0.7 m, small leaf tufts at some, note 198)."""
         r = {"id": self._id(rid), "at": _pt(at), "len": _f(length), "kind": kind, "seg": _f(seg), "slack": _f(slack)}
         if look:
             r["look"] = look

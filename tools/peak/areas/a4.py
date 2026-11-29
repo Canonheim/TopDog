@@ -385,7 +385,7 @@ for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
     _tip_y = round(370.0 - _L * math.cos(_th), 3)
     _top_x = round(rx - _L * math.sin(_th), 3)
     A.deco("jardin_mother_root", _top_x, 370.0, z=0.0, rot=ESC_LEAN[i], scale=ESC_SCALE[i], size=(1.36, 14.0, 1.1), tone="root")  # (origin: its top, in the roof)
-    A.rope("escuela_r%d" % i, (rx, _tip_y), round(_tip_y - (ey + ESC_FOOT[i]), 3), kind="vine")  # from the root's tip down to its foot over its eye
+    A.rope("escuela_r%d" % i, (rx, _tip_y), round(_tip_y - (ey + ESC_FOOT[i]), 3), kind="vine", look="vine")  # from the root's tip down to its foot over its eye (look "vine": a knotted pale stem with tufts, note 198 r3)
     A.puff(ex, ey, ESC_R[i], ep, respawn=4.0)
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
 ARCS.append(("4.8 eye", -25.0, 5.0, (-5.0 * math.sin(math.radians(25.0)), 5.0 * math.cos(math.radians(25.0)))))

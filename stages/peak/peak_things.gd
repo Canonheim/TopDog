@@ -394,6 +394,78 @@ func _hemp_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, last: bool
 			rb.add_child(strand)
 
 
+## A VINE THAT READS AS A VINE (a rope's `look: "vine"`; note 198, the scene review r3: the garden's school vines
+## read as straight gold cane poles). Each piece a round stem, pale and dry (the house law for a held thing: straw
+## green-cream), its thickness wandering along the rope (each joint between pieces its own radius, 4 to 6.5 cm), a
+## knot every 0.4 to 0.7 m at random, and at about one knot in three a small tuft: two leaves and a curled tendril.
+## Matte, a handful of plain meshes a piece. The drawing only: the piece's body, its length and its grip are a
+## rope's as ever. (The kit's hanging leaves are left off it: the tufts are its leaves.)
+const VINE_STEM := Color("#D6D09A")
+const VINE_KNOT := Color("#BDB57C")
+const VINE_LEAF := Color("#B4C47E")
+
+
+## The vine's knots and joint radii, from its own seed: [radii at every joint 0..n, [knot distances from the top],
+## [which knots carry a tuft]].
+static func _vine_plan(rid: String, n: int, seg_len: float) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(rid) & 0x7fffffff
+	var radii: Array = []
+	for k in n + 1:
+		radii.append(rng.randf_range(0.04, 0.065))
+	var knots: Array = []
+	var tufts: Array = []
+	var d := rng.randf_range(0.2, 0.5)
+	while d < n * seg_len - 0.1:
+		knots.append(d)
+		tufts.append(rng.randf() < 0.34)
+		d += rng.randf_range(0.4, 0.7)
+	return [radii, knots, tufts]
+
+
+func _vine_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, i: int, plan: Array) -> void:
+	var radii: Array = plan[0]
+	var cm := CylinderMesh.new()
+	cm.top_radius = float(radii[i])
+	cm.bottom_radius = float(radii[i + 1])
+	cm.height = seg_len + 0.02
+	cm.radial_segments = 8
+	cm.rings = 1
+	mi.mesh = cm
+	CelPass.paint(mi, VINE_STEM)
+	var knots: Array = plan[1]
+	var tufts: Array = plan[2]
+	for k in knots.size():
+		var along := float(knots[k]) - float(i) * seg_len  # (from this piece's top)
+		if along < 0.0 or along >= seg_len:
+			continue
+		var y := seg_len * 0.5 - along
+		var f := along / seg_len
+		var r := lerpf(float(radii[i]), float(radii[i + 1]), f)
+		var knot := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = r + 0.018
+		sm.height = 0.07
+		sm.radial_segments = 8
+		sm.rings = 3
+		knot.mesh = sm
+		knot.position = Vector3(0.0, y, 0.0)
+		CelPass.paint(knot, VINE_KNOT)
+		rb.add_child(knot)
+		if bool(tufts[k]):
+			var side := 1.0 if (k % 2 == 0) else -1.0
+			for leaf_i in 2:
+				var lf := LuchaKit.box(Vector3(0.16, 0.06, 0.015), VINE_LEAF, Vector3.ZERO)
+				var s := side if leaf_i == 0 else -side * 0.8
+				lf.rotation.z = s * 0.55 + (0.25 if leaf_i == 1 else 0.0)
+				lf.position = Vector3(s * (r + 0.07), y + 0.02, 0.03)
+				rb.add_child(lf)
+			var tendril := LuchaKit.box(Vector3(0.012, 0.14, 0.012), VINE_KNOT, Vector3.ZERO)
+			tendril.rotation.z = -side * 0.9
+			tendril.position = Vector3(-side * (r + 0.05), y - 0.05, 0.02)
+			rb.add_child(tendril)
+
+
 func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var top := Peak.v2(def.at)
 	var kind := str(def.kind)
@@ -419,6 +491,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var dir := (end - top).normalized() if both else Vector2(0, -1)
 	var step := (end - top) / float(n) if both else Vector2(0, -seg)
 	var seg_len := step.length()
+	var vine_plan: Array = _vine_plan(str(def.id), n, seg_len) if str(def.get("look", "")) == "vine" else []
 	for i in n:
 		var rb := RigidBody3D.new()
 		rb.mass = PLANK_MASS if planks else float(ROPE_MASS.get(kind, 0.3))
@@ -456,6 +529,8 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 			cs.shape = cap
 			if str(def.get("look", "")) == "hemp":
 				_hemp_piece(mi, rb, seg_len, i == n - 1)
+			elif not vine_plan.is_empty():
+				_vine_piece(mi, rb, seg_len, i, vine_plan)
 			elif kind == "chain" and not def.has("ladder"):
 				# A CHAIN OF LINKS (the reviewer's w1 at 2.6, 11-20: "two thin red hanging lines ... as thin as a drawn
 				# line. Give them visible links and some weight"): each piece one forged link, turned face on and edge
@@ -496,7 +571,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 				var cord := LuchaKit.box(Vector3(0.07, seg_len + 0.04, 0.07), Color("#F0ECE2"), Vector3(0.0, 0.0, zc))
 				rb.add_child(cord)
 		if kind == "vine" and not planks:
-			if i % 2 == 1 and _leaf_ok:
+			if i % 2 == 1 and _leaf_ok and vine_plan.is_empty():
 				# a vine hangs leaves (a4_dress item 8), turned to either side by turns
 				var leaf: Node3D = Peak.kit("vine_leaf")
 				if leaf == null:
