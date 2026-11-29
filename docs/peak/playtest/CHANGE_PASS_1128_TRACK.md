@@ -179,6 +179,44 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
 
+## Round four (11-29 night)
+
+- **Scene review r3:**
+  - Passed: 192, 203, 205, 209, 214 and 178.
+  - AGAIN:
+    - 189: the pocket wall's two-tone bands and painted zigzag; the wall cap's stalk bark is stair-stepped.
+    - 198: the vines read as gold cane poles.
+    - 199: the wall block's lit top shows under the board's west end.
+    - 212: the alcove's flat shaft wall still bands.
+    - 213: Parker's design (see Open for Parker).
+- **Landed (not framed):**
+  - a1:
+    - 2c642373 + cddb211f: `mine_upper_works_mass` as broken rock (154/153) and its seam retoned;
+    - 924f3ad4: `mine_chamber_roof` as broken rock;
+    - a6766ebb: `mina_drift_floor`'s strip matches the mass;
+    - 195dda57: the cortina wall's east top closed and 156's rust softened;
+    - aeb8ec47: the rubble lip's repeat broken;
+    - 10ce2983: the borde pier drawn to 89.0 over a1's pier foot. sweeps.py now counts the neighbouring areas' skin decos as cover.
+  - a2:
+    - 75276b86: the drips, the coursed mill core and reach roof, and the borde pier (160);
+    - 700928db: the weir lip stone (161).
+  - a3:
+    - c6b0ef8c: `gruta_west_wall` remade (179);
+    - b0a2e08b: `gruta_crust` and `gruta_ceiling_slab` closed.
+  - a4:
+    - da2fc656: thicker roots and wider vine spacing (198);
+    - 501eab2a: st solid 68's top cut into short edges, so no pale cap.
+  - CODE: 1811a9a3, each reel clipped to its window (178 touch).
+- **With makers:**
+  - `gruta_well_wall_west` (186);
+  - `templo_keeper_alcove` (212);
+  - `jardin_diving_board` (199: its sill to cover the wall's top);
+  - `jardin_pocket_wall` (189);
+  - `jardin_wall_cap_elbow` (189).
+- **With CODE-THINGS:** a pale "vine" rope look for 198.
+- **FRAMES:** a2 r2 (the AGAIN subset, 164's motion, 173's wet/dry), a1 r2 (149, 153, 154, 156, 160, 161), and 178's reel clip.
+- **Not yet sent:** `mine_east_mass` still has slanting bands below y 21.3, flagged by the chamber roof's reviewer. It waits on a1 r2 to show whether it is visible.
+
 ## Round three, landed (11-29 evening; none framed yet)
 
 - **CODE:**
@@ -290,7 +328,9 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **Still in round two:** the 173 stair; the a2 drips and painted courses; the a1-a3 back-face fixes. Then frames for every AGAIN note, and for a1 and a3.
 - **Dismissed:** 213's "teeth only on the top arc" is the design (they sink into their sockets below the middle).
 
-## Open for Parker, found by the pass
+## Open for Parker
+
+- **213:** the gear's teeth pop up on the top 180 degrees and sink on the bottom (his 11-28 words). The scene reviewer reads it as the disc turning under a crown that holds still (8.5). Two ways to fix it: teeth all the way round (the bottom ones become holds), or hold the disc's face upright as it rolls. Left as he designed it., found by the pass
 
 - 216: the drummer reads small at the game's distance, and it can't grow. There's 2.3 m between its shelf (464.2) and the serpent roof (466.5), so 1.3x would put his head into the roof. The options are moving the set 3 m east, over the stair's foot, or re-posing him lower.
 
