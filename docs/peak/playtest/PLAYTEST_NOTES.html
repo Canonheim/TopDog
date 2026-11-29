@@ -245,6 +245,7 @@
 <tr><td>182</td><td><a href="#n182">Agujas and El Prisma (3.5, 3.6): the random pole is the return raft&#x27;s track; take the track out, and make the return raft look a lot better</a></td><td><span class="chip c-parked">Superseded by note 184: the whole return raft is scrapped</span></td></tr>
 <tr><td>183</td><td><a href="#n183">The &quot;Hold SHIFT to widen the camera&quot; tip: show the bound button&#x27;s glyph, the controller&#x27;s glyph when you&#x27;re on a controller, and only for 5 seconds</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>184</td><td><a href="#n184">El Prisma&#x27;s catch (3.6): scrap the whole return raft, it isn&#x27;t needed (supersedes note 182)</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>185</td><td><a href="#n185">The crystal cave: the little hold under a crystal&#x27;s end needs an art pass, maybe as a crystal growth</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -4986,6 +4987,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>3.6's catch (<code>a3.py</code>, 'The catch (cost B)'): a glass plate under El Prisma's shelves (<code>PL_E, PL_W</code>, skinned <code>gruta_prism_face</code>, with its root) pours a faller into the raft (<code>A.mover("balsa", ...)</code>, the sink mover, model <code>gruta_raft</code>), which carries them 24 m west down its rail (<code>gruta_rail_crystal</code> in <code>a3_dress.py</code>) to a berth below R4, from where the way back is up R4's face by a nub (<code>A.hold(-413.3, 212.4, ...)</code>, skin <code>gruta_nub</code>, with <code>A.patch</code> up R4's face), so 3.5 and 3.6 are both done again. Without all of it, a fall from 3.6's shelves (x -384 to -376, about 220 m) drops onto La Rampa, the 35 degree slide below (its line <code>slide_y</code>: about 194 m under the shelves), and slides to the stair's foot, as a fall from 3.5, 3.7 or 3.8 already does.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) Out: the raft (the mover, its model), its rail (the dress's <code>gruta_rail_crystal</code> and its knot), the glass plate under the shelves and its root, and the berth's way up (the nub, the patch on R4's face, its dress: <code>gruta_nub</code>, the nub's root). R4's face goes back to its own skin. 2) A miss at 3.6 becomes cost A, 'La Rampa, to the stair's foot', like its neighbours: the challenge's entry in the header list (3.6's line) and <code>CHALLENGES.md</code> updated. 3) Check with peak_drop: falls from each of the shelves land on La Rampa and slide to the stair's foot, nothing catches on the way down (no leftover solid where the plate was); the lint and the course's sweeps pass. 4) Note 182 (the raft remade) is dropped: no maker for the raft or the rail.</p>
+</div>
+
+<div class="note" id="n185">
+  <div class="head"><span class="num">185</span><h3>The crystal cave: the little hold under a crystal&#x27;s end needs an art pass, maybe as a crystal growth</h3><span class="time">11-28 22:01</span></div>
+  <blockquote>"this part needs an art pass, maybe make it a crystal growth"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/185_gruta_r4_stub.png" alt="Parker&#x27;s picture: the climber on a pale-edged crystal ledge, one hand up on a small upright block with a pale end, standing under the low end of a big slanted blue crystal; his arrow at the block.">
+    <figcaption>Parker&#x27;s picture: the climber on a pale-edged crystal ledge, one hand up on a small upright block with a pale end, standing under the low end of a big slanted blue crystal; his arrow at the block.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>Most likely 3.5's start, under R4 (<code>a3.py</code>): R4 is a rest crystal (<code>rest(-417.0, -413.5, 214.4, h=1.4, ...)</code>: a glass body with a frosted cap), and on its east face are the raft berth's way up, a small crystal hold <code>A.hold(-413.3, 212.4, r=0.22, kind="crystal", skin="gruta_nub")</code> and a 0.3 m strip <code>A.patch((-413.5, 213.0), (-413.5, 214.3), "crystal", ...)</code>, 'from the raft's wall to R4's face'. The ledge he stands on would then be the raft at its berth. If that is it, it goes with note 184 (the whole return raft scrapped, its way up from the berth with it). To confirm with Parker which spot it is.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) If it is R4's berth hold: it goes with note 184, nothing to make. 2) If it is somewhere else (or Parker keeps it): the hold remade as a crystal growth, by the quality run's loop: a small cluster of frosted crystal points growing out of the big crystal's underside at its end (the held points pale and frosted, the cluster's root dark glass merging into the crystal it grows from), so it reads as part of the crystal, not a block stuck under it; the collision as now, so the reach is the same. 3) Frames in Parker's framing to the reviewer.</p>
 </div>
 
 </main>
