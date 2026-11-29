@@ -7,7 +7,20 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
 2. The machine is the run's. Every Godot run goes through the lock script (`CHANGE_PASS_1128_THREADS.md`).
 
-## RESUMED LIGHTLY (11-29: Parker, "work on what you can while i play")
+## STOPPED (11-29: Parker, "pause everything", he needs the machine)
+
+- The Director holds the Godot lock. Every Godot and Blender process has been killed, and all agents are told to start none.
+- **To redo on resume:**
+  - land.sh for `aguas_crystal_point` (normals a1-a3; the other 21 are landed);
+  - land.sh for `aguas_tread_end`, `_b`, `_c` (the stair's r15 passed; the flights and the root are landed in Top Dog Kit, not synced);
+  - the FRAMES round two (nothing shot yet; start with the import);
+  - the a2 drips maker: the drips set and the mill core passed at r2 8.5 and are built; land.sh for `aguas_mill_core`, `aguas_desague_mass`, `aguas_borde_pier` and `aguas_launch_ledge`; then build, review and land `aguas_reach_roof` (budget 16000).
+
+## (was) FULL SPEED AGAIN (11-29: Parker, "ok im done playing, take the frames")
+
+- FRAMES round two: a1 and a3 in full, plus the AGAIN notes in a2, a4 and a5 re-shot after round two.
+
+## (was) RESUMED LIGHTLY (11-29: Parker, "work on what you can while i play")
 
 - Python edits, Blender lands one at a time, and headless Godot through the lock only. No windowed runs (no frames) until he's done.
 
