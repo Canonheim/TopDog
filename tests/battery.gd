@@ -22,6 +22,7 @@ func t(label: String, ok: bool, extra = "") -> void:
 
 func _ready() -> void:
 	Game.grow_spawns = false  # batteries pose climbers the instant they spawn (--grow tests it)
+	Climber.soft_debug = OS.has_environment("TD_SOFT_DEBUG")  # (set it to have every knock between climbers said)
 	var args := OS.get_cmdline_user_args()
 	world = Node3D.new()
 	world.name = "World"
@@ -921,7 +922,7 @@ func _run_net() -> void:
 	Players.fake[1099] = {"buttons": {"fart": true}}
 	b1.local_slot = Players.add_player(1099)
 	await frames(20)
-	t("net: slap reaches all three machines once", slaps.size() == 3 and slaps.count(slaps[0]) == 3)
+	t("net: slap reaches all three machines once", slaps.size() == 3 and slaps.count(slaps[0]) == 3, str(slaps.map(func(path): return str(path).get_file())))
 	var voices := []
 	for m in machines:
 		var copy: Climber = m.game.climbers[b1.climber_id]
@@ -960,7 +961,7 @@ func _run_net() -> void:
 	A.chair.set_hit_count(A.chair.dent_hits.y)
 	await seconds(0.15)
 	t("net: the chair wear count reaches client and spectator", B.chair.dent_hits == A.chair.dent_hits and B.chair.damage_stage() == 2 and machines[2].game.chair.damage_stage() == 2)
-	t("net: the remote pickup is shared", A.chair.holder == b1.climber_id and B.chair.holder == b1.climber_id)
+	t("net: the remote pickup is shared", A.chair.holder == b1.climber_id and B.chair.holder == b1.climber_id, "holder on the host %d, on the client %d, wanted %d; the hand %.2f m from the chair, its regrip %.2f s" % [A.chair.holder, B.chair.holder, b1.climber_id, (b1.bodies["hand_l"] as RigidBody3D).global_position.distance_to(B.chair.global_position), float(b1.limbs[0].regrip)])
 	(B.bot_drivers[1] as Drivers.ScriptDriver).set_limb(0, false)
 	await seconds(0.25)
 	t("net: remote release drops the same chair", A.chair.holder == -1 and B.chair.holder == -1)

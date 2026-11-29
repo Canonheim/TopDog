@@ -781,6 +781,7 @@ var _soft_v := PackedVector2Array()
 var _soft_w := PackedFloat32Array()
 var _soft_body_v := Vector2.ZERO  # the BODY's speed (chest and hips), eased over about a twelfth of a second
 var _soft_pairs := {}  # rival -> [frame, touches]: kept by the climber with the lower id of the two
+var _soft_space: RID  # the physics space it was built in: it is pushed only by climbers of the same one
 static var soft_debug := false  # the batteries: say every knock
 static var soft_usec := 0  # time spent in _tick_soft (the batteries read it)
 var _soft_touch := {}  # my hand or foot's name -> the rival piece it touches
@@ -836,6 +837,10 @@ func _soft_setup() -> void:
 			soft_roster.remove_at(k)  # (a climber freed without remove(): a scene thrown away)
 	if self not in soft_roster:
 		soft_roster.append(self)
+	# ONLY THE CLIMBERS OF ITS OWN WORLD (11-29): the roster is the whole process's, and the net battery runs
+	# three machines in one process, each in its own world at the same coordinates. Without this a climber was
+	# pushed about by the other machines' copies of the same fight (--net: "the remote pickup is shared").
+	_soft_space = RID()  # (read when first asked: _space)
 
 
 ## Where every piece is this tick, read once. A puppet's speed is how far the stream moved it.
@@ -1057,7 +1062,7 @@ func _tick_soft_now(dt: float) -> void:
 	var took := Vector2.ZERO  # this rival's push on me this tick (N s)
 	for o in soft_roster:
 		var rival: Climber = o
-		if rival == self or not is_instance_valid(rival) or rival.removed or rival.state == State.FROZEN or rival.growing() or rival._soft_bodies.is_empty():
+		if rival == self or not is_instance_valid(rival) or rival.removed or rival._space() != _space() or rival.state == State.FROZEN or rival.growing() or rival._soft_bodies.is_empty():
 			continue
 		var there := pos2(rival.bodies["chest"])
 		if absf(there.x - here.x) > near or absf(there.y - here.y) > near:
@@ -1801,7 +1806,7 @@ func _remote_grip_force(key, load_info: Dictionary, piece: RigidBody3D, dt: floa
 	var sent: Vector3 = load_info.force
 	if not (key is Vector2i):
 		return sent
-	var holder := roster_find((key as Vector2i).x)
+	var holder := roster_find((key as Vector2i).x, _space())
 	var limb: int = (key as Vector2i).y
 	if holder == null or holder == self or limb < 0 or limb >= holder.limbs.size() or holder._soft_bodies.is_empty():
 		return sent
@@ -1858,9 +1863,16 @@ func _tether_damp(anchor: Vector2, anchor_v: Vector2) -> void:
 		b.apply_central_force(Vector3(way.x, way.y, 0.0) * ease * b.mass)
 
 
-static func roster_find(id: int) -> Climber:
+## The physics space this climber's pieces are in (read once they are in one).
+func _space() -> RID:
+	if not _soft_space.is_valid() and bodies.has("chest"):
+		_soft_space = PhysicsServer3D.body_get_space((bodies["chest"] as RigidBody3D).get_rid())
+	return _soft_space
+
+
+static func roster_find(id: int, space: RID) -> Climber:
 	for o in soft_roster:
-		if is_instance_valid(o) and (o as Climber).climber_id == id and not (o as Climber).removed:
+		if is_instance_valid(o) and (o as Climber).climber_id == id and not (o as Climber).removed and (o as Climber)._space() == space:
 			return o
 	return null
 
