@@ -297,7 +297,7 @@ def dress(A):
     # ============================================================ the whole biome: the far wall and the shell
     # The far background, deep indigo, behind everything (the sheet's light): one flat painted
     # card, as far backgrounds are, in place of a3.py's flat cards at z -10 and -6.
-    A.deco("gruta_far_wall", -383.0, 168.0, z=-10.6, size=(166.0, 116.0, 0.3), tone="back3")   # (wholly behind a2's far wall, whose front and west end shared its planes: SEAM, 11-29)
+    A.deco("gruta_far_wall", -383.0, 168.0, z=-11.73, size=(166.0, 116.0, 0.3), tone="back3")   # (its front at -11.58: behind the turning discs, deepest -11.22, and the back wall's grooves, -11.35 (note 187, the disc maker asked -11.6), 2 cm in front of a2's backstop card at -11.6 so that flat card never covers it: SEAM, 11-29)
     # The hall's shell, each piece painted rock made for its place (skins of SHELL_SKINS: they
     # fill the slabs and fillers they dress). The floor and the landing frosted and pale on top
     # (somewhere to stand); the walls and the roof dark rough rock; La Rampa the one clear indigo
