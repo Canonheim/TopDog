@@ -1130,7 +1130,9 @@ func _frame_puffs() -> void:
 				if not bool(row.get("burst", false)):
 					row["burst"] = true
 					var d: Vector2 = row.get("dir", Vector2.UP)
-					burst(Peak.v2(row.def.at) + d * r * 0.6, "eye_spores" if row.has("glow") else "spores", 1.1, d, 0.6)
+					# (an eye puffball: one in the dark, or the kit's puffball with its eyelid; the others puff orange)
+					var eye: bool = row.has("glow") or (row.get("lid") != null and is_instance_valid(row.get("lid")))
+					burst(Peak.v2(row.def.at) + d * r * 0.6, "eye_spores" if eye else "puff_spores", 1.1, d, 0.6)
 				var e := (k - 0.6) / 0.4
 				sc = (Vector3.ONE * 1.14).lerp(PUFF_SKIN, sqrt(e))  # bursts and slumps onto its neck
 				light = lerpf(2.6, 0.0, e)  # the light flares and goes out
@@ -2359,7 +2361,8 @@ const BURSTS := {
 	"drops": [Color("#BFE4F6"), 0.5, 8, 0.6, 0.6, 2.0, Vector3(0, -6.0, 0), 50.0, false],
 	"frost": [Color("#DFF4FF"), 0.5, 18, 0.7, 0.8, 2.6, Vector3(0, -2.0, 0), 80.0, false],
 	"void": [Color("#160C20"), 3.4, 18, 1.0, 0.6, 2.2, Vector3(0, -2.5, 0), 70.0, true],  # (the temple's void: a dark gulp)
-	"eye_spores": [Color("#C9C45A"), 0.8, 22, 1.1, 1.0, 3.2, Vector3(0, 0.8, 0), 70.0, false],  # (an eye puffball's: green-gold, note 197)
+	"eye_spores": [Color("#C9C45A"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an eye puffball's: soft round green-gold motes, note 197)
+	"puff_spores": [Color("#F2A040"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an orange puffball's: the same, orange)
 	"gold_puff": [Color("#E8C66A"), 2.0, 14, 1.0, 3.0, 4.0, Vector3(0, -0.4, 0), 12.0, true, true],  # (the garden's pod bed breathing, note 191: soft, fading in and out)
 }
 
@@ -2371,6 +2374,8 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	var p := _particles(b[0], float(b[1]) * (0.75 + 0.25 * scale), int(round(float(b[2]) * scale)), float(b[3]))
 	if not bool(b[8]):
 		(p.material_override as StandardMaterial3D).albedo_texture = _dot() if kind == "drops" else null
+	else:
+		(p.material_override as StandardMaterial3D).albedo_texture = _puff()  # (soft: a round puff at any size, never a square: note 197's frame)
 	p.one_shot = true
 	p.explosiveness = 0.92
 	p.preprocess = 0.0
