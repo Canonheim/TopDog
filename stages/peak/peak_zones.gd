@@ -112,6 +112,9 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				root.add_child(ball)
 				row["vis"] = ball
 				row["back"] = -1.0
+				row["popped"] = -99.0  # (when it last burst: its pop and its regrowing are drawn from this: note 197)
+				row["rest_scale"] = ball.scale
+				row["rest_pos"] = ball.position
 				# IN A DARK PLACE THE PUFFBALLS ARE THE LIGHT (they are "the eyes"): each
 				# casts a pale pool, so the route is drawn in light, and one that has burst
 				# is dark until it grows back.
@@ -1060,10 +1063,7 @@ func _tick_puffs() -> void:
 		var z: Dictionary = row.def
 		if float(row.back) >= 0.0:
 			if peak.clock >= float(row.back):
-				row.back = -1.0
-				(row.vis as Node3D).visible = true
-				if row.has("glow"):
-					(row.glow as OmniLight3D).visible = true
+				row.back = -1.0  # (whole again: it throws once more; the regrowing was drawn over its last PUFF_GROW_S)
 			continue
 		if c == null or c.state != Climber.State.LIVE:
 			continue
@@ -1080,11 +1080,73 @@ func _tick_puffs() -> void:
 				for body: RigidBody3D in c.bodies.values():
 					body.linear_velocity = Vector3(dir.x, dir.y, 0) * float(z.power)
 				row.back = peak.clock + float(z.get("respawn", 4.0))
-				(row.vis as Node3D).visible = false
-				if row.has("glow"):
-					(row.glow as OmniLight3D).visible = false
+				row.popped = peak.clock
+				row["dir"] = dir
 				peak.audio.play("puffball_pop", at, 3.0)
 				break
+
+
+## A PUFFBALL BURSTS AND GROWS BACK (note 197, Parker 11-28: "these eye things need animations for popping and coming
+## back"; note 139 asked the same of the orange ones). THE POP, over PUFF_POP_S: it swells a touch, its eye shuts
+## (a blink: the ball pressed flat for a moment), and it bursts to a collapsed skin on its neck, a puff of spores
+## blowing out the way it threw you, its light flaring and going out. COMING BACK, over the last PUFF_GROW_S of its
+## respawn: small and wrinkled, swelling round, its light coming back with it, the eye opening last (a blink as it's
+## ready). It throws only once whole, on the same clock as before (row.back).
+const PUFF_POP_S := 0.2
+const PUFF_GROW_S := 1.2
+const PUFF_SKIN := Vector3(0.95, 0.28, 0.7)  # the burst skin's size against the whole ball's
+const PUFF_LIGHT := 1.3
+
+
+func _frame_puffs() -> void:
+	for row in puffs:
+		var ball: Node3D = row.get("vis")
+		if ball == null or not is_instance_valid(ball) or not ball.is_visible_in_tree():
+			continue
+		var rest_s: Vector3 = row.rest_scale
+		var rest_p: Vector3 = row.rest_pos
+		var r := float(row.def.r)
+		var t := peak.clock - float(row.popped)
+		var back := float(row.back)
+		var sc := Vector3.ONE
+		var light := 1.0
+		if back < 0.0 and t > PUFF_POP_S:
+			sc = Vector3.ONE  # whole
+		elif t >= 0.0 and t < PUFF_POP_S:
+			var k := t / PUFF_POP_S
+			if k < 0.4:
+				sc = Vector3.ONE * lerpf(1.0, 1.14, k / 0.4)  # swells
+				light = lerpf(1.0, 1.6, k / 0.4)
+			elif k < 0.6:
+				sc = Vector3(1.16, 0.72, 1.14)  # the eye snaps shut
+				light = 2.4
+			else:
+				if not bool(row.get("burst", false)):
+					row["burst"] = true
+					var d: Vector2 = row.get("dir", Vector2.UP)
+					burst(Peak.v2(row.def.at) + d * r * 0.6, "eye_spores" if row.has("glow") else "spores", 1.1, d, 0.6)
+				var e := (k - 0.6) / 0.4
+				sc = Vector3(1.16, 0.72, 1.14).lerp(PUFF_SKIN, sqrt(e))  # bursts flat onto its neck
+				light = lerpf(2.6, 0.0, e)  # the light flares and goes out
+		elif back >= 0.0 and peak.clock < back - PUFF_GROW_S:
+			sc = PUFF_SKIN  # a collapsed skin in the hollow
+			light = 0.0
+			row["burst"] = false
+		elif back >= 0.0:
+			var g := clampf(1.0 - (back - peak.clock) / PUFF_GROW_S, 0.0, 1.0)
+			var grow := smoothstep(0.0, 1.0, minf(g / 0.85, 1.0))
+			var wr := (1.0 - grow) * 0.12  # wrinkled while small: lumps that settle as it swells
+			sc = PUFF_SKIN.lerp(Vector3.ONE, grow) * 0.55 + Vector3.ONE * 0.45 * grow
+			sc += Vector3(sin(g * 31.0), sin(g * 23.0 + 1.0), sin(g * 17.0 + 2.0)) * wr
+			if g > 0.85:
+				sc.y *= lerpf(0.75, 1.0, (g - 0.85) / 0.15)  # the eye opens last: a blink as it's ready
+			light = grow
+		ball.scale = Vector3(rest_s.x * sc.x, rest_s.y * sc.y, rest_s.z * sc.z)
+		ball.position = rest_p + Vector3(0.0, -r * (1.0 - sc.y) * 0.55, 0.0)  # (it sinks onto its neck as it goes flat)
+		if row.has("glow"):
+			var glow: OmniLight3D = row.glow
+			glow.visible = light > 0.01
+			glow.light_energy = PUFF_LIGHT * light
 
 
 func _tick_strikes(c: Climber) -> void:
@@ -1248,6 +1310,7 @@ func _bolt(row: Dictionary, tip: Vector2) -> void:
 
 func frame(_delta: float, _cam: Camera3D) -> void:
 	_frame_bounces(_delta)
+	_frame_puffs()
 	_frame_jaws(_delta)
 	_frame_void(_delta, _cam)
 	_frame_drips()
@@ -2252,6 +2315,7 @@ const BURSTS := {
 	"drops": [Color("#BFE4F6"), 0.5, 8, 0.6, 0.6, 2.0, Vector3(0, -6.0, 0), 50.0, false],
 	"frost": [Color("#DFF4FF"), 0.5, 18, 0.7, 0.8, 2.6, Vector3(0, -2.0, 0), 80.0, false],
 	"void": [Color("#160C20"), 3.4, 18, 1.0, 0.6, 2.2, Vector3(0, -2.5, 0), 70.0, true],  # (the temple's void: a dark gulp)
+	"eye_spores": [Color("#C9C45A"), 0.8, 22, 1.1, 1.0, 3.2, Vector3(0, 0.8, 0), 70.0, false],  # (an eye puffball's: green-gold, note 197)
 }
 
 
