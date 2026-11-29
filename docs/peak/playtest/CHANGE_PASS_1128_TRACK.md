@@ -179,6 +179,27 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
 
+## Round three, landed (11-29 evening; none framed yet)
+
+- **CODE:**
+  - 178's faded odometer draws only its window digits (a1111f69). The HUD tip probe was fixed (95e0e756): it was a probe fault, not a HUD bug.
+  - 209: the eyes slide across and up separately, with a scale (e2149dd8).
+- **a3:**
+  - 179: the a3 floor draws west of the hole (0161c9c4); st's cave window widened to -495 (3cd7dd09).
+  - Makers: 179's `gruta_west_wall` (the rind rings and white L) and 186's `gruta_well_wall_west` (its flat near-black west side is the R8 band, proved by `tests/peak_a3_band_probe`).
+- **a4:**
+  - 198: bent roots hold the vines, at uneven spacing (a775950a).
+  - 189: every bounce cap is a smooth domed cap with round warts (b2836860).
+  - Still open: 199's white line (st solid 68 is already at 363.2, so the cause is elsewhere; COURSE-a4 is probing) and 192's cyan ring (the hut's maker).
+- **a5:**
+  - 7b9d0ea0:
+    - 212: the hall torch light that burnt the shaft into bands is removed;
+    - 214: the heads vary and one torch is gone;
+    - 209 is wired.
+  - 870c02cf: 203's teeth are carved one by one.
+  - Still open: 205's heads (maker).
+  - **213 is left as Parker's design:** the teeth pop up on the top 180 degrees and sink on the bottom. Teeth all the way round would make the bottom ones holds, so that is his call.
+
 ## Scene review r2, a4 and a5 (11-29 afternoon; SHEET_a4_r2 79ef1c29, SHEET_a5_r2 ecd9bedf, motion rows 7c5d0642)
 
 - **Passed at 9:**
