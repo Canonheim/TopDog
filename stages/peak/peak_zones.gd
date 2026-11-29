@@ -430,7 +430,7 @@ func _lock_vis(a: Dictionary, z: Dictionary, root: Node3D) -> Node3D:
 	# the front: x0 .. x1, 0 .. 1 high, stretched to the level every tick
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var still := Color(0.5, 1.0 if bool(z.get("rings", true)) else 0.0, 0.0, 1.0)  # (no current, a still patch: the body shader's vertex colour)
+	var still := Color(0.5, 1.0 if bool(z.get("rings", false)) else 0.0, 0.0, 1.0)  # (no current, a still patch: the body shader's vertex colour; its rings are gone, note 170)
 	var steps := maxi(1, int(ceil((x1 - x0) / 0.5)))
 	for i in steps:
 		var xl := lerpf(x0, x1, float(i) / steps)
