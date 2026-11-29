@@ -515,8 +515,12 @@ A.mover("altar_cross", (-318.0, 474.4), _cross, {"type": "spin", "rpm": 6.4, "ph
 WALL_X = -312.72
 for y in (469.4, 470.8, 472.2):
     A.hold(WALL_X, y, 0.25, "stone", skin="templo_peg")
+# THE CRACKED PEGS GIVE 1.15 s (note 218: with "Cracked pegs only" they must be beatable; the brittle kind gives 0.8; regrow
+# unchanged, 8 s). For Parker to tune in play: tests/peak_a5_pegs_probe's hands-only climber still can't make a 1.3 m step from
+# a hang at any break time (its hand stops 0.56 m short), so the probe doesn't settle it.
+PEG_HOLD = {"type": "crumble", "t": 1.15, "respawn": 8.0}
 for y in (473.6, 474.9, 476.2, 477.5, 478.8):
-    A.hold(WALL_X, y, 0.22, "brittle", skin="templo_peg_cracked")
+    A.hold(WALL_X, y, 0.22, "brittle", hold=dict(PEG_HOLD), skin="templo_peg_cracked")
     A.deco("templo_peg_cracked", WALL_X, y, z=0.0, size=(0.38, 0.44, 2.4), tone="stone", skin=True)
 m510 = [["reach", [-314.4, 468.9], [WALL_X, 469.4]]]
 ys = [469.4, 470.8, 472.2, 473.6, 474.9, 476.2, 477.5, 478.8]
