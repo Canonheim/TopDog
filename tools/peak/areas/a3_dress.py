@@ -304,7 +304,7 @@ def dress(A):
     # face of the biggest crystal in the cave, scored with long pale scratches all running down.
     # (the floor and the west wall a step off a2's dam roof under them, whose top and front shared their planes: SEAM, 11-29)
     skin("gruta_floor_west", -462.0, -455.98, 173.03, 176.03, tone="rock", z=-0.02)    # the frog's room's floor on its top
-    skin("gruta_floor", -449.02, -410.28, 173.0, 176.0, tone="rock")        # with the drift of chips at its east end (3.1)
+    skin("gruta_floor", -449.02, -410.28, 173.012, 176.012, tone="rock")        # with the drift of chips at its east end (3.1) (1.2 cm up: its underside shared a2's dam roof's, SEAM 11-29)
     # The floor's broken front carried on east under La Rampa's foot, in front of a2's roof front (a flat grey
     # box at 3.1's bottom right: the crystal cave's pass, 11-25). Foreground, inside solid rock: nothing walks there.
     A.deco("gruta_floor_front_east", -405.74, 172.6, z=1.30, size=(9.08, 3.39, 0.20), tone="rock")
@@ -328,7 +328,9 @@ def dress(A):
     wall("gruta_geoda_back_wall", -428.5, -404.0, FLOOR, 232.4)      # 3.4 and the west of 3.5: the nest's wall
     wall("gruta_agujas_back_wall", -404.0, -372.0, 180.4, 248.5)     # 3.5 and 3.6: the bay, so deep it is dark, the crack climbing its top
     wall("gruta_pendulo_back_wall", -372.0, -340.0, 202.8, 262.0)    # 3.7 and the west of 3.8
-    wall("gruta_columna_back_wall", -340.0, -306.0, 225.2, 278.0)    # 3.8 to 3.10: open round the column, the door cut in its east end
+    # 3.8 to 3.10: open round the column, the door cut in its east end; re-landed 11-29 (note 187) with a groove per
+    # turning disc, so it is 10.1 deep now (z -1.25 .. -11.35), its origin where it was
+    A.deco("gruta_columna_back_wall", -323.0, 225.2, z=-5.125, size=(34.0, 52.8, 10.1), tone="back2")
 
     # ============================================================ 3.0 La Geoda de la Rana
     # The frog's room (FOR THE AREA FILE 6a): the inside of a geode 2.9 m across that sat whole in
@@ -614,15 +616,12 @@ def dress(A):
     # behind you and going up to the roof, a dim light running up inside it, worn into a shallow
     # waist polished mirror-bright where each collar rides (252.8, 257.6, 262.4).
     A.deco("gruta_column", -328.0, round(slide_y(-328.0), 2), z=-5.05, size=(2.6, 44.4, 2.6), tone="back")
-    # The three collars: flat rings of clear indigo glass 7.6 m across with a hole 3.2 m, hanging
-    # askew round the column at 20 degrees (note 187: flattened from 32, so the turning discs' spikes
-    # clear each other), high side west, east, west (the zigzag); the nearest edge just behind the play
-    # space, at -1.25 (origin: the ring's centre, on the column's axis). Still: the turning disc with its
-    # spikes fixed on its rim is the disc maker's (note 187).
-    for y, side in _COLLARS:
-        A.deco("gruta_collar", -328.0, y, z=-5.05, rot=round(20.0 * side, 2), size=(7.6, 0.5, 7.6), tone="back")
-    # The three hand-off holds (a3.py's HANDOFF): the tips of thin crystals grown out of the column (their
-    # crystals the disc maker's: until they land, the nubs alone).
+    # (Note 187: the three collars are the turning discs now, `gruta_collar_disc` with its eight spikes, drawn and
+    # driven by a3.py's spike_disc; the still rings, `gruta_collar`, are gone.)
+    # The three crystals the hand-off nubs are the tips of, grown out of the column (one model, origin the middle
+    # collar's hub; not a skin).
+    A.deco("gruta_nub_reach", -328.0, 257.6, z=-5.05, rot=0.0, size=(8.85, 11.09, 4.32), tone="crystal")
+    # The three hand-off holds (a3.py's HANDOFF): the nubs, the tips of `gruta_nub_reach`'s crystals.
     for x, y in ((-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)):
         skin("gruta_nub", round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
     # The two shelves (skins): wide flat crystals grown out of the wall like balconies, frosted on

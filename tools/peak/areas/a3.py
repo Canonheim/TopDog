@@ -524,7 +524,7 @@ beetle("beetle2", -319.1, -313.4, TROUGH_Y, phase=1.7, cool=4.0)
 # and the hand-offs 2.4 m apart: too far for a reach, so each hand-off (and the first reach off R8) has a
 # hold beside it, a little to the side of the crossings' ends, so the next spike to come by never runs into
 # a climber hanging there. The turning disc's hold is the spike while it is on the front half; until the
-# disc's model lands the spikes are path movers on the play plane, as before.
+# disc's model lands the spikes are path movers on the play plane, as before. (It landed 11-29: below.)
 COL_X, COL_Z = -328.0, -5.05
 COLLAR_Y = (252.8, 257.6, 262.4)      # the hubs, on the column's axis (its waists)
 COLLAR_SLANT = 20.0                    # degrees; high end west, east, west
@@ -537,20 +537,14 @@ for _c, _y in enumerate(COLLAR_Y):
     if _c == 1:
         _e, _w = (COL_X - _dx, _y - _dy), (COL_X + _dx, _y + _dy)
     CROSS.append((tuple(round(v, 3) for v in _e), tuple(round(v, 3) for v in _w)))
-SPIKE_SPEED = math.dist(*CROSS[0]) / 10.0  # 10 s a crossing (the disc's 70 degrees of a 50.8 s turn)
-PAIR_GAP_S, TURN_S, COLLAR_LAG_S = 12.7, 4 * 12.7, 8.0
-TRAIL_S = 1.3 / SPIKE_SPEED  # the pair's second spike, 1.3 m behind the first (13 degrees round the disc)
-for c, (lo, hi) in enumerate(CROSS):
-    for p in range(4):
-        for k, lag in enumerate((0.0, TRAIL_S)):
-            start = c * COLLAR_LAG_S + p * PAIR_GAP_S + lag
-            A.mover("pua%d_%d%s" % (c + 1, p + 1, "ab"[k]), lo, [(ngon(0, 0, 0.22, 6), "crystal")],
-                    {"type": "path", "pts": [list(lo), list(hi)], "speed": round(SPIKE_SPEED, 4), "mode": "wrap",
-                     "wait": round(TURN_S - 10.0, 3), "phase": round(-start, 3)},  # (no blink, no emerge: a waiting
-                    # wrap mover is not solid, 429cc668, so nothing is held at the high end while it is round behind)
-                    model="gruta_collar_spike")  # (its tip the hold, running back into its collar)
-# The hand-off holds: the tips of three thin crystals grown out of the column (the disc maker's), each 0.8 m
-# clear of both discs' planes. One off R8 to the first spike, one at each corner.
+# (CROSS: where each disc's spikes cross the play plane, low end to high, about 10 s of a 50.8 s turn: the route's rides)
+# THE DISCS (the maker's `gruta_collar_disc`, landed 11-29; the engine's spike discs, c42d4daa): each call draws
+# its turning disc and drives its eight spikes' holds from the same clock (they cannot drift apart). Collar 2 is
+# turned 200 degrees (its high end east) and runs the other way; collar c's spikes are 8 s behind collar c - 1's.
+for _c, _y in enumerate(COLLAR_Y):
+    A.spike_disc("columna%d" % (_c + 1), (COL_X, _y, COL_Z), 200.0 if _c == 1 else -COLLAR_SLANT, _c)
+# The hand-off holds: the tips of three thin crystals grown out of the column (`gruta_nub_reach`, the dress's),
+# each 0.8 m clear of both discs' planes. One off R8 to the first spike, one at each corner.
 HANDOFF = [(-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)]
 for hx, hy in HANDOFF:
     A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")
