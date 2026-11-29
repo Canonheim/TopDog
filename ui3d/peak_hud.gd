@@ -646,6 +646,8 @@ func _tick_see_through(delta: float) -> void:
 			g["gis"] = gis
 			# (its box on the screen is the case's, not the reel's digits': they are hidden while it is faded, and a
 			# box that shrank with them let go of the body behind it, and the odometer blinked)
+			gis.erase(_reel_mask_mi)  # (the reel's mask writes depth only: never faded)
+			g["gis"] = gis
 			var boxed: Array = []
 			for gi in gis:
 				var up: Node = (gi as Node).get_parent()
@@ -709,6 +711,57 @@ func _hide_reel() -> void:
 			if not show:
 				n += 1
 	reel_hidden = n
+
+
+## EACH REEL CLIPPED TO ITS WINDOW (note 178, the scene review r2: mid-roll the last reel's 7 dropped a hair below
+## the window's bottom edge). An unseen mask round every window, just in front of the digits: it writes depth and
+## nothing else, and is drawn after the case and before the digits (render priority 1, theirs 2), so whatever of a
+## rolling digit is outside its window fails the depth test there and is not drawn, the case solid or faded. The
+## windows are the kit case's (hud_odometer: 0.30 wide round each drum, y -0.10 .. 0.10, the face at z 0.25; its
+## frame's front at 0.30): the mask lies at z REEL_MASK_Z, between the digits' fronts (the drum's radius, 1.02 x 0.24)
+## and the frame's.
+const REEL_WIN_HALF := Vector2(0.15, 0.10)  # the kit case's window round each drum (its own metres)
+const REEL_MASK_Z := 0.27
+const REEL_MASK_OUT := 0.3  # how far above and below the window it reaches (past the drum's rim)
+var _reel_mask_mi: MeshInstance3D = null
+
+
+func _reel_mask(box: Node3D, wheels: Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var z := REEL_MASK_Z
+	for w in wheels:
+		var cx := (w as Node3D).position.x
+		var hx := REEL_WIN_HALF.x
+		var hy := REEL_WIN_HALF.y
+		var o := REEL_MASK_OUT
+		# above and below the window, as wide as it (a digit is narrower than its window: nothing to cut at the sides,
+		# and nothing beside the windows, the case's "m" among them, is ever behind the mask)
+		for r: Rect2 in [Rect2(cx - hx, hy, 2.0 * hx, o), Rect2(cx - hx, -hy - o, 2.0 * hx, o)]:
+			var a := Vector3(r.position.x, r.position.y, z)
+			var b := Vector3(r.end.x, r.position.y, z)
+			var c := Vector3(r.end.x, r.end.y, z)
+			var d := Vector3(r.position.x, r.end.y, z)
+			for v: Vector3 in [a, b, c, a, c, d]:
+				st.add_vertex(v)
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;
+render_mode unshaded, depth_draw_always, cull_disabled, shadows_disabled;
+void fragment() {
+	ALBEDO = vec3(0.0);
+	ALPHA = 0.0;
+}
+"
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.render_priority = 1
+	var mi := MeshInstance3D.new()
+	mi.name = "reel_mask"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	box.add_child(mi)
+	_reel_mask_mi = mi
 
 
 ## The screen box round every drawn part in `gis` (px).
@@ -851,6 +904,7 @@ func _build_altimeter() -> void:
 	_odo = box
 	for w in wheels.slice(0, 4):
 		_drums.append(_dress_drum(w as Node3D))
+	_reel_mask(box, wheels.slice(0, 4))
 	# Below the trailhead (the mine's sump): a minus in the left drum's window (-028).
 	_first_digits = (_drums[0] as Node3D).get_node("digits") as Node3D
 	_minus = LuchaKit.text3d("−", 0.26 * ODO_S, LuchaKit.GOLD, 0.0, 2)

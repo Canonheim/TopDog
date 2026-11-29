@@ -70,6 +70,9 @@ func _ready() -> void:
 	main.screen = "hud"
 	var cam: Camera3D = main.cam
 	await _wait(0.3)
+	var mask := hud._reel_mask_mi
+	var mb := mask.get_aabb() if mask != null else AABB()
+	_check("each reel is clipped to its window: the depth-only mask lies above and below the windows, in front of the digits, never faded", mask != null and mask.mesh.get_faces().size() == hud._drums.size() * 2 * 2 * 3 and mb.position.z > 0.25 and mb.position.z < 0.3 and mask.transparency == 0.0 and (mask.material_override as ShaderMaterial).render_priority < 2, "%s" % mb)
 	var solid: Array = _reel(hud)
 	_check("solid, every drum draws all its digits (the case hides the rest)", int(solid[0]) == 10 * hud._drums.size() or int(solid[0]) == 10 * (hud._drums.size() - 1), "%d drawn" % int(solid[0]))
 	var box := hud.see_rect("odometer")
@@ -96,6 +99,7 @@ func _ready() -> void:
 	_check("faded, the drums turning still show nothing outside their windows", worst == 0, "%d at worst" % worst)
 	await _hold(hud, false, 1500)
 	var back: Array = _reel(hud)
+	_check("faded and back, the mask stayed unfaded (depth only)", mask != null and mask.transparency == 0.0, "")
 	_check("clear of it, solid again with every digit drawn", hud.see_alpha("odometer") >= 0.999 and hud.reel_hidden == 0 and int(back[0]) == int(solid[0]), "%.2f, %d drawn" % [hud.see_alpha("odometer"), int(back[0])])
 	print("PEAK HUD REEL RESULT fails=", fails)
 	get_tree().quit(mini(fails, 100))
