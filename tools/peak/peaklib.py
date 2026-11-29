@@ -493,6 +493,31 @@ class Area:
                                        math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))), kind))
         return self.mover(mid, at, shapes, {"type": "spin", "rpm": _f(rpm), "phase": _f(phase)}, **kw)
 
+    def roller(self, mid, start, end, r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9, reset=12.0, kind="stone",
+               disc_kind="wet", **kw):
+        """A ROLLING GEAR (Parker 11-28, a5: "a gear that rotates once you get on it, starting on the right, it moves
+        to the left, transporting you. The teeth of the gears though only pop up on the upper 180 degrees, and sink
+        into the gear on the bottom 180 degrees, and the middle is not grabbable"). A disc of `disc_kind` (slick: it
+        can't be held) of radius r, rolling from `start` to `end` (its middle's path) at `speed` m/s once a hand
+        takes one of its teeth, and home again `reset` s after it has arrived and been let go. It turns as it rolls
+        (on its teeth's tips: `roll`), so going west it turns counter-clockwise and its top runs west twice as fast
+        as its middle: a rider climbs back east over the top against the turn to stay on. Its `teeth` (w across,
+        h out of the rim, of `kind`) stand out only over its upper half; each sinks into the disc as it passes
+        below the middle, letting go of whatever held it, and comes out again as it rises (the engine's
+        "teeth")."""
+        m = self.mover(mid, start, [(ngon(0, 0, r, 28), disc_kind)],
+                       {"type": "path", "pts": [_pt(start), _pt(end)], "speed": _f(speed), "mode": "once", "trigger": "grab",
+                        "reset": _f(reset), "roll": _f(r + tooth[1])}, **kw)
+        m["teeth"] = []
+        step = 360.0 / teeth
+        for i in range(teeth):
+            a = (i + 0.5) * step  # (none sits on the line where they come and go)
+            rc = r + tooth[1] / 2.0 - 0.05
+            pts = box_pts(math.cos(math.radians(a)) * rc, math.sin(math.radians(a)) * rc, tooth[0], tooth[1] + 0.1, a - 90.0)
+            m["teeth"].append({"pts": _pts(ccw(pts)), "kind": kind, "a": _f(a), "h": _f(tooth[1])})
+        assert kind in KINDS and disc_kind in KINDS
+        return m
+
     def pendulum(self, mid, pivot, length, amp, period, phase=0.0, bob=(1.2, 0.5), kind="iron", rod=0.14, rod_kind=None,
                  rod_solid=True, **kw):
         """A swinging arm hung from `pivot`: a rod `length` long with a bob (w, h) at its end.

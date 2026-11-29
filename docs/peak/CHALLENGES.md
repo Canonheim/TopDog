@@ -99,7 +99,7 @@ Teaches: timing on machines. Ends at the well's mouth, the third crossing.
 | 5.4 | Engranajes | Four meshing gears, each turning against the last. The teeth are holds. | D3 | B |
 | 5.5 | El Salón de los Campeones | The First Top Dog's three champions in stone, each holding his belt up over the hall. Catch a belt's hanging end, go along it, and fling from its other end to the next: 6.6 m, then 9.3 m. F3. (Remade 11-28.) | D4 | A |
 | 5.6 | Incensarios | Three swinging censers, out of step with each other. | D4 | A |
-| 5.7 | El Contrapeso | Two linked slabs. Stand on one and it sinks while the other rises; fling to the high one before they level. | D3 | B |
+| 5.7 | El Engranaje | Up the chain from the censers onto a stone gear 5 m across. Take a tooth and it rolls west 45 m over the open great hall, turning as it goes; its teeth stand out only over its top half and sink into it as they pass below the middle, and its disc can't be held. Climb back over the top against the turn the whole way, and step off at the far end onto the exit ledge. (Remade 11-28, for the gallery and El Contrapeso.) | D4 | A |
 | 5.8 | La Serpiente | A stone serpent whose back ripples along its length. Cross 20 m of it. | D3 | B |
 | 5.9 | Bloques Fantasma | Blocks that slide out of the wall and back on a drum beat. Four beats, five blocks. | D4 | B |
 | 5.10 | El Altar | A shaft swept by a great turning cross. Climb between its arms. | D4 | B |

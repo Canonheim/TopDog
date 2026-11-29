@@ -7,8 +7,8 @@ The plan (x negative = west, into the mountain):
   THE WORKS   y 396..430   the piston shaft (5.3) and the gear room (5.4), far west
   GREAT HALL  y 430..450   the champions (5.5) and the censers (5.6), heading back east
                            over the open lower hall (its slanted floor gone, 11-27)
-  GALLERY     y 453        the walk west along the hall's roof (the breath)
-  UPPER WORKS y 453..473   the counterweight (5.7), the serpent (5.8), the phantom
+  THE GEAR    y 450..455   the chain up from the censers, then the rolling gear west (5.7)
+  UPPER WORKS y 455..473   the serpent (5.8), the phantom
                            blocks (5.9), heading east again
   THE ALTAR   y 469..480   the turning cross (5.10), then the well room (5.11)
 In a side view nothing can stand on a slope without damming it, so the stairs and the mask
@@ -100,17 +100,8 @@ A.solid([(-309.1, 474), (-306, 474), (-306, 479.3), (-309.1, 479.3)], "wet", ski
 A.solid([(-366.5, 400), (-357.2, 400), (-357.2, 429.0), (-360.2, 429.0), (-360.2, 411.2), (-366.5, 411.2)], "wet", skin="templo_pier")  # the pier + the gear room's east wall
 A.ledge(-368.2, -360.2, 412.0, "stone", t=0.9, skin="templo_pier_cornice")    # R3: the pier's top and its cornice (the shaft's last step)
 A.ledge(-365.0, -353.0, 430.0, "stone", t=1.0, skin="templo_balcony")    # the hall's west balcony
-# The hall's roof / the gallery's floor, with two light slots you step over (a look down at the champions).
-for (x0, x1), _gs in zip(((-352.0, -338.0), (-336.6, -328.0), (-326.6, -312.8)), "abc"):
-    A.solid([(x0, 450.0), (x1, 450.0), (x1, 452.5), (x0, 452.5)], "wet", skin="templo_gallery_floor_" + _gs)
-    A.ledge(x0, x1, 453.0, "stone", t=0.5, skin="templo_gallery_floor_" + _gs)
-# THE SLOTS' INSIDES CAN'T BE HELD (Parker 11-12: "make the insides of little pitfalls like
-# this not grabbable so pits are actually an issue"). The floor is holdable stone on every
-# face, its ends included, so a climber who dropped into a slot stuck to its sides and
-# climbed out. Each side is lined slick from the slot's foot to 7 cm under the lip: the
-# floor's top, right up to the edge, still saves a hand that catches it.
-for x, d, _gs in ((-338.0, 1, "a"), (-336.6, -1, "b"), (-328.0, 1, "b"), (-326.6, -1, "c")):
-    A.solid([(x, 450.0), (x + 0.08 * d, 450.0), (x + 0.08 * d, 452.93), (x, 452.93)], "wet", skin="templo_gallery_floor_" + _gs)
+# (The hall's roof, the gallery's floor with its two light slots, is gone: Parker 11-28, "this area is weak, lets
+# replace it with a gear". The rolling gear carries you west over the open hall now: 5.7 below.)
 # The upper works' spine: the serpent's head ledge, the phantom ramp, the altar's threshold.
 A.solid([(-344, 457.5), (-323.5, 457.5), (-323.5, 467.7), (-331.5, 467.7), (-340, 461.7), (-340, 461.1), (-344, 461.1)], "wet",
         skin="templo_stair_ramp")
@@ -371,12 +362,51 @@ A.challenge("5.6", "Incensarios", (-331.5, 440.9), 4, "A", moves=[   # (on El Gi
     ["fling", [-318.0, 442.2], [-312.8, 443.6], "F2"]])
 A.cam((-366, 428, -350, 458), half_h=13.0, bias=(0.0, -6.0))
 
+# ================================================================ the chain (the breath) and 5.7 El Engranaje
+# From the east balcony a chain hangs in the shaft beside the well wall: climb it 10 m to the gear. (It and
+# the counterweight were lost by mistake with the champions' remake, 34aeff95; the chain is back.)
+A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")
+# EL ENGRANAJE (Parker 11-28: "a gear that rotates once you get on it, starting on the right, it moves to the
+# left, transporting you. The teeth of the gears though only pop up on the upper 180 degrees, and sink into
+# the gear on the bottom 180 degrees, and the middle is not grabbable. This means you will have to climb along
+# the gear as it moves accross to the left of the temple to get to the next area"). A stone gear 5 m across,
+# its axle running in a slot in the upper works' back wall, over the open great hall. Take a tooth from the
+# chain and it starts rolling west, 45 m to the far end at 0.9 m/s, turning counter-clockwise as it goes: its
+# top runs west under you, its teeth sink as they pass over its west side, so you climb back east over the
+# top, tooth to tooth, the whole way. At the far end it stops by the exit ledge under the serpent's tail; it
+# rolls home 12 s after you let go. A fall from it goes down through the great hall: onto the west balcony at
+# its far end, through to the platform hall and the void anywhere else.
+GEAR_Y = 452.4               # its axle (its teeth's tips 454.9 at the top; the censer's pivot at 449.8 under it)
+GEAR_FROM, GEAR_TO = -314.2, -359.6
+A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9,
+         reset=12.0, kind="stone", disc_kind="wet")
+A.solid([(-362.4, GEAR_Y - 0.22), (-311.2, GEAR_Y - 0.22), (-311.2, GEAR_Y + 0.22), (-362.4, GEAR_Y + 0.22)], "iron",
+        ghost=True, z=(-1.6, -1.3))                                                     # the axle's slot in the back wall
+A.solid([(-320.35, 449.75), (-319.65, 449.75), (-319.65, 451.0), (-320.35, 451.0)], "iron", ghost=True,
+        z=(-1.15, -0.75))                                                               # the censer's bracket, out of the wall
+A.ledge(-366.0, -362.3, 455.0, "stone", t=0.8, skin="templo_exit_ledge")               # XL: the exit ledge
+_ga = [(i + 0.5) * 360.0 / 14 for i in range(14)]   # the teeth's angles at rest
+
+
+def _tooth(cx, i):
+    rc = 2.0 + 0.55 / 2 - 0.05
+    return [round(cx + rc * math.cos(math.radians(_ga[i])), 2), round(GEAR_Y + rc * math.sin(math.radians(_ga[i])), 2)]
+
+
+A.challenge("5.7", "El Engranaje", (-311.2, 454.8), 4, "A", moves=[
+    ["reach", [-311.2, 454.8], _tooth(GEAR_FROM, 1)],                       # off the chain onto its east teeth: it starts
+    ["reach", _tooth(GEAR_FROM, 1), _tooth(GEAR_FROM, 2)],                  # up over the top, against the turn ...
+    ["reach", _tooth(GEAR_FROM, 2), _tooth(GEAR_FROM, 3)],
+    ["reach", _tooth(GEAR_TO, 3), _tooth(GEAR_TO, 4)],                      # ... 45 m of it, to the far end
+    ["reach", _tooth(GEAR_TO, 4), [-362.3, 455.0]]])                        # onto the exit ledge
+A.cam((-362.5, 449.0, -312.8, 458.0), half_h=6.0, bias=(-2.5, 0.0))       # on the gear: the way west ahead of you
+
 # ================================================================ 5.8 La Serpiente
 # Up the serpent's tail (a chain) to its tail ledge, then 20 m along its back: nine
 # vertebrae, each rising and falling 3 m on a 4 s beat, half a second behind the one
 # before, so a wave runs along it. Three slick fangs hang from the roof: under a fang
-# there is room only when the vertebra below is in its trough. Below is the 5.7 shaft
-# and the gallery (7 m): back to the counterweight (B).
+# there is room only when the vertebra below is in its trough. Below is the gear's line and the great
+# hall: a fall lands on the champions' west balcony (B).
 A.ledge(-366.0, -364.0, 460.2, "stone", t=0.6, skin="templo_tail_ledge")               # SL: the tail ledge
 A.rope("serpent_tail", (-363.5, 459.9), 4.5, kind="chain")
 SERP = [-362.0 + 2.0 * i for i in range(9)]
@@ -516,7 +546,7 @@ for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0),
              (-360.0, 399.2), (-369.3, 398.5), (-369.3, 406.5),                        # under the pier, the shaft
              (-372.8, 418.0), (-362.2, 426.5),                                         # the gears
              (-362.5, 433.5), (-349.5, 441.5), (-338.0, 442.5), (-311.0, 446.8),       # the hall (the champions' gaps, 11-28)
-             (-320.0, 455.4), (-334.0, 455.4), (-347.0, 455.4),                        # the gallery
+             (-320.0, 456.6), (-334.0, 456.6), (-347.0, 456.6),                        # the gear's line (on the back wall)
              (-364.8, 457.6), (-356.0, 465.2), (-345.5, 465.2),                        # counterweight, serpent
              (-335.5, 471.0), (-327.0, 471.5), (-311.0, 482.4)):                       # blocks, altar, exit
     torch(x, y)
@@ -542,7 +572,6 @@ for _fx in (-360.0, -354.0, -348.0):
 # ---- cameras for the rest (the flings have their own above)
 A.cam((-374.5, 396, -366.5, 412), half_h=6.5)                # the pistons
 A.cam((-374.5, 412, -360, 434), half_h=7.5)                  # the gears
-A.cam((-352, 452, -312.8, 457.5), half_h=5.0)                # the gallery
 A.cam((-312.8, 443, -309, 457), half_h=7.0, bias=(-2.0, 0.0))  # the chain
 
 # ================================================================ the dress (the modelling run's)
@@ -551,13 +580,8 @@ for x, y in a5_dress.ALTAR_LIGHTS:  # the altar's bowl and the sacrifice stone's
     A.light(x, y, color="#FF9040", rng=5.0, energy=1.0, flicker=True)
 for x, y in a5_dress.FROG_LAMPS:  # the frog's two small lamps
     A.light(x, y, color="#FFB860", rng=3.0, energy=0.6, flicker=True)
-# (a5_dress item 8: the two pan hangers ride their pans)
-A.follow("templo_pan_hanger", (-354.8, 454.6), "cw_a", "ride")
-A.follow("templo_pan_hanger", (-360.75, 451.6), "cw_b", "ride")
-# The scale's beam tips with its pans (east end 3 m up at rest, 5.95 m between the pans), the
-# gullet's counterweight goes down as the jaw comes up (its chain stretching), and the drum's
-# mallet lifts before each count of the blocks' bar and strikes on it, hardest on the first.
-A.follow("templo_scale_beam", (-357.78, 456.0), "cw_a", "tip", rise=3.0, span=5.95)
+# (The scale and its pans went with the counterweight: the gear runs where they hung.) The drum's mallet lifts
+# before each count of the blocks' bar and strikes on it, hardest on the first.
 A.follow("templo_mallet_arm", a5_dress.MALLET, None, "mallet", period=5.0, count=COUNT, lift=0.8)
 
 # The engine's `cycle` clock reads t + phase (a phase ADVANCES a mover). This file was

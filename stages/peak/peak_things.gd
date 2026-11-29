@@ -185,6 +185,27 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		nodes.append(ab)
 	if nodes.is_empty():
 		return
+	# A ROLLING GEAR'S TEETH (Parker 11-28; peaklib roller()): each its own body with its own drawn piece, so each
+	# can sink into the disc and come out again on its own (_tick_teeth).
+	var teeth: Array = []
+	for tdef in def.get("teeth", []):
+		var tb := AnimatableBody3D.new()
+		tb.sync_to_physics = false
+		tb.collision_layer = Climber.LAYER_WORLD
+		tb.collision_mask = 0
+		var tpm := PhysicsMaterial.new()
+		tpm.friction = 1.0
+		tb.physics_material_override = tpm
+		peak._add_shapes(tb, peak._pts(tdef.pts), -Peak.HALF, Peak.HALF)
+		tb.position = Vector3(home.x, home.y, 0)
+		root.add_child(tb)
+		Climber.sync_server(tb)
+		var tmesh := _shapes_mesh(a, [tdef])
+		tb.add_child(tmesh)
+		var ta := deg_to_rad(float(tdef.a))
+		teeth.append({"node": tb, "mesh": tmesh, "a": ta, "h": float(tdef.h), "dir": Vector3(cos(ta), sin(ta), 0.0),
+			"ext": 1.0 if sin(ta) > TOOTH_UP else 0.0, "solid": true})
+		nodes.append(tb)
 	var vis: Node3D = Peak.kit(str(def.model)) if def.has("model") else null
 	if vis == null:
 		vis = _shapes_mesh(a, def.shapes, str(def.get("look", "")) == "matte")
@@ -212,6 +233,8 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var m := {"id": str(def.id), "def": def, "area": str(a.id), "home": home, "nodes": nodes, "vis": vis, "mo": mo, "type": str(mo.type),
 		"offset": Vector2.ZERO, "angle": 0.0, "lo": lo, "hi": hi, "run": false, "dist": 0.0, "v": 0.0, "arrived": -1.0,
 		"board_t": 0.0, "tip_t": -1.0, "prog": 0.0, "prev": home, "speed": 0.0, "active": true}
+	if not teeth.is_empty():
+		m["teeth"] = teeth
 	if def.has("string"):
 		# A KITE'S STRING (a10_dress 6e): a dark thread from the kite's back to its reel behind, drawn
 		# each frame as the kite flies; never solid.
@@ -1578,6 +1601,28 @@ func _release_from(nodes: Array) -> void:
 			c.limbs[i].regrip = 0.3
 
 
+## THE TEETH COME AND GO (Parker 11-28, a5's rolling gear: "The teeth of the gears though only pop up on the
+## upper 180 degrees, and sink into the gear on the bottom 180 degrees"). A tooth over the gear's middle stands
+## out; once it turns below the middle it sinks into the disc (its piece drawn sliding in, its body no longer
+## there to hold, a hand on it let go) and it comes out again as it rises past the middle on the other side.
+const TOOTH_UP := 0.02  # (sin of its angle above the middle: just over it, so a tooth level with the hub is in)
+const TOOTH_RATE := 7.0  # 1/s: how fast one pops out or sinks in (about a seventh of a second)
+
+
+func _tick_teeth(m: Dictionary, delta: float) -> void:
+	for tt: Dictionary in m.teeth:
+		var want := 1.0 if sin(float(tt.a) + float(m.angle)) > TOOTH_UP else 0.0
+		tt.ext = move_toward(float(tt.ext), want, delta * TOOTH_RATE)
+		(tt.mesh as Node3D).position = (tt.dir as Vector3) * -(1.0 - float(tt.ext)) * float(tt.h)
+		var solid := float(tt.ext) > 0.6
+		if solid != bool(tt.solid):
+			tt.solid = solid
+			var node: AnimatableBody3D = tt.node
+			node.collision_layer = Climber.LAYER_WORLD if solid else 0
+			if not solid:
+				_release_from([node])
+
+
 static func _ease(f: float) -> float:
 	return f * f * (3.0 - 2.0 * f)
 
@@ -1853,6 +1898,10 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 			m.prog = clampf(float(m.prog) + rate / maxf(to.length(), 0.01), 0.0, 1.0)
 			m.offset = to * float(m.prog)
 	var pos := (m.home as Vector2) + (m.offset as Vector2)
+	if mo.has("roll"):
+		# IT ROLLS (a rolling gear: peaklib roller()): its turn is how far it has come, on its teeth's tips;
+		# going west it turns counter-clockwise, and back east the other way.
+		m.angle = -(pos.x - (m.home as Vector2).x) / maxf(0.1, float(mo.roll))
 	if str(m.id).begins_with("cart"):
 		_cart_sound(m)
 	if jumped:
@@ -1863,6 +1912,8 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 	m["prev_ang"] = m.angle
 	for node: AnimatableBody3D in m.nodes:
 		node.transform = Transform3D(Basis(Vector3.BACK, float(m.angle)), Vector3(pos.x, pos.y, float(m.get("zoff", 0.0))))
+	if m.has("teeth"):
+		_tick_teeth(m, delta)
 	if bool((m.def as Dictionary).get("ko", false)):
 		_mover_ko(m)
 	if m.has("walk"):

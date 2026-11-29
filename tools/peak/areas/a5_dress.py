@@ -496,7 +496,7 @@ def dress(A):
     # The ramp carried back to it: polished black with long pale scrapes, the lower hall's ceiling
     # painted on its underside; the gallery floor carried back over it as the hall's roof, the two
     # slots cut through all the way back (the far wall shows through them).
-    back("templo_gallery_back", -352.0, -312.8, 450.0, GALLERY, -1.25, HALL_FACE, tone="back2")
+    # (the gallery floor carried back is gone with the floor: Parker 11-28, the rolling gear)
     # The west balcony carried back to the wall behind it.
     back("templo_balcony_back", -365.0, -353.0, 429.0, BALCONY, -1.25, GEAR_FACE, tone=STONE)
     skin("templo_balcony", -365.0, -353.0, 429.0, BALCONY)
@@ -551,35 +551,12 @@ def dress(A):
     # the serpent the blocks carved in shallow relief with its coils and scales, browner than the
     # spine; the carved band high over the stair (471.6 .. 472.4) and nowhere near the scale.
     back("templo_upper_back_wall", -366.0, -323.5, 450.0, 473.0, UPPER_FACE, -3.2, tone="back2")
-    # The gallery floor's three runs (skins): pale and carved right up to each slot's edge, the slots'
-    # inside faces polished black (note 52); the last edge west carved deep and pale on its end face.
-    skin("templo_gallery_floor_a", -352.0, -337.92, 450.0, GALLERY)
-    skin("templo_gallery_floor_b", -336.68, -327.92, 450.0, GALLERY)
-    skin("templo_gallery_floor_c", -326.68, -312.8, 450.0, GALLERY)
-    # The scale: a stone beam on an axle between two carved cheeks, a pug boss on the axle's end,
-    # drawn as it rests (east end up); browner than the pans. Origin: the axle.
-    A.deco("templo_scale_beam", -357.78, 456.0, z=-2.4, rot=26.8, size=(6.6, 0.6, 0.4), tone="back")
-    cheeks(-357.78, 454.8, -1.75, s=1.57)
-    # Two hanger slots in the back wall, bronze-lined, as long as each pan's travel; the stone hangers
-    # running in them, one on each pan (they ride their pans: item 8).
-    for x in (-354.8, -360.75):
-        A.deco("templo_hanger_slot", x, 450.8, z=-1.65, size=(0.5, 6.7, 0.8), tone=BRONZE)
-    A.deco("templo_pan_hanger", -354.8, 454.6, z=-1.6, size=(0.4, 2.6, 0.4), tone=STONE)
-    A.deco("templo_pan_hanger", -360.75, 451.6, z=-1.6, size=(0.4, 2.6, 0.4), tone=STONE)
-    # The gallery's columns along the back, three doorways between them and one plaque; torches on
-    # the columns and one on the west wall over the ledge.
-    for x in (-349.0, -343.0, -332.3, -325.3, -317.0):
-        column(x, GALLERY, -2.7)
-    for x in (-346.0, -339.9, -328.8):
-        arch(x, GALLERY, UPPER_FACE, s=0.889)
-    plaque(-335.0, 454.65, 1.5, UPPER_FACE)
+    # (The gallery floor's three runs, the scale and its pans, the gallery's columns, doorways, plaque and the
+    # column bases in front of the floor went with the floor: Parker 11-28, the rolling gear. Its torches are on
+    # the back wall now, over the gear's line.)
     for x in (-349.0, -343.0, -332.3, -325.3):
-        torch(x, 455.0, -2.1)                # on the column's front
+        torch(x, 456.2, UPPER_FACE)
     torch(-364.8, 457.0, UPPER_FACE)
-    # Foreground: a column's base opposite each column, in front of the gallery floor, its top level
-    # with the floor; none in front of a slot.
-    for x in (-349.0, -343.0, -332.3, -325.3):
-        column_base(x, 451.5)
 
     # ============================================================ 5.0 The frog's room
     # The exit ledge carried back (skin: four small jade paw prints inlaid in its top lead to the door).
