@@ -709,7 +709,7 @@ func _critters() -> void:
 		"model": "aguas_presa_frog", "near": 1.5, "lunge": 0.3, "swell": 0.12, "pop": {"axis": "x", "out": 0.55, "t": 0.15, "rest": [-1.5, 0.0, 0.0]}}, root)
 	pk.things._build_critter(area, {"id": "probe_frog_z", "at": [-2.0, 0.0], "z": 0.0, "v": [5.5, 1.6], "ko": true, "cool": 1.8, "face": 1,
 		"model": "aguas_presa_frog", "near": 1.5, "zone": [-3.5, -1.0, -0.5, 3.0], "lunge": 0.3, "swell": 0.12, "pop": {"axis": "x", "out": 0.55, "t": 0.15, "rest": [0.0, -0.72, -0.5]}}, root)
-	var body := [[1.15, 0.0], [1.09, 1.07], [0.84, 1.36], [0.42, 1.47], [-1.49, 1.39], [-1.56, 1.29], [-1.22, 0.0]]
+	var body := [[1.15, 0.0], [1.09, 1.07], [1.0, 1.23], [0.64, 1.44], [-1.47, 1.51], [-1.39, 0.55], [-1.22, 0.0]]  # (r5, peaklib BIG_BUG_OUTLINE)
 	pk.things._build_critter(area, {"id": "probe_bug", "at": [12.0, 0.0], "z": 0.0, "v": [-7.0, 2.0], "ko": false, "cool": 1.0, "face": -1,
 		"model": "jardin_big_bug", "flip": false, "pad": 0.12, "lunge": 0.06, "shapes": [{"pts": body, "kind": "slime"}],
 		"pivots": [["head", "jardin_big_bug_head", [-0.66, 0.78, 0.0], ""], ["ant_n", "jardin_big_bug_antenna_n", [-1.18, 0.66, 0.22], "head"],
@@ -758,7 +758,7 @@ func _critters() -> void:
 			print("PROBE critters: the big bug's pivots: %s, his body %s" % [(cr.get("piv", {}) as Dictionary).keys(), cr.has("body_node")])
 		if str(cr.id).begins_with("probe_frog"):
 			print("PROBE critters: %s's fist %s" % [cr.id, cr.has("fist")])
-	for case in [["walked into", Vector2(9.9, 0.05)], ["dropped on", Vector2(12.0, 1.7)]]:
+	for case in [["walked into", Vector2(10.1, 0.05)], ["dropped on", Vector2(12.0, 1.75)]]:
 		await sec(1.5)
 		var c := spawn(case[1])
 		if str(case[0]) == "walked into":

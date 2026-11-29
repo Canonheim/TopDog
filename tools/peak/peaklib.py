@@ -903,7 +903,7 @@ class Area:
                             face=face, z=0.0 if z is None else z, scale=scale, near=near, zone=zone,
                             pop=pop, sound="kick_thwack", pitch=1.3, lunge=lunge, swell=swell, **kw)
 
-    BIG_BUG_OUTLINE = [(-1.22, 0.0), (-1.56, 1.29), (-1.49, 1.39), (0.42, 1.47), (0.84, 1.36), (1.09, 1.07), (1.15, 0.0)]
+    BIG_BUG_OUTLINE = [(-1.22, 0.0), (-1.39, 0.55), (-1.47, 1.51), (0.64, 1.44), (1.0, 1.23), (1.09, 1.07), (1.15, 0.0)]  # (r5: the new horn)
     BIG_BUG_PIVOTS = [["head", "jardin_big_bug_head", [-0.66, 0.78, 0.0], ""],
                       ["ant_n", "jardin_big_bug_antenna_n", [-1.18, 0.66, 0.22], "head"],
                       ["ant_f", "jardin_big_bug_antenna_f", [-1.18, 0.66, -0.22], "head"],
