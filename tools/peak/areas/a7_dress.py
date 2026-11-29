@@ -411,7 +411,9 @@ def dress(A):
     # The slick slab and the door's lintel (skin): dark brown, glossy, nothing pale on it from the
     # nest ledge's lip to the bottom; the nest ledge R2's top white, the whitewash on 1.5 m of its lip
     # (x -239.6 .. -238.1).
-    skin("riscos_face_slab", -246.0, -230.0, 586.0, R2)
+    skin("riscos_face_slab", -246.0, -230.0, 586.012, R2)
+    A.decos[-1]["at"][2] = -0.04  # (1.2 cm up and 4 cm back, 11-29: where it overlaps a6's crack roof (x -238 .. -231, to 590.5) its
+    # underside and its front relief were in that skin's planes, SEAM)
     # The colony's cliff: the face's body, grey-tan, 1.5 m proud of the slab all the way down it
     # (outline (-246, 586.5), (-228.6, 586.5), (-228.6, 590.4), (-236.6, 600.4), (-236.6, 605.2),
     # (-237.4, 606.6), (-237, 611), (-246, 611)), carrying the nest ledge on behind you as a deeper
@@ -446,14 +448,16 @@ def dress(A):
     skin("riscos_dead_tree", -243.28, -228.32, 599.59, 619.21, tone="bone")
     # The crown, a fan of dead boughs, moved back 0.5 m behind the two branches (the kit's).
     tx, ty = _tp(24.0)
-    A.deco("dead_tree_crown", round(tx, 2), round(ty, 2), z=-1.65, size=(4.82, 3.94, 0.14), tone="bone")
+    A.deco("dead_tree_crown", round(tx, 2), round(ty, 2), z=-1.45, size=(4.82, 3.94, 0.14), tone="bone")  # (z -1.65 till 11-29:
+    # 0.38 m behind the trunk's back, on nothing; note 215)
     # The far boughs: behind each stub, a longer dead bough going off from the far side of the trunk,
-    # grey-white and duller than the stubs (made 2.2 m, pointing +y; origin its butt).
+    # grey-white and duller than the stubs (made 2.2 m, pointing +y; origin its butt). (Their butts at z -1.55, on the
+    # trunk's far side: at -1.8 they stood 0.45 m off it, note 215, 11-29.)
     for i, sc in enumerate((0.8, 1.15, 0.95, 1.3, 0.7, 1.2, 0.9, 1.05)):
         s, o = 8.8 + 1.4 * i, (0.5 if i % 2 == 0 else -0.5)
         bx, by = _tp(s, o * 0.6)
         dx, dy = _TD[0] * 0.9 - 0.8 * o * 2.9, _TD[1] * 0.9 + 0.6 * o * 2.9
-        A.deco("riscos_far_bough", round(bx, 2), round(by, 2), z=-1.8, rot=round(math.degrees(math.atan2(-dx, dy)), 1),
+        A.deco("riscos_far_bough", round(bx, 2), round(by, 2), z=-1.55, rot=round(math.degrees(math.atan2(-dx, dy)), 1),
                scale=sc, size=(0.3, 2.2, 0.3), tone="bone")
     # The fin's body (also 7.4): the hanging fin is the near edge of a thicker fin of grey-tan chalk
     # 4.2 m wide; it closes the back of the keyhole, so it reads as a doorway into rock; a small ledge
@@ -549,12 +553,14 @@ def dress(A):
     # rubbed along it 0.8 m above each tread (the boulders' line, drawn before a boulder comes); the
     # lower pocket carried back to z -1.9 (the driver's bench), the upper one into the tea cave's
     # doorway (7.0: the room is cut out of it). It meets the tower's body at x -211.6.
-    back("riscos_arch_body", -244.0, -211.6, 626.0, 650.2, -1.25, -3.0)
+    back("riscos_arch_body", -244.0, -211.6, 626.0, 650.2, -1.34, -3.09)  # (9 cm back, 11-29: its relief and the face body's
+    # met in one plane wherever they overlap, ZFIGHT; nothing nearer clears it)
     outcrop(-216.0, 642.8, BODY_FACE, "grass")
     outcrop(-237.0, 645.5, BODY_FACE, "shrub")
     # The rock fence's frame, moved back to stand on the counter-slope behind you, leaning down it
     # (the kit's; item 7d): its posts, the torn netting and the heap at its foot.
-    A.deco("rock_fence_frame", -218.0, 634.4, z=-1.55, rot=-33.0, size=(18.94, 3.01, 0.38), tone=WOOD)
+    A.deco("rock_fence_frame", -218.0, 634.4, z=-1.54,  # (1 cm forward, 11-29: ZFIGHT with the tower's body)
+           rot=-33.0, size=(18.94, 3.01, 0.38), tone=WOOD)
     # Where the boulders start: the rubble pile on the roof's shelf over the gully's head, moved back
     # out of the play space, and the next three boulders sitting on it (the kit's boulder at 1.1 m,
     # its origin its centre).
@@ -725,7 +731,8 @@ def dress(A):
     skin("riscos_brace_head", -235.92, -232.67, 682.86, 687.48, tone=WOOD)
     # Foreground: the scaffold's front west post, 0.3 m, from the catwalk up to the deck's underside,
     # at the frame's west edge in front of air nobody climbs through, 1.4 m clear of the brace's head.
-    A.deco("riscos_front_post", -237.4, CATWALK, z=1.4, size=(0.3, 24.4, 0.3), tone="#C8962E")
+    A.deco("riscos_front_post", -237.4, CATWALK + 0.1, z=1.4, size=(0.3, 24.4, 0.3), tone="#C8962E")  # (0.1 up, 11-29: its
+    # top under the deck's underside, 687.5; it stopped 10 cm short, note 215)
 
     # ============================================================ 7 to 8: the low station
     # The last chalk (skin): the plug at the deck's west end, dry and matte, a grass tuft on its back;
