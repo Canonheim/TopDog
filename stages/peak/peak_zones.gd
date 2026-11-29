@@ -1599,8 +1599,18 @@ func _body_vis(a: Dictionary, zs: Array, root: Node3D) -> Dictionary:
 	# FOAM WHERE THE WATER MEETS SOMETHING: its two ends, and every pile or pillar that
 	# stands through the waterline. (A lip and the foot of a fall add theirs: _fall_vis.)
 	var area := str(a.id)
-	body.foams.append(Vector3(x0, 0.55, 1.0))
-	body.foams.append(Vector3(x1, 0.55, 1.0))
+	# (`foam_ends`: [west, east] on any of the body's water rules, false at an end to lay no foam there: a pool fed
+	# over a modelled weir lip, whose round end foam read as pale blobs, note 166)
+	var foam_w := true
+	var foam_e := true
+	for z: Dictionary in zs:
+		if z.has("foam_ends"):
+			foam_w = foam_w and bool(z.foam_ends[0])
+			foam_e = foam_e and bool(z.foam_ends[1])
+	if foam_w:
+		body.foams.append(Vector3(x0, 0.55, 1.0))
+	if foam_e:
+		body.foams.append(Vector3(x1, 0.55, 1.0))
 	var was := false
 	var x := x0 + 0.15
 	while x < x1 - 0.15:
@@ -1767,7 +1777,13 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	sheet.position = Vector3(0, 0, lip_front - 0.01 if in_front else float(e.get("z", -0.4)))  # (at its pool's front)
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.extra_cull_margin = 1.0
-	root.add_child(sheet)
+	if bool(e.get("ribbon", true)):
+		root.add_child(sheet)
+	else:
+		# (`ribbon: false`: a modelled lip draws the falling water (note 166, the works' weir); the fall keeps its
+		# foot's churn, its mist and its sound, and the lip's end foam goes as for any lip)
+		fall_sheets.pop_back()
+		sheet.free()
 	peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
 	if lip.has("body"):
 		# (no foam piled against a wall at this end: there is no wall, it goes over)
