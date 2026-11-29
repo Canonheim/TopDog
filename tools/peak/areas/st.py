@@ -203,7 +203,7 @@ A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band)
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218)
     for part in getattr(g, "geoms", [g]):
         if part.geom_type == "Polygon" and part.area > 0.01:
             A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
@@ -230,6 +230,8 @@ for _z, _tone, _reach in ((-3.2, "#2B2634", 2.0), (-4.1, "#1B1722", 3.3)):
         _well_card(_pts, z=_z, tone=_tone, edge=False)
 for _i in range(46):
     _gx, _gy, _gs = _w.uniform(-301.6, -298.4), _w.uniform(180.0, 492.0), _w.uniform(0.07, 0.16)
+    if 390.0 <= _gy <= 494.0:
+        continue  # (the temple's well: its own back is drawn there now, note 218; the draw above keeps the others where they were)
     A.card([(_gx - _gs, _gy), (_gx, _gy - _gs * 1.6), (_gx + _gs, _gy), (_gx, _gy + _gs * 1.6)], z=-4.9, tone="#7E789C", edge=False)
 
 # ---------------------------------------------------------------- the outer slope, slick scree
