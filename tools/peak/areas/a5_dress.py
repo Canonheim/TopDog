@@ -295,6 +295,7 @@ SHELL_SKINS_ROOM.update({e: "templo_west_wall" for e in range(11, 20)})   # the 
 # First Top Dog's head behind the dock, whose open mouth the void spits you out of.
 ISLA = (-410.5, -405.5, 386.0)
 DOG = (-325.5, 366.0)             # the head's origin: its chin's bottom, on the dock
+EYE_FOOT = 13.64                  # the jade eyes' feet over DOG (their middles at +14.2 once drawn 1.6x: note 209 r2)
 DOG_MOUTH = (-325.5, 371.4)       # where the void's pipe puts you: the open mouth's middle (open, it runs y 369.8 .. 373.0,
 #                                   x -329.2 .. -321.8), so you come out from inside it (notes 202, 203)
 
@@ -429,8 +430,10 @@ def dress(A):
     # face is behind you. Its jaw (`mask_jaw` inside it, its origin the hinge) is shut at rest and drops open as the
     # void spits you out of it (a5.py's pipe, notes 202, 203). (The gullet is gone: it poked through the opening jaw.)
     A.deco("mask_first_dog", DOG[0], DOG[1], z=-3.4, scale=2.1, size=(9.0, 10.0, 2.0), tone="accent")
+    # (Note 209 r2: the game draws each stone 1.6x about its foot, so its foot sits 0.21 m lower to keep its middle where it
+    # was, the socket's middle: from there it slides 1.4 across and 0.6 up or down, inside the 4 x 2.4 m socket.)
     for dx in (-4.05, 3.95):
-        A.deco("templo_jade_eye", round(DOG[0] + dx, 2), round(DOG[1] + 13.85, 2), z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
+        A.deco("templo_jade_eye", round(DOG[0] + dx, 2), round(DOG[1] + EYE_FOOT, 2), z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
     # Torches on the hall's back wall along the way: the dock, the Barredoras' meeting, the wheel, La
     # Isla, the Topes' meeting, the Gemelos.
     for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0), (-408.0, 390.0),
@@ -610,9 +613,11 @@ def dress(A):
         A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
     # Three small serpent heads looking down out of the wall under the roof, mouths open, in the gaps between the
     # rattles (note 214: they stood behind them, hidden); the rattles are skins.
-    # (Not in a ruled row, the frames: each a little higher or lower, the middle one turned the other way and tipped.)
-    for hx, hy, fl, rt in ((-363.0, 465.03, False, 0.0), (-357.0, 464.76, True, -4.0), (-351.0, 464.98, False, 0.0)):
-        A.deco("templo_serpent_head_down", hx, hy, z=-1.95, rot=rt, flip=fl, size=(2.6, 1.6, 1.3), tone=STONE)
+    # (Not a ruled row, the scene review r1, r2: uneven gaps, each its own height, size and tip, the middle one turned the
+    # other way. Their backs stay on the wall, their fronts behind the climb.)
+    for hx, hy, fl, rt, sc in ((-363.3, 465.05, False, 2.5, 0.94), (-356.8, 464.72, True, -5.0, 1.0), (-350.8, 464.95, False, 3.5, 1.07)):
+        A.deco("templo_serpent_head_down", hx, hy, z=round(-2.6 + 0.65 * sc + 0.01, 3), rot=rt, flip=fl, scale=sc,
+               size=(2.6, 1.6, 1.3), tone=STONE)
     for fx in _FANGS:
         skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
@@ -623,7 +628,8 @@ def dress(A):
     # back in the upper back wall: note 215); the tail ledge.
     boss_long(-363.5, 459.9)
     skin("templo_tail_ledge", -366.0, -364.0, 459.6, 460.2)
-    for x, y in ((-357.0, 463.3), (-351.0, 463.3), (-345.4, 464.5)):   # (the two over the heads lowered under them: note 214)
+    # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
+    for x, y in ((-357.3, 463.1), (-345.4, 464.5)):
         torch(x, y, UPPER_FACE)
 
     # ============================================================ 5.9 Bloques Fantasma

@@ -603,11 +603,15 @@ for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0),
              (-408.0, 390.0), (-380.0, 391.0), (-345.0, 392.0),
              (-360.0, 399.2), (-369.3, 398.5), (-369.3, 406.5),                        # under the pier, the shaft
              (-372.8, 418.0), (-362.2, 426.5),                                         # the gears
-             (-362.5, 433.5), (-349.5, 441.5), (-338.0, 442.5), (-311.0, 446.8),       # the hall (the champions' gaps, 11-28)
+             (-362.5, 433.5), (-349.5, 441.5), (-338.0, 442.5),                        # the hall (the champions' gaps, 11-28)
              (-320.0, 456.6), (-334.0, 456.6), (-347.0, 456.6),                        # the gear's line (on the back wall)
              (-364.8, 457.6), (-356.0, 465.2), (-345.5, 465.2),                        # counterweight, serpent
              (-335.5, 471.0), (-327.0, 471.5), (-311.0, 482.4)):                       # blocks, altar, exit
     torch(x, y)
+# The chain's shaft (notes 212, 213, the scene review): a big light in front of the play plane (-311, 447.4, z 1.6, energy 1.6)
+# burnt the alcove's painted courses into a flat banded yellow; now the shaft's own torch lights it, close to the wall, a
+# lamp's circle of light on matte stone (the house's look) and dark beyond it.
+A.light(-309.8, 451.5, color=GOLD, rng=4.5, energy=1.1, z=-1.7, flicker=True)
 for _dx in (-4.05, 3.95):                                                                # the First Top Dog's jade eyes
     A.light(a5_dress.DOG[0] + _dx, a5_dress.DOG[1] + 14.4, color="#7CF0C8", rng=5.0, energy=1.4, flicker=False)
 # (the altar's fire sits in the altar's bowl now, and the sacrifice stone's bowl burns too: placed
@@ -638,7 +642,10 @@ a5_dress.dress(A)
 # The First Top Dog's jade eyes follow you (note 209, Parker 11-28: "make his little eye rock parts follow you and look at
 # you while you move around"): each slides in its socket toward you and turns to look, a slow stone stare; its light goes with it.
 for _dx in (-4.05, 3.95):
-    A.look_at_climber("templo_jade_eye", (round(a5_dress.DOG[0] + _dx, 2), round(a5_dress.DOG[1] + 13.85, 2)), slide=0.45, turn=0.7)   # (the frames: they barely moved at 0.2 / 0.45)
+    # (note 209 r2: across the whole socket, 4 x 2.4 m: the stone 1.6x (1.12 m) slides 1.4 m across and 0.6 m up or down, so
+    # at its full slide its edge is 0.04 m inside the dark either way)
+    A.look_at_climber("templo_jade_eye", (round(a5_dress.DOG[0] + _dx, 2), round(a5_dress.DOG[1] + a5_dress.EYE_FOOT, 2)),
+                      slide_x=1.4, slide_y=0.6, turn=0.7, scale=1.6)
 for x, y in a5_dress.ALTAR_LIGHTS:  # the altar's bowl and the sacrifice stone's bowl
     A.light(x, y, color="#FF9040", rng=5.0, energy=1.0, flicker=True)
 for x, y in a5_dress.FROG_LAMPS:  # the frog's two small lamps
