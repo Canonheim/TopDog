@@ -417,6 +417,18 @@ CAGE_X = (SHAFT_X0 + SHAFT_X1) / 2
 A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank"), (box_pts(0, 2.2, 2.0, 0.12), "iron")],
              rise=(0.0, 167.0 - 152.2), winch_at=(0.45, 1.5), r=0.35, per_turn=0.6, fall=0.3, model="aguas_winch_cage")
 A.challenge("2.11", "La Presa", (-426.3, 152.2), 3, "B")
+# THE FROGS IN THE DAM (note 176, Parker 11-28: "this area is one you can get stuck on ... If you get near one, a frog pops
+# out and punches you off to the right, knocking you out"): the three steps a climber can stand on (the fourth is the
+# shaft's) each have a drain hole in the wall at their back (the dam's skin and the shaft wall's, made with them), and a
+# frog in it (aguas_presa_frog). Anyone on the step within 1.5 m of the hole is punched east and a little up, knocked
+# out, back down by the apron and the gallery. Zone: the step's tread, from its riser to its lip, a rise high.
+STEP_TREAD = [(X1 - k * STEP, X1 - (k - 1) * STEP, R1 - 0.3 + k * RISE) for k in (1, 2, 3)]  # (x0, x1, tread y)
+A.frog_hole("rana1", -432.4, 155.75, rest=(-1.5, 0, 0),
+            zone=(STEP_TREAD[0][0], STEP_TREAD[0][2], STEP_TREAD[0][1], STEP_TREAD[0][2] + RISE))
+A.frog_hole("rana2", -435.0, 158.65, rest=(-1.5, 0, 0),
+            zone=(STEP_TREAD[1][0], STEP_TREAD[1][2], STEP_TREAD[1][1], STEP_TREAD[1][2] + RISE))
+A.frog_hole("rana3", -436.8, 161.5, rest=(0, -0.72, -0.5),  # (the third's back is the shaft's thin wall, x -436.8: its tread runs from there)
+            zone=(-436.8, STEP_TREAD[2][2], STEP_TREAD[2][1], STEP_TREAD[2][2] + RISE))
 
 # ================================================================ CAMERAS (the drop under every fling)
 A.cam((-256, 86, -226, T0C), 5.0, bias=(-2.0, -1.0))  # the lip: the slot is in frame
