@@ -1356,3 +1356,7 @@ Build0.3.158 export completed successfully in builds/TopDog.exe; atlas import UI
 
 ## Standalone grip, chair, reset and camera refinements (2026-11-29)
 Kept separate from partner soft-body changes. Reciprocal catches enabled, capped render-only contact closure, stronger red enemy grip feedback, collision-time thrown-chair nudges, chair slide-out removed, reset tremble/confetti, and LT Players -> Personal -> Pinata cycle (RT camera action removed). See docs/GRAPPLE_REFINEMENTS.md for validation and remaining overlap-stress jitter. Source only; no rebuild or upload.
+
+
+## Shared main release 0.3.160 (2026-11-29)
+Merged origin/main90b6da71 (including Parker's explicit soft-body removal6e2e1f77) and all local branch tips. Our latest reciprocal grips, chair impacts, reset effects, stronger red indicator and LT camera cycle now live on main; Peak rope updates are retained. Removed the obsolete soft-contact merge argument. Shared version0.3.160 is committed once; local exports must not bump it. See docs/SHARED_BUILDS.md and tools/build_windows.ps1 for same-commit/same-engine exports and build-info.json. No executable rebuilt during this merge/push task.
