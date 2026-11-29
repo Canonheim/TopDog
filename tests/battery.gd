@@ -4293,7 +4293,7 @@ func _run_peakride() -> void:
 	if cart.is_empty():
 		t("peak ride: the cart exists", false)
 		return
-	var c := _peak_climber(pk, -9.0, 2.8)
+	var c := _peak_climber(pk, -8.5, 2.8)  # (in the cart's east end: since note 177 the hand must really reach the lever's grip all the way over)
 	await psec(pk, 2.5)
 	t("peak ride: standing in the cart does not start it (Parker 11-13: only the lever does)", not bool(cart.run) and float(cart.dist) == 0.0)
 	# THE LEVER (note 72): the right hand, its button held, is put on the handle and takes

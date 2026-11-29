@@ -813,10 +813,12 @@ func _frame_followers() -> void:
 ## way it drops into the second notch with a clunk and starts its mover, and stays there
 ## until the mover is home again. Let go short of that and it springs back. It stands
 ## behind the climb and is never solid: nothing sticks to it and nothing is stopped by it.
-## (Note 25's winch will want the same taking and keeping.)
+## THE HAND IS ON THE HANDLE (playtest three, note 177, Parker 11-28: "make it so when you attach to
+## the handles of thing, you actually are attached, not using telekinesis"). It used to follow the hand
+## from up to 0.8 m away. Now taking it pins the hand to its grip (THE GRIP ARM below): the lever is a
+## light body turning on its pivot, the hand carried with it, and it turns only as the hand drags it.
+## Let go of the button and the hand lets go of it, as before.
 const LEVER_TAKE := 0.3  # m: a held hand this near the grip takes it
-const LEVER_LOSE := 0.8  # m: further than this from the grip, it is let go of
-const LEVER_FOLLOW := 26.0  # 1/s: how closely it follows the hand
 const LEVER_SPRING := 12.0  # 1/s: how fast it springs back
 const LEVER_CHOCK_M := 0.42  # m: how far the rod draws the chock out, the lever fully over
 var levers: Array = []
@@ -857,7 +859,8 @@ func _build_lever(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	turn.rotation.z = rest
 	levers.append({"id": str(def.id), "area": str(a.id), "at": at, "len": length, "grip": float(def.get("grip", 0.4)),
 		"rest": rest, "pull": deg_to_rad(float(def.get("pull", -12.0))), "ang": rest, "starts": str(def.get("starts", "")),
-		"limb": -1, "thrown": false, "turn": turn, "rod": rod, "rod_x": rod.position.x if rod != null else 0.0})
+		"limb": -1, "thrown": false, "turn": turn, "rod": rod, "rod_x": rod.position.x if rod != null else 0.0,
+		"arm": _grip_arm(root, _anchors[a.id], at, rest, Vector3(0.0, length - float(def.get("grip", 0.4)) * 0.5, 0.0)), "g": {}})
 
 
 ## Where a lever's handle is (the middle of its grip), in the course's metres.
@@ -882,34 +885,41 @@ func _tick_levers(delta: float) -> void:
 			# In its second notch until what it started is home again.
 			want = pull
 			lv.limb = -1
+			_grip_drop(lv.g)
 			if m.is_empty() or (not bool(m.run) and float(m.arrived) < 0.0 and float(m.dist) <= 0.0 and not bool(m.get("pulled", false))):
 				lv.thrown = false
 				peak.audio.play("lever_clunk", lever_handle(lv), -5.0)
 		else:
-			var handle := lever_handle(lv)
-			if int(lv.limb) >= 0 and (held != int(lv.limb) or peak.local_of(c.limb_end(held)).distance_to(handle) > LEVER_LOSE):
-				lv.limb = -1  # the button came up, or the hand left it: it springs back
+			if int(lv.limb) >= 0 and (held != int(lv.limb) or not _grip_ok(lv.g)):
+				_grip_drop(lv.g)  # the button came up: the hand lets go and it springs back
+				lv.limb = -1
 			if int(lv.limb) < 0 and held >= 0:
 				# along the grip: its top `grip` metres
 				var dir := Vector2(-sin(float(lv.ang)), cos(float(lv.ang)))
 				var h := peak.local_of(c.limb_end(held))
 				var along := clampf((h - (lv.at as Vector2)).dot(dir), float(lv.len) - float(lv.grip), float(lv.len))
 				if h.distance_to((lv.at as Vector2) + dir * along) <= LEVER_TAKE:
-					lv.limb = held
-					Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
+					lv.g = _grip_take(lv.arm, c, held, Vector3(0.0, along, 0.0))
+					if not (lv.g as Dictionary).is_empty():
+						lv.limb = held
+						Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
 			if int(lv.limb) >= 0:
-				var h2 := peak.local_of(c.limb_end(int(lv.limb))) - (lv.at as Vector2)
-				want = clampf(atan2(-h2.x, h2.y), minf(rest, pull), maxf(rest, pull))
-		var rate := LEVER_FOLLOW if int(lv.limb) >= 0 else LEVER_SPRING
-		lv.ang = lerp_angle(float(lv.ang), want, 1.0 - exp(-delta * rate))
+				want = _grip_turn(lv.g, delta, minf(rest, pull), maxf(rest, pull))
+		if int(lv.limb) >= 0:
+			lv.ang = want  # (the hand turns it)
+		else:
+			lv.ang = lerp_angle(float(lv.ang), want, 1.0 - exp(-delta * LEVER_SPRING))
 		if not bool(lv.thrown) and int(lv.limb) >= 0 and absf(float(lv.ang) - pull) < 0.025:
 			# all the way: into the second notch
 			lv.ang = pull
 			lv.thrown = true
 			lv.limb = -1
+			_grip_drop(lv.g)
 			peak.audio.play("lever_clunk", lever_handle(lv), 0.0)
 			if not m.is_empty():
 				m["pulled"] = true
+		if int(lv.limb) < 0:
+			_grip_steer(lv.arm, float(lv.ang), delta)  # (nobody has it: the arm is turned where the lever is)
 		(lv.turn as Node3D).rotation.z = float(lv.ang)
 		if lv.rod != null and not is_equal_approx(rest, pull):
 			(lv.rod as Node3D).position.x = float(lv.rod_x) + LEVER_CHOCK_M * clampf((rest - float(lv.ang)) / (rest - pull), 0.0, 1.0)
@@ -918,11 +928,12 @@ func _tick_levers(delta: float) -> void:
 ## THE WINCH THAT RIDES ITS LIFT (playtest note 25; Parker 11-13: "stand in the elevator and
 ## spin the winch"; "it connects to the hand like the chair does"). The handle is taken by
 ## the limb whose button is held, when that hand comes within LEVER_TAKE of it, and kept
-## while the button is held and the hand stays near; while it is held the crank follows the
-## hand round its hub, and every bit it turns (either way) winds the lift up. Nothing to
-## weld: the hand steers, the crank follows. A plain stand-in (a hub, an arm, a red grip)
-## until its model lands.
-func _build_winch(m: Dictionary, _a: Dictionary) -> void:
+## while the button is held; every bit the crank turns (either way) winds the lift up.
+## THE HAND IS ON THE HANDLE (note 177, Parker 11-28: "you actually are attached, not using
+## telekinesis"): taken, the hand is pinned to the crank's grip, a light arm turning on the hub
+## (THE GRIP ARM), so the hand is carried round the circle and the crank turns only as the hand
+## drags it. A plain stand-in (a hub, an arm, a red grip) until its model lands.
+func _build_winch(m: Dictionary, a: Dictionary) -> void:
 	var w: Dictionary = (m.def as Dictionary).winch
 	var r := float(w.get("r", 0.35))
 	var at := Peak.v2(w.at)
@@ -942,6 +953,8 @@ func _build_winch(m: Dictionary, _a: Dictionary) -> void:
 	m["w_ang"] = 0.0
 	m["w_limb"] = -1
 	m["w_turned"] = 0.0
+	m["w_body"] = _grip_arm((m.nodes[0] as Node3D).get_parent(), m.nodes[0], winch_hub(m), 0.0, Vector3(r, 0.0, 0.0))
+	m["w_g"] = {}
 
 
 ## Where a winch's hub and handle are, in the course's metres.
@@ -956,33 +969,184 @@ func winch_handle(m: Dictionary) -> Vector2:
 
 func _tick_winches() -> void:
 	var c := peak.player
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	for m: Dictionary in movers.values():
-		if not m.has("w_arm") or not bool(m.active):
+		if not m.has("w_arm"):
+			continue
+		if not bool(m.active):
+			if not (m.w_g as Dictionary).is_empty():
+				_grip_drop(m.w_g)
+				m.w_limb = -1
 			continue
 		var held := -1
 		if c != null and c.state == Climber.State.LIVE and c.knockout_left <= 0.0:
 			held = c.active_limb()
 		var limb := int(m.w_limb)
-		if limb >= 0 and (held != limb or peak.local_of(c.limb_end(limb)).distance_to(winch_handle(m)) > LEVER_LOSE):
+		if limb >= 0 and (held != limb or not _grip_ok(m.w_g)):
+			_grip_drop(m.w_g)
 			m.w_limb = -1
 			limb = -1
 		if limb < 0 and held >= 0 and peak.local_of(c.limb_end(held)).distance_to(winch_handle(m)) <= LEVER_TAKE:
-			m.w_limb = held
-			limb = held
-			Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
+			var r := float((m.def as Dictionary).winch.get("r", 0.35))
+			m.w_g = _grip_take(m.w_body, c, held, Vector3(r, 0.0, 0.0))
+			if not (m.w_g as Dictionary).is_empty():
+				m.w_limb = held
+				limb = held
+				Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
 		if limb >= 0:
-			var h := peak.local_of(c.limb_end(limb)) - winch_hub(m)
-			if h.length() > 0.05:
-				var want := atan2(h.y, h.x)
-				var d := angle_difference(float(m.w_ang), want)
-				m.w_ang = want
-				m.w_turned = float(m.w_turned) + absf(d)
-				# the pawl clicks every quarter turn
-				m["w_click"] = float(m.get("w_click", 0.0)) + absf(d)
-				if float(m.w_click) > PI * 0.5:
-					m.w_click = 0.0
-					peak.audio.play("lever_clunk", winch_hub(m), -14.0, 1.6)
+			var want := _grip_turn(m.w_g, dt, -INF, INF)
+			var d := angle_difference(float(m.w_ang), want)
+			m.w_ang = want
+			m.w_turned = float(m.w_turned) + absf(d)
+			# the pawl clicks every quarter turn
+			m["w_click"] = float(m.get("w_click", 0.0)) + absf(d)
+			if float(m.w_click) > PI * 0.5:
+				m.w_click = 0.0
+				peak.audio.play("lever_clunk", winch_hub(m), -14.0, 1.6)
+		else:
+			_grip_steer(m.w_body, float(m.w_ang), dt)  # (let go, the crank stays where it was left)
 		(m.w_arm as Node3D).rotation.z = float(m.w_ang)
+
+
+## THE GRIP ARM (note 177): the part of a lever or a crank the hand is on. A light body that touches
+## nothing, pinned at its pivot to what it stands on (the area's anchor, or the lift it rides) from the
+## start, and, while it is taken, pinned to the hand's end at its grip, so the hand can only go round the
+## pivot and the arm turns only as the hand drags it. While nobody has it, it is turned where its lever or
+## crank is (_grip_steer). `grip` is the grip's middle in the arm's own frame (its x along a crank's arm;
+## its y up a lever). The hand is never left off its grip: taken up to LEVER_TAKE from it, its pin starts
+## where the hand is and slides along to the grip in a few hundredths of a second (GRIP_SLIDE).
+## (It is not a hold: the climber holds nothing, so a rope near it never takes the hand off it: the
+## ropes leave a steered limb alone, and the arm is only kept while the button is down.)
+## (Always a moving body, never frozen between takes: a pin made to a frozen body, then freed, was not
+## there at all on Jolt, and the arm went wherever the hand dragged it.)
+const GRIP_SLIDE := 4.0  # m/s: the hand's pin slides onto the grip
+const GRIP_STRETCH := 0.4  # m: a hand further than this off its pin (the solver gave way) lets go
+## PULLED PAST YOUR REACH YOU LET GO (CODE-ZONES' torn-body guard knocks you out once a joint is 0.5 m open for
+## 0.15 s): a hand on a grip lets go of it as soon as any of the climber's joints is GRIP_TEAR open, as a hold
+## gives way before the body does.
+const GRIP_TEAR := 0.35  # m
+const GRIP_SNUG := 0.015  # m: a hand this near its pin is on it
+const GRIP_PULL_BACK := 0.5  # of what it is off its pin, made good each tick
+const GRIP_FIX_MAX := 4.0  # m/s: at most
+static var grip_mass := 1.2  # kg (a static var: the probe tries others)
+
+
+func _grip_arm(root: Node3D, on: CollisionObject3D, pivot: Vector2, ang: float, grip: Vector3) -> RigidBody3D:
+	var rb := RigidBody3D.new()
+	rb.collision_layer = 0
+	rb.collision_mask = 0
+	rb.mass = grip_mass
+	rb.gravity_scale = 0.0
+	rb.can_sleep = false
+	rb.axis_lock_linear_z = true
+	rb.axis_lock_angular_x = true
+	rb.axis_lock_angular_y = true
+	rb.angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	rb.angular_damp = 3.0
+	# Its middle is its pivot, and it turns like a bar of its own length: with the middle out at the grip (a
+	# small ball's), the pin at the pivot pulled on a body with next to no turn in it, and the solver let the
+	# arm wander half a metre off its pivot.
+	rb.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	rb.center_of_mass = Vector3.ZERO
+	var turn := maxf(0.02, grip_mass * grip.length_squared() * 0.4)
+	rb.inertia = Vector3(turn, turn, turn)
+	var cs := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = 0.06
+	cs.shape = sp
+	cs.position = grip
+	rb.add_child(cs)
+	rb.set_meta("no_weld", true)
+	rb.set_meta("crunch_ignore", true)
+	root.add_child(rb)
+	var w := peak.world_of(pivot)
+	rb.global_transform = Transform3D(Basis(Vector3.BACK, ang), Vector3(w.x, w.y, 0.0))
+	Climber.sync_server(rb)
+	Climber.sync_server(on)
+	var hub := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_pin(hub, on.get_rid(), on.to_local(Vector3(w.x, w.y, 0.0)), rb.get_rid(), Vector3.ZERO)
+	rb.set_meta("hub_joint", hub)
+	return rb
+
+
+## Nobody has it: turn it to `ang` (a turn rate, never a move).
+func _grip_steer(rb: RigidBody3D, ang: float, dt: float) -> void:
+	if rb == null or not is_instance_valid(rb):
+		return
+	var av := angle_difference(rb.global_rotation.z, ang) * 0.5 / maxf(dt, 0.001)
+	PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(0.0, 0.0, av))
+
+
+## Take it: limb `limb`'s end pinned to the arm where it is (the pin then slides onto the grip).
+func _grip_take(rb: RigidBody3D, c: Climber, limb: int, grip: Vector3) -> Dictionary:
+	if rb == null or not is_instance_valid(rb):
+		return {}
+	var end: RigidBody3D = c.bodies[c.limbs[limb].def.end]
+	var from := rb.to_local(end.global_position)
+	from.z = 0.0
+	var hand := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_pin(hand, end.get_rid(), Vector3.ZERO, rb.get_rid(), from)
+	return {"rb": rb, "hand": hand, "at": from, "grip": grip, "end": end, "c": c}
+
+
+func _grip_ok(g: Dictionary) -> bool:
+	if g.is_empty() or not is_instance_valid(g.end) or not is_instance_valid(g.c) or (g.c as Climber).removed:
+		return false
+	var rb: RigidBody3D = g.rb
+	if (g.c as Climber).worst_joint_gap() > GRIP_TEAR:
+		grip_tears += 1
+		return false
+	return (g.end as RigidBody3D).global_position.distance_to(rb.global_transform * (g.at as Vector3)) < GRIP_STRETCH
+
+
+var grip_tears := 0  # (for the probes: how many times a hand was pulled off a grip past its reach)
+
+
+## The arm's angle now (its pin sliding on to the grip), kept between lo and hi (a lever's notches).
+func _grip_turn(g: Dictionary, dt: float, lo: float, hi: float) -> float:
+	if g.is_empty():
+		return 0.0
+	var rb: RigidBody3D = g.rb
+	var at: Vector3 = g.at
+	if at.distance_to(g.grip) > 0.001:
+		# (made again where it has slid to: on Jolt a pin's own point can't be moved once it is made)
+		g.at = at.move_toward(g.grip, GRIP_SLIDE * dt)
+		PhysicsServer3D.free_rid(g.hand)
+		g.hand = PhysicsServer3D.joint_create()
+		PhysicsServer3D.joint_make_pin(g.hand, (g.end as RigidBody3D).get_rid(), Vector3.ZERO, rb.get_rid(), g.at)
+	# THE HAND KEPT ON ITS PIN: the climber's own pull on a steered hand is several body weights, and against it
+	# the pin gave by a hand's width; what it gives is taken back here, as a speed toward the pin (never a move).
+	var end: RigidBody3D = g.end
+	var pin: Vector3 = rb.global_transform * (g.at as Vector3)
+	var off := Vector2(pin.x - end.global_position.x, pin.y - end.global_position.y)
+	if off.length() > GRIP_SNUG:
+		var fix := (off * GRIP_PULL_BACK / maxf(dt, 0.001)).limit_length(GRIP_FIX_MAX)
+		end.linear_velocity += Vector3(fix.x, fix.y, 0.0)
+	var ang := rb.global_rotation.z
+	if ang < lo or ang > hi:
+		# Its stop: no turning on past it, and what it went past is turned back over the next ticks. (Never put
+		# back by a move: the pins answer a move of the body with a throw.)
+		var av := rb.angular_velocity.z
+		av = minf(av, 0.0) - (ang - hi) * 0.5 / maxf(dt, 0.001) if ang > hi else maxf(av, 0.0) + (lo - ang) * 0.5 / maxf(dt, 0.001)
+		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(0.0, 0.0, av))
+		ang = clampf(ang, lo, hi)
+	return ang
+
+
+func _grip_drop(g: Dictionary) -> void:
+	if g.is_empty():
+		return
+	if (g.hand as RID).is_valid():
+		PhysicsServer3D.free_rid(g.hand)
+	g.clear()
+
+
+## Where a grip arm's grip is now, in the course's metres (for the probes: the hand on the grip).
+func grip_point(g: Dictionary) -> Vector2:
+	if g.is_empty():
+		return Vector2.INF
+	var p: Vector3 = (g.rb as RigidBody3D).global_transform * (g.grip as Vector3)
+	return peak.local_of(Vector2(p.x, p.y))
 
 
 ## THE DYNAMITE RUNG (playtest note 58; Parker 11-13: "make the second one from the top a
@@ -1204,22 +1368,83 @@ func _held_things(c: Climber) -> Dictionary:
 ## "Make them knock you out if you get crunched by them"; of El Pilon's sheave: "Make it
 ## knock you out if you get crunched"; settled: "Head or body only"). When the head, the
 ## chest or the hips are caught between a moving piece and anything solid (or between two
-## moving pieces) with no room left, you are knocked out, with the stars and the sound, and
-## you drop. A trapped hand or foot slips free as before. One rule for gears, sheaves,
-## pistons and counterweights: a small ball inside each of the three parts (well inside
-## its own shape) must be touched by both, for CRUNCH_S. Resting against a wall while a
-## piece carries you past it does not do it: the wall has to be inside you.
+## moving pieces), you are knocked out, with the stars and the sound, and you drop. A trapped
+## hand or foot slips free as before. One rule for gears, sheaves, pistons and counterweights.
+## READ FROM THE CONTACTS (playtest three, note 208, Parker 11-28: "getting smooshed in the gears
+## is supposed to knock you out, and it doesn't"). It used to need the two pieces INSIDE a small
+## ball in the part, 38% of the way in at once; the solver pushes the part out long before, so you
+## were squashed and squirted out and never knocked out. Now: the part is touched by two things
+## pressing from opposite sides (their contact normals more than CRUNCH_APART apart), at least one
+## of them a moving piece, for CRUNCH_S (a contact that blinks out for a tick or two, CRUNCH_GRACE,
+## doesn't start it over). Riding a tooth, touching nothing else, is one side only: never a crunch.
+## Resting against a wall while a piece carries you past it is one side too (the wall's), unless
+## the piece is the other side, pressing you into it. The old ball is kept as well, for a piece
+## driven right into you.
 const CRUNCH_PARTS := ["head", "chest", "pelvis"]
 const CRUNCH_IN := 0.62  # the ball's size against the part's own (a circle's radius, a box's shorter half)
 const CRUNCH_S := 0.08  # s: held so long
+const CRUNCH_GRACE := 0.04  # s: a squeeze that lets up no longer than this still counts as held
 const CRUNCH_MOVING := 0.15  # m/s or rad/s: a piece moving this much is moving
+const CRUNCH_APART := 120.0  # degrees: two contacts' normals at least this far apart press from opposite sides
 var _crunch_t := 0.0
+var _crunch_miss := 0.0
 var _crunch_q: PhysicsShapeQueryParameters3D = null
 var _mover_of := {}  # a mover's body (instance id) -> the mover
+var last_crunch := {}  # (for the probes: what the last crunch was read from)
 
 
 func _mover_moving(m: Dictionary) -> bool:
 	return float(m.get("speed", 0.0)) > CRUNCH_MOVING or float(m.get("spin", 0.0)) > CRUNCH_MOVING
+
+
+## What the crunch makes of something a part touches: "" (it doesn't count: a rope, a swing seat,
+## the beetle, a climber's own piece), "moving" or "still".
+func _crunch_side(o: Object) -> String:
+	if o == null or not is_instance_valid(o) or not (o is Node):
+		return ""
+	var n := o as Node
+	if n.has_meta("peak_rope") or n.has_meta("peak_swing") or n.has_meta("climber") or n.has_meta("crunch_ignore"):
+		return ""
+	var m = _mover_of.get(o.get_instance_id())
+	if m != null:
+		if (m as Dictionary).has("walk"):
+			return ""  # (the cave's beetle throws you; he never crushes you: note 120)
+		return "moving" if _mover_moving(m) else "still"
+	if o is RigidBody3D and not (o as RigidBody3D).freeze:
+		var rb := o as RigidBody3D
+		return "moving" if Vector2(rb.linear_velocity.x, rb.linear_velocity.y).length() > CRUNCH_MOVING or absf(rb.angular_velocity.z) > CRUNCH_MOVING else "still"
+	return "still"
+
+
+## The part squeezed from opposite sides by what it touches (note 208), or "" if it isn't.
+func _crunch_contacts(b: RigidBody3D) -> String:
+	var st := PhysicsServer3D.body_get_direct_state(b.get_rid())
+	if st == null:
+		return ""
+	var sides: Array = []  # [normal, moving, the thing]
+	for j in st.get_contact_count():
+		var o: Object = st.get_contact_collider_object(j)
+		var kind := _crunch_side(o)
+		if kind == "":
+			continue
+		var n3 := st.get_contact_local_normal(j)
+		var n := Vector2(n3.x, n3.y)
+		if n.length() < 0.2:
+			continue
+		sides.append([n.normalized(), kind == "moving", _crunch_name(o)])  # (one mover is one thing, however many bodies)
+	var apart := cos(deg_to_rad(CRUNCH_APART))
+	for i in sides.size():
+		for k in range(i + 1, sides.size()):
+			if sides[i][2] == sides[k][2] or not (bool(sides[i][1]) or bool(sides[k][1])):
+				continue
+			if (sides[i][0] as Vector2).dot(sides[k][0]) <= apart:
+				return "%s / %s" % [sides[i][2], sides[k][2]]
+	return ""
+
+
+func _crunch_name(o: Object) -> String:
+	var m = _mover_of.get(o.get_instance_id())
+	return str(m.id) if m != null else "%s#%d" % [(o as Node).name, o.get_instance_id()]
 
 
 func _tick_crunch(delta: float) -> void:
@@ -1234,10 +1459,15 @@ func _tick_crunch(delta: float) -> void:
 	var space := peak.get_world_3d().direct_space_state
 	var geo: Dictionary = c.get("_shape_geo")
 	var caught := ""
+	var how := ""
 	for pname: String in CRUNCH_PARTS:
 		var b: RigidBody3D = c.bodies.get(pname)
 		if b == null or not geo.has(pname):
 			continue
+		how = _crunch_contacts(b)
+		if how != "":
+			caught = pname
+			break
 		var g: Array = geo[pname]
 		var r := 0.1
 		match str(g[0]):
@@ -1252,28 +1482,28 @@ func _tick_crunch(delta: float) -> void:
 		var moving := {}
 		var still := 0
 		for hit: Dictionary in space.intersect_shape(_crunch_q, 8):
-			var o: Object = hit.get("collider")
-			if o == null or (o as Node).has_meta("peak_rope") or (o as Node).has_meta("peak_swing"):
-				continue
-			var m = _mover_of.get(o.get_instance_id())
-			if m != null and (m as Dictionary).has("walk"):
-				continue  # (the cave's beetle throws you; he never crushes you: note 120)
-			if m != null and _mover_moving(m):
-				moving[str(m.id)] = true
-			else:
+			var kind := _crunch_side(hit.get("collider"))
+			if kind == "moving":
+				moving[_crunch_name(hit.get("collider"))] = true
+			elif kind == "still":
 				still += 1
 		if moving.size() >= 2 or (moving.size() >= 1 and still >= 1):
 			caught = pname
+			how = "inside"
 			break
 	if caught == "":
-		_crunch_t = 0.0
+		_crunch_miss += delta
+		if _crunch_miss > CRUNCH_GRACE:
+			_crunch_t = 0.0
 		return
+	_crunch_miss = 0.0
 	_crunch_t += delta
 	if _crunch_t < CRUNCH_S:
 		return
 	_crunch_t = 0.0
 	_ko_wait = 2.5
 	var at := peak.local_of(Climber.pos2(c.bodies[caught]))
+	last_crunch = {"part": caught, "by": how, "at": at, "t": peak.clock}
 	c.knock_out()
 	peak.audio.play("knock_out_bonk", at, 3.0)
 	peak.audio.play("rock_hit", at, 0.0, 0.8)
