@@ -24,7 +24,7 @@ const FALL_COUNT_M := 15.0  # a drop of this much is a fall on the tally
 ## metallic max shiney to indicate they are wet"): one colour for everything that can't be
 ## held, in every area, with the house shader's polished glint and rim.
 const SLICK := Color("#3A2616")
-const STRETCH := ["hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod"]
+const STRETCH := ["hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod", "mina_hoist_cable"]
 const FACET := 0.3  # how far a rock face's facets stand out of its body
 const LIGHT_FADE_S := 0.5  # a lantern takes this long to come on or go off
 const LIGHT_FLICKER := 0.05  # how far a flickering lantern's cast light swings (it was 0.14 each side of 0.86)

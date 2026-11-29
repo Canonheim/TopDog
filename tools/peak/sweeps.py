@@ -50,7 +50,7 @@ FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bel
             "counterweight_hung_tele": "counterweight_hung", "cable_station_low_tele": "cable_station_low",
             "tormenta_vane": "anemometer", "tormenta_kite": "kite", "tormenta_balloon": "weather_balloon",
             "tormenta_wind_sock": "wind_sock", "cumbre_bell": "summit_bell"}
-STRETCH = {"hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod"}
+STRETCH = {"hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod", "mina_hoist_cable"}
 _glb, _bounds, _faces = {}, {}, {}
 
 
