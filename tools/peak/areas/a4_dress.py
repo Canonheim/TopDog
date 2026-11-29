@@ -645,8 +645,9 @@ def dress(A):
     # The far ledge, on the far wall under the eyes and the low roof (also 4.9's): one long shelf of
     # mossy rock, its east part 8 m under the ledges, stepping up 2 m to the west; young bell stands
     # on it, seen from above (it tells you how high you are). Under it the wall drops away.
-    A.deco("jardin_far_ledge", -267.0, 350.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
-    stand([(-263.6, 351.6, 3.4), (-262.5, 351.8, 4.6), (-261.5, 351.8, 2.9), (-252.7, 351.9, 4.0), (-251.6, 351.9, 4.8), (-250.6, 351.8, 3.2)],
+    # (11-29: 1 m lower, it and every stand on it, so its top no longer lines up behind the pit's sling as one floor.)
+    A.deco("jardin_far_ledge", -267.0, 349.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
+    stand([(-263.6, 350.6, 3.4), (-262.5, 350.8, 4.6), (-261.5, 350.8, 2.9), (-252.7, 350.9, 4.0), (-251.6, 350.9, 4.8), (-250.6, 350.8, 3.2)],
           (-8.9, -9.2, -8.8, -9.0, -9.3, -8.8))
     # The curtain: a net of mycelium with holes a hand wide, hanging from the roof's stalactites,
     # leaning back (3 m behind you at the top), dim grey-green, plainly a sheet: the four eyes grow out of
@@ -655,9 +656,11 @@ def dress(A):
     A.deco("jardin_curtain", -255.5, 356.5, z=-2.15, size=(14.0, 13.5, 1.75), tone="#7C8F78")
     for x in (-251.2, -254.5, -257.8, -261.1):
         stalactite(x, 370.0, 2.0, -2.4)
-    # The way back up from the pit: a leg-thick root down the spur's west face from L7 to the spur's foot, flat on
-    # the rock (origin: its top); the three root holds up it are a4.py's PIT_CLIMB.
-    A.deco("jardin_root_down_face", -249.35, 361.0, z=-1.6, size=(0.8, 17.0, 0.5), tone=ROOT_TONE)
+    # THE PIT (note 198; the maker's, landed 11-29, r5): the sling of root and mycelium the pit's floor is, moss on top,
+    # its ties up into L8's root loop (skin of a4.py's pit solid); and the way back up, a root down the spur's west face
+    # from L7's lip to the pit's floor, its worn grabs the knob and the three holds (skin of those four holds).
+    skin("jardin_pit_sling", -267.0, -249.0, 352.3, 355.6, tone="rock")
+    A.deco("jardin_pit_climb_root", -249.3, 354.0, z=0.0, size=(2.17, 7.82, 1.86), tone="root", skin=True)
     # L8 is the bottom of a loop of root that comes down out of the low roof, leg-thick (not a
     # shelf on a 27 m stalk): the loop behind it.
     A.deco("jardin_root_loop", -263.45, 361.0, z=-1.8, size=(2.90, 5.12, 1.73), tone=ROOT_TONE)  # (11-26: remade, two legs crossing once, cradling L8)
@@ -671,8 +674,8 @@ def dress(A):
 
     # ============================================================ 4.9 Los Ojos
     # (The far ledge and its west stands: the ledge is 4.8's.)
-    stand([(-286.6, 353.6, 3.8), (-285.5, 353.7, 5.0), (-284.5, 353.8, 3.0), (-280.0, 353.9, 1.9), (-279.0, 353.8, 2.3),
-           (-278.0, 353.6, 1.7), (-268.6, 354.0, 2.1), (-267.6, 353.9, 1.6), (-266.7, 353.8, 2.4)],
+    stand([(-286.6, 352.6, 3.8), (-285.5, 352.7, 5.0), (-284.5, 352.8, 3.0), (-280.0, 352.9, 1.9), (-279.0, 352.8, 2.3),
+           (-278.0, 352.6, 1.7), (-268.6, 353.0, 2.1), (-267.6, 352.9, 1.6), (-266.7, 352.8, 2.4)],
           (-8.8, -9.2, -8.9, -9.1, -8.8, -9.3, -9.0, -8.8, -9.2))
     # The brow: the back wall under the low roof, rounded dark rock hanging down to about 357 with a
     # ragged lower edge, carrying on up into the dome; the low roof's underside runs forward from it

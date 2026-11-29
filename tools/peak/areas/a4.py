@@ -367,20 +367,23 @@ for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
 ARCS.append(("4.8 eye", -25.0, 5.0, (-5.0 * math.sin(math.radians(25.0)), 5.0 * math.cos(math.radians(25.0)))))
 ARCS.append(("4.8 last", -25.0, 4.8, (-4.8 * math.sin(math.radians(25.0)), 4.8 * math.cos(math.radians(25.0)))))
-A.hold(-249.7, 361.1, r=0.22, kind="root")  # the knob on L7's west lip: lean out from it to the first root
+A.hold(-249.7, 361.1, r=0.22, kind="root", skin="jardin_pit_climb_root")  # the knob on L7's west lip: lean out from it to the first root
 # THE PIT: moss on a sling of root and mycelium from the spur's foot to under L8, its west end turned up in a lip
-# so nothing rolls off into the west hall (the hall's 100 m drop is 4.9's).
+# so nothing rolls off into the west hall (the hall's 100 m drop is 4.9's). Its look is `jardin_pit_sling` (landed 11-29;
+# its ties grow up into L8's root loop, past the solid: SKIN flags it, knowingly), the root up the spur
+# `jardin_pit_climb_root` (it runs the full 7 m, its grabs at the knob and the three holds: SKIN flags it too).
 A.solid([(-267.0, 355.6), (-266.2, 355.6), (-265.0, 354.4), (-252.0, 354.0), (-249.0, 354.2), (-249.0, 352.6),
-         (-258.0, 352.3), (-265.5, 352.9), (-267.0, 354.0)], "rock")
+         (-258.0, 352.3), (-265.5, 352.9), (-267.0, 354.0)], "rock", skin="jardin_pit_sling")  # (the maker's sling, landed 11-29)
 PIT_CLIMB = [(-249.3, 355.9), (-249.3, 357.6), (-249.3, 359.3)]  # root holds up the spur's west face: the way back to L7
 for hx, hy in PIT_CLIMB:
-    A.hold(hx, hy, r=0.22, kind="root")
+    A.hold(hx, hy, r=0.22, kind="root", skin="jardin_pit_climb_root")  # (grabs on the maker's climb root)
 A.ledge(-266.0, -263.0, 361.0, "root", t=0.6, skin="jardin_ledge_l8")  # L8
 A.challenge("4.8", "La Escuela de los Ojos", (-246.0, 361.0), 2, "A",
             moves=[["reach", [-249.0, 361.0], [-249.7, 361.1]], ["reach", [-249.7, 361.1], [ESC_ROOTS[0], 361.5]],
                    # the way back up from the pit (the miss): floor, three root holds, L7's lip
                    ["reach", [-249.6, 354.1], list(PIT_CLIMB[0])], ["reach", list(PIT_CLIMB[0]), list(PIT_CLIMB[1])],
                    ["reach", list(PIT_CLIMB[1]), list(PIT_CLIMB[2])], ["reach", list(PIT_CLIMB[2]), [-249.0, 361.0]]])
+A.light(-257.0, 355.5, color="#A6FF9A", rng=7.0, energy=0.7)  # (dim, so the pit's floor reads: the eyes' lights don't reach it)
 A.cam((-267, 350, -244, 370), half_h=10.0, bias=(0.0, -3.0))
 
 # ---------------------------------------------------------------- 4.9 Los Ojos (D4, miss A)
