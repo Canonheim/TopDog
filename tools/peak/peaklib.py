@@ -966,14 +966,19 @@ class Area:
         self.discs.append(d)
         return d
 
-    def look_at_climber(self, model, near, slide=0.2, within=60.0, turn=0.45, rate=1.4, deep=1.0, light_r=1.2, pick=1.5):
+    def look_at_climber(self, model, near, slide=0.2, within=60.0, turn=0.45, rate=1.4, deep=1.0, light_r=1.2, pick=1.5,
+                        slide_x=None, slide_y=None, span=8.0, scale=1.0):
         """EYES THAT FOLLOW YOU (note 209): the deco of `model` nearest `near` (within `pick` m) watches the
         climber: within `within` m it slides up to `slide` m from its rest toward him (it stays in its socket) and
         turns its face (+z, to the camera) toward his middle, at most `turn` rad either way, easing at `rate` a
         second (heavy, a stone stare); out of reach it settles back. The area's light within `light_r` m of it
-        moves with it. deep: how far in front of it (beyond its own z) his middle is taken to be."""
-        return self.follow(model, near, "", "look", within=pick, slide=slide, reach=within, turn=turn, rate=rate,
-                           deep=deep, light_r=light_r)
+        moves with it. deep: how far in front of it (beyond its own z) his middle is taken to be.
+        THE WHOLE SOCKET (note 209 r2): it slides across and up each on its own, up to `slide_x` / `slide_y` (else
+        `slide`), reached when he is `span` m off that way, inside that ellipse: set them to the socket's half width
+        and half height less the stone's own half. scale: the stone drawn this much bigger (its deco's own size)."""
+        return self.follow(model, near, "", "look", within=pick, slide=slide, slide_x=slide if slide_x is None else slide_x,
+                           slide_y=slide if slide_y is None else slide_y, span=span, scale=scale, reach=within, turn=turn,
+                           rate=rate, deep=deep, light_r=light_r)
 
     def board(self, p0, p1, p2=None, throw=(-1.4, 5.2, -3.3), depth=-2.3, gone=None, t=0.13, model="plank", kind="wood",
               made=2.0, burst=None):

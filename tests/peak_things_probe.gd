@@ -815,7 +815,7 @@ func _eyes() -> void:
 	var lamp_off := Vector2(lamp.position.x - (-329.55), lamp.position.y - 380.4)
 	print("PROBE eyes: the climber down and west: the eye slid %s (%.3f m), turned %s; its light moved %s" % [off, off.length(), eye.rotation, lamp_off])
 	var toward := off.normalized().dot((Vector2(-345.0, 367.0) - Vector2(-329.55, 379.85)).normalized())
-	verdict("eyes: within 60 m it slides toward the climber, up to 0.2 m, and turns to him; its light goes with it", off.length() > 0.15 and off.length() <= 0.2001 and toward > 0.9 and eye.rotation.y < -0.1 and eye.rotation.x > 0.1 and lamp_off.distance_to(off) < 0.001, "%.3f m, toward %.2f" % [off.length(), toward])
+	verdict("eyes: within 60 m it slides toward the climber, up to 0.2 m, and turns to him; its light goes with it", off.length() > 0.15 and off.length() <= 0.2001 and toward > 0.9 and eye.rotation.y < -0.1 and eye.rotation.x > 0.1 and lamp_off.distance_to(off) < 0.02, "%.3f m, toward %.2f (the light is the course's, which its own eye deco moves too)" % [off.length(), toward])
 	await gone(c)
 	var c2 := spawn(Vector2(-420.0, 420.0))  # far off: more than 60 m
 	_freeze(c2)
@@ -825,6 +825,20 @@ func _eyes() -> void:
 	var back := Vector2(eye.position.x - (-329.55), eye.position.y - 379.85)
 	verdict("eyes: out of reach it settles back to its rest", back.length() < 0.02 and absf(eye.rotation.y) < 0.03, "%.3f m off" % back.length())
 	await gone(c2)
+	# THE WHOLE SOCKET (note 209 r2): slide_x 1.4, slide_y 0.7; a climber 10 m west at the eye's height, then 10 m east
+	how["slide_x"] = 1.4
+	how["slide_y"] = 0.7
+	var xs := []
+	for wx: float in [-339.55, -319.55]:
+		var c3 := spawn(Vector2(wx, 378.9))
+		_freeze(c3)
+		for i in int(8.0 * hz):
+			await step(1)
+			pk.things.frame(1.0 / hz)
+		xs.append(eye.position.x - (-329.55))
+		await gone(c3)
+	print("PROBE eyes: the whole socket (1.4 x 0.7): with the climber 10 m west the eye is %.2f m over, 10 m east %.2f m: %.2f m of travel" % [xs[0], xs[1], float(xs[1]) - float(xs[0])])
+	verdict("eyes: west to east it crosses the socket (up to slide_x each way)", float(xs[0]) < -1.2 and float(xs[1]) > 1.2, "%.2f .. %.2f" % [xs[0], xs[1]])
 	pk.things.followers.pop_back()
 	eye.queue_free()
 

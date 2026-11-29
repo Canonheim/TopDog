@@ -912,6 +912,7 @@ func _frame_look(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var st: Dictionary = how.get("_s", {})
 	if st.is_empty():
 		st = {"rot": n.rotation, "off": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "light": null, "light_at": Vector3.ZERO}
+		n.scale *= float(how.get("scale", 1.0))  # (a bigger stone, if the course says: note 209 r2)
 		var lr := float(how.get("light_r", 1.2))
 		var me := n.global_position
 		var par := n.get_parent()
@@ -934,8 +935,16 @@ func _frame_look(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 		var me := peak.player_at()
 		var d := me - Vector2(rest.x, rest.y)
 		if d.length() < float(how.get("reach", 60.0)):
-			var slide := float(how.get("slide", 0.2))
-			want_off = d.normalized() * slide * clampf(d.length() / 2.0, 0.0, 1.0)
+			# THE WHOLE SOCKET (note 209, the scene review r2: "the eyes move only about 30 px inside a socket about 200
+			# px wide"): across and up each on its own, `slide_x` and `slide_y` (else `slide`) at most, reached when the
+			# climber is `span` m off that way, kept inside that ellipse. (Taking the direction whole, a climber far
+			# below moved the eye almost only down, and west to east hardly at all.)
+			var sx := float(how.get("slide_x", how.get("slide", 0.2)))
+			var sy := float(how.get("slide_y", how.get("slide", 0.2)))
+			var span := maxf(0.5, float(how.get("span", 8.0)))
+			var o := Vector2(sx * clampf(d.x / span, -1.0, 1.0), sy * clampf(d.y / span, -1.0, 1.0))
+			var e := Vector2(o.x / maxf(sx, 0.001), o.y / maxf(sy, 0.001)).length()
+			want_off = o / e if e > 1.0 else o
 			var deep := maxf(0.5, -rest.z + float(how.get("deep", 1.0)))  # (how far in front of it his middle is)
 			var turn := float(how.get("turn", 0.45))
 			want_yaw = clampf(atan2(d.x, deep), -turn, turn)
