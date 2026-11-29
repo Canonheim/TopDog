@@ -474,6 +474,7 @@ func _process(delta: float) -> void:
 		hide_tip()
 	_tip_in = move_toward(_tip_in, 1.0 if _tip_text != "" else 0.0, delta * 3.5)
 	_place()
+	_tick_see_through(delta)
 	if not _area_wait.is_empty() and str(_area_wait[0]) == _area_said:
 		_area_wait = []  # (back in the area already announced: nothing to say)
 	if not _area_wait.is_empty() and not top_busy() and holding and _t - _area_said_t >= area_quiet_s:
@@ -532,10 +533,22 @@ var _tip_in := 0.0
 
 
 func show_tip(text: String) -> void:
-	if text == _tip_text:
+	show_tip_parts([text])
+
+
+## THE TIP SHOWS THE BUTTON ITSELF (note 183, Parker 11-28: "make it show the glyph that its bound to and make sure
+## if using a controller it shows the controller glyph"): `parts` are words (String) and button pictures
+## (Texture2D), laid in one line on the card, the pictures as tall as a capital and a half. A new set of parts
+## (another device's picture) redraws it; the same set leaves it be.
+func show_tip_parts(parts: Array) -> void:
+	var key := ""
+	for p in parts:
+		key += (str(p) if p is String else "[%s]" % (p as Texture2D).resource_path) + " "
+	key = key.strip_edges()
+	if key == _tip_text:
 		return
-	_tip_text = text
-	if text == "":
+	_tip_text = key
+	if key == "":
 		return
 	if _tip == null:
 		_tip = Node3D.new()
@@ -548,14 +561,136 @@ func show_tip(text: String) -> void:
 		_tip.add_child(_tip_words)
 	for ch in _tip_words.get_children():
 		ch.queue_free()
-	var w := LuchaKit.fit_words(text, TIP_W * 0.9, TIP_H * 0.5, LuchaKit.INK, PAPER)
-	LuchaKit.center_digits(w)
-	_tip_words.add_child(w)
+	# one line: each part's width at size 1, then all of it fitted to the card
+	const GLYPH_H := 1.5  # a picture's height against the words' size
+	const GAP := 0.3  # the space between parts, against the size
+	var widths: Array = []
+	var total := 0.0
+	for p in parts:
+		var pw := LuchaKit.text_width(str(p), 1.0) if p is String else GLYPH_H * float((p as Texture2D).get_width()) / maxf(1.0, float((p as Texture2D).get_height()))
+		widths.append(pw)
+		total += pw
+	total += GAP * maxf(0.0, float(parts.size() - 1))
+	var size := minf(TIP_H * 0.5, TIP_W * 0.9 / maxf(total, 0.001))
+	var x := -total * size * 0.5
+	for i in parts.size():
+		var pw: float = float(widths[i]) * size
+		var p = parts[i]
+		if p is String:
+			var w := LuchaKit.poster_text(str(p), size, LuchaKit.INK, PAPER, 0.02)
+			LuchaKit.center_digits(w)
+			w.position.x = x + pw * 0.5
+			_tip_words.add_child(w)
+		else:
+			var tex := p as Texture2D
+			var sp := Sprite3D.new()
+			sp.texture = tex
+			sp.pixel_size = GLYPH_H * size / maxf(1.0, float(tex.get_height()))
+			sp.shaded = false
+			sp.double_sided = false
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.render_priority = 1
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			sp.position = Vector3(x + pw * 0.5, 0.0, 0.005)
+			_tip_words.add_child(sp)
+		x += pw + GAP * size
 	LuchaUI.no_shadows(_tip)
 
 
 func hide_tip() -> void:
 	_tip_text = ""
+
+
+## SEE-THROUGH WHEN YOU'RE BEHIND IT (note 178, Parker 11-28: "the mountain and odometer should be transparent
+## when you end up behind them"). main.gd hands the HUD the climber's pieces each frame (set_body); while any of
+## them (with BODY_MARGIN round it) is behind the mountain or the odometer on the screen, that one fades to
+## SEE_THROUGH over SEE_FADE_S, each on its own, every part of it together; clear again for SEE_HOLD_S, it comes
+## back. (The hold keeps a body on the edge from making it flicker.)
+const SEE_THROUGH := 0.25
+const SEE_FADE_S := 0.25
+const SEE_HOLD_S := 0.35
+const BODY_MARGIN := 0.3  # m round each piece's middle
+var _odo: Node3D
+var _body: Array = []  # the climber's pieces' middles (world)
+var _see := {}  # group -> {"roots", "gis", "a", "clear", "rect"}
+var _see_n := 0
+
+
+func set_body(points: Array) -> void:
+	_body = points
+
+
+## How see-through each group is now (1 solid): probes read it.
+func see_alpha(group: String) -> float:
+	return float((_see.get(group, {}) as Dictionary).get("a", 1.0))
+
+
+## The group's box on the screen (px), refreshed every few frames: probes read it too.
+func see_rect(group: String) -> Rect2:
+	return (_see.get(group, {}) as Dictionary).get("rect", Rect2())
+
+
+func _tick_see_through(delta: float) -> void:
+	if _see.is_empty():
+		_see["mountain"] = {"roots": [_alt.get_node_or_null("Peak"), _marker, _pennant, _stars, _seal], "a": 1.0, "clear": 99.0}
+		_see["odometer"] = {"roots": [_odo, _minus], "a": 1.0, "clear": 99.0}
+		for g: Dictionary in _see.values():
+			var gis: Array = []
+			for r in g.roots:
+				if r == null:
+					continue
+				if r is GeometryInstance3D:
+					gis.append(r)
+				gis.append_array((r as Node).find_children("*", "GeometryInstance3D", true, false))
+			g["gis"] = gis
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	_see_n += 1
+	for g: Dictionary in _see.values():
+		if cam != null and (_see_n % 4 == 1 or not g.has("rect")):
+			g["rect"] = _screen_box(g.gis, cam)
+		var behind := false
+		var box: Rect2 = g.get("rect", Rect2())
+		if cam != null and box.has_area() and visible:
+			for p: Vector3 in _body:
+				if cam.is_position_behind(p):
+					continue
+				var sp := cam.unproject_position(p)
+				var edge := cam.unproject_position(p + cam.global_basis.x * BODY_MARGIN)
+				if box.grow(sp.distance_to(edge)).has_point(sp):
+					behind = true
+					break
+		g.clear = 0.0 if behind else float(g.clear) + delta
+		var want := SEE_THROUGH if behind or float(g.clear) < SEE_HOLD_S else 1.0
+		if float(g.a) >= 1.0 and not behind:
+			want = 1.0  # (the hold only keeps a faded one faded)
+		var a := move_toward(float(g.a), want, delta * (1.0 - SEE_THROUGH) / SEE_FADE_S)
+		if a != float(g.a) or g.get("set", -1.0) != a:
+			g.a = a
+			g["set"] = a
+			for gi in g.gis:
+				if is_instance_valid(gi):
+					(gi as GeometryInstance3D).transparency = 1.0 - a
+
+
+## The screen box round every drawn part in `gis` (px).
+static func _screen_box(gis: Array, cam: Camera3D) -> Rect2:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for gi in gis:
+		if not is_instance_valid(gi) or not (gi as Node3D).is_visible_in_tree():
+			continue
+		var bb := (gi as GeometryInstance3D).get_aabb()
+		var xf := (gi as Node3D).global_transform
+		for i in 8:
+			var w := xf * bb.get_endpoint(i)
+			if cam.is_position_behind(w):
+				continue
+			var sp := cam.unproject_position(w)
+			lo = lo.min(sp)
+			hi = hi.max(sp)
+	if lo.x > hi.x:
+		return Rect2()
+	return Rect2(lo, hi - lo)
 
 
 ## An achievement earned (note 54): the same card, for ACHIEVEMENT_S, with a chime. (The
@@ -674,6 +809,7 @@ func _build_altimeter() -> void:
 	box.scale = Vector3.ONE * ODO_S
 	box.position = CASE_AT
 	_alt.add_child(box)
+	_odo = box
 	for w in wheels.slice(0, 4):
 		_drums.append(_dress_drum(w as Node3D))
 	# Below the trailhead (the mine's sump): a minus in the left drum's window (-028).

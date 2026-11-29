@@ -859,14 +859,35 @@ func alt_at(peak: Peak) -> Vector2:
 
 
 ## The zoom bind of a player's slot, as the Controls board names it: the pad's when they
-## play on a pad, the keyboard's otherwise.
-func _zoom_bind_name(slot: int) -> String:
-	var dev := Players._dev(slot)
-	var scheme := "kbm" if dev == Players.KBM or dev == Players.ANY else "pad"
+## play on a pad, the keyboard's otherwise. THE DEVICE YOU'RE USING (note 183): a solo slot is ANY (every device
+## drives it), so the device is the one that last sent input (Players.effective_device), not the slot's.
+func _zoom_bind(slot: int) -> Dictionary:
+	var scheme := "kbm" if Players.effective_device(slot) == Players.KBM else "pad"
 	for b in Players.binds[scheme].get("zoom", []):
 		if not (b as Dictionary).is_empty():
-			return Players.bind_label(b)
-	return "the zoom button"
+			return b
+	return {}
+
+
+func _zoom_bind_name(slot: int) -> String:
+	var b := _zoom_bind(slot)
+	return Players.bind_label(b) if not b.is_empty() else "the zoom button"
+
+
+## The zoom bind's picture (Glyphs), or its name where it has none.
+func _zoom_bind_glyph(slot: int) -> Variant:
+	var tex := Glyphs.texture_for(_zoom_bind(slot))
+	return tex if tex != null else _zoom_bind_name(slot)
+
+
+## THE ZOOM TIP'S TIME (note 183, Parker 11-28: "also make it only show for 5 seconds"): it shows ZOOM_TIP_S each time
+## you arrive at a long jump, then goes; it comes back at a jump only after you've been ZOOM_TIP_AWAY_M from where
+## it last showed.
+const ZOOM_TIP_S := 5.0
+const ZOOM_TIP_AWAY_M := 10.0
+var _zoom_tip_armed := true
+var _zoom_tip_at := Vector2.INF
+var _zoom_tip_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -1103,11 +1124,27 @@ func _tick_peak(delta: float) -> void:
 		_peak_hud.set("holding", peak.player == null or not is_instance_valid(peak.player) or peak.player.is_attached())
 		_peak_hud.call("set_altitude", alt, peak.best_m)
 		_peak_hud.call("set_paused", screen == "pause", peak.time_s, peak.falls, peak.best_m)
-		# Note 7: at the nine long jumps, the tool tip names the player's own zoom bind.
+		# (note 178: where the climber is on the screen, so the mountain and the odometer go see-through over him)
+		var pieces: Array = []
+		if peak.player != null and is_instance_valid(peak.player) and screen == "hud":
+			for b in peak.player.bodies.values():
+				pieces.append((b as Node3D).global_position)
+		_peak_hud.call("set_body", pieces)
+		# Note 7: at the nine long jumps, the tool tip names the player's own zoom bind; note 183: as its picture,
+		# the device's own, for ZOOM_TIP_S each arrival, and not again at that jump until you've been away.
+		var here := alt_at(peak)
+		if peak.player != null and screen == "hud":
+			if not _zoom_tip_armed and here.distance_to(_zoom_tip_at) > ZOOM_TIP_AWAY_M:
+				_zoom_tip_armed = true
+			if _zoom_tip_armed and peak.long_jump_near(here):
+				_zoom_tip_armed = false
+				_zoom_tip_at = here
+				_zoom_tip_left = ZOOM_TIP_S
+			_zoom_tip_left = maxf(0.0, _zoom_tip_left - delta / maxf(Engine.time_scale, 0.05))  # (seconds on the clock on the wall: a slow-motion moment doesn't stretch it)
 		if float(_peak_hud.get("_ach_until")) > 0.0:
 			pass  # (an achievement's card is showing)
-		elif peak.player != null and screen == "hud" and peak.long_jump_near(alt_at(peak)):
-			_peak_hud.call("show_tip", "Hold %s to widen the camera" % _zoom_bind_name(peak.player.local_slot))
+		elif peak.player != null and screen == "hud" and _zoom_tip_left > 0.0:
+			_peak_hud.call("show_tip_parts", ["Hold", _zoom_bind_glyph(peak.player.local_slot), "to widen the camera"])
 		else:
 			_peak_hud.call("hide_tip")
 	else:
