@@ -672,7 +672,9 @@ def dress(A):
                top - 0.3, z=0.0, flip=side == "W", size=(length + 0.2, 0.4, 0.76), tone="wood", skin=True)
     # The low lip of rubble along the frame's foot.
     A.deco("mine_rubble_lip", -226.9, 54.4, z=LIP_Z, size=(10.0, 1.0, 0.7), tone="back2")
-    A.deco("mine_rubble_lip", -216.6, 54.4, z=LIP_Z, size=(10.0, 1.0, 0.7), tone="back2")
+    # (The east one flipped, 6% bigger, 25 cm west and 8 cm down, so the two lengths' stones no longer repeat side by side
+    # in one even row (the scene review, 11-29, note 153's "even row of grey pebbles"). Still the lip across -231.9 .. -211.55.)
+    A.deco("mine_rubble_lip", -216.85, 54.32, z=LIP_Z, flip=True, scale=1.06, size=(10.0, 1.0, 0.7), tone="back2")
 
     # ============================================================ 1.11 La Cortina
     # The throat's back wall (quality run, MINE_PASS row 12, reviewer 8.5, 11-18): the black-wet bedded shaft behind the
