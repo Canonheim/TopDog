@@ -272,6 +272,7 @@
 <tr><td>209</td><td><a href="#n209">The First Top Dog&#x27;s great mask over the dock: its jade eyes follow you and look at you as you move around</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>210</td><td><a href="#n210">The champions (5.5): the pedestals the statues stand on are weirdly sideways; the statues look great as they are, just the pedestals</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>211</td><td><a href="#n211">Incensarios (5.6): the censer&#x27;s collision needs to fit its shape better</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>212</td><td><a href="#n212">The gallery chain (up to 5.7): the chain should be held in the little dog statue&#x27;s mouth</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5360,6 +5361,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>5.6 (<code>a5.py</code>): one censer, <code>A.pendulum("censer2", (-320.0, 449.8), 7.8, 11.8, 5.0, bob=(0.9, 0.8), kind="gold", rod_kind="iron", model="censer_l78_jade")</code>. Its collision is <code>peaklib.pendulum</code>'s: a straight iron rod 0.14 wide the whole 7.8 m, and the bob a plain box, 0.9 wide by 0.8 tall, centred at the rod's end. The model (Top Dog Kit PARTS.md, 0.9 x 8.2 x 0.9, its origin the pivot) is a domed censer: a narrow finial and gold dome on top, the jade waist ring at its widest, the bowl rounding in under it, a small foot. So the box's top corners stand out in the air beside the dome and its bottom corners beside the bowl's curve: hands take hold there, on nothing you can see, as in the picture.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) The bob's collision becomes the censer's own outline, measured from the model (its bounds and its silhouette at the play plane): a polygon round the dome, the waist ring and the bowl (about eight to ten points), so a hand grips only where it can see gold or jade; centred where the model's bowl actually is (checked against the 7.8 m length). 2) The rod's solid matched to the chain as drawn (its links' width), or the chain made not holdable if it isn't meant to be (to confirm: today the rod is solid iron). 3) A <code>pendulum()</code> option for a bob shape (points in place of w, h), so any swinging thing can fit its model. 4) Check: the lint's reach to the censer and off it still passes; then in the game, Parker's grip on the bowl.</p>
+</div>
+
+<div class="note" id="n212">
+  <div class="head"><span class="num">212</span><h3>The gallery chain (up to 5.7): the chain should be held in the little dog statue&#x27;s mouth</h3><span class="time">11-28 23:19</span></div>
+  <blockquote>"make this chain being held in that little dog statues mouth"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/212_chain_boss_mouth.webp" alt="Parker&#x27;s picture (cropped to the game): the climber on the rust-red chain up the lit shaft at 454 m; at the shaft&#x27;s top the little carved pug head (the chain boss) hangs beside the chain&#x27;s top, the chain going up past it into the ceiling; his arrow at the pug.">
+    <figcaption>Parker&#x27;s picture (cropped to the game): the climber on the rust-red chain up the lit shaft at 454 m; at the shaft&#x27;s top the little carved pug head (the chain boss) hangs beside the chain&#x27;s top, the chain going up past it into the ceiling; his arrow at the pug.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>The chain up to the rolling gear (<code>a5.py</code>: <code>A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")</code>, its top at z 0 on the play plane) and its boss (<code>a5_dress.py</code>: <code>boss(-311.0, 457.0)</code>, the kit's <code>templo_chain_boss</code>, 'a carved pug's head under a mounting plate ... a ring held in its teeth', placed at z -1.75, its default). The pug is at the right x and height but 1.75 m behind the chain, so from the camera it shows beside the chain's top, and the chain runs past it up into the ceiling instead of hanging from the ring in its mouth.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) The boss brought forward to the chain: its ring (in its teeth) exactly at the chain's top, on the play plane, and its mounting plate on the ceiling's underside above it (the ceiling's front at that point, so the plate meets stone); the chain's top link drawn through the ring, so the chain plainly hangs from the pug's mouth. Nothing above the ring: the chain starts there. 2) The same for every boss on the mountain that holds a chain or a censer: the banner chains' two at 379.7, the censer's at 450.0, the one at 460.5, and the two great censers' at 494.0 (each boss's ring at its chain's or pivot's top, on its plane). 3) Look at each in the game.</p>
 </div>
 
 </main>
