@@ -82,9 +82,9 @@ FOR THE AREA FILE (tools/peak/areas/a2.py; the fix thread's). Line numbers are a
      - line 373: the `boiler` (its front was at z -0.7; `aguas_boiler_end` replaces it);
      - line 374: the `papel_tatters` over the gallery (z -1.0; the biome's one string of
        bunting is the boiler house's, placed here).
-     Keep line 372, the `valve_wheel` on the first cool joint (the hold's look), and add the
-     same on the last cool joint, (-377.6, 136.6), z -0.4 (2.9: "valve wheels ... on the first
-     joint and the last").
+     (The `valve_wheel` decos on the two cool joints are gone, 11-29: note 174. Each cool joint's hold
+     wears `aguas_valve_hold` as its skin, the wheel, spindle and pull ring in one piece, placed by
+     a2.py with the hold.)
   4. Cards to take out: line 353 (the far wall at z -6 stood in front of the dam hall's back
      wall and the well's throat; `aguas_far_wall` at z -10 replaces it), lines 354-355 (the
      tunnel's brick strips; `aguas_borde_back_wall`), lines 356-359 (the aqueduct's pier cards
@@ -317,12 +317,14 @@ def dress(A):
     skin("aguas_presa_dam", -449.0, -425.5, 83.0, 166.7)
     skin("aguas_presa_lake", -465.0, -449.0, 83.0, 173.0)
     skin("aguas_presa_roof", -465.0, -425.5, 170.0, 176.0)
-    # The brick bodies of the hanging landings (slab()'s wet body under each coping).
-    skin("aguas_borde_landing", -257.2, -251.5, 92.5, 92.7, tone="brick")
+    # The brick bodies of the hanging landings (slab()'s wet body under each coping). NOTE 169: each body's top is the
+    # coping's underside now (y - 0.3), so each skin stands 0.1 lower than it did, its top there too: its ends no
+    # longer share a plane with the coping's (its foot hangs 0.1 under the body's, inside SKIN_TOL).
+    skin("aguas_borde_landing", -257.2, -251.5, 92.4, 92.6, tone="brick")
     skin("aguas_charco_landing_east", -291.0, -284.0, 116.7, 117.2, tone="brick")
-    skin("aguas_charco_landing_west", -320.5, -314.0, 116.5, 117.0, tone="brick")
-    skin("aguas_flume_landing", -325.0, -320.5, 117.5, 117.8, tone="brick")
-    skin("aguas_cascada_landing", -385.0, -378.0, 137.5, 137.8, tone="brick")
+    skin("aguas_charco_landing_west", -320.5, -314.0, 116.4, 116.9, tone="brick")
+    skin("aguas_flume_landing", -325.0, -320.5, 117.4, 117.7, tone="brick")
+    skin("aguas_cascada_landing", -385.0, -378.0, 137.4, 137.7, tone="brick")
 
     # ============================================================ 2.1 El Borde (and the lip, 1 to 2)
     # The tunnel's back wall, slate-grey brick, from the bed to the roof, x -288 to the east
@@ -417,17 +419,19 @@ def dress(A):
     for x in (-234.55, -231.9):
         A.deco("aguas_tank", x, 109.95, z=-2.9, size=(2.5, 2.2, 2.5), tone="iron")
         A.deco("aguas_tank_pipe", x, 112.15, z=-2.9, size=(0.22, 3.45, 0.22), tone="accent")
-    # The filler pipe's wall end: over the landing it turns straight back into the wall through
-    # a teal valve wheel; two cast hangers from the roof carry it out over the drain (they
-    # stand just behind it, so from the front they hold it up).
-    A.deco("aguas_filler_turn", -229.5, 112.1, z=-2.825, size=(0.4, 0.4, 3.15), tone="accent")
-    A.deco("valve_wheel", -229.5, 112.0, z=-1.6, scale=0.667, size=(0.9, 0.9, 0.2), tone="accent")
+    # The filler pipe's wall end (NOTE 163, Parker 11-28: "this pipe is not connected to the pipe in the background"):
+    # the held pipe's own elbow, in its orange, from the beam's east end straight back into the wall (z 0 to -4.42),
+    # through a teal valve wheel on its run back; two cast hangers from the roof carry it out over the drain, their
+    # cradles under the pipe itself in the play plane (at z -1.4 they stood 1.2 m behind it: FLOAT).
+    A.deco("aguas_filler_elbow", -229.5, 112.3, z=0.0, size=(0.82, 0.5, 4.64), tone="paint")
+    A.deco("valve_wheel", -229.10, 112.0, z=-1.6, scale=0.667, size=(0.9, 0.9, 0.2), tone="accent")
     for x in (-232.1, -234.9):
-        A.deco("aguas_pipe_hanger", x, 112.3, z=-1.4, size=(0.2, 3.3, 0.25), tone="iron")
+        A.deco("aguas_pipe_hanger", x, 112.3, z=0.0, size=(0.2, 3.3, 0.25), tone="iron")
     lantern(-246.0, 113.7, BRAZO_WALL)   # over the rungs you swim for
     outcrop(-238.1, 113.4, BRAZO_WALL, "fern")
-    # Drawn on the filler pipe's west end: the flared spout turned down (the dribble is the game's).
-    drawn("aguas_spout_face", -236.8, 112.0, (0.4, 0.5, 0.02), tone="accent")
+    # The filler pipe's west end: its own flared spout turned down, a model on the pipe's end (note 163: it was a flat
+    # card on the solids' front face, in front of the pipe). The dribble is the game's.
+    A.deco("aguas_filler_spout", -236.6, 112.3, z=0.0, size=(0.704, 0.754, 0.514), tone="paint")
     # Foreground: the channel's near wall cut down to one broken course, below the bed.
     A.deco("aguas_bank_lip_brazo", -239.75, 107.45, z=1.55, size=(13.7, 0.65, 0.5), tone="back2")
 
@@ -527,6 +531,13 @@ def dress(A):
     lantern(-317.5, 121.4, FLANK)
     lantern(-289.6, 122.6, FLANK)
     outcrop(-309.5, 124.6, FLANK, "fern")
+    # THE GANTRY (note 168, Parker 11-28: "there is nothing holding these chains up"): a riveted runway beam across the
+    # west pool, hung from the hall's roof on three hangers (into its underside at y 128) and strapped into the west
+    # rock at x -320.5, a clevis at each chain's top (a2.py's cadena_salto1 and 2, x -306.8 and -310.6, y 121.8).
+    # Drawn only: the chains are the holds.
+    A.deco("aguas_salto_gantry", -308.7, 121.8, z=0.0, rot=0.0, scale=1.0, size=(14.57, 6.4, 0.45), tone="iron")
+    # THE FLUME'S WEIR LIP (note 166): the stone sill the flume spills over into the west pool at x -320.5. Drawn only.
+    A.deco("aguas_flume_weir_lip", -320.5, 113.0, z=0.0, size=(1.46, 3.0, 3.23), tone="stone")
     outcrop(-286.0, 125.2, FLANK, "weed")
     # (No sill in the play space at the pool's lip: as at the weir, a hold at the lip of a fall
     # would stop the fall (ruled 11-14). The lip is the water's own edge.)
@@ -582,11 +593,11 @@ def dress(A):
     # roof, far from anything you hold (the kit's, 10 m).
     A.deco("papel_tatters", -357.0, 139.6, z=-5.17, rot=-6.84, scale=1.25, size=(8.0, 1.0, 0.05), tone="accent")
     # A lantern on each pier's face under its run; the cast plate beside the first hot joint
-    # (a hand and a flame, note 23), strapped to the flue's side.
+    # (a hand pulling back from a flame: notes 23 and 172), clamped round the flue.
     lantern(-355.8, 123.3, PIER_FACE)
     lantern(-366.0, 128.8, PIER_FACE)
     lantern(-375.1, 134.1, PIER_FACE)
-    A.deco("aguas_warn_plate_hot", -348.25, 121.5, z=-1.4, size=(0.6, 0.6, 0.05), tone="bone")
+    A.deco("aguas_warn_plate_hot", -347.25, 121.35, z=-1.42, size=(1.0, 1.26, 0.79), tone="bone")  # clamped round the flue
     # Each cold run's two arms, going straight back from its straps to the pier's coping
     # (behind the run, so from the side the run looks fixed); the straps drawn on the runs.
     for x0, x1, y in _RUNS:
@@ -605,7 +616,7 @@ def dress(A):
     wall("aguas_cascada_back_wall", -392.0, -380.0, 134.5, 158.0, WEIR_WALL, 1.0)
     # The keepers' stair on the wall behind your holds: the lower flight's stone string, the
     # dead iron ladder's two rails with a stump where every rung was, the upper flight's string.
-    A.deco("aguas_stair_string_low", -387.1, 139.0, z=-2.45, size=(4.2, 4.3, 0.3), tone="stone")
+    A.deco("aguas_stair_string_low", -387.1, 139.0, z=-2.45, size=(5.1, 5.7, 0.3), tone="stone")
     A.deco("aguas_dead_ladder", -388.425, 143.4, z=-2.45, size=(0.75, 6.1, 0.3), tone="iron")
     A.deco("aguas_stair_string_high", -389.2, 149.4, z=-2.45, size=(4.0, 3.6, 0.3), tone="stone")
     # Each tread you hold runs back into the wall: its root, from the play space to the string.
@@ -614,7 +625,7 @@ def dress(A):
     # The weir carried on behind: its stone lip, from the play space back to the wall (as 2.1's).
     A.deco("aguas_weir_lip_back", -392.0, 150.7, z=-1.925, size=(0.8, 0.45, 1.35), tone="stone")
     # The lifting beam under the roof with the ring the climber's rope is tied to.
-    A.deco("aguas_lifting_beam", -386.6, 157.3, z=-1.4, size=(4.4, 0.5, 0.3), tone="iron")
+    A.deco("aguas_lifting_beam", -386.6, 157.5, z=-1.4, size=(4.4, 0.5, 0.3), tone="iron")  # (its top on the roof's underside, 158: the sweeps 11-29)
     lantern(-381.0, 141.3, WEIR_WALL)
     lantern(-381.3, 156.0, WEIR_WALL)
     outcrop(-390.9, 146.4, WEIR_WALL, "fern")      # kept green by the spray
@@ -654,7 +665,7 @@ def dress(A):
     # The inspection gallery (FOR THE AREA FILE 6i): a round barrel vault 7.8 m long through the
     # dam's foot, its back wall streaked white where the dam seeps, floor, back and roof, no
     # front; its mouth on the apron a round arch with the pug on its keystone.
-    A.deco("aguas_inspection_gallery", -433.5, 151.9, z=-1.925, size=(8.2, 3.0, 1.35), tone="brick")
+    A.deco("aguas_inspection_gallery", -433.515, 151.9, z=-1.925, size=(8.2, 3.0, 1.35), tone="brick")  # (1.5 cm west: its mouth's end and the spillway's lowest riser were one plane at x -429.6, 11-29)
     # The lift shaft (also the join's head of the shaft): brick 2.6 m wide, straight up 18 m,
     # its back wall at z -1.5, dry and pale near the top, black and wet at the foot; on it the
     # two guide rails and the toothed rack the winch's pinion climbs; at the top a buffer beam
@@ -685,18 +696,20 @@ def dress(A):
     # shaft's lining, each with a collar of split, shouldered-aside brick round its root; the
     # one over the crest bright white, the first of the cave's lights (origin: the middle of its
     # root, at the top; it hangs down from there).
-    A.deco("aguas_crystal_point", -447.1, 174.5, z=-2.15, size=(1.2, 3.6, 1.2), tone="accent")
+    # (11-29, the floating sweep: the three over the crest stood 0.4 m behind the roof's rock, rooted in nothing; each
+    # is brought forward to the rock's back face, a few cm.)
+    A.deco("aguas_crystal_point", -447.1, 174.5, z=-2.05, size=(1.2, 3.6, 1.2), tone="accent")
     A.deco("aguas_crystal_point", -456.4, 175.2, z=-2.15, rot=55.0, scale=0.8, size=(1.2, 3.6, 1.2), tone="accent")  # out of the lining, slanting into the shaft
-    A.deco("aguas_crystal_point_small", -443.95, 174.0, z=-2.15, size=(0.9, 2.4, 0.9), tone="accent")
+    A.deco("aguas_crystal_point_small", -443.95, 174.0, z=-1.94, size=(0.9, 2.4, 0.9), tone="accent")
     A.deco("aguas_crystal_point_small", -456.25, 173.6, z=-2.15, size=(0.9, 2.4, 0.9), tone="accent")
-    A.deco("aguas_crystal_point_bright", -442.0, 173.6, z=-2.15, size=(0.8, 1.6, 0.8), tone="bone")
+    A.deco("aguas_crystal_point_bright", -442.0, 173.6, z=-1.88, size=(0.8, 1.6, 0.8), tone="bone")
     # The lake's bed through the clear water: three small crystal points glowing faintly (the
     # cave's kit, a cluster on a rock collar), behind where anyone would swim.
     for x, s in ((-457.4, 0.93), (-454.7, 1.27), (-451.65, 0.73)):
         A.deco("crystal_cluster_c", x, 163.0, z=-3.5, scale=s, size=(1.0, 1.5, 1.0), tone="accent")
     # On the crest, far back: the dam's sluice wheel on its spindle, the pug in its hub, a crust
     # of crystal on its rim; over it, the last works lantern.
-    A.deco("aguas_sluice_wheel_crusted", -447.3, 167.0, z=-2.7, size=(1.0, 1.55, 0.4), tone="accent")
+    A.deco("aguas_sluice_wheel_crusted", -447.3, 167.0, z=-1.45, size=(1.0, 1.55, 0.4), tone="accent")  # (on the crest, just behind the play space: at z -2.7 it stood on nothing, 11-29)
     lantern(-443.0, 170.4, VAULT_FACE)
     # Drawn: the crest's coping cracked in two places, a thin seam of crystal in each crack
     # (nothing sticks up); the last 2 m of the rungs crusted with rough pale lilac crystal.
