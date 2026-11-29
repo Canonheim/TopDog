@@ -7,6 +7,12 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
 2. The machine is the run's. Every Godot run goes through the lock script (`CHANGE_PASS_1128_THREADS.md`).
 
+## PAUSED (11-29)
+
+- **The pause:** Parker is hosting an online test with Dan, so every Godot and Blender run is on hold. The Director holds the Godot lock (`godot_change_pass.lock`, owner `director-hold`).
+- **Before:** the agents were cut off on the monthly spend limit and resumed. Round two (the scene review's holders) is part-way through.
+- **To resume:** remove the lock, then resume each thread and maker.
+
 ## Threads
 
 | Thread | Notes | State |
@@ -14,11 +20,12 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 | CODE-THINGS | **DONE:** 8f9a0535, 429cc668, 62e82c30, 4b56678e, 0ea05b20 (every note) | done: 88b7d281 checks the frog and bug against the real models (all PASS). Camera faults left: a5 cam 15 (COURSE-a5) and a11 cams 7, 9, 11, 12 (the sweep thread) |
 | CODE-ZONES | **DONE:** cc61835c, 44191a3f, 28bd930c, 68c307a0, 6eb1eaa0, 5f63f751, 75154ddb, 33423fc8, 42cd22cc, 3f3973ab, 516a2128, 4e66bde1. Lint 394/0; `--peakrules` 9, `--peak` 22, `--peakrope` 8 and `--peakride` 10 all PASS. The gurgle and the rush reuse existing sounds pitched low | done |
 | COURSE-a1 | **DONE: 968f3b42, f7505169, 366634dc.** Notes 150, 152 to 161 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, leak 0, lint 394/0) | done |
-| COURSE-a2 | **011b166e**: 162, 163, 166 (the lip), 167, 167b, 168, 169, 171, 172, 173, 174 and the sweeps (ZFIGHT 0, SEAM 0, FLOAT 0, leak 0, lint 393/0). The 171 bracket is the flume chain's shackle, moved into Q9's underside; Parker still has to confirm the spot from a frame ; **61b9af58:** 164 (the gates: fast, random, seeded, a floor of 0.5, warned) and 161's curl out ; **1adfcf2a:** 176, the frogs (peak_drop: no climber stays on the steps; one is thrown onto the catwalk's west end, worth a frame) ; **32b48798:** 175, the catwalk wired (the bent hand rails gone over the rotten stretches) | paused: waiting on 166's walls |
+| COURSE-a2 | **011b166e**: 162, 163, 166 (the lip), 167, 167b, 168, 169, 171, 172, 173, 174 and the sweeps (ZFIGHT 0, SEAM 0, FLOAT 0, leak 0, lint 393/0). The 171 bracket is the flume chain's shackle, moved into Q9's underside; Parker still has to confirm the spot from a frame ; **61b9af58:** 164 (the gates: fast, random, seeded, a floor of 0.5, warned) and 161's curl out ; **1adfcf2a:** 176, the frogs (peak_drop: no climber stays on the steps; one is thrown onto the catwalk's west end, worth a frame) ; **32b48798:** 175, the catwalk wired (the bent hand rails gone over the rotten stretches) ; **8f7c978c:** 166's ceiling gap (15 walls and roofs at their new sizes; sweeps all 0, leak 0, lint 395/0) | **done** (177 needs no course change; 161's sheet is a1's, done) |
 | COURSE-a3 | **3dbf41cb:** 179, 180, 181, 184, 185, 187 (re-laid; holds at the hand-offs), 188 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, lint 394/0; the leak's 1420 cells go out through st's well, the same as before) ; **af3424b9:** the far wall moved back; **c1e67bf1:** 187's turning spike discs wired, the pua movers gone (sweeps all 0, lint 394/0, every route reach under 1.9) | done |
-| COURSE-a4 | **163a5793 + bf529734:** 189, 191, 192, 193, 194, 195, 196/198, 199 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, lint 394/0; the eyes probe 12/12). The leak's 1260 cells are the shared well's west wall, as before | paused: waiting on 198's pit sling and climb root |
+| COURSE-a4 | **163a5793 + bf529734:** 189, 191, 192, 193, 194, 195, 196/198, 199 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, lint 394/0; the eyes probe 12/12). The leak's 1260 cells are the shared well's west wall, as before ; **c32842e0:** 198's pit sling and climb root, a pit light, the far ledge lowered 1 m (a guess, for the frames) | **done** |
+| FRAMES | **58221b7b:** 121 frames and three contact sheets (`after/SHEET_a2/a4/a5.jpg`). Fixed since: 197's spores are soft round green-gold motes (c896385b); 194's snail stops 0.3 m sooner, its stalks 0.40 m clear (074d4ac3; the lip under the terrace skin is now grip, so the last reach is 1.82 m). 192's rug strip is gone (0164f84e); 218's black well was st's card covering the well, since a hole cut in a card doesn't show (fixed and well back re-landed: see git log); 190's mist motes have soft round edges (4cb8ed5e). The scene reviewer is scoring at 9 | a1 and a3 once their back-face fixes land |
 | SWEEP | **d013944f, 0b7cff13, 53453e4b, a5cef7fe, a097ece8, 539111b5:** a0 and a6 to a11 all at FLOAT 0, ZFIGHT 0, SEAM 0 (they were 45 / 26 / 3); a11's cams fixed (CAMS: 0 faults); a0's lever draws from the cart's middle (`--peakride` 0 fails); lint 394/0 | done. a10's exit ledge was never drawn twice: a11_dress isn't called, and the ledge draws itself as plain rock |
-| COURSE-a5 | **88a6b7b0 + 8b1810d7:** 179, 200, 201, 202/203, 204, 205, 206, 209, 211, 212, 213, 214, 215, 216, 217, 218 (statues out, cracked pegs), 221 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, leak 0, lint 394/0; pipe probe 30/30). Owed: 218's brisk-climb probe | paused: waiting on 210's consoles, 218's art and 220's cross |
+| COURSE-a5 | **88a6b7b0 + 8b1810d7:** 179, 200, 201, 202/203, 204, 205, 206, 209, 211, 212, 213, 214, 215, 216, 217, 218 (statues out, cracked pegs), 221 and the sweeps (ZFIGHT 0, FLOAT 0, SEAM 0, leak 0, lint 394/0; pipe probe 30/30). ; **914c5d47** 210; **91edf550** 218's three; **fe8ca3fd** 219/220's cross (the torn probe: 100 runs, torn 0) and the east wall; **6efefb26** 218's pegs probe. A brisk move takes 1.0-1.1 s and the cracked pegs broke at 0.8 s, so the Director set 1.15 s | **done** (f73112fb: the pegs at 1.15 s, for Parker to tune) |
 
 ## Step 0: the sweeps (tools only)
 
@@ -111,7 +118,7 @@ a1 to a5 are swept to 0 by their course threads. Parker's "anywhere" means a0 an
 | 172 | the hot-hand sign (the hiss is the code thread's) | **LANDED** r4 8.5: 1.0 m, clamped round the flue (it floated 0.35 m west of it before) |
 | 173 | 2.10's stair string and treads | **LANDED** r6 8.5 (six stems, two of them new). Gone to COURSE-a2 (the wet holds need `look: water`) |
 | 175 | the catwalk's rotten and sound pieces | **LANDED** r13 8.5 (12 stems). Gone to COURSE-a2; the crack strokes and the chunks' shard are with CODE-THINGS |
-| 166 | the weir lip and the ceiling gap | **LANDED**: `aguas_flume_weir_lip` r2 8.5 (it's the flume's spill at -320.5). The waterfall ribbon flag and the end foam are with CODE-ZONES; the ceiling gap (three walls grown, the roof undersides repainted) is with a maker |
+| 166 | the weir lip and the ceiling gap | **LANDED**: `aguas_flume_weir_lip` r2 8.5 (it's the flume's spill at -320.5). The waterfall ribbon flag and the end foam are with CODE-ZONES; the ceiling gap is **LANDED** too: 15 stems at r5 8.5 (twelve walls grown and carried on behind the seams, three roof undersides repainted). Gone to COURSE-a2 with new sizes |
 | 176 | the dam's frog holes and the punching frog | **LANDED** r3 8.5: three holes (two in the dam, one in the shaft wall, since the shaft took the fourth step) and `aguas_presa_frog` (a masked boxer). Waiting on CODE-THINGS' ambush helper, then COURSE-a2 |
 | 181 | the geode, revamped | **LANDED** r10 8.5: closed and wound outward, clean at every 30 degrees, its axle now reaching the nest's socket. Gone to COURSE-a3 |
 | 185 | 3.8's tooth as a crystal growth | **LANDED** r2 8.5 (its held solid changes: in the a3 list) |
@@ -121,20 +128,20 @@ a1 to a5 are swept to 0 by their course threads. Parker's "anywhere" means a0 an
 | 191 | the pod bed's pods filling and blowing | **LANDED** r2 8.5 (11 nodes). The fill-and-blow loop is CODE-THINGS' |
 | 192 | the frog house's art pass | **LANDED** r3 8.5 (three stems). Gone to COURSE-a4: the stove, the stool and the frog move |
 | 193 | the garden's big bug (head on a neck pivot) | **LANDED** r4 8.5 (a masked rhino beetle). Its contract has gone to CODE-THINGS' headbutt helper, then COURSE-a4 |
-| 198 | the eyes' school: the pit's moss sling and the climb-back root | maker running (COURSE-a4 built the room: four eyes, a vine root over each, the pit and the climb) |
+| 198 | the eyes' school: the pit's moss sling and the climb-back root | **LANDED** r5 8.5 (both). Gone to COURSE-a4 |
 | 199 | the great cap as a real mushroom, on the same three bounce lines | **LANDED** r2 8.5 (its own stalk inside the model; the solid's new points are for COURSE-a4) |
 | 200 | the slabs' roads in the back wall | **LANDED** `templo_carriles` r2 8.5 (one model). Gone to COURSE-a5 |
 | 203 | the mask's jaw opens to spit you out (the closed pose must stay the 9 anchor) | **LANDED** r3 8.5: 18 degrees plus a 0.95 m drop, the shut pose pixel-identical at the play cameras. Gone to COURSE-a5 (the jaw key, the gullet out, DOG_MOUTH raised) |
 | 210 | the champions' consoles: square corbels under each statue, a pilaster brought forward behind (the statues byte-identical) | **LANDED** b r1 8.5, c r2 8.5. The piers grow out of the wall at 395.6: there's a pit under El Alto and the gate under El Gigante. Gone to COURSE-a5 |
-| 218 | the well room's art pass (and the well back/vault z-fight) | maker running |
-| 220 (+219) | the altar cross: carved arms, a filleted round hub, arm roots where the solids stop | maker running |
+| 218 | the well room's art pass (and the well back/vault z-fight) | **LANDED**: `templo_well_back`, `templo_peg_wall`, `templo_exit_door`, `templo_east_wall` (from 458 up). st's well cards are cut over the well (c62d77f8); the floating column base is out (91edf550) |
+| 220 (+219) | the altar cross: carved arms, a filleted round hub, arm roots where the solids stop | **LANDED** r4 8.5. Its new solids (no inside corner under 135 degrees) have gone to COURSE-a5. Open: a jade band on each head? The reviewers suggested it twice; the temple's law allows it, since the cross moves |
 | 214 | La Serpiente's fangs become rattles growing out of the ceiling; the heads between them | **LANDED** r2 8.5. Gone to COURSE-a5 (the new solid outline, the heads at -363/-357/-351, the torches lowered) |
 | 216 | El Fantasma's drum as a carved drummer beating the beat | **LANDED** r1 8.5 (four stems). Gone to COURSE-a5 |
 | 215 (+212, 221) | a pug boss holding each chain's top or pivot in its teeth, at the play plane | **LANDED** `templo_chain_boss_long` r3 8.5 (tail and gallery). The censers keep the old boss re-placed at the pivot (no wall behind them). Wiring in the a5 list |
 | 205 | the piston walls with pug heads (and 207's sockets z-fight) | **LANDED** r2 8.5: nine pug heads in the two walls, the sockets retired. Gone to COURSE-a5 |
 | 206 | the gear teeth, both variants | **LANDED** both at r1 8.5 (the teeth's outer ends were folded inside out; no placement change). Its report: `gruta_geode`'s rind is wound inward (to the 181 maker), `gruta_frog_geode`'s lower band too, and a collar on `aguas_sluice_wheel_crusted`. A mesh check of every Peak model is running |
 
-Waiting: none in the plan. Queued makers: `aguas_spillway_back` (its culvert's ring over an arch reads as a fourth frog hole); `puffball` split into a ball and a lid (197); the a5 list. Effects: the sounds (172 hiss, 201 slams).
+Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `aguas_presa_back_wall` (the culvert walled up and the relieving arch removed, r1 8.5, committed 3272790f); `puffball` split into a ball and an eyelid (r3 8.5; CODE-ZONES is wiring the lid). Effects: the sounds (172 hiss, 201 slams).
 
 ## The back-face audit (11-29; the game's cel material culls back faces)
 
@@ -146,7 +153,44 @@ Waiting: none in the plan. Queued makers: `aguas_spillway_back` (its culvert's r
   - `jardin_moss_stalactite`: inside out;
   - the bunting cords.
 - **Being fixed by two makers:** one for a1 to a3, one for a0, a4, a5 and the upper biomes.
+- **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
+
+## Scene review r1 (a2, a4, a5; 11-29): 12 signed off at 9, the rest AGAIN
+
+- **Signed off:** 167, 168, 169, 174, 191, 195, 204, 207, 210, 211, 215, 217.
+- **Not judgeable from stills:** 165 and 219; the motion of 164, 190, 202 and 213.
+- **Round two (in progress):**
+  - **COURSE-a2:**
+    - 162 and 166: the pale tick rows;
+    - 164: the banded pillar and the pipe ends in the air;
+    - 171: the deck not tied to the back wall;
+    - 172: the pipe ending in the air;
+    - 175: the grey box on the water;
+    - 176: the banded slab.
+  - **COURSE-a4:**
+    - 194: the sprig floating on a stick;
+    - 198: the green bar under the sling, and the eyes all one size and height;
+    - 192: the ruled row of teal mushrooms.
+  - **COURSE-a5:**
+    - 206 and 208: the gear teeth clipping at the mesh;
+    - 216: the drummer scaled up 1.3x;
+    - 221: a pale flat card;
+    - 200: is the r2 roads model synced?
+    - 209: the eyes' travel;
+    - 214: the even repeats.
+  - **Makers:**
+    - 173: the stair string's masonry;
+    - 177: the cage deck and the crank;
+    - 189 and 199: round raised warts and spots, and a matte cap;
+    - 192: the door's blue face, the bark's blotches, the white cut edges, and the rug (being fixed);
+    - 193: the horn tapered;
+    - 203: the mask's teeth varied;
+    - 205: the pug heads varied;
+    - 212 and 213: the lit shaft's banded gradient;
+    - 220: a spine on the cross's arms.
+  - **CODE:** 190, the puffs' soft edges; 198, the vines varied.
+- **Dismissed:** 213's "teeth only on the top arc" is the design (they sink into their sockets below the middle).
 
 ## Open for Parker, found by the pass
 
@@ -161,6 +205,8 @@ Waiting: none in the plan. Queued makers: `aguas_spillway_back` (its culvert's r
 - **a5:** the champions' new piers (one is a step paler than the wall for 30 m: is it the brightest thing behind a climber?); 5.4's gears turning (206); the void's exit with the jaw opening (203).
 
 ## Calls taken on the recommended side (none blocks; Parker may overturn any of them)
+
+- **218:** the cracked pegs break at 1.15 s, up from 0.8 (f73112fb). It's untested. The probe's climber uses only its hands and can't make even the 1.4 m step between unbreakable pegs, so it can't tell whether the cracked pegs are beatable. Parker's own try decides; a pause on a peg falls safely, 5 of 5.
 
 - **198:** the eyes' school has a vine root hanging over each eye, so a bounce is repeatable: you slide down a root, drop onto the eye, and the throw carries you to the next root. Pure eye-to-eye chains cleared all four eyes only once in 28 simulated runs. The name is still his to pick (La Escuela de los Ojos).
 
