@@ -56,7 +56,9 @@ const SLICK_LOOKS := {
 	# frame says it doesn't read, the stair goes back to "water".)
 	# (11-29 frames: with water's full cave sheen the film went white as snow under a lamp and barely showed elsewhere;
 	# now the stone goes plainly darker than the pale dry stone, with a low soft sheen in the caves and out.)
-	"stone_wet": [Color("#6F6A5E"), Color(0.3, 0.36, 0.42, 0.5), Color(0.62, 0.72, 0.8, 0.4), "#B4AFA2", "", Color(0.3, 0.36, 0.42, 0.5)],
+	# (r3 frames: the lowest tread, under the lamp, still capped pale blue-white: a tread's top is seen nearly edge-on,
+	# where the rim light is strongest; the rim and sheen are now a dark neutral, so wet is dark stone with a dull gleam.)
+	"stone_wet": [Color("#66614F"), Color(0.2, 0.21, 0.22, 0.5), Color(0.3, 0.31, 0.32, 0.25), "#B4AFA2", "", Color(0.2, 0.21, 0.22, 0.5)],
 }
 static var _slick_mats := {}
 ## SHINY IN THE CAVES, SOFT IN THE SUN (Parker 11-12, of "metallic max shiney"): inside the
