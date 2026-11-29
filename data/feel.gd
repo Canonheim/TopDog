@@ -17,7 +17,7 @@ const SPEC := {
 	"grapple_strain_limit": [0.055, 0.01, 0.3, "Accumulated overload required to release a player grip"],
 	"grapple_max_stretch": [0.60, 0.2, 1.2, "Player grip stretch limit in metres"],
 	"grapple_regrip": [0.22, 0.0, 1.0, "Regrip delay after a player spring breaks (s)"],
-	"chair_body_nudge": [0.45, 0.0, 1.5, "Maximum extra struck-body-part speed from a non-head chair hit (m/s)"],
+	"chair_body_nudge": [0.45, 0.0, 1.5, "Non-head chair impulse speed budget per connected limb mass (m/s)"],
 	"chair_body_hit_speed": [0.6, 0.1, 1.8, "Minimum chair contact speed for a light body nudge (m/s)"],
 	"chair_unstick_delay": [0.3, 0.0, 1.0, "Resting player contact before a grounded loose chair slips away (s)"],
 	"chair_unstick_speed": [0.9, 0.0, 1.5, "Gentle sideways speed of a chair slipping out from under a player (m/s)"],

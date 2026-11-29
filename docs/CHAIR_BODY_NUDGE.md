@@ -1,0 +1,9 @@
+# Chair body-hit nudge investigation — 2026-11-29
+
+History: commit 6f8c3956 restored the earlier spring-grappling behavior selectively. It did not reset the whole project to an old build. Existing chair body-hit thresholds, nudge cap, throw/handoff behavior and durability remained; that same commit added held-chair replica orientation synchronization. The body-nudge code was introduced in daa2ab3c and remained present.
+
+Reproduced weakness: the non-head impulse cap used only the struck rigid body's mass. Existing chairhandoff validation removed all joints, hiding how much the intact articulated character absorbs. Over 24 physics ticks, a jointless forearm moved about8.9cm, but the intact forearm moved0.43cm and intact hand0.18cm. This demonstrates weak physical response, not missing hit detection or an accidental whole-build rollback.
+
+Correction: for intact arms/legs, budget the existing0.45m/s nudge against the combined upper/lower/end masses. Torso pieces and detached test bodies retain their piece-mass budget. The incoming impulse is still only capped, never amplified beyond the impact supplied by hit detection. Head impacts and head-only knockout remain unchanged. Final controlled motion: hand2.08cm, forearm1.23cm, upper arm1.76cm, lower leg4.15cm, chest1.72cm over24ticks. Attached constraints can still resist a nudge; this does not force release or knock out a body-hit victim.
+
+Tests: --chairrigresponse now asserts measurable bounded motion on intact joints; --chairhandoff, --chairbodyhits and --chairreplica passed. Full chair collision and local ENet host/client/spectator checks run in topdog-chair-nudge-verified.log. Before/after logs: topdog-chair-rig-before.log and topdog-chair-rig-after.log in C:/Users/growi/AppData/Local/Temp. Branch-only change; no executable rebuild/main push.

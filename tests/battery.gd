@@ -5209,3 +5209,24 @@ func _run_gripmotors() -> void:
 	a._tick_joints(true,1.0/120)
 	t("steered fold retains resistance",absf(PhysicsServer3D.hinge_joint_get_param(joint.rid,PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY))>1)
 	a.remove();b.remove();await frames(3)
+
+
+func _run_chairrigresponse() -> void:
+	var g:=GameScript.new();add_child(g)
+	for jointed in [false,true]:
+		for part in ["hand_l","arm_l_lo","arm_l_up","chest","leg_l_lo"]:
+			var c:=spawn(Vector2(0,8))
+			if not jointed:c._free_joints();c.set_physics_process(false)
+			for body: RigidBody3D in c.bodies.values():body.gravity_scale=0;body.collision_mask=0;body.collision_layer=0
+			c._gravity_scale=Feel.climber_gravity(false)
+			var body: RigidBody3D=c.bodies[part]
+			var origin:=body.global_position
+			g._chair_impact(c,part,Vector3.ZERO,Vector3.RIGHT*body.mass*5)
+			var peak:=0.0
+			for tick in 24:
+				await frames(1);peak=maxf(peak,body.linear_velocity.x)
+			print("CHAIR_RIG jointed=",jointed," part=",part," peak_speed=",peak," displacement=",body.global_position.x-origin.x)
+			t("chair body contact never knocks out",c.knockout_left<=0)
+			if jointed:t("intact %s has a small measurable reaction"%part,body.global_position.x-origin.x>.01 and body.global_position.x-origin.x<.08 and peak<1.5)
+			c.remove();await frames(2)
+	g.queue_free();await frames(2)

@@ -2365,7 +2365,18 @@ func _chair_impact(victim: Climber, piece_name: String, local_offset: Vector3, i
 	if piece_name == "head" and victim.knockout_left <= 0 and impulse.length() / piece.mass >= 4.5:
 		victim.knock_out()
 	var offset := piece.global_basis * local_offset
-	if piece_name != "head": impulse = impulse.limit_length(piece.mass * Feel.get_k("chair_body_nudge"))
+	if piece_name != "head":
+		# An intact limb shares a hit through its joints. Budgeting only a tiny
+		# hand's mass made the nudge disappear into those constraints and motors.
+		var reaction_mass:=piece.mass
+		if not victim.joints.is_empty():
+			for limb in victim.limbs:
+				var names: Array=[limb.def.up,limb.def.lo,limb.def.end]
+				if piece_name in names:
+					reaction_mass=0.0
+					for name in names:reaction_mass+=victim.bodies[name].mass
+					break
+		impulse=impulse.limit_length(reaction_mass*Feel.get_k("chair_body_nudge"))
 	piece.apply_impulse(impulse, offset)
 
 
