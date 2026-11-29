@@ -3982,12 +3982,14 @@ func _run_peakrules() -> void:
 	wall.scale = Vector3.ONE
 	jaw.scale = Vector3.ONE
 	fake.speed = 0.0
+	c.torn_guard = false  # (CODE-ZONES, note 219: boxes set onto the chest every tick tear the body, which the torn-body guard would knock out; this checks the crunch only)
 	for i in int(0.3 * Engine.physics_ticks_per_second):
 		var cp := (c.bodies["chest"] as RigidBody3D).global_position
 		wall.global_position = cp + Vector3(0.12, 0, 0)
 		jaw.global_position = cp + Vector3(-0.12, 0, 0)
 		await pticks(pk, 1)
 	var still_ok := pk.things.crunches == before and c.knockout_left <= 0.0
+	c.torn_guard = true
 	t("peak rules: squeezed between two still things is not a crunch", still_ok, "crunches %d" % (pk.things.crunches - before))
 	# the moving jaw closes on the chest against the wall: knocked out
 	fake.speed = 1.2

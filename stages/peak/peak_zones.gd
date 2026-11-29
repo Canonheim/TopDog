@@ -33,6 +33,7 @@ var water_bodies: Array = []  # the DRAWN water: one per connected stretch (see 
 var _sheds: Array = []  # wheels that lift water and drop it
 var _drip_until := 0.0  # the climber, just out of the water, drips until this second
 var _drip_next := 0.0
+var _torn_seen := 0  # the climber the torn-body guard was switched on for (its instance id)
 
 
 func _init(p: Peak) -> void:
@@ -279,6 +280,11 @@ func tick(delta: float) -> void:
 	if c == null or c.state != Climber.State.LIVE:
 		_clear_through()
 		return
+	if c.get_instance_id() != _torn_seen:
+		_torn_seen = c.get_instance_id()
+		c.torn_guard = true  # THE TORN-BODY GUARD, the whole mountain (note 219: climber.gd; a battery may turn it off after)
+	var crunch_t = peak.things.get("_crunch_t")  # (the crunch timing a squeeze has first claim: CODE-THINGS's)
+	c.torn_hold = crunch_t != null and float(crunch_t) > 0.0
 	_tick_pipes(c)
 	_tick_ride_through(c)
 	_tick_water(c, delta)

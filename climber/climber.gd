@@ -1175,6 +1175,7 @@ func _physics_process(delta: float) -> void:
 		_tick_sink(delta)
 		return
 	_impact_guard = maxf(0, _impact_guard - delta)
+	_tick_torn(delta)
 	for key in remote_pulls:
 		var load_info: Dictionary = remote_pulls[key]
 		var piece: RigidBody3D = bodies.get(load_info.piece)
@@ -2853,6 +2854,87 @@ func worst_joint_gap() -> float:
 			worst = gp
 			last_worst_gap_joint = jn
 	return worst
+
+
+## THE TORN-BODY GUARD (note 219; Parker 11-28 at the altar's turning cross: "you get split and stuck. That's
+## not good."): caught where a turning arm meets a still hub, one piece is pushed one way and its neighbour
+## the other, and the joints (soft enough to stretch in a swing) are pulled metres apart, the pieces left
+## wedged in a heap. Every tick the worst joint's stretch is read; past TORN_GAP for TORN_S running
+## the climber is knocked out at once and pulled back together: each piece is put back on its joint from the
+## chest out, keeping its own angle (a limited joint's turned back inside its stop), and the whole body moves
+## at the chest's speed. Nobody is ever left in pieces. On where it's switched on (the Peak, from its zones).
+const TORN_GAP := 0.5  # m: a joint this far open is torn (a hard swing or a strained grip opens one 0.35 m at most)
+const TORN_S := 0.15  # s held open (longer than the Peak's crunch takes to call a squeeze of the head or body)
+var torn_guard := false
+var torn_hold := false  # set while something else is already timing a hit on this body (the Peak's crunch): it has first claim
+var torn_count := 0  # how many times the guard has put this climber back together (probes read it)
+var _torn_t := 0.0
+
+
+func _tick_torn(dt: float) -> void:
+	if not torn_guard or joints.is_empty():
+		return
+	if worst_joint_gap() < TORN_GAP:
+		_torn_t = 0.0
+		return
+	if torn_hold:
+		return  # (kept, not started over: the crunch's own call comes first)
+	_torn_t += dt
+	if _torn_t < TORN_S:
+		return
+	_torn_t = 0.0
+	torn_count += 1
+	if knockout_left <= 0.0:
+		_impact_guard = 0.0
+		knock_out()
+	else:
+		release_all()
+		knockout_left = maxf(knockout_left, KNOCKOUT_DURATION * 0.5)
+	mend_pose()
+
+
+## Put every piece back on its joint, from the chest out (the torn-body guard; usable by anything that has
+## to make a body whole again).
+func mend_pose() -> void:
+	var chest: RigidBody3D = bodies.get("chest")
+	if chest == null:
+		return
+	var placed := {"chest": xf2(chest)}
+	var queue: Array = ["chest"]
+	while not queue.is_empty():
+		var pn: String = queue.pop_front()
+		for jn in Layout.JOINTS:
+			var jd: Dictionary = Layout.JOINTS[jn]
+			if jd.a != pn or placed.has(jd.b):
+				continue
+			var at: Vector2 = spawn_at + ((jd.at as Vector2) + Layout.shift(jn)) * body_scale
+			var pa: Transform2D = placed[pn]
+			var anchor := pa * _rest_local(jd.a, at)
+			var th := angle_of(bodies[jd.b])
+			if joints.has(jn):
+				var j: Dictionary = joints[jn]
+				var lo := float(j.lo)
+				var hi := float(j.hi)
+				if hi - lo < TAU:  # (a limb's free joint has no stop to keep inside)
+					var rel := clampf(wrapf(th - pa.get_rotation(), -PI, PI), lo, hi)
+					th = pa.get_rotation() + rel
+			var lb := _rest_local(jd.b, at)
+			placed[jd.b] = Transform2D(th, anchor - Vector2.from_angle(th) * lb.x - Vector2.from_angle(th + PI * 0.5) * lb.y)
+			queue.append(jd.b)
+	var v := chest.linear_velocity
+	var p := PackedFloat32Array()
+	p.resize(Layout.ORDER.size() * 3)
+	var k := 0
+	for pname in Layout.ORDER:
+		var xf: Transform2D = placed.get(pname, xf2(bodies[pname]))
+		p[k] = xf.origin.x
+		p[k + 1] = xf.origin.y
+		p[k + 2] = xf.get_rotation()
+		k += 3
+	apply_pose(p)
+	for b: RigidBody3D in bodies.values():
+		b.linear_velocity = v
+		b.angular_velocity = Vector3.ZERO
 
 
 ## Largest overshoot past any joint limit (deg): the "do the limits hold" number.
