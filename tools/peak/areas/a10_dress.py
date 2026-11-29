@@ -517,7 +517,8 @@ def dress(A):
     back("tormenta_bank_banderas", -304.0, -292.0, 900.2, 909.6, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
     # The vane's mast on its shoe in the shoulder's notch: the kit's banded vane_mast, under the hub, 2.5 m back
     # (page 10.4); the timber shoe bolted through iron pug plates.
-    A.deco("tormenta_vane_shoe", HUB[0], DECK, z=MAST_Z, size=(1.2, 0.35, 0.6), tone=WOOD)
+    A.deco("tormenta_vane_shoe", HUB[0], DECK - 0.03, z=MAST_Z,  # (3 cm into the deck: its underside was the mast's foot's plane, ZFIGHT)
+            size=(1.2, 0.35, 0.6), tone=WOOD)
     A.deco("vane_mast", HUB[0], DECK, z=MAST_Z, size=(0.5, 13.5, 0.5), tone=IRON)
 
     # ============================================================ 10.3 El Rayo
