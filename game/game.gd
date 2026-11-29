@@ -1900,7 +1900,7 @@ func _on_grab_made(c: Climber, limb: int, other: Object) -> void:
 	if oc == null or oc.state != Climber.State.PUPPET or oc.owner_peer == me():
 		return
 	_remote_grabs["%d:%d" % [c.climber_id, limb]] = [oc.climber_id, str(other.get_meta("piece"))]
-	_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true)
+	_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true, str(other.get_meta("piece")))
 
 
 func _on_grab_lost(c: Climber, limb: int) -> void:
@@ -1910,7 +1910,7 @@ func _on_grab_lost(c: Climber, limb: int) -> void:
 	var g: Array = _remote_grabs[key]
 	_remote_grabs.erase(key)
 	var oc: Climber = climbers.get(g[0])
-	if int(g[0])==dev_npc_cid:
+	if int(g[0])==dev_npc_cid and is_host():
 		if is_instance_valid(dev_network_npc): dev_network_npc.load_from(c,limb,false)
 		return
 	if oc != null:
@@ -1918,7 +1918,7 @@ func _on_grab_lost(c: Climber, limb: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool) -> void:
+func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: String = "") -> void:
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= 4:
@@ -1927,7 +1927,7 @@ func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool) -> void:
 	if not _pulls.has(cid):
 		_pulls[cid] = {}
 	if connected:
-		source.remote_grip_targets[limb] = c
+		source.set_remote_grip(limb,c,piece)
 		# A remote take cannot close a moving-anchor feedback loop either. Two players who take
 		# each other within one round trip: only the higher id lets go (the code review, 11-23:
 		# each machine dropped its own grip, so both lost theirs).
@@ -1937,7 +1937,8 @@ func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool) -> void:
 				if is_instance_valid(target) and target._grips_reach(source): c.release(i)
 		_pulls[cid][key] = {}
 	else:
-		source.remote_grip_targets.erase(limb)
+		source.set_remote_grip(limb,null,"")
+		if cid==dev_npc_cid and is_instance_valid(dev_network_npc):dev_network_npc.enqueue("load",{"key":key,"connected":false},true)
 		_pulls[cid].erase(key)
 		c.remote_pulls.erase(key)
 	c.remote_grabbed = _pulls[cid].size()
@@ -1951,6 +1952,8 @@ func _forget_peer_grabs(peer: int) -> void:
 		for key: Vector2i in (_pulls[cid] as Dictionary).keys():
 			var source: Climber = climbers.get(key.x)
 			if source == null or source.owner_peer == peer:
+				if source != null:source.set_remote_grip(key.y,null,"")
+				if cid==dev_npc_cid and is_instance_valid(dev_network_npc):dev_network_npc.enqueue("load",{"key":key,"connected":false},true)
 				_pulls[cid].erase(key)
 				if c != null: c.remote_pulls.erase(key)
 		if c != null:
@@ -1995,6 +1998,7 @@ func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vecto
 		return
 	if not _pulls.has(cid) or not _pulls[cid].has(key) or not c.bodies.has(piece) or not offset.is_finite() or not force.is_finite():
 		return
+	source.set_remote_grip(limb,c,piece)
 	var cap := Feel.get_k("pull_cap") * c.total_mass * 9.8
 	if cid==dev_npc_cid and is_instance_valid(dev_network_npc):
 		dev_network_npc.enqueue("load",{"key":key,"piece":piece,"offset":offset,"force":force.limit_length(cap),"supported":supported,"directly_supported":directly_supported,"connected":true})
@@ -2442,10 +2446,10 @@ func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vect
 	var key:=Vector2i(id,limb)
 	if not _pulls.has(target):_pulls[target]={}
 	if not connected:
-		if climbers.has(id):climbers[id].remote_grip_targets.erase(limb)
+		if climbers.has(id):climbers[id].set_remote_grip(limb,null,"")
 		_pulls[target].erase(key);c.remote_pulls.erase(key)
 	elif c.bodies.has(piece) and offset.is_finite() and force.is_finite():
-		if climbers.has(id):climbers[id].remote_grip_targets[limb]=c
+		if climbers.has(id):climbers[id].set_remote_grip(limb,c,piece)
 		_pulls[target][key]={"piece":piece,"offset":offset,"force":force.limit_length(Feel.get_k("pull_cap")*c.total_mass*9.8),"supported":supported,"directly_supported":supported,"time":_now}
 	c.remote_grabbed=_pulls[target].size()
 

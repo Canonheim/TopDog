@@ -9,7 +9,8 @@ const PPM := 100.0  # 2D physics pixels per metre (the physics world is in px)
 
 ## [value, min, max, help]. Order here is the dev panel's order.
 const SPEC := {
-	"grapple_idle_friction": [0.25, 0.0, 1.0, "Passive wrist/ankle damping while a live grip is not being steered"],
+	"grapple_idle_friction": [1.0, 0.0, 1.0, "Passive wrist/ankle damping while a live grip is not being steered"],
+	"grapple_catch_ramp": [0.05, 0.0, 0.15, "Seconds to build a new live grip spring to full force; contact still catches instantly"],
 	"grapple_stiffness": [24.0, 5.0, 60.0, "Live grip spring stiffness per body weight"],
 	"grapple_force_cap": [3.0, 1.0, 8.0, "Maximum live grip spring force in body weights"],
 	"grapple_strain_ratio": [1.45, 0.5, 3.0, "Strain starts above this multiple of two body weights"],

@@ -68,10 +68,9 @@ func _physics_process(dt: float) -> void:
  actor.remote_pulls.clear();actor.remote_support=false
  for key in incoming.keys():
   var sample: Dictionary=incoming[key]
-  if now-float(sample.time)>.25:
-   incoming.erase(key)
-   if mirrors.has(key.x):mirrors[key.x].remote_grip_targets.erase(key.y)
-   continue
+  if not game.climbers.has(key.x):incoming.erase(key);continue
+  # Force expires, but a lost sample is not a reliable grip-release event.
+  if now-float(sample.time)>.25:continue
   actor.remote_pulls[key]=sample;actor.remote_support=actor.remote_support or sample.supported
  actor.remote_grabbed=incoming.size()
  send_time+=dt/maxf(.001,Engine.time_scale)
@@ -114,11 +113,11 @@ func _deliver(kind: String,data: Dictionary) -> void:
    load_sequence[data.key]=data.sequence
    if not data.connected:
     incoming.erase(data.key)
-    if mirrors.has(data.key.x):mirrors[data.key.x].remote_grip_targets.erase(data.key.y)
+    if mirrors.has(data.key.x):mirrors[data.key.x].set_remote_grip(data.key.y,null,"")
     return
    if mirrors.has(data.key.x):
     var source: Climber=mirrors[data.key.x]
-    source.remote_grip_targets[data.key.y]=actor
+    source.set_remote_grip(data.key.y,actor,data.piece)
     for limb in actor.limbs.size():
      var target: Climber=actor.limbs[limb].grab_climber
      if is_instance_valid(target) and target._grips_reach(source):actor.release(limb)

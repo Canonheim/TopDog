@@ -1025,13 +1025,27 @@ func _run_net() -> void:
 	b1.attach(0, b0.bodies["hand_r"])
 	await seconds(0.12)
 	t("net: an owner receives the remote surface contact", a0.remote_grabbed >= 1 and b1.limbs[0].grab_climber == b0, a0.remote_grabbed)
-	# (No load arrives any more: grips on moving climbers transfer no force since Dan's rework, and the
-	# pull pass that never filled remote_pulls was removed in the code review, 11-23.)
+	t("net: receiver suppresses mirrored gripping-pair collision",a0.bodies.hand_r in a1.bodies.hand_l.get_collision_exceptions())
 	b1.release_all()
 	for l in b1.limbs:
 		l.regrip = 1.2
 	await seconds(0.2)
 	t("net: release clears the remote contact and load", a0.remote_grabbed == 0 and a0.remote_pulls.is_empty())
+	t("net: release restores mirrored gripping-pair collision",a0.bodies.hand_r not in a1.bodies.hand_l.get_collision_exceptions())
+	# A real remote client can also release the host's isolated development NPC.
+	t("net: host adds network test NPC",A.add_dev_network_npc())
+	await frames(24)
+	b1.set_physics_process(false)
+	var npc_view: Climber=B.climbers.get(A.dev_npc_cid)
+	if npc_view!=null:
+		b1.attach(0,npc_view.bodies.hand_l)
+		await frames(40)
+		var npc_key:=Vector2i(b1.climber_id,0)
+		t("net: test NPC receives client grip",A.dev_network_npc.incoming.has(npc_key))
+		b1.release_all();await frames(40)
+		t("net: test NPC clears reliable client release",not A.dev_network_npc.incoming.has(npc_key))
+	else:t("net: test NPC replicated to client",false)
+	b1.set_physics_process(true)
 	# Reset the pose after the impact fixture so the lock check uses a standing
 	# player tall enough to clear the line, regardless of their landing angle.
 	b1.apply_pose(standing_pose)
@@ -4601,6 +4615,7 @@ func _run_neutralgrapple() -> void:
 		var push := 0.0
 		var tail_peak := 0.0
 		var relative_peak := 0.0
+		var worst_contact: Array=[]
 		for tick in 480:
 			await frames(1)
 			if tick > 180:
@@ -4609,9 +4624,16 @@ func _run_neutralgrapple() -> void:
 				if previous * target.angular_velocity.z < 0 and absf(target.angular_velocity.z)>2: turns+=1
 				previous = target.angular_velocity.z
 			if tick > 360:
+				if absf(target.angular_velocity.z)>tail_peak:
+					worst_contact=[]
+					for name in ["hand_l","arm_l_lo","arm_l_up"]:
+						var rb: RigidBody3D=b.bodies[name]
+						var contacts: Array=[]
+						for other in rb.get_colliding_bodies():contacts.append(str(other.get_meta("piece","world")))
+						worst_contact.append([name,rb.angular_velocity.z,contacts])
 				tail_peak = maxf(tail_peak,absf(target.angular_velocity.z))
 			push = maxf(push,a.limbs[1].push_load)
-		print("NEUTRAL held=",held," peak_spin=",peak," reversals=",turns," push=",push," attached=",a.limbs[1].grab_climber==b," tail=",tail_peak," relative_peak=",relative_peak)
+		print("NEUTRAL held=",held," peak_spin=",peak," reversals=",turns," push=",push," attached=",a.limbs[1].grab_climber==b," tail=",tail_peak," relative_peak=",relative_peak," contacts=",worst_contact)
 		t("neutral grapple has no deliberate push load",push == 0)
 		t("neutral grapple settles without runaway wrist spin", relative_peak < 5.0 and tail_peak < 5.0 and a.limbs[1].grab_climber == b)
 		if held:
@@ -4963,7 +4985,7 @@ func _run_devnetworknpc() -> void:
 	await _dev_npc_profile(.05,.015,.01)
 	await _dev_npc_profile(.1,.025,.03)
 
-func _dev_npc_profile(latency: float,jitter: float,loss: float) -> void:
+func _dev_npc_profile(latency: float,jitter: float,loss: float,neutral:=false) -> void:
 	var g:=make_game("practice",1,60,"plaza")
 	await wait_phase(g,"turn")
 	t("dev NPC: host may add test actor",g.add_dev_network_npc())
@@ -4975,39 +4997,54 @@ func _dev_npc_profile(latency: float,jitter: float,loss: float) -> void:
 	t("dev NPC: owner physics isolated from host world",owner.bodies.pelvis.get_world_3d()!=visible.bodies.pelvis.get_world_3d())
 	t("dev NPC: displayed actor is a remote puppet",visible.state==Climber.State.PUPPET)
 	t("dev NPC: excludes test match from XP",not g.xp_tracker.eligible)
+	if neutral:
+		for c in [owner,g.climbers[g.live[0]]]:
+			c.bodies.pelvis.freeze=true;c.bodies.chest.freeze=true
+			for l in c.limbs:l.regrip=1000
 	await frames(180)
 	t("dev NPC: delayed quantized poses delivered",sim.sent>0 and sim.delivered>0 and g._puppet_buf.has(g.dev_npc_cid))
 	var player: Climber=g.climbers[g.live[0]]
 	var controls: Drivers.ScriptDriver=player.driver
 	var offset: Vector3=visible.bodies.hand_l.global_position-player.bodies.hand_r.global_position
+	if neutral:
+		var left: float=-visible.reach_of("hand_l",Climber.xf2(visible.bodies.hand_l),Vector2.LEFT)
+		var right: float=player.reach_of("hand_r",Climber.xf2(player.bodies.hand_r),Vector2.RIGHT)
+		offset.x=left-right-.001
 	player.release_all()
 	for piece: RigidBody3D in player.bodies.values():
 		piece.global_position+=offset;piece.linear_velocity=Vector3.ZERO;piece.angular_velocity=Vector3.ZERO;Climber.sync_server(piece)
+	if neutral:await frames(90)  # Let the placement reach both owners before catching.
 	player.attach(1,visible.bodies.hand_l)
+	if neutral:
+		var at: Vector3=player.bodies.hand_r.global_position+Vector3(.06,0,0)
+		player.limbs[1].end_offset=player.bodies.hand_r.to_local(at);player.limbs[1].contact_offset=visible.bodies.hand_l.to_local(at);player.limbs[1].last_anchor=at
 	var peak_gap:=0.0
 	var peak_spin:=0.0
 	var release_count:=0
 	var held_before:=true
 	for tick in 360:
 		# Control both players: neutral, slight input, opposing pull, release.
-		if tick==90:sim.driver.set_limb(0,true,Vector2.RIGHT,.15)
-		if tick==180:
+		if tick==90 and not neutral:sim.driver.set_limb(0,true,Vector2.RIGHT,.15)
+		if tick==180 and not neutral:
 			controls.set_limb(0,true,Vector2.UP,.7)
 			sim.driver.set_limb(0,true,Vector2.RIGHT,.7)
 		if tick==270:controls.clear();sim.driver.clear()
 		await frames(1)
 		peak_gap=maxf(peak_gap,visible.centre_of_mass().distance_to(owner.centre_of_mass()))
-		peak_spin=maxf(peak_spin,absf(player.bodies.hand_r.angular_velocity.z-player.bodies.arm_r_lo.angular_velocity.z))
+		if not neutral or tick>180:peak_spin=maxf(peak_spin,absf(player.bodies.hand_r.angular_velocity.z-player.bodies.arm_r_lo.angular_velocity.z))
 		var held_now: bool=player.limbs[1].grab_climber==visible
 		if held_before and not held_now:release_count+=1
 		held_before=held_now
-	print("DEV_NPC_INTERACTION rtt_ms=",latency*2000," peak_display_gap=",peak_gap," peak_relative_wrist=",peak_spin," releases=",release_count," sent=",sim.sent," dropped=",sim.dropped," delivered=",sim.delivered," kinds=",sim.received_kinds)
+	if neutral:t("neutral network grip stays stable",peak_spin<3 and release_count==0)
+	print("DEV_NPC_INTERACTION neutral=",neutral," rtt_ms=",latency*2000," peak_display_gap=",peak_gap," peak_relative_wrist=",peak_spin," releases=",release_count," sent=",sim.sent," dropped=",sim.dropped," delivered=",sim.delivered," kinds=",sim.received_kinds)
 	# Explicitly swap holder roles instead of depending on an accidental reciprocal catch.
+	player.set_physics_process(false);owner.set_physics_process(false)
 	player.release_all();owner.release_all();await frames(45)
 	var mirror: Climber=sim.mirrors[player.climber_id]
 	var end: RigidBody3D=owner.bodies.hand_l
 	end.global_position=mirror.bodies.pelvis.global_position;Climber.sync_server(end)
 	owner.attach(0,mirror.bodies.pelvis)
+	owner._tick_live_contact(0,1.0/120.0)
 	await frames(45)
 	t("dev NPC: interaction forces transported in both directions",int(sim.received_kinds.get("load",0))>0 and int(sim.received_kinds.get("force",0))>0)
 	t("dev NPC: both controlled simulations remain finite",owner.centre_of_mass().is_finite() and player.centre_of_mass().is_finite())
@@ -5080,3 +5117,95 @@ func _run_gripfeedback() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("C:/Users/growi/AppData/Local/Temp/topdog-grip-feedback.png")
 		camera.queue_free()
+
+
+func _run_contactjitter() -> void:
+	for remote in [false,true]:
+		for part in ["hand_l","arm_l_lo","head","foot_l"]:
+			for noise in [0.0,0.001]:
+				var a:=spawn(Vector2(-3,4));var b:=spawn(Vector2(0,4))
+				for c in [a,b]:
+					c.release_all()
+					for body: RigidBody3D in c.bodies.values():body.gravity_scale=0
+					c._gravity_scale=Feel.climber_gravity(true)
+					c.bodies.pelvis.freeze=true;c.bodies.chest.freeze=true
+				if remote:b.make_puppet()
+				var hand: RigidBody3D=a.bodies.hand_r
+				var target: RigidBody3D=b.bodies[part]
+				var left: float=-b.reach_of(part,Climber.xf2(target),Vector2.LEFT)
+				var right: float=a.reach_of("hand_r",Climber.xf2(hand),Vector2.RIGHT)
+				var shift:=Vector3(left-right-.001,target.global_position.y-hand.global_position.y,0)
+				for body: RigidBody3D in a.bodies.values():body.global_position+=shift;Climber.sync_server(body)
+				# An edge contact, not coincident hand centres or an overlapping whole-body teleport.
+				a.attach(1,target)
+				var contact:=Vector3(left,hand.global_position.y,0)
+				a.limbs[1].end_offset=hand.to_local(contact);a.limbs[1].contact_offset=target.to_local(contact);a.limbs[1].last_anchor=contact
+				var origin:=target.global_position
+				var peak:=0.0;var flips:=0;var prev:=0.0;var gap_peak:=0.0;var lost:=false
+				for tick in 480:
+					if remote and noise>0 and tick%4==0:
+						target.global_position=origin+Vector3(noise*(1 if tick%8==0 else -1),0,0)
+					await frames(1)
+					if a.limbs[1].grab_climber!=b:lost=true
+					if tick>240:
+						var spin: float=hand.angular_velocity.z-a.bodies.arm_r_lo.angular_velocity.z
+						peak=maxf(peak,absf(spin))
+						if spin*prev<0 and absf(spin)>.5 and absf(prev)>.5:flips+=1
+						prev=spin
+						if a.limbs[1].grab_climber==b:gap_peak=maxf(gap_peak,hand.to_global(a.limbs[1].end_offset).distance_to(target.to_global(a.limbs[1].contact_offset)))
+				print("CONTACT_JITTER remote=",remote," target=",part," noise=",noise," tail_spin=",peak," reversals=",flips," gap=",gap_peak," lost=",lost)
+				t("neutral contact settles: %s remote=%s noise=%s"%[part,remote,noise],peak<3 and flips<12 and not lost)
+				a.remove();b.remove();await frames(3)
+
+
+func _run_incomingjitter() -> void:
+	var a:=spawn(Vector2(0,4));var remote:=spawn(Vector2(5,4));remote.make_puppet()
+	for c in [a,remote]:
+		for body: RigidBody3D in c.bodies.values():body.gravity_scale=0;body.collision_layer=0;body.collision_mask=0
+	a.bodies.pelvis.freeze=true;a.bodies.chest.freeze=true
+	var hand: RigidBody3D=a.bodies.hand_r
+	var ghost: RigidBody3D=remote.bodies.hand_l
+	var origin:=hand.global_position+Vector3(.055,.025,0)
+	ghost.global_position=origin;Climber.sync_server(ghost)
+	ghost.collision_layer=Climber.LAYER_LIVE;hand.collision_mask=Climber.LAYER_LIVE
+	a.remote_pulls[Vector2i(remote.climber_id,0)]={"piece":"hand_r","offset":Vector3.ZERO,"force":Vector3.ZERO}
+	if remote.has_method("set_remote_grip"):remote.set_remote_grip(0,a,"hand_r")
+	else:remote.remote_grip_targets[0]=a
+	var peak:=0.0;var reversals:=0;var prev:=0.0
+	for tick in 480:
+		if tick%4==0:ghost.global_position=origin+Vector3(.002*(1 if tick%8==0 else -1),0,0)
+		await frames(1)
+		if tick>120:
+			var spin: float=hand.angular_velocity.z-a.bodies.arm_r_lo.angular_velocity.z
+			peak=maxf(peak,absf(spin))
+			if spin*prev<0 and absf(spin)>.1 and absf(prev)>.1:reversals+=1
+			prev=spin
+	print("INCOMING_JITTER tail_spin=",peak," reversals=",reversals)
+	t("remote hold suppresses duplicate gripping-hand collision",hand in ghost.get_collision_exceptions())
+	a.remote_pulls.clear()
+	t("packet gap cannot re-enable neutral pose servo",a._limb_has_incoming_grip(a.limbs[1]))
+	t("remote neutral grip settles despite snapshot noise",peak<1 and reversals<10)
+	if remote.has_method("set_remote_grip"):
+		remote.set_remote_grip(0,null,"")
+		t("remote release restores contact",hand not in ghost.get_collision_exceptions())
+		t("release clears reliable held-limb state",not a._limb_has_incoming_grip(a.limbs[1]))
+	a.remove();remote.remove();await frames(3)
+
+func _run_neutralnetwork() -> void:
+	for latency in [0.0,.05,.1]:
+		await _dev_npc_profile(latency,.015,.01,true)
+
+
+func _run_gripmotors() -> void:
+	var a:=spawn(Vector2(0,5));var b:=spawn(Vector2(3,5))
+	a.set_physics_process(false);b.set_physics_process(false)
+	b.attach(1,a.bodies.arm_l_lo)
+	var joint: Dictionary=a.joints.elbow_l
+	joint.b.global_basis=joint.a.global_basis*Basis(Vector3.BACK,deg_to_rad(165))
+	Climber.sync_server(joint.b)
+	a._tick_joints(true,1.0/120)
+	t("neutral grabbed fold does not drive into the holder",is_zero_approx(PhysicsServer3D.hinge_joint_get_param(joint.rid,PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY)))
+	a.driver.set_limb(0,true,Vector2.LEFT,.7);a._select_active_limb();a.limbs[0].held=true
+	a._tick_joints(true,1.0/120)
+	t("steered fold retains resistance",absf(PhysicsServer3D.hinge_joint_get_param(joint.rid,PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY))>1)
+	a.remove();b.remove();await frames(3)
