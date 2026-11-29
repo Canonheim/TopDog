@@ -271,6 +271,7 @@
 <tr><td>208</td><td><a href="#n208">Engranajes (5.4): getting smooshed in the gears is supposed to knock you out, and it doesn&#x27;t</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>209</td><td><a href="#n209">The First Top Dog&#x27;s great mask over the dock: its jade eyes follow you and look at you as you move around</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>210</td><td><a href="#n210">The champions (5.5): the pedestals the statues stand on are weirdly sideways; the statues look great as they are, just the pedestals</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>211</td><td><a href="#n211">Incensarios (5.6): the censer&#x27;s collision needs to fit its shape better</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5345,6 +5346,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>The great hall's three champions (<code>a5_dress.py</code>, Parker 11-28 'completely re do those champions'): El Alto (<code>templo_campeon_b</code>, 5.91 x 18.59 x 9.57) and El Gigante (<code>templo_campeon_c</code>, 8.94 x 19.73 x 9.57) 'between their feet on their consoles' tops (each console runs back to its pilaster's face, z -9.15)'. The console is part of each champion's model, and it runs about 7 m straight back from the statue's feet to the far wall's pilaster. Seen by the game's camera, that long tapering run shows its side as a slanted wedge, so the pedestal reads as turned sideways.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) Only the consoles remade (the statues kept exactly as they are, their models' bodies, belts and hands untouched): each a proper corbel standing square to the camera, a front face you see head-on with the pug medallion on it, stepped corbel courses under it narrowing down into the pilaster, its top a flat plinth under the feet, its depth short (it meets the pilaster behind the statue, or a pilaster brought forward to meet it) so no long side runs off at a slant. 2) Done in each champion's own model source (the console part of templo_campeon_b and _c), so the statue stays signed off; through land.sh and the reviewer at 8.5. 3) Frames in Parker's framing; the scene to 9.</p>
+</div>
+
+<div class="note" id="n211">
+  <div class="head"><span class="num">211</span><h3>Incensarios (5.6): the censer&#x27;s collision needs to fit its shape better</h3><span class="time">11-28 23:16</span></div>
+  <blockquote>"the collision on this thing needs to fit better"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/211_censer_collision.png" alt="Parker&#x27;s picture: the swinging censer on its chain of bone-white links, its gold pierced dome, jade waist band and orange bowl; the climber hanging under it with hands gripping the air beside the bowl, not on it.">
+    <figcaption>Parker&#x27;s picture: the swinging censer on its chain of bone-white links, its gold pierced dome, jade waist band and orange bowl; the climber hanging under it with hands gripping the air beside the bowl, not on it.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>5.6 (<code>a5.py</code>): one censer, <code>A.pendulum("censer2", (-320.0, 449.8), 7.8, 11.8, 5.0, bob=(0.9, 0.8), kind="gold", rod_kind="iron", model="censer_l78_jade")</code>. Its collision is <code>peaklib.pendulum</code>'s: a straight iron rod 0.14 wide the whole 7.8 m, and the bob a plain box, 0.9 wide by 0.8 tall, centred at the rod's end. The model (Top Dog Kit PARTS.md, 0.9 x 8.2 x 0.9, its origin the pivot) is a domed censer: a narrow finial and gold dome on top, the jade waist ring at its widest, the bowl rounding in under it, a small foot. So the box's top corners stand out in the air beside the dome and its bottom corners beside the bowl's curve: hands take hold there, on nothing you can see, as in the picture.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) The bob's collision becomes the censer's own outline, measured from the model (its bounds and its silhouette at the play plane): a polygon round the dome, the waist ring and the bowl (about eight to ten points), so a hand grips only where it can see gold or jade; centred where the model's bowl actually is (checked against the 7.8 m length). 2) The rod's solid matched to the chain as drawn (its links' width), or the chain made not holdable if it isn't meant to be (to confirm: today the rod is solid iron). 3) A <code>pendulum()</code> option for a bob shape (points in place of w, h), so any swinging thing can fit its model. 4) Check: the lint's reach to the censer and off it still passes; then in the game, Parker's grip on the bowl.</p>
 </div>
 
 </main>
