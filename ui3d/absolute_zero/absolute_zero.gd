@@ -11,6 +11,7 @@ const DURATION:=3.5
 const SHINE_DURATION:=0.25
 const MIN_ICICLES:=6
 const MAX_ICICLES:=10
+const MAX_PLACEMENT_ATTEMPTS:=64
 const MIST_GROUP=&"deep_freeze_mist_owner"
 const PUFF_COUNT:=6
 static var ice_mesh: ArrayMesh=preload("res://ui3d/absolute_zero/ice_mesh.res")
@@ -158,49 +159,59 @@ func setup(actor: Node) -> void:
 		var j:=rng.randi_range(0,i);var swap=candidates[i];candidates[i]=candidates[j];candidates[j]=swap
 	var selected: Array[Vector3]=[];var part_count: Dictionary={}
 	var target_count:=rng.randi_range(MIN_ICICLES,MAX_ICICLES)
-	for candidate in candidates:
-		if budget_due():
-			await yield_setup()
+	var selected_lengths: Array[float]=[]
+	# Bounded smaller retries only fill a shortfall below six.
+	for size_scale in [1.0,.5,.25]:
+		if size_scale<1.0 and icicles.size()>=MIN_ICICLES:break
+		var pass_target: int=target_count if size_scale==1.0 else MIN_ICICLES
+		var placement_attempts:=0
+		for candidate in candidates:
+			if budget_due():
+				await yield_setup()
+				if not is_instance_valid(self) or cancelled:return
+			if part_count.get(candidate.part,0)>=(2 if size_scale==1.0 else MAX_ICICLES):continue
+			var point: Vector3=candidate.point+candidate.normal*.002
+			var length: float=rng.randf_range(.12,.25)*body_size*size_scale
+			var crowded:=false
+			for j in selected.size():
+				var clearance: float=.12*body_size if size_scale==1.0 else maxf(.025*body_size,(length+selected_lengths[j])*.18+.008*body_size)
+				if selected[j].distance_to(point)<clearance:crowded=true
+			if crowded:continue
+			if placement_attempts>=MAX_PLACEMENT_ATTEMPTS:break
+			placement_attempts+=1
+			# Vertical fitting rays only intersect triangles overlapping this small XZ area.
+			var nearby_faces: Array=[]
+			var radius:=length*.18+.002
+			for face in faces:
+				if budget_due():
+					await yield_setup()
+					if not is_instance_valid(self) or cancelled:return
+				var a: Vector3=face[0];var b: Vector3=face[1];var c: Vector3=face[2]
+				if maxf(a.x,maxf(b.x,c.x))<point.x-radius or minf(a.x,minf(b.x,c.x))>point.x+radius:continue
+				if maxf(a.z,maxf(b.z,c.z))<point.z-radius or minf(a.z,minf(b.z,c.z))>point.z+radius:continue
+				nearby_faces.append(face)
+			var blocked:=false
+			for face in nearby_faces:
+				if budget_due():
+					await yield_setup()
+					if not is_instance_valid(self) or cancelled:return
+				var contact=Geometry3D.ray_intersects_triangle(point+Vector3.DOWN*.006,Vector3.DOWN,face[0],face[1],face[2])
+				if contact!=null and point.distance_to(contact)<length+.02:blocked=true;break
+			if blocked:continue
+			var query:=PhysicsRayQueryParameters3D.create(point,point+Vector3.DOWN*(length+.02),1)
+			if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():continue
+			var fitted: ArrayMesh=await fitted_icicle(point,length,nearby_faces)
 			if not is_instance_valid(self) or cancelled:return
-		if part_count.get(candidate.part,0)>=2:continue
-		var point: Vector3=candidate.point+candidate.normal*.002
-		var length:=rng.randf_range(.12,.25)*body_size
-		var crowded:=false
-		for p in selected:
-			if p.distance_to(point)<.12*body_size:crowded=true
-		if crowded:continue
-		# Vertical fitting rays only intersect triangles overlapping this small XZ area.
-		var nearby_faces: Array=[]
-		var radius:=length*.18+.002
-		for face in faces:
-			if budget_due():
-				await yield_setup()
-				if not is_instance_valid(self) or cancelled:return
-			var a: Vector3=face[0];var b: Vector3=face[1];var c: Vector3=face[2]
-			if maxf(a.x,maxf(b.x,c.x))<point.x-radius or minf(a.x,minf(b.x,c.x))>point.x+radius:continue
-			if maxf(a.z,maxf(b.z,c.z))<point.z-radius or minf(a.z,minf(b.z,c.z))>point.z+radius:continue
-			nearby_faces.append(face)
-		var blocked:=false
-		for face in nearby_faces:
-			if budget_due():
-				await yield_setup()
-				if not is_instance_valid(self) or cancelled:return
-			var contact=Geometry3D.ray_intersects_triangle(point+Vector3.DOWN*.006,Vector3.DOWN,face[0],face[1],face[2])
-			if contact!=null and point.distance_to(contact)<length+.02:blocked=true;break
-		if blocked:continue
-		var query:=PhysicsRayQueryParameters3D.create(point,point+Vector3.DOWN*(length+.02),1)
-		if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():continue
-		var fitted: ArrayMesh=await fitted_icicle(point,length,nearby_faces)
-		if not is_instance_valid(self) or cancelled:return
-		if fitted==null:continue
-		var icicle:=MeshInstance3D.new();icicle.mesh=fitted;icicle.material_override=CelPass.one();icicle.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		icicle.scale=Vector3.ONE*.0001
-		add_child(icicle);icicle.global_position=point
-		icicle.set_meta("length",length);icicle.set_meta("start",rng.randf_range(.25,.65));icicle.set_meta("normal",candidate.normal)
-		icicles.append(icicle);selected.append(point);part_count[candidate.part]=int(part_count.get(candidate.part,0))+1
-		if icicles.size()>=target_count:break
-		await yield_setup()
-		if not is_instance_valid(self) or cancelled or not is_instance_valid(actor):return
+			if fitted==null:continue
+			var icicle:=MeshInstance3D.new();icicle.mesh=fitted;icicle.material_override=CelPass.one();icicle.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			icicle.scale=Vector3.ONE*.0001
+			add_child(icicle);icicle.global_position=point
+			icicle.set_meta("length",length);icicle.set_meta("start",rng.randf_range(.25,.65));icicle.set_meta("normal",candidate.normal)
+			icicle.set_meta("small_fallback",size_scale<1.0)
+			icicles.append(icicle);selected.append(point);selected_lengths.append(length);part_count[candidate.part]=int(part_count.get(candidate.part,0))+1
+			if icicles.size()>=pass_target:break
+			await yield_setup()
+			if not is_instance_valid(self) or cancelled or not is_instance_valid(actor):return
 	# Six reused quads per player; all players retain access, with no permanent
 	# first-four-owner exclusion. Sample surface points once, never every frame.
 	add_to_group(MIST_GROUP);mist_active=true

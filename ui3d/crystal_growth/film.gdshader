@@ -269,7 +269,7 @@ ALBEDO = color.rgb * tint.rgb * texture(base_texture, base_uv).rgb;
  if(shade_uv.x>=0.0)rolled=texture(base_texture,shade_uv).rgb;
  if(multicolor>.5)rolled=texture(base_texture,spectrum[int(min(6.0,floor(facet*7.0)))]).rgb;
  // Strong atlas hue must remain legible under the actual arena lighting.
- rolled=mix(vec3(dot(rolled,vec3(.2126,.7152,.0722))),rolled,min(.68,.50*tint_boost));
+ rolled=mix(vec3(dot(rolled,vec3(.2126,.7152,.0722))),rolled,min(.80,.50*tint_boost));
  crystal=mix(crystal,rolled,.78);
  // Tint the underlying body before applying the crystalline faces.
  float body_value=dot(ALBEDO,vec3(.2126,.7152,.0722));

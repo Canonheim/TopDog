@@ -154,7 +154,7 @@ func populate(skin: MeshInstance3D,key: String) -> void:
  node.material_override=MATERIAL;node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  for i in transforms.size():node.multimesh.set_instance_transform(i,transforms[i]);node.multimesh.set_instance_custom_data(i,custom[i])
  skin.add_child(node)
- node.set_instance_shader_parameter("color_strength",1.0 if shade_index==6 else 1.1)
+ node.set_instance_shader_parameter("color_strength",1.35 if shade_index in [4,5] else (1.0 if shade_index==6 else 1.1))
  node.set_instance_shader_parameter("shade_uv",shade_uv)
  node.set_instance_shader_parameter("multicolor",1.0 if shade_index==7 else 0.0)
  node.set_instance_shader_parameter("tint_boost",1.6 if shade_index in [4,5] else (1.2 if shade_index in [1,6,7] else 1.0))
