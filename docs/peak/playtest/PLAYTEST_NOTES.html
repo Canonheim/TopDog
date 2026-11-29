@@ -245,7 +245,8 @@
 <tr><td>182</td><td><a href="#n182">Agujas and El Prisma (3.5, 3.6): the random pole is the return raft&#x27;s track; take the track out, and make the return raft look a lot better</a></td><td><span class="chip c-parked">Superseded by note 184: the whole return raft is scrapped</span></td></tr>
 <tr><td>183</td><td><a href="#n183">The &quot;Hold SHIFT to widen the camera&quot; tip: show the bound button&#x27;s glyph, the controller&#x27;s glyph when you&#x27;re on a controller, and only for 5 seconds</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>184</td><td><a href="#n184">El Prisma&#x27;s catch (3.6): scrap the whole return raft, it isn&#x27;t needed (supersedes note 182)</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
-<tr><td>185</td><td><a href="#n185">The crystal cave: the little hold under a crystal&#x27;s end needs an art pass, maybe as a crystal growth</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>185</td><td><a href="#n185">Techo de Vidrio (3.8): the broken tooth under the glass ceiling&#x27;s lip, the first hold, needs an art pass, maybe as a crystal growth</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>186</td><td><a href="#n186">La Columna and R8 (3.9): the back wall card here is messed up</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -4990,17 +4991,35 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
 </div>
 
 <div class="note" id="n185">
-  <div class="head"><span class="num">185</span><h3>The crystal cave: the little hold under a crystal&#x27;s end needs an art pass, maybe as a crystal growth</h3><span class="time">11-28 22:01</span></div>
-  <blockquote>"this part needs an art pass, maybe make it a crystal growth"</blockquote>
+  <div class="head"><span class="num">185</span><h3>Techo de Vidrio (3.8): the broken tooth under the glass ceiling&#x27;s lip, the first hold, needs an art pass, maybe as a crystal growth</h3><span class="time">11-28 22:01</span></div>
+  <blockquote>"this part needs an art pass, maybe make it a crystal growth ... the previous note was here second screenshot"</blockquote>
   <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
   <figure>
-    <img src="shots/185_gruta_r4_stub.png" alt="Parker&#x27;s picture: the climber on a pale-edged crystal ledge, one hand up on a small upright block with a pale end, standing under the low end of a big slanted blue crystal; his arrow at the block.">
-    <figcaption>Parker&#x27;s picture: the climber on a pale-edged crystal ledge, one hand up on a small upright block with a pale end, standing under the low end of a big slanted blue crystal; his arrow at the block.</figcaption>
+    <img src="shots/185_gruta_r4_stub.png" alt="Parker&#x27;s first picture: the climber on R7&#x27;s pale ledge, one hand up on a small upright block with a pale end under the low end of a big slanted blue crystal; his arrow at the block.">
+    <figcaption>Parker&#x27;s first picture: the climber on R7&#x27;s pale ledge, one hand up on a small upright block with a pale end under the low end of a big slanted blue crystal; his arrow at the block.</figcaption>
+  </figure>
+  <figure>
+    <img src="shots/185_techo_tooth_where.webp" alt="Parker&#x27;s second picture, wider, of where it is: the great slanted glass plate of 3.8 rising to the right with its frosted patches along its underside, R7&#x27;s ledge at the lower left, and his arrow at the small stub hanging under the plate&#x27;s low end.">
+    <figcaption>Parker&#x27;s second picture, wider, of where it is: the great slanted glass plate of 3.8 rising to the right with its frosted patches along its underside, R7&#x27;s ledge at the lower left, and his arrow at the small stub hanging under the plate&#x27;s low end.</figcaption>
   </figure>
   <h4>Where, and what is going on</h4>
-  <p>Most likely 3.5's start, under R4 (<code>a3.py</code>): R4 is a rest crystal (<code>rest(-417.0, -413.5, 214.4, h=1.4, ...)</code>: a glass body with a frosted cap), and on its east face are the raft berth's way up, a small crystal hold <code>A.hold(-413.3, 212.4, r=0.22, kind="crystal", skin="gruta_nub")</code> and a 0.3 m strip <code>A.patch((-413.5, 213.0), (-413.5, 214.3), "crystal", ...)</code>, 'from the raft's wall to R4's face'. The ledge he stands on would then be the raft at its berth. If that is it, it goes with note 184 (the whole return raft scrapped, its way up from the berth with it). To confirm with Parker which spot it is.</p>
+  <p>3.8 Techo de Vidrio (<code>a3.py</code>): you cross under a great glass plate tilted 32 degrees on six frosted patches. Its first hold is 'a broken tooth under its lip': <code>A.box(-342.1, under(-342.1) - 0.3, 0.36, 0.8, "crystal", skin="gruta_tooth")</code>, 0.36 m wide and 0.8 tall, reached from R7. Its skin <code>gruta_tooth</code> was re-made on 11-25 in Techo de Vidrio's language (Top Dog Kit PARTS.md, 0.36 x 0.82 x 2.37), but at the game's distance it reads as a small upright block stuck under the plate's end, not part of it. (An earlier reading of the first picture as the raft's berth under R4 was wrong: it's this.)</p>
   <h4>Plan (held: no changes until Parker says)</h4>
-  <p>1) If it is R4's berth hold: it goes with note 184, nothing to make. 2) If it is somewhere else (or Parker keeps it): the hold remade as a crystal growth, by the quality run's loop: a small cluster of frosted crystal points growing out of the big crystal's underside at its end (the held points pale and frosted, the cluster's root dark glass merging into the crystal it grows from), so it reads as part of the crystal, not a block stuck under it; the collision as now, so the reach is the same. 3) Frames in Parker's framing to the reviewer.</p>
+  <p>Remade as a crystal growth, by the quality run's loop (one maker, the reviewer at 8.5): a cluster of frosted crystal points growing down out of the plate's underside at its lip, the points you hold pale and frosted (as the patches), the cluster's root dark glass merging into the plate (a break in the plate's lip that it grew from), so it plainly belongs to the plate. Its collision as now (0.36 x 0.8, so the reach from R7 is the same). Frames in Parker's framing to the reviewer; the scene to 9.</p>
+</div>
+
+<div class="note" id="n186">
+  <div class="head"><span class="num">186</span><h3>La Columna and R8 (3.9): the back wall card here is messed up</h3><span class="time">11-28 22:04</span></div>
+  <blockquote>"this wall card is messed up."</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/186_gruta_r8_wall_card.webp" alt="Parker&#x27;s picture (cropped to the game): the crystal column with its spiral collars at the left, the climber lying on R8&#x27;s slab, a ledge with a blue crystal garden below; at the top right his arrow at the back wall, where a tall dark slab cuts down through the painted rock like a black band with a hard straight edge.">
+    <figcaption>Parker&#x27;s picture (cropped to the game): the crystal column with its spiral collars at the left, the climber lying on R8&#x27;s slab, a ledge with a blue crystal garden below; at the top right his arrow at the back wall, where a tall dark slab cuts down through the painted rock like a black band with a hard straight edge.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>Above R8 and La Columna (<code>a3.py</code>, 'the landing, the chimney, R8', and 3.9 La Columna; its camera <code>(-334.5, 247, -322, 272)</code>). The back wall there is the crystal cave's painted rock cards (<code>a3_dress.py</code>: the back pieces, cracks and the chimney's inside). What shows at the top right is a dark straight-edged slab running down through the rock card: most likely the chimney's dark inside, or a back card's end, standing in front of (or cut through) the painted rock instead of being framed by it, so it reads as a black band laid over the wall. Which card exactly: to name from a frame at that spot.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) Name the piece in a frame at that spot (deco by deco). 2) Fix the card: if it's the chimney's inside, it sits behind the rock card and shows only through a real opening with a rock edge round it (no straight black band over painted rock); if it's a card's end, the card carries on to meet the next one with the rock's own edge, or the two overlap so no seam or band shows. 3) The same look along the cave's back wall in the other frames. 4) Frames in Parker's framing to the reviewer; the scene to 9.</p>
 </div>
 
 </main>
