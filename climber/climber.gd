@@ -257,7 +257,7 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		body.axis_lock_angular_x = true
 		body.axis_lock_angular_y = true
 		body.collision_layer = LAYER_LIVE
-		body.collision_mask = LIVE_MASK  # (not other climbers: THE SOFT BODIES)
+		body.collision_mask = SOLID_MASK | LAYER_PROP
 		body.contact_monitor = true
 		body.max_contacts_reported = 6
 		if _is_end(pname):
@@ -295,7 +295,6 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		for j in range(i + 1, names.size()):
 			bodies[names[i]].add_collision_exception_with(bodies[names[j]])
 	_build_joints(feet)
-	_soft_setup()
 	for hand_name in _hand_meshes:
 		var wrist: Dictionary = joints.get("wrist" + (hand_name as String).substr(4), {})
 		if not wrist.is_empty():
@@ -728,440 +727,6 @@ func _draw_wrists() -> void:
 		mesh.transform = turn * (entry[1] as Transform3D)
 
 
-# ---------------------------------------------------------------- the soft bodies
-
-## THE SOFT BODIES (Parker 11-28: "you can end up locking limbs with segments getting squished in
-## between 2 separate climbers ... it just feels super wrong ... make it so it doesn't shake like
-## crazy ... push people if you get momentum and if you hit them hard enough with force like from a
-## fat jump you can even scrape them off the tower").
-##
-## Two climbers used to meet as hard solids in the engine's solver. A limb caught between another
-## climber's arm and body, or between a climber and the tower, was squeezed with whatever the
-## solver had; online it was worse, because the other player's body here is a PUPPET that is simply
-## PLACED where its owner's machine says, a tenth of a second late, with no weight to push against:
-## an unstoppable wall, shaking whatever it pinned.
-##
-## Now a live climber's pieces do not hit another climber's pieces in the solver at all
-## (LIVE_MASK). Each machine works the touch out itself, for its OWN climbers, every tick: where a
-## piece of mine overlaps a piece of yours, mine is pushed out along the shortest way with a spring
-## that has a top (Feel soft_stiffness, soft_cap), steadied by the two pieces' closing speed. So:
-##   - nothing locks: a caught limb is pushed out with a capped force, and under a harder pull an
-##     arm or leg slides through another arm or leg (Feel soft_limb: the bodies stay the firm part);
-##   - nothing shakes: the push is bounded and damped, puppet or not;
-##   - momentum carries: the push grows with how fast you come in, and the other climber's own
-##     machine feels the same push from your puppet, so a running body moves them;
-##   - a hard hit knocks them loose: when a body comes INTO a climber at Feel shove_peel (m/s) or
-##     more, that climber's hands and feet come off what they hold, at once, so the rest of the
-##     hit carries them; for longer the harder it was (at shove_scrape: scraped off the tower).
-## The frozen tower is as solid as it ever was, and so are the arena, the chair and the ropes.
-## Hands and feet still take hold of a climber they touch: the touch is read here (_soft_touch).
-const LIVE_MASK := LAYER_WORLD | LAYER_FROZEN | LAYER_PROP
-const SOFT_TORSO := ["head", "chest", "navel", "pelvis"]
-const SOFT_TOUCH_M := 0.012  # a hand this near a climber's piece is touching it
-const SOFT_SPAN := 1.5  # m at body scale 1: no piece is further than this from its own chest's middle
-const SOFT_STRIDE := 9  # floats per touch: my piece, their piece, nx, ny, overlap, x, y, share, firm
-static var soft_roster: Array = []  # every built climber not yet removed
-
-signal shoved(climber: Climber, strength: float, loose: bool)
-
-var _soft_bodies: Array = []  # the pieces in Layout.ORDER
-var _soft_a := PackedVector2Array()  # each piece's shape as a rounded line: its two ends (local) ...
-var _soft_b := PackedVector2Array()
-var _soft_r := PackedFloat32Array()  # ... its radius ...
-var _soft_reach := PackedFloat32Array()  # ... and how far any of it is from the piece's origin
-var _soft_inv_m := PackedFloat32Array()
-var _soft_inv_i := PackedFloat32Array()
-var _soft_torso := PackedByteArray()
-var _soft_end := PackedByteArray()
-var _soft_frame := -1
-var _soft_wa := PackedVector2Array()  # this tick, in the world: the two ends, the origin, the velocity, the spin
-var _soft_wb := PackedVector2Array()
-var _soft_o := PackedVector2Array()
-var _soft_v := PackedVector2Array()
-var _soft_w := PackedFloat32Array()
-var _soft_body_v := Vector2.ZERO  # the BODY's speed (chest and hips), eased over about a twelfth of a second
-var _soft_pairs := {}  # rival -> [frame, touches]: kept by the climber with the lower id of the two
-var _soft_space: RID  # the physics space it was built in: it is pushed only by climbers of the same one
-static var soft_debug := false  # the batteries: say every knock
-static var soft_usec := 0  # time spent in _tick_soft (the batteries read it)
-var _soft_touch := {}  # my hand or foot's name -> the rival piece it touches
-var _shove := 0.0  # the hardest another climber came into me this tick (m/s): the batteries read it
-var shove_quiet := 0.0  # after being knocked loose: no second knock for this long
-
-
-func _soft_setup() -> void:
-	_soft_bodies.clear()
-	for pname in Layout.ORDER:
-		var body: RigidBody3D = bodies[pname]
-		var geo: Array = _shape_geo[pname]
-		var a := Vector2.ZERO
-		var b := Vector2.ZERO
-		var r := 0.0
-		match geo[0]:
-			"circle":
-				r = geo[1]
-			"capsule":
-				a = geo[1]
-				b = geo[2]
-				r = geo[3]
-			"box":
-				# A box as the rounded line along its longer side.
-				var he: Vector2 = geo[1]
-				if he.x >= he.y:
-					r = he.y
-					a = Vector2(-(he.x - he.y), 0.0)
-					b = Vector2(he.x - he.y, 0.0)
-				else:
-					r = he.x
-					a = Vector2(0.0, -(he.y - he.x))
-					b = Vector2(0.0, he.y - he.x)
-		_soft_bodies.append(body)
-		_soft_a.append(a)
-		_soft_b.append(b)
-		_soft_r.append(r)
-		var half := a.distance_to(b) * 0.5
-		_soft_reach.append(half + r)
-		_soft_inv_m.append(1.0 / body.mass)
-		# (a rod with round ends, near enough: its spin weight about z)
-		_soft_inv_i.append(1.0 / maxf(0.00001, body.mass * (half * half / 3.0 + r * r * 0.5)))
-		_soft_torso.append(1 if pname in SOFT_TORSO else 0)
-		_soft_end.append(1 if _is_end(pname) else 0)
-	var n := _soft_bodies.size()
-	_soft_wa.resize(n)
-	_soft_wb.resize(n)
-	_soft_o.resize(n)
-	_soft_v.resize(n)
-	_soft_w.resize(n)
-	for k in range(soft_roster.size() - 1, -1, -1):
-		if not is_instance_valid(soft_roster[k]):
-			soft_roster.remove_at(k)  # (a climber freed without remove(): a scene thrown away)
-	if self not in soft_roster:
-		soft_roster.append(self)
-	# ONLY THE CLIMBERS OF ITS OWN WORLD (11-29): the roster is the whole process's, and the net battery runs
-	# three machines in one process, each in its own world at the same coordinates. Without this a climber was
-	# pushed about by the other machines' copies of the same fight (--net: "the remote pickup is shared").
-	_soft_space = RID()  # (read when first asked: _space)
-
-
-## Where every piece is this tick, read once. A puppet's speed is how far the stream moved it.
-func _soft_refresh() -> void:
-	var frame := Engine.get_physics_frames()
-	if frame == _soft_frame:
-		return
-	var gap := frame - _soft_frame
-	_soft_frame = frame
-	var puppet := state != State.LIVE
-	var per_s := float(Engine.physics_ticks_per_second)
-	for i in _soft_bodies.size():
-		var body: RigidBody3D = _soft_bodies[i]
-		var xf := body.global_transform
-		var o := Vector2(xf.origin.x, xf.origin.y)
-		var ex := Vector2(xf.basis.x.x, xf.basis.x.y)
-		var ey := Vector2(-ex.y, ex.x)
-		var la := _soft_a[i]
-		var lb := _soft_b[i]
-		if puppet:
-			if gap == 1:
-				var was := _soft_o[i]
-				var v := (o - was) * per_s
-				# (the stream moves a puppet in straight pieces: ease between them)
-				_soft_v[i] = _soft_v[i].lerp(v, 0.5) if v.length_squared() < 900.0 else Vector2.ZERO
-			else:
-				_soft_v[i] = Vector2.ZERO
-			_soft_w[i] = 0.0
-		else:
-			var lv := body.linear_velocity
-			_soft_v[i] = Vector2(lv.x, lv.y)
-			_soft_w[i] = body.angular_velocity.z
-		_soft_o[i] = o
-		_soft_wa[i] = o + ex * la.x + ey * la.y
-		_soft_wb[i] = o + ex * lb.x + ey * lb.y
-	# THE BODY'S SPEED, for judging a hit: eased, so one tick's jump (a puppet set right by its
-	# owner, a chest thrown about by its own arm) is not a body coming in fast. A jump at someone
-	# is in the air far longer than this takes to catch up.
-	var body_v := (_soft_v[1] + _soft_v[3]) * 0.5
-	_soft_body_v = _soft_body_v.lerp(body_v, SOFT_BODY_EASE) if gap == 1 else Vector2.ZERO
-
-
-## The touches between me and `other` this tick (I have the lower id): every pair of pieces that
-## overlap, or come within a hand's touch. Normals point from `other`'s piece to mine.
-func _soft_build(other: Climber) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	var skip := _soft_held_pairs(other)
-	var n := _soft_bodies.size()
-	var limb_share := Feel.get_k("soft_limb")
-	var mine := PackedInt32Array()
-	var theirs := PackedInt32Array()
-	mine.resize(n)
-	theirs.resize(n)
-	# (the arrays by their own names: reading them through `other.` every time round cost as much
-	# as the sums; and only the pieces near the other climber at all are gone through)
-	var o_a := _soft_o
-	var o_b := other._soft_o
-	var reach_a := _soft_reach
-	var reach_b := other._soft_reach
-	var wa_a := _soft_wa
-	var wb_a := _soft_wb
-	var wa_b := other._soft_wa
-	var wb_b := other._soft_wb
-	var span_a := SOFT_SPAN * body_scale + SOFT_TOUCH_M
-	var span_b := SOFT_SPAN * other.body_scale + SOFT_TOUCH_M
-	var mid_a := o_a[1]
-	var mid_b := o_b[1]
-	var near_b := PackedInt32Array()
-	for j in n:
-		var dj := o_b[j] - mid_a
-		var rj := span_a + reach_b[j]
-		if dj.x < rj and dj.x > -rj and dj.y < rj and dj.y > -rj:
-			near_b.append(j)
-	if near_b.is_empty():
-		return out
-	var has_skip := not skip.is_empty()
-	for i in n:
-		var oi := o_a[i]
-		var ri := reach_a[i] + SOFT_TOUCH_M
-		var di := oi - mid_b
-		var rb := span_b + ri
-		if di.x > rb or di.x < -rb or di.y > rb or di.y < -rb:
-			continue
-		for j in near_b:
-			var reach := ri + reach_b[j]
-			var d := oi - o_b[j]
-			if d.x > reach or d.x < -reach or d.y > reach or d.y < -reach:
-				continue
-			if has_skip and skip.has(i * 32 + j):
-				continue
-			# The closest points of the two lines.
-			var p1 := wa_a[i]
-			var q1 := wb_a[i]
-			var p2 := wa_b[j]
-			var q2 := wb_b[j]
-			var d1 := q1 - p1
-			var d2 := q2 - p2
-			var rr := p1 - p2
-			var aa := d1.length_squared()
-			var ee := d2.length_squared()
-			var ff := d2.dot(rr)
-			var s := 0.0
-			var t := 0.0
-			if aa <= 1e-9 and ee <= 1e-9:
-				pass
-			elif aa <= 1e-9:
-				t = clampf(ff / ee, 0.0, 1.0)
-			else:
-				var cc := d1.dot(rr)
-				if ee <= 1e-9:
-					s = clampf(-cc / aa, 0.0, 1.0)
-				else:
-					var bb := d1.dot(d2)
-					var den := aa * ee - bb * bb
-					if den > 1e-9:
-						s = clampf((bb * ff - cc * ee) / den, 0.0, 1.0)
-					t = (bb * s + ff) / ee
-					if t < 0.0:
-						t = 0.0
-						s = clampf(-cc / aa, 0.0, 1.0)
-					elif t > 1.0:
-						t = 1.0
-						s = clampf((bb - cc) / aa, 0.0, 1.0)
-			var c1 := p1 + d1 * s
-			var c2 := p2 + d2 * t
-			var sep := c1 - c2
-			var dist := sep.length()
-			var r1 := _soft_r[i]
-			var r2 := other._soft_r[j]
-			var overlap := r1 + r2 - dist
-			if overlap < -SOFT_TOUCH_M:
-				continue
-			var normal: Vector2
-			if dist > 0.0005:
-				normal = sep / dist
-			else:
-				# The two lines cross: push the pieces' middles apart.
-				normal = d
-				if normal.length_squared() < 1e-8:
-					normal = Vector2(1.0 if climber_id < other.climber_id else -1.0, 0.0)
-				normal = normal.normalized()
-			# THE BODIES ARE THE FIRM PART: an arm or leg against an arm or leg pushes with a share
-			# (Feel soft_limb), and gives way as it sinks past half way, so a limb pulled hard
-			# slides THROUGH a limb, with no kick as the two lines cross. Anything against a
-			# head, chest, belly or hips pushes in full, all the way in.
-			var firm := 1.0
-			if _soft_torso[i] == 0 and other._soft_torso[j] == 0:
-				var core := (r1 + r2) * 0.5
-				firm = limb_share * (1.0 if dist >= core else dist / core)
-			var at := c2 + normal * (r2 - maxf(overlap, 0.0) * 0.5)
-			out.append(float(i))
-			out.append(float(j))
-			out.append(normal.x)
-			out.append(normal.y)
-			out.append(overlap)
-			out.append(at.x)
-			out.append(at.y)
-			out.append(1.0)
-			out.append(firm)
-			if overlap > 0.0 and firm > 0.0:
-				mine[i] += 1
-				theirs[j] += 1
-	# A piece touched in several places shares its push out between them (each is worked out as
-	# if alone: added up whole they overshoot, and that is a shake of its own).
-	var k := 0
-	while k < out.size():
-		out[k + 7] = 1.0 / float(maxi(1, maxi(mine[int(out[k])], theirs[int(out[k + 1])])))
-		k += SOFT_STRIDE
-	return out
-
-
-## The pairs that are HOLDING: a hand or foot and the piece it has hold of do not push apart.
-func _soft_held_pairs(other: Climber) -> Dictionary:
-	var skip := {}
-	for pr in [[self, other, 32, 1], [other, self, 1, 32]]:
-		var holder: Climber = pr[0]
-		var held: Climber = pr[1]
-		for l: Dictionary in holder.limbs:
-			if l.grab_other == null or l.grab_climber != held:
-				continue
-			var hi := Layout.ORDER.find(l.def.end)
-			var pi := Layout.ORDER.find(l.grab_piece)
-			if hi >= 0 and pi >= 0:
-				skip[hi * int(pr[2]) + pi * int(pr[3])] = true
-		# Online: `holder` is a puppet here, and its holds on my climber are known by their pulls.
-		for key in held.remote_pulls:
-			if (key as Vector2i).x != holder.climber_id or (key as Vector2i).y < 0 or (key as Vector2i).y >= holder.limbs.size():
-				continue
-			var hi := Layout.ORDER.find(holder.limbs[(key as Vector2i).y].def.end)
-			var pi := Layout.ORDER.find(str((held.remote_pulls[key] as Dictionary).get("piece", "")))
-			if hi >= 0 and pi >= 0:
-				skip[hi * int(pr[2]) + pi * int(pr[3])] = true
-	return skip
-
-
-## Every other climber near me: push my pieces out of theirs. (Theirs are pushed by their own tick,
-## here or on their own machine, from the same numbers the other way round.)
-func _tick_soft(dt: float) -> void:
-	var t0 := Time.get_ticks_usec()
-	_tick_soft_now(dt)
-	soft_usec += Time.get_ticks_usec() - t0
-
-
-func _tick_soft_now(dt: float) -> void:
-	_soft_touch.clear()
-	_shove = 0.0
-	shove_quiet = maxf(0.0, shove_quiet - dt)
-	if soft_roster.size() < 2 or _soft_bodies.is_empty():
-		return
-	var frame := Engine.get_physics_frames()
-	var near := 3.4 * body_scale
-	var here := pos2(bodies["chest"])
-	var weight := total_mass * 9.8
-	var stiffness := Feel.get_k("soft_stiffness") * weight
-	var ratio := Feel.get_k("soft_damping")
-	var top := Feel.get_k("soft_cap") * weight
-	var rub := Feel.get_k("soft_friction")
-	var best_touch := {}
-	var took := Vector2.ZERO  # this rival's push on me this tick (N s)
-	for o in soft_roster:
-		var rival: Climber = o
-		if rival == self or not is_instance_valid(rival) or rival.removed or rival._space() != _space() or rival.state == State.FROZEN or rival.growing() or rival._soft_bodies.is_empty():
-			continue
-		var there := pos2(rival.bodies["chest"])
-		if absf(there.x - here.x) > near or absf(there.y - here.y) > near:
-			continue
-		_soft_refresh()
-		rival._soft_refresh()
-		var low := climber_id < rival.climber_id
-		var keeper: Climber = self if low else rival
-		var kept: Climber = rival if low else self
-		var entry: Array = keeper._soft_pairs.get(kept, [])
-		if entry.is_empty() or int(entry[0]) != frame:
-			entry = [frame, keeper._soft_build(kept)]
-			keeper._soft_pairs[kept] = entry
-		var touches: PackedFloat32Array = entry[1]
-		var side := 1.0 if low else -1.0
-		var k := 0
-		while k < touches.size():
-			var i := int(touches[k] if low else touches[k + 1])
-			var j := int(touches[k + 1] if low else touches[k])
-			var normal := Vector2(touches[k + 2], touches[k + 3]) * side
-			var overlap := touches[k + 4]
-			var at := Vector2(touches[k + 5], touches[k + 6])
-			var share := touches[k + 7]
-			var firm := touches[k + 8]
-			k += SOFT_STRIDE
-			if _soft_end[i] == 1 and (not best_touch.has(i) or overlap > float(best_touch[i][1])):
-				best_touch[i] = [rival._soft_bodies[j], overlap]
-			if overlap <= 0.0 or firm <= 0.0:
-				continue
-			var arm_i := at - _soft_o[i]
-			var arm_j := at - rival._soft_o[j]
-			var v_i := _soft_v[i] + Vector2(-arm_i.y, arm_i.x) * _soft_w[i]
-			var v_j := rival._soft_v[j] + Vector2(-arm_j.y, arm_j.x) * rival._soft_w[j]
-			var closing := (v_i - v_j).dot(normal)  # under 0: coming together
-			var turn_i := arm_i.x * normal.y - arm_i.y * normal.x
-			var turn_j := arm_j.x * normal.y - arm_j.y * normal.x
-			var give := _soft_inv_m[i] + turn_i * turn_i * _soft_inv_i[i] + rival._soft_inv_m[j] + turn_j * turn_j * rival._soft_inv_i[j]
-			var k_n := stiffness * firm
-			var c_n := 2.0 * ratio * sqrt(k_n / give)
-			# The spring as it will stand at the END of this tick (so a stiff one on a light piece
-			# never throws it further than it was in), never pulling, never over the top.
-			var push := (k_n * overlap - c_n * closing) / (1.0 + (c_n * dt + k_n * dt * dt) * give)
-			push = clampf(push * share, 0.0, top * firm)
-			if push <= 0.0:
-				continue
-			var force := normal * push
-			if rub > 0.0:
-				var along := Vector2(-normal.y, normal.x)
-				var slide := (v_i - v_j).dot(along)
-				force -= along * clampf(slide * c_n * share, -rub * push, rub * push)
-			(_soft_bodies[i] as RigidBody3D).apply_force(Vector3(force.x, force.y, 0.0), Vector3(arm_i.x, arm_i.y, 0.0))
-			took += force * dt
-		if took.length() > SHOVE_FIRM * weight * dt:
-			# THE HIT: how fast the two BODIES are closing (chest and hips, not a flung hand) along
-			# the push, read the moment the push is a real one, so the grips come off at the START
-			# of the hit and what is left of it carries the climber (counted up after the fact it
-			# came too late: the tower had already stopped the one jumping in). WHO BROUGHT IT: it
-			# counts against the one being run INTO; the one who jumps in takes the same push back,
-			# but keeps their grips, and two leaning on each other, neither moving, knock nobody.
-			var way := took.normalized()
-			var coming := rival._soft_body_v.dot(way)
-			var going := -_soft_body_v.dot(way)
-			if coming >= (coming + going) * SHOVE_MOVER:
-				if soft_debug and coming + going >= Feel.get_k("shove_peel") and shove_quiet <= 0.0:
-					print("  HIT on id=%d by id=%d coming=%.2f going=%.2f push_bw=%.2f their_v=%s" % [climber_id, rival.climber_id, coming, going, took.length() / dt / weight, rival._soft_body_v])
-				_shove = maxf(_shove, coming + going)
-		took = Vector2.ZERO
-	for i in best_touch:
-		_soft_touch[Layout.ORDER[i]] = best_touch[i][0]
-	if state == State.LIVE and shove_quiet <= 0.0 and _shove >= Feel.get_k("shove_peel"):
-		_knock_loose(_shove)
-
-
-const SHOVE_FIRM := 0.5  # body-weights: a push under this is a brush, not a hit
-const SOFT_BODY_EASE := 0.1  # a tick (about ten ticks to catch up)
-const SHOVE_MOVER := 0.4  # of the closing speed must be the OTHER climber's for it to count against me
-
-
-## KNOCKED LOOSE: my hands and feet come off the arena and the tower, for longer the harder the
-## shove (at shove_peel a slip: they are back on in a moment, a pace along; at shove_scrape and
-## over, scraped off: time to fall). What I hold of a CLIMBER I keep.
-func _knock_loose(speed: float) -> void:
-	var from := Feel.get_k("shove_peel")
-	var hard := clampf((speed - from) / maxf(0.01, Feel.get_k("shove_scrape") - from), 0.0, 1.0)
-	var off := lerpf(Feel.get_k("shove_regrip_min"), Feel.get_k("shove_regrip_max"), hard)
-	var let_go := false
-	for i in limbs.size():
-		var grip: Dictionary = limbs[i]
-		if (grip.grab as RID).is_valid() and (grip.grab_climber == null or grip.grab_climber.state == State.FROZEN) and not bool(grip.pivot):
-			release(i)
-			let_go = true
-		if grip.grab_other == null:
-			grip.regrip = maxf(float(grip.regrip), off)
-	shove_quiet = maxf(off, 0.25)
-	if soft_debug:
-		print("  KNOCK id=%d speed=%.2f off=%.2f let_go=%s body_v=%s frame=%d" % [climber_id, speed, off, let_go, _soft_body_v, Engine.get_physics_frames()])
-	shoved.emit(self, speed, let_go)
-
-
 # ---------------------------------------------------------------- tick
 
 func _physics_process(delta: float) -> void:
@@ -1178,16 +743,14 @@ func _physics_process(delta: float) -> void:
 		return
 	_impact_guard = maxf(0, _impact_guard - delta)
 	_tick_torn(delta)
-	for key in remote_pulls:
-		var load_info: Dictionary = remote_pulls[key]
+	for load_info: Dictionary in remote_pulls.values():
 		var piece: RigidBody3D = bodies.get(load_info.piece)
 		if piece != null:
-			var force := _remote_grip_force(key, load_info, piece, delta)
+			var force: Vector3 = load_info.force
 			piece.apply_force(force, piece.global_basis * (load_info.offset as Vector3))
 			_incoming_pull = maxf(_incoming_pull, force.length() * (1.0 if load_info.get("directly_supported", false) else 0.2))
 	_forget_dead_holds()
 	_tick_slip(delta)
-	_tick_soft(delta)
 	if knockout_left > 0:
 		knockout_left = maxf(0, knockout_left - delta)
 		if is_instance_valid(knockout_stars):
@@ -1339,7 +902,7 @@ func carry_end(vel := Vector2.ZERO) -> void:
 			continue
 		b.visible = true
 		b.collision_layer = LAYER_FROZEN if state == State.FROZEN else LAYER_LIVE
-		b.collision_mask = LIVE_MASK  # (not other climbers: THE SOFT BODIES)
+		b.collision_mask = SOLID_MASK | LAYER_PROP
 		if state == State.LIVE:
 			b.freeze = false
 		b.linear_velocity = Vector3(vel.x, vel.y, 0.0)
@@ -1493,7 +1056,7 @@ func _end_grow() -> void:
 			body.collision_layer = LAYER_FROZEN
 		else:
 			body.collision_layer = LAYER_LIVE
-		body.collision_mask = LIVE_MASK  # (not other climbers: THE SOFT BODIES)
+		body.collision_mask = SOLID_MASK | LAYER_PROP
 		if state == State.LIVE:
 			body.freeze = false
 		sync_server(body)
@@ -1785,8 +1348,7 @@ func _try_grab(i: int) -> void:
 	# The end pieces report their contacts (contact_monitor), so a stick check is
 	# a list read, not a shape query: every unheld limb checks every tick.
 	var hits := end.get_colliding_bodies()
-	var soft: Object = _soft_touch.get(l.def.end)  # a live climber's piece under it (THE SOFT BODIES)
-	if hits.is_empty() and soft == null:
+	if hits.is_empty():
 		l.peeled_from = 0
 		return
 	# Prefer the arena and frozen stack when the same end touches both.
@@ -1813,14 +1375,6 @@ func _try_grab(i: int) -> void:
 		if score < best_score:
 			best_score = score
 			best = o
-	if soft != null and is_instance_valid(soft):
-		var sc := climber_of(soft)
-		if sc != null and sc != self and not sc.removed and sc.state != State.FROZEN:
-			if sc.get_instance_id() == l.peeled_from:
-				still_touching_peeled = true
-			elif best_score > 1.0:
-				best_score = 1.0
-				best = soft
 	if not still_touching_peeled:
 		l.peeled_from = 0
 	if best != null:
@@ -1841,13 +1395,7 @@ func _tick_live_contact(i: int, dt: float) -> void:
 	var lever := point - other.global_position
 	var speed := other.linear_velocity + other.angular_velocity.cross(lever)
 	if rival.state == State.PUPPET:
-		# (the stream moves a puppet in straight pieces: its eased speed, not one tick's jump)
 		speed = (point - (l.last_anchor as Vector3)) / dt
-		var held_i := Layout.ORDER.find(l.grab_piece)
-		if held_i >= 0 and not rival._soft_bodies.is_empty():
-			rival._soft_refresh()
-			speed = Vector3(rival._soft_v[held_i].x, rival._soft_v[held_i].y, 0.0)
-		_tether_damp(Vector2(point.x, point.y), Vector2(speed.x, speed.y))
 	l.last_anchor = point
 	var hand_lever := end.global_basis * (l.end_offset as Vector3)
 	var hand_speed := end.linear_velocity + end.angular_velocity.cross(hand_lever)
@@ -1882,90 +1430,6 @@ func _tick_live_contact(i: int, dt: float) -> void:
 	if rival.state == State.LIVE:
 		other.apply_force(-force, lever)
 		rival._incoming_pull = maxf(rival._incoming_pull, force.length() * (1.0 if touches_solid() else 0.2))
-
-## A HOLD FELT ACROSS THE NETWORK (Parker 11-28: "make it so it doesn't shake like crazy which
-## happens sometimes"). Another machine's climber has hold of my piece. Its machine used to send
-## the FORCE its spring made, and mine applied that force, a few samples old, until the next one
-## came: a stiff spring whose two ends answer each other a tenth of a second late feeds itself,
-## and the two bodies shook. Now my machine works the same spring out for itself, every tick, from
-## where that climber's HAND is here (its puppet) to the spot it holds on my piece: my end of the
-## spring answers at once to how I move, and the hand's place in the stream carries how hard its
-## owner pulls (a hand dragged a hand's width off the spot IS that pull). The force that came with
-## the sample is the fallback when the holder isn't to be found.
-func _remote_grip_force(key, load_info: Dictionary, piece: RigidBody3D, dt: float) -> Vector3:
-	var sent: Vector3 = load_info.force
-	if not (key is Vector2i):
-		return sent
-	var holder := roster_find((key as Vector2i).x, _space())
-	var limb: int = (key as Vector2i).y
-	if holder == null or holder == self or limb < 0 or limb >= holder.limbs.size() or holder._soft_bodies.is_empty():
-		return sent
-	var hand_i := Layout.ORDER.find(holder.limbs[limb].def.end)
-	holder._soft_refresh()
-	var hand_at := holder._soft_o[hand_i]
-	var hand_v := holder._soft_v[hand_i]
-	var lever := piece.global_basis * (load_info.offset as Vector3)
-	var point := piece.global_position + lever
-	var gap := Vector3(hand_at.x - point.x, hand_at.y - point.y, 0.0)
-	if gap.length() > Feel.get_k("grapple_max_stretch") * 1.5:
-		return Vector3.ZERO  # (its owner will have let go: the word is on its way)
-	var speed := piece.linear_velocity + piece.angular_velocity.cross(lever)
-	var weight := total_mass * 9.8
-	var stiffness := weight * Feel.get_k("grapple_stiffness")
-	var damping := 1.6 * sqrt(stiffness * piece.mass)
-	var demand := gap * stiffness + (Vector3(hand_v.x, hand_v.y, 0.0) - speed) * damping
-	var give := 1.0 / piece.mass
-	var state_now := PhysicsServer3D.body_get_direct_state(piece.get_rid())
-	if state_now != null and demand.length_squared() > 0.0:
-		give += pow(lever.cross(demand.normalized()).z, 2) * state_now.inverse_inertia.z
-	var force := (demand / (1.0 + (damping * dt + stiffness * dt * dt) * give)).limit_length(weight * Feel.get_k("pull_cap"))
-	_tether_damp(Vector2(hand_at.x, hand_at.y), hand_v)
-	return force
-
-
-## THE TETHER'S DAMPER: while a hold joins me to a climber simulated on ANOTHER machine, my whole
-## body's speed along the line of the hold, against the far end's, is eased off (Feel
-## grapple_net_damping, a rate a second). Each of us sees the other a tenth of a second late; two
-## bodies on a spring that late bounce harder each time unless something takes the bounce out.
-## Only the stretch is damped, and only on the way out: swinging round the hold is left alone.
-func _tether_damp(anchor: Vector2, anchor_v: Vector2) -> void:
-	var rate := Feel.get_k("grapple_net_damping")
-	if rate <= 0.0:
-		return
-	var com := Vector2.ZERO
-	var v := Vector2.ZERO
-	for b: RigidBody3D in bodies.values():
-		com += pos2(b) * b.mass
-		v += Vector2(b.linear_velocity.x, b.linear_velocity.y) * b.mass
-	com /= maxf(total_mass, 0.001)
-	v /= maxf(total_mass, 0.001)
-	var way := com - anchor
-	if way.length() < 0.05:
-		return
-	way = way.normalized()
-	# Only while the two are moving APART: coming together is a jump at them, and that speed is theirs
-	# to take (eased here, the one jumping in stopped dead in the air and the hit never landed).
-	var apart := (v - anchor_v).dot(way)
-	if apart <= 0.0:
-		return
-	var ease := maxf(-rate * apart, -30.0)
-	for b: RigidBody3D in bodies.values():
-		b.apply_central_force(Vector3(way.x, way.y, 0.0) * ease * b.mass)
-
-
-## The physics space this climber's pieces are in (read once they are in one).
-func _space() -> RID:
-	if not _soft_space.is_valid() and bodies.has("chest"):
-		_soft_space = PhysicsServer3D.body_get_space((bodies["chest"] as RigidBody3D).get_rid())
-	return _soft_space
-
-
-static func roster_find(id: int, space: RID) -> Climber:
-	for o in soft_roster:
-		if is_instance_valid(o) and (o as Climber).climber_id == id and not (o as Climber).removed and (o as Climber)._space() == space:
-			return o
-	return null
-
 
 ## Stick limb i's end to `other` (a PhysicsBody3D) right where it is.
 # Legacy entry points remain harmless for existing callers; pushing never peels grips.
@@ -3084,10 +2548,6 @@ func remove() -> void:
 	_grow_block = null
 	set_knockout_visual(false)
 	removed = true
-	soft_roster.erase(self)
-	for o in soft_roster:
-		if is_instance_valid(o):
-			(o as Climber)._soft_pairs.erase(self)
 	release_all()
 	_free_joints()
 	for b in bodies.values():
