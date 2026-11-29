@@ -1702,7 +1702,7 @@ func _try_grab(i: int) -> void:
 		if o == null or not is_instance_valid(o) or o == end or (o.collision_layer & SOLID_MASK) == 0 or o.has_meta("no_weld"):
 			continue
 		if o.has_meta("peak_rope"):
-			continue  # (a rope is taken only by a hand whose button is held, like a lever: peak_things' _tick_rope_grabs, Parker 11-20)
+			continue  # (nothing collides with a rope, so a rope is taken by nearness, not by contact: peak_things' _tick_rope_grabs; only a bridge's planks get here)
 		var score := 0.0
 		if o is RigidBody3D and o.has_meta("climber"):
 			var oc := climber_of(o)
@@ -2255,13 +2255,33 @@ func _tick_joints(attached: bool, dt: float) -> void:
 			var payers: Array = []
 			for gi in limbs.size():
 				if gi != i and limbs[gi].grab_other != null:
-					payers.append(bodies[limbs[gi].def.end])
-			if payers.is_empty():
-				(bodies["chest"] as RigidBody3D).apply_central_force(Vector3(-f.x, -f.y, 0.0))
-			else:
-				for pb: RigidBody3D in payers:
-					pb.apply_central_force(Vector3(-f.x, -through, 0.0) / float(payers.size()))
-				(bodies["chest"] as RigidBody3D).apply_central_force(Vector3(0.0, through - f.y, 0.0))
+					payers.append(limbs[gi])
+			var chest_pays := Vector2(-f.x, -f.y)
+			if not payers.is_empty():
+				chest_pays = Vector2(0.0, through - f.y)
+				var each := Vector2(-f.x, -through) / float(payers.size())
+				for grip: Dictionary in payers:
+					var pb: RigidBody3D = bodies[grip.def.end]
+					# A ROPE ANSWERS ONLY A PULL ALONG ITSELF (playtest three, notes 149 and 165, Parker 11-28:
+					# "we need them not bouncing and flying around"). The gripping hand was handed the whole of
+					# the moving limb's pull, sideways part and all, and a hanging rope answers nothing sideways:
+					# the grip was shoved across, the rope swung out, and the body went with it (the bench:
+					# reaching one hand straight up for 3 s carried the body 1.4 m sideways and its GRIP a metre
+					# up). So the grip is given only the part along its rope that pulls on it; the rest, and any
+					# push up the rope (a rope cannot push), is paid by the chest: the limb moves against the
+					# body, and the rope hangs where it hung. Swinging is the pump's (_pump), on purpose.
+					var held: Node3D = grip.grab_other
+					if held.has_meta("peak_swing") and is_instance_valid((held.get_meta("peak_swing") as Array)[0]):
+						var head: Array = held.get_meta("peak_swing")
+						var first: Node3D = head[0]
+						var top := pos2(first) + Vector2(first.global_basis.y.x, first.global_basis.y.y) * float(head[1])
+						var up_rope := (top - pos2(pb)).normalized()
+						var along := minf(0.0, each.dot(up_rope))
+						pb.apply_central_force(Vector3(up_rope.x, up_rope.y, 0.0) * along)
+						chest_pays += each - up_rope * along
+					else:
+						pb.apply_central_force(Vector3(each.x, each.y, 0.0))
+			(bodies["chest"] as RigidBody3D).apply_central_force(Vector3(chest_pays.x, chest_pays.y, 0.0))
 		else:
 			for o: RigidBody3D in loose:
 				o.apply_central_force(Vector3(-f.x, -f.y, 0.0) / float(loose.size()))

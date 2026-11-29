@@ -33,6 +33,11 @@ extends Node
 ##           1.4 s, then everything let go: the speed the body leaves with, and how far
 ##           east of where it hung it is when it has fallen 2 m below where it hung. (No
 ##           swing first: what one push off a still rope is worth.)
+##   DROP    (playtest three, notes 149 and 165) the body let fall from above with one hand on the
+##           rope's line: the hand takes the rope by touch as it passes. How fast it was falling,
+##           how far past the rope's own length it went, the fastest it was thrown back UP, and
+##           how far its middle wandered once caught. A rope does not stretch and does not throw.
+##   STRETCH (with SWING and THROW) the most the gripping hand got past the rope's length to it.
 ##   CLIMB   hand over hand up the rope: the free hand is pointed at the rope 0.6 m above
 ##           the gripping one and let go of to take it, then the other, and so on: the
 ##           seconds it takes to get the body 3 m up (less on a short rope), and how
@@ -63,6 +68,9 @@ func _ready() -> void:
 		elif a.begins_with("--feel="):  # --feel=rope_pull:2.0 : try a Feel number without editing the table
 			Feel.set_k(a.get_slice("=", 1).get_slice(":", 0), float(a.get_slice(":", 1)))
 			print("BENCH with Feel %s" % a.get_slice("=", 1))
+		elif a == "--no-tether":  # the ropes as they were before THE TETHER (peak_things), to measure against
+			PeakThings.rope_tether = false
+			print("BENCH with NO tether")
 		elif a.begins_with("--parts="):
 			for part in a.get_slice("=", 1).split(","):
 				parts[part] = true
@@ -147,13 +155,24 @@ func _bench(world: Node3D, rope: Dictionary) -> void:
 	var slack := top.distance_to(hand)
 	var wander := 0.0
 	var up_still := 0.0
+	var stretch := 0.0
 	for i in int(4.0 * hz):
 		await _step(1)
 		wander = maxf(wander, c.centre_of_mass().distance_to(rest))
 		up_still = maxf(up_still, (c.bodies["chest"] as RigidBody3D).linear_velocity.y)
+		stretch = maxf(stretch, top.distance_to(c.limb_end(0)) - float(rope.seg_len) * (segs.size() - 1.5))
+	print("BENCH %s STRETCH at rest: the hand hangs %.1f cm past the rope's own length to it" % [id, stretch * 100.0])
 	print("BENCH %s REST: the hand hangs %.2f m under the rope's top (the rope's length to it is %.2f m); holding on: %s. STILL: in 4 s with nothing pressed the body wandered %.2f m, fastest upward %.2f m/s" % [
 		id, slack, float(rope.seg_len) * (segs.size() - 1.5), c.limbs[0].grab_other != null, wander, up_still])
 	var d: Drivers.ScriptDriver = c.driver
+	if _on("drop"):
+		# (first, while the rope still hangs still: after a swing the hand let fall misses it)
+		c.remove()
+		await _step(int(4.0 * hz))
+		await _drop(id, world, rope, top)
+		c = _hang(world, rope)
+		d = c.driver
+		await _step(int(3.0 * hz))
 	if _on("swing"):
 		await _swing(id, c, top)
 	c.remove()
@@ -399,6 +418,66 @@ func _survey(world: Node3D, only: String) -> void:
 
 ## A rope that hangs from one point (the far end free, or a weight on it), not one strung
 ## between two.
+## How far past the rope's own length the hand on it is (m; 0 or less: within it).
+func _over(c: Climber, limb: int, top: Vector2) -> float:
+	var hold: Array = pk.things._rope_hold(c.limbs[limb].grab_other, c.bodies[c.limbs[limb].def.end]) if pk.things.has_method("_rope_hold") else []
+	if hold.is_empty():
+		return 0.0
+	return top.distance_to(c.limb_end(limb)) - float(hold[2])
+
+
+func _drop(id: String, world: Node3D, rope: Dictionary, top: Vector2) -> void:
+	var out: Array = []
+	var segs: Array = rope.segs
+	for fall_s: float in [0.6, 1.0, 1.4]:
+		# One hand on the rope's line, well above the piece it should meet; it may take the rope
+		# only once it has fallen `fall_s` seconds.
+		var from_seg: RigidBody3D = segs[1]  # (from near the top: the longest fall is 2.7 m)
+		var c: Climber = ClimberScript.new()
+		c.climber_id = 800 + randi() % 100
+		add_child(c)
+		c.build(Vector2(from_seg.global_position.x, from_seg.global_position.y - 2.2), world, null)
+		c.driver = Drivers.ScriptDriver.new()
+		pk.on_player(c, true)
+		c.release_all()
+		var d := Vector2(from_seg.global_position.x, from_seg.global_position.y) - c.limb_end(0)
+		var p := c.pose()
+		for k in range(0, p.size(), 3):
+			p[k] += d.x
+			p[k + 1] += d.y
+		c.apply_pose(p)
+		for l in c.limbs:
+			l.regrip = 999.0
+		c.limbs[0].regrip = fall_s
+		var caught := -1
+		var speed_in := 0.0
+		var over := 0.0
+		var up := 0.0
+		var rest := Vector2.ZERO
+		var wander := 0.0
+		for i in int((fall_s + 5.0) * hz):
+			await _step(1)
+			if caught < 0:
+				if c.limbs[0].grab_other != null:
+					caught = i
+				else:
+					speed_in = c.velocity().length()
+				continue
+			over = maxf(over, _over(c, 0, top))
+			up = maxf(up, c.velocity().y)
+			if i == caught + int(3.0 * hz):
+				rest = c.centre_of_mass()
+			elif i > caught + int(3.0 * hz):
+				wander = maxf(wander, c.centre_of_mass().distance_to(rest))
+		if caught < 0:
+			out.append("fell %.1f s: the hand never took the rope" % fall_s)
+		else:
+			out.append("caught at %.1f m/s: %.0f cm past the rope's length at most, thrown back up at %.2f m/s at most, wandering %.2f m after 3 s" % [speed_in, over * 100.0, up, wander])
+		c.remove()
+		await _step(int(1.0 * hz))
+	print("BENCH %s DROP: let fall with one hand on the rope's line: %s" % [id, "; ".join(out)])
+
+
 func _hangs(rope: Dictionary) -> bool:
 	return (rope.joints as Array).size() == (rope.segs as Array).size() + (1 if rope.bob != null else 0)
 
