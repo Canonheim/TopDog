@@ -179,6 +179,20 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
 
+## Scene review r1, a1 (11-29 afternoon; SHEET_a1, FRAMES 4a30e66e)
+
+- **Signed off at 9:** 150, 152, 153, 155, 156, 157, 158, 159.
+- **Motion:** 149. **Not shot:** 151.
+- **AGAIN (sent to COURSE-a1):**
+  - 154: a yellow light band ending at the shaft, and mauve strata bands;
+  - 160: a black box stand-in at the handles and the lock top;
+  - 161: the river doesn't curl over its lip, the fall has no foam, and the spout is a tan block;
+  - 149: the bunting's free end.
+- **Since the resume:**
+  - the stair (38127bc0);
+  - back-face a1-a3 (936d9b97, 792a5613, 6bf4dde8);
+  - the stair's `stone_wet` look (b2b9e9a7), to be judged in the a2 re-shoot.
+
 ## Scene review r1 (a2, a4, a5; 11-29): 12 signed off at 9, the rest AGAIN
 
 - **Signed off:** 167, 168, 169, 174, 191, 195, 204, 207, 210, 211, 215, 217.
