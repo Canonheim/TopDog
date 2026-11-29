@@ -712,7 +712,7 @@ func _tick_pipe_run(c: Climber) -> void:
 			peak.audio.play("water_paddle", eye, 2.0, 0.45)  # the gurgle
 			peak.audio.play("drip", eye, 0.0, 0.6)
 			burst(eye + Vector2(0, 0.1), "drops", 1.0, Vector2.UP, 0.4)
-		var at := eye + Vector2(0.0, 0.15 - 0.9 * k * k)
+		var at := eye + Vector2(cos(float(run.a0)) * 0.3 * (1.0 - k), 0.15 - 0.9 * k * k)  # (on from where the swirl left it)
 		var sq := Vector2(lerpf(1.0, 0.35, k), lerpf(1.0, 0.12, k))  # squashed into the eye: narrowed, then flattened
 		c.carry_to(peak.world_of(at), float(run.spin) * TAU * (1.2 + k * 0.8), sq, lerpf(1.0, 0.25, k))
 		if randf() < 0.5:

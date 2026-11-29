@@ -40,11 +40,11 @@ func _ready() -> void:
 		for k in each:
 			n += 1
 			var fx := lerpf(float(rect[0]) + 0.6, float(rect[2]) - 0.6, (float(k) + 0.5) / float(each))
-			var drop := Vector2(fx, float(rect[3]) + (1.2 if look == "void" else 0.6))
+			var drop := Vector2(fx, float(rect[3]) + 1.2) if look == "void" else Vector2(fx, float(rect[3]) - 0.25)  # (into the swirl itself)
 			var c: Climber = ClimberScript.new()
 			c.climber_id = 900 + n
 			add_child(c)
-			c.build(pk.world_of(drop - Vector2(0, 1.2)), world, null)
+			c.build(pk.world_of(drop - Vector2(0, 1.0)), world, null)
 			c.driver = Drivers.ScriptDriver.new()
 			pk.on_player(c, true)
 			c.release_all()
