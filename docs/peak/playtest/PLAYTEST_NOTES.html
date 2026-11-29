@@ -273,6 +273,7 @@
 <tr><td>210</td><td><a href="#n210">The champions (5.5): the pedestals the statues stand on are weirdly sideways; the statues look great as they are, just the pedestals</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>211</td><td><a href="#n211">Incensarios (5.6): the censer&#x27;s collision needs to fit its shape better</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>212</td><td><a href="#n212">The gallery chain (up to 5.7): the chain should be held in the little dog statue&#x27;s mouth</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>213</td><td><a href="#n213">El Engranaje (5.7): the gear should roll back home after a ride, not teleport back</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5375,6 +5376,16 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>The chain up to the rolling gear (<code>a5.py</code>: <code>A.rope("gallery_chain", (-311.0, 457.0), 12.4, kind="chain")</code>, its top at z 0 on the play plane) and its boss (<code>a5_dress.py</code>: <code>boss(-311.0, 457.0)</code>, the kit's <code>templo_chain_boss</code>, 'a carved pug's head under a mounting plate ... a ring held in its teeth', placed at z -1.75, its default). The pug is at the right x and height but 1.75 m behind the chain, so from the camera it shows beside the chain's top, and the chain runs past it up into the ceiling instead of hanging from the ring in its mouth.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) The boss brought forward to the chain: its ring (in its teeth) exactly at the chain's top, on the play plane, and its mounting plate on the ceiling's underside above it (the ceiling's front at that point, so the plate meets stone); the chain's top link drawn through the ring, so the chain plainly hangs from the pug's mouth. Nothing above the ring: the chain starts there. 2) The same for every boss on the mountain that holds a chain or a censer: the banner chains' two at 379.7, the censer's at 450.0, the one at 460.5, and the two great censers' at 494.0 (each boss's ring at its chain's or pivot's top, on its plane). 3) Look at each in the game.</p>
+</div>
+
+<div class="note" id="n213">
+  <div class="head"><span class="num">213</span><h3>El Engranaje (5.7): the gear should roll back home after a ride, not teleport back</h3><span class="time">11-28 23:21</span></div>
+  <blockquote>"also the gear should slide back into place after instead of teleporting back"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <h4>Where, and what is going on</h4>
+  <p>The rolling gear (<code>a5.py</code>: <code>A.roller("engranaje", ..., speed=0.9, reset=12.0)</code>), a path mover in 'once' mode. After it reaches the far end, the game waits <code>reset</code> (12 s) once you're more than 22 m away (or three times as long while you're off it), then sets its distance back to 0 in one frame (<code>peak_things</code>, 'Home again once nobody is near': <code>m.dist = 0.0</code>, <code>jumped = true</code>). The gear vanishes at the west end and reappears at the east end. (The same is true of every 'once' mover that goes home, the carts among them.)</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) It rolls home: when its wait is over it runs back east along its slot to its start, at its own pace or a little faster (about 1.5 m/s, 30 s for the 45 m), turning the other way as it goes (its roll is its travel, so the angle follows), its teeth rising and sinking as they come round, the axle grinding in the slot. 2) While it rolls home it can be ridden like any mover (a climber on it is carried east), and if you take hold of it while it's going home it stops and starts west again from there (the 'once' mover starting from where it is, not only from home). 3) The same for any 'once' mover where a slide home reads better than a jump (the carts on their rails: to be listed, each Parker's call). 4) Check: a probe rides it west, lets go, and watches it roll back to exactly its start; then in the game.</p>
 </div>
 
 </main>
