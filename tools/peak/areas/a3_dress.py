@@ -32,8 +32,8 @@ at -5.05 with its collars round it (-8.85 .. -1.25); the hall's back wall in fiv
 planes at -2.9 just behind the crystals' roots, falling back in big slanted planes to -4.6
 (the mirror faces lie on it there, -4.6 .. -4.5) and opening into deep bays where the giants
 stand, with the roof's underside along its top carried forward to -1.25; the seep crack's rib
-of rock standing out of it to -1.6; roots, fans and the bright clusters -3.0 .. -1.4; the
-raft's rail -1.8 .. -1.3. In front: nothing but four dark points and one fern, low, in the
+of rock standing out of it to -1.6; roots, fans and the bright clusters -3.0 .. -1.4 (the
+raft's rail, -1.8 .. -1.3, went with the raft: note 184). In front: nothing but five dark points, low, in the
 bottom corners in front of solid rock (note 40).
 
 Walls and masses (BRIEF.md "Walls and masses"; the sheet's `built`): crystal is real shape and
@@ -210,7 +210,7 @@ SHELL_SKINS = {
 # The bright white crystals that light each area (x, y of the light), for a3.py's lights (FOR
 # THE AREA FILE item 2). Filled by dress().
 BRIGHT_LIGHTS = []
-GARDEN_LIGHT = (-290.6, 265.0)
+GARDEN_LIGHT = (-290.6, 265.0)   # (the green light through the far door, where the spore lantern stood)
 
 # 3.1: the low end of each shaft's top face (a3.py's LO1 + k * PER), and the sixth.
 _LO = [(-411.46, 176.73), (-416.45, 179.01), (-421.44, 181.28), (-426.42, 183.55), (-431.41, 185.83)]
@@ -225,6 +225,8 @@ _LEAVES = [(round(-383.2 + 6.0 * (i + 1) / 9.0 + (0.4 if i % 2 == 0 else -0.4), 
 _PATCH_X = [round(-337.085 + 2.64 * i, 3) for i in range(5)]
 # 3.9: the middles of the three collars (the middles of the spikes' crossings), and the chimney.
 _COLLARS = [(252.8, -1), (257.6, 1), (262.4, -1)]   # -1: high side to the west
+# the west horn's middle (a3.py's WH_Y): 1.55 m over collar 3's high end (a spike's reach 6.17, its hub 5.05 back, 20 degrees)
+WH_Y = 262.4 + math.sqrt(6.17 ** 2 - 5.05 ** 2) * math.sin(math.radians(20.0)) + 1.55
 _CHIM = [(-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2)]
 # The six roof prisms (a3.py lines 512-516): skin stem, x west, x east, y bottom, y top.
 _PRISMS = [("gruta_roof_prism_a", -454.8, -452.2, 199.03, 206.23), ("gruta_roof_prism_b", -427.2, -424.8, 213.49, 220.89),
@@ -236,9 +238,9 @@ def dress(A):
     BRIGHT_LIGHTS.clear()
 
     # ------------------------------------------------------------ helpers
-    def skin(stem, x0, x1, y0, y1, tone="back", flip=False):
+    def skin(stem, x0, x1, y0, y1, tone="back", flip=False, z=0.0):
         """The look of course solids, filling them (z -1.2 .. 1.2)."""
-        A.deco(stem, round((x0 + x1) / 2, 3), y0, z=0.0, flip=flip, size=(round(x1 - x0, 2), round(y1 - y0, 2), 2.4), tone=tone, skin=True)
+        A.deco(stem, round((x0 + x1) / 2, 3), y0, z=z, flip=flip, size=(round(x1 - x0, 2), round(y1 - y0, 2), 2.4), tone=tone, skin=True)
 
     def back(stem, x0, x1, y0, y1, z_near, z_far, tone="back2"):
         """A piece behind the play space, from z_near back to z_far (origin: the middle of its foot)."""
@@ -295,12 +297,13 @@ def dress(A):
     # ============================================================ the whole biome: the far wall and the shell
     # The far background, deep indigo, behind everything (the sheet's light): one flat painted
     # card, as far backgrounds are, in place of a3.py's flat cards at z -10 and -6.
-    A.deco("gruta_far_wall", -383.0, 168.0, z=-10.25, size=(166.0, 116.0, 0.3), tone="back3")
+    A.deco("gruta_far_wall", -383.0, 168.0, z=-10.6, size=(166.0, 116.0, 0.3), tone="back3")   # (wholly behind a2's far wall, whose front and west end shared its planes: SEAM, 11-29)
     # The hall's shell, each piece painted rock made for its place (skins of SHELL_SKINS: they
     # fill the slabs and fillers they dress). The floor and the landing frosted and pale on top
     # (somewhere to stand); the walls and the roof dark rough rock; La Rampa the one clear indigo
     # face of the biggest crystal in the cave, scored with long pale scratches all running down.
-    skin("gruta_floor_west", -462.0, -455.98, 173.0, 176.0, tone="rock")    # the frog's room's floor on its top
+    # (the floor and the west wall a step off a2's dam roof under them, whose top and front shared their planes: SEAM, 11-29)
+    skin("gruta_floor_west", -462.0, -455.98, 173.03, 176.03, tone="rock", z=-0.02)    # the frog's room's floor on its top
     skin("gruta_floor", -449.02, -410.28, 173.0, 176.0, tone="rock")        # with the drift of chips at its east end (3.1)
     # The floor's broken front carried on east under La Rampa's foot, in front of a2's roof front (a flat grey
     # box at 3.1's bottom right: the crystal cave's pass, 11-25). Foreground, inside solid rock: nothing walks there.
@@ -311,7 +314,7 @@ def dress(A):
     skin("gruta_roof_pendulo", -380.46, -339.99, 239.98, 263.55)
     skin("gruta_roof_agujas", -425.71, -377.98, 220.75, 242.79)
     skin("gruta_roof_west", -460.43, -423.98, 202.08, 223.42)
-    skin("gruta_west_wall", -462.0, -459.0, 175.98, 204.74)                 # the frog's room cut in it, the rind round the cut
+    skin("gruta_west_wall", -462.0, -459.0, 175.995, 204.755)                 # the frog's room cut in it, the rind round the cut
     # The floor and La Rampa carried back from the play space to the bays, the giants standing on
     # them. The floor's back half of the hole cut out where a2's shaft lining stands (x -456 ..
     # -449, to z -2.45); La Rampa's face scored like its skin, a drift of chips along its foot.
@@ -480,14 +483,10 @@ def dress(A):
     # The spar: a thin flat shard snapped off short over the geode's crown (skin), and its fan.
     skin("gruta_spar", -419.6, -417.0, 213.7, 214.4, tone="crystal")
     fan(-418.3, 214.05, s=0.53)
-    # R4 (the needles' first rest, also 3.5's): the end of a fat pale crystal, its frosted east
-    # face the way back up from the raft's berth (skin), and its fan.
+    # R4 (the needles' first rest, also 3.5's): the end of a fat pale crystal (skin), and its fan.
+    # (Note 184: the nub under it and the frosted way up its east face from the raft's berth are gone.)
     skin("gruta_rest_r4", -417.0, -413.35, 213.0, 214.4, tone="crystal")
     fan(-415.5, 213.6)
-    # The nub under it (3.5 and 3.6: from the raft's berth up to R4's face), the tip of a thin
-    # rough crystal from the wall, just above the knot at the rail's low end.
-    skin("gruta_nub", -413.49, -413.11, 212.18, 212.62, tone="crystal")
-    nub_root(-413.3, 212.4)
     # The bright crystal over the way out (also 3.5's, over its first rest): the brightest place
     # in the frame while you wait for the gap.
     bright(-417.3, 216.6)
@@ -511,10 +510,7 @@ def dress(A):
     # R5 (also 3.6's): the end of a fat pale crystal, the last needle grown up out of it (skin).
     skin("gruta_rest_r5", -387.7, -383.08, 220.7, 222.3, tone="crystal")
     fan(-385.5, 221.4)
-    # The raft's rail (also 3.6's): one long straight clear crystal as thick as a thigh lying along
-    # the back wall, 24 m west and 4 m down, polished bright along its top where the raft rides,
-    # with the knot under the first rest where a second crystal crosses it. Glass, behind you.
-    A.deco("gruta_rail_crystal", -398.7, 206.9, z=-1.55, size=(29.4, 5.66, 0.5), tone="back")
+    # (Note 184: the raft's rail, `gruta_rail_crystal`, is gone with the raft.)
     # Three giants in the bay, standing on La Rampa well back, their points level with your feet
     # between the needles, leaning away.
     giant(-409.0, round(slide_y(-409.0), 2), scale=1.15, z=-7.5)
@@ -537,13 +533,10 @@ def dress(A):
         skin(["gruta_crazed_plate", "gruta_crazed_plate_b", "gruta_crazed_plate_c"][i % 3], round(x - 0.5, 2), round(x + 0.5, 2),
              round(y - 0.26, 2), y, tone="crazed", flip=(i % 2 == 1))   # (a3.py's LEAF_SKINS, dealt a b c a b c a b)
         A.deco("gruta_leaf_stump", x, round(y - 0.28, 2), z=-1.45, flip=(i % 2 == 1), size=(1.0, 0.3, 0.3), tone="back")
-    # The Prism: one clear six-sided crystal 10 m long lying along the wall on its side at La
-    # Rampa's angle, a point at its upper end, rooted along its whole back; its top face, scratched
-    # west by everything that slid there, is the plate in the play space (skin).
-    A.deco("gruta_prism", -379.41, 211.83, z=-2.625, size=(10.38, 8.01, 2.75), tone="back")
-    skin("gruta_prism_face", -384.6, -376.2, 213.16, 219.84)
-    # The bright crystal behind the Prism, low, seen through it as a blur of white: it throws the
-    # colours (the rainbow fan is a3.py's effect: FOR THE AREA FILE 8).
+    # (Note 184: the Prism, `gruta_prism`, and its top face in the play space, `gruta_prism_face`, the plate
+    # under the shelves that poured a faller into the raft, are gone: a miss here slides La Rampa.)
+    # The bright crystal low on the wall below the leaves: it throws the colours (the rainbow fan is
+    # a3.py's effect: FOR THE AREA FILE 8).
     bright(-378.8, 212.4, z=-4.5)
     # R6 (also 3.7's): its east lip glass (skin), and its fan.
     skin("gruta_rest_r6", -377.32, -369.1, 230.2, 231.8, tone="crystal")
@@ -582,7 +575,7 @@ def dress(A):
     # The glass ceiling (skin): clear indigo both faces, its top scored with scratches running
     # downhill; its broken tooth (skin); the six crusts of small rough lilac points (skins).
     skin("gruta_ceiling_slab", -342.5, -324.3, 233.82, 246.2)
-    skin("gruta_tooth", -342.28, -341.92, 233.38, 234.18, tone="crystal")
+    skin("gruta_tooth", -342.76, -341.44, 233.38, 234.73, tone="crystal")   # (note 185: the druse, 1.32 x 1.35, its top up into the plate)
     skin("gruta_crust_long", -340.98, -339.22, 234.7, 235.95, tone="crystal")
     for px in _PATCH_X:
         skin("gruta_crust", round(px - 0.505, 3), round(px + 0.505, 3), round(under(px) - 0.39, 2), round(under(px) + 0.39, 2), tone="crystal")
@@ -622,11 +615,16 @@ def dress(A):
     # waist polished mirror-bright where each collar rides (252.8, 257.6, 262.4).
     A.deco("gruta_column", -328.0, round(slide_y(-328.0), 2), z=-5.05, size=(2.6, 44.4, 2.6), tone="back")
     # The three collars: flat rings of clear indigo glass 7.6 m across with a hole 3.2 m, hanging
-    # askew round the column at 32 degrees, high side west, east, west (the zigzag), each with
-    # eight sheaths in its rim the spikes slide out of; the nearest edge just behind the play
-    # space, at -1.25 (origin: the ring's centre, on the column's axis).
+    # askew round the column at 20 degrees (note 187: flattened from 32, so the turning discs' spikes
+    # clear each other), high side west, east, west (the zigzag); the nearest edge just behind the play
+    # space, at -1.25 (origin: the ring's centre, on the column's axis). Still: the turning disc with its
+    # spikes fixed on its rim is the disc maker's (note 187).
     for y, side in _COLLARS:
-        A.deco("gruta_collar", -328.0, y, z=-5.05, rot=round(32.35 * side, 2), size=(7.6, 0.5, 7.6), tone="back")
+        A.deco("gruta_collar", -328.0, y, z=-5.05, rot=round(20.0 * side, 2), size=(7.6, 0.5, 7.6), tone="back")
+    # The three hand-off holds (a3.py's HANDOFF): the tips of thin crystals grown out of the column (their
+    # crystals the disc maker's: until they land, the nubs alone).
+    for x, y in ((-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)):
+        skin("gruta_nub", round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
     # The two shelves (skins): wide flat crystals grown out of the wall like balconies, frosted on
     # top, clear below (R8 with the glass that closes the slot under it), a fan under each.
     skin("gruta_shelf_r8", -324.3, -312.5, 245.2, 249.4, tone="crystal")
@@ -634,7 +632,7 @@ def dress(A):
     fan(-318.4, 248.6, s=0.8)
     fan(-319.0, 264.6, s=0.8)
     # The west horn (skin): the great horn's short twin, grown the other way from the same root.
-    skin("gruta_west_horn", -332.0, -324.3, 265.5, 266.2, tone="crystal")
+    skin("gruta_west_horn", -332.0, -324.3, round(WH_Y - 0.35, 3), round(WH_Y + 0.35, 3), tone="crystal")   # (note 187: lowered with collar 3's end)
     # The chimney: the crack again, zigzagging up the corner beside the well's wall; the five
     # nubs the tips of thin rough crystals growing out of it (skins, and their thin points).
     back("gruta_crack_chimney", -312.4, -309.3, 242.6, 248.8, -1.6, -3.0, tone="back3")
@@ -649,7 +647,7 @@ def dress(A):
     # Foreground: two dark points rising from the bottom right corner, in front of the landing's
     # own rock and the well's wall, their tips below the landing's floor.
     dark_point("gruta_dark_point", -309.2, 238.0, 10.0, s=0.88)
-    dark_point("gruta_dark_point", -307.4, 238.0, -5.0, s=0.65)
+    dark_point("gruta_dark_point", -307.4, 238.0, -5.0, s=0.65, z=1.7)   # (its back against the well wall's face: it floated 0.3 m off it)
 
     # ============================================================ 3.10 El Salto del Pozo I (3 to 4)
     # The horn (skin): rough pale lilac end to end, six-sided, growth rings every few metres, a
@@ -676,7 +674,8 @@ def dress(A):
     # nubs, slanted inked joints, a dim wet sheen in short vertical runs, nothing pale (the crystal cave's pass,
     # 11-25: drawn plain it was brown planks beside the chimney climb, w27).
     skin("gruta_well_wall_west", -310.0, -306.0, FLOOR, 264.0, tone="back3")
-    A.deco("gruta_well_dot", -300.0, 275.0, z=-6.4, size=(0.6, 10.0, 0.05), tone="bone")
+    # (The change pass, 11-29: the dot of the well's mouth, `gruta_well_dot` at z -6.4, is gone: with `gruta_well_back`
+    # dropped it stood on nothing, behind st's near-black well card at z -5, where it could not be seen.)
     # East rim (the garden's side; the root that sticks out into the well, the three roots you
     # catch and the root sill are a4's course): the great root running back along the top of the
     # far door, and behind the roots you catch three more, each as thick as a thigh, mossy, too
@@ -696,15 +695,16 @@ def dress(A):
     # east of where the 3.6 m `gruta_bell_mushroom` stood: that one read as a huge pale dome right behind the
     # climber at 4.1's start (reviewer, w1).)
     A.deco("jardin_bell_young", -287.4, 264.0, z=-3.6, size=(1.3, 4.0, 1.3), tone="#6FA89A")
-    A.deco("spore_lantern", -290.6, 264.0, z=-2.5, size=(0.6, 0.8, 0.6), tone="#8FE07A")
+    # (The change pass, 11-29: the spore lantern itself, `spore_lantern` at -290.6, is gone: it stood on a4's floor, past
+    # this area's east edge, and its green light (GARDEN_LIGHT) stays; a4's own garden dresses that floor.)
     A.deco("glow_moss", -288.3, 264.0, z=-2.0, size=(3.0, 0.3, 1.0), tone="#6FBF5A")
     A.deco("crystal_cluster_c", -292.6, 264.0, z=-2.2, scale=0.87, size=(1.0, 1.5, 1.0), tone="back2")
     outcrop(-316.0, 271.0)
     # Foreground: one dark crystal point in front of the well's west wall below the sill (solid
-    # rock behind it), its tip 2.7 m under the sill; and on the east, the garden's first
-    # foreground, a clump of fern in front of the garden floor's own rock, its tips below its top.
+    # rock behind it), its tip 2.7 m under the sill. (The change pass, 11-29: the clump of fern in
+    # front of the garden floor's rock, x -285.5, is gone: a4's floor, out of this area's frames, and it
+    # stood 0.4 m clear of anything this file has.)
     dark_point("gruta_dark_point_tall", -308.0, 255.0, 2.0, z=2.0)
-    A.deco("gruta_fern_clump", -285.5, 261.2, z=1.6, size=(2.4, 2.2, 0.05), tone="#5E9E48")
 
     # ============================================================ the roof prisms (3.0 to 3.10)
     # The six glass prisms hanging from the roof, out of the route's reach (the one at -426 the

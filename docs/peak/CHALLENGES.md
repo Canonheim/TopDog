@@ -64,7 +64,7 @@ first Pozo crossing.
 | 3.3 | Candelabros | Three crystal chandeliers on chains, 6 m apart over a chasm. Get one swinging, cross to the next. F2 from a moving rope. | D4 | A |
 | 3.4 | La Geoda | A hollow geode turning slowly, 5 m across. Walk its inside like a wheel and leave by the gap when it comes round to the top. | D3 | B |
 | 3.5 | Agujas | Needle spires. Three long flings in a row, 7, 9 and 11 m, tip to tip, over a glass slope that pours you back to 3.1. F3. | D4 | A |
-| 3.6 | El Prisma | Crystal shelves that shatter 0.8 s after you take them, each chiming a note higher. A 12 m sprint. | D3 | B |
+| 3.6 | El Prisma | Crystal shelves that shatter 0.8 s after you take them, each chiming a note higher. A 12 m sprint. | D3 | A |
 | 3.7 | Péndulo de Cuarzo | A great quartz pendulum on a 6 s swing. Take it at this side's top, leave it at the far side's top: 16 m. | D3 | A |
 | 3.8 | Techo de Vidrio | A glass ceiling with six patches of grip. Hang, swing, catch: 2 to 3 m each. | D4 | A |
 | 3.9 | La Columna | A column wearing three crystal rings that turn against each other. Ring to ring to the top. | D4 | B |
