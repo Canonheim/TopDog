@@ -1088,13 +1088,13 @@ func _tick_puffs() -> void:
 
 ## A PUFFBALL BURSTS AND GROWS BACK (note 197, Parker 11-28: "these eye things need animations for popping and coming
 ## back"; note 139 asked the same of the orange ones). THE POP, over PUFF_POP_S: it swells a touch, its eye shuts
-## (a blink: the ball pressed flat for a moment), and it bursts to a collapsed skin on its neck, a puff of spores
+## (the model's own lid, puffball_lid, snaps down), and it bursts to a collapsed skin on its neck, a puff of spores
 ## blowing out the way it threw you, its light flaring and going out. COMING BACK, over the last PUFF_GROW_S of its
 ## respawn: small and wrinkled, swelling round, its light coming back with it, the eye opening last (a blink as it's
 ## ready). It throws only once whole, on the same clock as before (row.back).
 const PUFF_POP_S := 0.2
 const PUFF_GROW_S := 1.2
-const PUFF_SKIN := Vector3(0.95, 0.28, 0.7)  # the burst skin's size against the whole ball's
+const PUFF_SKIN := Vector3(0.86, 0.24, 0.62)  # the burst skin's size against the whole ball's (it slumps too: _frame_puffs)
 const PUFF_LIGHT := 1.3
 
 
@@ -1103,6 +1103,11 @@ func _frame_puffs() -> void:
 		var ball: Node3D = row.get("vis")
 		if ball == null or not is_instance_valid(ball) or not ball.is_visible_in_tree():
 			continue
+		if not row.has("lid"):
+			row["lid"] = ball.find_child("puffball_lid", true, false) as Node3D  # (the eyelid: its origin is its hinge)
+			row["rest_rot"] = ball.rotation
+			var at0 := Peak.v2(row.def.at)
+			row["slump"] = 1.0 if fposmod(at0.x * 7.31 + at0.y * 3.17, 2.0) < 1.0 else -1.0  # (which way its skin falls)
 		var rest_s: Vector3 = row.rest_scale
 		var rest_p: Vector3 = row.rest_pos
 		var r := float(row.def.r)
@@ -1110,27 +1115,30 @@ func _frame_puffs() -> void:
 		var back := float(row.back)
 		var sc := Vector3.ONE
 		var light := 1.0
+		var shut := 0.0  # the eyelid: 0 open, 1 shut
 		if back < 0.0 and t > PUFF_POP_S:
 			sc = Vector3.ONE  # whole
 		elif t >= 0.0 and t < PUFF_POP_S:
 			var k := t / PUFF_POP_S
-			if k < 0.4:
-				sc = Vector3.ONE * lerpf(1.0, 1.14, k / 0.4)  # swells
-				light = lerpf(1.0, 1.6, k / 0.4)
-			elif k < 0.6:
-				sc = Vector3(1.16, 0.72, 1.14)  # the eye snaps shut
-				light = 2.4
+			if k < 0.6:
+				sc = Vector3.ONE * lerpf(1.0, 1.14, minf(k / 0.4, 1.0))  # swells
+				light = lerpf(1.0, 1.6, minf(k / 0.4, 1.0))
+				shut = smoothstep(0.4, 0.5, k)  # the eye snaps shut
+				if k >= 0.4:
+					light = 2.4
 			else:
 				if not bool(row.get("burst", false)):
 					row["burst"] = true
 					var d: Vector2 = row.get("dir", Vector2.UP)
 					burst(Peak.v2(row.def.at) + d * r * 0.6, "eye_spores" if row.has("glow") else "spores", 1.1, d, 0.6)
 				var e := (k - 0.6) / 0.4
-				sc = Vector3(1.16, 0.72, 1.14).lerp(PUFF_SKIN, sqrt(e))  # bursts flat onto its neck
+				sc = (Vector3.ONE * 1.14).lerp(PUFF_SKIN, sqrt(e))  # bursts and slumps onto its neck
 				light = lerpf(2.6, 0.0, e)  # the light flares and goes out
+				shut = 1.0
 		elif back >= 0.0 and peak.clock < back - PUFF_GROW_S:
 			sc = PUFF_SKIN  # a collapsed skin in the hollow
 			light = 0.0
+			shut = 1.0
 			row["burst"] = false
 		elif back >= 0.0:
 			var g := clampf(1.0 - (back - peak.clock) / PUFF_GROW_S, 0.0, 1.0)
@@ -1138,11 +1146,20 @@ func _frame_puffs() -> void:
 			var wr := (1.0 - grow) * 0.12  # wrinkled while small: lumps that settle as it swells
 			sc = PUFF_SKIN.lerp(Vector3.ONE, grow) * 0.55 + Vector3.ONE * 0.45 * grow
 			sc += Vector3(sin(g * 31.0), sin(g * 23.0 + 1.0), sin(g * 17.0 + 2.0)) * wr
-			if g > 0.85:
-				sc.y *= lerpf(0.75, 1.0, (g - 0.85) / 0.15)  # the eye opens last: a blink as it's ready
+			shut = 1.0 - smoothstep(0.85, 1.0, g)  # the eye opens last, as it's ready
 			light = grow
+		# THE SKIN SLUMPS (the reviewer, 11-29: at 2x the flat skin read as a plate with the cord's knob on it): the
+		# flatter it is, the more it lolls to one side and forward, lopsided, so it reads as a collapsed bag
+		var flat := clampf((1.0 - sc.y) / (1.0 - PUFF_SKIN.y), 0.0, 1.0)
+		var side := float(row.slump)
+		sc.x *= 1.0 - 0.12 * flat * flat
+		var rest_r: Vector3 = row.rest_rot
+		ball.rotation = rest_r + Vector3(0.35 * flat, 0.0, 0.42 * flat * side)
 		ball.scale = Vector3(rest_s.x * sc.x, rest_s.y * sc.y, rest_s.z * sc.z)
-		ball.position = rest_p + Vector3(0.0, -r * (1.0 - sc.y) * 0.55, 0.0)  # (it sinks onto its neck as it goes flat)
+		ball.position = rest_p + Vector3(r * 0.22 * flat * side, -r * (1.0 - sc.y) * 0.62, 0.0)  # (it sinks onto its neck as it goes flat)
+		var lid: Node3D = row.lid
+		if lid != null and is_instance_valid(lid):
+			lid.rotation.x = deg_to_rad(40.0) * shut
 		if row.has("glow"):
 			var glow: OmniLight3D = row.glow
 			glow.visible = light > 0.01

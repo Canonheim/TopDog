@@ -43,6 +43,10 @@ func _ready() -> void:
 	var skin_mid := 0.0
 	var whole_at := -1.0
 	var whole_h := 0.0
+	var lid: Node3D = ball.find_child("puffball_lid", true, false) as Node3D
+	var lid_pop := 0.0
+	var lid_skin := 0.0
+	var lid_whole := -1.0
 	var throws := 0
 	var thrown_during_grow := false
 	var was_back := -1.0
@@ -75,6 +79,10 @@ func _ready() -> void:
 		var sy := ball.scale.y / rest.y
 		if since < PeakZones.PUFF_POP_S * 0.45:
 			peak_swell = maxf(peak_swell, ball.scale.x / rest.x)
+		if lid != null and since > PeakZones.PUFF_POP_S * 0.55 and since < PeakZones.PUFF_POP_S:
+			lid_pop = maxf(lid_pop, rad_to_deg(lid.rotation.x))
+		if lid != null and absf(since - 2.0) < 0.5 / hz:
+			lid_skin = rad_to_deg(lid.rotation.x)
 		if since > PeakZones.PUFF_POP_S and since < respawn - PeakZones.PUFF_GROW_S - 0.1:
 			flattest = minf(flattest, sy)
 		if absf(since - (respawn - PeakZones.PUFF_GROW_S * 0.5)) < 0.5 / hz:
@@ -82,11 +90,16 @@ func _ready() -> void:
 		if whole_at < 0.0 and back < 0.0 and since > PeakZones.PUFF_POP_S:
 			whole_at = since
 			whole_h = sy
+			if lid != null:
+				lid_whole = rad_to_deg(lid.rotation.x)
 	_check("197: touched, it pops and throws", popped_t >= 0.0, "at %.2f s" % popped_t)
 	_check("197: the pop swells it a touch first", peak_swell > 1.05, "%.2f of its size" % peak_swell)
 	_check("197: it bursts to a flat skin and lies so", flattest < 0.4, "%.2f of its height" % flattest)
 	_check("197: half way through growing back it is part grown", skin_mid > flattest + 0.1 and skin_mid < 0.95, "%.2f of its height" % skin_mid)
 	_check("197: whole again on its old clock", absf(whole_at - respawn) < 0.05 and absf(whole_h - 1.0) < 0.01, "whole at %.2f s (respawn %.1f s), height %.2f" % [whole_at, respawn, whole_h])
+	_check("197: the model has its eyelid (puffball_lid)", lid != null)
+	_check("197: the lid snaps shut in the pop and stays shut on the skin", lid_pop > 39.0 and lid_skin > 39.0, "%.0f deg in the pop, %.0f on the skin" % [lid_pop, lid_skin])
+	_check("197: the eye is open again once it's whole", lid_whole >= 0.0 and lid_whole < 0.5, "%.1f deg" % lid_whole)
 	_check("197: held on it while it grows back, it doesn't throw until whole", not thrown_during_grow, "throws %d" % throws)
 	print("PUFF PROBE: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	get_tree().quit(fails)
