@@ -381,8 +381,9 @@ def dress(A):
     A.deco("aguas_mill_wheel_grey", -251.3, 100.8, z=-4.2, size=(4.0, 3.61, 1.87), tone="back")  # origin: the hub
     A.deco("aguas_wheel_axle", -251.3, 100.8, z=-2.26, size=(0.3, 0.3, 2.0), tone="iron")      # origin: its middle, on the axle
     A.deco("water_wheel_frame", -251.3, 100.8, z=-1.7, size=(4.6, 6.0, 0.6), tone="iron")
-    # The ladder well: a round brick well cut in half, the rungs let into it, a cast ring where
-    # it opens at the landing.
+    # The ladder well: a round brick well cut in half, a cast ring where it opens at the landing.
+    # The ladder (a2.py's iron beam at x -257.0, z 0) stands 1.25 m in front of the lining's face;
+    # its rungs are not let into the brick.
     A.deco("aguas_well_lining", -256.3, 95.9, z=-1.625, size=(1.8, 11.5, 0.75), tone="brick")
     lantern(-253.6, 104.8, MILL_WALL)   # over the arch
 
