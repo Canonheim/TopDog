@@ -7,11 +7,17 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
 2. The machine is the run's. Every Godot run goes through the lock script (`CHANGE_PASS_1128_THREADS.md`).
 
-## PAUSED (11-29)
+## RESUMED LIGHTLY (11-29: Parker, "work on what you can while i play")
+
+- Python edits, Blender lands one at a time, and headless Godot through the lock only. No windowed runs (no frames) until he's done.
+
+## (was) PAUSED (11-29)
 
 - **The pause:** Parker is hosting an online test with Dan, so every Godot and Blender run is on hold. The Director holds the Godot lock (`godot_change_pass.lock`, owner `director-hold`).
 - **Before:** the agents were cut off on the monthly spend limit and resumed. Round two (the scene review's holders) is part-way through.
 - **To resume:** remove the lock, then resume each thread and maker.
+- **The grapple removal is done (merge aadda1f8, Top Dog):** local main has GitHub's removal plus the whole pass. `--peakrules`, `--peakride` and `--peakrope` pass and the torn probe passes; peak_things_probe timed out at 420 s with Parker's game open (every line it printed passed). Dan has since pushed 0.3.159 (GitHub main 90b6da71, not merged here), so **the pass's build must be 0.3.160 or later**, made after merging origin/main.
+- **(Done) Was on hold (Top Dog, Parker's call):** the grappling's soft bodies (62c02195 + 849dbe7b) are coming out of main for Dan's version; the ropes stay. Until Top Dog says "done", no thread edits climber/climber.gd, data/feel.gd, game/game.gd, tests/battery.gd or docs/BOOK.md. Top Dog was told what of the pass sits in those files: 219's guard, 177's battery stance, and the peakrules guard block.
 
 ## Threads
 
@@ -190,9 +196,17 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
     - 212 and 213: the lit shaft's banded gradient;
     - 220: a spine on the cross's arms.
   - **CODE:** 190, the puffs' soft edges; 198, the vines varied.
+- **Round two committed:**
+  - a2: 2d6ac539;
+  - a4: a602f8bb (the eyes' sizes and heights varied; the vines can't bend in data);
+  - a5: 40e23d48 (the gears 0.15 m further apart; 221's card, 5eff53c8);
+  - models: the great cap r3 (0adc00ed), the frog hut r4 (e938e0e0), the big bug's horn (ae7941de), the slab roads r3 (55b88d5a), the diving board, and st's wall under the sill (30f58003).
+- **Still in round two:** the 173 stair; the a2 drips and painted courses; the a1-a3 back-face fixes. Then frames for every AGAIN note, and for a1 and a3.
 - **Dismissed:** 213's "teeth only on the top arc" is the design (they sink into their sockets below the middle).
 
 ## Open for Parker, found by the pass
+
+- 216: the drummer reads small at the game's distance, and it can't grow. There's 2.3 m between its shelf (464.2) and the serpent roof (466.5), so 1.3x would put his head into the roof. The options are moving the set 3 m east, over the stair's foot, or re-posing him lower.
 
 - a6's pan chains stand in their cradles, but their tops rise into the open slot behind the roof skin (y 541, z -2.6). Closing it needs a new piece: a joist or a short iron beam out of the back wall for each chain.
 
