@@ -957,6 +957,14 @@ ESCLUSA_HANDLES = [(-235.6, 89.2, "iron_staple_cubo", False), (-232.4, 89.2, "ir
 for x, y, _look, _flip in ESCLUSA_HANDLES:
     A.box(x, y, 1.0, 0.14, "iron", skin=_look)
     A.deco(_look, x, y, z=0.0, flip=_flip, size=(0.93, 0.18, 0.44), tone="iron", skin=True)
+# THE FLAP'S SHEET (note 161, Parker 11-28: "this water fall is messed up"; a2 took out the river's short curl that
+# ended in the air over the lock's ceiling beam). The river comes through the slot only while the flap is open (the
+# engine's `while`, 516a2128: shown while `compuerta` is away from home, fading 0.25 s): over the bed's end at x -244
+# and down through the open flap into the lock during each rise, its foot under the rising water (through: no foot of
+# its own). At x -243, 1.2 m wide, behind the climb at z -1.0: clear of L1 and of the lantern by it (in a sheet it read
+# as a lantern in a waterfall, q38) and of the cistern's fill; it passes inside the wicket's sill (L0) only in the rise's
+# first second, before the water covers it.
+A.effect("waterfall", (-243.6, LOCK_LOW, -242.4, 90.9), x=-243.0, width=1.2, z=-1.0, through=True, mist=False, **{"while": "compuerta"})
 A.challenge("1.13", "La Esclusa", (-249.3, 79.4), 3, "B", moves=[["reach", [-233.0, 88.6], [-232.45, 89.2]],
                                                                   ["reach", [-232.45, 89.2], [-232.0, 90.0]]])
 # ---------------------------------------------------------------- the section's cameras, light and stand-ins
