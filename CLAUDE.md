@@ -18,7 +18,7 @@
 - **The host decides; owners simulate.** Never re-simulate a frozen body: build
   it from the broadcast pose. `Layout.ORDER` is the wire order: never reorder.
 - **Steam:** app 480 with lobby tag `topdog` until our own app exists; the
-  tag in `net.gd` and `lobby_logic.gd` must match. Bump `GAME_VERSION` every build.
+  tag in `net.gd` and `lobby_logic.gd` must match. `GAME_VERSION` is the shared release version committed to main. Never bump it for a local rebuild. Advance it once when preparing and committing a new shared release, before pushing; both players must pull that same commit and export with Godot 4.7.2. Use tools/build_windows.ps1 for a version-preserving export and build-info.json.
 - **Skins** follow the 16 Defaultio piece names; any skin on that contract drops in.
 - Feel numbers live in `data/feel.gd` only (the F1 panel edits the same table).
 - Give Parker full absolute paths. Downloads need his permission.

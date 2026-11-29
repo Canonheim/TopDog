@@ -89,9 +89,9 @@ var _cells := {}  # "action|scheme|index" -> {node, text, face}
 ## one, the two camera controls page two; NEXT PAGE turns between them.
 const CAMERA_ROWS := ["LOOK AROUND (HOLD)", "ZOOM OUT (HOLD)"]
 ## Page two's other rows (Parker 11-23: "make sure the controls page has all the keybinds like Dan's new
-## camera controls"): the match camera's two toggles and the fart.
-const EXTRA_ROWS := ["PLAYERS CAMERA", "PINATA CAMERA", "FART"]
-const EXTRA_BADGES := ["icon_cam_players", "icon_cam_pinata", "icon_fart"]
+## camera controls"): the match camera cycle and the fart.
+const EXTRA_ROWS := ["CYCLE CAMERA", "FART"]
+const EXTRA_BADGES := ["icon_cam_players", "icon_fart"]
 var _pages: Array = []  # [page node, its cell stops]
 var _common_stops: Array = []  # RESET, BACK, NEXT PAGE
 var _page := 0
