@@ -2270,6 +2270,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 					if bool(mo.get("ease", true)) and wait > 0.0:
 						d = _ease(d / total) * total
 					m["far_now"] = cyc >= leg and cyc < leg + wait  # (at its far end: `clack` below)
+					m["near_now"] = cyc >= 2.0 * leg + wait  # (at its home end)
 				"once":
 					var trig := str(mo.get("trigger", "board"))
 					if not m.run and float(m.arrived) < 0.0:
@@ -2356,18 +2357,30 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				m.dist = d
 			var at: Array = _along(m, d)
 			m.offset = (at[0] as Vector2) - (m.home as Vector2)
-			if mo.has("clack"):
+			if mo.has("clack") or bool(mo.get("grind", false)):
 				# THE PAIRS MEET (Parker 11-27, the temple's lower hall: "two platforms that collide in the
 				# middle then separate back and forth", "hard stops nice and fast"): the moment a back-and-forth
 				# slab reaches its far end it strikes its partner there, a knock of stone and a puff of dust
 				# at `clack` (metres from its middle). One of each pair carries it.
+				# A PITCHED CLAP (playtest three, note 201, Parker 11-28: "add a pitched sound to it"): the knock is
+				# the slabs' own stone clap with a ring in it, on the pair's own note (`clack_pitch`, a playback
+				# rate: 1 is D3) and a little spread each time, louder the nearer you are; and each slab grinds
+				# softly as it sets off from either end (the clap's carrier, and its partner with `grind`).
 				var far_now := bool(m.get("far_now", false))
-				if far_now and not bool(m.get("far_was", false)):
+				var near_now := bool(m.get("near_now", false))
+				var here := at[0] as Vector2
+				var close := peak.player != null and peak.player_at().distance_to(here) < 40.0
+				if far_now and not bool(m.get("far_was", false)) and mo.has("clack"):
 					var ck: Array = mo.clack
-					var hit_p := (at[0] as Vector2) + Vector2(float(ck[0]), float(ck[1]))
+					var hit_p := here + Vector2(float(ck[0]), float(ck[1]))
 					peak.zones.burst(hit_p, "dust", 1.1, Vector2.UP)
-					peak.audio.play("rock_hit", hit_p, 2.0)
+					peak.audio.play("stone_clap", hit_p, float(mo.get("clack_db", 3.0)), float(mo.get("clack_pitch", 1.0)) * randf_range(0.97, 1.03))
+					clacks += 1
+				if close and ((not far_now and bool(m.get("far_was", false))) or (not near_now and bool(m.get("near_was", false)))):
+					peak.audio.play("stone_grind_short", here, float(mo.get("grind_db", -8.0)), randf_range(0.9, 1.1))
+					grinds += 1
 				m["far_was"] = far_now
+				m["near_was"] = near_now
 			if bool(mo.get("tilt", false)):
 				var dir: Vector2 = at[1]
 				var want := atan2(dir.y, dir.x)
@@ -3859,9 +3872,11 @@ func _tick_holds(delta: float) -> void:
 			_last_grab[i] = o
 			if o == null or not is_instance_valid(o):
 				_grip_on.erase(i)
+				peak.audio.held_stop("hiss%d" % i)
 				continue
 			if not (o as Node).has_meta("peak_hold"):
 				_grip_on.erase(i)
+				peak.audio.held_stop("hiss%d" % i)
 				continue
 			var h: Dictionary = (o as Node).get_meta("peak_hold")
 			var def: Dictionary = h.def
@@ -3887,11 +3902,17 @@ func _tick_holds(delta: float) -> void:
 							peak.zones.burst(at, str(tell.hand_puff), 0.35 + 0.9 * used)
 							if float(_grip_t[i]) > limit - 0.5:
 								peak.zones.burst(_hold_at(h), str(tell.spit), 0.6)
+					if hot and not bool(def.get("quiet", false)):
+						# THE HISS (note 172): a steam loop on the held joint from the moment the hand takes it,
+						# rising in loudness and pitch with its heat, into the sizzle and the burst it has. (Every hot
+						# timed hold: 2.9's hot pipe joints and the hot plates; a hold's own "quiet" stills it.)
+						peak.audio.held_loop("hiss%d" % i, "steam_loop", _hold_at(h), lerpf(-20.0, -1.0, used), lerpf(0.75, 1.7, used * used))
 					if not bool(_grip_warned[i]) and float(_grip_t[i]) > limit - 0.5:
 						_grip_warned[i] = true
 						peak.audio.play("sizzle" if hot else "ice_tick", at)
 					if float(_grip_t[i]) >= limit:
 						var end: RigidBody3D = c.bodies[l.def.end]
+						peak.audio.held_stop("hiss%d" % i)
 						c.release(i)
 						l.regrip = float(def.get("rearm", 0.6))
 						_grip_on.erase(i)
@@ -4026,16 +4047,16 @@ func _tick_holds(delta: float) -> void:
 						for g in (h.vis as Node).find_children("*", "GeometryInstance3D", true, false):
 							(g as GeometryInstance3D).material_override = Peak.slick_material(cls) if wet else null
 					if near_me:
-						# The drip lands on it (a splash of drops, a drip's sound); or the
+						# The drip lands on it (two or three small beads, a drip's sound); or the
 						# last drops fall as it dries, and its colour comes back over a moment.
-						peak.zones.burst(_hold_at(h), "drops", 1.0 if wet else 0.6)
+						# (Playtest three, note 157, Parker 11-28: "these water drops look awful": the water is the
+						# zones' own drip now; here only a few small beads, never a spray of dots.)
+						peak.zones.burst(_hold_at(h), "drops", 0.35 if wet else 0.25)
 						if wet:
 							peak.audio.play("drip", _hold_at(h), -4.0)
 						else:
 							h["dry_at"] = t
-				if near_me and wet and t >= float(h.get("drop_at", 0.0)):
-					h["drop_at"] = t + 0.6  # (fewer and smaller, so the drip's streak is the tell, not a spray of dots: q29)
-					peak.zones.burst(_hold_at(h) + Vector2(randf_range(-0.15, 0.15), -0.2), "drops", 0.2, Vector2.DOWN)
+				# (no more drops shed while it is wet: the zones' drip is the tell now, note 157)
 				if showy and h.has("dry_at"):
 					var f := clampf((t - float(h.dry_at)) / 0.45, 0.0, 1.0)
 					_hold_tint(h, Color(0.62, 0.8, 1.0).lerp(Color(1, 1, 1), f))

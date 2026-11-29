@@ -25,6 +25,7 @@ var _lowpass: AudioEffectLowPassFilter
 var _on := false
 var _duck := 0.0
 var _pending: Array = []  # [time left, name, db]
+var _held := {}  # key -> [AudioStreamPlayer3D, the msec it was last kept]: THE LOOPS OF HELD THINGS
 
 
 func setup(p: Peak) -> void:
@@ -107,6 +108,8 @@ func end() -> void:
 		_fall.stop()
 	for row in _emitters:
 		(row[0] as AudioStreamPlayer3D).stop()
+	for key in _held.keys():
+		held_stop(key)
 	if _lowpass != null:
 		_lowpass.cutoff_hz = 20500.0
 	_pending.clear()
@@ -130,6 +133,11 @@ func frame(delta: float, weights: Dictionary, fall_speed: float, _drop: float) -
 		var f := clampf((fall_speed - 3.0) / 22.0, 0.0, 1.0)
 		_fall.volume_db = linear_to_db(maxf(f, 0.0001)) + 2.0 if f > 0.01 else -80.0
 		_fall.pitch_scale = 0.75 + f * 0.9
+	# a held thing's loop that nobody kept going this last fifth of a second is let go (a hold freed by anything)
+	var now := Time.get_ticks_msec()
+	for key in _held.keys():
+		if now - int(_held[key][1]) > 200:
+			held_stop(key)
 	for i in range(_pending.size() - 1, -1, -1):
 		_pending[i][0] = float(_pending[i][0]) - delta
 		if float(_pending[i][0]) <= 0.0:
@@ -204,6 +212,51 @@ func emitter(name: String, at: Vector2, db := 0.0, reach := 40.0) -> void:
 	_emitters.append([p3, db])
 	if _on:
 		p3.play()
+
+
+## THE LOOP OF A HELD THING (playtest three, note 172, Parker 11-28, of 2.9's hot joints: "this should make a
+## "sssssss" noise as it builds up the heat"). A looping sound that runs while something is held: call it every
+## tick it is held, with its loudness and pitch now (they glide, never jump), and it starts the first time and
+## goes on from where it is; held_stop ends it (and it ends by itself a fifth of a second after the last call).
+## One per `key`: two hands on two joints are two loops.
+func held_loop(key: String, name: String, at: Vector2, db := 0.0, pitch := 1.0) -> void:
+	if not _on:
+		return
+	var row: Array = _held.get(key, [])
+	if row.is_empty():
+		var s := _looped(SFX_DIR + name + ".wav")
+		if s == null:
+			return
+		var p3 := AudioStreamPlayer3D.new()
+		p3.stream = s
+		p3.bus = "Effects"
+		p3.unit_size = 6.0
+		p3.max_distance = 45.0
+		p3.volume_db = db + 4.0
+		p3.pitch_scale = pitch
+		peak.add_child(p3)
+		p3.position = Vector3(at.x, at.y, 0)
+		p3.play(randf() * maxf(0.0, s.get_length() - 0.1))
+		row = [p3, 0]
+		_held[key] = row
+	var pl: AudioStreamPlayer3D = row[0]
+	pl.position = Vector3(at.x, at.y, 0)
+	pl.volume_db = lerpf(pl.volume_db, db + 4.0, 0.35)
+	pl.pitch_scale = lerpf(pl.pitch_scale, maxf(0.05, pitch), 0.35)
+	row[1] = Time.get_ticks_msec()
+
+
+func held_stop(key: String) -> void:
+	var row: Array = _held.get(key, [])
+	_held.erase(key)
+	if not row.is_empty() and is_instance_valid(row[0]):
+		(row[0] as AudioStreamPlayer3D).stop()
+		(row[0] as Node).queue_free()
+
+
+## Is the held thing `key` sounding? (for the probes)
+func held_on(key: String) -> bool:
+	return _held.has(key)
 
 
 ## You've landed after falling `drop` metres.
