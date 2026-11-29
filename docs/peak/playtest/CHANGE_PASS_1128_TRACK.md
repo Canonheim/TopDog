@@ -207,6 +207,16 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 
 - **Signed off at 9:** 150, 152, 153, 155, 156, 157, 158, 159.
 - **Motion:** 149. **Not shot:** 151.
+- **COURSE-a1 round two (3c077ad6, not yet framed):**
+  - 161: the fall curls off the river's end at x -244; the gated sheet picks up at the curl's foot, with rings where it lands.
+  - 149: the bunting (`papel_tatters`) is tied at both ends to eye-bolt plates.
+- **Went to makers:**
+  - 154 and 153: `mine_upper_works_mass`'s ore band, painted beds and bolt-plate row (new maker);
+  - 160: `aguas_borde_pier` must read as brick and reach 89.0 (the a2 drips maker; then a2's cut_below moves to 89.0 and the a1 foot wears it);
+  - 161's spout: `aguas_weir_lip_back` (new maker);
+  - 156's rust runs: `mine_cortina_wall` (the normals maker).
+- **155:** the teal arrow is `sign_pug_arrow` on a post hidden by the HUD box. It is a HUD-placement matter, left as is.
+- **A known sweep limit:** FLOAT tests a hanging deco's points against holders' bounding boxes, so a line in front of a wall passes even when its ends hang free. Catching that needs a mesh-level test.
 - **AGAIN (sent to COURSE-a1):**
   - 154: a yellow light band ending at the shaft, and mauve strata bands;
   - 160: a black box stand-in at the handles and the lock top;
