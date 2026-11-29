@@ -493,7 +493,25 @@ for k in range(6):
             skin=_BRIDGE[k])
     # (its look: pale stone cracked right through, a corner gone; worn as the piece's own, so it breaks with it)
     A.deco(_BRIDGE[k], round((_bx[k] + _bx[k + 1]) / 2, 3), 468.65, z=0.0, size=(1.52, 0.5, 2.4), tone="stone", skin=True)
-A.wheel("altar_cross", (-318.0, 474.4), 5.0, 6.4, spokes=4, kind="stone", spoke_t=0.5, hub=0.9, phase=45.0, ko=True, model="altar_cross_jade")
+# THE CROSS REMADE (notes 219, 220, Parker 11-28: "you get split and stuck" and "the spinner needs more"; altar_cross_jade
+# landed 11-29, r4 8.5): its solids are the model's own convex pieces (Top Dog Kit sourceltar_cross_jade_shapes.json):
+# a round hub (r 1.0, its corners on 90k + 32 .. 58 degrees), each arm flaring out of it by a root with no wedge between
+# arm and hub (every inside corner 135 to 151 degrees: nothing pinches), the arm, and a broad head 0.66 across at its end.
+# Arm k is arm 0's points turned 90k degrees, in the piece's own frame (before the phase). Same place, turn and knockout.
+_CROSS_HUB = [(round(math.cos(math.radians(90 * k + a)), 4), round(math.sin(math.radians(90 * k + a)), 4))
+              for k in range(4) for a in (32.0, 38.5, 45.0, 51.5, 58.0)]
+_CROSS_ARM0 = [[(0.0, 0.0), (0.848, -0.5299), (1.353, -0.25), (1.353, 0.25), (0.848, 0.5299)],                   # the root
+               [(1.353, -0.25), (4.32, -0.25), (4.32, 0.25), (1.353, 0.25)],                                      # the arm
+               [(4.32, -0.25), (4.4, -0.33), (4.92, -0.33), (5.0, -0.25), (5.0, 0.25), (4.92, 0.33), (4.4, 0.33), (4.32, 0.25)]]  # the head
+
+
+def _turn(pts, deg):
+    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [(round(x * c - y * s_, 4), round(x * s_ + y * c, 4)) for x, y in pts]
+
+
+_cross = [(_CROSS_HUB, "stone")] + [(_turn(pc, 90.0 * k), "stone") for k in range(4) for pc in _CROSS_ARM0]
+A.mover("altar_cross", (-318.0, 474.4), _cross, {"type": "spin", "rpm": 6.4, "phase": 45.0}, ko=True, model="altar_cross_jade")
 WALL_X = -312.72
 for y in (469.4, 470.8, 472.2):
     A.hold(WALL_X, y, 0.25, "stone", skin="templo_peg")
