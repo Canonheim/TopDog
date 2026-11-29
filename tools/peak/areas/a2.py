@@ -51,9 +51,10 @@ def _cope(model):
     return {"skin": model} if sweeps.model_bounds(model) is not None else {}
 
 
-def slab(x0, x1, y, kind="stone", t=0.7, skin=None):
+def slab(x0, x1, y, kind="stone", t=0.7, skin=None, top_skin=None):
     """A hanging platform: a slick body with a grip top (a pale stone coping, like every
-    place you stand in the works). Water runs under it. skin: the body's painted piece.
+    place you stand in the works). Water runs under it. skin: the body's painted piece; top_skin: the top's (one
+    model for both, as the catwalk's sound plates: note 175).
     NOTE 169 (Parker 11-28, "more z fighting"): the body stops just under the coping (its top at y - 0.3, where the
     coping's underside is: they overlapped 0.1 m, y - 0.3 to y - 0.2) and stands SLAB_IN in from the coping's two
     ends and from its front and back, so no face of the body shares a plane with one of the coping's. (A body's
@@ -61,7 +62,7 @@ def slab(x0, x1, y, kind="stone", t=0.7, skin=None):
     a, b = min(x0, x1), max(x0, x1)
     A.solid([(a + SLAB_IN, y - t), (b - SLAB_IN, y - t), (b - SLAB_IN, y - 0.3), (a + SLAB_IN, y - 0.3)], "wet", skin=skin,
             z=(-1.2 + SLAB_IN, 1.2 - SLAB_IN))
-    A.ledge(a, b, y, kind, t=0.3)
+    A.ledge(a, b, y, kind, t=0.3, **({"skin": top_skin} if top_skin else {}))
 
 
 SLAB_IN = 0.015  # m: a hanging slab's body, in from its coping's ends and faces (note 169)
@@ -367,22 +368,49 @@ A.water((-425.5, 149.5, -392, US), US, flow=(1.2, 0.0))
 FLOOR_T = 3.4
 
 
-def weak(x0, x1):
-    A.ledge(x0, x1, 153.0, "rusty", t=0.3, hold={"type": "crumble", "t": FLOOR_T, "respawn": 8.0})
+def weak(x0, x1, stem):
+    A.ledge(x0, x1, 153.0, "rusty", t=0.3, hold={"type": "crumble", "t": FLOOR_T, "respawn": 8.0}, skin=stem)
 
 
-slab(-393.5, -391.5, 153.0, "iron", t=0.4)                  # the landing at the top of the cascade
+# NOTE 175 (Parker 11-28, "these breakable things look un finished"): every length wears its own model (Top Dog Kit, r13
+# 8.5): the rotten lengths a rusted-through grating on its cross-bar, sagging and holed, the sound plates the same catwalk
+# whole, each running back to the wall (z -2.2) on its brackets. Each rotten one is its crumble hold's skin (it shakes,
+# breaks and comes back with it); a sound plate's model is both its solids' skin. (stem, centre x, flip)
+CATWALK = [("aguas_catwalk_sound", -392.5, False), ("aguas_catwalk_rotten_b", -394.55, True), ("aguas_catwalk_rotten", -396.65, True),
+           ("aguas_catwalk_rotten_c", -398.75, False), ("aguas_catwalk_rotten_b", -400.85, False), ("aguas_catwalk_rotten", -402.95, False),
+           ("aguas_catwalk_sound", -406.3, False), ("aguas_catwalk_rotten_200", -408.3, False), ("aguas_catwalk_rotten_220", -410.4, False),
+           ("aguas_catwalk_sound", -413.8, True), ("aguas_catwalk_rotten_185", -415.725, False),
+           ("aguas_catwalk_rotten_185b", -417.575, False), ("aguas_catwalk_rotten_190", -420.75, False),
+           ("aguas_catwalk_rotten_190b", -422.65, False), ("aguas_catwalk_sound_190", -424.55, False)]
+CAT = {round(x, 3): stem for stem, x, _ in CATWALK}
+CAT_LEN = {"aguas_catwalk_sound": 2.0, "aguas_catwalk_sound_190": 1.9, "aguas_catwalk_rotten_200": 2.0, "aguas_catwalk_rotten_220": 2.2,
+           "aguas_catwalk_rotten_185": 1.85, "aguas_catwalk_rotten_185b": 1.85, "aguas_catwalk_rotten_190": 1.9,
+           "aguas_catwalk_rotten_190b": 1.9}  # (the rest are 2.1 m)
+
+
+def sound(x0, x1):
+    stem = CAT[round((x0 + x1) / 2, 3)]
+    slab(x0, x1, 153.0, "iron", t=0.4, skin=stem, top_skin=stem)
+
+
+sound(-393.5, -391.5)                                       # the landing at the top of the cascade
 for k in range(5):
-    weak(-404.0 + 2.1 * k, -404.0 + 2.1 * (k + 1))          # x -404 .. -393.5
-slab(-407.3, -405.3, 153.0, "iron", t=0.4)                  # a rest plate
-weak(-409.3, -407.3)                                        # (it was the one plank that creaked)
-weak(-411.5, -409.3)
-slab(-414.8, -412.8, 153.0, "iron", t=0.4)                  # a rest plate
-weak(-416.65, -414.8)
-weak(-418.5, -416.65)
-weak(-421.7, -419.8)
-weak(-423.6, -421.7)
-slab(-425.5, -423.6, 153.0, "iron", t=0.4)                  # the landing on the dam's apron
+    _x0, _x1 = -404.0 + 2.1 * k, -404.0 + 2.1 * (k + 1)     # x -404 .. -393.5
+    weak(_x0, _x1, CAT[round((_x0 + _x1) / 2, 3)])
+sound(-407.3, -405.3)                                       # a rest plate
+weak(-409.3, -407.3, CAT[-408.3])                           # (it was the one plank that creaked)
+weak(-411.5, -409.3, CAT[-410.4])
+sound(-414.8, -412.8)                                       # a rest plate
+weak(-416.65, -414.8, CAT[-415.725])
+weak(-418.5, -416.65, CAT[-417.575])
+weak(-421.7, -419.8, CAT[-420.75])
+weak(-423.6, -421.7, CAT[-422.65])
+sound(-425.5, -423.6)                                       # the landing on the dam's apron
+for _stem, _x, _flip in CATWALK:
+    _sound = "sound" in _stem
+    _L = CAT_LEN.get(_stem, 2.1)
+    A.deco(_stem, _x, 152.6 if _sound else 152.7, z=0.0, size=(_L, 0.41 if _sound else 0.39, 3.42 if _sound else 3.44),
+           tone="iron", flip=_flip, skin=True)
 
 # ================================================================ LA PRESA
 # (Note 25, Parker 11-13: "replace this area with one elevator platform and the spiney which is
@@ -519,9 +547,11 @@ build_rock()
 
 # THE PITS' INSIDES CAN'T BE HELD (note 52; Parker 11-13: all the slots the check finds,
 # `python tools/peak/checks.py pits`): each inside face lined slick under its lip.
-A.line_pit(-405.30, -404.00, 153.00)
-A.line_pit(-412.80, -411.50, 153.00)
-A.line_pit(-419.80, -418.50, 153.00)
+for _x0, _x1 in ((-405.30, -404.00), (-412.80, -411.50), (-419.80, -418.50)):
+    A.line_pit(_x0, _x1, 153.00)
+    # (note 175: each liner wears the length beside it as its skin, so it is not drawn as a slick strip; its collision stays)
+    A.solids[-2]["skin"] = CAT[min(CAT, key=lambda c: abs(c - (_x0 - 0.95)))]
+    A.solids[-1]["skin"] = CAT[min(CAT, key=lambda c: abs(c - (_x1 + 0.95)))]
 
 # Each chain ends at the top in a shackle (a2_dress item 7).
 for x, y in ((-258.9, WINC), (-265.3, WINC), (-269.3, WINC), (-344.45, 117.7), (-246.6, PY - 0.2)):

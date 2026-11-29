@@ -636,18 +636,17 @@ def dress(A):
     # (x -396.5, -402.3, -408.6, -415.6, -422.4, 2.8 across, springing 150.8), open.
     wall("aguas_reach_back_wall", -425.5, -392.0, 149.5, 158.0, REACH_WALL, 0.6)
     # The catwalk's cast brackets out of the wall: two under each sound plate, one bent under
-    # each rusted length, one standing empty at each gap.
-    for x in _BRK_SOUND + _BRK_EMPTY:
+    # each rusted length. (Note 175, 11-29: the one standing empty in each gap is out: it held nothing.)
+    for x in _BRK_SOUND:
         A.deco("aguas_catwalk_bracket", x, 151.9, z=-1.725, size=(0.16, 0.75, 0.95), tone="iron")
     for x in _BRK_BENT:
         A.deco("aguas_catwalk_bracket_bent", x, 151.9, z=-1.725, size=(0.16, 0.75, 0.95), tone="iron")
     # The back hand rail, on the wall side only, 1.1 m over the deck and half a metre behind
-    # the play space: whole over the four sound plates, bent over three of the rusted stretches,
-    # gone over the rest (origin: the middle of its foot; its brackets run back to the wall).
+    # the play space: whole over the four sound plates, gone over the rusted stretches (origin:
+    # the middle of its foot; its brackets run back to the wall). (Note 175, 11-29: the four bent
+    # lengths are out: their torn bracket's sticks hung in the air.)
     for x0, x1 in _SOUND:
         A.deco("aguas_hand_rail", round((x0 + x1) / 2, 2), 153.9, z=-1.975, size=(2.0, 0.3, 0.45), tone="iron")
-    for x, y in ((-422.3, 153.5), (-402.75, 153.55), (-400.25, 153.6), (-410.25, 153.5)):
-        A.deco("aguas_hand_rail_bent", x, y, z=-1.975, size=(2.6, 0.7, 0.45), tone="iron")
     # The dam's main: a fat pipe flat on the wall under the roof, from the dam to the boiler house.
     A.deco("aguas_dam_main", -408.75, 156.15, z=-1.95, size=(33.5, 0.5, 0.5), tone="accent")
     lantern(-406.3, 155.3, REACH_WALL)   # over the two rest plates: the sound places are the lit ones
