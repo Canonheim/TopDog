@@ -204,8 +204,25 @@ A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
     g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218)
+    # A card is drawn from its outline only, so a cut wholly inside it (a hole) would not show: split any part with a
+    # hole along the holes' sides, so every cut is a notch (note 218: the well's cut was a hole and the card stayed whole)
+    parts = []
     for part in getattr(g, "geoms", [g]):
-        if part.geom_type == "Polygon" and part.area > 0.01:
+        if part.geom_type != "Polygon":
+            continue
+        if part.interiors:
+            xs = sorted({round(c[0], 3) for ring in part.interiors for c in ring.coords})
+            cuts = [min(xs), max(xs)]
+            x0, y0, x1, y1 = part.bounds
+            edges = [x0 - 1.0] + cuts + [x1 + 1.0]
+            for k in range(len(edges) - 1):
+                piece = part.intersection(box(edges[k], y0 - 1.0, edges[k + 1], y1 + 1.0))
+                parts += [q for q in getattr(piece, "geoms", [piece]) if q.geom_type == "Polygon"]
+        else:
+            parts.append(part)
+    for part in parts:
+        if part.area > 0.01:
+            assert not part.interiors, "a card part still has a hole"
             A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
 
 _well_card([(-312, 170), (-288, 170), (-288, 500), (-312, 500)], z=-5.0, tone="#0B0A10")
