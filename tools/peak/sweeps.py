@@ -462,6 +462,9 @@ FAR = -8.0          # z: decos wholly behind this are the far painted layers (th
 HANGS = ("chain", "lantern", "lamp_hang", "censer", "banner", "bunting", "sign_", "tatters", "hook_lantern", "pod_lamp",
          "stalactite", "root_hang", "hanger", "pulley", "_bracket", "hoist_block", "shackle")
 STANDS_NOT_HANGS = ("lantern_post", "lamp_post", "lantern_wall", "banner_beam", "censer_bracket", "chain_boss")
+# Models whose origin is their foot (they stand, so the "touches something" test holds them, not the "something at the top"
+# test): a name, or area:name for one area only (COURSE-a1, 11-29).
+STANDS = {"a1:lantern_mine", "a1:cold_lantern", "a1:sign_pug_arrow_east"}
 # ON PURPOSE: things that float by design (motes, flying things). Each one with its reason.
 FLOAT_OK = {
     "vulture_flying": "flies", "tormenta_kite": "flies on its line", "tormenta_balloon": "flies on its tether",
@@ -577,7 +580,7 @@ def sweep_float(aid, c):
         me = idx.get("%s deco %d" % (aid, i))
         if me is None or me.z1 < FAR:
             continue
-        if _hangs(name):
+        if _hangs(name) and name not in STANDS and ("%s:%s" % (aid, name)) not in STANDS:
             cx, top = (me.x0 + me.x1) / 2, me.y1
             ok = False
             for h in srt:
