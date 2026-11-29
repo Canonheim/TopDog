@@ -179,6 +179,30 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
 
+## Scene review r2, a4 and a5 (11-29 afternoon; SHEET_a4_r2 79ef1c29, SHEET_a5_r2 ecd9bedf, motion rows 7c5d0642)
+
+- **Passed at 9:**
+  - a4: 190, 192, 193, 194, 197;
+  - a5: 200, 202, 206, 208, 218, 220, 221.
+- **Round three:**
+  - **COURSE-a4:** 198 (straight, evenly spaced vines), 199 (the white line at the sill), and 192's cyan ring (a touch).
+  - **COURSE-a5:**
+    - 212 (the banded lit shaft);
+    - 213 (the teeth don't turn with the disc);
+    - 214 (identical heads, tails and torches).
+  - **Makers:** 189 cap A; 203 the mask's teeth (which also covers 209's teeth); 205 the shaft wall's identical pug heads.
+  - **CODE-THINGS:** 209 (the eyes' travel is too small), 178 (the faded HUD shows the reel digits).
+- **216:** the drummer still reads only up close. Its size stays Parker's call (unchanged).
+
+## Scene review r1, a3 (11-29 afternoon; SHEET_a3, FRAMES 36c62254)
+
+- **Passed at 9:** 180, 181, 184, 185, 187, 188.
+- **Not judged:** 182 (superseded by 184), 183 (not on the sheet).
+- **AGAIN:**
+  - 178: the HUD's reel digits (CODE-THINGS);
+  - 179: a banded navy block and slab by the frog geode (COURSE-a3 is diagnosing);
+  - 186: the band is still there (COURSE-a3 is diagnosing).
+
 ## Scene review r1, a1 (11-29 afternoon; SHEET_a1, FRAMES 4a30e66e)
 
 - **Signed off at 9:** 150, 152, 153, 155, 156, 157, 158, 159.
