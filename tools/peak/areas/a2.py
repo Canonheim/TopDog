@@ -332,8 +332,9 @@ A.zones[-1].update({"front": 1.1, "fade": 0.8, "dark": 0.25, "murk": 0.9})  # (2
 slab(-385, -378, 138.0, t=0.5, skin="aguas_cascada_landing")  # Q10, over the spill's lip
 WET = [(-385.6, 139.4), (-386.7, 140.5), (-387.9, 141.5), (-388.8, 142.8), (-388.0, 150.0), (-389.2, 151.1), (-390.4, 152.2)]
 # NOTE 173: each tread is a broken stone step's end (three ends, a b c b c a b up the stair), held by its own outline (the
-# end's held top and its broken front, in the hold's metres), wet on the clock as La Cortina's stone is (look "water": not
-# the mud's near-black, Parker's "flat black").
+# end's held top and its broken front, in the hold's metres), wet on the clock as La Cortina's stone is: not the mud's
+# near-black, Parker's "flat black". Its skins are only the water film on the stone, so its look is "stone_wet" (the stone
+# dark under water's sheen); "water" read as a blue cap on it (the stair maker, 11-29).
 TREAD_END = ("aguas_tread_end", "aguas_tread_end_b", "aguas_tread_end_c")
 TREAD_OF = (0, 1, 2, 1, 2, 0, 1)
 TREAD_PTS = [(-0.275, -0.05), (-0.15, -0.2), (0.262, -0.2), (0.275, -0.12), (0.275, 0.05), (0.262, 0.12), (0.225, 0.165),
@@ -341,7 +342,7 @@ TREAD_PTS = [(-0.275, -0.05), (-0.15, -0.2), (0.262, -0.2), (0.275, -0.12), (0.2
 for i, p in enumerate(WET):
     stem = TREAD_END[TREAD_OF[i]]
     A.solid([(round(p[0] + dx, 3), round(p[1] + dy, 3)) for dx, dy in TREAD_PTS], "rock", skin=stem,
-            hold={"type": "wet", "on": 1.6, "off": 3.4, "phase": (i * 1.0) % 5.0, "look": "water"})
+            hold={"type": "wet", "on": 1.6, "off": 3.4, "phase": (i * 1.0) % 5.0, "look": "stone_wet"})
     # (a2_dress item 7: the free end of a stone tread; its root running back into the wall is the dress's)
     A.deco(stem, p[0], p[1], z=0.0, size=(0.55, 0.4, 1.5), tone="stone", skin=True)
 A.rope("cuerda_niebla", (-386.6, 158.0), 13.6, kind="rope")

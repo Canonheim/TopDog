@@ -50,6 +50,11 @@ const SLICK_LOOKS := {
 	# stone is a shiny blue-grey: plainly still there, plainly wet. (A hold asks for it with
 	# "look": "water"; the rest of the mountain's wet holds are as they were.)
 	"water": [Color("#3F6A8C"), Color(0.5, 0.66, 0.8, 0.5), Color(0.85, 0.95, 1.0, 0.5), "#8FB8D8", "", Color(0.62, 0.82, 1.0, 0.5)],
+	# A WATER FILM ON STONE (playtest three, note 173: the keepers' stair at 2.10). Its skins are
+	# only the film on the held stone, so "water"'s blue read as a blue cap: here the stone itself
+	# goes dark with the water's sheen and rim. (The test is Parker's 11-12 one: plainly wet; if a
+	# frame says it doesn't read, the stair goes back to "water".)
+	"stone_wet": [Color("#8E897C"), Color(0.5, 0.66, 0.8, 0.5), Color(0.85, 0.95, 1.0, 0.5), "#B4AFA2", "", Color(0.62, 0.82, 1.0, 0.5)],
 }
 static var _slick_mats := {}
 ## SHINY IN THE CAVES, SOFT IN THE SUN (Parker 11-12, of "metallic max shiney"): inside the
