@@ -465,6 +465,9 @@ STANDS_NOT_HANGS = ("lantern_post", "lamp_post", "lantern_wall", "banner_beam", 
 # ON PURPOSE: things that float by design (motes, flying things). Each one with its reason.
 FLOAT_OK = {
     "vulture_flying": "flies", "tormenta_kite": "flies on its line", "tormenta_balloon": "flies on its tether",
+    # (area:model: on purpose in that area only)
+    "a2:aguas_mill_far_arcade": "a far painted arcade seen only through the mill's arches; its feet hidden behind the walls (COURSE-a2, 11-29)",
+    "a2:flume_pillar": "the far row of flume pillars seen only through the culverts; feet hidden behind the walls (COURSE-a2, 11-29)",
 }
 FLOAT_OK_PREFIX = ()
 
@@ -569,7 +572,7 @@ def sweep_float(aid, c):
     srt = sorted(H, key=lambda h: h.x0)
     for i, d in enumerate(c.get("decos", [])):
         name = d["model"]
-        if name in FLOAT_OK or (FLOAT_OK_PREFIX and name.startswith(FLOAT_OK_PREFIX)) or d.get("skin"):
+        if name in FLOAT_OK or ("%s:%s" % (aid, name)) in FLOAT_OK or (FLOAT_OK_PREFIX and name.startswith(FLOAT_OK_PREFIX)) or d.get("skin"):
             continue
         me = idx.get("%s deco %d" % (aid, i))
         if me is None or me.z1 < FAR:
