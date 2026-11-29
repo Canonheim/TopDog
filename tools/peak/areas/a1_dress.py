@@ -231,10 +231,13 @@ def dress(A):
     # solids they dress, z -1.2 .. 1.2). Origin: the middle of each one's foot.
     # El Diente (quality run, reviewer 8.5, 11-18): the pillar, its body carried back, El Tio over the
     # shoulder, the ore lenses of 1.6 in black clay, the hand-cut arch and its drowned sets in the Sump.
-    A.deco("mine_el_diente", -203.4, -25.5, z=0.0, size=(12.6, 74.2, 4.36), tone="rock2", skin=True)
-    A.deco("mine_east_mass", -170.0, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
+    # (El Diente and the east mass 1.2 cm east, the upper works 1.2 cm west, 11-29: the sweeps' ZFIGHT found their faces in one plane
+    # with the ends of the grip laid on them: the pillar's top and the shoulder's landing at x -208.9 and -197.9, the ladder
+    # head's west end at -176, the upper gallery's floor at -230 and La Esclusa's pier coping at -297 after the move.)
+    A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(12.6, 74.2, 4.36), tone="rock2", skin=True)
+    A.deco("mine_east_mass", -169.988, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
     A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 37.7, 2.4), tone="rock2", skin=True)
-    A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(23.5, 35.0, 2.4), tone="rock2", skin=True)
+    A.deco("mine_upper_works_mass", -226.262, 55.0, z=0.0, size=(23.5, 35.0, 2.4), tone="rock2", skin=True)  # (1.2 cm WEST, the upper works: east, its underside ran on under the chamber roof's at y 55)
     A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(8.0, 127.0, 2.4), tone="rock2", skin=True)
     if _sw.model_bounds("mine_frog_mouth") is not None:  # (origin: the middle of its foot)
         A.deco("mine_frog_mouth", -254.7, -31.5, z=0.0, size=(5.4, 10.7, 2.4), tone="rock2", skin=True)
@@ -274,7 +277,8 @@ def dress(A):
         post(x, SUMP_FLOOR, -27.75, -3.75)
     hbeam(-237.0, -231.0, -27.75, -3.75)
     hbeam(-226.6, -220.6, -27.75, -3.75)
-    A.deco("mine_boarded_tunnel", -215.7, SUMP_FLOOR, z=-3.8, size=(1.8, 2.9, 0.4), tone="back")
+    # (The boarded tunnel that stood on the Sump's floor at z -3.8 is out, 11-29: it stood on nothing, alone in the open
+    # water 5 m under the murk, where no frame could see it; the FLOAT sweep, note 215.)
     A.deco("barrel_side", -224.8, -27.45, z=-3.75, size=(1.1, 0.9, 0.9), tone="back")
     # Carts on the bottom, seen through the water: two upright, one on its side (a minecart's
     # origin is its floor's top, 0.34 over its wheels' foot).
@@ -282,9 +286,11 @@ def dress(A):
     A.deco("minecart", -232.8, SUMP_FLOOR + 0.34, z=-2.2, size=(2.4, 1.1, 1.3), tone="back")
     A.deco("ore_cart_wreck", -234.9, SUMP_FLOOR + 0.88, z=-2.2, rot=70.0, size=(2.48, 1.72, 1.22), tone="back")
     # The staging's back row: each held pile's twin, with the stub of the deck beam that joined them.
+    # (Each twin stands 0.2 m behind its held pile, z -1.6 (it was -2.3, 0.9 m back, its deck stub joining nothing: the
+    # FLOAT sweep, 11-29), and the sign is nailed on the east twin's front.)
     for x in (-228.5, -219.0):
-        A.deco("mine_pile_twin", x + 0.75, SUMP_FLOOR, z=-2.3, size=(0.95, 5.7, 0.4), tone="back")  # origin: the post's foot
-    A.deco("sign_pug_arrow_east", -218.25, -27.9, z=-2.05, size=(1.24, 1.66, 0.16), tone="bone")  # the way out, east along the piles
+        A.deco("mine_pile_twin", x + 0.75, SUMP_FLOOR, z=-1.6, size=(0.95, 5.7, 0.4), tone="back")  # origin: the post's foot
+    A.deco("sign_pug_arrow_east", -218.25, -27.9, z=-1.33, size=(1.24, 1.66, 0.16), tone="bone")  # the way out, east along the piles
     # (The four piles' drawn bands at the waterline are out, Parker 11-20: flat brown cards on the piles' fronts,
     # "weird place holder looking foreground cards in front of play space objects".)
 
@@ -372,7 +378,7 @@ def dress(A):
             drawn("mine_post_tongue", x, yt - 0.15, (0.45, 0.15, 0.02), tone="wood")
             drawn("mine_mud_tideline", x, yb, (0.45, 1.5, 0.02), tone="slick")
     # Foreground: the low lip of mud-caked rubble, in two heaps under the floor, with a bent rail.
-    A.deco("mine_rubble_lip", -164.5, -16.6, z=LIP_Z, scale=0.42, size=(10.0, 1.0, 0.7), tone="back2")
+    A.deco("mine_rubble_lip", -164.5, -16.6, z=1.45, scale=0.42, size=(10.0, 1.0, 0.7), tone="back2")  # (scaled, its back stood 0.3 m off the rock at LIP_Z: on it now, z 1.30 .. 1.58)
     A.deco("mine_rubble_lip", -151.85, -16.5, z=LIP_Z, scale=1.07, size=(10.0, 1.0, 0.7), tone="back2")
     A.deco("mine_rail_bent_end", -150.0, -15.75, z=1.9, size=(2.0, 0.9, 1.2), tone="iron")
 
@@ -470,7 +476,7 @@ def dress(A):
     # splintered end.
     drawn("mine_iron_eye", -194.1, 11.25, (0.3, 0.3, 0.02))
     drawn("mine_iron_strap", -194.1, 13.7, (0.4, 0.3, 0.05), scale=1.0)
-    drawn("mine_side_splintered", -192.95, 5.78, (0.3, 0.36, 0.02), tone="wood", scale=0.611)
+    drawn("mine_side_splintered", -192.87, 5.78, (0.3, 0.36, 0.02), tone="wood", scale=0.611)  # (on the plank's end: it was 6 cm past it, in the air)
 
     # ============================================================ 1.5 El Cubo
     # The pulley set back against the hoistway, grey.
@@ -679,7 +685,7 @@ def dress(A):
     A.deco("cold_lantern", -226.2, DRIFT_Y, z=-1.9, size=(0.28, 0.48, 0.28), tone="iron")
     A.deco("pickaxe", -228.7, DRIFT_Y, z=-2.2, rot=80.0, size=(0.9, 0.6, 0.2), tone="iron")
     wall_lantern(-230.5, 79.87, THROAT_Z)  # moved east and back out of the play space: the last amber light
-    A.deco("mine_iron_strap", -232.25, 89.25, z=-1.3, size=(0.4, 0.3, 0.05), tone="iron")  # the rope's bracket, strapped to the last set
+    # (The rope's bracket strap is out with the rope: note 156, 11-29.)
     # (The east wall's broken front post lengths are out, q32, as at 1.9's mouth: group 7 re-places them.)
 
     # ============================================================ 1 to 2: the lip
