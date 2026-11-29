@@ -7,7 +7,11 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
 2. The machine is the run's. Every Godot run goes through the lock script (`CHANGE_PASS_1128_THREADS.md`).
 
-## STOPPED (11-29: Parker, "pause everything", he needs the machine)
+## FULL SPEED AGAIN (11-29 afternoon: Parker, "ok computer is yours again, continue")
+
+- The Director's hold is off. Resumed in order: the two land.sh reruns, the a2 drips maker's lands and the reach roof, then FRAMES round two (import first), then the scene review.
+
+## (was) STOPPED (11-29: Parker, "pause everything", he needs the machine)
 
 - The Director holds the Godot lock. Every Godot and Blender process has been killed, and all agents are told to start none.
 - **To redo on resume:**
