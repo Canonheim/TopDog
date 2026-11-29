@@ -157,7 +157,8 @@ _k = (_b1[1] - _b0[1]) / (_b1[0] - _b0[0])
 _bx = _b1[0]
 while _bx > face_x(_b0[1] + _k * (_bx - _b0[0])) - 0.6:  # (on up its own slope until it is set into the face)
     _bx -= 0.1
-A.beam(_b0, (_bx, _b0[1] + _k * (_bx - _b0[0])), t=0.4, kind="wood", ghost=True, z=GHOST_BACK)  # the cloister's roof beam
+A.beam(_b0, (_bx, _b0[1] + _k * (_bx - _b0[0])), t=0.4, kind="wood", ghost=True, z=(GHOST_BACK[0], GHOST_BACK[1] - 0.02))  # the cloister's roof beam
+# (its front 2 cm behind its socket's and brackets' (ZFIGHT: one plane, 11-29))
 A.solid(box_pts(_bx + 0.3, _b0[1] + _k * (_bx - _b0[0]), 1.2, 0.9), "stone", ghost=True, z=GHOST_BACK)  # its socket in the face
 # The stair's door: its lintel and jamb under the rock (the black in the notch is the doorway, not a hole in the skin).
 A.solid(box_pts(-347.9, 982.2, 1.4, 0.4), "stone", ghost=True, z=GHOST_BACK)
@@ -196,7 +197,8 @@ A.ledge(TER1[0], TER1[1], TER1[2], "stone", t=0.45)
 A.solid([(face_x(TER1[2]) - 0.3, TER1[2] - 0.45), (TER1[0], TER1[2] - 0.45), (TER1[0], TER1[2]), (face_x(TER1[2]) - 0.3, TER1[2])],
         "stone", ghost=True, z=(-1.2, -0.6))  # its root, a layer back
 A.box(TER1[1] - 0.15, TER1[2] + 1.0, 0.22, 2.0, "wood")  # the prayer-flag post
-A.rope("banderas", (TER1[1] - 0.15, TER1[2] + 2.0), 7.6, kind="banner", to=(-373.3, 1014.8))  # its flag line, to the door's lintel
+A.rope("banderas", (TER1[1] - 0.15, TER1[2] + 2.0), 7.6, kind="banner", to=(-373.3, 1015.0))  # its flag line, to the door's lintel
+# (its end on the lintel's underside, 1015.0: at 1014.8 it was tied 0.2 m under it, to nothing; note 215, 11-29)
 DOORSTEP = (-373.6, 1012.0)
 # The library's door: as the stair's, its sill stands back under the lintel and its floor beyond is the face's slick
 # rock sloping out (the drop probe, 11-19: a miss off the court's east edge came to rest on a doorstep out on the face).
@@ -308,7 +310,8 @@ for li, (x, y0, y1) in enumerate(LADDERS):
 LIB_MOVES.append(["reach", [E_SHAFT, rungs(*LADDERS[-1][1:])[-1]], [-380.6, COURT]])
 A.challenge("11.6", "La Biblioteca", (-375.0, LIB_FLOOR), 4, "X", moves=LIB_MOVES)
 A.cam((LIB[0] - 1.6, LIB[1], LIB[2], LIB[3]), half_h=10.5, bias=(0.0, 0.0))  # the whole hall, its galleries and its falls
-A.cam((-379.0, 1010.0, -366.0, 1016.0), half_h=9.5, bias=(-12.0, 7.0))  # the door: looking in and up the hall
+A.cam((-379.0, 1010.0, -366.0, 1016.0), half_h=9.5, bias=(-9.8, 4.8))  # the door: looking in and up the hall
+# (bias -12.0, 7.0 till 11-29: it framed the climber 86% across, 9% up, at the screen's corner; note 179's rule)
 
 # ================================================================ 11.7 El Ring
 # The old championship ring on the high court: a red apron, its canvas, a corner post at each end you climb over (as
@@ -342,7 +345,8 @@ A.challenge("11.7", "El Ring", (-380.0, COURT), 2, "X", moves=[
 ])
 A.light(-394.0, 1038.0, color="#FFE9A8", rng=14.0, energy=1.4)
 A.cam((-407.5, 1031.0, -382.0, 1041.0), half_h=7.5, bias=(0.0, 2.0))   # on the court: the ring whole
-A.cam((-382.0, 1031.0, -370.0, 1041.0), half_h=7.5, bias=(-10.0, 2.0))  # out of the hatch: looking west at the ring
+A.cam((-382.0, 1031.0, -370.0, 1041.0), half_h=7.5, bias=(-7.8, 2.0))  # out of the hatch: looking west at the ring
+# (bias -10.0 till 11-29: the climber 88% across, at the screen's east edge; note 179's rule)
 
 # ================================================================ 11.8 El Ultimo Salto
 # Off the west post (or along the broken arch out of the court's west edge) to the iron ring on the arch's broken end,
@@ -381,7 +385,8 @@ A.cam((-436.0, 1018.0, -407.5, 1044.0), half_h=12.5, bias=(-13.0, -1.0), close=8
 # Up the rope to the bell, its hanger, the beam, in at the door; up the belfry's beams (west, east, west); out over
 # the east wall's top, up the iron rungs outside to the roof, up the roof to the spire. The belt hangs on the spire.
 TW, TE = (-445.0, -444.0), (-436.0, -435.0)
-A.solid([(TW[0], 1020.6), (TE[1], 1020.6), (TE[1], 1051.0), (TW[0], 1051.0)], "wet")  # the tower's base, under the belfry
+A.solid([(TW[0], 1021.592), (TE[1], 1021.208), (TE[1], 1051.0), (TW[0], 1051.0)], "wet")  # the tower's base, under the belfry
+# (its foot on the mass's slope (-434.8, 1021.2) .. (-445.2, 1021.6) since 11-29: at 1020.6 it stood a metre into the mass, ZFIGHT)
 A.solid([(TW[0], 1052.0), (TW[1], 1052.0), (TW[1], 1063.5), (TW[0], 1063.5)], "stone")  # the belfry's walls
 A.solid([(TE[0], 1054.5), (TE[1], 1054.5), (TE[1], 1061.5), (TE[0], 1061.5)], "stone")
 A.ledge(TW[0], TE[1], 1052.0, "wood", t=1.0)  # the belfry's floor
@@ -421,7 +426,9 @@ A.ladder(-434.4, RUNGS_OUT, w=0.6, kind="iron")
 ROOF = [(-446.0, 1065.4), (-440.45, 1068.2), (-434.9, 1065.4)]
 A.solid(ROOF, "rock")  # the little roof
 SPIRE = (-440.45, 1069.2)
-A.solid([(SPIRE[0] - 0.25, 1068.0), (SPIRE[0] + 0.25, 1068.0), (SPIRE[0] + 0.25, SPIRE[1]), (SPIRE[0] - 0.25, SPIRE[1])], "wood")
+_ry = round(1068.2 - 0.25 * 2.8 / 5.55, 3)  # the roof's slope 0.25 m either side of its ridge
+A.solid([(SPIRE[0] - 0.25, _ry), (SPIRE[0], 1068.2), (SPIRE[0] + 0.25, _ry), (SPIRE[0] + 0.25, SPIRE[1]), (SPIRE[0] - 0.25, SPIRE[1])], "wood")
+# (its foot cut to the roof's slopes, 11-29: from 1068.0 it overlapped the roof, ZFIGHT)
 A.statue(-442.5, 1052.6, pose="sit")  # the last of the ones who tried, in the belfry
 A.challenge("11.9", "El Campanario", [ROPE_X, 1033.5], 3, "X", moves=(
     [["reach", [ROPE_X, 1033.5 + 1.8 * k], [ROPE_X, 1033.5 + 1.8 * (k + 1)]] for k in range(7)]
@@ -436,14 +443,17 @@ A.challenge("11.9", "El Campanario", [ROPE_X, 1033.5], 3, "X", moves=(
        ["reach", [-437.2, 1066.55], [-438.8, 1067.35]], ["reach", [-438.8, 1067.35], [-440.0, 1068.0]]]))
 A.challenge("11.10", "Top Dog", [-440.0, 1068.0], 1, "", moves=[["reach", [-440.0, 1068.0], list(SPIRE)]])
 A.finish((SPIRE[0] - 0.75, SPIRE[1] - 0.25, SPIRE[0] + 0.75, SPIRE[1] + 1.25))
-A.deco("champion_belt", SPIRE[0], SPIRE[1] + 0.3, z=0.0, size=(1.2, 0.6, 0.2), tone="gold")
+A.deco("champion_belt", SPIRE[0], SPIRE[1], z=0.0,  # (on the spire's top: 0.3 m over it till 11-29, note 215)
+        size=(1.2, 0.6, 0.2), tone="gold")
 A.light(ROPE_X, 1049.0, color="#FFE9A8", rng=12.0, energy=1.6)
 A.light(-440.0, 1066.0, color="#FFD98A", rng=12.0, energy=1.4)
 A.light(-440.0, 1056.0, color="#FFC070", rng=8.0, energy=1.0, z=0.6)
 # (Two zones up the rope, each with a wider close camera, so the way up is in frame from the rope: the reviewer's
 # second look, 11-19, the bell and the beams were still above the frame.)
-A.cam((-438.0, 1030.0, -426.0, 1041.0), half_h=12.0, bias=(-2.5, 9.3), close=10.5)   # the rope's foot: the bell over you
-A.cam((-438.0, 1041.0, -426.0, 1051.5), half_h=12.0, bias=(-4.5, 9.3), close=10.5)   # up it: the bell, the beam, the belfry
+# (11-29, note 179's rule: bias 9.3 up with close 10.5 put the climber 7% up, at the screen's foot. Now close 12 and
+# 6.1 up: the climber 21% up, and the frame's top still 19 m over the climber, as it was, so the bell and beam show.)
+A.cam((-438.0, 1030.0, -426.0, 1041.0), half_h=12.0, bias=(-2.5, 6.1), close=12.0)   # the rope's foot: the bell over you
+A.cam((-438.0, 1041.0, -426.0, 1051.5), half_h=12.0, bias=(-4.5, 6.1), close=12.0)   # up it: the bell, the beam, the belfry
 A.cam((-447.0, 1050.0, -429.0, 1072.0), half_h=8.0, bias=(0.0, 1.5))   # the belfry, the roof, the belt
 
 # ================================================================ after the belt: the cable down to the frogs' hot spring
