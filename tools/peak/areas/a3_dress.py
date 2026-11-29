@@ -303,7 +303,7 @@ def dress(A):
     # (somewhere to stand); the walls and the roof dark rough rock; La Rampa the one clear indigo
     # face of the biggest crystal in the cave, scored with long pale scratches all running down.
     # (the floor and the west wall a step off a2's dam roof under them, whose top and front shared their planes: SEAM, 11-29)
-    skin("gruta_floor_west", -462.0, -455.98, 173.03, 176.03, tone="rock", z=-0.02)    # the frog's room's floor on its top
+    skin("gruta_floor_west", -462.0, -455.98, 173.03, 176.03, tone="rock", z=0.06)    # the frog's room's floor on its top (z +0.06: its front, 1.18, in front of a2's dam roof, 1.16, which drew over it: note 179's frame)
     skin("gruta_floor", -449.02, -410.28, 173.012, 176.012, tone="rock")        # with the drift of chips at its east end (3.1) (1.2 cm up: its underside shared a2's dam roof's, SEAM 11-29)
     # The floor's broken front carried on east under La Rampa's foot, in front of a2's roof front (a flat grey
     # box at 3.1's bottom right: the crystal cave's pass, 11-25). Foreground, inside solid rock: nothing walks there.

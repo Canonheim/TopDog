@@ -648,8 +648,9 @@ A.light(a3_dress.GARDEN_LIGHT[0], a3_dress.GARDEN_LIGHT[1], color="#8FE07A", rng
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
-# the body's grey-tan, or the sky.
-A.card([(-472, 162), (-300, 162), (-300, 290), (-472, 290)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29)
+# the body's grey-tan, or the sky. (West to -495, 11-29: seen past the west wall's skin, in perspective from the hole's camera,
+# the body card showed as a grey strip at the screen's left edge, note 179's frame; st's window widened with it.)
+A.card([(-495, 162), (-300, 162), (-300, 290), (-495, 290)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29)
 
 if __name__ == "__main__":
     A.save()
