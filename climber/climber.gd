@@ -1071,6 +1071,8 @@ func _tick_soft_now(dt: float) -> void:
 		var rival: Climber = o
 		if rival == self or not is_instance_valid(rival) or rival.removed or rival.state == State.FROZEN or rival.growing() or rival._soft_bodies.is_empty():
 			continue
+		if rival.bodies["chest"].get_world_3d() != bodies["chest"].get_world_3d():
+			continue  # Independent simulation worlds must never exchange contacts.
 		var there := pos2(rival.bodies["chest"])
 		if absf(there.x - here.x) > near or absf(there.y - here.y) > near:
 			continue
@@ -1706,9 +1708,9 @@ func _try_grab(i: int) -> void:
 	if hits.is_empty() and soft == null:
 		l.peeled_from = 0
 		return
-	_grab_candidates(i, hits)
+	_grab_candidates(i, hits, soft)
 
-func _grab_candidates(i: int, hits: Array) -> void:
+func _grab_candidates(i: int, hits: Array, soft: Object = null) -> void:
 	var l: Dictionary = limbs[i]
 	var end: RigidBody3D = bodies[l.def.end]
 	# Prefer the arena and frozen stack when the same end touches both.
@@ -1743,7 +1745,7 @@ func _grab_candidates(i: int, hits: Array) -> void:
 		if sc != null and sc != self and not sc.removed and sc.state != State.FROZEN:
 			if sc.get_instance_id() == l.peeled_from:
 				still_touching_peeled = true
-			elif best_score > 1.0:
+			elif best_score > 1.0 and not sc._grips_reach(self):
 				best_score = 1.0
 				best = soft
 	if not still_touching_peeled:
@@ -1887,9 +1889,11 @@ func _tether_damp(anchor: Vector2, anchor_v: Vector2) -> void:
 		b.apply_central_force(Vector3(way.x, way.y, 0.0) * ease * b.mass)
 
 
-static func roster_find(id: int) -> Climber:
+func roster_find(id: int) -> Climber:
 	for o in soft_roster:
 		if is_instance_valid(o) and (o as Climber).climber_id == id and not (o as Climber).removed:
+			if o.bodies["chest"].get_world_3d() != bodies["chest"].get_world_3d():
+				continue
 			return o
 	return null
 
