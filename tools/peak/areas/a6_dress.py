@@ -410,7 +410,8 @@ def dress(A):
     # ============================================================ 6.0 The smith's hut
     # The two banked furnace mouths (in the low wall), each under a ribbed iron hood.
     for x, y in ((-251.0, 482.0), (-246.3, 482.2)):
-        A.deco("forja_mouth_hood", x, y, z=round(WALL_FACE + 0.65 * 0.82, 3), scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)
+        A.deco("forja_mouth_hood", x, y, z=WALL_FACE, scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)  # (its origin is its back: on the
+        # wall's face, 11-29; it stood 0.53 m off the wall at WALL_FACE + 0.53, note 215)
     # The hut: a lean-to of riveted iron sheet sloping down from the east wall on two iron posts, its
     # back wall of the forge's black blocks (4 x 3), cut away at the front; the roof stops 1.25 m
     # behind the play plane so a faller passes in front of it.
@@ -616,7 +617,8 @@ def dress(A):
     # on short pins from it; one snapped pin where the middle ring was), two snapped behind it.
     A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(5.4, 0.15, 0.15), tone=IRON)
     A.deco("forja_grille_bar_snapped", -236.75, 548.825, z=-2.05, rot=-23.4, size=(1.5, 0.15, 0.15), tone=IRON)
-    A.deco("forja_grille_bar_snapped", -240.45, 550.825, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)
+    A.deco("forja_grille_bar_snapped", -240.31, 549.32, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)  # (its
+    # west end on the top ledge, in the whole bar's line: at (-240.45, 550.825) it hung 1.2 m over it on nothing, note 215)
     # The pale daylight down the gap from under the chockstone into the shaft's head: a dusty column
     # in front of the far wall, ending before the window (the first daylight on the climb).
     A.card([(-239.85, 550.4), (-236.4, 549.2), (-236.4, 566.0), (-240.0, 566.0)], z=-3.1, tone="#CFC6B4", edge=False)
