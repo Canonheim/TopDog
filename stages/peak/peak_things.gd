@@ -117,6 +117,8 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 		_build_board(a, b, root)
 	for s in a.get("statues", []):
 		_build_statue(a, s, root)
+	for cr in a.get("critters", []):
+		_build_critter(a, cr, root)
 
 
 func add_hold(body: CollisionObject3D, def: Dictionary, vis: Node3D, col: Color, slick: Color, a: Dictionary) -> void:
@@ -718,6 +720,7 @@ func tick(delta: float) -> void:
 	_tick_winches()
 	_tick_strain(delta)
 	_tick_crunch(delta)
+	_tick_critters(delta)
 	_tick_holds(delta)
 	_tick_burns()
 	_tick_strays()
@@ -3568,6 +3571,279 @@ func _mover_ko(m: Dictionary) -> void:
 				c.knock_out()
 				peak.audio.play("knock_out_bonk", peak.local_of(Climber.pos2(b)), 3.0)
 				return
+
+
+## THE CRITTERS: PLACED THINGS THAT ANSWER A TOUCH (playtest three, notes 176 and 193). A critter stands where
+## it is put (the area's `critters`, peaklib's `critter`, `frog_hole` and `big_bug`) and does one thing when
+## the climber comes to it: it throws the whole climber at `v` (m/s; every grip let go, as the burro's kick),
+## knocked out if `ko`, then waits `cool` s before it can do it again.
+## - note 176, LA PRESA'S FROGS (Parker 11-28: "If you get near one, a frog pops out and punches you off to the
+##   right, knocking you out"): `pop` {"axis": "x" or "z", "out": m, "t": s}: the frog hides in its hole and pops
+##   out along x (out of a riser, `out` m that way) or forward along z (from `out` m behind, to the play plane)
+##   when any piece of the climber comes within `near` m of the hole (and inside `zone`, if given: "on that
+##   step"), punches, and pulls back in. Not solid, not a hold.
+## - note 193, THE GARDEN'S BIG BUG (Parker 11-28: "If you touch him, he head butts you to the left"): `shapes`
+##   make him solid and slick (never a hold); touching him, any piece within `pad` of his box, has him rear
+##   back and butt you `v` (west and up), not knocked out.
+## The model's origin is the critter's `at` (its foot, or its hole's mouth); `face` is the way it punches or
+## butts (+1 east, -1 west), and its model is mirrored for -1 unless `flip` says otherwise.
+const CRITTER_NEAR := 1.5  # m: a frog's reach from its hole, if its own `near` isn't given
+const CRITTER_PUNCH_S := 0.35  # s: out, the punch and the hold before it goes back in
+const CRITTER_BACK_S := 0.3  # s: going back in
+var critters: Array = []
+var critter_hits := 0  # (for the probes: how many times a critter has thrown the climber)
+var last_critter := {}
+
+
+func _build_critter(a: Dictionary, def: Dictionary, root: Node3D) -> void:
+	var at := Peak.v2(def.at)
+	var z := float(def.get("z", 0.0))
+	var holder := Node3D.new()
+	holder.position = Vector3(at.x, at.y, z)
+	root.add_child(holder)
+	var look: Node3D = Peak.kit(str(def.get("model", ""))) if def.has("model") else null
+	if look == null:
+		look = LuchaKit.box(Vector3(0.5, 0.45, 0.4), Color("#6F8F3A"), Vector3(0.0, 0.22, 0.0))
+	var face := float(def.get("face", 1.0))
+	look.scale = Vector3.ONE * float(def.get("scale", 1.0))
+	if bool(def.get("flip", face < 0.0)):
+		look.scale.x = -look.scale.x
+	var mover := Node3D.new()  # (what the pop and the punch move; the look sits on it)
+	mover.add_child(look)
+	holder.add_child(mover)
+	var body: AnimatableBody3D = null
+	var lo := Vector2(-0.3, 0.0)
+	var hi := Vector2(0.3, 0.5)
+	if def.has("shapes"):
+		body = AnimatableBody3D.new()
+		body.sync_to_physics = false
+		body.collision_layer = Climber.LAYER_WORLD
+		body.collision_mask = 0
+		body.set_meta("no_weld", true)  # (solid, never a hold)
+		var pm := PhysicsMaterial.new()
+		pm.friction = 0.02
+		body.physics_material_override = pm
+		lo = Vector2(INF, INF)
+		hi = Vector2(-INF, -INF)
+		for sh in def.shapes:
+			peak._add_shapes(body, peak._pts(sh.pts), -Peak.HALF, Peak.HALF)
+			for p in sh.pts:
+				lo = lo.min(Peak.v2(p))
+				hi = hi.max(Peak.v2(p))
+		body.position = Vector3(at.x, at.y, 0.0)
+		root.add_child(body)
+		Climber.sync_server(body)
+	var pop: Dictionary = def.get("pop", {})
+	var cr := {"id": str(def.get("id", "")), "area": str(a.id), "def": def, "at": at, "z": z, "face": face, "mover": mover,
+		"look": look, "body": body, "lo": lo, "hi": hi, "pop": pop, "t": -INF, "out": 0.0, "phase": randf() * TAU}
+	# ITS FIST (the maker's model: `frog` and `frog_fist`): the punch is the fist's, out along the model's +x and
+	# back; without one the whole critter lunges.
+	var fist := look.find_child("frog_fist", true, false) as Node3D
+	if fist != null:
+		cr["fist"] = fist
+		cr["fist_at"] = fist.position
+	# ITS PIVOTS (the maker's big bug, jardin_big_bug: identity parts): each named part is hung in a Node3D at its
+	# pivot (its mesh offset by minus the pivot), a pivot's `parent` the name of another's: [name, node, at, parent].
+	var piv := {}
+	for pv in def.get("pivots", []):
+		var part := look.find_child(str(pv[1]), true, false) as Node3D
+		if part == null:
+			continue
+		var at3 := Vector3(float(pv[2][0]), float(pv[2][1]), float(pv[2][2]))
+		var holder2 := Node3D.new()
+		var up: Node3D = part.get_parent()
+		var base := Vector3.ZERO
+		if str(pv[3]) != "" and piv.has(str(pv[3])):
+			up = piv[str(pv[3])][0]
+			base = piv[str(pv[3])][1]
+		up.add_child(holder2)
+		holder2.position = at3 - base
+		part.reparent(holder2, false)
+		part.position = -at3
+		piv[str(pv[0])] = [holder2, at3]
+	if not piv.is_empty():
+		cr["piv"] = piv
+		var bnode: Node3D = null
+		if def.has("body_node"):
+			bnode = look.find_child(str(def.body_node), true, false) as Node3D
+		if bnode != null:
+			cr["body_node"] = bnode
+	if not pop.is_empty():
+		_critter_place(cr, 0.0, 0.0)
+	critters.append(cr)
+
+
+## The pop's place: `out` 0 (in its hole) .. 1 (out), and the punch's lunge on top.
+## THE BIG BUG'S MOTION (note 193, the maker's contract): the butt: his head turns about +z to -25 degrees (rears
+## back, 0.25 s), then to +15 (0.12 s) as he slides 6 cm forward, then back to 0 (0.25 s); idle: his body breathes
+## (1.5% in y), his head nods (3 degrees), his antennae twitch (12), and now and then his paw scrapes (-20) with a
+## snort. [his slide forward, m]
+func _critter_bug(cr: Dictionary, since: float, delta: float) -> float:
+	var piv: Dictionary = cr.piv
+	cr.phase = fposmod(float(cr.phase) + delta, 1000.0)
+	var ph := float(cr.phase)
+	var head := 0.0
+	var slide := 0.0
+	if since < 0.25:
+		head = -25.0 * _ease(since / 0.25)
+	elif since < 0.37:
+		var k := (since - 0.25) / 0.12
+		head = lerpf(-25.0, 15.0, _ease(k))
+		slide = 0.06 * _ease(k)
+	elif since < 0.62:
+		var k := (since - 0.37) / 0.25
+		head = lerpf(15.0, 0.0, _ease(k))
+		slide = 0.06 * (1.0 - _ease(k))
+	else:
+		head = 3.0 * sin(ph * 1.3)
+	if piv.has("head"):
+		(piv.head[0] as Node3D).rotation.z = deg_to_rad(head)
+	for k2 in ["ant_n", "ant_f"]:
+		if piv.has(k2):
+			(piv[k2][0] as Node3D).rotation.z = deg_to_rad(12.0 * sin(ph * (7.0 if k2 == "ant_n" else 5.3)) * (0.5 + 0.5 * sin(ph * 0.9)))
+	if piv.has("paw"):
+		# now and then (every 6 to 9 s) the paw scrapes, to -20 and back over 0.6 s, with a snort
+		var next := float(cr.get("scrape_at", ph + 4.0))
+		if not cr.has("scrape_at"):
+			cr["scrape_at"] = next
+		var into := ph - next
+		var paw := 0.0
+		if into >= 0.0 and into < 0.6:
+			paw = -20.0 * sin(into / 0.6 * PI)
+			if not bool(cr.get("snorted", false)):
+				cr["snorted"] = true
+				if peak.player != null and peak.player_at().distance_to(cr.at) < 25.0:
+					peak.audio.play("bellows_whoosh", cr.at, -8.0, 0.6)
+		elif into >= 0.6:
+			cr["scrape_at"] = ph + randf_range(6.0, 9.0)
+			cr["snorted"] = false
+		(piv.paw[0] as Node3D).rotation.z = deg_to_rad(paw)
+	if cr.has("body_node"):
+		var bn: Node3D = cr.body_node
+		bn.scale = Vector3(1.0, 1.0 + 0.015 * sin(ph * 1.6), 1.0)
+	return slide
+
+
+## A pop's `rest` [x, y, z] (the maker's contract for aguas_presa_frog: its offset from the hole's centre while it
+## hides: (-1.5, 0, 0) in a bore, (0, -0.72, -0.5) behind a thin wall with an eye and a lid showing) is slid to
+## (0, 0, 0) to come out (x mirrored for a critter facing west); or the older `axis` and `out`.
+func _critter_place(cr: Dictionary, out: float, lunge: float) -> void:
+	var pop: Dictionary = cr.pop
+	var mv: Node3D = cr.mover
+	var face := float(cr.face)
+	var dist := float(pop.get("out", 0.5))
+	var hide := Vector3.ZERO
+	if pop.has("rest"):
+		var r: Array = pop.rest
+		hide = Vector3(float(r[0]) * face, float(r[1]), float(r[2]))
+	elif not pop.is_empty():
+		hide = Vector3(0.0, 0.0, -dist) if str(pop.get("axis", "x")) == "z" else Vector3(-dist * face, 0.0, 0.0)
+	var strike := Vector3.ZERO
+	if cr.has("fist"):
+		(cr.fist as Node3D).position = (cr.fist_at as Vector3) + Vector3(lunge, 0.0, 0.0)  # (the model's own +x; mirrored with it)
+	else:
+		strike = Vector3(face * lunge, 0.0, 0.0)
+	mv.position = hide * (1.0 - out) + strike
+	# a touch bigger while it strikes, so it reads from the camera
+	var big := 1.0 + float((cr.def as Dictionary).get("swell", 0.0)) * clampf(lunge / maxf(0.01, float((cr.def as Dictionary).get("lunge", 0.18))), 0.0, 1.0)
+	mv.scale = Vector3.ONE * big
+	mv.visible = pop.is_empty() or pop.has("rest") or out > 0.02
+
+
+func _tick_critters(delta: float) -> void:
+	var c := peak.player
+	var t := peak.clock
+	var live := c != null and c.state == Climber.State.LIVE and c.knockout_left <= 0.0
+	for cr: Dictionary in critters:
+		if not bool(peak._area_active.get(cr.area, true)):
+			continue
+		var def: Dictionary = cr.def
+		var since := t - float(cr.t)
+		var cool := since >= float(def.get("cool", 1.5))
+		# its motion: popped out, the punch's lunge, back in; or, for one that stands, its breath
+		var pop: Dictionary = cr.pop
+		var pt := float(pop.get("t", 0.12))
+		var out := 0.0
+		var lunge := 0.0
+		if since < pt:
+			out = _ease(since / maxf(0.01, pt))
+		elif since < pt + CRITTER_PUNCH_S:
+			out = 1.0
+			var k := (since - pt) / CRITTER_PUNCH_S
+			lunge = float(def.get("lunge", 0.18)) * sin(clampf(k * 2.2, 0.0, 1.0) * PI * 0.5) * (1.0 - smoothstep(0.6, 1.0, k))
+		elif since < pt + CRITTER_PUNCH_S + CRITTER_BACK_S:
+			out = 1.0 - _ease((since - pt - CRITTER_PUNCH_S) / CRITTER_BACK_S)
+		if pop.is_empty() and cr.has("piv"):
+			lunge = _critter_bug(cr, since, delta)
+		elif pop.is_empty():
+			# (a big bug: he rears back, then butts: a turn of his look about his foot, back and forth)
+			var rear := 0.0
+			if since < 0.5:
+				var k2 := since / 0.5
+				rear = -0.22 * sin(clampf(k2 * 2.0, 0.0, 1.0) * PI * 0.5) * (1.0 - k2) + 0.12 * sin(k2 * PI) * float(k2 > 0.35)
+				lunge = float(def.get("lunge", 0.25)) * sin(clampf((k2 - 0.3) / 0.4, 0.0, 1.0) * PI)
+			(cr.mover as Node3D).rotation.z = rear * -float(cr.face)
+			# breathing, between times
+			cr.phase = fposmod(float(cr.phase) + delta * 1.6, TAU)
+			(cr.look as Node3D).position.y = 0.012 * sin(float(cr.phase))
+		_critter_place(cr, out, lunge)
+		if not live or not cool:
+			continue
+		# what sets it off
+		var hit := Vector2.INF
+		if pop.is_empty():
+			hit = _critter_touch(cr, c)
+		else:
+			hit = _critter_near(cr, c)
+		if not hit.is_finite():
+			continue
+		cr.t = t
+		var v := Peak.v2(def.get("v", [4.0, 1.5]))
+		var com_v := c.velocity()
+		c.release_all()
+		for l in c.limbs:
+			l.regrip = 0.45
+		for b: RigidBody3D in c.bodies.values():
+			b.linear_velocity += Vector3(v.x - com_v.x, v.y - com_v.y, 0.0)
+		if bool(def.get("ko", false)):
+			_ko_wait = 2.5
+			c.knock_out()
+			peak.audio.play("knock_out_bonk", hit, 3.0)
+		peak.audio.play(str(def.get("sound", "kick_thwack")), hit, 2.0, float(def.get("pitch", 1.0)))
+		peak.zones.burst(hit, "dust", 0.7, Vector2(signf(v.x), 1.0))
+		peak.cam_kick = maxf(peak.cam_kick, 0.3)
+		critter_hits += 1
+		last_critter = {"id": cr.id, "at": hit, "v": v, "t": t, "ko": bool(def.get("ko", false))}
+
+
+## A frog's trigger: the climber's piece nearest its hole, if one is within `near` (and in its `zone`).
+func _critter_near(cr: Dictionary, c: Climber) -> Vector2:
+	var def: Dictionary = cr.def
+	var near := float(def.get("near", CRITTER_NEAR))
+	var zone: Array = def.get("zone", [])
+	var best := Vector2.INF
+	var bd := near
+	for b: RigidBody3D in c.bodies.values():
+		var p := peak.local_of(Climber.pos2(b))
+		if not zone.is_empty() and not Peak.rect_has(zone, p):
+			continue
+		var d := p.distance_to(cr.at)
+		if d <= bd:
+			bd = d
+			best = p
+	return best
+
+
+## A big bug's: any of the climber's pieces within `pad` of his box.
+func _critter_touch(cr: Dictionary, c: Climber) -> Vector2:
+	var pad := float((cr.def as Dictionary).get("pad", 0.12))
+	var lo: Vector2 = (cr.at as Vector2) + (cr.lo as Vector2) - Vector2(pad, pad)
+	var hi: Vector2 = (cr.at as Vector2) + (cr.hi as Vector2) + Vector2(pad, pad)
+	for b: RigidBody3D in c.bodies.values():
+		var p := peak.local_of(Climber.pos2(b))
+		if p.x >= lo.x and p.x <= hi.x and p.y >= lo.y and p.y <= hi.y:
+			return p
+	return Vector2.INF
 
 
 # ---------------------------------------------------------------- holds with behaviours

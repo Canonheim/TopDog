@@ -779,7 +779,7 @@ class Area:
 
     def critter(self, cid, x, y, model=None, v=(4.0, 1.5), ko=False, cool=1.5, face=1, z=0.0, scale=1.0, flip=None,
                 near=None, zone=None, pop=None, shapes=None, kind="slime", pad=None, lunge=None, sound=None, pitch=None,
-                swell=None):
+                swell=None, pivots=None, body_node=None):
         """A PLACED THING THAT ANSWERS A TOUCH (notes 176, 193): at (x, y) (its model's origin: its foot, or its
         hole's mouth), it throws the whole climber at v (m/s; every grip let go), knocked out if ko, then rests
         `cool` s. face: the way it punches (+1 east, -1 west; its model mirrored for -1 unless flip says).
@@ -818,6 +818,10 @@ class Area:
             c["pitch"] = _f(pitch)
         if swell is not None:
             c["swell"] = _f(swell)  # (it grows by this share while it strikes: 0.12 is 12%)
+        if pivots:
+            c["pivots"] = [[p[0], p[1], [_f(v) for v in p[2]], p[3]] for p in pivots]  # [name, node, its pivot, parent]
+        if body_node:
+            c["body_node"] = body_node
         self.critters.append(c)
         return c
 
@@ -843,14 +847,24 @@ class Area:
                             face=face, z=0.0 if z is None else z, scale=scale, near=near, zone=zone,
                             pop=pop, sound="kick_thwack", pitch=1.3, lunge=lunge, swell=swell, **kw)
 
-    def big_bug(self, bid, x, y, model, w=2.0, h=1.4, face=-1, v=(7.0, 2.0), cool=1.0, z=0.0, pad=0.12, **kw):
-        """A BIG BUG THAT HEAD-BUTTS (note 193, the garden's east end): standing at (x, y) (his feet's middle),
-        w long and h tall at the shoulder, facing `face` (-1 west). Solid and slick, his back no hold; touch him
-        (any piece within `pad` of his box, from the front, the top or behind) and he rears back and butts you
-        `face`-wards at |v| (west and up), not knocked out; one butt, then `cool` s."""
-        body = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, h * 0.75), (w * 0.3, h), (-w * 0.3, h), (-w / 2, h * 0.75)]
+    BIG_BUG_OUTLINE = [(-1.22, 0.0), (-1.56, 1.29), (-1.49, 1.39), (0.42, 1.47), (0.84, 1.36), (1.09, 1.07), (1.15, 0.0)]
+    BIG_BUG_PIVOTS = [["head", "jardin_big_bug_head", [-0.66, 0.78, 0.0], ""],
+                      ["ant_n", "jardin_big_bug_antenna_n", [-1.18, 0.66, 0.22], "head"],
+                      ["ant_f", "jardin_big_bug_antenna_f", [-1.18, 0.66, -0.22], "head"],
+                      ["paw", "jardin_big_bug_paw", [-0.44, 0.52, 0.24], ""]]
+
+    def big_bug(self, bid, x, y, model="jardin_big_bug", outline=None, face=-1, v=(7.0, 2.0), cool=1.0, z=0.0, pad=0.12,
+                pivots=None, **kw):
+        """A BIG BUG THAT HEAD-BUTTS (note 193, the garden's east end): the maker's `jardin_big_bug` (facing -x, its
+        origin on the floor under the middle of his shell) at (x, y), facing west. Solid and slick, his back no hold:
+        his touch outline is the maker's (BIG_BUG_OUTLINE, his own metres). Touch him (any piece within `pad` of his
+        box, from the front, the top or behind) and he rears back and butts you west at |v| and a little up, not
+        knocked out; one butt, then `cool` s. His head, antennae and paw turn on their pivots (BIG_BUG_PIVOTS):
+        the butt (head -25 then +15 degrees, a 6 cm slide) and his idle (breath, nods, twitches, a paw's scrape)."""
         return self.critter(bid, x, y, model=model, v=(abs(v[0]) * (1 if face >= 0 else -1), v[1]), ko=False, cool=cool,
-                            face=face, z=z, shapes=[body], pad=pad, lunge=0.3, sound="kick_thwack", pitch=0.7, **kw)
+                            face=face, z=z, shapes=[outline or self.BIG_BUG_OUTLINE], pad=pad, lunge=0.06, flip=False,
+                            pivots=pivots if pivots is not None else self.BIG_BUG_PIVOTS, body_node="jardin_big_bug_body",
+                            sound="kick_thwack", pitch=0.7, **kw)
 
     def breathe(self, model, near, nodes="jardin_pod_bladder_%d", lips="jardin_pod_lip_%d", count=5,
                 phases=(0.5, 1.5, 0.0, 1.0, 2.0), period=2.5, fill_t=1.6, blow_t=1.78, lip_back=2.1, puff_at=1.62,
