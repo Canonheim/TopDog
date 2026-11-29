@@ -22,8 +22,21 @@ const ROPE_MASS := {"rope": 0.3, "chain": 0.5, "vine": 0.3, "cable": 0.5, "banne
 const PLANK_MASS := 7.2  # a bridge's planks are stood on, not swung on: as they were
 const ROPE_DAMP := 0.03
 const ROPE_SPIN_DAMP := 0.15
-const ROPE_REACH := 0.3  # m: the steered hand or foot, its button held, this near a rope, takes it (as LEVER_TAKE)
-const ROPE_LET_GO_S := 0.25  # s after letting go of a rope before that hand takes anything again
+const ROPE_REACH := 0.2  # m: a free hand or foot this near a rope's line is touching it, and takes it
+## THE TETHER (playtest three, notes 149 and 165). ROPE_BRAKE: the most speed AWAY from the rope's
+## top that is taken off a tick, as a slowing (m/s2): hanging and swinging it is all of it, at once;
+## a fall caught on a rope is stopped in a few ticks, not in one. ROPE_CREEP: how fast what has
+## gone past the rope's length is brought back (m/s): moved, never thrown.
+const ROPE_BRAKE := 150.0
+## NOTHING THROWS: hanging by ropes alone, the body goes TOWARD the rope's top at a climbing pace at
+## most (ROPE_RISE, m/s), and at ROPE_RISE_SLACK once its middle is within ROPE_RISE_ROOM of its
+## highest grip (a rope cannot push: a body that rises past its grip was thrown). Across the rope,
+## the swing, it goes as fast as it likes.
+const ROPE_RISE := 1.5
+const ROPE_RISE_SLACK := 0.4
+const ROPE_RISE_ROOM := 0.5
+static var rope_tether := true  # (the rope bench's "--no-tether": the ropes as they were, to measure against)
+const ROPE_CREEP := 1.2
 const ROPE_TONE := {"rope": "#C9A36A", "chain": "#B5532A", "vine": "#7FA04A", "cable": "#B9B2A6", "banner": "#C9A36A",
 	"thread": "#C3A6EE"}  # (thread: the crystal cave's grown threads of lilac crystal, page 3.3; a chain's weight)
 const BOARD_S := 0.7  # in the cart this long and it rolls
@@ -396,6 +409,8 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		var mv: Dictionary = movers[str(def.anchor)]
 		prev = mv.nodes[0]
 		prev_local = Vector3(top.x - (mv.home as Vector2).x, top.y - (mv.home as Vector2).y, 0)
+	var hang_body: PhysicsBody3D = prev  # what the rope's top is pinned to, and where on it (THE TETHER)
+	var hang_local := prev_local
 	var joints: Array = []
 	var dir := (end - top).normalized() if both else Vector2(0, -1)
 	var step := (end - top) / float(n) if both else Vector2(0, -seg)
@@ -555,6 +570,8 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		joints.append(j)
 	ropes.append({"id": str(def.id), "segs": segs, "bob": bob, "joints": joints, "area": str(a.id), "kind": kind, "creak": 0.0,
 		"planks": planks, "seg_len": seg_len, "top": top, "reach": length + 2.0,
+		"hang_body": hang_body, "hang_local": hang_local, "far_body": _anchors[a.id] if both else null, "far_local": Vector3(end.x, end.y, 0),
+		"bob_top": Vector3(0, float((def.bob as Dictionary).h) * 0.5, 0) if bob != null else Vector3.ZERO,
 		"bell": str(def.get("bell", "")), "bell_mover": str(def.get("bell_mover", "")), "root": root, "wide": float(def.get("wide", 0.0))})
 
 
@@ -634,7 +651,7 @@ func on_player(c: Climber) -> void:
 	_last_grab.clear()
 	# NOTHING COLLIDES WITH A ROPE (Parker 11-12: "You should not have collision with ropes,
 	# only sticky hands and feet should grab them"): every piece passes through it, and a
-	# free hand or foot that comes within reach takes hold (_tick_rope_grabs). A bridge's
+	# free hand or foot that touches one takes hold (_tick_rope_grabs). A bridge's
 	# planks are the exception: feet stand on those.
 	for r in ropes:
 		for seg: RigidBody3D in r.segs:
@@ -695,6 +712,7 @@ func tick(delta: float) -> void:
 		if m.active:
 			_tick_mover(m, delta)
 	_tick_rope_grabs()
+	_tick_rope_tethers(delta)
 	_tick_bells(delta)
 	_tick_levers(delta)
 	_tick_winches()
@@ -1316,15 +1334,16 @@ func _frame_glyphs() -> void:
 			_shivered[i] = false
 
 
-## ROPES ARE HELD LIKE LEVERS (Parker 11-19: "I thought we changed ropes to only be held when
-## you were holding the button instead of the opposite normal rope being held when you are not
-## touching a button, making rope grabs like levers"). A hand or foot takes a rope only while its
-## button is down and it comes within reach, and lets go the moment the button comes up. (It
-## was the other way: any free limb, its button up, took a rope it touched, as it sticks to
-## rock.) A hand hanging on a rope keeps it while another button is pressed to move another limb:
-## KEEPING is the button. TAKING is the steered limb only (Parker 11-23: "only the steered limb
-## should grab"): a limb whose button is still down but is not the one being moved (the press
-## stack's active limb) no longer catches a rope it swings past.
+## ROPES ARE TAKEN BY TOUCH, LIKE THE WALLS (playtest three, note 165, Parker 11-28: "ropes must be
+## reworked again. They should be on the auto grab thing again like the walls, so a regression of
+## how hands connect with them, but still we need them not bouncing and flying around"). Any free
+## hand or foot (its button up, holding nothing) that touches a rope takes it and keeps it; press
+## that limb's button and it lets go, as it does of rock (Climber._tick_limb). Nothing collides with
+## a rope, so no contact says "touching": it is the end's distance to the rope's line (ROPE_REACH).
+## History: 11-19 to 11-23 a rope was held like a lever (only the steered limb, only while its
+## button was down); that is gone. What stops the bouncing is THE TETHER below, not the grab.
+## A ROPE BESIDE A MOVING THING WINS (note 151: "when it comes to a moving object and a rope, the
+## rope should be prioritized"): a free hand or foot stuck to a mover lets it go for a rope it touches.
 func _tick_rope_grabs() -> void:
 	var c := peak.player
 	if c == null or c.state != Climber.State.LIVE or c.knockout_left > 0.0 or c.sinking:
@@ -1332,19 +1351,14 @@ func _tick_rope_grabs() -> void:
 	var com := peak.local_of(c.centre_of_mass())
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
-		var down: bool = c.driver != null and c.driver.held(i)
-		if l.grab_other != null:
-			if not down and _is_rope_seg(l.grab_other):
-				c.release(i)  # the button came up: let go
-				l.regrip = ROPE_LET_GO_S
-			continue
-		if not down or i != c.active_limb() or float(l.regrip) > 0.0:
+		if bool(l.held) or float(l.regrip) > 0.0:
+			continue  # (a limb being steered sticks to nothing, a rope included)
+		if l.grab_other != null and not _is_mover_body(l.grab_other):
 			continue
 		var end: RigidBody3D = c.bodies[l.def.end]
 		var p := Vector2(end.global_position.x, end.global_position.y)
 		var best: RigidBody3D = null
 		var best_d := ROPE_REACH
-		var best_reach := ROPE_REACH
 		for r in ropes:
 			if bool(r.planks) or not bool(peak._area_active.get(r.area, true)):
 				continue
@@ -1364,8 +1378,139 @@ func _tick_rope_grabs() -> void:
 					best_d = d
 					best = seg
 		if best != null:
+			if l.grab_other != null:
+				c.release(i)  # (the mover, for the rope)
 			c.attach(i, best)
 			peak.audio.play("rope_creak", peak.local_of(p), -4.0)
+
+
+## A mover's own body (a platform, a cart, a gear, a counterweight): what a rope beside it beats.
+func _is_mover_body(o: Object) -> bool:
+	if o == null or not is_instance_valid(o):
+		return false
+	for id in movers:
+		if (movers[id].nodes as Array).has(o):
+			return true
+	return false
+
+
+## THE TETHER: A ROPE DOES NOT STRETCH (playtest three, note 149, Parker 11-28: "ropes are weirdly
+## springy, they should not stretch and launch you"; note 165: "we need them not bouncing and flying
+## around"). A rope is a string of half-metre pieces of 0.3 kg pinned end to end, and the climber on
+## it weighs 22 kg. The solver cannot hold pins between pieces that light under a load that heavy:
+## they pull apart, the rope stretches like a bungee, and gives the stretch back as a throw. (The
+## pieces are light on purpose, note 20: so rope and climber swing as one pendulum.)
+## So the length is held here, every tick, outside the solver. Each hand or foot on a rope may be
+## no further from the rope's top than the rope's own length to where it holds. Past that:
+##   - the speed AWAY from the top is taken off (ROPE_BRAKE), and never given back: nothing is
+##     stored, so nothing throws;
+##   - what has gone past is brought back at ROPE_CREEP, moved, not pushed.
+## Both are done to the WHOLE climber as one (every piece the same), so its limbs keep their own
+## swing about the grip; when something that is not a rope also holds it (rock, a mover), only the
+## gripping hand or foot is held to the length. A line strung between two points holds from both
+## ends. The weight on a rope's end is held the same way.
+func _tick_rope_tethers(dt: float) -> void:
+	if not rope_tether:
+		return
+	for r in ropes:
+		if bool(r.planks) or r.bob == null or (r.bob as RigidBody3D).freeze:
+			continue
+		var bob: RigidBody3D = r.bob
+		var lever := bob.global_basis * (r.bob_top as Vector3)
+		var at3 := bob.global_position + lever
+		var v3 := bob.linear_velocity + bob.angular_velocity.cross(lever)
+		_tether([bob], Vector2(at3.x, at3.y), Vector2(v3.x, v3.y), _rope_end(r, false), float(r.seg_len) * (r.segs as Array).size(), dt)
+	var c := peak.player
+	if c == null or c.removed or c.state != Climber.State.LIVE:
+		return
+	var holds: Array = []  # [the end piece, the rope, the length from its top to the hold]
+	var fixed := false
+	for l: Dictionary in c.limbs:
+		var o = l.grab_other
+		if o == null or not is_instance_valid(o):
+			continue
+		var hold: Array = _rope_hold(o, c.bodies[l.def.end])
+		if hold.is_empty():
+			fixed = true  # (rock, a mover, a crank: the body stays where that has it)
+		else:
+			holds.append(hold)
+	if holds.is_empty():
+		return
+	var whole: Array = c.bodies.values()
+	var highest: Array = holds[0]
+	for hold: Array in holds:
+		var end: RigidBody3D = hold[0]
+		var r: Dictionary = hold[1]
+		var along: float = hold[2]
+		var moved: Array = [end] if fixed else whole
+		_tether(moved, Climber.pos2(end), Vector2(end.linear_velocity.x, end.linear_velocity.y), _rope_end(r, false), along, dt)
+		if r.far_body != null:
+			_tether(moved, Climber.pos2(end), Vector2(end.linear_velocity.x, end.linear_velocity.y), _rope_end(r, true), float(r.seg_len) * (r.segs as Array).size() - along, dt)
+		if (end as RigidBody3D).global_position.y > (highest[0] as RigidBody3D).global_position.y:
+			highest = hold
+	if fixed or (highest[1] as Dictionary).far_body != null:
+		return
+	# NOTHING THROWS (see ROPE_RISE): the body's speed toward the top of the rope its highest grip is on.
+	var com := c.centre_of_mass()
+	var top := _rope_end(highest[1], false)
+	var up := top - com
+	if up.length() < 0.2:
+		return
+	up = up.normalized()
+	var rise := c.velocity().dot(up)
+	var room := (highest[0] as RigidBody3D).global_position.y - com.y
+	var most := lerpf(ROPE_RISE_SLACK, ROPE_RISE, smoothstep(0.0, ROPE_RISE_ROOM, room))
+	if rise > most:
+		var off := Vector3(up.x, up.y, 0.0) * (most - rise)
+		for b: RigidBody3D in whole:
+			b.linear_velocity += off
+
+
+## Where a rope is hung from, now (its top; `far`: the other end of a line strung between two points).
+func _rope_end(r: Dictionary, far: bool) -> Vector2:
+	var body: Node3D = r.far_body if far else r.hang_body
+	var at := body.to_global(r.far_local if far else r.hang_local)
+	return Vector2(at.x, at.y)
+
+
+## If `o` is a hanging rope's piece (or the weight on its end): [the end piece holding it, the rope,
+## how much rope there is from the rope's top to where it is held]. Else empty.
+func _rope_hold(o: Object, end: RigidBody3D) -> Array:
+	for r in ropes:
+		if bool(r.planks):
+			continue
+		var seg_len: float = r.seg_len
+		if o == r.bob:
+			var top3 := (o as RigidBody3D).to_global(r.bob_top)
+			return [end, r, seg_len * (r.segs as Array).size() + Vector2(top3.x, top3.y).distance_to(Climber.pos2(end))]
+		var k := (r.segs as Array).find(o)
+		if k >= 0:
+			# (a piece's own +y end is its upper one, pinned to the piece above)
+			var y := clampf((o as RigidBody3D).to_local(end.global_position).y, -seg_len * 0.5, seg_len * 0.5)
+			return [end, r, seg_len * k + seg_len * 0.5 - y]
+	return []
+
+
+func _tether(moved: Array, at: Vector2, v: Vector2, top: Vector2, length: float, dt: float) -> void:
+	var out := at - top
+	var dist := out.length()
+	if dist <= length or dist < 0.001:
+		return
+	out /= dist
+	var away := v.dot(out)
+	var brake := -minf(away, ROPE_BRAKE * dt) if away > 0.0 else 0.0
+	var over := dist - length
+	var back := -minf(over, ROPE_CREEP * dt) if over > 0.002 else 0.0
+	if brake == 0.0 and back == 0.0:
+		return
+	var dv := Vector3(out.x, out.y, 0.0) * brake
+	var dp := Vector3(out.x, out.y, 0.0) * back
+	for b: RigidBody3D in moved:
+		if brake != 0.0:
+			b.linear_velocity += dv
+		if back != 0.0:
+			b.global_position += dp
+			Climber.sync_server(b)
 
 
 ## THE SLAM AT THE END OF THE LINE (Parker 11-19: "make it so when the minecart hits the end

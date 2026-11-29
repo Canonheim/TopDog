@@ -4098,10 +4098,7 @@ func _run_peak() -> void:
 	var seg: RigidBody3D = rope.segs[rope.segs.size() - 2]
 	var c := _peak_climber(pk, -70, 6)
 	_free(c)
-	# (Ropes are held like levers, Parker 11-19: the hand keeps the rope only while its button is
-	# down. Pressed first, then put on the rope, so the press does not let go of it.)
-	(c.driver as Drivers.ScriptDriver).set_limb(0, true)
-	await pticks(pk, 1)
+	# (Ropes are taken by touch and kept with no button held, like the walls: playtest three, note 165.)
 	_put_hand(c, 0, Vector2(seg.global_position.x, seg.global_position.y))
 	c.attach(0, seg)
 	await psec(pk, 4.0)
@@ -4114,8 +4111,10 @@ func _run_peak() -> void:
 	var x0 := c.centre_of_mass().x
 	var swing := 0.0
 	for i in int(5.0 * hz):
-		var chest: RigidBody3D = c.bodies["chest"]
-		var v := Vector2(chest.linear_velocity.x, chest.linear_velocity.y)
+		# (The whole body's speed, as the rope bench times its pushes: a thrown leg jerks the chest about, and
+		# timed by the chest the pushes went back and forth with it. Since playtest three's notes 149 and 165
+		# a moving limb's sideways pull is no longer handed to the grip on the rope, which had hidden that.)
+		var v := c.velocity()
 		d.set_limb(3, true, Vector2(1 if v.x >= 0.0 else -1, 0))
 		pk.tick(1.0 / hz)
 		await get_tree().physics_frame
@@ -4425,44 +4424,64 @@ func _run_peakrope() -> void:
 	var spot := pk.local_of(Climber.pos2(seg))
 	var c := _peak_climber(pk, spot.x + 0.6, spot.y - 0.6)
 	var d: Drivers.ScriptDriver = c.driver
+	var tps := float(Engine.physics_ticks_per_second)
 	await pticks(pk, 2)
 	_free(c)
-	for l in c.limbs:
-		l.regrip = 0.0
-	var free_took := false
-	for i in int(0.4 * Engine.physics_ticks_per_second):
-		_put_hand(c, 1, Climber.pos2(seg))
-		await pticks(pk, 1)
-		free_took = free_took or c.limbs[1].grab_other == seg or (segs.has(c.limbs[1].grab_other))
-	t("peak rope: a hand whose button is up does not take the rope it touches", not free_took)
-	var held_took := false
-	for i in int(0.6 * Engine.physics_ticks_per_second):
+	# ROPES ARE TAKEN BY TOUCH, LIKE THE WALLS (playtest three, note 165, Parker 11-28: "They should be on the
+	# auto grab thing again like the walls"). A hand being steered (its button down) sticks to nothing.
+	c.limbs[1].regrip = 0.0
+	var steered_took := false
+	for i in int(0.4 * tps):
 		d.point_limb(1, true, Climber.pos2(seg))
 		_put_hand(c, 1, Climber.pos2(seg))
 		await pticks(pk, 1)
-		if segs.has(c.limbs[1].grab_other):
-			held_took = true
-			break
-	t("peak rope: a hand whose button is held takes the rope", held_took, "the hand %.2f m from the rope" % Climber.pos2(seg).distance_to(c.limb_end(1)))
-	await pticks(pk, 30)
-	var kept: bool = segs.has(c.limbs[1].grab_other)
-	t("peak rope: it keeps the rope while the button stays held", kept)
-	# STILL IN CONTROL (Parker 11-20: "you seem to lose all power with the hand that grabbed it"): the hand on the
-	# rope, steered down, pulls the body up past it.
-	var hand: RigidBody3D = c.bodies[c.limbs[1].def.end]
-	var chest: RigidBody3D = c.bodies["chest"]
-	var d0 := chest.global_position.y - hand.global_position.y
-	var moved := 0.0
-	for i in int(0.8 * Engine.physics_ticks_per_second):
-		d.point_limb(1, true, Climber.pos2(chest) + Vector2(0.0, -1.2))
-		await pticks(pk, 1)
-		moved = maxf(moved, absf((chest.global_position.y - hand.global_position.y) - d0))
-	t("peak rope: the hand on the rope still has its power (steered, it moves the body about it)", moved > 0.25 and segs.has(c.limbs[1].grab_other), "the chest moved %.2f m against the hand" % moved)
+		steered_took = steered_took or segs.has(c.limbs[1].grab_other)
+	t("peak rope: a hand being steered (its button down) does not take the rope it touches", not steered_took)
+	# The button up, on the rope: it takes it, and keeps it.
 	d.set_limb(1, false)
+	var free_took := false
+	for i in int(0.4 * tps):
+		_put_hand(c, 1, Climber.pos2(seg))
+		await pticks(pk, 1)
+		if segs.has(c.limbs[1].grab_other):
+			free_took = true
+			break
+	t("peak rope: a free hand that touches the rope takes it", free_took, "the hand %.2f m from the rope" % Climber.pos2(seg).distance_to(c.limb_end(1)))
+	await pticks(pk, 60)
+	t("peak rope: it keeps the rope with no button held", segs.has(c.limbs[1].grab_other))
+	# THE TETHER (notes 149, 165: "ropes are weirdly springy, they should not stretch and launch you"): hanging,
+	# then thrown down hard, the hand is never far past the rope's own length to it, and nothing throws it back.
+	var hand: RigidBody3D = c.bodies[c.limbs[1].def.end]
+	var top: Vector2 = pk.things._rope_end(r, false)
+	await pticks(pk, int(2.0 * tps))
+	var hold: Array = pk.things._rope_hold(c.limbs[1].grab_other, hand)
+	var hang_over := 0.0
+	if not hold.is_empty():
+		for i in int(1.0 * tps):
+			await pticks(pk, 1)
+			hold = pk.things._rope_hold(c.limbs[1].grab_other, hand)
+			if hold.is_empty():
+				break
+			hang_over = maxf(hang_over, pk.things._rope_end(r, false).distance_to(Climber.pos2(hand)) - float(hold[2]))
+	t("peak rope: hanging by one hand, the rope does not stretch", not hold.is_empty() and hang_over < 0.02, "%.1f cm past its length" % (hang_over * 100.0))
+	for body: RigidBody3D in c.bodies.values():
+		body.linear_velocity = Vector3(0.0, -4.0, 0.0)
+	var jolt_over := 0.0
+	var thrown := 0.0
+	for i in int(2.0 * tps):
+		await pticks(pk, 1)
+		hold = pk.things._rope_hold(c.limbs[1].grab_other, hand)
+		if hold.is_empty():
+			break
+		jolt_over = maxf(jolt_over, pk.things._rope_end(r, false).distance_to(Climber.pos2(hand)) - float(hold[2]))
+		thrown = maxf(thrown, c.velocity().y)
+	t("peak rope: thrown down on it at 4 m/s, it is caught within the rope's length and not thrown back", not hold.is_empty() and jolt_over < 0.12 and thrown < 0.8, "%.1f cm past its length, %.2f m/s back up" % [jolt_over * 100.0, thrown])
+	# Press that hand's button: it lets go, as it does of rock.
+	d.point_limb(1, true, Climber.pos2(hand) + Vector2(1.5, 0.0))
 	await pticks(pk, 3)
 	var let_go: bool = not segs.has(c.limbs[1].grab_other)
 	await pticks(pk, 12)
-	t("peak rope: the button up, it lets go (and does not take it straight back)", let_go and not segs.has(c.limbs[1].grab_other))
+	t("peak rope: its button pressed, it lets go (and stays off while steered)", let_go and not segs.has(c.limbs[1].grab_other))
 	# STILL PASSED THROUGH AFTER (Parker 11-21: ropes "freak out like crazy and make you fly around", "I keep
 	# colliding with them kinda"): on Jolt a grab's joint took away the rope's pass-through for the limb that held
 	# it, and the hand let go of from inside the rope was thrown out of it. tests/peak_rope_snap_probe.tscn has the numbers.
@@ -4472,35 +4491,38 @@ func _run_peakrope() -> void:
 	var touches := 0
 	for i in 36:
 		await pticks(pk, 1)
-		for b: RigidBody3D in c.bodies.values():
-			for o in b.get_colliding_bodies():
+		for body: RigidBody3D in c.bodies.values():
+			for o in body.get_colliding_bodies():
 				if segs.has(o):
 					touches += 1
 	t("peak rope: let go of, the rope still passes the hand through (no contacts after)", passes and touches == 0, "every piece passes it: %s, contacts %d" % [passes, touches])
-	# ONLY THE STEERED LIMB TAKES A ROPE (Parker 11-23: "only the steered limb should grab"): a hand whose button
-	# is still held while another limb is being moved (the press stack's active limb) passes the rope by.
-	_put_hand(c, 1, Climber.pos2(seg) + Vector2(1.5, 0.0))  # (away from it: pressed alone, it would be steered and take it)
-	d.set_limb(1, true)
-	d.set_limb(0, true)  # pressed in the same tick: the other hand (the lower index) is the steered one
-	await pticks(pk, 2)
-	for l in c.limbs:
-		l.regrip = 0.0
-	var unsteered_took := false
-	for i in int(0.4 * Engine.physics_ticks_per_second):
-		_put_hand(c, 1, Climber.pos2(seg))
-		await pticks(pk, 1)
-		unsteered_took = unsteered_took or segs.has(c.limbs[1].grab_other)
-	t("peak rope: a held hand that is not the steered limb does not take the rope", c.active_limb() == 0 and not unsteered_took, "steered limb %d, took it: %s" % [c.active_limb(), unsteered_took])
-	d.set_limb(0, false)  # the hand steered again (its button still down): it takes it
-	var steered_took := false
-	for i in int(0.6 * Engine.physics_ticks_per_second):
-		d.point_limb(1, true, Climber.pos2(seg))
-		_put_hand(c, 1, Climber.pos2(seg))
-		await pticks(pk, 1)
-		if segs.has(c.limbs[1].grab_other):
-			steered_took = true
+	# A ROPE BESIDE A MOVING THING WINS (note 151: "when it comes to a moving object and a rope, the rope should
+	# be prioritized"): a free hand stuck to a mover lets it go for a rope it touches.
+	d.clear()
+	_free(c)
+	var mover_body: Object = null
+	for id in pk.things.movers:
+		for node in pk.things.movers[id].nodes:
+			if node is PhysicsBody3D and not (node as Node).has_meta("no_weld") and ((node as CollisionObject3D).collision_layer & Climber.SOLID_MASK) != 0:
+				mover_body = node
+				break
+		if mover_body != null:
 			break
-	t("peak rope: steered again, that hand takes the rope", steered_took and c.active_limb() == 1, "steered limb %d" % c.active_limb())
+	if mover_body == null:
+		t("peak rope: the mountain has a mover to test the rope against", false)
+	else:
+		_put_hand(c, 1, Climber.pos2(seg) + Vector2(1.5, 0.0))
+		c.attach(1, mover_body)
+		var on_mover: bool = c.limbs[1].grab_other == mover_body
+		c.limbs[1].regrip = 0.0
+		var swapped := false
+		for i in int(0.4 * tps):
+			_put_hand(c, 1, Climber.pos2(seg))
+			await pticks(pk, 1)
+			if segs.has(c.limbs[1].grab_other):
+				swapped = true
+				break
+		t("peak rope: a hand on a moving thing lets it go for a rope it touches", on_mover and swapped, "on the mover first: %s" % on_mover)
 	d.clear()
 	c.remove()
 	pk.leave()
