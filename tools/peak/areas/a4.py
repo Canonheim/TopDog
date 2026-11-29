@@ -148,6 +148,9 @@ WALL_TOP = (-225.0, 333.0)
 A.solid([(-266.0, 288.0), (-246.0, 288.0), (-246.0, 301.5), (-229.5, 301.5), WALL_FOOT, WALL_TOP,
          (-266.0, 333.0)], "slime", skin="jardin_island")
 A.ledge(-266.0, -225.0, 333.6, "rock", t=0.6, skin="jardin_terrace")  # THE TERRACE: moss, 41 m of it. The catch under 4.7 and 4.8
+# Its mossy lip over the snail wall's top edge, as the terrace's skin draws it (down to 332.7, out to x -224.6): grip,
+# the dry edge you pull up onto from the top snail (note 194).
+A.solid([(-225.06, 332.7), (-224.6, 332.75), (-224.6, 333.0), (-225.0, 333.0)], "rock", skin="jardin_terrace")
 
 # ---------------------------------------------------------------- 4.2 Lianas (D3, miss S)
 # Four vines 5 m apart under the island, over the foot of the ramp. A fall lands on 4.1's floor
@@ -222,9 +225,10 @@ SNAIL_ROUND = 2.0 * (2.2 / 0.45 + 1.6)
 # THE TOP SNAIL STOPS SHORT OF THE LIP (note 194, Parker 11-28: "fix this clipping issue with the snail"): its
 # model's eye stalks stand 1.23 m over its point, so at the top of a 2.2 m crawl from 19.2 they went 1.07 m up into
 # the terrace's mossy lip (measured on the two meshes, in the snail's own depth). Its crawl is 19.2 to 20.2 now, the
-# stalks' tips 0.10 m under the lip, and it goes slower, so its round is still SNAIL_ROUND: it meets snail 4 at the
-# bottom on the same beat (shells 2.3 m apart, as before). Its shell at the top to the terrace's corner: 1.81 m.
-SNAIL_RUN = [2.2, 2.2, 2.2, 2.2, 1.0]
+# stalks' tips 0.40 m clear of the lip and its corner (the Director's frames, 11-29: at 0.10 they still read as
+# touching it), and it goes slower, so its round is still SNAIL_ROUND: it meets snail 4 at the bottom on the same
+# beat (shells 2.3 m apart, as before). From its shell at the top, 1.82 m up to the terrace's mossy lip (below).
+SNAIL_RUN = [2.2, 2.2, 2.2, 2.2, 0.7]
 for i in range(5):
     s0 = 1.2 + 4.5 * i
     run = SNAIL_RUN[i]
@@ -238,11 +242,11 @@ for i in range(5):
         "phase": (SNAIL_ROUND / 2.0) * (i % 2)}, model="snail_wall")
 _s1 = (WALL_FOOT[0] + _u[0] * 3.4 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 3.4 + _n[1] * 0.7)  # snail 1's shell, at its top
 _s2 = (WALL_FOOT[0] + _u[0] * 5.7 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 5.7 + _n[1] * 0.7)  # snail 2's, at its bottom
-_s5 = (WALL_FOOT[0] + _u[0] * 20.2 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 20.2 + _n[1] * 0.7)  # snail 5's, at its top
+_s5 = (WALL_FOOT[0] + _u[0] * 19.9 + _n[0] * 0.7, WALL_FOOT[1] + _u[1] * 19.9 + _n[1] * 0.7)  # snail 5's, at its top
 A.challenge("4.5", "La Baba", (-228.0, 311.0), 3, "B",
             moves=[["reach", [-228.4, 312.3], [-228.57, 313.1]],
                    ["reach", [_s1[0] + _u[0] * 0.5, _s1[1] + _u[1] * 0.5], [_s2[0] - _u[0] * 0.5, _s2[1] - _u[1] * 0.5]],
-                   ["reach", [round(_s5[0], 3), round(_s5[1], 3)], [-225.0, 333.0]]])
+                   ["reach", [round(_s5[0], 3), round(_s5[1], 3)], [-224.8, 332.75]]])
 A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 
 # The east garden (y 318): where a fling off the giant mushroom's rim comes down if it goes wide.
