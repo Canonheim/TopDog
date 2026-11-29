@@ -713,6 +713,9 @@ func _critters() -> void:
 			["ant_f", "jardin_big_bug_antenna_f", [-1.18, 0.66, -0.22], "head"], ["paw", "jardin_big_bug_paw", [-0.44, 0.52, 0.24], ""]],
 		"body_node": "jardin_big_bug_body"}, root)
 	await step(2)
+	for cr: Dictionary in pk.things.critters:
+		if str(cr.id).begins_with("probe_"):
+			print("PROBE critters: %s: its model %s, fist %s, pivots %s" % [cr.id, not (cr.look as Node).has_meta("standin") and (cr.look as Node).get_child_count() > 0, cr.has("fist"), (cr.get("piv", {}) as Dictionary).keys()])
 	# the frog: a climber walked up to 1.2 m of its hole
 	var res := {}
 	for case in [["frog", Vector2(4.0 + 1.2, 0.05), 1], ["frog_z", Vector2(-2.0 + 1.0, 0.05), 1], ["frog_z out of its step", Vector2(-2.0 + 1.3, 0.05), 0]]:
@@ -749,7 +752,9 @@ func _critters() -> void:
 	var bug := {}
 	for cr: Dictionary in pk.things.critters:
 		if cr.id == "probe_bug":
-			print("PROBE critters: the big bug's pivots: %s" % [(cr.get("piv", {}) as Dictionary).keys()])
+			print("PROBE critters: the big bug's pivots: %s, his body %s" % [(cr.get("piv", {}) as Dictionary).keys(), cr.has("body_node")])
+		if str(cr.id).begins_with("probe_frog"):
+			print("PROBE critters: %s's fist %s" % [cr.id, cr.has("fist")])
 	for case in [["walked into", Vector2(9.9, 0.05)], ["dropped on", Vector2(12.0, 1.7)]]:
 		await sec(1.5)
 		var c := spawn(case[1])
