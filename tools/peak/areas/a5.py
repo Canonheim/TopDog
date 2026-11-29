@@ -382,8 +382,8 @@ A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), r=2.0, teeth=14, t
          reset=12.0, kind="stone", disc_kind="wet", model="templo_engranaje", tooth_model="templo_engranaje_diente")
 A.solid([(-362.4, GEAR_Y - 0.22), (-312.8, GEAR_Y - 0.22), (-312.8, GEAR_Y + 0.22), (-362.4, GEAR_Y + 0.22)], "iron",
         ghost=True, z=(-1.6, -1.3), skin="templo_engranaje_riel")                       # the axle's slot in the back wall (to the doorway's west jamb: the reviewer, r1)
-A.solid([(-320.35, 449.75), (-319.65, 449.75), (-319.65, 451.0), (-320.35, 451.0)], "iron", ghost=True,
-        z=(-1.15, -0.75))                                                               # the censer's bracket, out of the wall
+A.solid([(-320.6, 449.4), (-319.4, 449.4), (-319.4, 450.15), (-320.6, 450.15)], "iron", ghost=True,
+        z=(-2.6, 0.1), skin="templo_censer_bracket")                                    # the censer's bracket, out of the wall
 A.ledge(-366.0, -362.3, 455.0, "stone", t=0.8, skin="templo_exit_ledge")               # XL: the exit ledge
 _ga = [(i + 0.5) * 360.0 / 14 for i in range(14)]   # the teeth's angles at rest
 
@@ -572,7 +572,8 @@ for _fx in (-360.0, -354.0, -348.0):
 # ---- cameras for the rest (the flings have their own above)
 A.cam((-374.5, 396, -366.5, 412), half_h=6.5)                # the pistons
 A.cam((-374.5, 412, -360, 434), half_h=7.5)                  # the gears
-A.cam((-312.8, 443, -309, 457), half_h=7.0, bias=(-2.0, 0.0))  # the chain
+A.cam((-312.8, 443, -309, 450.5), half_h=5.5, bias=(-2.0, 3.6))  # the balcony and the chain's foot: the gear's lowest teeth over the chain (the reviewer, w11)
+A.cam((-312.8, 450.5, -309, 457), half_h=5.5, bias=(-2.5, 1.5))  # up the chain: the gear beside you
 
 # ================================================================ the dress (the modelling run's)
 a5_dress.dress(A)
