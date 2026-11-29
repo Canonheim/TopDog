@@ -556,6 +556,9 @@ def dress(A):
     # the back wall now, over the gear's line.)
     for x in (-349.0, -343.0, -332.3, -325.3):
         torch(x, 456.2, UPPER_FACE)
+    # The gear's axle slot (the skin of a5.py's drawn-only slot): two cheeks of long stones, the near-black channel,
+    # its east stop set into the keeper's doorway's west jamb, three-course corbels back to the wall (reviewer PASS r2).
+    A.deco("templo_engranaje_riel", -337.6, 452.18, z=-1.45, size=(49.6, 1.56, 2.14), tone=STONE, skin=True)
     torch(-364.8, 457.0, UPPER_FACE)
 
     # ============================================================ 5.0 The frog's room
