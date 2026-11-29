@@ -368,10 +368,12 @@ A.cam((-251, 336, -229, 368), half_h=14.0, bias=(-2.0, 2.0))
 # (Scene review r2, 11-29: "the vines are still four straight gold poles at even spacing". A physics vine hangs
 # plumb, so each root is now two parts: its upper part a real hanging root, `jardin_root_hang` (it leans and kinks
 # once), coming down out of the roof at its own lean and length, and from its tip the vine you catch, down to its
-# foot over its eye. The spacings are 3.0, 3.5 and 3.3; the vines' x are where the eyes' rule wants them.)
-ESC_ROOTS = [-251.3, -254.3, -257.8, -261.1]  # each vine's x; its eye is 0.6 m east of it
-ESC_LEAN = [9.0, -7.0, 6.0, -10.0]  # each upper root's lean (deco rot, degrees; + its tip east of its top)
-ESC_SCALE = [0.33, 0.30, 0.36, 0.32]  # each upper root's scale (made 14 m long: 4.2 .. 5.0 m)
+# foot over its eye. The vines' x are where the eyes' rule wants them.)
+# (Scene review r3: the roots didn't read at the game camera and the spacing was near even. The upper roots are the
+# thicker `jardin_mother_root` now (one bend, a bulge low down), leaning harder; the spacings 2.9, 3.8 and 3.1.)
+ESC_ROOTS = [-251.3, -254.2, -258.0, -261.1]  # each vine's x; its eye is 0.6 m east of it
+ESC_LEAN = [12.0, -9.0, 8.0, -12.0]  # each upper root's lean (deco rot, degrees; + its tip east of its top)
+ESC_SCALE = [0.34, 0.31, 0.37, 0.33]  # each upper root's scale (made 14 m long: 4.3 .. 5.2 m)
 ESC_Y = [358.75, 358.45, 358.7, 358.6]  # each eye's height: about 2.4 m under the ledges
 ESC_R = [0.63, 0.55, 0.66, 0.58]  # each eye's size (0.6 is the kit's)
 ESC_FOOT = [2.5, 2.0, 2.6, 2.2]  # each root's foot, metres over its eye
@@ -382,7 +384,7 @@ for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
     _th = math.radians(ESC_LEAN[i])
     _tip_y = round(370.0 - _L * math.cos(_th), 3)
     _top_x = round(rx - _L * math.sin(_th), 3)
-    A.deco("jardin_root_hang", _top_x, 370.0, z=0.0, rot=ESC_LEAN[i], scale=ESC_SCALE[i], size=(0.99, 14.0, 0.8), tone="root")  # (origin: its top, in the roof)
+    A.deco("jardin_mother_root", _top_x, 370.0, z=0.0, rot=ESC_LEAN[i], scale=ESC_SCALE[i], size=(1.36, 14.0, 1.1), tone="root")  # (origin: its top, in the roof)
     A.rope("escuela_r%d" % i, (rx, _tip_y), round(_tip_y - (ey + ESC_FOOT[i]), 3), kind="vine")  # from the root's tip down to its foot over its eye
     A.puff(ex, ey, ESC_R[i], ep, respawn=4.0)
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
