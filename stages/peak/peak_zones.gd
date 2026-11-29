@@ -1796,6 +1796,7 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	if top_y - foot_y > 2.5 and spray:
 		var mist := _particles(Color("#EAF6FC"), 5.0, int(clampf(7.0 * density + 4.0, 5.0, 14.0)), 2.6)
 		(mist.material_override as StandardMaterial3D).albedo_color.a = 0.26
+		_fade_motes(mist, true)
 		mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		mist.emission_box_extents = Vector3(hw + 0.1, 0.12, 0.4)
 		mist.amount = int(clampf(float(mist.amount) * hw / 0.45, float(mist.amount), 40.0))
@@ -2105,6 +2106,7 @@ func _particles(c: Color, size: float, amount: int, life: float) -> CPUParticles
 	p.mesh = q
 	var m := _flat(c, 0.8)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true  # (a mote's colour ramp is its fade: note 190; white, its colour's own, with none)
 	if size >= 2.0:
 		m.albedo_texture = _puff()  # (mist, steam, cloud: a soft round puff, not a grey square)
 	p.material_override = m
@@ -2113,6 +2115,44 @@ func _particles(c: Color, size: float, amount: int, life: float) -> CPUParticles
 	p.preprocess = life
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
+
+
+## EVERY DRIFTING MOTE FADES IN AND OUT (note 190, Parker 11-28: "these white puffs in the air need to fade in and
+## out, not spawn in and out with no animation"): a mote comes in over the first MOTE_IN of its life and goes over
+## the last MOTE_OUT, at its kind's own strength in between (the colour ramp multiplies its colour: white there);
+## the big soft ones (mist, steam, clouds) also swell as they come and shrink a little as they go. A burst is born
+## whole and thins away at its end.
+const MOTE_IN := 0.2
+const MOTE_OUT := 0.3
+static var _ramps := {}
+
+
+static func _ramp(fade_in: bool) -> Gradient:
+	if not _ramps.has(fade_in):
+		var g := Gradient.new()
+		if fade_in:
+			g.offsets = PackedFloat32Array([0.0, MOTE_IN, 1.0 - MOTE_OUT, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		else:
+			g.offsets = PackedFloat32Array([0.0, 1.0 - MOTE_OUT, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		_ramps[fade_in] = g
+	return _ramps[fade_in]
+
+
+static var _swell: Curve = null
+
+
+func _fade_motes(p: CPUParticles3D, big: bool) -> void:
+	p.color_ramp = _ramp(true)
+	if big:
+		if _swell == null:
+			_swell = Curve.new()
+			_swell.add_point(Vector2(0.0, 0.6))
+			_swell.add_point(Vector2(MOTE_IN, 1.0))
+			_swell.add_point(Vector2(1.0 - MOTE_OUT, 1.0))
+			_swell.add_point(Vector2(1.0, 0.8))
+		p.scale_amount_curve = _swell
 
 
 ## A BURST: a puff of something at a point, once. One table for every kind the mountain
@@ -2157,6 +2197,7 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	fade.add_point(Vector2(0.25, 1.0))
 	fade.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = fade
+	p.color_ramp = _ramp(false)  # (and it thins away at its end, note 190)
 	p.position = Vector3(at.x, at.y, z)
 	peak.add_child(p)
 	p.emitting = true
@@ -2308,6 +2349,7 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		(p.material_override as StandardMaterial3D).albedo_texture = _dot()
 	if kind == "rain" or kind == "drips":
 		(p.mesh as QuadMesh).size = Vector2(0.03, 0.5 if kind == "rain" else 0.16)
+	_fade_motes(p, float(c[1]) >= 2.0)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(w * 0.5, h * 0.5, Peak.HALF * 1.5)
 	var vel: Vector3 = c[3]
