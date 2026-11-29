@@ -4,10 +4,10 @@ Parker, 11-28: "all notes first then a big change pass". The notes are in `PLAYT
 
 **State:**
 - 73 notes:
-  - **3 done:** 149, 151 and 165, the ropes, by the Top Dog session in 82678bd6. Not built, not played.
+  - **3 done:** 149, 151 and 165, the ropes, by the Top Dog session in 82678bd6. They're in build 0.3.157; Parker hasn't played them yet.
   - **2 superseded:** 182 by 184, and 196 by 198.
   - **68 to do.**
-- Main has 30-odd local commits, none pushed. Build 0.3.156 is the last build.
+- **Main:** Top Dog merged its grapple branch ("the soft bodies") into main, built 0.3.157 from it and pushed: GitHub is at d0df7efa. Main is 2 commits ahead of that, both of them this page and the notes page. The next build is 0.3.158 (read `net.gd` first).
 
 ## The rules for the run
 
@@ -178,7 +178,7 @@ Makers land into `kit/models` through `land.sh`; the course thread wires each on
 
 ### 5. Parker plays it
 
-- A build (0.3.157 or the next free number, read from `net.gd` first) is made on his word.
+- A build (0.3.158 or the next free number, read from `net.gd` first) is made on his word.
 - He plays it and gives notes.
 - A push happens only on his word.
 
@@ -186,7 +186,7 @@ Makers land into `kit/models` through `land.sh`; the course thread wires each on
 
 The Top Dog session (`local_1aca735b`) did the ropes (149, 151, 165) and has its own notes (`docs/PLAYTEST_NOTES_1128.md`): the VS announcer, the A button, and grappling on branch `grapple` in `Clod Things\TopDog-grapple`.
 
-Its answer on what it has in flight and which files it holds is being asked for now, and goes here before the run starts. The default until then: **climber.gd waits for the grapple branch to land on main** (208 and 219 go in after it), and nothing in the pass touches `ui3d/vs_card.gd` or the grapple files.
+Its answer on what it has in flight and which files it holds is being asked for now, and goes here before the run starts. **The grapple branch has since landed on main** (merge dda28a1a, build 0.3.157), so 208 and 219 go into climber.gd on top of it, once Top Dog confirms it isn't still editing that file. Until it answers, nothing in the pass touches `climber/climber.gd`, `ui3d/vs_card.gd` or the grappling code.
 
 ## Calls waiting for Parker (none blocks the start)
 
