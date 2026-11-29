@@ -179,7 +179,14 @@ for x0, x1, spans in (
         # chimney: it wears the cave's rock, `gruta_well_wall_west`, placed by a3_dress. The crystal cave's pass, 11-25:
         # drawn plain it was brown planks over half the screen on the chimney.)
         skin = "gruta_well_wall_west" if (x0, y0) == (-310.0, 176) else None
-        A.solid([(x0, y0), (xe, y0), (xe, y1), (x0, y1)], "wet", skin=skin)
+        top = [(xe, y1), (x0, y1)]
+        if (x0, y0) == (-294.0, 280):
+            # (its top runs under a4's diving-board sill: the fitted kit laid its pale ground cap along that open top
+            # edge, in front of the sill's face, and it showed as a white line under the great cap (note 199, scene
+            # review r2; found by COURSE-a4's line probe). peak_fit lays caps only on edges 1 m or longer, so the top
+            # is cut into four 0.75 m edges: the same solid, no cap.)
+            top = [(xe, y1), (-291.75, y1), (-292.5, y1), (-293.25, y1), (x0, y1)]
+        A.solid([(x0, y0), (xe, y0)] + top, "wet", skin=skin)
 # The cap over the well room (to the forge's wall line, x -291), open for the falls' shaft (note 147) through a THROAT,
 # x -299.8 .. -297.8, 10 m deep (494 .. 504), with a slick chamfer down to it from each of the shaft's walls. A body
 # sliding down a wall is turned into it, meets one of its sides and leaves it falling straight down, its middle at
