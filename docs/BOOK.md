@@ -1291,7 +1291,7 @@ If regular placements leave fewer than6icicles, retry half-size then quarter-siz
 
 Parker, after the 11-28 playtest with Dan: "we need help making the grappling better. 1, you can end up locking limbs with segments getting squished in between 2 separate climbers. 2, it just feels super wrong. See if you can make 2 person grappling feel better. Make it so it doesn't shake like crazy which happens sometimes. Make it so you can push people if you get momentum and if you hit them hard enough with force like from a fat jump you can even scrape them off the tower. Do all this in a branch so Dan and I can keep testing."
 
-**Where it lives:** branch `grapple`, worktree `Clod Things\TopDog-grapple` (cut from main b021c2b8, 0.3.156). Main is untouched. Not built, not pushed, not merged: all on Parker's word.
+**Where it lives:** written on branch `grapple` (worktree `Clod Things\TopDog-grapple`, cut from main b021c2b8). **MERGED INTO MAIN and pushed the same night** (Parker 11-28 22:05, asked how Dan should get it: "Merge into main and push"), with the ropes below and `GAME_VERSION` 0.3.157; build 0.3.157 exported to `builds\TopDog` from that commit (dda28a1a), not boot-checked (his word: "just run it stop trying to check"). The old grappling is main before this merge (37363e83). The battery sweep named under "Checked so far" is still owed.
 
 **What was wrong.**
 - Two live climbers met as hard solids in the engine's solver. A limb between another climber's arm and body, or between a climber and the tower, was squeezed with whatever the solver had.
