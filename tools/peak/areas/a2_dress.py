@@ -307,6 +307,13 @@ def dress(A):
     skin("aguas_cadenas_foot", -284.0, -265.5, 96.0, 120.7)
     skin("aguas_desague_mass", -294.0, -264.5, 125.6, 176.0)
     skin("aguas_charco_bed", -320.5, -284.0, 83.0, 113.0)
+    # (Round three, n170: this skin was made before note 146 cut the great falls' shaft through the pool's floor, so it
+    # drew rock across the shaft and the falls seemed to stop on a dark floor at 113. It is drawn twice now, each cut back
+    # to its own side: west of the shaft (notched away east of x -303) and east of it (cut level at x -297), so the falls
+    # run on down through the floor, as the rock is cut.)
+    skin("aguas_charco_bed", -320.5, -284.0, 83.0, 113.0)
+    A.decos[-2]["cut_notch"] = [-303.0, 113.05]
+    A.decos[-1]["cut_west"] = -297.0
     skin("aguas_charco_roof", -320.5, -306.0, 128.0, 176.0)
     skin("aguas_tail_bed", -380.0, -320.5, 83.0, 114.5)
     skin("aguas_flume_roof", -346.0, -320.5, 122.5, 176.0)
@@ -425,7 +432,9 @@ def dress(A):
     # through a teal valve wheel on its run back; two cast hangers from the roof carry it out over the drain, their
     # cradles under the pipe itself in the play plane (at z -1.4 they stood 1.2 m behind it: FLOAT).
     A.deco("aguas_filler_elbow", -229.5, 112.3, z=0.0, size=(0.82, 0.5, 4.64), tone="paint")
-    A.deco("valve_wheel", -229.10, 112.0, z=-1.6, scale=0.667, size=(0.9, 0.9, 0.2), tone="accent")
+    # (Round three, n163: on the run straight behind the elbow the wheel sat half hidden by the bend. It stands on the
+    # pipe's run near the wall now, its rim on the run's top, so it shows whole over the elbow.)
+    A.deco("valve_wheel", -229.10, 112.55, z=-3.9, scale=0.667, size=(0.9, 0.9, 0.2), tone="accent")
     for x in (-232.1, -234.9):
         A.deco("aguas_pipe_hanger", x, 112.3, z=0.0, size=(0.2, 3.3, 0.25), tone="iron")
     lantern(-246.0, 113.7, BRAZO_WALL)   # over the rungs you swim for
@@ -461,13 +470,8 @@ def dress(A):
     # side (-271.4 .. -268.6, springing 124.0), carried on down behind the hopper and the lower
     # pipe to the river's roof. Its outline: the chamber's, from x -272 to -255.6.
     A.deco("aguas_cadenas_back_wall", -263.8, T0C, z=-3.9, size=(18.9, 33.8, 0.6), tone="brick")  # (note 166: grown up behind its roof, carried on behind the seams; placed at its origin, not centred)
-    # The hopper's back half: riveted plates, dull green-black and wet, sloping to the lower
-    # pipe; two plates missing, the back wall's brick showing through.
-    A.deco("aguas_hopper_back", -264.7, 114.0, z=-2.43, size=(13.0, 6.7, 2.34), tone="iron")
-    # (THE MODEL FACES AWAY: all its faces and normals point to -z, so from the front the game drew none of it. It is
-    # turned half round about its up (`turn`, peak.gd _deco): it is a V, the same either way round, and its depth is
-    # even about its middle (z -1.17 .. 1.17), so it stands where it was placed. The model's own fix is its maker's.)
-    A.decos[-1]["turn"] = 180.0
+    # (The hopper's back half, aguas_hopper_back, is out, round three: turned round to face the camera, its riveted
+    # plates read from 2.5 as a big green card in ruled rows. The chamber's back wall shows behind the drain.)
     # The upper pipe's mouth: the back half of a heavy bolted flange round the hole in the roof,
     # the pug cast in it, and the riveted pipe's back half going on up (a pipe 5 m across round
     # the play plane: its back half runs from the play space to z -2.9).
@@ -519,7 +523,12 @@ def dress(A):
     # wet, up to where the mountain's well takes over (176), and the pale stone collar the
     # company put round its mouth, the back half of a 12 m ring.
     A.deco("aguas_well_back", -300.0, 128.0, z=-3.875, size=(13.0, 48.0, 5.25), tone="back3")
+    # (Round three, n166: the falls are see-through, and the collar's pale stone showed through them as a bar. It is
+    # drawn twice, each cut back to its side of the falls, x -303 and -297: where the water crosses, nothing pale.)
     A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.decos[-1]["cut_notch"] = [-303.0, 129.0]
+    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.decos[-1]["cut_west"] = -297.0
     # What has fallen: on a shelf of rock at the back of the pool, under the well, far behind
     # the barrels, a broken crystal point, a rotted mushroom cap, a carved block with a pug's
     # face and a coil of rope, all grey-blue and dim (one piece made for its place).
@@ -563,11 +572,10 @@ def dress(A):
     # What the ledge and the grating hang from.
     for x in (-348.45, -345.15, -323.85, -321.25):
         beam_end(x, 117.3 if x < -340 else 117.1, FLUME_WALL)
-    # (The beam ends are dropped by a2.py's clean-up, so the grating Q9 stood on nothing: note 171, round two, "the deck
-    # isn't tied to the background". Two of the catwalk's cast brackets out of the flume's back wall carry its east half,
-    # each under the deck's underside, 117.7; its west half stands on the boiler's setting.)
-    for x in (-344.75, -345.75):
-        A.deco("aguas_catwalk_bracket", x, 116.95, z=-1.725, size=(0.16, 0.75, 0.95), tone="iron")
+    # (The beam ends are dropped by a2.py's clean-up, so the grating Q9 stood on nothing: note 171, "the deck isn't tied
+    # to the background". Round two's two cast brackets read from the front as short hooks hanging on nothing; round three:
+    # a fourth of the flume's own pillars, bed to vault behind the grating's east end (as the three, z -1.8), carries it.)
+    A.deco("flume_pillar", -344.75, 114.5, z=-1.8, scale=1.143, size=(0.9, 7.0, 0.9), tone="brick")
     # Two lanterns on brackets out of the first and third pillars' sides, high, over the water.
     side_lantern(-335.07, 121.15, -1.8)
     side_lantern(-324.07, 121.45, -1.8)
