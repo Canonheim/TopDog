@@ -2739,7 +2739,17 @@ func _hang_rung(h: Dictionary, on: bool) -> bool:
 const SHARD_SIZE := Vector3(0.45, 0.6, 0.4)
 
 
-func _chunk_look(size: Vector3, col: Color, area: String) -> Node3D:
+## (note 175: a2's rusty catwalk breaks into the maker's aguas_catwalk_shard, made 0.42 x 0.30 x 0.54, scaled to
+## the chunk, as a9's ice breaks into its shard)
+const CATWALK_SHARD_SIZE := Vector3(0.42, 0.30, 0.54)
+
+
+func _chunk_look(size: Vector3, col: Color, area: String, kind := "") -> Node3D:
+	if area == "a2" and kind == "rusty":
+		var bit := LuchaKit.kit_model("aguas_catwalk_shard")
+		if bit != null:
+			bit.scale = size / CATWALK_SHARD_SIZE
+			return bit
 	if area == "a9":
 		var shard := LuchaKit.kit_model("glaciar_ice_shard")
 		if shard != null:
@@ -4389,7 +4399,7 @@ func _crumble(h: Dictionary) -> void:
 				bx.size = chunk
 				cs.shape = bx
 				rb.add_child(cs)
-				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area)))
+				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area), str(h.get("kind", ""))))
 				rb.position = Vector3(c.x, c.y, (float(half) - 0.5) * depth * 0.5)
 				rb.rotation = Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), randf_range(-0.5, 0.5))
 				rb.linear_velocity = Vector3(randf_range(-1.2, 1.2), randf_range(-0.4, 1.4), randf_range(-0.6, 0.6))

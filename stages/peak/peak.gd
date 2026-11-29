@@ -853,6 +853,8 @@ func _crack(sb: Node, piece: Node3D, pts: PackedVector2Array, z: float, kind: St
 	for stage in 2:
 		var mb := PeakMesh.new()
 		var count := clampi(int(long / (0.55 if stage == 0 else 0.3)), 2 if stage == 0 else 3, 14)
+		if stage == 0 and skinned and kind == "rusty":
+			count = 0  # (note 175: a skinned rusty hold's model is its rust; painted strokes at rest stood 13 mm proud of its face)
 		for k in count:
 			var at := (float(k) + rng.randf_range(0.25, 0.75)) / count * long
 			var steps := maxi(2, int(short / 0.12))
