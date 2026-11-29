@@ -361,13 +361,19 @@ A.cam((-251, 336, -229, 368), half_h=14.0, bias=(-2.0, 2.0))
 # eyes made it across once. Each eye's own root sets where you touch it, every time.)
 # (The first eye stands 1.6 m out from the spur so the climb back up its face passes it at 0.9 m and more, out of its
 # reach; a root knob on L7's west lip is the hand you lean out from to the first root.)
-ESC_Y = 358.6  # the four eyes' height: 2.4 m under the ledges
-ESC_ROOTS = [-251.2, -254.5, -257.8, -261.1]  # each root's x; its eye is 0.6 m east of it
+# (The frames, 11-29: four identical eyes at one height and four even poles read as made. Each eye its own size,
+# 0.55 .. 0.66 round (10% either side), and height, 358.45 .. 358.75; each root its own x (still 0.6 west of its
+# eye) and its own foot, 2.0 .. 2.6 m over its eye: a root that ends higher only drops you a little further onto the
+# same spot. The probe re-run with these numbers.)
+ESC_ROOTS = [-251.3, -254.4, -257.7, -261.1]  # each root's x; its eye is 0.6 m east of it
+ESC_Y = [358.75, 358.45, 358.7, 358.6]  # each eye's height: about 2.4 m under the ledges
+ESC_R = [0.63, 0.55, 0.66, 0.58]  # each eye's size (0.6 is the kit's)
+ESC_FOOT = [2.5, 2.0, 2.6, 2.2]  # each root's foot, metres over its eye
 ESC_POWER = [5.0, 5.0, 5.0, 4.8]  # (the last onto L8)
-ESC_EYES = [(rx + 0.6, ESC_Y) for rx in ESC_ROOTS]
+ESC_EYES = [(rx + 0.6, ey) for rx, ey in zip(ESC_ROOTS, ESC_Y)]
 for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
-    A.rope("escuela_r%d" % i, (rx, 370.0), 370.0 - (ey + 2.2), kind="vine")  # from the roof down to 2.2 m over its eye
-    A.puff(ex, ey, 0.6, ep, respawn=4.0)
+    A.rope("escuela_r%d" % i, (rx, 370.0), 370.0 - (ey + ESC_FOOT[i]), kind="vine")  # from the roof down to its foot over its eye
+    A.puff(ex, ey, ESC_R[i], ep, respawn=4.0)
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
 ARCS.append(("4.8 eye", -25.0, 5.0, (-5.0 * math.sin(math.radians(25.0)), 5.0 * math.cos(math.radians(25.0)))))
 ARCS.append(("4.8 last", -25.0, 4.8, (-4.8 * math.sin(math.radians(25.0)), 4.8 * math.cos(math.radians(25.0)))))
@@ -565,7 +571,7 @@ A.effect("spores", (-291, 264, -190, 378), density=0.02, z=2.2, tone="#E6EFC4", 
 
 # ================================================================ the dress (the modelling run's)
 a4_dress.dress(A)
-A.drop_decos({"jardin_outcrop"})  # (the quality run's clean-up: the worst 30's plain boxes)
+A.drop_decos({"jardin_outcrop", "jardin_outcrop_plant"})  # (the quality run's clean-up: the worst 30's plain boxes; 11-29: and the plants that stood on them, left floating on nothing: the frames, n194)
 for x, y in a4_dress.LAMP_LIGHTS:  # the spore lantern pods, the pod bed, the pod nest: steady
     A.light(x, y, color="#B8F08A", rng=5.0, energy=0.9)
 A.light(a4_dress.HUT_LIGHT[0], a4_dress.HUT_LIGHT[1], color="#FFC27A", rng=6.0, energy=1.2)  # the lantern by the hut's door

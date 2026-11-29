@@ -8,8 +8,10 @@ extends Node
 ##   Godot_console.exe --headless --path . res://tests/peak_a4_eyes_probe.tscn
 const ClimberScript := preload("res://climber/climber.gd")
 const Drivers := preload("res://climber/drivers.gd")
-const ROOTS := [-251.2, -254.5, -257.8, -261.1]  # a4.py's ESC_ROOTS
-const EYE_Y := 358.6  # a4.py's ESC_Y
+const ROOTS := [-251.3, -254.4, -257.7, -261.1]  # a4.py's ESC_ROOTS
+const EYE_YS := [358.75, 358.45, 358.7, 358.6]  # a4.py's ESC_Y (each eye's height)
+const FOOT := [2.5, 2.0, 2.6, 2.2]  # a4.py's ESC_FOOT (each root's foot over its eye)
+const EYE_Y := 358.6  # (the row's middle, for the catch test)
 const MAX_S := 30.0
 
 
@@ -30,7 +32,7 @@ func _ready() -> void:
 			var c: Climber = ClimberScript.new()
 			c.climber_id = 700 + k * 3 + int(dx / 0.15) + 1
 			add_child(c)
-			var feet := Vector2(float(ROOTS[k]) + dx, EYE_Y + 0.75)  # (its head just under the root's end at EYE_Y + 2.2: let go there)
+			var feet := Vector2(float(ROOTS[k]) + dx, float(EYE_YS[k]) + float(FOOT[k]) - 1.45)  # (its head just under the root's end: let go there)
 			c.build(pk.world_of(feet), world, null)
 			c.driver = Drivers.ScriptDriver.new()
 			pk.on_player(c, true)
@@ -55,7 +57,7 @@ func _ready() -> void:
 					angle = rad_to_deg(atan2(-v.x, v.y))
 					thrown = "thrown %.1f deg west at %.2f m/s, its middle at (%.2f, %.2f)" % [angle, v.length(), p.x, p.y]
 				if thrown != "" and cross == "" and k < ROOTS.size() - 1 and p.x <= float(ROOTS[k + 1]) and prev.x > float(ROOTS[k + 1]):
-					cross = "crosses root %d's line with its middle at y %.2f (the root: %.1f .. 370)" % [k + 2, p.y, EYE_Y + 2.2]
+					cross = "crosses root %d's line with its middle at y %.2f (the root: %.1f .. 370)" % [k + 2, p.y, float(EYE_YS[k + 1]) + float(FOOT[k + 1])]
 				if thrown != "" and land == "" and k == ROOTS.size() - 1 and v.y < 0.0 and p.y < 362.2 and p.x < -262.5:
 					land = "comes down at x %.2f, its middle at y %.2f (L8: x -266 .. -263, top 361)" % [p.x, p.y]
 				prev = p
@@ -79,8 +81,9 @@ func _ready() -> void:
 			print("EYES eye %d, hung %+.2f off its root: %s; %s%s; %s at (%.1f, %.1f): %s" % [k + 1, dx, thrown if thrown != "" else "NOT THROWN", cross, land, how, end.x, end.y, where])
 			var good := thrown != "" and angle > 12.0 and angle < 38.0
 			if k < ROOTS.size() - 1:
-				# (caught: its middle crossed the next root's line, or the root stopped it and it hangs on it there)
-				var caught := how == "HOLDS ON" and absf(end.x - float(ROOTS[k + 1])) < 1.5 and end.y > EYE_Y + 2.0
+				# (caught: its middle crossed the next root's line, or the root stopped it and it hangs on it there: a
+				# short throw meets the root's foot and swings it east, so its body rests up to 2 m east of the root's line)
+				var caught := how == "HOLDS ON" and absf(end.x - float(ROOTS[k + 1])) < 2.0 and end.y > EYE_Y + 2.0
 				good = good and (cross != "" or caught)
 			else:
 				good = good and where == "L8"

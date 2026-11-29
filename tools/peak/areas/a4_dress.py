@@ -394,7 +394,7 @@ def dress(A):
     skin("jardin_entry_sill", -295.0, -288.0, 262.0, 264.0, tone="root")
     # The four stalks, one under each cap and the shelf, rooted on the floor (the shelf's is the
     # thickest: also 4.2's). (Note 189: each meets its cap; the makers' fit.)
-    stalk("jardin_stalk_stub", -285.005, FLOOR, -1.853, 1.02, rot=-6.62)  # cap A
+    stalk("jardin_stalk_stub", -285.005, FLOOR, -1.25, 1.15, rot=-6.62)  # cap A (11-29: 0.6 m forward and a little stouter, so it shows under the rim: the frames, n189_capA)
     stalk("jardin_stalk_4", -279.788, FLOOR, -1.786, 0.974)                # cap B
     stalk("jardin_stalk_10", -274.706, FLOOR, -1.521, 0.788)               # cap C
     stalk("jardin_stalk_10", -268.2, FLOOR, -2.41, 1.1425)                 # L1 (4.2 leaves from it)
@@ -533,9 +533,11 @@ def dress(A):
     shelf(-190.0, 330.9, 0.95, -2.05, flip=True, stem="jardin_shelf_fungus_b")
     # The frog's snail, asleep beside the hut, 4 m back (the one that stands here today).
     snail(-196.4, GARDEN, 1.0, -4.0)
-    # The frog's garden row: six knee-high bell sprouts in a straight row behind the hut on a strip
-    # of turned moss, the only tidy thing in the garden.
-    A.deco("jardin_sprout_row", -201.35, GARDEN, z=-3.0, size=(3.2, 0.45, 0.6), tone=BELL_TONE)
+    # The frog's garden: knee-high bell sprouts behind the hut in three uneven clumps (11-29: the frames read the made
+    # row of six on its strip of turned moss as a ruled row on a plank; the young bell, scaled to sprouts).
+    for _x, _z, _h in ((-202.7, -2.9, 0.48), (-202.35, -3.25, 0.36), (-201.15, -3.1, 0.56), (-200.85, -2.75, 0.34),
+                       (-200.6, -3.35, 0.44), (-199.75, -2.85, 0.4)):
+        bell(_x, GARDEN, _h, _z)
     # The hut: the back half of a hollow stalk, 3 m wide and 2.6 m tall inside, cream, a round
     # window in it, a round door of bark standing open against it at the west end. Cut away at the
     # front: you walk in along the floor. Its roof, the old stalk's own cap under a quilt of moss,
@@ -645,9 +647,10 @@ def dress(A):
     # The far ledge, on the far wall under the eyes and the low roof (also 4.9's): one long shelf of
     # mossy rock, its east part 8 m under the ledges, stepping up 2 m to the west; young bell stands
     # on it, seen from above (it tells you how high you are). Under it the wall drops away.
-    # (11-29: 1 m lower, it and every stand on it, so its top no longer lines up behind the pit's sling as one floor.)
-    A.deco("jardin_far_ledge", -267.0, 349.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
-    stand([(-263.6, 350.6, 3.4), (-262.5, 350.8, 4.6), (-261.5, 350.8, 2.9), (-252.7, 350.9, 4.0), (-251.6, 350.9, 4.8), (-250.6, 350.8, 3.2)],
+    # (11-29: lowered 1 m for the maker's flag, it showed under the sling as a flat green bar in the game's frame
+    # (n198_pit): back at its own height, its moss top in line with the sling's, the same ground running back.)
+    A.deco("jardin_far_ledge", -267.0, 350.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
+    stand([(-263.6, 351.6, 3.4), (-262.5, 351.8, 4.6), (-261.5, 351.8, 2.9), (-252.7, 351.9, 4.0), (-251.6, 351.9, 4.8), (-250.6, 351.8, 3.2)],
           (-8.9, -9.2, -8.8, -9.0, -9.3, -8.8))
     # The curtain: a net of mycelium with holes a hand wide, hanging from the roof's stalactites,
     # leaning back (3 m behind you at the top), dim grey-green, plainly a sheet: the four eyes grow out of
@@ -674,8 +677,8 @@ def dress(A):
 
     # ============================================================ 4.9 Los Ojos
     # (The far ledge and its west stands: the ledge is 4.8's.)
-    stand([(-286.6, 352.6, 3.8), (-285.5, 352.7, 5.0), (-284.5, 352.8, 3.0), (-280.0, 352.9, 1.9), (-279.0, 352.8, 2.3),
-           (-278.0, 352.6, 1.7), (-268.6, 353.0, 2.1), (-267.6, 352.9, 1.6), (-266.7, 352.8, 2.4)],
+    stand([(-286.6, 353.6, 3.8), (-285.5, 353.7, 5.0), (-284.5, 353.8, 3.0), (-280.0, 353.9, 1.9), (-279.0, 353.8, 2.3),
+           (-278.0, 353.6, 1.7), (-268.6, 354.0, 2.1), (-267.6, 353.9, 1.6), (-266.7, 353.8, 2.4)],
           (-8.8, -9.2, -8.9, -9.1, -8.8, -9.3, -9.0, -8.8, -9.2))
     # The brow: the back wall under the low roof, rounded dark rock hanging down to about 357 with a
     # ragged lower edge, carrying on up into the dome; the low roof's underside runs forward from it
