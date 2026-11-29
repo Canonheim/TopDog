@@ -38,6 +38,59 @@ FRAME = {
 }
 POZO = (-306.0, -294.0, 176.0, 480.0)  # x west, x east, y bottom, y top (the well)
 
+# ---------------------------------------------------------------- the camera's frame (note 179)
+# The close camera as game/main.gd's _peak_camera has it (a climber holding on, still): it shows `half` m above and
+# below its middle, half * ASPECT either side; a zone's half over CAM_HALF_MAX is cut to it and its lean (bias)
+# cut in proportion; the lean down is at most CAM_DOWN_MAX; the middle is aimed half * 0.08 over the climber.
+CAM_HALF_MAX = 5.5
+CAM_DOWN_MAX = 1.0
+CAM_ASPECT = 16.0 / 9.0
+# THE HUD'S CORNER (note 178/179): the mountain and the odometer fill about the lower-left 35% across and 18% up.
+CAM_HUD = (0.35, 0.18)
+CAM_EDGE = 0.2  # the climber's middle no nearer than this share of the screen to any edge
+CAM_BODY = (0.45, 0.9)  # the climber's half width and half height about its middle (m), for the HUD test
+
+
+def cam_spot(half_h, bias, close=None):
+    """Where the climber's middle sits on the screen inside a camera zone: (share across from the left, share up
+    from the bottom), as the close camera frames a climber holding still (game/main.gd)."""
+    cap = close if close else CAM_HALF_MAX
+    half = float(half_h)
+    bx, by = float(bias[0]), float(bias[1])
+    if half > cap:
+        bx, by = bx * cap / half, by * cap / half
+        half = cap
+    by = max(by, -CAM_DOWN_MAX)
+    rx, ry = -bx, -(by + half * 0.08)  # the climber from the screen's middle, m
+    return 0.5 + rx / (2.0 * half * CAM_ASPECT), 0.5 + ry / (2.0 * half), half
+
+
+def cam_faults(c):
+    """Note 179's rule for one camera zone (a dict as written): [] or what is wrong. The climber is never framed
+    under the HUD's lower-left corner, nor nearer than CAM_EDGE of the screen to any edge."""
+    fx, fy, half = cam_spot(c["half_h"], c["bias"], c.get("close"))
+    out = []
+    bw, bh = CAM_BODY[0] / (2.0 * half * CAM_ASPECT), CAM_BODY[1] / (2.0 * half)
+    if fx - bw < CAM_HUD[0] and fy - bh < CAM_HUD[1]:
+        out.append("the climber under the HUD's corner (at %.0f%% across, %.0f%% up)" % (100 * fx, 100 * fy))
+    if min(fx, 1 - fx, fy, 1 - fy) < CAM_EDGE:
+        out.append("the climber at the screen's edge (at %.0f%% across, %.0f%% up; %.0f%% is the least)" % (100 * fx, 100 * fy, 100 * CAM_EDGE))
+    return out
+
+
+def cam_report(aids=None):
+    """Every camera zone on the mountain that breaks note 179's rule, from the course files as built."""
+    rows = []
+    for aid in aids or [a for a in FRAME if a not in ("st", "lab")]:
+        path = os.path.join(COURSE_DIR, aid + ".json")
+        if not os.path.exists(path):
+            continue
+        data = json.load(open(path, encoding="utf-8"))
+        for i, c in enumerate(data.get("cams", [])):
+            for f in cam_faults(c):
+                rows.append("%s cam %d %s half %.1f bias %s: %s" % (aid, i, c["rect"], c["half_h"], c["bias"], f))
+    return rows
+
 # ---------------------------------------------------------------- surface kinds
 # grip: can a hand or foot stick. tone: the palette slot it's painted with.
 # hold: what holding it does (None = it just holds).
@@ -1090,6 +1143,9 @@ class Area:
             len(self.spawners), len(self.cards), len(self.decos), len(self.challenges), os.path.relpath(path, ROOT)))
         for w in self.warnings[:12]:
             print("  warning:", w)
+        for i, c in enumerate(self.cams):
+            for f in cam_faults(c):
+                print("  cam: zone %d %s (half %.1f, bias %s): %s" % (i, c["rect"], c["half_h"], c["bias"], f))
         for e in errs:
             print("  ERROR:", e)
         return not errs
@@ -1103,3 +1159,12 @@ def save_meta(folder=None, order=None):
         json.dump({"frame": {k: {"name": v[0], "region": list(v[1]), "entry": list(v[2]), "exit": list(v[3])} for k, v in FRAME.items()},
                    "order": order or ["st", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11"],
                    "pozo": list(POZO), "kinds": KINDS, "palettes": PALETTES, "gravity": G}, f, indent=1)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["cams"]:
+        bad = cam_report(sys.argv[2:] or None)
+        for row in bad:
+            print(row)
+        print("CAMS: %d zone faults (note 179: never under the HUD's corner, never at the screen's edge)" % len(bad))
