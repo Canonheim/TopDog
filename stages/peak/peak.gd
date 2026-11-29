@@ -54,7 +54,9 @@ const SLICK_LOOKS := {
 	# only the film on the held stone, so "water"'s blue read as a blue cap: here the stone itself
 	# goes dark with the water's sheen and rim. (The test is Parker's 11-12 one: plainly wet; if a
 	# frame says it doesn't read, the stair goes back to "water".)
-	"stone_wet": [Color("#8E897C"), Color(0.5, 0.66, 0.8, 0.5), Color(0.85, 0.95, 1.0, 0.5), "#B4AFA2", "", Color(0.62, 0.82, 1.0, 0.5)],
+	# (11-29 frames: with water's full cave sheen the film went white as snow under a lamp and barely showed elsewhere;
+	# now the stone goes plainly darker than the pale dry stone, with a low soft sheen in the caves and out.)
+	"stone_wet": [Color("#6F6A5E"), Color(0.3, 0.36, 0.42, 0.5), Color(0.62, 0.72, 0.8, 0.4), "#B4AFA2", "", Color(0.3, 0.36, 0.42, 0.5)],
 }
 static var _slick_mats := {}
 ## SHINY IN THE CAVES, SOFT IN THE SUN (Parker 11-12, of "metallic max shiney"): inside the
