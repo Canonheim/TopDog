@@ -203,7 +203,7 @@ A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0))
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band)
     for part in getattr(g, "geoms", [g]):
         if part.geom_type == "Polygon" and part.area > 0.01:
             A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
