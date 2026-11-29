@@ -1287,56 +1287,6 @@ Batteries springgrapple, neutralgrapple, chairreplica and chairhandoff completed
 ## Absolute Zero smaller fallback (2026-11-28)
 If regular placements leave fewer than6icicles, retry half-size then quarter-size placements, stopping at6. Smaller passes use size-aware separation and permit more than2per part, keeping tower/body blocking and fitted-root checks. Each pass caps expensive attempts at64 and retains frame slicing/cancellation; maximum count10 and render budgets unchanged. Rendered actual-body validation: regular6, forced small-only6/6 across2runs, impossible fitting0 with clean completion; zero geometry readbacks. Observed max CPU setup slice5.990ms on first normal run,1.621/1.678ms fallback runs,1.593ms no-fit; no universal hitch-free claim. Cannot promise6when even tiny placements have no safe surface. Source only, no new build. Evidence workspace crystal-growth-enclosure/frost_small_check.log. Emerald/Topaz saturation changes also remain source-only.
 
-## The soft bodies: grappling that cannot lock, a hold felt across the network, hits that knock you loose (Parker, 2026-11-28; branch `grapple`)
-
-Parker, after the 11-28 playtest with Dan: "we need help making the grappling better. 1, you can end up locking limbs with segments getting squished in between 2 separate climbers. 2, it just feels super wrong. See if you can make 2 person grappling feel better. Make it so it doesn't shake like crazy which happens sometimes. Make it so you can push people if you get momentum and if you hit them hard enough with force like from a fat jump you can even scrape them off the tower. Do all this in a branch so Dan and I can keep testing."
-
-**Where it lives:** written on branch `grapple` (worktree `Clod Things\TopDog-grapple`, cut from main b021c2b8). **MERGED INTO MAIN and pushed the same night** (Parker 11-28 22:05, asked how Dan should get it: "Merge into main and push"), with the ropes below and `GAME_VERSION` 0.3.157; build 0.3.157 exported to `builds\TopDog` from that commit (dda28a1a), not boot-checked (his word: "just run it stop trying to check"). The old grappling is main before this merge (37363e83). The battery sweep named under "Checked so far" is still owed.
-
-**What was wrong.**
-- Two live climbers met as hard solids in the engine's solver. A limb between another climber's arm and body, or between a climber and the tower, was squeezed with whatever the solver had.
-- Online it was worse. The other player's body on your machine is a puppet: it is PLACED where its owner's machine says, a tenth of a second late, with no weight. To your climber it was a wall that could not be pushed and could not be stopped.
-- A hold on another machine's climber was felt through a force its owner SENT: a few samples old, held until the next one came. A stiff spring whose two ends answer each other that late feeds itself. That was the shaking (the bench: a held player online reversed direction 27 times a second on the old code).
-- Running into someone moved them very little, and online almost not at all (a 7 m/s body-check moved the other player 0.08 m). Nothing ever took a climber's hands off the tower.
-
-**THE SOFT BODIES** (`climber.gd`, the section of that name):
-- A live climber's pieces no longer hit another climber's pieces in the solver (`LIVE_MASK`: the arena, the frozen tower and the props, not `LAYER_LIVE`). The frozen tower, the arena, the chair and the ropes are as solid as ever.
-- Each machine works the touch out itself, for its OWN climbers, every tick (`_tick_soft`). Each piece is a rounded line (a box is the rounded line along its longer side). Where a piece of mine overlaps a piece of another climber's, mine is pushed out the shortest way by a spring with a top, steadied by the two pieces' closing speed, and worked out as it will stand at the END of the tick (so a stiff spring on a light hand never throws it further than it was in).
-- The same numbers push the other climber the other way: on this machine if it is simulated here, on its own machine (from my puppet) if not. So a puppet pushes with a bounded force, like anyone.
-- **The bodies are the firm part.** Anything against a head, chest, belly or hips pushes in full. An arm or leg against an arm or leg pushes with a share (Feel `soft_limb` 0.5) and gives way past half depth: pulled hard, a limb slides THROUGH a limb, with no kick as they cross. That is what cannot lock.
-- A piece touched in several places shares its push between them (added up whole they overshoot, which is a shake of its own).
-- Hands and feet still take hold of a climber they touch: the touch is read here (`_soft_touch`), since no solver contact says so any more. The arena and the tower still win over a climber under the same hand.
-- Feel: `soft_stiffness` 60 (body-weights a metre), `soft_damping` 0.8, `soft_cap` 6, `soft_limb` 0.5, `soft_friction` 0.25.
-
-**A HOLD FELT ACROSS THE NETWORK** (`_remote_grip_force`):
-- My machine now works the spring out for itself, every tick, from where the holder's HAND is here (its puppet) to the spot it holds on my piece. My end answers at once to how I move. How hard the holder pulls arrives in the stream by itself: a hand dragged a hand's width off the spot IS that pull.
-- The force that came with the sample is only the fallback (holder not found). `_rpc_pull` still goes out unchanged: it carries which piece, where on it, and the support flags, and keeps the hold alive. No wire change there.
-- **THE TETHER'S DAMPER** (`_tether_damp`, Feel `grapple_net_damping` 14 a second): while a hold joins me to another machine's climber, my body's speed along the hold, against the far end's, is eased off, and only while we are moving APART. (Eased both ways it stopped a climber jumping at someone dead in the air: the bench showed the hit never landing.) Swinging round the hold is left alone.
-
-**THE HIT** (push people, scrape them off):
-- Read at the START of the hit, from how fast the two BODIES are closing (chest and hips, eased over about a twelfth of a second: not a flung hand, not one tick's jump of a puppet being set right), the moment the push between them is a real one (over half a body-weight).
-- At Feel `shove_peel` (3.0 m/s) or more, the climber run INTO lets go of the arena and the tower at once (`_knock_loose`), so the rest of the hit carries them. Their hands and feet stay off for `shove_regrip_min` 0.12 s at that speed (a slip: back on a pace along) up to `shove_regrip_max` 0.9 s at `shove_scrape` (5.5 m/s) and over: scraped off, time to fall. What they hold of a CLIMBER they keep.
-- **Who brought it:** it counts against the one being run into (at least 40% of the closing speed must be the other's). The one who jumps in takes the same push back but keeps their grips. Two leaning on each other, neither moving, knock nobody.
-- Counted up after the fact (the pushes added together) it came too late: the tower had already stopped the one jumping in, and the knocked climber left with almost nothing.
-- Each machine judges the hits on its own climbers. A thud plays for everyone (`game.gd` `_rpc_shoved`, a new call: both players need the same build), and a cry at scrape strength.
-
-**THE GRAPPLE BENCH** (`tests/grapple_bench.tscn`; `-- --only=NAME`, `--feel=key:value`, `--say` prints every hit and knock):
-- Scripted two-climber scenes, each run on one machine and as TWO MACHINES IN ONE PROCESS (each world owns one live climber and shows the other's as a puppet fed the pose stream: a sample every 4 ticks, played 14 ticks behind, with the hold pulls carried across as `game.gd` does).
-- Scenes: interlock (an arm between the other's arm and body, clamped, pulled out), pin (leaned on against a wall), scrum (toe to toe, both throwing arms through each other), check (a body thrown in at 1.5 to 7 m/s), scrape (dropped onto a climber hanging on a wall), tug, hang (one hangs from the other's shin), stand, eight (the cost).
-- The meter: `buzz` is velocity reversals that come within a twelfth of a second of the one before (the real shake; a swung limb reverses too, but not that fast). The limb being steered is left out (alone, a steered hand already reads 200 reversals a second: that is its free wrist, not grappling).
-- Numbers, old code against new:
-  - a held player online: 27 reversals a second, now under 1;
-  - two climbers standing in each other's space online: settle at rest (with the old sent-force spring and the new touch together they reversed 33 times a second: that is what found the spring);
-  - a 5 m/s body-check: carried the other 0.54 m on one machine and 0.02 m online, feet never off; now 1.85 m and 1.60 m, feet off at once;
-  - a 7 m/s body-check: 0.57 m and 0.08 m; now 3.4 m and 2.5 m;
-  - dropped onto a climber on a wall at 6.5 m/s: nothing came off before; now off the wall, both ways. At 1.5 and 3 m/s they keep hanging.
-- The touch costs about 1.6 ms a tick for EIGHT climbers in one heap (the worst case; two or three near each other is a fraction of that).
-
-**Known and left:**
-- The bench never reproduced a true LOCK on the old code (its clamped arm came out in 17 ticks before and after). What the change removes is the thing a lock needs: two climbers no longer meet in the solver at all. Parker and Dan's own play is the test of that.
-- Thresholds are first guesses from the bench, not from play. They are all on the F1 panel.
-- A climber locking in while you overlap them: you are moved clear as before (`free_from`), and overlapping is commoner now that limbs pass through limbs.
-- **Checked so far:** the bench passes in full (both ways); lint; batteries `--grab --springgrapple --neutralgrapple --chair --chairbodyhits --pinatabounce --frozen --tower --spike` pass. `--wrestling` fails one check ("a sustained shove can peel the opponent off their footing") and `--net` one ("the remote pickup is shared"): neither yet compared against main. The rest of the sweep (scramble, climb, the practice AI, the chair set, the ring) was stopped part way when Parker asked for the ropes, and is still owed.
 ## The ropes again: taken by touch, a length that cannot stretch, nothing that throws (Parker, 2026-11-28; playtest three, notes 149, 151, 165)
 
 Parker, playing the Peak in 0.3.156: "ropes are weirdly springy, they should not stretch and launch you" (149); "when it comes to a moving object and a rope, the rope should be prioritized" (151); "ok ropes must be reworked again. They should be on the auto grab thing again like the walls, so a regression of how hands connect with them, but still we need them not bouncing and flying around" (165). Then, to Top Dog: "read the notes over in second director, see if you can fix the swinging on ropes as they are shit right now." The notes and their first plans are the Second Director's (`docs/peak/playtest/PLAYTEST_NOTES.html`); the work is here, on main. Not built: on Parker's word.
