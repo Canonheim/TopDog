@@ -191,8 +191,11 @@ def deco_piece(d, aid, i, faces=True):
             ratio = size[0] / bx if wide else size[1] / by
             if ratio > 1.3 or ratio < 0.75:
                 s *= ratio
+    sy = s
+    if size and d["model"] in STRETCH and hi[1] - lo[1] > 1e-4:
+        sy = float(size[1]) / (hi[1] - lo[1])  # (peak.gd stretches a STRETCH model's y to its size: SWEEP thread, 11-29)
     mx0, mx1 = (lo[0] * s, hi[0] * s) if not d.get("flip") else (-hi[0] * s, -lo[0] * s)
-    x0, x1, y0, y1 = _rot_box(mx0, mx1, lo[1] * s, hi[1] * s, float(d.get("rot", 0.0)))
+    x0, x1, y0, y1 = _rot_box(mx0, mx1, lo[1] * sy, hi[1] * sy, float(d.get("rot", 0.0)))
     pc = Piece("deco", d["model"], x + x0, x + x1, y + y0, y + y1, z + lo[2] * s, z + hi[2] * s, "%s deco %d" % (aid, i))
     if faces:
         _deco_faces(pc, d, s, x, y, z)
@@ -470,9 +473,10 @@ FLOAT_OK = {
     "vulture_flying": "flies", "tormenta_kite": "flies on its line", "tormenta_balloon": "flies on its tether",
     # (area:model: on purpose in that area only)
     "a2:aguas_mill_far_arcade": "a far painted arcade seen only through the mill's arches; its feet hidden behind the walls (COURSE-a2, 11-29)",
+    "a11:frog_sit": "the frog sitting in the hot spring's water (its foot 1 cm under the surface)",
     "a2:flume_pillar": "the far row of flume pillars seen only through the culverts; feet hidden behind the walls (COURSE-a2, 11-29)",
 }
-FLOAT_OK_PREFIX = ()
+FLOAT_OK_PREFIX = ("tormenta_bank_",)  # (a10's painted cloud banks 7 m back: clouds float)
 
 
 def _hangs(name):
@@ -541,7 +545,7 @@ def _holds_point(h, x, y, zlo, zhi, r):
     return True
 
 
-def sweep_float(aid, c):
+def sweep_float(aid, c, extra=None):
     """Ropes' and chains' tops, swing arms' pivots and decos with nothing holding them (FLOAT_OK aside).
       - a rope (its `at`, and its `to` when both ends are tied) or a swing's pivot: held by a solid, a mover or a
         deco reaching the play plane (z 0) within HOLD; a rope on a mover (`anchor`) is held;
@@ -554,6 +558,8 @@ def sweep_float(aid, c):
     (note 189), so the frames still decide; what this finds is sure to float."""
     hits = []
     H = float_holders(aid, c)
+    if extra:  # (the neighbouring areas' pieces near this one: a thing can rest on the next area's deck)
+        H = H + list(extra)
     solidish = [h for h in H if h.kind in ("solid", "mover", "deco")]
     for r in c.get("ropes", []):
         if r.get("anchor"):
@@ -568,7 +574,9 @@ def sweep_float(aid, c):
             continue
         x, y = m["at"][0], m["at"][1]
         own = "%s mover %s" % (aid, m["id"])
-        if not any(_holds_point(h, x, y, -ROPE_Z, ROPE_Z, HOLD) for h in solidish if not h.where.startswith(own)):
+        b = model_bounds(m.get("model", "")) if m.get("model") else None
+        zlo = min(-ROPE_Z, b[0][2]) if b else -ROPE_Z  # (a swing whose model cranks back, as the chairs' poles to their cable)
+        if not any(_holds_point(h, x, y, zlo, ROPE_Z, HOLD) for h in solidish if not h.where.startswith(own)):
             hits.append((Piece("pivot", m["id"], x, x, y, y, 0.0, 0.0, own), None,
                          "the swing's pivot at %.2f, %.2f hangs from nothing (no boss, bracket or beam at its depth)" % (x, y)))
     idx = {h.where: h for h in H}
@@ -581,19 +589,26 @@ def sweep_float(aid, c):
         if me is None or me.z1 < FAR:
             continue
         if _hangs(name) and name not in STANDS and ("%s:%s" % (aid, name)) not in STANDS:
+            # held if something holds its top (middle, or either end: a bracket's wall end, a garland's poles),
+            # or it stands on something at its foot (a sign on its post, a lantern set down: SWEEP thread, 11-29)
             cx, top = (me.x0 + me.x1) / 2, me.y1
+            pts = [(cx, top + TOUCH * 0.5), (me.x0, top), (me.x1, top),
+                   (cx, me.y0 - TOUCH * 0.5)]
             ok = False
             for h in srt:
                 if h is me:
                     continue
-                if h.x0 > cx + TOUCH:
+                if h.x0 > me.x1 + TOUCH:
                     break
-                if h.card:
-                    if me.z0 - ZTOL <= h.z0 <= me.z1 + ZTOL and _holds_point(h, cx, top, h.z0, h.z0, TOUCH):
+                for px, py in pts:
+                    if h.card:
+                        if me.z0 - ZTOL <= h.z0 <= me.z1 + ZTOL and _holds_point(h, px, py, h.z0, h.z0, TOUCH):
+                            ok = True
+                    elif _holds_point(h, px, py, me.z0 - ZTOL, me.z1 + ZTOL, TOUCH):
                         ok = True
+                    if ok:
                         break
-                elif _holds_point(h, cx, top + TOUCH * 0.5, me.z0 - ZTOL, me.z1 + ZTOL, TOUCH):
-                    ok = True
+                if ok:
                     break
             if not ok:
                 hits.append((me, None, "HANGS from nothing: nothing at its top (%.2f, %.2f, z %.2f .. %.2f)" % (cx, top, me.z0, me.z1)))
@@ -673,6 +688,19 @@ def run_data(aid, c, grips):
             "STANDIN": sweep_standin(aid, c, P), "CARD": sweep_card(aid, c), "FLOAT": sweep_float(aid, c)}
 
 
+def float_neighbours(aid, c, near=4.0):
+    """The holders of the areas either side of this one, near its region (FLOAT's holders across a seam)."""
+    k = AREAS.index(aid) if aid in AREAS else -1
+    out = []
+    x0, y0, x1, y1 = c["region"]
+    for j in (k - 1, k + 1):
+        if 0 <= j < len(AREAS) and k >= 0:
+            for h in float_holders(AREAS[j], load(AREAS[j])):
+                if h.x1 > x0 - near and h.x0 < x1 + near and h.y1 > y0 - near and h.y0 < y1 + near:
+                    out.append(h)
+    return out
+
+
 SEAM_NEAR = 4.0  # m: pieces this close to the next area's region are swept with its pieces
 
 
@@ -694,6 +722,7 @@ def run(areas):
     for aid in areas:
         c = load(aid)
         res[aid] = run_data(aid, c, grips)
+        res[aid]["FLOAT"] = sweep_float(aid, c, extra=float_neighbours(aid, c))
         k = AREAS.index(aid)
         res[aid]["SEAM"] = sweep_seam(AREAS[k - 1], load(AREAS[k - 1]), aid, c, grips) if k > 0 else []
     return res
