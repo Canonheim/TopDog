@@ -700,6 +700,6 @@ def dress(A):
     A.deco("templo_sacrifice_niche", -310.5, SILL, z=-2.0, size=(3.0, 3.4, 1.4), tone="back3")
     A.deco("altar", -310.5, SILL, z=-1.85, scale=0.733, size=(3.0, 1.5, 1.5), tone=STONE)
     torch(-312.7, 481.2, ALTAR_FACE)
-    # Foreground: a column base at the bottom edge of the frame, in front of the rock under the sill.
-    column_base(-311.0, 474.5, s=1.2)
+    # (The foreground column base in front of the peg wall is gone: standing on nothing and under nothing, it read as
+    # floating on screen, the maker's and the reviewer's read with note 218's well room.)
     # (East of the well, the forge's side, is a6's: page 6.1.)
