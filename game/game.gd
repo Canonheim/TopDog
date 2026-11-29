@@ -762,6 +762,9 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 		c.exerted.connect(func(): _rpc_exertion.rpc(cid, Sound.SFX["strain"].pick_random()))
 		c.knockout_changed.connect(func(active: bool): _rpc_knockout_visual.rpc(cid, active))
 		c.knocked_out.connect(func(): _rpc_knockout.rpc(cid, Sound.SFX["knockout"].pick_random()))
+		c.shoved.connect(func(_who: Climber, strength: float, loose: bool):
+			if loose:
+				_rpc_shoved.rpc(cid, c.bodies["chest"].global_position, Sound.SFX["thud"].pick_random(), strength))
 		c.release_contact.connect(func(at: Vector3):
 			_rpc_slap.rpc(cid, at, Sound.pick_grab(), randf_range(0.92, 1.08)))
 		c.grab_made.connect(_on_grab_made)
@@ -1697,6 +1700,21 @@ func _rpc_knockout_visual(cid: int, active: bool) -> void:
 		c.set_knockout_visual(active)
 
 
+## KNOCKED LOOSE (THE SOFT BODIES, Parker 11-28): the thud of a body coming into a climber hard
+## enough to take its hands and feet off what they held, louder the harder; scraped right off, it
+## cries out too. Its own machine says so (it is the one that worked the hit out).
+@rpc("any_peer", "call_local", "reliable")
+func _rpc_shoved(cid: int, at: Vector3, clip: String, strength: float) -> void:
+	if not _spam_ok("shoved", 12):
+		return
+	var c := _audio_climber(cid)
+	if c == null or not at.is_finite() or not is_finite(strength) or clip not in Sound.SFX["thud"]:
+		return
+	Sound.play_at("thud", at, clampf(-9.0 + strength * 2.0, -6.0, 3.0), world, clip)
+	if strength >= Feel.get_k("shove_scrape"):
+		Sound.play_at("hurt", c.bodies["head"].global_position, -3.0, world)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_knockout(cid: int, clip: String) -> void:
 	var c := _audio_climber(cid)
@@ -2174,6 +2192,9 @@ func _spawn_partner() -> void:
 	# full size there; live respawns keep the normal animated entrance.
 	if grow_spawns and not get_tree().paused:
 		partner.grow_in()
+	partner.shoved.connect(func(_who: Climber, strength: float, loose: bool):
+		if loose:
+			Sound.play_at("thud", partner.bodies["chest"].global_position, clampf(-9.0 + strength * 2.0, -6.0, 3.0), world))
 	partner.knocked_out.connect(func():
 		Sound.stop_exertion(partner.bodies["head"])
 		Sound.play_at("knockout", partner.bodies["head"].global_position, 0.0, world, Sound.SFX["knockout"].pick_random()))
