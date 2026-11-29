@@ -281,7 +281,7 @@
 <tr><td>218</td><td><a href="#n218">El Altar&#x27;s east wall and the way to El Sacrificio (5.10, 5.11): a full art pass; and get rid of the three frozen climbers on the peg wall</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>219</td><td><a href="#n219">El Altar (5.10): the turning cross can tear the climber apart and leave him stuck in pieces round its hub</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>220</td><td><a href="#n220">El Altar (5.10): an art pass on the turning cross itself (the disc behind it looks nice; the spinner needs more)</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
-<tr><td>221</td><td><a href="#n221">El Sacrificio (5.11): get rid of the right-hand swinging censer</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>221</td><td><a href="#n221">El Sacrificio (5.11): keep both censers; their chains don&#x27;t connect to the pug bosses above</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5481,7 +5481,7 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
 </div>
 
 <div class="note" id="n221">
-  <div class="head"><span class="num">221</span><h3>El Sacrificio (5.11): get rid of the right-hand swinging censer</h3><span class="time">11-28 23:47</span></div>
+  <div class="head"><span class="num">221</span><h3>El Sacrificio (5.11): keep both censers; their chains don&#x27;t connect to the pug bosses above</h3><span class="time">11-28 23:47</span></div>
   <blockquote>"get rid of the right swinging thing here"</blockquote>
   <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
   <figure>
@@ -5492,6 +5492,7 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>5.11 (<code>a5.py</code>): the crossing over the well's mouth, 14 m from the sill (x -305.6) to a6's ledge (from x -295.5, top 480), on two giant censers hung from the cap (pivots y 493, chains 9.8 m, a 1.5 m tassel under each): censer 1 at x -303.0, period 5 s; censer 2 at x -297.075, period 6 s; 'one good chance in 30 s' to swap from one to the other mid-well. The moves: the sill to tassel 1, tassel to tassel, tassel 2 down to a6's ledge. With censer 2 gone, the swap is gone, and the last 5 m (from censer 1's east end, its tassel at about x -300.8, to a6's ledge at -295.5) has to be crossed another way.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) Out: <code>great_censer("sacrifice2", ...)</code> (its model <code>censer_jade_b</code>, its boss in the cap, note 212). 2) The crossing on one censer: ride censer 1 east and let go at the end of its swing, a fling onto a6's ledge (about 5.3 m across and 1.5 m down from the tassel's end at its east end: an F2 to F3 throw, within the lint's flings). To keep it the mountain's hardest crossing if Parker wants (rated 5, P), censer 1's swing can be made wider or its period shorter; first try: as it is, with the fling. 3) The design comment rewritten (the 30 s window and the two censers' timing go), the moves become sill to tassel, then the fling from tassel to a6's ledge, and CHALLENGES.md's 5.11 entry. 4) Check: the lint's fling and a probe (let go at the east end: lands on a6's ledge; early: the well, P); then in the game.</p>
+  <p><b>Changed (Parker, 11-28 23:49):</b> "ok actually keep both but they do not connect to the dogs above". The crossing stays as it is (both censers, the swap mid-well, the 30 s window); the plan above is dropped. The fault: each censer's chain hangs from its pivot (y 493.0, on the play plane, z 0), while its pug boss is drawn in the cap at y 494.0 and z -1.8 (<code>a5_dress.py</code>: <code>boss(-303.0, 494.0, z=-1.8, s=1.11)</code> and <code>boss(-297.075, 494.0, ...)</code>), 1.8 m behind and a metre above it: the chain's top and the ring in the pug's teeth never meet. <b>Plan:</b> as note 212: each boss brought forward so the ring in its teeth is exactly at its censer's pivot (-303.0 and -297.075, 493.0, z 0), its plate on the cap's underside above, the chain's top link through the ring, so each censer swings from the pug's mouth; the floating sweep (note 215) checks both.</p>
 </div>
 
 </main>
