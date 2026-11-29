@@ -264,6 +264,7 @@
 <tr><td>201</td><td><a href="#n201">El Salon de las Losas: the slabs that slam into each other get a pitched sound</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>202</td><td><a href="#n202">The void (the temple&#x27;s lower hall): falling in takes a moment and is animated, not an instant teleport</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>203</td><td><a href="#n203">The First Top Dog&#x27;s mouth on the dock opens to spit you out</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>204</td><td><a href="#n204">Los Pistones (5.3): get rid of the little square of ground in the piston shaft&#x27;s mouth (the threshold)</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5248,6 +5249,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>The First Top Dog's head behind the dock (<code>a5_dress.py</code>: 'whose open mouth the void spits you out of'; the void's pipe puts you at <code>DOG_MOUTH</code> (-325.5, 369.6) 'in front of the open mouth'). The head is a still model with its mouth always open; you appear in front of it with a puff and are thrown out at the pipe's <code>vel</code> (2.6, 3.2).</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) The mouth is shut at rest (the head's jaw a separate part). When the void has you (note 202), the jaw drops open with a grinding of stone, a breath of dark mist rolls out, you're spat out of it (from inside the mouth, not appearing in front of it), and it closes again after a moment. The eyes' jade glow brightens as it opens. 2) The head's model split into the head and its jaw by the quality run's loop (the head was signed off: only the jaw is new), its hinge at the jaw's back. 3) Look at it in the game: fall in, and come out of the mouth.</p>
+</div>
+
+<div class="note" id="n204">
+  <div class="head"><span class="num">204</span><h3>Los Pistones (5.3): get rid of the little square of ground in the piston shaft&#x27;s mouth (the threshold)</h3><span class="time">11-28 22:55</span></div>
+  <blockquote>"get rid of this little square of ground"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/204_threshold_square.webp" alt="Parker&#x27;s picture (cropped to the game): the piston shaft at 401 m, the pale pistons with their jade bands driving in from both walls, the Embolo&#x27;s slab at the foot; circled, the small pale square of floor at the slab&#x27;s east end, the climber standing on it.">
+    <figcaption>Parker&#x27;s picture (cropped to the game): the piston shaft at 401 m, the pale pistons with their jade bands driving in from both walls, the Embolo&#x27;s slab at the foot; circled, the small pale square of floor at the slab&#x27;s east end, the climber standing on it.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p><code>a5.py</code>: 'THE THRESHOLD: a fixed lip in the piston shaft's mouth, east of the Embolo, under the east pistons: where 5.2 ends and 5.3 starts (a start that is not a moving slab: a warp to 5.3 must not drop you in the void)': <code>A.ledge(-368.0, -366.5, 399.6, "stone", t=0.8, skin="templo_threshold_shaft")</code>, 1.5 m wide. 5.2's last move steps off the Embolo onto it at the top, and 5.3 starts from it (<code>A.challenge("5.3", "Los Pistones", (-367.25, 399.6), ...)</code>).</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) Out: the threshold ledge and its skin. 5.2 ends on the Embolo at its top (its last move 'off the Embolo at the top' becomes the first piston's reach), and 5.3 starts from the Embolo at its top. 2) The reason it was there: a warp to 5.3 (the dev warp and a respawn at 5.3's start) puts you at its start point, and with no fixed ground there you'd drop into the void. So 5.3's start point is set over the Embolo, and a warp or respawn to it waits until the Embolo is at its top before placing you (or holds you there for a beat as it arrives). 3) Check: the lint's route (the Embolo's top to the first piston's reach, within 1.9 m), a warp to 5.3 a dozen times at random moments lands on the Embolo every time; then in the game.</p>
 </div>
 
 </main>
