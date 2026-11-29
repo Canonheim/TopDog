@@ -277,6 +277,7 @@
 <tr><td>214</td><td><a href="#n214">La Serpiente (5.8): move the snake heads to between the ceiling&#x27;s triangles, and make the triangles something that isn&#x27;t just triangles</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>215</td><td><a href="#n215">La Serpiente (5.8): the serpent&#x27;s tail chain is floating too; and make sure nothing on the mountain floats</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>216</td><td><a href="#n216">Bloques Fantasma (5.9): nobody can tell what the drum and its mallet on the shelf are (a metronome?); make it look better or replace it</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>217</td><td><a href="#n217">La Serpiente&#x27;s east end (5.8): get rid of the torch standing on top of the last ram slot</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5427,6 +5428,16 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>It is the drum that keeps 5.9's time (<code>a5.py</code>): the five phantom blocks slide out of the slick ramp as steps and back in on a bar of four counts of two beats (96 bpm, the bar 5 s), each block gone for one count in four, the gone count walking up the stair. The mallet (<code>A.follow("templo_mallet_arm", a5_dress.MALLET, None, "mallet", period=5.0, count=COUNT, lift=0.8)</code>) lifts before each count and strikes on it, hardest on the first; the drum and the mallet's bracket are <code>a5_dress.py</code>'s, out of the play space. So it's the stair's metronome, but small (the drum about a metre), up on a shelf away from the blocks, and nothing links its beat to the blocks: you can't tell it's what drives them.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>Replace it with something that plainly keeps the stair's time (recommended): A STONE PUG DRUMMER. A big carved First-Top-Dog drummer seated over the serpent's head, at the stair's foot where you look up it, a tall carved wooden drum between his knees, two mallets in his fists: on every count he strikes (both arms, a big readable swing), hardest on the first of the bar, with a boom and a puff of dust off the drumhead. 2) THE LINK: with each strike, a jade pulse runs from the drum up the ramp's channel to the block that's about to go, and that block's jade band flashes on the count before it slides in, so the drum is visibly calling the blocks. 3) The beat's timing exactly as now (the blocks' clock unchanged): only what shows it changes. 4) The little drum, its shelf and the wall mallet go. The drummer by the quality run's loop (the model and its strike animation; the reviewer at 8.5); frames; the scene to 9.</p>
+</div>
+
+<div class="note" id="n217">
+  <div class="head"><span class="num">217</span><h3>La Serpiente&#x27;s east end (5.8): get rid of the torch standing on top of the last ram slot</h3><span class="time">11-28 23:33</span></div>
+  <blockquote>"this torch is bad get rid of it"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <h4>Where, and what is going on</h4>
+  <p>Parker's picture (pasted mid-message; it did not come through as a file): the east end of 5.8, by the serpent's head ledge; circled, a lone flame sitting on top of the last vertebra's tall bronze ram slot, under the two wall torches. It's a wall torch, <code>torch(-346.0, 462.8, UPPER_FACE)</code> in <code>a5_dress.py</code> (the kit's <code>torch_wall</code> at z -2.4): its bracket is hidden behind the slot, so from the camera only its flame shows, standing on the slot's top like a candle on a post.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) Out: that torch (the one line in <code>a5_dress.py</code>) and its light, if it has its own. 2) Check the east end's light in the frame without it: the torch above it at (-345.4, 464.5) and its light at (-345.5, 465.8) stay, so the serpent's head and the first phantom block are still lit; if the head goes too dark, its light is moved, not a torch put back. 3) Look at it in the game.</p>
 </div>
 
 </main>
