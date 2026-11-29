@@ -394,76 +394,138 @@ func _hemp_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, last: bool
 			rb.add_child(strand)
 
 
-## A VINE THAT READS AS A VINE (a rope's `look: "vine"`; note 198, the scene review r3: the garden's school vines
-## read as straight gold cane poles). Each piece a round stem, pale and dry (the house law for a held thing: straw
-## green-cream), its thickness wandering along the rope (each joint between pieces its own radius, 4 to 6.5 cm), a
-## knot every 0.4 to 0.7 m at random, and at about one knot in three a small tuft: two leaves and a curled tendril.
-## Matte, a handful of plain meshes a piece. The drawing only: the piece's body, its length and its grip are a
-## rope's as ever. (The kit's hanging leaves are left off it: the tufts are its leaves.)
-const VINE_STEM := Color("#D6D09A")
-const VINE_KNOT := Color("#BDB57C")
-const VINE_LEAF := Color("#B4C47E")
+## A VINE THAT READS AS A VINE (a rope's `look: "vine"`; note 198, the scene review r3 and r4: the garden's school
+## vines read as straight gold cane poles, then, knotted, as lime bamboo). Each piece is two strands twisted round
+## each other in a slow helix (one turn in VINE_PITCH), one in the stem's tone and one in the twist's, their width
+## wobbling along the rope (two slow waves, from the rope's own seed: no two vines alike, no even beat anywhere);
+## a few small dark leaves at uneven spacing, some single and some in pairs, to either side; and one or two short
+## curled tendrils, big enough to read. Matte. The colours are warm and dry (held, so pale) as the garden's light
+## shows them, not as their raw values: there (measured off the r4 frame, the leaves' #B4C47E seen as about
+## (203, 254, 100)) red comes out about x1.2, green x1.3 and blue x0.85, and the first try's #D6D09A burned to
+## lime-yellow (255, 255, 139). So the stem is a redder straw than it looks raw, which the light brings to a tan
+## straw of about (238, 211, 118), and the twist to about (202, 172, 94). The drawing only: the piece's body, its
+## length and its grip are a rope's as ever.
+const VINE_STEM := Color("#C6A28A")
+const VINE_TWIST := Color("#A8846E")
+const VINE_LEAF := Color("#5E7A3E")
+const VINE_PITCH := 0.62  # m: one turn of the two strands round each other
+const VINE_STRAND := 0.032  # m: a strand's radius, before its wobble
+const VINE_OFF := 0.024  # m: each strand's middle from the vine's
 
 
-## The vine's knots and joint radii, from its own seed: [radii at every joint 0..n, [knot distances from the top],
-## [which knots carry a tuft]].
-static func _vine_plan(rid: String, n: int, seg_len: float) -> Array:
+## The vine's own plan, from its seed: {wobble phases, leaves [[distance from the top, side, pair?, tilt]],
+## tendrils [[distance, side]], helix phase}.
+static func _vine_plan(rid: String, n: int, seg_len: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(rid) & 0x7fffffff
-	var radii: Array = []
-	for k in n + 1:
-		radii.append(rng.randf_range(0.04, 0.065))
-	var knots: Array = []
-	var tufts: Array = []
-	var d := rng.randf_range(0.2, 0.5)
-	while d < n * seg_len - 0.1:
-		knots.append(d)
-		tufts.append(rng.randf() < 0.34)
-		d += rng.randf_range(0.4, 0.7)
-	return [radii, knots, tufts]
+	var total := float(n) * seg_len
+	var leaves: Array = []
+	var d := rng.randf_range(0.15, 0.9)
+	while d < total - 0.15:
+		leaves.append([d, -1.0 if rng.randf() < 0.5 else 1.0, rng.randf() < 0.4, rng.randf_range(-0.35, 0.35)])
+		d += rng.randf_range(0.35, 1.5)  # (uneven: from a hand's width to a body's length apart)
+	var tendrils: Array = []
+	var nt := 1 if total < 3.5 else 2
+	for k in nt:
+		tendrils.append([rng.randf_range(0.2, 0.85) * total if nt == 1 else rng.randf_range(0.15 + 0.45 * k, 0.5 + 0.45 * k) * total,
+			-1.0 if rng.randf() < 0.5 else 1.0])
+	return {"w1": rng.randf_range(0.0, TAU), "w2": rng.randf_range(0.0, TAU), "f1": rng.randf_range(1.6, 2.6),
+		"f2": rng.randf_range(4.1, 6.3), "turn": rng.randf_range(0.0, TAU), "leaves": leaves, "tendrils": tendrils}
 
 
-func _vine_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, i: int, plan: Array) -> void:
-	var radii: Array = plan[0]
-	var cm := CylinderMesh.new()
-	cm.top_radius = float(radii[i])
-	cm.bottom_radius = float(radii[i + 1])
-	cm.height = seg_len + 0.02
-	cm.radial_segments = 8
-	cm.rings = 1
-	mi.mesh = cm
+static func _vine_wobble(plan: Dictionary, dist: float) -> float:
+	return 1.0 + 0.22 * sin(dist * float(plan.f1) + float(plan.w1)) + 0.12 * sin(dist * float(plan.f2) + float(plan.w2))
+
+
+## One strand of a piece: a six-sided tube round a helix, from the piece's top (local +y) to its foot.
+static func _vine_strand(plan: Dictionary, i: int, seg_len: float, phase: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 8
+	var sides := 6
+	var ext := 0.015  # (each piece laps a little into the next)
+	var pts: Array = []
+	for k in rings + 1:
+		var f := float(k) / float(rings)
+		var y := (seg_len * 0.5 + ext) - f * (seg_len + 2.0 * ext)
+		var dist := float(i) * seg_len + (seg_len * 0.5 - y)
+		var a := dist * TAU / VINE_PITCH + float(plan.turn) + phase
+		var w := _vine_wobble(plan, dist)
+		var c := Vector3(cos(a) * VINE_OFF * w, y, sin(a) * VINE_OFF * w)
+		var ring: Array = []
+		for sdx in sides:
+			var b := TAU * float(sdx) / float(sides)
+			ring.append(c + Vector3(cos(b), 0.0, sin(b)) * VINE_STRAND * w)
+		pts.append(ring)
+	for k in rings:
+		for sdx in sides:
+			var a0: Vector3 = pts[k][sdx]
+			var a1: Vector3 = pts[k][(sdx + 1) % sides]
+			var b0: Vector3 = pts[k + 1][sdx]
+			var b1: Vector3 = pts[k + 1][(sdx + 1) % sides]
+			for v: Vector3 in [a0, b0, a1, a1, b0, b1]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
+func _vine_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, i: int, plan: Dictionary) -> void:
+	mi.mesh = _vine_strand(plan, i, seg_len, 0.0)
 	CelPass.paint(mi, VINE_STEM)
-	var knots: Array = plan[1]
-	var tufts: Array = plan[2]
-	for k in knots.size():
-		var along := float(knots[k]) - float(i) * seg_len  # (from this piece's top)
+	var twist := MeshInstance3D.new()
+	twist.mesh = _vine_strand(plan, i, seg_len, PI)
+	CelPass.paint(twist, VINE_TWIST)
+	rb.add_child(twist)
+	var top := float(i) * seg_len
+	for lf: Array in plan.leaves:
+		var along := float(lf[0]) - top
 		if along < 0.0 or along >= seg_len:
 			continue
 		var y := seg_len * 0.5 - along
-		var f := along / seg_len
-		var r := lerpf(float(radii[i]), float(radii[i + 1]), f)
-		var knot := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = r + 0.018
-		sm.height = 0.07
-		sm.radial_segments = 8
-		sm.rings = 3
-		knot.mesh = sm
-		knot.position = Vector3(0.0, y, 0.0)
-		CelPass.paint(knot, VINE_KNOT)
-		rb.add_child(knot)
-		if bool(tufts[k]):
-			var side := 1.0 if (k % 2 == 0) else -1.0
-			for leaf_i in 2:
-				var lf := LuchaKit.box(Vector3(0.16, 0.06, 0.015), VINE_LEAF, Vector3.ZERO)
-				var s := side if leaf_i == 0 else -side * 0.8
-				lf.rotation.z = s * 0.55 + (0.25 if leaf_i == 1 else 0.0)
-				lf.position = Vector3(s * (r + 0.07), y + 0.02, 0.03)
-				rb.add_child(lf)
-			var tendril := LuchaKit.box(Vector3(0.012, 0.14, 0.012), VINE_KNOT, Vector3.ZERO)
-			tendril.rotation.z = -side * 0.9
-			tendril.position = Vector3(-side * (r + 0.05), y - 0.05, 0.02)
-			rb.add_child(tendril)
+		var r := (VINE_OFF + VINE_STRAND) * _vine_wobble(plan, float(lf[0]))
+		var sides: Array = [float(lf[1])]
+		if bool(lf[2]):
+			sides.append(-float(lf[1]))
+		for k in sides.size():
+			rb.add_child(_vine_leaf(float(sides[k]), r, y - 0.05 * k, float(lf[3]) + 0.2 * k, 1.0 - 0.18 * k))
+	for td: Array in plan.tendrils:
+		var along2 := float(td[0]) - top
+		if along2 < 0.0 or along2 >= seg_len:
+			continue
+		rb.add_child(_vine_tendril(float(td[1]), (VINE_OFF + VINE_STRAND) * _vine_wobble(plan, float(td[0])), seg_len * 0.5 - along2))
+
+
+## A small leaf: a pointed blade 0.22 m long and 0.1 across, out to `side` and a little down, matte dark green.
+func _vine_leaf(side: float, r: float, y: float, tilt: float, size: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = Vector3(side * r, y, 0.03)
+	pivot.rotation.z = side * (-0.9 + tilt)  # (out and drooping)
+	var blade := Node3D.new()
+	blade.scale = Vector3(1.0, 0.42, 1.0)
+	blade.position = Vector3(side * 0.11 * size, 0.0, 0.0)
+	var box := LuchaKit.box(Vector3(0.155 * size, 0.155 * size, 0.014), VINE_LEAF, Vector3.ZERO)
+	box.rotation.z = PI * 0.25  # (a square turned on its corner and squashed: a pointed leaf)
+	blade.add_child(box)
+	pivot.add_child(blade)
+	return pivot
+
+
+## A short curled tendril: seven little links along a tightening spiral, about 0.3 m of it, out to `side`.
+func _vine_tendril(side: float, r: float, y: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = Vector3(side * r, y, 0.035)
+	var p := Vector2.ZERO
+	var ang := -0.35  # (out and a little down, then curling up and back)
+	for k in 7:
+		var ln := 0.055 - 0.004 * k
+		var link := LuchaKit.box(Vector3(ln + 0.01, 0.022, 0.022), VINE_LEAF.lightened(0.12), Vector3.ZERO)
+		var mid := p + Vector2(cos(ang), sin(ang)) * ln * 0.5
+		link.position = Vector3(side * mid.x, mid.y, 0.0)
+		link.rotation.z = ang if side > 0.0 else PI - ang
+		root.add_child(link)
+		p += Vector2(cos(ang), sin(ang)) * ln
+		ang += 0.62 + 0.06 * k
+	return root
 
 
 func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
@@ -491,7 +553,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var dir := (end - top).normalized() if both else Vector2(0, -1)
 	var step := (end - top) / float(n) if both else Vector2(0, -seg)
 	var seg_len := step.length()
-	var vine_plan: Array = _vine_plan(str(def.id), n, seg_len) if str(def.get("look", "")) == "vine" else []
+	var vine_plan: Dictionary = _vine_plan(str(def.id), n, seg_len) if str(def.get("look", "")) == "vine" else {}
 	for i in n:
 		var rb := RigidBody3D.new()
 		rb.mass = PLANK_MASS if planks else float(ROPE_MASS.get(kind, 0.3))
