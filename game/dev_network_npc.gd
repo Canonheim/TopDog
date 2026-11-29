@@ -118,9 +118,6 @@ func _deliver(kind: String,data: Dictionary) -> void:
    if mirrors.has(data.key.x):
     var source: Climber=mirrors[data.key.x]
     source.set_remote_grip(data.key.y,actor,data.piece)
-    for limb in actor.limbs.size():
-     var target: Climber=actor.limbs[limb].grab_climber
-     if is_instance_valid(target) and target._grips_reach(source):actor.release(limb)
    data.time=now;incoming[data.key]=data
   "force":
    if int(data.sequence)<=int(force_sequence.get(data.limb,-1)):return

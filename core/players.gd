@@ -64,12 +64,10 @@ const DEFAULT_KBM := {
 	"look": [{"key": KEY_ALT}, {}],
 	"zoom": [{"key": KEY_SHIFT}, {}],
 	"camera_players": [{}, {}],  # (no key by default: a slot to bind on the Controls board)
-	"camera_loot": [{}, {}],
 	"fart": [{"key": KEY_F}, {}],  # (note 54, Parker 11-13: "F" is the keyboard's fart, so everyone can pay their respects)
 }
 const DEFAULT_PAD := {
 	"camera_players": [{"axis": JOY_AXIS_TRIGGER_LEFT}, {}],
-	"camera_loot": [{"axis": JOY_AXIS_TRIGGER_RIGHT}, {}],
 	"arm_l": [{"pad": JOY_BUTTON_X}, {}],
 	"arm_r": [{"pad": JOY_BUTTON_A}, {}],
 	"leg_l": [{"pad": JOY_BUTTON_Y}, {}],
@@ -89,8 +87,8 @@ const DEFAULT_PAD := {
 const CAMERA_ACTIONS := ["look", "zoom"]
 ## Binds the Controls board's second page shows too, saved and swapped like the rest (Parker 11-23:
 ## "make sure the controls page has all the keybinds like Dan's new camera controls"): the match
-## camera's players and pinata toggles (the triggers) and the fart.
-const EXTRA_ACTIONS := ["camera_players", "camera_loot", "fart"]
+## camera cycle (left trigger) and the fart.
+const EXTRA_ACTIONS := ["camera_players", "fart"]
 const CAMERA_ACTION_NAMES := ["Look around (hold, and move the mouse)", "Zoom out (hold)"]
 ## Saved binds from an older default layout are dropped when this changes.
 const BINDS_VERSION := 3
@@ -869,7 +867,7 @@ func _on_joy_connection_changed(dev: int, connected: bool) -> void:
 
 ## Camera controls use the same raw/Steam/device ownership path as locomotion.
 func camera_button(slot: int, action: String) -> bool:
-	return focused and action in ["camera_players", "camera_loot"] and _action(_dev(slot), action)
+	return focused and action == "camera_players" and _action(_dev(slot), action)
 
 ## Hold the left bumper on this player's controller to reset.
 func reset_held(slot: int) -> bool:

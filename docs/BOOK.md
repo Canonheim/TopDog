@@ -1318,3 +1318,7 @@ Experiment branch codex/grapple-feedback-passive-catches; see docs/GRAPPLE_JITTE
 
 ## Chair body-hit nudge audit (2026-11-29)
 Confirmed6f8c3956 selectively restored grappling, retained chair changes, and added chair replica orientation correction. Body-hit nudge was still present but piece-mass capping made it nearly disappear into intact joints. Experiment branch now budgets articulated arm/leg nudges by connected limb mass; incoming impulse remains capped, head-only KO unchanged. See docs/CHAIR_BODY_NUDGE.md for before/after measurements and validation.
+
+
+## Standalone grip, chair, reset and camera refinements (2026-11-29)
+Kept separate from partner soft-body changes. Reciprocal catches enabled, capped render-only contact closure, stronger red enemy grip feedback, collision-time thrown-chair nudges, chair slide-out removed, reset tremble/confetti, and LT Players -> Personal -> Pinata cycle (RT camera action removed). See docs/GRAPPLE_REFINEMENTS.md for validation and remaining overlap-stress jitter. Source only; no rebuild or upload.

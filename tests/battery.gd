@@ -3010,6 +3010,7 @@ func _run_personalcamera() -> void:
 	loot.position = Vector3(25, 65, 0)
 	g.world.add_child(loot)
 	g.pinata_director.current = loot
+	main._set_camera_mode(2)
 	main._tick_camera(10.0)
 	t("camera: shared view widens and pans toward loot", main._cam_target.z > baseline.z and main._cam_target.y > baseline.y)
 	var half_height: float = main._cam_target.z * tan(deg_to_rad(main._cam_fov * 0.5))
@@ -4553,35 +4554,30 @@ func _run_cameratoggles() -> void:
 	Players.slots = [{"device": 42}]
 	Players.fake[42] = {"buttons": {}}
 	Players.focused = true
-	t("camera toggles: shared and loot framing default on", main._camera_shared and main._camera_loot)
+	t("camera cycle: defaults to players without loot", main._camera_shared and not main._camera_loot)
 	Players.fake[42].buttons.camera_players = true
 	main._tick_camera_controls()
-	t("camera toggles: LT selects personal framing", not main._camera_shared and main._camera_loot)
+	t("camera cycle: first LT selects personal without loot", not main._camera_shared and not main._camera_loot)
 	main._tick_camera_controls()
-	t("camera toggles: holding LT does not toggle again", not main._camera_shared)
+	t("camera cycle: hold advances once", main._camera_mode==1)
 	main._tick_camera(1.0)
-	t("camera toggles: personal framing works in local matches", main._personal_camera)
-	Players.fake[42].buttons.camera_loot = true
+	t("camera cycle: personal framing works locally",main._personal_camera)
+	Players.fake[42].buttons.camera_loot=true
 	main._tick_camera_controls()
-	t("camera toggles: RT disables loot independently", not main._camera_loot and not main._camera_shared)
-	main._tick_camera_controls()
-	t("camera toggles: holding RT does not toggle again", not main._camera_loot)
-	Players.fake[42].buttons = {}
-	main._tick_camera_controls()
-	Players.fake[42].buttons = {"camera_players": true, "camera_loot": true}
-	main._tick_camera_controls()
-	t("camera toggles: second presses restore both", main._camera_shared and main._camera_loot)
-	main.screen = "pause"
-	Players.fake[42].buttons = {}
-	main._tick_camera_controls()
-	Players.fake[42].buttons.camera_players = true
-	main._tick_camera_controls()
-	main.screen = "hud"
-	main._tick_camera_controls()
-	t("camera toggles: menu presses do not leak into match", main._camera_shared)
+	t("camera cycle: old right trigger action has no effect",main._camera_mode==1)
+	Players.fake[42].buttons={};main._tick_camera_controls()
+	Players.fake[42].buttons.camera_players=true;main._tick_camera_controls()
+	t("camera cycle: second LT frames self plus pinata",not main._camera_shared and main._camera_loot)
+	Players.fake[42].buttons={};main._tick_camera_controls()
+	Players.fake[42].buttons.camera_players=true;main._tick_camera_controls()
+	t("camera cycle: third LT returns to players",main._camera_shared and not main._camera_loot)
+	main.screen="pause";Players.fake[42].buttons={};main._tick_camera_controls()
+	Players.fake[42].buttons.camera_players=true;main._tick_camera_controls()
+	main.screen="hud";main._tick_camera_controls()
+	t("camera cycle: menu presses do not leak into match",main._camera_mode==0)
 	var steam = preload("res://core/steam_input.gd").new()
 	var config: String = steam._config("controller_xboxone")
-	t("camera toggles: Steam layout maps both triggers", config.contains("left_trigger active") and config.contains("right_trigger active") and config.contains("camera_players") and config.contains("camera_loot"))
+	t("camera cycle: Steam maps LT without separate loot action",config.contains("left_trigger active") and config.contains("camera_players") and not config.contains("camera_loot"))
 	steam.free()
 	Players.slots = old_slots
 	Players.fake = old_fake
@@ -4753,14 +4749,11 @@ func _run_chairunstick() -> void:
 	world.add_child(torso)
 	torso.position = Vector3(20,5.35,0)
 	Climber.sync_server(torso)
-	var escape_speed := Feel.get_k("chair_unstick_speed")
-	Feel.set_k("chair_unstick_speed", 0.0)
 	await seconds(1)
 	t("chair unstick: baseline balanced body remains stranded above ground", torso.position.y > 5.28 and absf(chair.position.x-20) < 0.05, torso.position)
-	Feel.set_k("chair_unstick_speed", escape_speed)
 	await seconds(3)
-	t("chair unstick: grounded chair slips out from under a resting player", absf(chair.position.x-20) > 0.5, chair.position)
-	t("chair unstick: player settles onto ground", torso.position.y < 5.23, torso.position)
+	t("chair safety removed: grounded chair does not propel itself", absf(chair.position.x-20) < 0.05, chair.position)
+	t("chair safety removed: resting player does not trigger slide-out", torso.position.y > 5.28, torso.position)
 	t("chair unstick: chair stays solid", chair.collision_layer == Climber.LAYER_PROP and chair.collision_mask == Climber.SOLID_MASK)
 	c.remove()
 
@@ -5066,10 +5059,10 @@ func _run_gripfeedback() -> void:
 	valid.bodies.hand_l.global_position=hand.global_position+Vector3(.01,0,0);Climber.sync_server(valid.bodies.hand_l)
 	blocked.attach(0,a.bodies.pelvis)
 	a._grab_candidates(1,[blocked.bodies.hand_l,valid.bodies.hand_l])
-	t("passive catch: cyclic nearest target cannot hide a valid contact",a.limbs[1].grab_climber==valid)
+	t("passive catch: nearest reciprocal target is allowed",a.limbs[1].grab_climber==blocked)
 	a.release(1)
 	a._grab_candidates(1,[blocked.bodies.hand_l])
-	t("passive catch: still rejects a circular player grip",a.limbs[1].grab_other==null)
+	t("passive catch: both players retain their grips",a.limbs[1].grab_climber==blocked and blocked.limbs[0].grab_climber==a)
 	a.attach(1,valid.bodies.hand_l)
 	a.limbs[1].strain_time=Feel.get_k("grapple_strain_limit")*.5
 	var bytes:=a.grip_strain_bytes()
@@ -5299,6 +5292,19 @@ func _run_resetnet() -> void:
 		for m in machines:m.game.set_physics_process(false);m.game.end_match();m.api.multiplayer_peer.close();m.holder.queue_free()
 		await frames(3);return
 	var host_id: int=A.live[0];var client_id: int=A.live[1];var origin: Vector2=A._round_reset_spawns[1].feet
+	for machine in [A,B]:
+		machine.set_physics_process(false)
+		for actor in machine.climbers.values():
+			actor.set_physics_process(false)
+			for body in actor.bodies.values():body.freeze=true
+	for machine in [A,B]:
+		var delta: Vector3=machine.climbers[host_id].bodies.hand_l.global_position-machine.climbers[client_id].bodies.hand_l.global_position
+		for body in machine.climbers[client_id].bodies.values():body.global_position+=delta;Climber.sync_server(body)
+	A.climbers[host_id].attach(0,A.climbers[client_id].bodies.hand_l)
+	B.climbers[client_id].attach(0,B.climbers[host_id].bodies.hand_l)
+	await frames(12)
+	t("reciprocal net: both owner grips survive notifications",A.climbers[host_id].limbs[0].grab_climber!=null and B.climbers[client_id].limbs[0].grab_climber!=null)
+	t("reciprocal net: visual anchors reach the other owner",A.climbers[client_id].visual_grips.has(0) and B.climbers[host_id].visual_grips.has(0))
 	B.request_round_reset(host_id);await frames(15)
 	t("reset net: cannot reset another owner",A.live[0]==host_id)
 	B.request_round_reset(client_id);await frames(25)
@@ -5325,3 +5331,56 @@ func _run_resetvisual() -> void:
 		await frames(2);await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("C:/Users/growi/AppData/Local/Temp/topdog-reset-%d.png"%roundi(value*100))
 	overlay.queue_free();backdrop.queue_free();await frames(2)
+
+func _run_grapplerefine() -> void:
+	var a:=spawn(Vector2(-1,4));var b:=spawn(Vector2(1,4))
+	for c in [a,b]:
+		c.set_physics_process(false);c.release_all()
+		for body: RigidBody3D in c.bodies.values():body.freeze=true
+	a.attach(1,b.bodies.hand_l);b.attach(0,a.bodies.hand_r)
+	t("reciprocal: both hands latch simultaneously",a.limbs[1].grab_climber==b and b.limbs[0].grab_climber==a)
+	a.attach(0,b.bodies.arm_l_lo);a.release(1)
+	t("reciprocal: releasing one grip retains incoming holder",a in b.held_by and b._limb_has_incoming_grip(b.limbs[0]))
+	var before: Transform3D=a.bodies.hand_l.global_transform
+	var mesh:=MeshInstance3D.new();mesh.mesh=BoxMesh.new();a.bodies.hand_l.add_child(mesh)
+	a.presentation.wraps["hand_l"]=mesh
+	a.limbs[0].contact_offset+=Vector3(.1,0,0)
+	a.presentation.draw(1.0/60)
+	t("presentation: grip closes visible contact without moving physics",mesh.position.length()>.05 and a.bodies.hand_l.global_transform==before)
+	var visual_gap: Vector3=b.bodies.arm_l_lo.to_global(a.limbs[0].contact_offset)-a.bodies.hand_l.to_global(a.limbs[0].end_offset)
+	t("presentation: visual closure matches latch separation",(a.bodies.hand_l.global_basis*mesh.position).is_equal_approx(visual_gap.limit_length(Feel.get_k("grapple_visual_reach")*a.body_scale)))
+	a.release_all();a.reset_charge=1;a.presentation.draw(.1)
+	t("reset shake: changes mesh only",mesh.position.length()>0 and a.bodies.hand_l.global_transform==before)
+	a.reset_charge=0;a.presentation.draw(.1)
+	t("reset shake: cancel restores mesh immediately",mesh.transform==Transform3D.IDENTITY)
+	var show=preload("res://climber/grip_presentation.gd")
+	t("reset shake: strength rises with charge",show.shake_offset(.9,.37).length()>show.shake_offset(.2,.37).length())
+	a.remove();b.remove();await frames(2)
+
+func _run_thrownbodyhit() -> void:
+	var victim:=spawn(Vector2(0,5));victim.set_physics_process(false);victim._free_joints();victim.release_all()
+	for name in victim.bodies:
+		var piece: RigidBody3D=victim.bodies[name];piece.freeze=true;piece.collision_layer=0;piece.collision_mask=0
+	var target: RigidBody3D=victim.bodies.chest
+	target.global_transform=Transform3D(Basis.IDENTITY,Vector3(0,6,0));target.collision_layer=Climber.LAYER_LIVE;target.collision_mask=Climber.LAYER_PROP;Climber.sync_server(target)
+	var chair=preload("res://game/arena_chair.gd").new();chair.setup(false,Vector2i(9,12));world.add_child(chair)
+	chair.in_bubble=false;chair.freeze=false;chair.gravity_scale=0;chair.thrower=999
+	chair.global_transform=Transform3D(Basis.IDENTITY,Vector3(-1.3,6,0));Climber.sync_server(chair)
+	chair.linear_velocity=Vector3(6,0,0);chair.incoming_linear=chair.linear_velocity;chair.previous=chair.global_transform
+	var found: Dictionary={};var physical:=false
+	for tick in 100:
+		await frames(1)
+		physical=physical or not chair.pending_body_hits.is_empty()
+		var hits: Dictionary=chair.sweep_hits(1.0/120,999) if not chair.pending_body_hits.is_empty() else {}
+		chair.previous=chair.global_transform
+		if hits.has(victim.climber_id) and found.is_empty():found=hits[victim.climber_id];print("THROWN_FIRST ",found)
+	t("thrown chair: real collision produces body hit",not found.is_empty())
+	t("thrown chair: incoming collision captured before speed is lost",physical)
+	if not found.is_empty():
+		t("thrown chair: impulse follows incoming throw",found.impulse.x>0 and found.piece=="chest")
+		var g:=GameScript.new();add_child(g)
+		target.freeze=false;target.gravity_scale=0;target.linear_velocity=Vector3.ZERO
+		g._chair_impact(victim,found.piece,found.offset,found.impulse);await frames(1)
+		t("thrown chair: body moves without knockout",target.linear_velocity.x>0 and victim.knockout_left<=0)
+		g.queue_free()
+	victim.remove();chair.queue_free();await frames(2)

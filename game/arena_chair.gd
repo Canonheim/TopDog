@@ -7,8 +7,7 @@ signal donkey_struck
 
 var grip_joint := RID()
 var terrain_contacts := {}
-var support_time := 0.0
-var escape_side := 0.0
+var pending_body_hits := {}
 var incoming_linear := Vector3.ZERO
 var incoming_angular := Vector3.ZERO
 const MODELS := [
@@ -219,6 +218,7 @@ func pick_up(c: Climber, i: int) -> void:
 	last_hand = end.global_position
 	holder = c.climber_id
 	thrower = -1
+	pending_body_hits.clear()
 	limb = i
 	freeze = false
 	gravity_scale = 0.0
@@ -293,8 +293,9 @@ func _exit_tree() -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	_slide_from_under_player(state)
+	_capture_body_impacts(state)
 	if in_bubble or not terrain_struck.has_connections():
+		incoming_linear=state.linear_velocity;incoming_angular=state.angular_velocity
 		return
 	var touching := {}
 	var strongest := 0.0
@@ -313,7 +314,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var point := state.get_contact_local_position(i)
 		var velocity := incoming_linear + incoming_angular.cross(point - state.transform.origin)
 		var relative := velocity - state.get_contact_collider_velocity_at_position(i)
-		var speed := -relative.dot(state.get_contact_local_normal(i))
+		var speed := -relative.dot(state.get_contact_local_normal(i).normalized())
 		if other.has_meta("donkey_voice"):
 			donkey_speed = maxf(donkey_speed, speed)
 		if other.has_meta("bell_ring") and speed > bell_speed:
@@ -353,6 +354,7 @@ func drop(c: Climber, _dt: float, remote_hand_velocity: Variant = null) -> void:
 	linear_velocity = Vector3(flight.x, flight.y, 0).limit_length(8)
 	angular_velocity = spin.limit_length(10)
 	previous = global_transform
+	incoming_linear = linear_velocity;incoming_angular = angular_velocity
 	sleeping = false
 
 
@@ -419,7 +421,10 @@ func sweep_hits(dt: float, excluded_id: int) -> Dictionary:
 	if holder != -1:
 		carry_spin = omega.z
 	_expire_hits(dt)
-	var hits := {}
+	var hits := pending_body_hits.duplicate()
+	pending_body_hits.clear()
+	for id in hits.keys():
+		if id==excluded_id or recent_hits.has(id):hits.erase(id)
 	var travel := displacement.length() + angle * SIZE.length() * 0.5
 	if travel / dt >= minf(HIT_SPEED, Feel.get_k("chair_body_hit_speed")):
 		var query := PhysicsShapeQueryParameters3D.new()
@@ -483,39 +488,22 @@ func _expire_hits(dt: float) -> void:
 		recent_hits.erase(id)
 
 
-## A loose prop must not strand a climber on a surface that cannot be latched.
-## Only the simulating owner runs this (loose network replicas are frozen).
-func _slide_from_under_player(state: PhysicsDirectBodyState3D) -> void:
-	var grounded := false
-	var supported := false
-	var player_x := 0.0
-	if not in_bubble and holder == -1 and not freeze and state.linear_velocity.length() < 1.5:
-		for i in state.get_contact_count():
-			var other := state.get_contact_collider_object(i) as PhysicsBody3D
-			if other == null: continue
-			var normal := state.get_contact_local_normal(i)
-			if other.collision_layer & (Climber.LAYER_WORLD | Climber.LAYER_FROZEN) and normal.y > 0.5:
-				grounded = true
-			var c := Climber.climber_of(other)
-			if c != null and not c.removed and c.state != Climber.State.FROZEN and normal.y < -0.5:
-				supported = true
-				player_x = other.global_position.x
-	if not grounded or not supported:
-		support_time = 0.0
-		escape_side = 0.0
-		if physics_material_override != null: physics_material_override.friction = 1.0
-		return
-	support_time += state.step
-	if support_time < Feel.get_k("chair_unstick_delay"): return
-	if escape_side == 0.0:
-		escape_side = signf(state.transform.origin.x-player_x)
-		if escape_side == 0.0: escape_side = 1.0
-		# Prefer the inside of the ring if the chair is already against a rope.
-		if Climber.rope_x > 0 and absf(state.transform.origin.x) > Climber.rope_x-0.8:
-			escape_side = -signf(state.transform.origin.x)
-	if physics_material_override == null: physics_material_override = PhysicsMaterial.new()
-	physics_material_override.friction = 0.0
-	state.sleeping = false
-	var velocity := state.linear_velocity
-	velocity.x = move_toward(velocity.x, escape_side * Feel.get_k("chair_unstick_speed"), Feel.get_k("chair_unstick_acceleration") * state.step)
-	state.linear_velocity = velocity
+## Keep incoming speed for a thrown impact; the solver may have already stopped the chair.
+func _capture_body_impacts(state: PhysicsDirectBodyState3D) -> void:
+	if in_bubble or holder!=-1 or thrower==-1:return
+	for i in state.get_contact_count():
+		var piece:=state.get_contact_collider_object(i) as RigidBody3D
+		if piece==null:continue
+		var victim:=Climber.climber_of(piece)
+		if victim==null or victim.removed or victim.state==Climber.State.FROZEN or victim.climber_id==thrower:continue
+		var point:=state.get_contact_local_position(i)
+		var relative:=incoming_linear.limit_length(8)+incoming_angular.limit_length(10).cross((point-state.transform.origin).limit_length(SIZE.length()*.5))
+		relative.z=0
+		var closing: float=-relative.dot(state.get_contact_local_normal(i))
+		var name:=str(piece.get_meta("piece",""))
+		var threshold:=HIT_SPEED if name=="head" else Feel.get_k("chair_body_hit_speed")
+		if closing<threshold or recent_hits.has(victim.climber_id):continue
+		var impulse:=relative.normalized()*minf(victim.total_mass*.75,piece.mass*closing*.85)
+		var prior: Dictionary=pending_body_hits.get(victim.climber_id,{})
+		if prior.is_empty() or closing>float(prior.speed):
+			pending_body_hits[victim.climber_id]={"piece":name,"offset":piece.to_local(point),"impulse":impulse,"speed":closing}
