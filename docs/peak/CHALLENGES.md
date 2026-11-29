@@ -83,7 +83,7 @@ Teaches: bounce, updrafts, vines, movers you ride. Ends at the second Pozo cross
 | 4.5 | La Baba | A wall of slime. The only grip is the shells of five giant snails crawling up and down it. Snail to snail. | D3 | B |
 | 4.6 | El Hongo Gigante | The giant mushroom. Its stalk is slick; climb the gills under the cap, then fling out and up over the rim. F2. | D4 | B |
 | 4.7 | Trampolín en Cadena | A shaft of five tilted caps. Each throws you where it faces; where you land on it matters. | D4 | B |
-| 4.8 | Puente de Micelio | A sagging rope bridge through gusts of spores that shove it sideways. | D3 | B |
+| 4.8 | La Escuela de los Ojos | The eyes' school (notes 196, 198): four eyes in a row from L7 to L8, a root hanging over each. Slide down a root onto its eye and it throws you up and west onto the next root; the last throws you onto L8. A miss lands in a mossy pit 7 m down, with root holds back up the spur on the right. (The name is Parker's open call.) | D2 | A |
 | 4.9 | Los Ojos | A dark ceiling traverse between puffballs. Touch one and it bursts and throws you. Two of them you need. | D4 | A |
 | 4.10 | El Salto del Pozo II | The second crossing. The great springy cap on the east rim throws you 12 m over the well. Catch the temple's two banner chains in flight. | D5 | P |
 
