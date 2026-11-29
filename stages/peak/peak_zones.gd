@@ -2303,7 +2303,7 @@ func _fade_motes(p: CPUParticles3D, big: bool) -> void:
 ## A BURST: a puff of something at a point, once. One table for every kind the mountain
 ## uses, so they speak the same language (the playtest of 11-12 asked again and again for
 ## "obvious effects": Parker, "we can use particle effects if we need it").
-##   colour, size, how many, life s, speed lo, speed hi, gravity, spread deg, soft blob?
+##   colour, size, how many, life s, speed lo, speed hi, gravity, spread deg, soft blob?[, fades in too?]
 const BURSTS := {
 	"dust": [Color("#E9DCC0"), 2.6, 14, 0.9, 0.5, 1.6, Vector3(0, -0.6, 0), 60.0, true],
 	"steam": [Color("#F4F8FF"), 3.6, 16, 0.9, 0.8, 2.4, Vector3(0, 1.6, 0), 40.0, true],
@@ -2316,6 +2316,7 @@ const BURSTS := {
 	"frost": [Color("#DFF4FF"), 0.5, 18, 0.7, 0.8, 2.6, Vector3(0, -2.0, 0), 80.0, false],
 	"void": [Color("#160C20"), 3.4, 18, 1.0, 0.6, 2.2, Vector3(0, -2.5, 0), 70.0, true],  # (the temple's void: a dark gulp)
 	"eye_spores": [Color("#C9C45A"), 0.8, 22, 1.1, 1.0, 3.2, Vector3(0, 0.8, 0), 70.0, false],  # (an eye puffball's: green-gold, note 197)
+	"gold_puff": [Color("#E8C66A"), 2.0, 14, 1.0, 3.0, 4.0, Vector3(0, -0.4, 0), 12.0, true, true],  # (the garden's pod bed breathing, note 191: soft, fading in and out)
 }
 
 
@@ -2343,7 +2344,7 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	fade.add_point(Vector2(0.25, 1.0))
 	fade.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = fade
-	p.color_ramp = _ramp(false)  # (and it thins away at its end, note 190)
+	p.color_ramp = _ramp(b.size() > 9 and bool(b[9]))  # (and it thins away at its end, note 190; a 10th `true`: it comes in soft too)
 	p.position = Vector3(at.x, at.y, z)
 	peak.add_child(p)
 	p.emitting = true
