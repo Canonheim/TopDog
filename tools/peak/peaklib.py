@@ -237,13 +237,14 @@ class Area:
         self.levers = []  # levers a hand takes and draws over (see `lever`)
         self.openings = []  # [x0, y0, x1, y1]: where this area's shell is open on purpose
         self.critters = []  # placed things that answer a touch: frogs in holes, big bugs (see `critter`)
+        self.discs = []  # turning spike discs behind the play plane, their spikes held as they cross it (`spike_disc`)
         self._ids = set()
         self.warnings = []
         self._shift = None  # (dx, dy, the lists' lengths when it began, when it ended): see begin_shift
 
     # ------------------------------------------------------------ moving a whole area (note 146)
     _LISTS = ("solids", "movers", "ropes", "bodies", "zones", "spawners", "cards", "decos", "lights", "cams", "fx",
-              "statues", "challenges", "boards", "levers", "openings", "critters")
+              "statues", "challenges", "boards", "levers", "openings", "critters", "discs")
 
     def begin_shift(self, dx, dy):
         """MOVE EVERYTHING PLACED FROM HERE ON by (dx, dy), until end_shift (note 146: the mine moved 59 m west
@@ -299,6 +300,8 @@ class Area:
                     z[k] = P(z[k])
         for o in items("spawners") + items("levers") + items("decos") + items("lights") + items("statues") + items("critters"):
             o["at"] = P(o["at"])
+        for o in items("discs"):
+            o["at"] = [_f(o["at"][0] + dx), _f(o["at"][1] + dy), o["at"][2]]
         for o in items("critters"):
             if "zone" in o:
                 o["zone"] = R(o["zone"])
@@ -943,6 +946,26 @@ class Area:
                           "puff_size": _f(puff_size), "sound": sound, "db": _f(db)}
         return best
 
+    def spike_disc(self, did, hub, rot, c, model="gruta_collar_disc", kind="crystal", a0=54.9, rate=7.0866, shift_per=8.0,
+                   spikes=(0, 270, 180, 90, 347, 257, 167, 77), r=6.17, rho=0.22, full=28.6, solid=33.3):
+        """A TURNING SPIKE DISC (note 187, La Columna; the maker's gruta_collar_disc): its hub at `hub` (x, y, z: z
+        behind the play plane), turned `rot` degrees about the depth axis, it turns about its own +y on the climb's
+        clock: basis RotZ(rot) * RotY(a), a = -(a0 + rate * (t - shift_per * c)) degrees (c: the collar's number, 0
+        up). Its spikes (model angles from +x toward +z) are holds of `kind` only where they cross the play plane:
+        at hub_xy + u * depth / tan(th) (th = spike + a0 + rate * (t - shift_per * c)), the spike's hexagon cut by
+        the plane (rho `rho`, narrowing past `full` degrees off square to nothing at the rim `r`), solid to `solid`
+        degrees off square and let go of past it. One call draws the turning model and drives its holds from the
+        same clock: they cannot drift apart. (It replaces the pua* path movers.)"""
+        assert kind in KINDS and KINDS[kind]["grip"], kind
+        assert hub[2] < 0, "a disc's hub is behind the play plane"
+        self._id("disc:" + did)
+        d = {"id": did, "at": [_f(hub[0]), _f(hub[1]), _f(hub[2])], "rot": _f(rot), "model": model,
+             "kind": kind, "a0": _f(a0), "rate": round(float(rate), 6), "shift": _f(shift_per * c), "spikes": [_f(s) for s in spikes],
+             "r": _f(r), "rho": _f(rho), "full": _f(full), "solid": _f(solid),
+             "reach": _f(math.degrees(math.acos(min(1.0, abs(hub[2]) / r))))}
+        self.discs.append(d)
+        return d
+
     def look_at_climber(self, model, near, slide=0.2, within=60.0, turn=0.45, rate=1.4, deep=1.0, light_r=1.2, pick=1.5):
         """EYES THAT FOLLOW YOU (note 209): the deco of `model` nearest `near` (within `pick` m) watches the
         climber: within `within` m it slides up to `slide` m from its rest toward him (it stays in its socket) and
@@ -1125,7 +1148,7 @@ class Area:
                 "entry": list(self.entry), "exit": list(self.exit), "openings": self.openings,
                 "solids": self.solids, "movers": self.movers, "ropes": self.ropes, "bodies": self.bodies,
                 "zones": self.zones, "spawners": self.spawners, "boards": self.boards, "levers": self.levers,
-                "cards": self.cards, "decos": self.decos, "critters": self.critters,
+                "cards": self.cards, "decos": self.decos, "critters": self.critters, "discs": self.discs,
                 "lights": self.lights, "cams": self.cams, "fx": self.fx, "statues": self.statues,
                 "challenges": self.challenges}
 

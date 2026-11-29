@@ -119,6 +119,8 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 		_build_statue(a, s, root)
 	for cr in a.get("critters", []):
 		_build_critter(a, cr, root)
+	for dd in a.get("discs", []):
+		_build_disc(a, dd, root)
 
 
 func add_hold(body: CollisionObject3D, def: Dictionary, vis: Node3D, col: Color, slick: Color, a: Dictionary) -> void:
@@ -713,6 +715,9 @@ func tick(delta: float) -> void:
 		var m: Dictionary = movers[id]
 		if m.active:
 			_tick_mover(m, delta)
+	for dd: Dictionary in discs:
+		if bool(peak._area_active.get(dd.area, true)):
+			_tick_disc(dd)
 	_tick_rope_grabs()
 	_tick_rope_tethers(delta)
 	_tick_bells(delta)
@@ -3857,6 +3862,124 @@ func _critter_touch(cr: Dictionary, c: Climber) -> Vector2:
 		if p.x >= lo.x and p.x <= hi.x and p.y >= lo.y and p.y <= hi.y:
 			return p
 	return Vector2.INF
+
+
+## THE TURNING SPIKE DISCS (playtest three, note 187, La Columna: the maker's gruta_collar_disc). A disc (an
+## area's `discs`, peaklib `spike_disc`) is one model turning about its own +y on the climb's clock, its basis
+## RotZ(rot) * RotY(a), a = -(a0 + rate * (t - shift)) degrees, its hub `at` [x, y, z] behind the play plane;
+## and its spikes' holds, driven from the same clock, so the drawing and the holds never drift apart. Spike k
+## stands at `spikes[k]` degrees in the model (from +x toward +z); its world angle th = spikes[k] + a0 + rate *
+## (t - shift). Where it crosses the play plane (|th - 90| <= the disc's reach) its hold sits on z 0 at
+## hub_xy + u * depth / tan(th) (u: the model's +x in the world, depth: how far the hub is behind), the spike's
+## hexagon cut by the plane: corners along u at +-rho / sin(th) and +-rho / (2 sin th), flats +-0.866 rho along
+## the axle; rho `rho` while |th - 90| <= `full`, narrowing to nothing at the disc's rim. Past `solid` degrees it
+## is not there to hold (a hand on it is let go), and comes back on the far side of the turn.
+var discs: Array = []
+
+
+func _build_disc(a: Dictionary, def: Dictionary, root: Node3D) -> void:
+	var at: Array = def.at
+	var hub := Vector3(float(at[0]), float(at[1]), float(at[2]))
+	var look: Node3D = Peak.kit(str(def.get("model", "gruta_collar_disc")))
+	if look == null:
+		look = LuchaKit.cyl(float(def.get("r", 6.17)), 0.3, Color("#55409A"), Vector3.ZERO, Vector3.UP)
+	var turn := Node3D.new()
+	turn.position = hub
+	turn.add_child(look)
+	root.add_child(turn)
+	var rot := deg_to_rad(float(def.get("rot", 0.0)))
+	var u := Vector2(cos(rot), sin(rot))
+	var v := Vector2(-sin(rot), cos(rot))
+	var m := {"id": str(def.id), "speed": 0.8, "spin": 0.0, "disc": true}
+	var spikes: Array = []
+	for k in (def.get("spikes", []) as Array).size():
+		var sb := AnimatableBody3D.new()
+		sb.sync_to_physics = false
+		sb.collision_layer = 0
+		sb.collision_mask = 0
+		var pm := PhysicsMaterial.new()
+		pm.friction = 1.0
+		sb.physics_material_override = pm
+		var cs := CollisionShape3D.new()
+		var sh := ConvexPolygonShape3D.new()
+		cs.shape = sh
+		sb.add_child(cs)
+		sb.position = Vector3(hub.x, hub.y - 50.0, 0.0)
+		sb.set_meta("peak_kind", str(def.get("kind", "crystal")))
+		root.add_child(sb)
+		Climber.sync_server(sb)
+		_mover_of[sb.get_instance_id()] = m
+		spikes.append({"body": sb, "shape": sh, "thm": float(def.spikes[k]), "on": false})
+	discs.append({"def": def, "area": str(a.id), "turn": turn, "hub": hub, "rot": rot, "u": u, "v": v, "spikes": spikes, "m": m})
+	_tick_disc(discs[-1])
+
+
+## The disc's turn now (degrees: the model's a) and a spike's world angle th.
+func disc_angle(d: Dictionary) -> float:
+	var def: Dictionary = d.def
+	return -(float(def.get("a0", 54.9)) + float(def.get("rate", 7.0866)) * (peak.clock - float(def.get("shift", 0.0))))
+
+
+## Where spike `sp`'s hold is now (the course's metres), its hexagon's rho and whether it is solid.
+func disc_spike(d: Dictionary, sp: Dictionary) -> Array:
+	var def: Dictionary = d.def
+	var th := fposmod(float(sp.thm) - disc_angle(d), 360.0)
+	var off := absf(th - 90.0)
+	var reach := float(def.get("reach", 35.07))
+	if off > reach:
+		return [Vector2.INF, 0.0, false, th]
+	var depth := -float((d.hub as Vector3).z)
+	var s := sin(deg_to_rad(th))
+	var r_now := depth / maxf(0.05, s)
+	var r_full := depth / sin(deg_to_rad(90.0 - float(def.get("full", 28.6))))
+	var rim := float(def.get("r", 6.17))
+	var rho := float(def.get("rho", 0.22))
+	if r_now > r_full:
+		rho *= clampf((rim - r_now) / maxf(0.01, rim - r_full), 0.0, 1.0)
+	var at := Vector2((d.hub as Vector3).x, (d.hub as Vector3).y) + (d.u as Vector2) * depth / tan(deg_to_rad(th))
+	return [at, rho, off <= float(def.get("solid", 33.3)) and rho > 0.01, th]
+
+
+func _tick_disc(d: Dictionary) -> void:
+	var rot := float(d.rot)
+	var a := deg_to_rad(disc_angle(d))
+	(d.turn as Node3D).basis = Basis(Vector3.BACK, rot) * Basis(Vector3.UP, a)
+	var u: Vector2 = d.u
+	var v: Vector2 = d.v
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var fastest := 0.0
+	for sp: Dictionary in d.spikes:
+		var r: Array = disc_spike(d, sp)
+		var sb: AnimatableBody3D = sp.body
+		var solid := bool(r[2])
+		if solid:
+			var rho := float(r[1])
+			var s := maxf(0.2, sin(deg_to_rad(float(r[3]))))
+			var hx := rho / s
+			# (its outline made again only once it has changed by a centimetre: a shape remade under a held hand
+			# every tick shook the hand off its weld and tore the body)
+			if absf(hx - float(sp.get("hx", -1.0))) > 0.01 or absf(rho - float(sp.get("rho", -1.0))) > 0.01:
+				sp["hx"] = hx
+				sp["rho"] = rho
+				var pts := PackedVector3Array()
+				for p: Vector2 in [u * hx, u * hx * 0.5 + v * 0.866 * rho, -u * hx * 0.5 + v * 0.866 * rho, -u * hx,
+						-u * hx * 0.5 - v * 0.866 * rho, u * hx * 0.5 - v * 0.866 * rho]:
+					pts.append(Vector3(p.x, p.y, -Peak.HALF))
+					pts.append(Vector3(p.x, p.y, Peak.HALF))
+				(sp.shape as ConvexPolygonShape3D).points = pts
+			var w: Vector2 = r[0]
+			var was: Vector3 = sb.position
+			sb.position = Vector3(w.x, w.y, 0.0)  # (the area's root is the course's own metres)
+			if bool(sp.on):
+				fastest = maxf(fastest, Vector2(w.x - was.x, w.y - was.y).length() / dt)
+		if solid != bool(sp.on):
+			sp.on = solid
+			sb.collision_layer = Climber.LAYER_WORLD if solid else 0
+			if not solid:
+				_release_from([sb])  # (it leaves the play plane under the hand: let go, cleanly)
+				sp.erase("hx")
+				sb.position = Vector3(sb.position.x, sb.position.y - 50.0, 0.0)
+	(d.m as Dictionary).speed = fastest
 
 
 # ---------------------------------------------------------------- holds with behaviours

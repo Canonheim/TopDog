@@ -26,6 +26,9 @@ extends Node
 ##           a9's floes still go loose (strays) at their ends.
 ##   breathe note 191: a "breathe" follower (a stand-in pod bed of five bladders and lips): each fills, blows and
 ##           sags on its phase within its limits, its lip flares, and it puffs once a period.
+##   discs   note 187: La Columna's three turning spike discs (built here at run time): each spike's hold on the
+##           model's spike where it crosses z 0, at 30 times a collar; a climber on a spike carried along its
+##           crossing and let go as it leaves, never knocked out; neighbouring discs' holds never both at one hand.
 ## (-- --only=a,b runs several.)
 ## Each part prints PROBE lines and a verdict line "PROBE <part>: PASS|FAIL ...".
 const ClimberScript := preload("res://climber/climber.gd")
@@ -56,7 +59,7 @@ func _ready() -> void:
 		if a.begins_with("--mass="):
 			PeakThings.grip_mass = float(a.get_slice("=", 1))
 			print("PROBE grip arm mass %.1f kg" % PeakThings.grip_mass)
-	for part in ["crunch", "rules", "winch", "lever", "drain", "gates", "home", "beetle", "critters", "eyes", "sounds", "wrap", "breathe"]:
+	for part in ["crunch", "rules", "winch", "lever", "drain", "gates", "home", "beetle", "critters", "eyes", "sounds", "wrap", "breathe", "discs"]:
 		if only == "" or part in only.split(","):
 			if not has_method("_" + part):
 				verdict(part, false, "no such part in the probe")
@@ -1031,3 +1034,111 @@ func _breathe() -> void:
 	await gone(c)
 	pk.things.followers.pop_back()
 	bed.queue_free()
+
+
+# ================================================================ note 187: the turning spike discs
+
+func _discs() -> void:
+	var root: Node3D = (pk.things._anchors["a3"] as Node).get_parent()
+	var area := {"id": "a3"}
+	var n0: int = pk.things.discs.size()
+	for c in 3:
+		var hub := [-328.0, 252.8 + 4.8 * c, -5.05]
+		pk.things._build_disc(area, {"id": "probe_disc%d" % c, "at": hub, "rot": 200.0 if c == 1 else -20.0, "model": "gruta_collar_disc",
+			"kind": "crystal", "a0": 54.9, "rate": 7.0866, "shift": 8.0 * c, "spikes": [0, 270, 180, 90, 347, 257, 167, 77],
+			"r": 6.17, "rho": 0.22, "full": 28.6, "solid": 33.3, "reach": 35.067}, root)
+	var ds: Array = pk.things.discs.slice(n0)
+	pk.player = null
+	# 1) the hold on the model's spike, 30 times a collar over a whole turn
+	var worst := 0.0
+	var worst_z := 0.0
+	var seen := 0
+	var t_start := pk.clock
+	var clearance := INF
+	for k in 30:
+		while pk.clock < t_start + 50.8 * float(k) / 30.0:
+			await step(1)
+		for d: Dictionary in ds:
+			var turn: Node3D = d.turn
+			for sp: Dictionary in d.spikes:
+				var r: Array = pk.things.disc_spike(d, sp)
+				if not bool(r[2]):
+					continue
+				var th := deg_to_rad(float(r[3]))
+				var depth := -float((d.hub as Vector3).z)
+				var R := depth / sin(th)
+				var thm := deg_to_rad(float(sp.thm))
+				var tip := turn.transform * (Vector3(cos(thm), 0.0, sin(thm)) * R)
+				var body: Vector3 = (sp.body as Node3D).position
+				worst = maxf(worst, Vector2(tip.x - body.x, tip.y - body.y).length())
+				worst_z = maxf(worst_z, absf(tip.z))
+				seen += 1
+		# neighbouring discs: the nearest edges of any two solid spike holds
+		for i in 2:
+			for sa: Dictionary in ds[i].spikes:
+				var ra: Array = pk.things.disc_spike(ds[i], sa)
+				if not bool(ra[2]):
+					continue
+				for sb2: Dictionary in ds[i + 1].spikes:
+					var rb: Array = pk.things.disc_spike(ds[i + 1], sb2)
+					if not bool(rb[2]):
+						continue
+					var ha := float(ra[1]) / maxf(0.2, sin(deg_to_rad(float(ra[3]))))
+					var hb := float(rb[1]) / maxf(0.2, sin(deg_to_rad(float(rb[3]))))
+					clearance = minf(clearance, (ra[0] as Vector2).distance_to(rb[0]) - ha - hb)
+	print("PROBE discs: %d spike holds checked over a turn: the hold off the model's spike %.4f m at worst, the spike off z 0 %.4f m; the nearest two neighbouring discs' holds %.2f m apart (edge to edge)" % [seen, worst, worst_z, clearance])
+	verdict("discs: each spike's hold is on the model's spike where it crosses the play plane (within 2 cm)", seen >= 30 and worst < 0.02 and worst_z < 0.02, "")
+	verdict("discs: two neighbouring discs' holds never both reach one hand (over 0.25 m apart edge to edge)", clearance > 0.25, "%.2f m" % clearance)
+	# 2) a climber on a spike: carried along its crossing, let go as it leaves, never knocked out
+	var d0: Dictionary = ds[0]
+	var sp0: Dictionary = {}
+	for i in int(60.0 * hz):
+		for sp: Dictionary in d0.spikes:
+			var r: Array = pk.things.disc_spike(d0, sp)
+			if bool(r[2]) and bool(sp.on) and absf(float(r[3]) - 90.0) > 30.0 and absf(float(r[3]) - 90.0) < 31.0:
+				sp0 = sp
+		if not sp0.is_empty():
+			var r0: Array = pk.things.disc_spike(d0, sp0)
+			# entering: its th is moving toward 90
+			var th0 := float(r0[3])
+			await step(1)
+			var th1 := float(pk.things.disc_spike(d0, sp0)[3])
+			if absf(th1 - 90.0) < absf(th0 - 90.0):
+				break
+			sp0 = {}
+			continue
+		await step(1)
+	if sp0.is_empty():
+		verdict("discs: a climber on a spike is carried and let go", false, "no spike found entering")
+		return
+	var at0: Vector2 = pk.things.disc_spike(d0, sp0)[0]
+	var c := spawn(at0 + Vector2(0.0, -1.6))
+	for l in c.limbs:
+		l.regrip = 99.0
+	put(c, at0, "", 0)
+	c.attach(0, sp0.body)
+	var torn0 := int(c.get("torn_count")) if c.get("torn_count") != null else 0
+	var ko := false
+	var from := pk.local_of(c.limb_end(0))
+	var far := 0.0
+	var let_at := -1.0
+	var worst_hand := 0.0
+	var torn_at := -1.0
+	var gap_most := 0.0
+	for i in int(14.0 * hz):
+		await step(1)
+		gap_most = maxf(gap_most, c.worst_joint_gap())
+		if torn_at < 0.0 and c.get("torn_count") != null and int(c.get("torn_count")) > torn0:
+			torn_at = float(i) / hz
+		ko = ko or c.knockout_left > 0.0
+		if c.limbs[0].grab_other == sp0.body:
+			far = maxf(far, pk.local_of(c.limb_end(0)).distance_to(from))
+			var rr: Array = pk.things.disc_spike(d0, sp0)
+			if bool(rr[2]):
+				worst_hand = maxf(worst_hand, pk.local_of(c.limb_end(0)).distance_to(rr[0]))
+		elif let_at < 0.0:
+			let_at = float(i) / hz
+	var torn := (int(c.get("torn_count")) if c.get("torn_count") != null else 0) - torn0
+	print("PROBE discs: a climber on a spike: carried %.2f m (the hand %.2f m off the hold at worst), let go after %.2f s, knocked out %s, torn %d (at %.2f s; the worst joint %.2f m open)" % [far, worst_hand, let_at, ko, torn, torn_at, gap_most])
+	verdict("discs: a climber holding a spike is carried along the crossing and let go cleanly as it leaves the plane, never knocked out", far > 3.0 and let_at > 5.0 and not ko and torn == 0, "")
+	await gone(c)
