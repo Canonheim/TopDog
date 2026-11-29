@@ -523,11 +523,12 @@ def dress(A):
     torch(-364.4, 432.0, GEAR_FACE)          # on the balcony, on the wall behind it
     # The three champions (Parker 11-28, "completely re do those champions"): the skins of a5.py's
     # CAMPEONES solids, their belts and hands. Origin: El Primero between his knees on the balcony;
-    # El Alto and El Gigante between their feet on their consoles' tops (each console runs back to
-    # its pilaster's face, z -9.15). Never rescaled.
+    # El Alto and El Gigante between their feet on their consoles' tops (note 210, Parker 11-28: "make the pedistals
+    # these statues are on not weirdly sideways": each console rebuilt square under its statue, with a pier straight back
+    # into the far wall; the statues byte-identical). Never rescaled.
     A.deco("templo_campeon_a", -355.2, 430.0, z=-2.0, size=(6.19, 6.4, 3.18), tone=STONE, skin=True)   # El Primero
-    A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 18.59, 9.57), tone=STONE, skin=True)  # El Alto
-    A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.94, 19.73, 9.57), tone=STONE, skin=True)  # El Gigante
+    A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 41.79, 9.82), tone=STONE, skin=True)  # El Alto (his console square, a pier back into the wall: note 210)
+    A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.28, 45.53, 9.82), tone=STONE, skin=True)  # El Gigante (the same: note 210)
     sprig(-362.8, 444.6, HALL_FACE)
     sprig(-345.5, 443.8, HALL_FACE)
 
