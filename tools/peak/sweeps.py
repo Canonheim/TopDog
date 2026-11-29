@@ -422,6 +422,21 @@ def sweep_standin(aid, c, P):
             p = deco_piece(d, aid, i)
             if p is not None:
                 drawn.setdefault(d["model"], []).append(p)
+    # (a solid may wear a skin the next area places: a1's pier foot wears a2's `aguas_borde_pier`, note 160, 11-29.
+    # The neighbours' skin decos count for INVISIBLE only; DRAWN, NOT SOLID stays this area's own.)
+    near = {}
+    k = AREAS.index(aid) if aid in AREAS else -1
+    for j in (k - 1, k + 1):
+        if k >= 0 and 0 <= j < len(AREAS):
+            try:
+                cn = load(AREAS[j])
+            except (OSError, ValueError):
+                continue
+            for i, d in enumerate(cn.get("decos", [])):
+                if d.get("skin") and model_bounds(d["model"]) is not None:
+                    p = deco_piece(d, AREAS[j], i)
+                    if p is not None:
+                        near.setdefault(d["model"], []).append(p)
     boxes = {}
     for i, s in enumerate(c.get("solids", [])):
         stem = s.get("skin")
@@ -430,7 +445,7 @@ def sweep_standin(aid, c, P):
         xs, ys = [q[0] for q in s["pts"]], [q[1] for q in s["pts"]]
         boxes.setdefault(stem, []).append((min(xs), max(xs), min(ys), max(ys)))
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-        if not any(p.x0 - 0.5 <= cx <= p.x1 + 0.5 and p.y0 - 0.5 <= cy <= p.y1 + 0.5 for p in drawn.get(stem, [])):
+        if not any(p.x0 - 0.5 <= cx <= p.x1 + 0.5 and p.y0 - 0.5 <= cy <= p.y1 + 0.5 for p in drawn.get(stem, []) + near.get(stem, [])):
             hits.append((Piece("solid", s["kind"], min(xs), max(xs), min(ys), max(ys), -HALF, HALF, "%s solid %d" % (aid, i)), None,
                          "INVISIBLE: its skin `%s` has landed, so the solid is not drawn, and no deco of it covers it" % stem))
     for stem, ps in drawn.items():

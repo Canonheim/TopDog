@@ -819,10 +819,11 @@ def _section_rock():
         west_bank = max(q[0] for q in pts) <= -302.99 and min(q[1] for q in pts) >= MINE_TOP - 0.01
         # (The pier's foot between the slot and the dry shaft, x -238 .. -236, y 89 .. 89.4, is slick, as the works' pier
         # on it: it was this piece in grip rock2 AND a wet box laid on it in one place, flickering (notes 158, 160, 11-29).
-        # One solid now. The way out past it is the handles, below.)
+        # One solid now. The way out past it is the handles, below. Note 160's scene review: it wears the works' pier,
+        # whose coursed stone now runs down to 89.0 over it; drawn as its own box it stood 8 cm proud and read bare.)
         pier_foot = min(q[0] for q in pts) >= PIER[0] - 0.01 and max(q[0] for q in pts) <= PIER[1] + 0.01 and min(q[1] for q in pts) >= LOCK_CEIL - 0.01
         A.solid(pts, "rock2" if min(q[1] for q in pts) >= 82.9 and not pier_foot else "wet",
-                skin="esclusa_mass_low" if low else ("esclusa_vault" if vaulted and VAULT_LANDED else
+                skin="aguas_borde_pier" if pier_foot else "esclusa_mass_low" if low else ("esclusa_vault" if vaulted and VAULT_LANDED else
                                                      ("esclusa_vault_lock" if lock_roof and _cope("esclusa_vault_lock") else
                                                       ("esclusa_mass_west" if west_bank and _cope("esclusa_mass_west") else None))))
 
