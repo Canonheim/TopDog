@@ -2278,15 +2278,18 @@ static var _puff_tex: GradientTexture2D
 static func _puff() -> GradientTexture2D:
 	if _puff_tex == null:
 		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
+		# (a long soft shoulder to nothing at the rim, so a puff never shows an edge: note 190's frames read the old
+		# falloff as a grey coin)
+		g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 0.9, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.82), Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.08), Color(1, 1, 1, 0)])
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
 		_puff_tex = GradientTexture2D.new()
 		_puff_tex.gradient = g
 		_puff_tex.fill = GradientTexture2D.FILL_RADIAL
 		_puff_tex.fill_from = Vector2(0.5, 0.5)
 		_puff_tex.fill_to = Vector2(1.0, 0.5)
-		_puff_tex.width = 64
-		_puff_tex.height = 64
+		_puff_tex.width = 128
+		_puff_tex.height = 128
 	return _puff_tex
 
 
@@ -2543,6 +2546,10 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	# the reviewer read its square motes as stray pixels. Big ones already take the soft puff.)
 	if bool(e.get("round", false)) and (p.material_override as StandardMaterial3D).albedo_texture == null:
 		(p.material_override as StandardMaterial3D).albedo_texture = _dot()
+	if kind in ["mist", "steam", "clouds"]:
+		# (the big soft ones are always a soft round puff, whatever size an area gives them: at a small size they took
+		# no texture, or `round`'s solid dot, and read as flat grey coins with hard edges: note 190's frames)
+		(p.material_override as StandardMaterial3D).albedo_texture = _puff()
 	if kind == "rain" or kind == "drips":
 		(p.mesh as QuadMesh).size = Vector2(0.03, 0.5 if kind == "rain" else 0.16)
 	_fade_motes(p, float(c[1]) >= 2.0)
