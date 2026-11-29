@@ -184,9 +184,28 @@ Makers land into `kit/models` through `land.sh`; the course thread wires each on
 
 ## Top Dog
 
-The Top Dog session (`local_1aca735b`) did the ropes (149, 151, 165) and has its own notes (`docs/PLAYTEST_NOTES_1128.md`): the VS announcer, the A button, and grappling on branch `grapple` in `Clod Things\TopDog-grapple`.
+The Top Dog session (`local_1aca735b`) answered on 11-28:
+- **Nothing of its own is in flight.** Grapple has landed: main, grapple and GitHub main are all d0df7efa, GAME_VERSION 0.3.157, the build in `builds\TopDog`. The `TopDog-grapple` worktree sits at main's commit and it won't write there.
+- **This run can take `climber/climber.gd` and `stages/peak/peak_things.gd`.** Top Dog is not editing them. If Parker sends it a grappling tweak mid-run, it asks this session before touching climber.gd.
+- **Waiting on Parker's word, and not this run's:**
+  - the VS announcer's removal (`ui3d/vs_card.gd`, maybe `project.godot`'s text-to-speech line);
+  - the A-button report: a read-only diagnosis so far. A fix would be in `core/steam_input.gd` or `core/players.gd`, and Top Dog would say first.
+- **One Godot at a time across both checkouts.** Top Dog owes a battery sweep of the new grappling (about 30 minutes: scramble, climb, practice AI, chair set, ring, and `--wrestling` and `--net` against 37363e83). It runs only when this run isn't using Godot: a window is given to it before the run starts, or this run tells it when it pauses.
 
-Its answer on what it has in flight and which files it holds is being asked for now, and goes here before the run starts. **The grapple branch has since landed on main** (merge dda28a1a, build 0.3.157), so 208 and 219 go into climber.gd on top of it, once Top Dog confirms it isn't still editing that file. Until it answers, nothing in the pass touches `climber/climber.gd`, `ui3d/vs_card.gd` or the grappling code.
+What the new climber.gd means for the pass:
+- **Live climbers no longer meet in the solver** (LIVE_MASK is world, frozen and props, not LAYER_LIVE). The Peak is solo, so 208's opposing contacts from movers and rock are unaffected. Nothing in the pass may rely on climber-to-climber contacts.
+- **New sections to steer round in climber.gd:**
+  - "the soft bodies": `_soft_setup`, `_soft_refresh`, `_soft_build`, `_tick_soft` (called right after `_tick_slip`) and `_knock_loose`;
+  - `_remote_grip_force`, `_tether_damp` and `roster_find`;
+  - the soft-touch lines in `_try_grab`;
+  - the rope payers block in `_tick_joints`.
+- **For 219:**
+  - The rope tether (`peak_things._tether`) moves all 16 pieces together, so it can't stretch a joint. When rock or a mover also holds the climber, it moves only the gripping end, at most 1 cm a tick.
+  - `_knock_loose` only releases grips.
+  - `worst_joint_gap()` is the existing "did it tear" number: the guard reads it.
+- **For 177:**
+  - `_tick_rope_grabs` now takes ropes for any free limb (button up, holding nothing or a mover's body) within ROPE_REACH 0.2 m, and `_is_mover_body()` is what a rope beats.
+  - If the crank or a lever is a mover's node, a rope within 0.2 m of that hand would win: exempt the crank and lever grips there if it bites.
 
 ## Calls waiting for Parker (none blocks the start)
 
