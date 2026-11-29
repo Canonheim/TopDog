@@ -8,7 +8,7 @@ extends Node
 ##   Godot_console.exe --headless --path . res://tests/peak_a4_eyes_probe.tscn
 const ClimberScript := preload("res://climber/climber.gd")
 const Drivers := preload("res://climber/drivers.gd")
-const ROOTS := [-251.3, -254.4, -257.7, -261.1]  # a4.py's ESC_ROOTS
+const ROOTS := [-251.3, -254.3, -257.8, -261.1]  # a4.py's ESC_ROOTS
 const EYE_YS := [358.75, 358.45, 358.7, 358.6]  # a4.py's ESC_Y (each eye's height)
 const FOOT := [2.5, 2.0, 2.6, 2.2]  # a4.py's ESC_FOOT (each root's foot over its eye)
 const EYE_Y := 358.6  # (the row's middle, for the catch test)
