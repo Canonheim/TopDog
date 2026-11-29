@@ -183,13 +183,14 @@ class Area:
         self.boards = []  # the boards rock falls leave by (see `board`)
         self.levers = []  # levers a hand takes and draws over (see `lever`)
         self.openings = []  # [x0, y0, x1, y1]: where this area's shell is open on purpose
+        self.critters = []  # placed things that answer a touch: frogs in holes, big bugs (see `critter`)
         self._ids = set()
         self.warnings = []
         self._shift = None  # (dx, dy, the lists' lengths when it began, when it ended): see begin_shift
 
     # ------------------------------------------------------------ moving a whole area (note 146)
     _LISTS = ("solids", "movers", "ropes", "bodies", "zones", "spawners", "cards", "decos", "lights", "cams", "fx",
-              "statues", "challenges", "boards", "levers", "openings")
+              "statues", "challenges", "boards", "levers", "openings", "critters")
 
     def begin_shift(self, dx, dy):
         """MOVE EVERYTHING PLACED FROM HERE ON by (dx, dy), until end_shift (note 146: the mine moved 59 m west
@@ -243,8 +244,11 @@ class Area:
                     if k == "to" and z["type"] != "pipe":
                         continue
                     z[k] = P(z[k])
-        for o in items("spawners") + items("levers") + items("decos") + items("lights") + items("statues"):
+        for o in items("spawners") + items("levers") + items("decos") + items("lights") + items("statues") + items("critters"):
             o["at"] = P(o["at"])
+        for o in items("critters"):
+            if "zone" in o:
+                o["zone"] = R(o["zone"])
         for b in items("boards"):
             for k in ("a", "b", "c"):
                 if k in b:
@@ -494,7 +498,7 @@ class Area:
         return self.mover(mid, at, shapes, {"type": "spin", "rpm": _f(rpm), "phase": _f(phase)}, **kw)
 
     def roller(self, mid, start, end, r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9, reset=12.0, kind="stone",
-               disc_kind="wet", tooth_model=None, **kw):
+               disc_kind="wet", tooth_model=None, home=None, **kw):
         """A ROLLING GEAR (Parker 11-28, a5: "a gear that rotates once you get on it, starting on the right, it moves
         to the left, transporting you. The teeth of the gears though only pop up on the upper 180 degrees, and sink
         into the gear on the bottom 180 degrees, and the middle is not grabbable"). A disc of `disc_kind` (slick: it
@@ -505,10 +509,14 @@ class Area:
         h out of the rim, of `kind`) stand out only over its upper half; each sinks into the disc as it passes
         below the middle, letting go of whatever held it, and comes out again as it rises (the engine's
         "teeth"). model: the disc's model (origin its middle); tooth_model: one tooth's (origin the tooth's middle,
-        +y out from the hub, w across x, h + 0.1 up y), set on every tooth."""
+        +y out from the hub, w across x, h + 0.1 up y), set on every tooth.
+        home: m/s: after its `reset` it ROLLS back to its start at this pace instead of jumping there (note 213:
+        ridable on the way; taken hold of, it sets off again from where it is). See `rolls_home` for any once-mover."""
         m = self.mover(mid, start, [(ngon(0, 0, r, 28), disc_kind)],
                        {"type": "path", "pts": [_pt(start), _pt(end)], "speed": _f(speed), "mode": "once", "trigger": "grab",
                         "reset": _f(reset), "roll": _f(r + tooth[1])}, **kw)
+        if home:
+            m["motion"]["home"] = _f(home)
         m["teeth"] = []
         step = 360.0 / teeth
         for i in range(teeth):
@@ -522,12 +530,23 @@ class Area:
         return m
 
     def pendulum(self, mid, pivot, length, amp, period, phase=0.0, bob=(1.2, 0.5), kind="iron", rod=0.14, rod_kind=None,
-                 rod_solid=True, **kw):
+                 rod_solid=True, rod_len=None, **kw):
         """A swinging arm hung from `pivot`: a rod `length` long with a bob (w, h) at its end.
         amp in degrees each side of straight down, period in seconds, phase 0..1.
-        rod_solid=False: the rod is not in the play space (only the bob can be touched)."""
-        shapes = ([(box_pts(0, -length / 2, rod, length), rod_kind or kind)] if rod_solid else []) + \
-                 [(box_pts(0, -length, bob[0], bob[1]), kind)]
+        rod_solid=False: the rod is not in the play space (only the bob can be touched).
+        THE BOB'S OWN SHAPE (note 211): bob may be a list of points instead of (w, h): its outline relative to the
+        rod's end (0, -length), as the model hangs straight down (y up), so a swinging thing's solid can fit its
+        model (a censer's dome, waist and bowl); or a list of such outlines (several convex pieces).
+        rod_len: the rod's solid stops this far down from the pivot (where the bob's outline starts above the
+        rod's end), instead of running the whole length."""
+        rl = length if rod_len is None else rod_len
+        shapes = [(box_pts(0, -rl / 2, rod, rl), rod_kind or kind)] if rod_solid else []
+        if isinstance(bob, (list, tuple)) and len(bob) >= 3 and isinstance(bob[0], (list, tuple)):
+            pieces = bob if isinstance(bob[0][0], (list, tuple)) else [bob]
+            for piece in pieces:
+                shapes.append(([(x, y - length) for x, y in piece], kind))
+        else:
+            shapes.append((box_pts(0, -length, bob[0], bob[1]), kind))
         return self.mover(mid, pivot, shapes, {"type": "swing", "amp": _f(amp), "period": _f(period), "phase": _f(phase)}, **kw)
 
     def rope(self, rid, at, length, kind="rope", seg=0.5, bob=None, to=None, planks=0, anchor=None, slack=1.03, look=None):
@@ -708,6 +727,164 @@ class Area:
         self.solid([(x0, top - depth), (x0 + t, top - depth), (x0 + t, top - 0.07), (x0, top - 0.07)], "wet")
         self.solid([(x1 - t, top - depth), (x1, top - depth), (x1, top - 0.07), (x1 - t, top - 0.07)], "wet")
 
+    # ------------------------------------------------------------ the change pass's things (11-29, playtest three)
+    @staticmethod
+    def cycle(to, t_out=0.5, hold_out=1.0, t_in=0.5, hold_in=1.0, phase=0.0, jitter=None, seed=None, floor=None,
+              warn=None, **extra):
+        """A cycle mover's motion: out to `to` over t_out, held hold_out, back over t_in, held hold_in.
+        RANDOM TIMING (note 164): jitter={"hold_out": (lo, hi), "hold_in": (lo, hi)}: each hold drawn fresh every
+        cycle from its range (a range left out keeps the plain hold), never under `floor` (default 0.4 s), each
+        mover on its own seeded stream (`seed`, else its id): the same run every time.
+        THE SLAM'S WARNING: warn=s (or {"t": s, "shake": m, "sound": name, "db": db, "pitch": p}): its drawn piece
+        shudders for the last s before it sets off back (t_in) and it hisses once (steam_hiss by default).
+        extra: anything else the cycle takes (zto, ...)."""
+        mo = {"type": "cycle", "to": _pt(to), "t_out": _f(t_out), "hold_out": _f(hold_out), "t_in": _f(t_in),
+              "hold_in": _f(hold_in), "phase": _f(phase)}
+        if jitter:
+            j = {}
+            for k in ("hold_out", "hold_in"):
+                if k in jitter:
+                    lo, hi = jitter[k]
+                    assert 0 < lo <= hi, ("jitter", k, lo, hi)
+                    j[k] = [_f(lo), _f(hi)]
+            if seed is not None:
+                j["seed"] = int(seed)
+            if floor is not None:
+                j["floor"] = _f(floor)
+            mo["jitter"] = j
+        if warn:
+            mo["warn"] = {"t": _f(warn)} if isinstance(warn, (int, float)) else dict(warn)
+        mo.update(extra)
+        return mo
+
+    @staticmethod
+    def drain(x, y, z=0.0, turns=1.5, time=1.1, depth=1.6, direction=1):
+        """DOWN THE DRAIN (note 159): set a wrapping mover's motion["drain"] to this, and at its `loose` metres
+        (where it would have gone loose) the whirlpool at (x, z) on the surface y takes it: it circles the eye
+        `turns` times, the circle tightening, tips end-on, spins faster and sinks `depth` m in `time` s, gone
+        (direction 1: counter-clockwise seen from above). No board is needed: take it away."""
+        return {"x": _f(x), "y": _f(y), "z": _f(z), "turns": _f(turns), "time": _f(time), "depth": _f(depth),
+                "dir": 1 if direction >= 0 else -1}
+
+    def rolls_home(self, mid, speed=1.5):
+        """IT ROLLS HOME (note 213): the once-mover `mid` (already placed) runs back along its road at `speed` m/s
+        after its reset, instead of jumping home: ridable on the way, and taken hold of (its own trigger) it sets
+        off again from where it is."""
+        for m in self.movers:
+            if m["id"] == mid:
+                assert m["motion"].get("mode") == "once", (mid, "is not a once-mover")
+                m["motion"]["home"] = _f(speed)
+                return m
+        raise AssertionError("rolls_home: no mover " + mid)
+
+    def critter(self, cid, x, y, model=None, v=(4.0, 1.5), ko=False, cool=1.5, face=1, z=0.0, scale=1.0, flip=None,
+                near=None, zone=None, pop=None, shapes=None, kind="slime", pad=None, lunge=None, sound=None, pitch=None,
+                swell=None):
+        """A PLACED THING THAT ANSWERS A TOUCH (notes 176, 193): at (x, y) (its model's origin: its foot, or its
+        hole's mouth), it throws the whole climber at v (m/s; every grip let go), knocked out if ko, then rests
+        `cool` s. face: the way it punches (+1 east, -1 west; its model mirrored for -1 unless flip says).
+        A frog in a hole: pop={"axis": "x"|"z", "out": m, "t": s}: hidden in its hole, it pops out along x (out of
+        a riser) or forward along z (from `out` m behind to the play plane) when any piece of the climber is within
+        `near` m (1.5) of it and inside `zone` (x0, y0, x1, y1: "on that step"), punches, and goes back in. Never
+        solid, never a hold.
+        A big standing thing: shapes=[pts relative to (x, y), ...] make it solid and slick (never a hold); any
+        piece of the climber within `pad` m (0.12) of its box sets it off. Use `frog_hole` / `big_bug`."""
+        self._id("critter:" + cid)
+        c = {"id": cid, "at": _pt((x, y)), "z": _f(z), "v": _pt(v), "ko": bool(ko), "cool": _f(cool),
+             "face": 1 if face >= 0 else -1, "scale": _f(scale)}
+        if model:
+            c["model"] = model
+        if flip is not None:
+            c["flip"] = bool(flip)
+        if near is not None:
+            c["near"] = _f(near)
+        if zone is not None:
+            c["zone"] = self._rect(zone)
+        if pop is not None:
+            c["pop"] = {"axis": pop.get("axis", "x"), "out": _f(pop.get("out", 0.5)), "t": _f(pop.get("t", 0.12))}
+            assert c["pop"]["axis"] in ("x", "z")
+            if pop.get("rest") is not None:
+                c["pop"]["rest"] = [_f(v) for v in pop["rest"]]
+        if shapes:
+            assert kind in KINDS and not KINDS[kind]["grip"], "a critter's body is never a hold: a slick kind"
+            c["shapes"] = [{"pts": _pts(ccw(p)), "kind": kind} for p in shapes]
+        if pad is not None:
+            c["pad"] = _f(pad)
+        if lunge is not None:
+            c["lunge"] = _f(lunge)
+        if sound:
+            c["sound"] = sound
+        if pitch is not None:
+            c["pitch"] = _f(pitch)
+        if swell is not None:
+            c["swell"] = _f(swell)  # (it grows by this share while it strikes: 0.12 is 12%)
+        self.critters.append(c)
+        return c
+
+    def frog_hole(self, fid, x, y, emerge="x", out=None, z=None, model="aguas_presa_frog", near=1.5, zone=None,
+                  v=(5.5, 1.6), cool=1.8, face=1, scale=1.0, rest=None, lunge=0.3, swell=0.12, **kw):
+        """A FROG IN A HOLE (note 176, La Presa): (x, y) is where it stands when out (its foot). emerge "x": it
+        slides out of a riser along +x (face 1) by `out` m (0.55); "z": it hides `out` m (0.6) behind and comes
+        forward to the play plane (a hole in a thin wall), then punches. z: where it stands when out (the play
+        plane, 0, by default). Either way it punches the climber east (face 1) and a little up, knocked out (the
+        game's knock-out), and rests `cool` s. zone: (x0, y0, x1, y1): only a climber in it sets the frog off
+        ("on that step").
+        THE MAKER'S FROG (aguas_presa_frog, 11-29: objects `frog` and `frog_fist`, its origin the hole's centre, +x
+        the punch): give (x, y) as the hole's centre and `rest`, its offset while it hides: (-1.5, 0, 0) in a
+        riser's bore (it slides out east), (0, -0.72, -0.5) behind the shaft's thin wall (an eye and a lid showing;
+        it rises and comes forward). It slides to the hole's centre, its fist strikes `lunge` (0.30) m along +x and
+        back, it swells by `swell` (12%) as it strikes, then slides back."""
+        if out is None:
+            out = 0.6 if emerge == "z" else 0.55
+        pop = {"axis": emerge, "out": out, "t": 0.15 if rest else 0.12}
+        if rest is not None:
+            pop["rest"] = rest
+        return self.critter(fid, x, y, model=model, v=(abs(v[0]) * (1 if face >= 0 else -1), v[1]), ko=True, cool=cool,
+                            face=face, z=0.0 if z is None else z, scale=scale, near=near, zone=zone,
+                            pop=pop, sound="kick_thwack", pitch=1.3, lunge=lunge, swell=swell, **kw)
+
+    def big_bug(self, bid, x, y, model, w=2.0, h=1.4, face=-1, v=(7.0, 2.0), cool=1.0, z=0.0, pad=0.12, **kw):
+        """A BIG BUG THAT HEAD-BUTTS (note 193, the garden's east end): standing at (x, y) (his feet's middle),
+        w long and h tall at the shoulder, facing `face` (-1 west). Solid and slick, his back no hold; touch him
+        (any piece within `pad` of his box, from the front, the top or behind) and he rears back and butts you
+        `face`-wards at |v| (west and up), not knocked out; one butt, then `cool` s."""
+        body = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, h * 0.75), (w * 0.3, h), (-w * 0.3, h), (-w / 2, h * 0.75)]
+        return self.critter(bid, x, y, model=model, v=(abs(v[0]) * (1 if face >= 0 else -1), v[1]), ko=False, cool=cool,
+                            face=face, z=z, shapes=[body], pad=pad, lunge=0.3, sound="kick_thwack", pitch=0.7, **kw)
+
+    def breathe(self, model, near, nodes="jardin_pod_bladder_%d", lips="jardin_pod_lip_%d", count=5,
+                phases=(0.5, 1.5, 0.0, 1.0, 2.0), period=2.5, fill_t=1.6, blow_t=1.78, lip_back=2.1, puff_at=1.62,
+                fill=(1.16, 1.10), blow=(0.88, 0.90), flare=(1.12, 1.10), lo=(0.88, 0.90), hi=(1.18, 1.12), wobble=0.04,
+                puff="spores", puff_size=0.8, sound="spore_puff", db=-6.0, pick=1.5):
+        """THINGS THAT FILL AND BLOW (note 191, the garden's pod bed): the deco of `model` nearest `near` (within
+        `pick` m) breathes: each of its `nodes` (a name with %d, 1..count; each swells along its own +y from its
+        root) eases in to `fill` (x/z, y) over fill_t s, snaps to `blow` by blow_t, and sags back to 1 with a little
+        wobble by the period's end, kept in lo .. hi; each of its `lips` (%d, at its vent) is put under its part at
+        load and flares to `flare` as it blows, back by lip_back s; at puff_at s it puffs (the zones' `puff` burst
+        from the vent, up, and `sound`). phases: each part's offset into the period, s (part 1 first)."""
+        best, bd = None, pick
+        for d in self.decos:
+            if d["model"] == model:
+                dd = math.dist((d["at"][0], d["at"][1]), near)
+                if dd < bd:
+                    best, bd = d, dd
+        assert best is not None, ("breathe: no deco", model, near)
+        best["follow"] = {"mover": "", "how": "breathe", "nodes": nodes, "lips": lips, "count": int(count),
+                          "phases": [_f(v) for v in phases], "period": _f(period), "fill_t": _f(fill_t), "blow_t": _f(blow_t),
+                          "lip_back": _f(lip_back), "puff_at": _f(puff_at), "fill": _pt(fill), "blow": _pt(blow),
+                          "flare": _pt(flare), "lo": _pt(lo), "hi": _pt(hi), "wobble": _f(wobble), "puff": puff,
+                          "puff_size": _f(puff_size), "sound": sound, "db": _f(db)}
+        return best
+
+    def look_at_climber(self, model, near, slide=0.2, within=60.0, turn=0.45, rate=1.4, deep=1.0, light_r=1.2, pick=1.5):
+        """EYES THAT FOLLOW YOU (note 209): the deco of `model` nearest `near` (within `pick` m) watches the
+        climber: within `within` m it slides up to `slide` m from its rest toward him (it stays in its socket) and
+        turns its face (+z, to the camera) toward his middle, at most `turn` rad either way, easing at `rate` a
+        second (heavy, a stone stare); out of reach it settles back. The area's light within `light_r` m of it
+        moves with it. deep: how far in front of it (beyond its own z) his middle is taken to be."""
+        return self.follow(model, near, "", "look", within=pick, slide=slide, reach=within, turn=turn, rate=rate,
+                           deep=deep, light_r=light_r)
+
     def board(self, p0, p1, p2=None, throw=(-1.4, 5.2, -3.3), depth=-2.3, gone=None, t=0.13, model="plank", kind="wood",
               made=2.0, burst=None):
         """A LITTLE MESSED UP BOARD at the foot of a rock fall (Parker 11-12: "the rocks
@@ -881,7 +1058,7 @@ class Area:
                 "entry": list(self.entry), "exit": list(self.exit), "openings": self.openings,
                 "solids": self.solids, "movers": self.movers, "ropes": self.ropes, "bodies": self.bodies,
                 "zones": self.zones, "spawners": self.spawners, "boards": self.boards, "levers": self.levers,
-                "cards": self.cards, "decos": self.decos,
+                "cards": self.cards, "decos": self.decos, "critters": self.critters,
                 "lights": self.lights, "cams": self.cams, "fx": self.fx, "statues": self.statues,
                 "challenges": self.challenges}
 
