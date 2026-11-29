@@ -268,6 +268,7 @@
 <tr><td>205</td><td><a href="#n205">Los Pistones (5.3): the walls the pistons go in and out of are flat; redo them with an art pass on their sides, and a different idea for the black squares in front (the platforms are fine)</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>206</td><td><a href="#n206">Engranajes (5.4): the gear teeth have broken culling and normals</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>207</td><td><a href="#n207">The gear room&#x27;s west side (about 412 m): z-fighting, a pale sliver flickering on the big slanted beam</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>208</td><td><a href="#n208">Engranajes (5.4): getting smooshed in the gears is supposed to knock you out, and it doesn&#x27;t</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5300,6 +5301,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>Parker's picture (pasted mid-message; it did not come through as a file): at 412 m by 5.4's start, the big dark slanted timber or stone strut running down to the west wall over the top piston, a little pale shelf with a box on it and a torch on the wall behind; his arrow at a thin pale sliver on the strut's face, flickering. Two faces in one place there: most likely the strut's face (a dress piece in the temple's back) and the edge of a pale piece behind it (the shelf's plank, or the masonry block it cuts across), coplanar where they cross. Which two: to name with the z-fight sweep, as notes 153, 158 and 169.</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) The z-fight sweep over a5's gear room and the shaft's top, naming the two faces. 2) One of them set back 2 cm (or the strut cut where the other passes), so no two faces share a plane. 3) The sweep over the whole temple (it was signed off scene by scene, but faces that only meet at a seam between two scenes can be missed). 4) Look at it in the game in Parker's framing.</p>
+</div>
+
+<div class="note" id="n208">
+  <div class="head"><span class="num">208</span><h3>Engranajes (5.4): getting smooshed in the gears is supposed to knock you out, and it doesn&#x27;t</h3><span class="time">11-28 23:06</span></div>
+  <blockquote>"getting smooshed in the gears is supposed to knock you out"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/208_engranajes_crunch.webp" alt="Parker&#x27;s picture (cropped to the game): the gear room at 421 m, three of the four big jade-rimmed gears meshing, their pale teeth; the climber hanging by one hand from a tooth of the upper right gear by the torch.">
+    <figcaption>Parker&#x27;s picture (cropped to the game): the gear room at 421 m, three of the four big jade-rimmed gears meshing, their pale teeth; the climber hanging by one hand from a tooth of the upper right gear by the torch.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>The mountain's crunch rule (<code>peak_things._tick_crunch</code>, notes 49 and 78, Parker 11-13: 'Make them knock you out if you get crunched by them', settled 'Head or body only'): for the head, chest and hips, a small ball inside each part, 62% of its size (<code>CRUNCH_IN</code>), must be touched by two moving pieces, or one moving and one still, for 0.08 s (<code>CRUNCH_S</code>); moving is over 0.15 m/s or rad/s (the gears turn at 5 rpm, 0.52 rad/s, so they count). The likely reason it misses: the physics pushes the climber's pieces out of anything solid, so a part caught between two teeth is squeezed out sideways (or the limbs are caught and the body pulled clear) before both teeth reach that inner ball. The rule needs the teeth to be 38% of the way into the part at once, which the solver hardly ever allows. So you get squashed and squirted out, and never knocked out.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) A crunch read from the contacts, not from overlap: a head, chest or hips piece is crunched when, for 0.08 s, it is touched by two things pressing from opposite sides (contact normals more than about 120 degrees apart), at least one of them a moving piece, and it has been pushed (squeezed) by them: the same 'head or body only' rule, the same knockout (the stars, the sound, the drop), the same ignore list (ropes, the beetle). A limb caught still only slips free. 2) Check with a probe at the gears' meshes: a climber hung so the mesh closes on its chest is knocked out every time; one hanging by a tooth and riding round, touching nothing else, never is. The same probe at El Pilon's sheave and the pistons of 5.3, which share the rule. 3) Then in the game, Parker's to try.</p>
 </div>
 
 </main>
