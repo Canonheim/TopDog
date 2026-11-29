@@ -254,6 +254,7 @@
 <tr><td>191</td><td><a href="#n191">El Ascensor de Esporas (4.3): the spore pods under the updraft should fill up and then blow, so the gust stays constant but you can see they are what&#x27;s blowing</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>192</td><td><a href="#n192">The garden&#x27;s frog house (by 4.5 and the snail wall): an art pass</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 <tr><td>193</td><td><a href="#n193">The east garden: a big bug at the floor&#x27;s east end, looking west; touch him and he head-butts you to the left</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
+<tr><td>194</td><td><a href="#n194">La Baba (4.5): the top snail clips into the terrace&#x27;s lip at the top of the snail wall</a></td><td><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></td></tr>
 </table>
 <p class="sub">Notes 1 to 11: done by the thread, on the branch, not merged or built, not played. Notes 12 to 56: sent to the thread at 23:53 on Parker's word ("have the session get to work"). Their chips below still say "not sent"; read that as "sent, not started" until the thread reports.</p>
 <p class="sub">Notes 58 and up are new since the thread was sent its batch, and wait for Parker's word.</p>
@@ -5125,6 +5126,20 @@ cracked models for the breakables (<a href="#n16">16</a>, <a href="#n24">24</a>,
   <p>The east garden (<code>a4.py</code>: 'where a fling off the giant mushroom's rim comes down if it goes wide'): its floor <code>jardin_floor_garden</code> runs x -215.2 to -190.0 at 318.0, ending at the slick east wall (<code>jardin_east_wall</code>, x -190 to -187). The way back from the garden is at its west end, the root arm over the west lip. The east end, by the wall, is empty floor. The cave already has a walker that throws you, the crystal rhino beetle (<code>peak_things._tick_walker</code>, note 120), and a hold type that throws (<code>kick</code>).</p>
   <h4>Plan (held: no changes until Parker says)</h4>
   <p>1) A BIG BUG: a garden beetle about 2 m long and 1.4 m tall at the shoulder (a big ol' bug, much bigger than the cave's rhino beetle), mossy shell, a broad head with a blunt horn or butting plate, standing at the floor's east end (its rear about 0.3 m off the east wall, its head about x -194), facing west. Idle: he breathes, his antennae twitch, now and then he paws the floor and snorts. 2) THE HEAD-BUTT: touch him anywhere (any part of you within his body's box) and he rears back and butts: you're thrown west, about 7 m/s and a little up (a first guess, Parker's to tune), along the floor toward the hut and the root arm, not knocked out. One butt, then a short cool-down (about 1 s) so he doesn't juggle you. He is solid (you can't walk through him) and his back is not a hold. 3) Made by the quality run's loop (the bug's model and its idle and butt animations; one maker, the reviewer at 8.5), wired as a standing walker (the rhino beetle's code, speed 0, its throw on touch). 4) Check: a probe walks into him from the west and drops onto him from above; both are thrown west, never into the east wall. Then in the game.</p>
+</div>
+
+<div class="note" id="n194">
+  <div class="head"><span class="num">194</span><h3>La Baba (4.5): the top snail clips into the terrace&#x27;s lip at the top of the snail wall</h3><span class="time">11-28 22:29</span></div>
+  <blockquote>"fix this clipping issue with the snail"</blockquote>
+  <p><span class="chip c-ask">Noted (build 0.3.156 playtest, 11-28); no changes yet: Parker is giving notes first</span></p>
+  <figure>
+    <img src="shots/194_baba_snail_clip.webp" alt="Parker&#x27;s picture: the giant mushroom&#x27;s terrace (4.6) with the climber on it, and just under its east lip a snail half sunk into the lip&#x27;s corner; his arrow at it.">
+    <figcaption>Parker&#x27;s picture: the giant mushroom&#x27;s terrace (4.6) with the climber on it, and just under its east lip a snail half sunk into the lip&#x27;s corner; his arrow at it.</figcaption>
+  </figure>
+  <h4>Where, and what is going on</h4>
+  <p>4.5 La Baba (<code>a4.py</code>): five snails crawl the island's east face, a slime wall 21.87 m long leaning out 12 degrees, each 2.2 m up and down. Snail <i>i</i> runs from <code>s0 = 1.2 + 4.5 i</code> m up the wall; the top one (snail 5) from 19.2 to 21.4 m. But its body reaches past its point: the head is 1.0 m further up the wall (plus its 0.24 radius) and the foot is 1.9 m long. At the top of its crawl its head is about 22.6 m up a 21.87 m wall: about 0.8 m into the terrace's lip above, which is what shows.</p>
+  <h4>Plan (held: no changes until Parker says)</h4>
+  <p>1) The top snail's crawl ends with its whole body on the wall, its head at least 0.2 m short of the lip: its top end lowered by about 1.0 m (its run 18.2 to 20.4 m, or a shorter run from 19.2 to 20.4), keeping the odd and even snails' half-round so the shell-to-shell reaches stay 1.3 m. 2) Check the last reach, from the top snail's shell to the terrace, is still within the lint's 1.9 m; if it grows past it, the snail turns its head over the lip onto the terrace's edge instead (its path bending onto the top, the model's head lifting), so it never sinks in. 3) The same check for all five against the wall's other solids (the foot and L4 at the bottom). 4) Look at it in the game in Parker's framing.</p>
 </div>
 
 </main>
