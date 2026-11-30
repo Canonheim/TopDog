@@ -15,7 +15,7 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
   - `jardin_floor_garden` (189's west end): r0 built. The last design run failed with "outline touches itself" on mass8_1_0; it needs a prism() retry fix, then round r1, then the reviewer loop.
   - `gruta_well_wall_west` (186, the paint-only restart): p2r1 scored 8. The Director chose option A (one chamfer at about 40°, lamp-safe side paint), not built yet.
   - `mine_rubble_lip` + `mine_rubble_lip_b` (153): A is landed (not synced); B passed r4, built, not landed. On resume the maker lands B, syncs and commits both. Then the Director rewires a1_dress line 677 to `mine_rubble_lip_b` at (-216.95, 54.4), scale 1.06, UNFLIPPED (the position its review passed at).
-  - `aguas_east_far_wall` (new, past a2's x -223): being built; the deco is wired (8bf382b4).
+  - `aguas_east_far_wall` (new, past a2's x -223): built (11,987 tris), not reviewed. On resume: re-run the z-fight check that was killed mid-run, the bench, round.sh r1, peak_views, the sheet, then reviewer r1. The deco is wired (8bf382b4).
   - Then FRAMES for all of the above, then the scene review.
 - **Known, left:** the dev warp to 5.7 (F4 `[` `]`) stands the climber in the chain, which heaps. A real player never lands there.
 - **Kept at 0.7:** the keeper's doorway (d76edf1e); going back to 0.9 would need an alcove opening or a shallower arch model.
