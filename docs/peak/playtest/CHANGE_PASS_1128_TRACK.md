@@ -28,6 +28,14 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
   - the floor face's dead-straight foot at 315.0, plus the straight west end, with the climber hanging there: back to the floor's maker, along with the underside's ruled flat tones;
   - the tan flat root arm at the corner: `jardin_root_arm` remake, a new maker.
   - Touches, not acted on: 153's red riveted plate in the porch rubble (n153_lips_wide), the gallery copy's straight bottom lines, 179's flat teal column at the frame's left edge, and 186's straight side edges and the black gap before the falls.
+- **11-30, small hours:**
+  - 212 `templo_east_wall` r6 8.5 (c4bc6361): the whole face, from its foot at 381.98 to the top, is now the temple's wet body (the 11-14 piece is gone). The early frames (81351bea, `after\SHEET_early_1130.jpg`) show the 439.9 join gone.
+  - The early frames also found:
+    - a near-black column at the hall's east end (x -312..-309, 414..443): st's well cards in front of the hall's far wall. Cut there (1bf13849).
+    - `templo_hood` banded: an old 772-tri piece with pale runs. A maker is remaking it in the east wall's wet stone, which also covers the pale column seen above the banner beam from the entry.
+  - The a2 far east wall was carried down to 67 (725c1040, r3 8.5) and rewired (04a72563; sweeps ZFIGHT 0, FLOAT 0, SEAM 0).
+  - 186: with the crystal gone, the early frames show purple rock top to bottom (n186_*_r2).
+  - Makers running: `gruta_floor_west` (179), `jardin_floor_garden` (189 again), `jardin_root_arm` (189), `templo_hood`. Then the next frames round and the scene review.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
