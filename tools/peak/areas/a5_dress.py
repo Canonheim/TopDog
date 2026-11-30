@@ -456,6 +456,10 @@ def dress(A):
     A.deco("jardin_root_flat", -305.8, 369.5, z=-1.34, rot=-50.6, scale=0.45, size=(0.7, 8.5, 0.4), tone="root")
     # The hood over the door (skin): polished black, the drain's east side.
     skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick")
+    # The great hall's east side wall (note 212, scene review): one face at x -309.006 from the east
+    # wall's arris back to z -9.5 behind the far wall, closing the dark strip at the hall's east end;
+    # a 6 mm skin over the east wall's plain west side from the hood's top to the peg wall's foot.
+    A.deco("templo_hall_east_return", -308.75, 382.0, z=-5.375, size=(0.5, 75.0, 10.65), tone="back2")
     # Foreground: the low balustrade along the paving's front edge, a step down, its top below the floor.
     A.deco("templo_balustrade", -321.0, 364.9, z=1.45, size=(20.0, 0.8, 0.3), tone=STONE)
 
