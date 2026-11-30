@@ -274,6 +274,14 @@ A.solid([(-174, 400), (-150, 322), (-158, 684), (-172, 684)], "scree")
 # ---------------------------------------------------------------- La Boca and El Tobogan
 # The mouth at the throat's foot, x -180 to -174, and the tube down to the river's roof.
 tube([(-177, 399), (-177, 380), (-174, 330), (-171, 280), (-172, 252), (-262, 178), (-262, 174)], 5.0)
+# (El Tobogan's west wall beside the east garden, y 279.7 .. 379.9, the two slabs and their corner fillers: drawn by the
+# fitted kit it was a ruled plank column at a4's east views; it wears one skin, `tobogan_wall`, placed by a4_dress.
+# Note 189, the change pass's last holder, 11-30.)
+for _s in A.solids:
+    _xs = [q[0] for q in _s["pts"]]
+    _ys = [q[1] for q in _s["pts"]]
+    if min(_xs) >= -182.51 and max(_xs) <= -173.49 and min(_ys) >= 279.72 and max(_ys) <= 379.92:
+        _s["skin"] = "tobogan_wall"
 
 # ---------------------------------------------------------------- the world's edges (unseen)
 A.box(-116.0, 675.0, 4.0, 690.0, "void")  # the sky's east wall, above the slope

@@ -344,6 +344,8 @@ def dress(A):
     skin("jardin_pocket_wall", -215.2, -212.2, 289.43, 317.98)          # the wall cap's mycelium web on its face (4.4); (11-29: 4 cm down, so its dark moss top sits under the garden floor's green top at 318.0 and doesn't cover it from above: note 189's maker)
     skin("jardin_floor_garden", -215.22, -189.98, 315.0, 318.0, tone="rock")   # the rug and five flat pebbles drawn on its top (4.0)
     skin("jardin_east_wall", -190.0, -187.0, 315.0, 346.02)
+    # El Tobogan's west wall east of the room (st solids 91, 92, 96, 97 wear it: st.py): dark slick slate (note 189, 11-30)
+    skin("tobogan_wall", -182.493, -173.498, 279.736, 379.911)
     skin("jardin_roof_east", -228.02, -187.0, 345.99, 372.67)
     skin("jardin_roof_bridge", -262.02, -226.61, 370.0, 373.0)
     skin("jardin_roof_ojos", -279.92, -261.98, 364.98, 378.02)           # the root lines running back from each knot drawn on it (4.9)
