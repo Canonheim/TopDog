@@ -87,10 +87,9 @@ _route = [[-276.8, 487.6]] + [[x, y] for x, y, _ in HOT] + [[-271.5, 496.0]]
 # (Parker 11-12: "these have no indication of what is going on and no leading indicator".
 # Part of it was red knobs on a red wall. The furnace face is burnt black along the line
 # of the holds now, so the hot ones burn against dark; the game itself makes every hot
-# hold pulse, smoke and show its time running out.)
-from shapely.geometry import LineString as _LS
-_scorch = _LS([(x, y) for x, y, _ in HOT]).buffer(1.25, resolution=3).simplify(0.25)
-A.card([(round(px, 2), round(py, 2)) for px, py in list(_scorch.exterior.coords)[:-1]], z=-1.35, tone="#2B1512")
+# hold pulse, smoke and show its time running out. Since the a6 art pass (11-30) the burnt
+# line is the furnace's own stones, a soot step darker along the holds, x -277.2 .. -270.2,
+# y 486.2 .. 498.3: forja_furnace landed 8c908311; the flat scorch card that stood here is cut.)
 A.challenge("6.2", "Piedra Caliente", (-277.4, 486.0), 3, "A",
             moves=[["reach", _route[i], _route[i + 1]] for i in range(len(_route) - 1)])
 A.cam((-279, 485, -269, 498), half_h=9.0, bias=(0.0, -3.0))

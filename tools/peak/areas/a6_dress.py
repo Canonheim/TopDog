@@ -477,16 +477,18 @@ def dress(A):
     # stepping back (-277.2 .. -268 at the foot to -275.4 .. -269.6 at the crown, 499.2), a worn carved
     # band round the top of each of the first three (490.0, 493.6, 496.1: the cool bosses on them are
     # holds); its first tier's face at -1.45 overhanging a foot set back to -2.5 below 485, where the
-    # mouth is (a stepped arch 3.2 wide, 478.7 .. 482.6, the fire in it) under a ribbed iron hood
-    # (483 .. 484.5) cast with it; the charging step's corbel (-268.8 .. -266.9, 493.8 .. 495.4, its
-    # face at -2.0 so the branch pipe passes in front); the crown open and glowing. The burnt strip
-    # along the holds is a6.py's card (line 82) just in front of the face.
+    # mouth is (a real recess 3.2 wide, 478.7 .. 482.6, 0.74 m deep, banked coal with dull ember tops:
+    # no fire painted, the mouth's light is the heat) under a riveted iron hood (483 .. 484.5) cast with
+    # it; the charging step's corbel (-268.8 .. -266.9, 493.8 .. 495.4, its face at -2.0 so the branch
+    # pipe passes in front); the crown open round a dark throat for the air pipe, no glow. The burnt
+    # line along the holds is the furnace's own stones (the a6 art pass, 8c908311; a6.py's card cut).
     back("forja_furnace", -277.2, -266.9, 478.4, 499.2, FURNACE_FACE, -3.2, tone=SOOT)
     # The air pipe from the bellows loft: out of the wall at 503 and down into the crown.
     back("forja_air_pipe", -275.0, -274.0, 499.0, 503.5, -2.0, WALL_FACE, tone=IRON)
-    # On the floor by the mouth: a heap of coal and a long iron rake leaning on the furnace's foot.
+    # On the floor by the mouth: a heap of coal and a long iron rake leaning on the furnace's foot
+    # (its back 1.5 cm off the foot's face at -2.5: it stood 0.9 m out on nothing, the furnace's maker 11-30).
     A.deco("forja_coal_heap", -270.8, round(floor_y(-270.8), 2), z=-1.9, scale=1.263, size=(1.9, 0.95, 1.0), tone="back3")
-    A.deco("forja_rake", -269.24, 478.6, z=-1.6, rot=4.0, size=(0.25, 2.4, 0.15), tone=IRON)
+    A.deco("forja_rake", -269.24, 478.6, z=-2.41, rot=4.0, size=(0.25, 2.4, 0.15), tone=IRON)
     # (The nine hot stones and three cool bosses are holds: FOR THE AREA FILE 8.)
     skin("forja_charging_step", -271.5, -266.8, 495.4, 496.0)
 
