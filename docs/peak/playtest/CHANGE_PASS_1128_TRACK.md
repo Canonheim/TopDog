@@ -76,6 +76,26 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
       - The mouths' red stayed outside the recesses, so the lights moved inside them (z -4.1).
       - The coal's painted hot flecks read as paint: back to its maker, dark matte coal.
       - The slit's sky read as a flat saturated cut-out: a6's SKY is now a hazy pale #A6C8DA (a4cda873).
+- **11-30, evening:**
+  - Landed:
+    - `aguas_presa_lake` (1ac0d277: wet dark slate in tilted slabs).
+    - `jardin_under_floor_back` (8e9ebf2d, new; wired adbba606).
+    - `jardin_floor_garden`'s west end (7bdd5f20).
+    - `jardin_pocket_wall` r5 8.5 (83b6839d: real earth and roots, every side turned back through the play plane; no wiring).
+  - FRAMES 36b1251e (`after\SHEET_189_a2_1130.jpg`):
+    - The lake's rectangle is gone.
+    - The pocket's hinge lines are 37-84 rows (r7: 372/342).
+    - The level line and the teal panel are gone.
+    - The root arch enters the wall.
+  - **The final scene review:**
+    - **212 r6: PASS 9.** The corbel is pale by law (held). Touches: the pale chip at x -310..-309, y 361.7..362.3 overhangs the sill's solid; the corbel's top has no cap.
+    - **179 + the a2 lake: PASS 9.** Touches: one straight seam in n179_floor_corner; the lake's water reads as a glass tank, which is the game's water look.
+    - **a1 cam 13 + 2.1: PASS 9.**
+    - **189: 8.5 AGAIN (one holder).** Real cameras see past the bank's east end at -190 to st's flat shell card (held zoom in the pocket reaches about -181, on the east garden floor about -171). `jardin_under_floor_back`'s maker is carrying it east to about -170 and up under `jardin_east_wall`'s foot. Touch: `jardin_garden_back`'s west end face, a flat band seen only with the climber west of -218.5.
+    - **186: 8.5 AGAIN (one holder).** With the crystal gone, `gruta_well_wall_west`'s west edge is a full-height ruled ink line at R8's east end, and its east edge is a second one before the falls. Its maker is ragging both.
+  - a6 landed: `forja_great_mask` r3 8.5 (e3c99331; its depth 0.6 -> 2.31 wired 637403e9).
+  - a6 makers running: `forja_hammer_pier`, `forja_furnace`, `forja_mask_tongue` (to meet the mask's cast tongue).
+  - Weekly 67%.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
