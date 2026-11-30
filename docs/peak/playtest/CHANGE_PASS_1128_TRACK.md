@@ -36,6 +36,14 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
   - The a2 far east wall was carried down to 67 (725c1040, r3 8.5) and rewired (04a72563; sweeps ZFIGHT 0, FLOAT 0, SEAM 0).
   - 186: with the crystal gone, the early frames show purple rock top to bottom (n186_*_r2).
   - Makers running: `gruta_floor_west` (179), `jardin_floor_garden` (189 again), `jardin_root_arm` (189), `templo_hood`. Then the next frames round and the scene review.
+  - Landed since: `gruta_floor_west` r1 8.5 (ce69e1f6); `jardin_root_arm` r2 8.5 (facf6f0d). a4 drops the old `jardin_root_knee`, and the arm sits 9 cm back (bc754f78, sweeps all 0). `jardin_floor_garden` r4 8.5 (cf782636): a broken foot, a turned west end, a cool-dark underside.
+  - FRAMES round three (0fe5bcd8, `after\SHEET_round3_1130.jpg`):
+    - Fixed: a1 cam 13 and 2.1 (masonry to the foot), 179's hole (purple rock), 189's foot and root arm.
+    - Still wrong, and new makers sent:
+      - a 1.7 m dark strip at the hall's east end (parallax past the east wall's edge): `templo_hall_east_return`, a new return wall at x -309, z -1.25 .. -9.5;
+      - the frog's room (default camera) sees a2's dam roof box, far-wall top and the salon back wall's end: `gruta_west_mass`, a new rock mass west of x -462;
+      - 189's flat underside band behind the floor: `jardin_garden_back`'s underside, a maker.
+  - Makers running: `templo_hood`, `jardin_garden_back`, `templo_hall_east_return`, `gruta_west_mass`. Then the last frames round and the final scene review.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
