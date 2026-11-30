@@ -507,7 +507,7 @@ def dress(A):
     # The smiths' hoist on the east end of the loft's lip (at 0.5: post 3.45, arm 1.95): the ring is the
     # eye at its arm's end. The grilled stair door in the wall behind the lip.
     jib(-263.9, 512.0, s=0.5)
-    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE + 0.2, 3), size=(2.0, 3.0, 0.4), tone=SOOT)
+    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE - 0.01, 3), size=(2.0, 3.0, 0.4), tone=SOOT)  # (its back is the model's z 0: 1 cm into the wall, not 0.2 m off it, 11-30)
     skin("forja_loft_lip", -267.6, -263.5, 511.4, 512.0)
     # (The falling slag is an effect, FOR THE AREA FILE 9; the stepping bellows' cam wheels are 6.4's.)
 
@@ -599,7 +599,7 @@ def dress(A):
     # where the roof meets the flue, against the far wall (the kit's papel_tatters, 5 m).
     A.deco("papel_tatters", -259.6, 540.0, z=-3.5, rot=-7.1, size=(5.0, 1.0, 0.05), tone="accent")
     # The last grilled stair door behind the pier's head (2.8 tall) and over it the last iron pug.
-    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE + 0.2 * 0.933, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)
+    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE - 0.01, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)  # (the same: it floated 0.19 m off the wall, the flue far wall's maker 11-30)
     pug(-238.8, 538.68, 1.1, WALL_FACE)
     skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)
 
@@ -619,9 +619,9 @@ def dress(A):
     A.deco("forja_grille_bar_snapped", -236.75, 548.825, z=-2.05, rot=-23.4, size=(1.5, 0.15, 0.15), tone=IRON)
     A.deco("forja_grille_bar_snapped", -240.31, 549.32, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)  # (its
     # west end on the top ledge, in the whole bar's line: at (-240.45, 550.825) it hung 1.2 m over it on nothing, note 215)
-    # The pale daylight down the gap from under the chockstone into the shaft's head: a dusty column
-    # in front of the far wall, ending before the window (the first daylight on the climb).
-    A.card([(-239.85, 550.4), (-236.4, 549.2), (-236.4, 566.0), (-240.0, 566.0)], z=-3.1, tone="#CFC6B4", edge=False)
+    # (The pale painted daylight column card in front of the far wall is gone, a6 art pass 11-30: FORJA_RULES 5,
+    # the light is the game's (DAYLIGHT_COLUMN, the crack's lights, the dust); with the far wall remade it was the
+    # brightest thing at 6.8 and in the wide.)
     # Foreground: a heavy chain's last three links in the top corner, in front of the solid east wall
     # (origin: the middle of its top).
     A.deco("forja_chain_links", -234.6, 552.65, z=1.45, size=(0.7, 2.1, 0.35), tone=IRON)

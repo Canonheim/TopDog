@@ -308,6 +308,13 @@ A.card([(-297, 470), (-230, 470), (-230, 579.4), (-234, 579.4), (-234, 586), (-2
 A.card([(-246.6, 566.0), (-246.3, 566.0), (-242.6, 573.0), (-243.6, 573.0)], z=-5.0, tone=SKY, edge=False)
 A.card([(-243.6, 573.0), (-242.6, 573.0), (-238.0, 579.0), (-240.4, 579.0)], z=-5.0, tone=SKY, edge=False)
 A.card([(-240.4, 579.0), (-238.0, 579.0), (-234.0, 579.4), (-234.0, 586.0), (-237.0, 586.0)], z=-5.0, tone=SKY, edge=False)  # (stops at the door)
+# The far wall's slit (forja_flue_far_wall, the a6 art pass, b8eab780): a ragged fissure from 562.5, 0.3 m at its
+# foot, 2.7 at 568; what shows through it is sky (its layout.json's sky_card; 2 cm behind the cards above, which
+# overlap it in the same plane and colour).
+A.card([(-245.36, 562.73), (-245.17, 561.80), (-243.66, 561.80), (-243.00, 563.80), (-242.92, 564.92), (-242.72, 565.30),
+        (-242.66, 566.40), (-242.23, 568.25), (-242.01, 568.67), (-241.92, 569.58), (-241.52, 570.50), (-247.08, 570.50),
+        (-246.13, 566.45), (-246.16, 565.89), (-245.88, 565.02), (-245.91, 564.46), (-245.63, 563.84), (-245.59, 563.21)],
+       z=-5.02, tone=SKY, edge=False)
 # THE FROZEN CLIMBER'S SEAT (note 59, page 6.0): an upturned iron bucket under him, held and stood on.
 A.solid([(-238.9, 479.08), (-238.3, 479.08), (-238.3, 479.53), (-238.9, 479.53)], "iron", skin="mine_bucket_upturned")
 
