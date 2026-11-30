@@ -299,6 +299,16 @@ def dress(A):
     # growth at its waterline.
     skin("aguas_borde_pier", -238.0, -236.0, 86.0, 92.2)         # with its peaked top (a2.py line 62)
     skin("aguas_east_wall", -232.0, -223.0, 86.0, 115.6)
+    # THE WORKS' FAR EAST WALL (11-29, the scene review's last a2 blank, a2_far_card.jpg): past the shell's east edge, x -223,
+    # the cameras of 2.1 to 2.4 see on east to about x -207, where there was only this file's dark card (z -8.8, to x -212)
+    # and then st's grey-olive body card (z -9). One painted masonry wall there, x -223 .. -207, y 86 .. 176, its face at
+    # z -1.25 (5 cm behind the east mass's back face, so the mass's east face at x -223 shows as the corner's return), 1.35
+    # deep. A maker's piece: placed only once it has landed (no stand-in meanwhile).
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
+    import sweeps as _sweeps
+    if _sweeps.model_bounds("aguas_east_far_wall") is not None:
+        A.deco("aguas_east_far_wall", -215.0, 86.0, z=-1.925, size=(16.0, 90.0, 1.35), tone="brick")
     skin("aguas_brazo_pier", -230.8, -227.8, 107.4, 110.0)
     skin("aguas_race_bed", -255.4, -229.0, 96.0, 98.3)
     skin("aguas_mill_core", -258.2, -232.6, 96.0, 120.7)
