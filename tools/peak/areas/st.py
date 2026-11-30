@@ -210,7 +210,7 @@ A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218)
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0)).difference(box(-313.0, 384.0, -309.0, 453.0))  # (and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218; and the temple hall's east end west of its east wall's face, x -312 .. -309, where the cards stood in front of the hall's far wall as a near-black column from the hood's top to the keeper's balcony: 11-30, the early frames)
     # A card is drawn from its outline only, so a cut wholly inside it (a hole) would not show: split any part with a
     # hole along the holes' sides, so every cut is a notch (note 218: the well's cut was a hole and the card stayed whole)
     parts = []
