@@ -13,7 +13,7 @@ from peaklib import Area, box_pts
 import a6_dress  # the chimney's scenery (the modelling run's): decos only
 
 A = Area("a6", "chimney")
-SKY = "#58A8F0"
+SKY = "#A6C8DA"  # (a hazy pale daylight, 11-30: the slit's saturated #58A8F0 read in the game as a flat cut-out wedge, louder than anything in the shaft: w2_flue_wall, w2_flue_top)
 
 # ---------------------------------------------------------------- the shell (the AIR's outline)
 AIR = [
@@ -350,9 +350,9 @@ a6_dress.dress(A)
 A.light(a6_dress.HUT_LAMP[0], a6_dress.HUT_LAMP[1], color="#FFC27A", rng=4.0, energy=0.9, flicker=True)  # the hut's lamp: the last torch on the climb
 A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, flicker=True)  # the hut's coals
 for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below
-    # (the two banked mouths' lights in at z -2.5, 1.1 m off the wall: forja_hall_wall_low's mouths are real recesses
-    # 1.12 m deep now, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
-    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-2.5 if k < 2 else 1.6), flicker=True)
+    # (the two banked mouths' lights inside their recesses: forja_hall_wall_low's mouths are real recesses 1.12 m deep
+    # now, face -3.6 to back -4.72, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
+    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-4.1 if k < 2 else 1.6), flicker=True)  # (in the recess itself, 11-30: at -2.5 the red lit the jambs and the floor, the recesses' backs stayed near-black: w2_mouths)
 A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0", rng=6.0, energy=0.7)  # the first daylight down into the shaft
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
