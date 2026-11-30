@@ -304,6 +304,19 @@ func _winch() -> void:
 	mean /= maxf(1.0, float(n))
 	print("PROBE winch: wound for %.1f s, the cage %.0f%% of the way (%.2f m), the hand off the grip %.3f m at worst, %.3f m on average; the arm off its hub %.3f m at worst; %d ticks not held" % [t0, 100.0 * float(m.prog), float(m.prog) * 14.8, worst, mean, drift, lost])
 	verdict("winch: winds the cage from the apron to the crest", float(m.prog) >= 0.999, "%.0f%%" % (100.0 * float(m.prog)))
+	# THE CAGE'S OWN CRANK (note 177, aguas_winch_cage remade): the model's crank hung on the arm, its grip where the
+	# hand's pin is; the pinion turned by the rise
+	var crank: Node3D = m.get("w_model")
+	var grip_off := INF
+	if crank != null:
+		var arm: Node3D = m.w_arm
+		var body: Node3D = m.nodes[0]
+		var in_body: Transform3D = (arm.get_parent() as Node3D).transform * arm.transform * crank.transform
+		var gp: Vector3 = body.global_transform * (in_body * Vector3(0.80, 1.5, 0.0))
+		grip_off = pk.local_of(Vector2(gp.x, gp.y)).distance_to(pk.things.winch_handle(m))
+	var pin_turn := float((m.get("w_pinion") as Node3D).rotation.x) if m.get("w_pinion") != null else 0.0
+	print("PROBE winch: the model's crank on the arm %s, its grip (model (0.80, 1.5)) %.4f m off the hand's grip point; the pinion turned %.1f rad (the rise / 0.119: %.1f)" % [crank != null, grip_off, pin_turn, -float(m.prog) * 14.8 / 0.119])
+	verdict("winch: the cage's own crank turns on the arm, its grip on the hand's pin point (within 1 cm); the pinion turns with the rise", crank != null and grip_off < 0.01 and absf(pin_turn + float(m.prog) * 14.8 / 0.119) < 0.5, "")
 	verdict("winch: the hand stays on the grip all the way (under 6 cm)", worst < 0.06 and lost == 0, "worst %.3f m, %d ticks lost" % [worst, lost])
 	d.set_limb(1, false)
 	await step(3)

@@ -1227,22 +1227,66 @@ func _tick_levers(delta: float) -> void:
 ## telekinesis"): taken, the hand is pinned to the crank's grip, a light arm turning on the hub
 ## (THE GRIP ARM), so the hand is carried round the circle and the crank turns only as the hand
 ## drags it. A plain stand-in (a hub, an arm, a red grip) until its model lands.
+## THE CAGE'S OWN CRANK (note 177, aguas_winch_cage remade, 833bbea5): when the mover's model has its crank
+## (`<model>_winch`: hub, spokes, rim, the iron arm to r 0.35 and the turned grip, made in the cage's own frame,
+## pivot (0.45, 1.5) along z) it is hung on the arm in place of the stand-in drum, bar and red grip, so the arm's
+## turn turns it about its pivot; and its pinion (`<model>_pinion`, about x through y 1.5, z -1.196) turns on the
+## shaft's rack as the lift rises, by -(the rise) / WINCH_PINION_R rad. The hand's pin is on the model's grip:
+## (0.45, 1.5) + 0.35 along the arm, (0.80, 1.5) at angle 0, the winch's own `at` and `r`.
+const WINCH_PINION_R := 0.119  # m: the pinion's pitch radius on the rack
+const WINCH_PINION_AT := Vector3(0.0, 1.5, -1.196)  # its axle, in the cage's frame
+
+
+## `to`'s transform in `from`'s frame (to is somewhere under from).
+static func _xf_under(from: Node3D, to: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = to
+	while n != null and n != from:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
 func _build_winch(m: Dictionary, a: Dictionary) -> void:
 	var w: Dictionary = (m.def as Dictionary).winch
 	var r := float(w.get("r", 0.35))
 	var at := Peak.v2(w.at)
 	var hub := Node3D.new()
 	hub.position = Vector3(at.x, at.y, -0.15)
-	var drum := LuchaKit.cyl(0.16, 0.3, Color("#4A4F58"), Vector3.ZERO, Vector3.BACK)
-	hub.add_child(drum)
 	var arm := Node3D.new()
-	var bar := LuchaKit.box(Vector3(r, 0.07, 0.07), Color("#6A7078"))
-	bar.position = Vector3(r * 0.5, 0, 0.12)
-	arm.add_child(bar)
-	var grip := LuchaKit.cyl(0.06, 0.32, Color("#C8322E"), Vector3(r, 0, 0.22), Vector3.BACK)
-	arm.add_child(grip)
 	hub.add_child(arm)
 	(m.nodes[0] as Node3D).add_child(hub)
+	var body: Node3D = m.nodes[0]
+	var model := str((m.def as Dictionary).get("model", ""))
+	var vis: Node3D = m.vis
+	var crank: Node3D = vis.find_child(model + "_winch", true, false) as Node3D if model != "" and vis != null else null
+	if crank != null:
+		# the model's crank onto the arm, where it was (so its pivot sits on the arm's)
+		var in_body := _xf_under(body, crank)
+		crank.get_parent().remove_child(crank)
+		arm.add_child(crank)
+		crank.transform = (hub.transform * arm.transform).affine_inverse() * in_body
+		m["w_model"] = crank
+		var pinion := vis.find_child(model + "_pinion", true, false) as Node3D
+		if pinion != null:
+			var pivot := Node3D.new()
+			pivot.name = "pinion_axle"
+			pinion.get_parent().add_child(pivot)
+			pivot.position = WINCH_PINION_AT
+			var keep := pinion.transform
+			pinion.get_parent().remove_child(pinion)
+			pivot.add_child(pinion)
+			pinion.transform = Transform3D(keep.basis, keep.origin - WINCH_PINION_AT)
+			m["w_pinion"] = pivot
+	else:
+		var drum := LuchaKit.cyl(0.16, 0.3, Color("#4A4F58"), Vector3.ZERO, Vector3.BACK)
+		hub.add_child(drum)
+		var bar := LuchaKit.box(Vector3(r, 0.07, 0.07), Color("#6A7078"))
+		bar.position = Vector3(r * 0.5, 0, 0.12)
+		arm.add_child(bar)
+		var grip := LuchaKit.cyl(0.06, 0.32, Color("#C8322E"), Vector3(r, 0, 0.22), Vector3.BACK)
+		arm.add_child(grip)
 	m["w_arm"] = arm
 	m["w_ang"] = 0.0
 	m["w_limb"] = -1
@@ -1300,6 +1344,9 @@ func _tick_winches() -> void:
 		else:
 			_grip_steer(m.w_body, float(m.w_ang), dt)  # (let go, the crank stays where it was left)
 		(m.w_arm as Node3D).rotation.z = float(m.w_ang)
+		if m.has("w_pinion"):
+			var rise := float(m.get("prog", 0.0)) * Peak.v2((m.mo as Dictionary).to).length()
+			(m.w_pinion as Node3D).rotation.x = -rise / WINCH_PINION_R
 
 
 ## THE GRIP ARM (note 177): the part of a lever or a crank the hand is on. A light body that touches
