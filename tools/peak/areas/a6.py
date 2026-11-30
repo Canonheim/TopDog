@@ -349,8 +349,10 @@ A.effect("dust", (-252, 560, -234, 587), tone="#FFF2D0")  # motes in the shaft o
 a6_dress.dress(A)
 A.light(a6_dress.HUT_LAMP[0], a6_dress.HUT_LAMP[1], color="#FFC27A", rng=4.0, energy=0.9, flicker=True)  # the hut's lamp: the last torch on the climb
 A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, flicker=True)  # the hut's coals
-for x, y in a6_dress.MOUTHS:  # the two banked furnace mouths and the great furnace's mouth, red from below
-    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, flicker=True)
+for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below
+    # (the two banked mouths' lights in at z -2.5, 1.1 m off the wall: forja_hall_wall_low's mouths are real recesses
+    # 1.12 m deep now, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
+    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-2.5 if k < 2 else 1.6), flicker=True)
 A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0", rng=6.0, energy=0.7)  # the first daylight down into the shaft
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
