@@ -303,7 +303,7 @@ def dress(A):
     # (somewhere to stand); the walls and the roof dark rough rock; La Rampa the one clear indigo
     # face of the biggest crystal in the cave, scored with long pale scratches all running down.
     # (the floor and the west wall a step off a2's dam roof under them, whose top and front shared their planes: SEAM, 11-29)
-    skin("gruta_floor_west", -462.0, -455.98, 173.03, 176.03, tone="rock", z=0.06)    # the frog's room's floor on its top (z +0.06: its front, 1.18, in front of a2's dam roof, 1.16, which drew over it: note 179's frame)
+    skin("gruta_floor_west", -462.006, -455.986, 173.03, 176.03, tone="rock", z=0.06)    # (6 mm west, 11-30: a 6 mm slot to gruta_west_mass inked its corner) the frog's room's floor on its top (z +0.06: its front, 1.18, in front of a2's dam roof, 1.16, which drew over it: note 179's frame)
     skin("gruta_floor", -449.02, -410.28, 173.012, 176.012, tone="rock")        # with the drift of chips at its east end (3.1) (1.2 cm up: its underside shared a2's dam roof's, SEAM 11-29)
     # The floor's broken front carried on east under La Rampa's foot, in front of a2's roof front (a flat grey
     # box at 3.1's bottom right: the crystal cave's pass, 11-25). Foreground, inside solid rock: nothing walks there.
@@ -315,6 +315,11 @@ def dress(A):
     skin("gruta_roof_agujas", -425.71, -377.98, 220.75, 242.79)
     skin("gruta_roof_west", -460.43, -423.98, 202.08, 223.42)
     skin("gruta_west_wall", -462.0, -459.0, 175.995, 204.755)                 # the frog's room cut in it, the rind round the cut
+    # West of the frog's room (note 179, the scene review): the cave's dark-glass rock carried on west of x -462, so the
+    # room's default camera sees rock, not a2's dam roof box, its far-wall top or the salon back wall's end: 71 plates
+    # in 32 tilted slabs, a band by the room's foot carrying the west wall's planes across the join (its east face 0.2 mm
+    # off the wall's side), a foot in front of a2's dam roof down to 172.95, west of the roof down to 152; back to z -11.5.
+    A.deco("gruta_west_mass", -470.5, 152.0, z=-5.1325, size=(17.0, 53.95, 12.86), tone="back2")
     # The floor and La Rampa carried back from the play space to the bays, the giants standing on
     # them. The floor's back half of the hole cut out where a2's shaft lining stands (x -456 ..
     # -449, to z -2.45); La Rampa's face scored like its skin, a drift of chips along its foot.
