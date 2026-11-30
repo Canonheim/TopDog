@@ -450,6 +450,15 @@ def sweep_standin(aid, c, P):
         if not any(p.x0 - 0.5 <= cx <= p.x1 + 0.5 and p.y0 - 0.5 <= cy <= p.y1 + 0.5 for p in drawn.get(stem, []) + near.get(stem, [])):
             hits.append((Piece("solid", s["kind"], min(xs), max(xs), min(ys), max(ys), -HALF, HALF, "%s solid %d" % (aid, i)), None,
                          "INVISIBLE: its skin `%s` has landed, so the solid is not drawn, and no deco of it covers it" % stem))
+    # (st.json's shared well solids can wear a skin an area places: a3's gruta_well_wall_west is on st's "wet" solid,
+    # x -310 .. -306: those count as its solid too. Change pass, 11-29.)
+    try:
+        for s in load("st").get("solids", []):
+            if s.get("skin") in drawn and s["kind"] != "void":
+                xs, ys = [q[0] for q in s["pts"]], [q[1] for q in s["pts"]]
+                boxes.setdefault(s["skin"], []).append((min(xs), max(xs), min(ys), max(ys)))
+    except (OSError, ValueError):
+        pass
     for stem, ps in drawn.items():
         for p in ps:
             if not any(_ov(p.x0, p.x1, b[0], b[1]) > 0 and _ov(p.y0, p.y1, b[2], b[3]) > 0 for b in boxes.get(stem, [])):

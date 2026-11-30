@@ -699,11 +699,11 @@ def dress(A):
     A.deco("glow_moss", -288.3, 264.0, z=-2.0, size=(3.0, 0.3, 1.0), tone="#6FBF5A")
     A.deco("crystal_cluster_c", -292.6, 264.0, z=-2.2, scale=0.87, size=(1.0, 1.5, 1.0), tone="back2")
     outcrop(-316.0, 271.0)
-    # Foreground: one dark crystal point in front of the well's west wall below the sill (solid
-    # rock behind it), its tip 2.7 m under the sill. (The change pass, 11-29: the clump of fern in
-    # front of the garden floor's rock, x -285.5, is gone: a4's floor, out of this area's frames, and it
-    # stood 0.4 m clear of anything this file has.)
-    dark_point("gruta_dark_point_tall", -308.0, 255.0, 2.0, z=2.0)
+    # (The change pass, 11-29: the foreground's dark crystal point in front of the well's west wall, gruta_dark_point_tall
+    # at (-308.0, 255.0, z 2.0), is gone: in the game it drew as a navy two-tone slab hanging on the wall down to 255 with a
+    # hard flat foot, standing on nothing at z 1.3 .. 2.7, the upper part of note 186's band (the evening frames). The
+    # clump of fern in front of the garden floor's rock, x -285.5, is gone too: a4's floor, out of this area's frames, and
+    # it stood 0.4 m clear of anything this file has.)
 
     # ============================================================ the roof prisms (3.0 to 3.10)
     # The six glass prisms hanging from the roof, out of the route's reach (the one at -426 the
