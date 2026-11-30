@@ -459,7 +459,8 @@ def dress(A):
     # The great hall's east side wall (note 212, scene review): one face at x -309.006 from the east
     # wall's arris back to z -9.5 behind the far wall, closing the dark strip at the hall's east end;
     # a 6 mm skin over the east wall's plain west side from the hood's top to the peg wall's foot.
-    A.deco("templo_hall_east_return", -308.75, 382.0, z=-5.375, size=(0.5, 75.0, 10.65), tone="back2")
+    # (Carried down to 365.5 under the dock floor behind templo_door_side, z -2.99 .. -9.5, with st's cards cut to 366: the dock frames.)
+    A.deco("templo_hall_east_return", -308.75, 365.5, z=-6.245, size=(0.5, 91.5, 10.65), tone="back2")
     # Foreground: the low balustrade along the paving's front edge, a step down, its top below the floor.
     A.deco("templo_balustrade", -321.0, 364.9, z=1.45, size=(20.0, 0.8, 0.3), tone=STONE)
 
