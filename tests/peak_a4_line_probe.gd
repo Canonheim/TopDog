@@ -109,3 +109,57 @@ func _label(mi: MeshInstance3D) -> String:
 		var box: AABB = mi.global_transform * mi.get_aabb()
 		return "card:%s:%.2f" % [area, box.end.z]
 	return "%s(%s)/%s" % [str(n.name), area, str(mi.name)]
+
+## --watch=faces:X0:Y0:X1:Y1[:WARP]: every drawn triangle facing the camera (normal z > 0.5) with a corner or its middle inside
+## x X0 .. X1, y Y0 .. Y1 (the course's metres) and z over 0.8, counted per mesh (merged area meshes included), with
+## the band of z they lie in: names what draws a front face there (COURSE-a4, note 189's pocket top).
+func _w_faces(a: Array) -> void:
+	pk.warp(str(a[4]) if a.size() > 4 else "4.5")
+	await secs(3.0)
+	var x0 := float(a[0])
+	var y0 := float(a[1])
+	var x1 := float(a[2])
+	var y1 := float(a[3])
+	for n: Node in pk.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var xf := mi.global_transform
+		var cnt := 0
+		var zlo := INF
+		var zhi := -INF
+		var ylo := INF
+		var yhi := -INF
+		for si in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx = arr[Mesh.ARRAY_INDEX]
+			var tri := PackedInt32Array()
+			if idx == null or (idx as PackedInt32Array).is_empty():
+				for k in v.size():
+					tri.append(k)
+			else:
+				tri = idx
+			for t in range(0, tri.size() - 2, 3):
+				var A := xf * v[tri[t]]
+				var B := xf * v[tri[t + 1]]
+				var C := xf * v[tri[t + 2]]
+				var nz := (B - A).cross(C - A).normalized().z
+				if absf(nz) < 0.5:
+					continue
+				var ok := false
+				for P: Vector3 in [A, B, C, (A + B + C) / 3.0]:
+					var lp := pk.local_of(Vector2(P.x, P.y))
+					if lp.x >= x0 and lp.x <= x1 and lp.y >= y0 and lp.y <= y1 and P.z >= 0.8:
+						ok = true
+						break
+				if ok:
+					cnt += 1
+					zlo = minf(zlo, minf(A.z, minf(B.z, C.z)))
+					zhi = maxf(zhi, maxf(A.z, maxf(B.z, C.z)))
+					var la := pk.local_of(Vector2(A.x, A.y))
+					ylo = minf(ylo, la.y)
+					yhi = maxf(yhi, la.y)
+		if cnt > 0:
+			print("WATCH faces %s: %d front tris, z %.3f .. %.3f, y %.2f .. %.2f" % [_label(mi), cnt, zlo, zhi, ylo, yhi])
+	print("WATCH faces done")
