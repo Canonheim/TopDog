@@ -96,6 +96,21 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
   - a6 landed: `forja_great_mask` r3 8.5 (e3c99331; its depth 0.6 -> 2.31 wired 637403e9).
   - a6 makers running: `forja_hammer_pier`, `forja_furnace`, `forja_mask_tongue` (to meet the mask's cast tongue).
   - Weekly 67%.
+- **11-30, late:**
+  - Landed:
+    - 189 `jardin_under_floor_back`, carried east to -165.7 (00f27c59) and then risen east of the east wall to 362.6 (3278818c, wired e12c773c).
+    - 186 `gruta_well_wall_west` p3r5 8.5 (fea53a8c, both edges ragged; triangle budget 5,700).
+    - a3 `gruta_west_mass` moved 1.5 cm forward (fc93ce57: a 0.06 m² seam with the a2 lake).
+  - FRAMES ab8fc46a (`after\SHEET_189_186_close_1130.jpg`):
+    - **186 fixed by the numbers:** the old west line is 26 rows (363 before), the east edge 33/20 (367/190), the outer edge 44 (343), and there is no zipper.
+    - **189:** no flat st card is left east of the wall or past the bank (0.00-0.03%). New holder: the El Tobogan tube's west wall (st solids 91 and 92, x -182.5..-173.5, y 279.7..379.9). The fitted kit draws it as one banded column, seen from the east garden's held zoom and the upper east. A maker is making `tobogan_wall`, one skin for both.
+  - Then a last frames round (189's east views) and the scene review for 189 and 186.
+  - a6:
+    - Landed and wired: `forja_furnace` r2 8.5 (8c908311; the scorch card is cut and the rake re-seated, 4188b865), `forja_hammer_pier` r3 8.5 (15d1401a), `forja_mask_tongue` r2 8.5 (9af375f0), and `forja_hall_wall_low` re-landed (5e9dccc6, the soot under the pier's brackets).
+    - w3 frames (fea1376e, `docs\peak\quality\chimenea\W3_SHEET.jpg`): the burnt line, the mask, the tongue joint, the anvils and the pier foot all read.
+    - The furnace's mouth read cold, so its light moved in to z -2.3 (fbb0a341).
+    - L5's dot row stays for the held-ledge maker.
+  - Weekly 76%. No new makers until the weekly reset (12-01 23:59 UTC), so Parker keeps headroom.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
