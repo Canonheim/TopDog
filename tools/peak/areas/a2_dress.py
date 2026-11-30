@@ -308,7 +308,9 @@ def dress(A):
     _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
     import sweeps as _sweeps
     if _sweeps.model_bounds("aguas_east_far_wall") is not None:
-        A.deco("aguas_east_far_wall", -215.0, 86.0, z=-1.925, size=(16.0, 90.0, 1.35), tone="brick")
+        # (11-30: carried down to 67, its foundation below the works' floor: a1's last camera, past La Esclusa's east
+        # edge, saw a flat dark panel under the old foot at 86 that read as a hole: the evening frames.)
+        A.deco("aguas_east_far_wall", -215.0, 67.0, z=-1.925, size=(16.0, 109.0, 1.35), tone="brick")
     skin("aguas_brazo_pier", -230.8, -227.8, 107.4, 110.0)
     skin("aguas_race_bed", -255.4, -229.0, 96.0, 98.3)
     skin("aguas_mill_core", -258.2, -232.6, 96.0, 120.7)
