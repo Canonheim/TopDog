@@ -367,6 +367,17 @@ func _lock_falls(row: Dictionary, z: Dictionary, level: float) -> void:
 				mine.append(f)
 		row["falls"] = mine
 		row["ring_t"] = 0.0
+		# A NEIGHBOUR'S FALL AT ITS RIM (note 161, the a1/a2 seam: a2's curl is `through`, its end on the flap's top
+		# at 89.4, just over the chamber's top): a fall from another area that carries on (`through`) and ends at or
+		# up to LOCK_RIM_ABOVE over the chamber's top is the lock's too. Under its end hangs a short spill of the same
+		# water, LOCK_RIM_M long, cut at the lock's level like any fall in it, so it breaks white and rings at the
+		# water whenever the water comes within reach; while the flap's own sheet takes it on (a `while` fall starting
+		# at its end, open), nothing is drawn at the handover.
+		var rims: Array = []
+		for f: Dictionary in fall_sheets:
+			if str(f.area) != str(row.area) and bool(f.get("through", false)) and is_instance_valid(f.node) 					and float(f.x) >= float(r[0]) - 0.3 and float(f.x) <= float(r[2]) + 0.3 					and float(f.foot) >= float(r[3]) - 0.5 and float(f.foot) <= float(r[3]) + LOCK_RIM_ABOVE:
+				rims.append(_rim_spill(f))
+		row["rims"] = rims
 	var vis: Node3D = row.get("lock_vis")
 	var sea: DelMarSea = vis.get_meta("sea") if vis != null and is_instance_valid(vis) and vis.has_meta("sea") else null
 	for f: Dictionary in row.falls:
@@ -377,6 +388,64 @@ func _lock_falls(row: Dictionary, z: Dictionary, level: float) -> void:
 			# where it lands, a ring as each slug of water hits; drowned, a slow faint boil over the mouth
 			row.ring_t = peak.clock + (1.1 if drowned else 0.35)
 			sea.ripple(Vector3(float(f.x) + Peak.ORIGIN.x, level + Peak.ORIGIN.y, 0.0), 0.45 if drowned else 0.8)
+	for rim: Dictionary in row.rims:
+		var rf: Dictionary = rim.f
+		var reach := clampf((level - (float(rf.foot) - LOCK_RIM_M)) / 0.3, 0.0, 1.0)  # (the water within its reach)
+		var handed := float((rim.gate as Dictionary).get("k", 0.0)) if not (rim.gate as Dictionary).is_empty() else 0.0
+		var show := reach * (1.0 - handed)
+		rim.shown = show
+		(rim.mat as ShaderMaterial).set_shader_parameter("clip_y", level + Peak.ORIGIN.y)
+		var sp: MeshInstance3D = rim.node
+		if is_instance_valid(sp):
+			sp.visible = show > 0.001
+			sp.transparency = 1.0 - show
+		if show > 0.5 and sea != null and peak.clock >= float(rim.ring_t):
+			rim.ring_t = peak.clock + 0.35
+			rim.rings = int(rim.rings) + 1
+			sea.ripple(Vector3(float(rf.x) + Peak.ORIGIN.x, level + Peak.ORIGIN.y, 0.0), 0.8)
+
+
+const LOCK_RIM_ABOVE := 1.5  # m: a neighbour's fall ending this far over a lock's top is the lock's (note 161)
+const LOCK_RIM_M := 1.4  # m: the spill under its end, down toward the water
+
+
+## The spill under a neighbour's fall at a lock's rim: the same ribbon's water carried on LOCK_RIM_M down from its
+## end (its own material, no white of its own: the lock's clip draws the white where it meets the water), and the
+## flap's sheet that takes it on, if any. {f, node, mat, gate, ring_t, rings, shown}
+func _rim_spill(f: Dictionary) -> Dictionary:
+	var src: MeshInstance3D = f.node
+	var x := float(f.x)
+	var w := float(f.get("w", 0.5))
+	var y0 := float(f.foot)
+	var y1 := y0 - LOCK_RIM_M
+	var l0 := float(f.get("len", 0.0))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Array in [[x - w * 0.5, y0, 0.0, l0], [x + w * 0.5, y0, 1.0, l0], [x + w * 0.5, y1, 1.0, l0 + LOCK_RIM_M],
+			[x - w * 0.5, y0, 0.0, l0], [x + w * 0.5, y1, 1.0, l0 + LOCK_RIM_M], [x - w * 0.5, y1, 0.0, l0 + LOCK_RIM_M]]:
+		st.set_uv(Vector2(float(v[2]), float(v[3])))
+		st.add_vertex(Vector3(float(v[0]), float(v[1]), 0.0))
+	var sp := MeshInstance3D.new()
+	sp.name = "RimSpill"
+	sp.mesh = st.commit()
+	var m := (f.mat as ShaderMaterial).duplicate() as ShaderMaterial
+	m.set_shader_parameter("top_white", 0.0)
+	m.set_shader_parameter("foot_white", 0.0)
+	m.set_shader_parameter("length_m", l0 + LOCK_RIM_M)
+	sp.material_override = m
+	sp.position = src.position
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.extra_cull_margin = 1.0
+	sp.visible = false
+	sp.transparency = 1.0
+	if src.get_parent() != null:
+		src.get_parent().add_child(sp)
+	var gate := {}
+	for g: Dictionary in _gated_falls:
+		if g.has("x") and absf(float(g.x) - x) <= w * 0.5 + 1.0 and absf(float(g.top) - y0) <= 0.6:
+			gate = g
+			break
+	return {"f": f, "node": sp, "mat": m, "gate": gate, "ring_t": 0.0, "rings": 0, "shown": 0.0}
 
 
 ## THE KEEPER HAULS HIS LEVER (note 146, page 1.13: "one second before each fill he hauls it over: that is the
@@ -1869,7 +1938,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var through := bool(e.get("through", false))  # it carries on into the area below: no foot here
 	fm.set_shader_parameter("foot_white", 0.0 if through else 1.0)
 	sheet.material_override = fm
-	fall_sheets.append({"area": str(a.id), "x": xr, "top": top_y, "foot": foot_y, "mat": fm, "node": sheet})
+	fall_sheets.append({"area": str(a.id), "x": xr, "top": top_y, "foot": foot_y, "mat": fm, "node": sheet,
+		"through": through, "w": float(mid[mid.size() - 1][2]), "len": along})
 	# A fall that leaves a pool is drawn where the pool's front is, so the two are one
 	# piece of water (and it is in front of the climber, as the pool is). One that comes
 	# out of the rock stays behind the climb unless the data says "front".
@@ -1883,7 +1953,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		# A FALL THAT RUNS ONLY WHILE A MOVER IS OPEN (note 161, La Esclusa's slot flap): `while` names the mover;
 		# the sheet shows (fading over FALL_GATE_S) while it is more than `while_m` (default 0.05 m, across or in depth) or `while_deg`
 		# (default 3) away from home, and its foot churns only then. Without `while` it runs always, as before.
-		gate = {"mover": str(e["while"]), "m": float(e.get("while_m", 0.05)), "deg": float(e.get("while_deg", 3.0)), "node": sheet, "k": 0.0}
+		gate = {"mover": str(e["while"]), "m": float(e.get("while_m", 0.05)), "deg": float(e.get("while_deg", 3.0)), "node": sheet, "k": 0.0,
+			"x": xr, "top": top_y}
 		_gated_falls.append(gate)
 		sheet.transparency = 1.0
 	if bool(e.get("ribbon", true)):
