@@ -457,7 +457,7 @@ def dress(A):
     # wall, chin 4.2 m over the floor, two small folded ears, brow wrinkles; the ring's place in its
     # nose (491.6), its mouth over the chain, its tongue lolling out of the east corner of its mouth
     # and flattening into the plate you land on (the tongue's root on the mask, its plate the skin).
-    A.deco("forja_great_mask", -281.5, 484.2, z=-1.6, size=(8.0, 11.0, 0.6), tone=IRON)
+    A.deco("forja_great_mask", -281.5, 484.2, z=-1.6, size=(8.0, 11.0, 2.31), tone=IRON)
     skin("forja_mask_tongue", -280.3, -276.4, 485.5, 486.0, tone=RUST)
     # The breath pipe: the kit's ribbed vent_pipe at 0.273 (0.6 across) up out of the floor behind the
     # grate and into the mask's chin.
