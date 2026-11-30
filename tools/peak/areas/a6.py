@@ -351,7 +351,7 @@ A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy
 for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below
     # (the two banked mouths' lights at their mouths: forja_hall_wall_low's mouths are real recesses now, face -3.6 to
     # back -4.52, the coal dull embers, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
-    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-3.1 if k < 2 else 1.6), flicker=True)  # (just in front of the dressed surround, -3.4, 11-30: at -2.5 the recesses' backs stayed near-black in w2_mouths; inside the recess, behind the faces, the cel light would leave the jambs and the pier unlit, its reviewer's fit)
+    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-3.1 if k < 2 else -2.3), flicker=True)  # (the great furnace's too since forja_furnace's re-land, 8c908311: at z 1.6 its light lit the jambs and the floor and left the coal black in w3_furnace_mouth, luma 5.8 against the banked mouths' 79; -2.3 is just in front of its surround at -2.5, the recess back at -3.16. The banked mouths: just in front of the dressed surround, -3.4, 11-30: at -2.5 the recesses' backs stayed near-black in w2_mouths; inside the recess, behind the faces, the cel light would leave the jambs and the pier unlit, its reviewer's fit)
 A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0", rng=6.0, energy=0.7)  # the first daylight down into the shaft
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
