@@ -404,8 +404,11 @@ def dress(A):
     # riveted iron plate on its face, stopping at the play space (the ring's bolt meets it).
     for x, y in _RINGS:
         A.deco("aguas_ring_pad", x, round(y - 0.4, 2), z=-1.6, size=(0.8, 0.8, 0.7), tone="brick")
-    # The hatch the east ladder goes through: brick-lined, with a cast iron rim.
-    A.deco("aguas_hatch_lining", -226.9, L1C, z=-1.625, size=(1.8, 2.6, 0.75), tone="brick")
+    # The hatch the east ladder goes through: brick-lined, with a cast iron rim. (11-29, the scene review: the mill's back
+    # wall, grown to 107.9 behind its roof for note 166, ran its top course across the hatch's foot, its face at z -1.3 in
+    # front of the lining's back, a plain grey tile. The lining stands 0.73 m forward, its back just in front of the
+    # wall's face, its two edges still in the hatch's rock sides: the course is behind it.)
+    A.deco("aguas_hatch_lining", -226.9, L1C, z=-0.895, size=(1.8, 2.6, 0.75), tone="brick")
     lantern(-241.6, 104.9, MILL_WALL)
     lantern(-227.4, 105.0, MILL_WALL)
     # The four pier tops, each its own piece: the trough's stump with a pale stone coping along
@@ -573,9 +576,14 @@ def dress(A):
     for x in (-348.45, -345.15, -323.85, -321.25):
         beam_end(x, 117.3 if x < -340 else 117.1, FLUME_WALL)
     # (The beam ends are dropped by a2.py's clean-up, so the grating Q9 stood on nothing: note 171, "the deck isn't tied
-    # to the background". Round two's two cast brackets read from the front as short hooks hanging on nothing; round three:
-    # a fourth of the flume's own pillars, bed to vault behind the grating's east end (as the three, z -1.8), carries it.)
-    A.deco("flume_pillar", -344.75, 114.5, z=-1.8, scale=1.143, size=(0.9, 7.0, 0.9), tone="brick")
+    # to the background". Round two's brackets read as short hooks hanging on nothing, round three's flume pillar as a wall
+    # pilaster running on up behind it. Round four: two dark damp timber props (dock_back_post, the mine's chamfered post
+    # with its iron band and its bolster, at 1.15) stand in the water under the grating's back edge, z -1.35, each
+    # stopping under the deck on its bolster (117.7), its foot 0.3 m down in the water, a dark wet stain and a rust band
+    # (mine_pile_band) on its face from the waterline up.)
+    for x in (-344.65, -347.4):
+        A.deco("dock_back_post", x, 115.7, z=-1.35, scale=1.15, size=(0.48, 1.75, 0.33), tone="back")
+        A.deco("mine_pile_band", x, 115.95, z=-1.16, size=(0.42, 0.78, 0.02), tone="back")
     # Two lanterns on brackets out of the first and third pillars' sides, high, over the water.
     side_lantern(-335.07, 121.15, -1.8)
     side_lantern(-324.07, 121.45, -1.8)
