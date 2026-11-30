@@ -18,6 +18,16 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 - **186** `gruta_well_wall_west` p2: r2 scored 8. The Director accepted the narrower dark strip over y 241.5-254, where the lamp lights the side's front metre. If frames show it as the band again, the next step is the lamp's cull mask. r3 is building.
 - **FRAMES** went out for 153, 212, the a2 wall (plus a1's last cam), 189 and 179's re-shoot. 186 goes once it lands. Then the scene review.
 - PARTS.md lines are written for all of these, plus `fit_shroom_cap_a`.
+- **186** `gruta_well_wall_west` p2r4 8.5 landed (08f8e626).
+- **FRAMES evening round** (f1948df6, `after\SHEET_evening_1129.jpg`) found four things wrong. All four went to fixers:
+  - 186's navy slab was the foreground crystal `gruta_dark_point_tall`, standing on nothing. It's removed (a9c00f31). That commit also fixes a false sweep hit: st's shared solids now count under an area's skin.
+  - 212's balcony join at 439.9 shows as a hard line over a flat panel. Its maker is carrying the coursing down.
+  - a1's last camera saw a flat dark panel under the a2 far wall, reading as a hole. Its maker is carrying the wall down to y 67.
+  - 179's west ledge `gruta_floor_west` is the old 90-tri piece, reading as a flat black block. A new maker is remaking it.
+- **Scene review r4 (11-29 evening):** 153 PASS 9, 212 PASS 9 (the three n212 views), a2 far east wall PASS 9, 179 PASS 9, 186 PASS 9 (the wall's strip). 189 got 8.5 AGAIN:
+  - the floor face's dead-straight foot at 315.0, plus the straight west end, with the climber hanging there: back to the floor's maker, along with the underside's ruled flat tones;
+  - the tan flat root arm at the corner: `jardin_root_arm` remake, a new maker.
+  - Touches, not acted on: 153's red riveted plate in the porch rubble (n153_lips_wide), the gallery copy's straight bottom lines, 179's flat teal column at the frame's left edge, and 186's straight side edges and the black gap before the falls.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
