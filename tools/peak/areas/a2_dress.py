@@ -577,13 +577,14 @@ def dress(A):
         beam_end(x, 117.3 if x < -340 else 117.1, FLUME_WALL)
     # (The beam ends are dropped by a2.py's clean-up, so the grating Q9 stood on nothing: note 171, "the deck isn't tied
     # to the background". Round two's brackets read as short hooks hanging on nothing, round three's flume pillar as a wall
-    # pilaster running on up behind it. Round four: two dark damp timber props (dock_back_post, the mine's chamfered post
-    # with its iron band and its bolster, at 1.15) stand in the water under the grating's back edge, z -1.35, each
-    # stopping under the deck on its bolster (117.7), its foot 0.3 m down in the water, a dark wet stain and a rust band
-    # (mine_pile_band) on its face from the waterline up.)
+    # pilaster running on up behind it. Round four: two timber props stand in the water under the grating's back edge,
+    # z -1.35, each stopping under the deck (117.7), its foot 0.3 m down in the water, a dark wet stain and a rust band
+    # (mine_pile_band) on its face from the waterline up. Round five: the props are the mine's weathered grey post at 2.0
+    # (mine_post_mid: its iron head band under the deck, its damp foot), not dock_back_post, whose tan read as the held
+    # colour: what you can't hold is dark and damp.)
     for x in (-344.65, -347.4):
-        A.deco("dock_back_post", x, 115.7, z=-1.35, scale=1.15, size=(0.48, 1.75, 0.33), tone="back")
-        A.deco("mine_pile_band", x, 115.95, z=-1.16, size=(0.42, 0.78, 0.02), tone="back")
+        A.deco("mine_post_mid", x, 115.7, z=-1.35, size=(0.394, 2.0, 0.394), tone="back")
+        A.deco("mine_pile_band", x, 115.95, z=-1.15, size=(0.42, 0.78, 0.02), tone="back")
     # Two lanterns on brackets out of the first and third pillars' sides, high, over the water.
     side_lantern(-335.07, 121.15, -1.8)
     side_lantern(-324.07, 121.45, -1.8)
