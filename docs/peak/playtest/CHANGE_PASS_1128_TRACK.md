@@ -60,6 +60,22 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
       - (3) The floor's straight west end: back to the `jardin_floor_garden` maker.
       - The pale grey shape at the top of the corner and west-end frames is the held `jardin_root_arm` (solid x -214.65..-214.15, 318..321.8). It's pale because it's held (the house law), so it's left as it is.
   - New a6 makers are on hold until these land; three a6 makers are already running. Weekly use is at 46% (resets 12-01).
+- **11-30, midday:**
+  - 212's dock: `templo_hall_east_return` r3 8.5 (25f790ca), carried down to 365.5 behind `templo_door_side`. st's cards are cut with it to 366 (b9c8b5ff). Its dock frames come in the next a5 round.
+  - 179: `gruta_west_mass` r4 8.5 (24d94e4c), wired (a788824d; `gruta_floor_west` moved 6 mm west).
+    - FRAMES 6d8de695 (`after\SHEET_179_mass_1130.jpg`): the frog's room is FIXED (no dam roof box, far-wall top or salon end), the hole's teal column is gone, and the join and floor corner are clean.
+    - Holders in a2 that the mass exposed:
+      - `aguas_presa_lake` (an old, never-remade skin) is a flat slate field with soft bands at the lake-west camera, and inks a straight line at x -465 against the mass.
+      - St's dark card shows through its air-pocket cut.
+    - A maker is remaking it.
+  - a6 (the art pass; see `docs\peak\quality\chimenea\W2_EARLY_SHEET.jpg`):
+    - Landed and wired:
+      - `forja_flue_far_wall` (b8eab780, 5cd9907e: its slit's sky card, the column card cut, the stair doors seated).
+      - `forja_hall_wall_low` (9f8f7be8, 04064eb6: st's cards cut off its west end).
+    - Early w2: the low wall and the flue wall read well.
+      - The mouths' red stayed outside the recesses, so the lights moved inside them (z -4.1).
+      - The coal's painted hot flecks read as paint: back to its maker, dark matte coal.
+      - The slit's sky read as a flat saturated cut-out: a6's SKY is now a hazy pale #A6C8DA (a4cda873).
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
