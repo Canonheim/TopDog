@@ -558,7 +558,7 @@ def dress(A):
     # and low by the drain so the drop is lit.
     for x, y in ((-325.4, 444.4), (-314.4, 444.8), (-320.5, 408.6)):   # (the one by the last champion went: El Gigante stands there, 11-28)
         torch(x, y, HALL_FACE)
-    torch(-309.8, 450.6, -2.25)   # (on the alcove's back as modelled: its back face is 2.25 m behind you, not 3)
+    torch(-309.8, 450.6, -1.95)   # (on the alcove's mounting stone: the shaft wall remade in coursed stone, its face at -2.0 and the stone 5.5 cm proud, note 212, 11-29)
 
     # ============================================================ 5.7 El Contrapeso (and the gallery)
     # The upper works' back wall (also 5.0's, 5.8's and 5.9's): wall bays behind the gallery, the
