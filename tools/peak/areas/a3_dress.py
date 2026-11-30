@@ -319,7 +319,7 @@ def dress(A):
     # room's default camera sees rock, not a2's dam roof box, its far-wall top or the salon back wall's end: 71 plates
     # in 32 tilted slabs, a band by the room's foot carrying the west wall's planes across the join (its east face 0.2 mm
     # off the wall's side), a foot in front of a2's dam roof down to 172.95, west of the roof down to 152; back to z -11.5.
-    A.deco("gruta_west_mass", -470.5, 152.0, z=-5.1325, size=(17.0, 53.95, 12.86), tone="back2")
+    A.deco("gruta_west_mass", -470.5, 152.0, z=-5.1175, size=(17.0, 53.95, 12.86), tone="back2")  # (1.5 cm forward, 11-30: its front and aguas_presa_lake's both stood at z 1.09, 0.06 m2 overlapping: the SEAM sweep)
     # The floor and La Rampa carried back from the play space to the bays, the giants standing on
     # them. The floor's back half of the hole cut out where a2's shaft lining stands (x -456 ..
     # -449, to z -2.45); La Rampa's face scored like its skin, a drift of chips along its foot.
