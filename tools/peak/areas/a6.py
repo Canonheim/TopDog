@@ -306,8 +306,8 @@ A.card([(-297, 470), (-230, 470), (-230, 579.4), (-234, 579.4), (-234, 586), (-2
        z=-6.0, tone="back2", edge=False)  # (to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c)
 # La Luz: a slit of sky that widens up the last 20 m, and the light it throws down the flue.
 A.card([(-246.6, 566.0), (-246.3, 566.0), (-242.6, 573.0), (-243.6, 573.0)], z=-5.0, tone=SKY, edge=False)
-A.card([(-243.6, 573.0), (-242.6, 573.0), (-238.0, 579.0), (-240.4, 579.0)], z=-5.0, tone=SKY, edge=False)
-A.card([(-240.4, 579.0), (-238.0, 579.0), (-234.0, 579.4), (-234.0, 586.0), (-237.0, 586.0)], z=-5.0, tone=SKY, edge=False)  # (stops at the door)
+# (The slit's two upper cards, 573 .. 586, are gone, 11-30: forja_crack_back_wall, remade, stands in front of the whole of
+# them, and the last one showed past its east edge at -234 as a cyan strip at the way out.)
 # The far wall's slit (forja_flue_far_wall, the a6 art pass, b8eab780): a ragged fissure from 562.5, 0.3 m at its
 # foot, 2.7 at 568; what shows through it is sky (its layout.json's sky_card; 2 cm behind the cards above, which
 # overlap it in the same plane and colour).

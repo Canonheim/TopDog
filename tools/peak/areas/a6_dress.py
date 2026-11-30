@@ -650,8 +650,9 @@ def dress(A):
     # ============================================================ 6.9 La Luz (6 to 7)
     # The crack's back wall, 1.25 m behind you: the flue's basalt west of a slanting line, pale chalk
     # east of it for the last few metres; the gap's black glassy wall under the chockstone (-240 ..
-    # -236.5, 568 .. 575.6), worn smooth; the flint band slanting from the second step to the opening;
-    # the edge of daylight painted across it to the climber's raised hand.
+    # -236.5, 568 .. 575.6), worn smooth; the flint band slanting from the second step to the opening.
+    # (Remade 11-30, the a6 art pass, af97090a: leaning basalt slabs and blocky worn chalk, no painted light: the
+    # crack's lights and the daylight do it.)
     back("forja_crack_back_wall", -250.5, -234.0, 568.0, 590.0, CRACK_FACE, -1.8, tone=CHALK)
     # Eight knobs of the flint band sitting flush in the chalk, either side of the three you hold.
     for x in (-241.0, -240.3, -238.95, -237.9, -236.0, -235.4, -234.9, -234.4):
