@@ -7,7 +7,20 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
 2. The machine is the run's. Every Godot run goes through the lock script (`CHANGE_PASS_1128_THREADS.md`).
 
-## FULL SPEED AGAIN (11-29 afternoon: Parker, "ok computer is yours again, continue")
+## STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
+
+- The Director holds the Godot lock (owner `director-hold`). Godot and Blender are swept: none running. Every maker has been told STOP.
+- **To redo on resume, in this order:**
+  - `templo_east_wall` (the pale band at y 440-458): r4 built. Review it, land, sync, commit.
+  - `jardin_floor_garden` (189's west end): r0 built. The last design run failed with "outline touches itself" on mass8_1_0; it needs a prism() retry fix, then round r1, then the reviewer loop.
+  - `gruta_well_wall_west` (186, the paint-only restart): p2r1 scored 8. The Director chose option A (one chamfer at about 40°, lamp-safe side paint), not built yet.
+  - `mine_rubble_lip` + `mine_rubble_lip_b` (153): in review (B at r4). When they land, the Director rewires a1_dress line 677 to `mine_rubble_lip_b`, unflipped.
+  - `aguas_east_far_wall` (new, past a2's x -223): being built; the deco is wired (8bf382b4).
+  - Then FRAMES for all of the above, then the scene review.
+- **Known, left:** the dev warp to 5.7 (F4 `[` `]`) stands the climber in the chain, which heaps. A real player never lands there.
+- **Kept at 0.7:** the keeper's doorway (d76edf1e); going back to 0.9 would need an alcove opening or a shallower arch model.
+
+## (was) FULL SPEED AGAIN (11-29 afternoon: Parker, "ok computer is yours again, continue")
 
 - The Director's hold is off. Resumed in order: the two land.sh reruns, the a2 drips maker's lands and the reach roof, then FRAMES round two (import first), then the scene review.
 
