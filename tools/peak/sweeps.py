@@ -217,8 +217,10 @@ def _cut(pc, d):
     if "cut_notch" in d:
         cx, cy = float(d["cut_notch"][0]), float(d["cut_notch"][1])
         notch = sbox(cx, -BIG, BIG, cy)
-        pc.faces = [(a, pl, g.difference(notch) if a == "z" else (g if a in ("x", "-x") else
-                     (g.intersection(sbox(-BIG, -BIG, cx, BIG)) if pl < cy - 1e-6 else g)))
+        above = sbox(cy, -BIG, BIG, BIG)  # (an end's shape is (y, z): east of the notch only y >= cy is left; COURSE-a2, 11-29)
+        pc.faces = [(a, pl, g.difference(notch) if a == "z" else
+                     ((g.intersection(above) if pl > cx + 1e-6 else g) if a in ("x", "-x") else
+                      (g.intersection(sbox(-BIG, -BIG, cx, BIG)) if pl < cy - 1e-6 else g)))
                     for a, pl, g in pc.faces]
     if "cut_below" in d:
         c = float(d["cut_below"])
