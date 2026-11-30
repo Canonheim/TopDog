@@ -44,6 +44,22 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
       - the frog's room (default camera) sees a2's dam roof box, far-wall top and the salon back wall's end: `gruta_west_mass`, a new rock mass west of x -462;
       - 189's flat underside band behind the floor: `jardin_garden_back`'s underside, a maker.
   - Makers running: `templo_hood`, `jardin_garden_back`, `templo_hall_east_return`, `gruta_west_mass`. Then the last frames round and the final scene review.
+- **11-30, morning:**
+  - Landed and wired:
+    - `jardin_garden_back` r? 8.5 (0cffc5e4).
+    - `templo_hall_east_return` r2 8.5 (61d4e321), wired in a5_dress (db4da965; sweeps ZFIGHT 0, FLOAT 0, SEAM 0).
+  - FRAMES (c6820c7b, `after\SHEET_hall_return_1130.jpg`): the hall's east end, the hood, the balcony join and the 5.7 views are fixed. The balcony notch is under a pixel.
+  - Scene review r5:
+    - **212 is 8.5 AGAIN:**
+      - (1) A ruled vertical joint runs the hood's full height where `templo_hood` meets `templo_east_wall` at x -309. The hood maker is bonding it from its side.
+      - (2) `templo_door_side` reads as a bright cream column at dock level (luma 155/210), the colour of held things. Its maker is re-toning it to the pier ladder (55-63, quoins 68).
+      - Not scored, already in hand: the dock's near-black column (st's cards, 366..384). `templo_hall_east_return` is being carried down to 366, and the st cut goes to (-313, 366, -309, 453) in the same commit.
+    - **189 is 8 AGAIN:**
+      - (1) `jardin_pocket_wall` is a flat teal column with ruled edges. Remake it in the floor's earth and roots (new maker).
+      - (2) The void under the floor east of x -212.2 shows st's flat card. A new `jardin_under_floor_back` fills it and laps `jardin_pocket_back_wall`'s straight east end.
+      - (3) The floor's straight west end: back to the `jardin_floor_garden` maker.
+      - The pale grey shape at the top of the corner and west-end frames is the held `jardin_root_arm` (solid x -214.65..-214.15, 318..321.8). It's pale because it's held (the house law), so it's left as it is.
+  - New a6 makers are on hold until these land; three a6 makers are already running. Weekly use is at 46% (resets 12-01).
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
