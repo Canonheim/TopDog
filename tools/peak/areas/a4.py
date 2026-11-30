@@ -252,7 +252,7 @@ A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 # The east garden (y 318): where a fling off the giant mushroom's rim comes down if it goes wide.
 # The way back is a root arm over its west lip: hang from its end and drop-fling to L4 (9.4 m across,
 # 10.5 m down: 3.2 m/s).
-A.ledge(-215.2, -212.0, 318.08, "rock", t=0.3, skin="jardin_floor_garden")  # (the far wall's slab ends a hair above the floor: cover its top with moss; 11-26: it wears the east garden floor's skin, not the fitted kit's plank)
+A.ledge(-215.2, -212.0, 318.02, "rock", t=0.3, skin="jardin_floor_garden")  # (the far wall's slab ends a hair above the floor: cover its top with moss; 11-26: it wears the east garden floor's skin, not the fitted kit's plank; 11-29: its top down from 318.08 to the slab's own 318.02, as the floor's model stops at 318.0 and the climber stood 8 cm over it: note 189's maker)
 A.box(-214.4, 319.9, 0.5, 3.8, "root", skin="jardin_root_arm")
 A.beam((-214.4, 321.5), (-218.6, 321.5), t=0.36, kind="root", skin="jardin_root_arm")
 # THE FROG'S HUT HAS A REAL ROOF (note 41; Parker 11-13: "its roof is solid"): moss on the old

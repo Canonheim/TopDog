@@ -341,7 +341,7 @@ def dress(A):
     # and root-bound rock in big planes, wet and dark where the seeps run.
     skin("jardin_floor_hall", -291.02, -255.08, 261.0, 264.0, tone="rock")
     skin("jardin_ramp", -255.12, -213.46, 261.0, 291.94, tone="slick")
-    skin("jardin_pocket_wall", -215.2, -212.2, 289.47, 318.02)          # the wall cap's mycelium web on its face (4.4)
+    skin("jardin_pocket_wall", -215.2, -212.2, 289.43, 317.98)          # the wall cap's mycelium web on its face (4.4); (11-29: 4 cm down, so its dark moss top sits under the garden floor's green top at 318.0 and doesn't cover it from above: note 189's maker)
     skin("jardin_floor_garden", -215.22, -189.98, 315.0, 318.0, tone="rock")   # the rug and five flat pebbles drawn on its top (4.0)
     skin("jardin_east_wall", -190.0, -187.0, 315.0, 346.02)
     skin("jardin_roof_east", -228.02, -187.0, 345.99, 372.67)
