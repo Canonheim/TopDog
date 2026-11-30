@@ -10,6 +10,14 @@ The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 ## FULL SPEED AGAIN (11-29 evening: Parker, "ok computer is yours again, continue")
 
 - The Director's hold is off. The five makers below were told GO, in order. CODE-THINGS' thread has ended: every note of its own is done.
+- **Landed and wired (evening):**
+  - 153 `mine_rubble_lip` r3 + `mine_rubble_lip_b` r4, 8.5 (506ed0fd). a1_dress: the porch's east length is _b, unflipped at 1.06, 1.5 cm down and back off A's planes (67e5666e; sweeps ZFIGHT 0, FLOAT 0).
+  - 212 `templo_east_wall` r5 8.5 (2e1ba262): the stretch 439.9 .. 458 by the keeper's alcove is the temple's dark wet body. Placement unchanged.
+  - a2 `aguas_east_far_wall` r2 8.5 (a404cb1c), placed (3a826d1a). a2's -8.8 dark card now runs down to 76 and east to -200, under its foot and past its end (sweeps ZFIGHT 0, FLOAT 0).
+  - 189 `jardin_floor_garden` r2 8.5 (f6b2c166; three r2 touches fixed after the pass, not re-reviewed: the scene review gates it). a4: the corner ledge is at 318.02 (was 318.08: the climber stood 8 cm over the drawn top), and the pocket wall's skin is 4 cm down, under the floor's green (d45c0171; sweeps all 0).
+- **186** `gruta_well_wall_west` p2: r2 scored 8. The Director accepted the narrower dark strip over y 241.5-254, where the lamp lights the side's front metre. If frames show it as the band again, the next step is the lamp's cull mask. r3 is building.
+- **FRAMES** went out for 153, 212, the a2 wall (plus a1's last cam), 189 and 179's re-shoot. 186 goes once it lands. Then the scene review.
+- PARTS.md lines are written for all of these, plus `fit_shroom_cap_a`.
 
 ## (was) STOPPED (11-29 17:18: Parker, "ok pause I need my computer")
 
