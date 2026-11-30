@@ -459,6 +459,7 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 
 - 216: the drummer reads small at the game's distance, and it can't grow. There's 2.3 m between its shelf (464.2) and the serpent roof (466.5), so 1.3x would put his head into the roof. The options are moving the set 3 m east, over the stair's foot, or re-posing him lower.
 
+- **The right-stick look-around and the backdrops (11-30, from 189's bank).** The scene reviews measure reach with the zoom, the zone cameras and a fast fall, but not the right-stick look-around. In main.gd that slides the view up to 0.85 of the way to the screen edge. Pushed fully right by a4's east wall with the zoom held, it reaches about x -158 to -150 at the bank's depth. There st's flat body card shows past the bank's end: 5-16% of the frame, about 2% at the pocket zoom. Every area's backdrop edges would need the same check. Two ways: count the look-around in the reach, which carries every backdrop further out; or leave it out, which is what the passes do now.
 - a6's pan chains stand in their cradles, but their tops rise into the open slot behind the roof skin (y 541, z -2.6). Closing it needs a new piece: a joist or a short iron beam out of the back wall for each chain.
 
 ## Frames owed (step 4, the Director's, once each area is in)

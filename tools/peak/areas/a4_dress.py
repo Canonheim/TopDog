@@ -357,7 +357,7 @@ def dress(A):
     # receding to meet the floor carried back's underside, roots out of the seam and hanging, rocks, clods, moss, seeps,
     # down to the room's bottom (261), so no st card shows there; west, it laps the pocket back wall's return over its
     # rim and round its corner (its flat straight east end).
-    back("jardin_under_floor_back", -217.45, -190.04, 261.0, 318.38, -1.25, -8.45, tone="back2")
+    back("jardin_under_floor_back", -217.45, -165.81, 261.0, 318.38, -1.25, -8.45, tone="back2")  # (carried east past the floor's end and the east wall's foot to -165.8, behind st's two scree strips: the final scene review's 189 holder, 11-30)
     # The roof's underside over the east half, carried back to the far wall (from 346 at the east
     # wall up to 373 over the bridge), wet earth and roots painted along it.
     back("jardin_roof_back_east", -262.0, -187.0, 346.0, 373.0, -1.25, BACK, tone="back3")
