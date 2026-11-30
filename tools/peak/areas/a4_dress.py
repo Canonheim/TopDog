@@ -515,9 +515,9 @@ def dress(A):
     # the wall's lamp, the shells dark and round against their light.
     A.deco("jardin_snail_eggs", -223.5, 321.2, z=-4.0, size=(1.1, 0.8, 0.7), tone="#9CF07A")
     outcrop(-222.4, 331.0, -4.6)
-    # The knee of root on the lip of the frog's garden that the root arm grows up from, the root
-    # running on back into the moss (also 4.0's).
-    A.deco("jardin_root_knee", -213.95, GARDEN, z=-1.9, size=(2.0, 2.5, 1.3), tone=ROOT_TONE)
+    # (The knee of root the root arm grew up from, `jardin_root_knee` at (-213.95, GARDEN, z -1.9), is gone, 11-30:
+    # the remade root arm (note 189) grows out of the moss on its own six-root flare, and the old knee stood right behind
+    # its post as an orange-tan column on both sides of it at the game camera: the scene review's tan blocks.)
 
     # ============================================================ 4.0 La Choza de la Rana
     # The forest: two more stands, the tallest behind the hut so it sits under a little wood, mossy
@@ -558,7 +558,9 @@ def dress(A):
     A.deco("jardin_hook_lantern", -207.25, 320.25, z=-1.5, size=(0.45, 0.7, 0.4), tone="#FFC27A")
     # The root arm (skin): an upright root grown out of its knee on the lip (4.5's), bending flat at
     # its top out over the gap: the way back to the shelf under the snail wall.
-    skin("jardin_root_arm", -218.6, -214.15, GARDEN, 321.8, tone="root")
+    # (11-30: the remade root arm is 2.07 deep (back at -1.124), so it stood 13 cm clear of the pocket's back wall (front
+    # -1.25) behind its arm: set 9 cm back, its back 3.6 cm off the wall's face, its front 0.85 (sweeps DEPTH).)
+    A.deco("jardin_root_arm", -216.375, GARDEN, z=-0.09, size=(4.45, 3.8, 2.4), tone="root", skin=True)
     # (The rug of woven mycelium and the five stepping stones are drawn on the floor's skin.)
     # Foreground: one fern clump at the east corner, below the floor; nothing stands in front of the hut.
     fern(-190.7, 315.6)
