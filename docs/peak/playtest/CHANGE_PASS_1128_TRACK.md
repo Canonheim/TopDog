@@ -179,6 +179,28 @@ Waiting: none in the plan. **Follow-up makers, done:** `aguas_spillway_back` + `
 - **a0, a4, a5 and the upper biomes:** done. 24 models are wound outward and landed (committed). Several of them score low on their old looks, which the winding now shows correctly. These are remakes for later, Parker's call: `dsc_front_post*` 4.5 (plain bars), `snow_cornice` 4 (a slab), `templo_forearm_broken` 4 (a stick in a crate), `jardin_moss_stalactite` 4 (a banded cone), `tele_long_girder` 5, `tormenta_wind_sock` 5, `tormenta_cabin_bunk` 7, `wind_sock` 7.5. Also, `jardin_giant_family.py`'s `orient_out()` does nothing, so its other stems may be inside out too.
 - **For Parker:** the audit left an empty folder at `C:\tiles` (two empty subfolders). The safety check wouldn't let a session remove it, so it's yours to delete.
 
+## Round five (11-29 late)
+
+- **Passed at 9 since round four:**
+  - a1: 149, 154, 156, 160, 161 (plus its lock-rim touch, 1c8bfc74);
+  - a2: 162, 163, 164, 166, 170, 172, 173 (the stone and the wet look: cb902ec0 + c87b70ed, stone_wet #5A5546), 175, 176, and the well and hatch linings (0ba3bcc2; the hatch moved forward, b1f46f30);
+  - a3: 178 (and its reel clip, 1811a9a3);
+  - a4: 192, 198 (the twisted vine look, c1df8599), 199 (the board's sill grip, cf4c3359);
+  - a5: 203, 205, 209, 214.
+- **Parker's ask, done and framed:** the four torches on the gear room's back wall are 1 m lower (f83ac031; a5_torch_close.jpg).
+- **Still open:**
+  - 153: `mine_rubble_lip` is remade as stacked stones, with a second seed `mine_rubble_lip_b` for the east copy so no mirror shows at the join. The Director rewires a1_dress line 677 when it lands.
+  - 171: the props draw in the held pale tone; COURSE-a2 is swapping in a dark post.
+  - 177: `aguas_winch_cage` (maker).
+  - 186: `gruta_well_wall_west`. A paint-only restart from the landed model, because the chunked approach stalled at 8 over seven rounds.
+  - 189: the pocket wall and the stalk are landed. The flat planes are `jardin_floor_garden`'s west end (maker).
+  - 212: `templo_keeper_alcove` (maker).
+  - The works' blank slabs: `aguas_tuberia_roof`, `aguas_brazo_pier`, `aguas_east_wall` (the drips maker).
+  - 213: Parker's call.
+- **Sweeps (mine):**
+  - a skinned solid counts the neighbouring areas' skin decos as cover (10ce2983);
+  - a cut_notch piece's ends east of the notch keep only the part above it (344e94ad).
+
 ## Round four (11-29 night)
 
 - **Scene review r3:**
