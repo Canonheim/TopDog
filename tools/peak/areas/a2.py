@@ -594,8 +594,10 @@ A.light(-442.0, 172.6, color="#F2F6FF", rng=6.0, energy=1.0)  # the bright cryst
 # the body's grey-tan, or the sky.
 A.card([(-472, 76), (-216, 76), (-216, 194), (-472, 194)], z=-11.6, tone="back3", edge=False)
 # (East of the area's edge, past x -222, st's body card (z -9, its grey-tan) stood uncut and filled 2.4's frame's
-# right edge, the brightest flat there (the black waters' first look, 11-20): this biome's dark in front of it.)
-A.card([(-222.6, 88), (-212, 88), (-212, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)
+# right edge, the brightest flat there (the black waters' first look, 11-20): this biome's dark in front of it.
+# 11-29: down to 76 and east to -200, so the works' far east wall (aguas_east_far_wall, foot 86, east end -207) stands
+# on this dark and not on the grey-tan, under its foot in 2.1's zoom and past its end in 2.3's: its review r2.)
+A.card([(-222.6, 76), (-200, 76), (-200, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()
