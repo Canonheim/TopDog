@@ -42,6 +42,14 @@ HALF = 1.2
 PLANE = 0.004       # m: faces this close are one plane
 OVERLAP = 0.02      # m2: a shared face must overlap this much to flicker
 SKIN_TOL = 0.3      # m: a skin's edge further than this from its solid's is a mismatch
+# Pairs of models whose makers measured their faces clear by their true distance, where the 5 mm plane grid (each
+# triangle filed by its first vertex) names them falsely: a long, slightly tilted triangle of one spans the other's
+# height. The resolve must not part them: parting them IS the fault (each pair: why, and the maker's own check).
+PAIR_OK = {
+    # 11-30, note 212: the hood's seam skins lie 8 mm proud on the east wall's beds (Top Dog Kit
+    # source/templo_hood_sweep.py); the resolve moved the hood 1.5 cm forward and the game inked that step full height.
+    frozenset(("templo_hood", "templo_east_wall")),
+}
 CARD_AREA = 6.0     # m2
 FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bellows_forja": "bellows",
             "slag_raft_forja": "slag_raft", "drop_hammer_forja": "drop_hammer", "anvil_forja": "anvil",
@@ -335,6 +343,8 @@ def sweep_zfight(P):
             if a.kind == "solid" and b.kind == "solid" and a.name == b.name:
                 continue  # (one kind's faces in one plane are one colour: if they flicker, it can't be seen. Two kinds
                 # can: a plank on rock, a coping on its slick body, notes 153 and 169. 11-29: they were all skipped)
+            if frozenset((a.name, b.name)) in PAIR_OK:
+                continue
             if _ov(a.y0 - 0.01, a.y1 + 0.01, b.y0, b.y1) <= 0 or b.z0 > a.z1 + 0.01 or a.z0 > b.z1 + 0.01:
                 continue
             best = None
