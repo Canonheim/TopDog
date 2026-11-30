@@ -58,7 +58,7 @@ const SLICK_LOOKS := {
 	# now the stone goes plainly darker than the pale dry stone, with a low soft sheen in the caves and out.)
 	# (r3 frames: the lowest tread, under the lamp, still capped pale blue-white: a tread's top is seen nearly edge-on,
 	# where the rim light is strongest; the rim and sheen are now a dark neutral, so wet is dark stone with a dull gleam.)
-	"stone_wet": [Color("#66614F"), Color(0.2, 0.21, 0.22, 0.5), Color(0.3, 0.31, 0.32, 0.25), "#B4AFA2", "", Color(0.2, 0.21, 0.22, 0.5)],
+	"stone_wet": [Color("#5A5546"), Color(0.2, 0.21, 0.22, 0.5), Color(0.3, 0.31, 0.32, 0.25), "#B4AFA2", "", Color(0.2, 0.21, 0.22, 0.5)],
 }
 static var _slick_mats := {}
 ## SHINY IN THE CAVES, SOFT IN THE SUN (Parker 11-12, of "metallic max shiney"): inside the
