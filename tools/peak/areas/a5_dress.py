@@ -548,8 +548,12 @@ def dress(A):
     # over the shaft at 457, the shaft's wall lit.
     back("templo_keeper_alcove", -312.8, -309.0, 442.73, 457.0, -1.25, ALCOVE_FACE, tone="back2")   # (3 cm up off the new balcony's underside, 11-27)
     skin("templo_keeper_balcony", -312.8, -309.0, 442.7, 443.6)
-    arch(-310.6, 443.6, ALCOVE_FACE, s=0.9)
-    A.deco("templo_incense_jars", -312.4, 443.6, z=-2.6, size=(0.7, 2.0, 0.6), tone=BRONZE)
+    # (The alcove remade in coursed stone, its wall's face at -2.0 (-1.94 at its proudest stone): the doorway at 0.9 sat with its
+    # dark inside 0.57 m behind that face, so it showed stone, and the jars behind it were hidden. The doorway now stands on
+    # the wall, its back (the dark inside) 2.5 cm in front of the proudest stone and its frame's front behind the climb
+    # (-1.25), which takes it to 0.7 (2.1 x 3.15 m); the jars on the alcove's floor (443.63) in front of the wall. Note 212.)
+    A.deco("templo_arch_door", -310.6, 443.63, z=-1.945, scale=0.7, size=(3.0, 4.5, 1.0), tone="back3")   # (origin: its back)
+    A.deco("templo_incense_jars", -312.4, 443.63, z=-1.55, size=(0.7, 2.0, 0.6), tone=BRONZE)
     # Two chain bosses: over the censer under the hall's roof, and under the stone above the shaft (the long one:
     # the gallery chain hangs from the ring in its bone, note 212).
     boss(-320.0, 450.0)
