@@ -353,6 +353,11 @@ def dress(A):
     back("jardin_floor_back", -291.0, -255.1, 260.97, FLOOR - 0.03, -1.25, BACK, tone="rock2")  # (11-29: 3 cm under the floor skin's top, which reaches back to z -4.3 over it: one top, no flicker)
     back("jardin_ramp_back", -255.1, -215.2, 261.0, 291.93, -1.25, BACK, tone="back")
     back("jardin_garden_back", -215.2, -190.0, 315.0, GARDEN, -1.25, BACK, tone="rock2")
+    # Under the east garden's floor, east of the pocket wall (note 189, scene review r5): a dark earth-and-root bank
+    # receding to meet the floor carried back's underside, roots out of the seam and hanging, rocks, clods, moss, seeps,
+    # down to the room's bottom (261), so no st card shows there; west, it laps the pocket back wall's return over its
+    # rim and round its corner (its flat straight east end).
+    back("jardin_under_floor_back", -217.45, -190.04, 261.0, 318.38, -1.25, -8.45, tone="back2")
     # The roof's underside over the east half, carried back to the far wall (from 346 at the east
     # wall up to 373 over the bridge), wet earth and roots painted along it.
     back("jardin_roof_back_east", -262.0, -187.0, 346.0, 373.0, -1.25, BACK, tone="back3")
