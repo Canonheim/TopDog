@@ -667,6 +667,6 @@ def dress(A):
     # Foreground: the same basalt fin (at 0.9) in front of the pillar under the steps; a dark chalk
     # overhang in front of the roof over the opening, so the opening is the brightest shape.
     A.deco("forja_basalt_fin", -241.75, 568.0, z=1.6, scale=0.9, size=(3.1, 4.8, 0.6), tone=BASALT)
-    A.deco("forja_chalk_overhang", -236.1, 584.8, z=1.65, size=(3.0, 4.1, 0.7), tone="back2")
+    A.deco("forja_chalk_overhang", -236.1, 584.8, z=1.65, size=(2.88, 4.1, 1.04), tone="back2")  # (remade 11-30, 034afcd2: its back buried in the crack roof)
     # (Through the opening: the Peak's own far layers. The chockstone, the nubs and the climber are
     # a6.py's.)
