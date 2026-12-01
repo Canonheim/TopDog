@@ -383,6 +383,8 @@ def dress(A):
     skin("forja_flue_west_wall", -265.0, -257.0, 541.0, 566.0, tone=BASALT)
     skin("forja_hall_roof", -291.0, -262.0, 541.0, 544.0, tone=SOOT)
     skin("forja_west_wall", -294.0, -291.0, 488.0, 541.0, tone=SOOT)
+    # (the corner pier carried back from the west wall's back to the hall pier's face: the dark slot beside the hall face, 12-01, 371fdb4a)
+    back("forja_west_return", -294.0, -291.0, 488.97, 541.0, -1.15, -3.65, tone=SOOT)
 
     # ============================================================ the hall (every floor page)
     # The hall's back wall, low (6.0, 6.1, 6.2, 6.3): the temple's soot-black blocks in bays, a sloped
