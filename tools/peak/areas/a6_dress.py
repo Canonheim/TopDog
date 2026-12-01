@@ -279,7 +279,7 @@ SHELL_SKINS = {
     2: "forja_east_wall",                   # the flue's own rock, wet with soot (the two empty ring sockets on it)
     3: "forja_crack_east", 4: "forja_crack_east",   # the gap's black glassy wall, on under the sill (line 267)
     6: "forja_crack_roof", 7: "forja_crack_roof", 8: "forja_crack_roof",   # chalk and basalt, the split cut through it
-    9: "forja_flue_crown", 10: "forja_flue_crown",  # the flue's crown, pale dry basalt lit from above
+    9: "forja_flue_crown", 10: "forja_flue_crown",  # the flue's crown: soot-dark basalt slabs, the crack roof's rock carried on (remade 11-30, 417cf54a; nothing of it is held)
     11: "forja_flue_west_wall",             # the flue's west wall, leaning in over the climb
     12: "forja_hall_roof",                  # the hall's roof: black, the soot thickest under it
     13: "forja_west_wall",                  # the forge's west wall over the door
