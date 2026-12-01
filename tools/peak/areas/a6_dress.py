@@ -626,7 +626,7 @@ def dress(A):
     # brightest thing at 6.8 and in the wide.)
     # Foreground: a heavy chain's last three links in the top corner, in front of the solid east wall
     # (origin: the middle of its top).
-    A.deco("forja_chain_links", -234.6, 552.65, z=1.45, size=(0.7, 2.1, 0.35), tone=IRON)
+    A.deco("forja_chain_links", -234.6, 552.65, z=1.45, size=(0.72, 2.36, 0.87), tone=IRON)  # hangs from an eye bolt in the east wall's face (11-30, 5d69dbf1)
     skin("forja_basalt_shelf", -245.8, -241.0, 548.4, 549.0, tone=BASALT)   # L7: the first ledge nobody cut
     grate(-244.8, 549.05, 1.6)      # vent 1's grate, in L7 (skin)
 
