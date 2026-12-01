@@ -591,7 +591,7 @@ def dress(A):
     # The three great anvils (skins: the kit's, re-made: item 8): their bright faces, their glassy
     # waists. The three lifting wheels on the towers' axles, paddles and one peg (origin the hub).
     for X, Y in zip(_HX, _HY):
-        A.deco("anvil_great_forja", round(X - 0.25, 2), round(Y - 1.6, 2), z=0.0, size=(2.55, 1.6, 1.2), tone=IRON, skin=True)
+        A.deco("anvil_great_forja", round(X - 0.25, 2), round(Y - 1.6, 2), z=0.0, size=(2.63, 2.0, 2.92), tone=IRON, skin=True)  # (12-01, 3909debb: its iron bed on the tread's coping, so it never hovers)
         A.deco("forja_lift_wheel", X, round(Y + 3.7, 2), z=-1.5, size=(4.6, 4.6, 0.3), tone=IRON)
     # The forge's great hood (skin: soot-wet riveted plate), its iron ribs underneath (the kit's, where
     # its maker put it), and the steam pipe up under it with a drop nozzle toward each wheel, on
