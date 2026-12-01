@@ -1,0 +1,76 @@
+# La Chimenea (a6) art pass: where it stands (12-01, after w4)
+
+The method is the one the earlier biomes used:
+- Makers' brief: `Top Dog Kit\docs\CHIMENEA_MAKERS.md`; reviewer's brief: `CHIMENEA_REVIEWER.md`; the look law: `FORJA_RULES.md`.
+- One maker per model, with a reviewer gate at 8.5.
+- Every scene goes to 9, then Parker's sheet.
+- REVIEW_LOG rows are under "a6".
+- Frames are in `frames\`, with sheets `W1_SHEET.jpg` .. `W4_SHEET.jpg`.
+
+## Landed (all at 8.5 or more)
+- **Walls and rock:**
+  - `forja_flue_far_wall` (b8eab780), the rock example
+  - `forja_hall_wall_low` (re-landed 5e9dccc6), the masonry example
+  - `forja_hall_wall_high` (683edf29)
+  - `forja_crack_back_wall` (af97090a)
+  - `forja_crack_roof` (f7ee6ba4)
+  - `forja_flue_crown` (417cf54a)
+  - `forja_flue_west_wall` (cf41ee95)
+  - `forja_east_wall` (84073457)
+  - `forja_crack_east` (5b0b1e4b)
+  - `forja_pillar` (1378c953)
+  - `forja_pillar_root` (eeea2c6c, NEW, wired a7f89bd8)
+  - `forja_basalt_fin` (7a52b9f6)
+  - `forja_chalk_overhang` (034afcd2)
+  - `forja_hall_roof` (d33bfa6d)
+  - `forja_west_wall` (1f7dcff8)
+  - `forja_west_return` (371fdb4a, NEW, wired 1569d5f7)
+  - `forja_door_head` (31705487)
+- **Iron and machines:**
+  - `forja_great_mask` (e3c99331)
+  - `forja_mask_tongue` (9af375f0)
+  - `forja_furnace` (8c908311; the scorch card is cut)
+  - `forja_hammer_pier` (15d1401a)
+  - `forja_bellows_shelf` (c6afb98e)
+  - `forja_bellows_frame` (88f5bf1c)
+  - `forja_chain_links` (5d69dbf1)
+- **Held ledges:**
+  - `forja_pier_landing` L5 (b663be65)
+  - `forja_chalk_sill` (7f7f924c)
+  - `forja_crack_steps` (295ec86f)
+  - `forja_chockstone` (03050513)
+  - `forja_doorstep` L8 (bdbb18c1)
+- **Course:**
+  - the mouths' lights moved into their recesses;
+  - SKY is #A6C8DA;
+  - the slit's sky card is in;
+  - the daylight column card is cut;
+  - st's well cards are cut at the door, and the well cap ends at x -294 (e4621006).
+
+## w4 (7027c896, `W4_SHEET.jpg`)
+- **Reads:**
+  - The hall corner's slot is closed.
+  - Nothing floats: the pillar foot, the fin, the chain, the bellows frame, and 6.9's last ring on its bolt stub.
+  - The door's pug is centred under the cap.
+  - The hall, the pier, the shelf and L5 read as stone.
+- **Holders:**
+  1. **`forja_furnace`: the coal is still cold.** It is luma 5.6, against the banked mouths' 79, even with the light inside the recess (a6.py, the MOUTHS loop: k 2 at z -2.85, y +1.4). The next step is to compare the furnace's coal faces and colours with forja_hall_wall_low's banked coal (tops #6A4835); this is the furnace maker's job.
+  2. **Clipped white under the crack lamps.** Two ways to fix it: take each top down a step against the measured lamp, or dim the crack or door lamps a little, course-side.
+     - `forja_chalk_sill`: zone 8, 5,808 px with the doorway; the way out, 3,580.
+     - `forja_chockstone`: in zone 8 it is part of the 2,596 px it shares with the steps; at 6.9, 152.
+     - A thin highlight on `forja_doorstep`'s top edge: about 257 px.
+  3. **`w4_wide_upper`:** a6's own z -6 shell card is a flat maroon field over about two-thirds of the upper chimney's west half. It needs a new back mass there. It shows in the wide only.
+- **Not yet made:**
+  - the hot things: `forja_mouth_hood`, `forja_slag_pan`, `forja_pan_back`, `forja_dead_crust`
+  - the machines: `forja_smelter`, `bellows_forja`, `forja_cam_wheel`, `forja_bellows_bracket`, `drop_hammer_forja`, `anvil_great_forja` (it stands 0.65 m before the pier's copings, but reads seated at the game camera), `forja_wall_jib`
+  - the remaining held ledges: `forja_charging_step`, `forja_loft_lip`, `forja_pier_head`, `forja_basalt_shelf` L7, `forja_landing`, `forja_bellows_deck` (no iron under it)
+  - `forja_rung_pier`, `forja_roof_split` (clipped white through the crack roof's fissure)
+  - the re-tones: the vent pipe ribs, `forja_pipe_strap`, the pan's counterweight chain to black iron, `bellows_great` to black leather and dark boards
+- **Then:** a scored scene review of every a6 camera (w1's method), and makers for what holds each scene.
+
+## Open for Parker
+- The pan chains' tops end in the open slot behind the roof (y 541, z -2.6). Three ways out, from the hall roof's maker: bring the chains to z -1.1 or further forward with rings in the roof; carry the roof's underside back to the wall (depth 4.8 m); or give the chains their own iron hanger beam.
+- When the chockstone breaks, `peak_things.gd` `_chunk_look` (around line 2951) swaps it for plain tan boxes (#A99C86) for 1.2 s. The flint knob on its top floats for the 8 s it is gone.
+- The east wall's two ring sockets sit in 6.7's climb band (FORJA_RULES 7 against the brief).
+- The two bone statues (a6.py 316-317) and the pan chains' red beside the holdable chain.
+- In every w4 frame the climber lies limp after the warp; w3 had him standing. It may be a code change since w3.
