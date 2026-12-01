@@ -410,7 +410,7 @@ def dress(A):
         A.deco("forja_floor_kerb", x, round(floor_y(x) - 2.5, 2), z=1.65, size=(4.0, 0.9, 0.7), tone=SOOT)
 
     # ============================================================ 6.0 The smith's hut
-    # The two banked furnace mouths (in the low wall), each under a ribbed iron hood.
+    # The two banked furnace mouths (in the low wall), each under a black iron sheet hood bolted to its lintel (12-01, eacc902b).
     for x, y in ((-251.0, 482.0), (-246.3, 482.2)):
         A.deco("forja_mouth_hood", x, y, z=WALL_FACE, scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)  # (its origin is its back: on the
         # wall's face, 11-29; it stood 0.53 m off the wall at WALL_FACE + 0.53, note 215)
