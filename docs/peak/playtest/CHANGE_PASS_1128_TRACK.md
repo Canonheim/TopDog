@@ -2,6 +2,25 @@
 
 The live state of the run of `CHANGE_PASS_1128.md`. Kept by the Second Director.
 
+## THE CHANGE PASS IS DONE (12-01, morning)
+
+Every scene of notes 149-221 is signed off at 9. The last two, in REVIEW_LOG's "change pass last" rows:
+- **189 PASS 9.** What it took:
+  - `jardin_pocket_wall` (83b6839d);
+  - `jardin_under_floor_back`, carried east and risen (3278818c);
+  - a4's banded 11-14 skins remade: `jardin_east_wall` (f4c99fe3), `jardin_roof_east` (cad93ae2), `jardin_roof_back_east` (63ed0e78);
+  - El Tobogan's west wall in `tobogan_wall` (d85039d1, wired 07f5172d).
+  Frames: `after\SHEET_189_186_final_1201.jpg` (70d889de).
+- **186 PASS 9.** `gruta_well_wall_west` p3r5 (fea53a8c): both edges ragged; triangle budget 5,700.
+
+Touches left (none holds a scene):
+- the tube wall's straight edges at the upper east close;
+- the pocket wall's busy facet lines;
+- the cap bracket's pink gradient;
+- 186's lilac lip along the crack at the close camera.
+
+Still open: El Tobogan's other wall and the tube's segments above and below are banded at the ride cameras only, and through the tube's air at ride_350 st's body card shows. Both are outside the pass; they wait for Parker. The calls under "Open for Parker" below stand.
+
 ## The order of the day
 
 1. Top Dog's grappling battery sweep ran first, on Parker's word (11-29: "Have it run first, then you go"). **It's done:** 25 batteries pass, and `--net` passes. `--wrestling` fails one check, the same as on the old grappling (37363e83). Top Dog committed 849dbe7b (climber.gd `_soft_space`), not pushed.
