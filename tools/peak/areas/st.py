@@ -195,7 +195,7 @@ for x0, x1, spans in (
 # 11-19: down the east wall a rider landed on censer 2's chain; turned in by a short chamfer he went on west across the
 # well and lay on the banner beam; leaving along the shaft's east wall he drifted onto the root ledge.)
 A.solid([(-310, 494), (-299.8, 494), (-299.8, 498), (-310, 498)], "wet")
-A.solid([(-297.8, 494), (-291, 494), (-291, 498), (-297.8, 498)], "wet")
+A.solid([(-297.8, 494), (-294, 494), (-294, 498), (-297.8, 498)], "wet")  # (to -294, 12-01: its east 3 m lay inside a6's west wall solid, x -294 .. -291, which holds that span, and the fitted kit drew it as a band of planks 5 cm in front of forja_west_wall's face, its east end in the wall's own plane: the west wall's maker)
 A.solid([(-303.0, 498.0), (-299.8, 498.0), (-299.8, 504.0), (-303.0, 504.0)], "wet")  # the throat's sides
 A.solid([(-297.8, 498.0), (-297.0, 498.0), (-297.0, 504.0), (-297.8, 504.0)], "wet")
 A.solid([(-303.0, 504.0), (-299.8, 504.0), (-303.0, 510.0)], "wet")  # the chamfers
