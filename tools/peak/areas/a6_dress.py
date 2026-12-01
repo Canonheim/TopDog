@@ -647,6 +647,9 @@ def dress(A):
     # Foreground: a rough fin of basalt in front of the pillar's foot (it covers only the pillar).
     A.deco("forja_basalt_fin", -241.75, 554.0, z=1.6, size=(3.1, 4.8, 0.6), tone=BASALT)
     skin("forja_pillar", -243.4, -240.0, 554.0, 575.0, tone="slick")
+    # The pillar's root (11-30, a6 art pass, eeea2c6c): its foot hung 5 m over L7 on nothing; a buttress of the same
+    # wet basalt carries it back into the far wall and down behind L7, behind the play space (nothing floats).
+    back("forja_pillar_root", -244.65, -239.15, 544.62, 569.00, -1.15, -4.45, tone=BASALT)
     skin("forja_doorstep", -247.4, -243.4, 571.9, 572.5, tone=BASALT)
 
     # ============================================================ 6.9 La Luz (6 to 7)
