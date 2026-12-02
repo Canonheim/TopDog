@@ -480,7 +480,7 @@ def dress(A):
     # the west wall to where a smith could reach it, the stone trough.
     A.deco("anvil_forja", -286.5, round(floor_y(-286.5), 2), z=-1.6, size=(1.2, 0.9, 0.6), tone=IRON)
     A.deco("forja_tongs_rack", -288.7, 481.2, z=round(WALL_FACE + 0.15, 3), size=(2.0, 1.0, 0.3), tone=IRON)
-    A.deco("forja_quench_trough", -288.75, round(floor_y(-288.75), 2), z=-1.9, size=(1.6, 0.6, 0.7), tone=SOOT)
+    A.deco("forja_quench_trough", -288.30, 479.84, z=-1.9, size=(1.6, 0.6, 0.7), tone=SOOT)  # (12-01: 0.45 m east, out of the door head's east pier; y on forja_floor's level stone, 2171a1c9)
 
     # ============================================================ 6.2 Piedra Caliente
     # The great furnace (also 6.1's right side and 6.3's crown): four tiers of the temple's blocks
