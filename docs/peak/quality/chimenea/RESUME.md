@@ -113,3 +113,43 @@ All at 8.5+, committed, not pushed. The w4 holders are handled: the furnace's co
 - Tint: a per-placement tint for the cool bosses.
 - Breakables: the chockstone's tan chunk look.
 - Open calls: the pan chains' tops at 541, the east wall's sockets, the bone statues.
+
+## 12-02 (night): EVERY a6 SCENE'S ART AT 9. Parker's sheets are ready.
+**Sheets:** `CHIMENEA_AT_9.jpg` (every scene at its last frame, with its score) and `CALLS_FOR_PARKER.jpg` (his calls, a frame each). Both are built by `parker_sheets.py` in this folder.
+
+**Scores (REVIEW_LOG "a6 w6", "a6 w7", "a6 w8"):**
+- PASS at 9: the way in, 6.1, 6.2 (w8), 6.3, 6.5, 6.6, 6.7, 6.8, zone 5.
+- a6 art at 9, held only by Parker's calls or a7's art:
+  - 6.4 and zone 3: the bellows sole (animation code);
+  - 6.9: the reaching statue;
+  - zone 8: the chockstone's tan chunk code, and a7's cream lip;
+  - the way out: a7's strata and its clipped balcony.
+
+**What closed it:**
+- The limp climber was a game bug: warps moved the crumpled pose. Top Dog fixed it in 6ae3a844, with `Climber.standing_pose`.
+- Frames w6 (ee7f33c8), w7 (bd0d90c6), w7b (3dae9141) and w8 (e0ff3c2e).
+- `forja_furnace`: the coal re-toned (r4, ff82594a), then the bed heaped (r5, fa2cd7a1). FORJA_RULES 3 has a written exception for it: its lit tops are about L88-98, against the banked mouths' 52.
+- `forja_chalk_sill` re-toned to the w6 light (9854f256). It never clipped: the white near it is a7's `riscos_chalk_lip_balcon` and `riscos_balcon`. `forja_crack_east` needed no change, for the same reason.
+- `anvil_great_forja` (3996df79): a pale steel lip, a scaled head and the horn. Its held face is wired to the horn's outline (2b5909a5).
+- `forja_dynamite_stick` remade with a fuse (2bce567e). It now measures 1.07 x 0.46 x 0.25; the body is inside the old box. `forja_dynamite_box`'s sticks were brought into its family, with the box's own build (0c32941c).
+- The slit's sky card: SKY #A6C8DA, then #718894 (too dark), then #99B6C8 (44b2545f), about L163 at 6.9's foot with no clip.
+
+**Touches left (none holds a scene):**
+- forja_furnace:
+  - the back row is one height at both ends;
+  - a few bare block faces show between lumps;
+  - the mouth's back wall takes no warmth.
+- The anvil lip clips warm white in places, and the sill's east top touches 251-254.
+- The hammers' crowns still read a little like kennels.
+- At the way in, a 10 px dark slot at x 506-517, with no deco owner found (likely a seam between st's well and the west wall).
+- At the way out, a navy strip, owner unconfirmed.
+- At 6.5, an empty beam pocket.
+- At 6.8, a chain bit with no staple.
+- The dynamite box's sticks read a little pink at zone 3.
+
+**New for Parker (code), added to his list:**
+- No sparks on the anvils or drop hammers: none were ever wired, and a burst at the stroke's end needs a mover hook.
+- The dynamite fuse's spark ends just above the stick (peak_things.gd ~1550: end it at about (0.31, 0.02) so it burns into the crimp).
+- a7's clipped chalk (for a7's pass).
+
+Nothing pushed, nothing built.
