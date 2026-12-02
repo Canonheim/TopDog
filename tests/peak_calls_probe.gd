@@ -9,7 +9,7 @@ extends Node
 ##   strike   each drop hammer strikes once a cycle (PeakThings.strikes).
 ##   rakes    the three rake handles: each bar's middle between its pin and its raft's eye, the raft's eye carried.
 ##   statues  a6's two statues carved: every piece on the one material in one stone, none in the climber's colours.
-##   tint     a6's cool bosses 1 and 3 carry their placement's tint.
+##   tint     a6's cool boss 1 carries its placement's tint (boss 3's was dropped after the w9 frames).
 ## Each part prints PROBE lines and a verdict line "PROBE <part>: PASS|FAIL ...".
 var pk: Peak
 var world: Node3D
@@ -180,4 +180,4 @@ func _tint() -> void:
 		print("PROBE tint  %s at %s: tint %s" % [n.name, (n as Node3D).global_position - pk.global_position, t])
 		if t is Color and t != Color.WHITE:
 			tinted += 1
-	verdict("tint", tinted == 2, "%d of %d bosses tinted" % [tinted, all])
+	verdict("tint", tinted == 1, "%d of %d bosses tinted" % [tinted, all])
