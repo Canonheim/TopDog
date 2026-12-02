@@ -170,3 +170,23 @@ Decided, not yet done. Each is his word; do them as written.
 - **The three held flint knobs (zone 8): root each back to the wall and break their line** without moving the grab points.
 - **The right-stick look-around: fixed cameras only.** Reviews judge the fixed cameras; what the look-around shows past them needn't be finished. Don't hold a model on it.
 - **Dan's commit on origin/main (90b6da71): merge it into local main** when Parker says push. Not before.
+
+## 12-02 (late): PARKER'S CALLS DONE ("do everything, when done, push to main")
+Code (8abf770f, a735502b, afc964eb, ae355204; tests/peak_calls_probe.tscn: chunks, bellows, strike, rakes, statues, tint, all PASS):
+- **The bellows:** `_frame_bellows`: the sole held on its bracket, the pleats stretched (w9: at lift 1.75 the sole stays down).
+- **The statues:** tone `carved:#hex` paints the figure in one stone, a step per piece. a6: sit #6E7480, reach #6A7078 (w9b: grey stone L103 / L68, no second climber).
+- **Break pieces (all areas):** `PeakThings.CHUNK_BY_SKIN / _KIND / _AREA`. The model's own box is scaled to each chunk and given a per-chunk instance-tint darkening. An uncracked breakable gets a dust puff. A rock breaks up at the end of its life (never blinks out). New pieces, each 8.5, one maker each:
+  - forja_chalk_shard (a6 chockstone);
+  - gruta_crazed_shard (a3 leaves);
+  - templo_stone_shard (a5 slabs and pegs);
+  - rotten_wood_shard (a1 planks);
+  - boulder_chunk (a1 rockfall, a7 later).
+  w9 frames show each break as its own material. Briefs: Top Dog Kit\docs\BREAK_CHUNKS_MAKERS.md / _REVIEWER.md. From now on, an art pass that makes a breakable also makes its piece and adds it to the table.
+- **The hanger beam:** forja_hanger_beam (r1 8.5), wired in a6_dress. The chains' tops hang on its clevises.
+- **Sparks:** mover def `strike`: two bounded spark bands and a clang at each hammer landing, scale 1.8 (w9b: about 39 sparks).
+- **The fuse:** the spark ends at (0.31, 0.02).
+- **Grates 2 and 3:** t 0.144.
+- **Boss tint:** a deco `tint` (per placement). Boss 1 is #EEFFFF; boss 3 takes none (w9: it is darker in its own light).
+- **Rakes:** follower how "reach": the bar is re-aimed and stretched from its crank pin to its raft's eye.
+- **The flint knobs:** forja_flint_knob_held (a knob on its own boss of the wall). In game (w9c) it reads as grown, the line is broken and nothing floats once the chockstone goes. Its face read as a lid at r10 (8); see the line below for how it ended.
+- **Already failing, not from this work:** peak_things_probe "wrap: a wrapping mover waiting past its far end is not solid" (0 waiting ticks; untouched code).

@@ -291,9 +291,11 @@ A.solid([(-237.2, 579.4), (-231.0, 579.4), (-231.0, 580.0), (-237.2, 580.0)], "r
 # out of the roof's split (the dress places the split over it).
 A.solid([(-240.05, 575.5), (-237.15, 576.2), (-237.15, 577.0), (-240.05, 577.0)], "rotten", skin="forja_chockstone")
 A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 1.5, 2.4), tone="bone", skin=True)
-for x, y in ((-239.5, 577.15), (-238.4, 578.1), (-237.45, 578.9)):
-    A.hold(x, y, 0.2, "rock", skin="forja_flint_knob")
-    A.deco("forja_flint_knob", x, round(y - 0.2, 3), z=0.0, size=(0.4, 0.4, 0.4), tone="bone", skin=True)
+# (12-02, Parker: "Root them and break the line": each knob on its own boss of the crack wall's chalk, turned its
+# own way, the grab where it was. forja_flint_knob_held's origin is the knob's middle.)
+for x, y, rot, flip, sc in ((-239.5, 577.15, -20.0, False, 1.0), (-238.4, 578.1, -90.0, True, 0.92), (-237.45, 578.9, 90.0, True, 1.10)):
+    A.hold(x, y, 0.2, "rock", skin="forja_flint_knob_held")
+    A.deco("forja_flint_knob_held", x, y, z=0.0, rot=rot, flip=flip, scale=sc, tone="bone", skin=True)
 A.challenge("6.9", "La Luz", (-245.2, 572.5), 2, "B",
             moves=[["reach", [-243.4, 572.5], [-243.4, 574.0]], ["reach", [-241.7, 574.0], [-241.7, 575.5]],
                    ["reach", [-240.0, 575.5], [-239.5, 577.15]], ["reach", [-239.5, 577.15], [-238.4, 578.1]],
