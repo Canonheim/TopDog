@@ -409,6 +409,8 @@ def dress(A):
     # (what cards 296-297 draw today, gold dying into the red below 552); the slit of sky open through
     # it from 562 up (x -246.6 .. -242.6 widening: the sky cards behind at -5).
     back("forja_flue_far_wall", -262.0, -234.0, 535.6, 578.0, WALL_FACE, -4.6, tone=BASALT)
+    # The mountain's dark rock behind the upper chimney's west half, hiding a6.py's shell card (12-01, da3d85ff).
+    back("forja_flue_back_west", -297.0, -239.5, 539.0, 592.5, -4.68, -5.9, tone=BASALT)
     # Foreground: the floor's kerb, a low lip of soot-black blocks along the very bottom of the frame
     # in 4 m lengths, its top 1.6 m below the floor's (it covers nothing you can stand on).
     for k in range(14):
