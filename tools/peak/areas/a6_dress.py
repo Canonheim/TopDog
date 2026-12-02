@@ -556,8 +556,8 @@ def dress(A):
     # The iron shore (skin) and the tapping floor carrying on back to the wall, on two brackets.
     skin("forja_shore", -285.0, -280.3, 524.6, 525.2, tone=RUST)
     back("forja_tapping_floor", -291.0, -280.3, 524.6, 525.2, -1.25, WALL_FACE, tone=IRON)
-    A.deco("forja_shore_bracket", -284.25, 523.1, z=-2.1, size=(1.5, 1.5, 1.6), tone=IRON)
-    A.deco("forja_shore_bracket", -281.25, 523.1, z=-2.1, flip=True, size=(1.5, 1.5, 1.6), tone=IRON)
+    A.deco("forja_shore_bracket", -284.25, 523.1, z=-2.1, size=(1.63, 1.97, 2.34), tone=IRON)  # (12-01, 57f755f2: each upright on an I-beam out of the hall wall)
+    A.deco("forja_shore_bracket", -281.25, 523.1, z=-2.1, flip=True, size=(1.63, 1.97, 2.34), tone=IRON)
 
     # ============================================================ 6.5 Escoria
     # The smelter on the tapping floor: a round-bellied furnace of temple stone, the iron pug on its
