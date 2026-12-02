@@ -564,25 +564,25 @@ def dress(A):
     # front, a stone spout from its tap hole to the head of the pan.
     back("forja_smelter", -286.7, -280.2, 525.2, 530.0, SMELTER_FACE, -3.2, tone=SOOT)
     pug(-284.3, 526.6, 1.4, SMELTER_FACE)
-    # The pan (skin: black riveted plate, slag frozen in runs over its rim, the slag bright yellow-orange
-    # in the middle of each gap and skinned dark red at its edges); its back half behind, made in
-    # place with the tilt; two iron cradles under it, each hung from the hall's roof on a pair of heavy
-    # chains well back (the chains in front of you today go).
+    # The pan (skin: a crust of dark matte plates over a dull-ember melt, a6b22137); its back half behind
+    # (a23e08fa); two iron cradles under it (12ca821a), each hung on a pair of heavy chains whose bottom
+    # links sit in the cradle rig's end shackles at x +-0.3 (z -2.93). The chains' tops still end in the
+    # open slot behind the hall roof at 541: Parker's open call.
     skin("forja_slag_pan", -280.3, -263.6, 521.2, 524.6, tone=IRON)
     back("forja_pan_back", -280.3, -263.6, 521.2, 525.4, -1.25, -3.0, tone=IRON)
-    for cx, foot, top in ((-275.0, 522.2, 524.9), (-269.0, 521.35, 524.1)):
-        A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.0, 2.7, 1.75), tone=IRON)
+    for cx, foot, top in ((-275.0, 522.2, 525.170), (-269.0, 521.35, 524.314)):
+        A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.03, 3.38, 1.94), tone=IRON)
         for dx in (-0.3, 0.3):
-            chain(round(cx + dx, 2), top, 541.0, -2.6)
+            chain(round(cx + dx, 2), top, 541.0, -2.93)
     # What moves the rafts: one rake wheel at the pan's head kicked round by a steam nozzle (origin its
     # hub), its feed pipe (vent_pipe at 0.273) up behind the tapping floor, and three rake handles from
-    # its cranks to the rafts' eyes, through eyes on the cradles' hangers.
+    # its cranks toward the rafts (the cradles' old rake eyes are dropped, 12-01).
     A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
     rod((-281.064, 527.09), (-279.78, 525.053), z=-1.35)   # the rake handles from the rake wheel's crank pins (12-01)
     rod((-280.336, 527.09), (-274.18, 524.282), z=-1.35)
     rod((-280.7, 527.72), (-268.18, 523.456), z=-1.35)
-    # The two dead crusts (skins): black glassy teeth of slag frozen round the hangers.
+    # The two dead crusts (skins): matte black slag frozen where the cradle bands cross under the crust (c19a2fac).
     for cx in (-275.0, -269.0):
         y = slag_y(cx)
         skin("forja_dead_crust", cx - 0.4, cx + 0.4, round(y - 0.1, 2), round(y + 0.6, 2), tone="slick")
