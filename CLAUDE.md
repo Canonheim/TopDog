@@ -18,10 +18,11 @@
 - **The host decides; owners simulate.** Never re-simulate a frozen body: build
   it from the broadcast pose. `Layout.ORDER` is the wire order: never reorder.
 - **Steam:** app 480 with lobby tag `topdog` until our own app exists; the
-  tag in `net.gd` and `lobby_logic.gd` must match. Bump `GAME_VERSION` every build.
+  tag in `net.gd` and `lobby_logic.gd` must match. `GAME_VERSION` is the shared release version committed to main. Never bump it for a local rebuild. Advance it once when preparing and committing a new shared release, before pushing; both players must pull that same commit and export with Godot 4.7.2. Use tools/build_windows.ps1 for a version-preserving export and build-info.json.
 - **Skins** follow the 16 Defaultio piece names; any skin on that contract drops in.
 - Feel numbers live in `data/feel.gd` only (the F1 panel edits the same table).
 - Give Parker full absolute paths. Downloads need his permission.
 - Windows rebuilds overwrite builds/TopDog.exe in place. Keep one main Windows build in that folder. If the executable is locked, close it before retrying the same output path.
+- Validate packaged Windows builds with tools/check_windows_build.ps1 (see docs/WINDOWS_BUILD_CHECK.md). Do not use --quit-after for exported startup checks: it bypasses Main.quit_game and triggers the known native teardown crash. Inspect captures before claiming gameplay passed. Verify palette/house_atlas.png.import retains its tracked UID and atlas settings after import.
 
 - **All new lock-in effects:** follow `docs/LOCK_IN_EFFECTS.md` for bounded per-burst randomness, continuous coverage, balanced object types/sizes across directions, cached assets and validation. This is a standing user requirement.

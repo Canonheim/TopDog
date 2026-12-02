@@ -45,6 +45,8 @@ var chair: ChairScript
 var _chair_sent: Array = []  # [state, transform, time] of the last chair pose sent (host)
 var _chair_loose_at := -INF  # when this machine's copy of the chair was last let go of
 var chair_debris: Node3D
+var dev_network_npc: Node
+var dev_npc_cid := -1
 var partner: PartnerScript
 var partner_last_lock := Vector2(INF, INF)
 var partner_attempt := 0
@@ -97,6 +99,9 @@ var clock := 0.0
 var phase := "idle"  # idle | turn | round | between | over
 var turn_order: Array = []
 var turn_i := -1
+var _round_reset_spawns: Dictionary={}
+var _reset_used_at: Dictionary={}
+var _reset_bursts: Dictionary={}
 var round_n := 0
 var round_players: Array = []
 var _pairings: Array = []
@@ -591,7 +596,7 @@ const SPAWN_TRIES := 64
 const SPAWN_MAX_RISE := 200.0  # m: no spawn is searched for higher than this above its spot
 
 
-func _open_spawn(preferred: Vector2) -> Vector2:
+func _open_spawn(preferred: Vector2,ignored_id: int = -999999) -> Vector2:
 	if stage.delmar:
 		return preferred  # the pier's two spawns, 3 m apart (Stage.spawn_point)
 	var scale_factor := Feel.get_k("body_scale")
@@ -605,6 +610,7 @@ func _open_spawn(preferred: Vector2) -> Vector2:
 	if is_instance_valid(partner) and not partner.removed:
 		actors.append(partner)
 	for c: Climber in actors:
+		if c.climber_id==ignored_id:continue
 		var bounds := c.pose_bounds(c.pose())
 		var buffer: Array = _puppet_buf.get(c.climber_id, [])
 		if not buffer.is_empty():
@@ -718,6 +724,11 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 	var r := roster_entry(pid)
 	if r.is_empty():
 		return
+	if not _round_reset_spawns.has(pid) or _round_reset_spawns[pid].round!=round_n or _is_new_character(pid):
+		_round_reset_spawns[pid]={"round":round_n,"feet":feet}
+	if dress and not _reset_bursts.has(pid):
+		var burst=preload("res://game/reset_confetti.gd").new()
+		world.add_child(burst);_reset_bursts[pid]=burst
 	_last_spawn_sides[pid] = -1 if feet.x < 0.0 else 1
 	r.name = nm  # banners, tags and results follow the climber now climbing
 	if phase == "turn" and _is_new_character(pid) and not peak_on:
@@ -1520,6 +1531,7 @@ func live_climbers() -> Array:
 			out.append(climbers[cid])
 	if is_instance_valid(partner) and partner.state == Climber.State.LIVE and not partner.removed:
 		out.append(partner)
+	if climbers.has(dev_npc_cid): out.append(climbers[dev_npc_cid])
 	return out
 
 
@@ -1576,6 +1588,11 @@ func _take_pose(cid: int, seq: int, pose: PackedFloat32Array, on_support: bool, 
 		return
 	if c.owner_peer != multiplayer.get_remote_sender_id():
 		return  # only the owner streams a climber
+	_store_pose(cid,seq,pose,on_support,airborne,t_ms)
+
+func _store_pose(cid: int,seq: int,pose: PackedFloat32Array,on_support: bool,airborne: bool,t_ms: int) -> void:
+	var c: Climber=climbers.get(cid)
+	if c==null or c.state!=Climber.State.PUPPET:return
 	if c.growing():
 		return  # still growing in: a pose in flight is the fallen body's (a respawn keeps its id)
 	if seq <= int(_last_seq.get(cid, -1)) or not _valid_lock_pose(pose):
@@ -1885,25 +1902,36 @@ func _on_grab_made(c: Climber, limb: int, other: Object) -> void:
 	if not (other is RigidBody3D and other.has_meta("climber")):
 		return
 	var oc := Climber.climber_of(other)
+	if oc != null and oc.state != Climber.State.FROZEN:
+		var grip: Dictionary=c.limbs[limb]
+		_rpc_grip_visual.rpc(c.climber_id,limb,oc.climber_id,str(other.get_meta("piece")),grip.end_offset,grip.contact_offset)
+	if is_instance_valid(dev_network_npc) and oc != null and oc.climber_id==dev_npc_cid:
+		_remote_grabs["%d:%d" % [c.climber_id,limb]]=[oc.climber_id,str(other.get_meta("piece"))]
+		dev_network_npc.load_from(c,limb,true)
+		return
 	if oc == null or oc.state != Climber.State.PUPPET or oc.owner_peer == me():
 		return
 	_remote_grabs["%d:%d" % [c.climber_id, limb]] = [oc.climber_id, str(other.get_meta("piece"))]
-	_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true)
+	_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true, str(other.get_meta("piece")))
 
 
 func _on_grab_lost(c: Climber, limb: int) -> void:
+	_rpc_grip_visual.rpc(c.climber_id,limb,-1,"",Vector3.ZERO,Vector3.ZERO)
 	var key := "%d:%d" % [c.climber_id, limb]
 	if not _remote_grabs.has(key):
 		return
 	var g: Array = _remote_grabs[key]
 	_remote_grabs.erase(key)
 	var oc: Climber = climbers.get(g[0])
+	if int(g[0])==dev_npc_cid and is_host():
+		if is_instance_valid(dev_network_npc): dev_network_npc.load_from(c,limb,false)
+		return
 	if oc != null:
 		_rpc_grabbed.rpc_id(oc.owner_peer, g[0], c.climber_id, limb, false)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool) -> void:
+func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: String = "") -> void:
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= 4:
@@ -1912,17 +1940,11 @@ func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool) -> void:
 	if not _pulls.has(cid):
 		_pulls[cid] = {}
 	if connected:
-		source.remote_grip_targets[limb] = c
-		# A remote take cannot close a moving-anchor feedback loop either. Two players who take
-		# each other within one round trip: only the higher id lets go (the code review, 11-23:
-		# each machine dropped its own grip, so both lost theirs).
-		if c.climber_id > source_id:
-			for i in c.limbs.size():
-				var target: Climber = c.limbs[i].grab_climber
-				if is_instance_valid(target) and target._grips_reach(source): c.release(i)
+		source.set_remote_grip(limb,c,piece)
 		_pulls[cid][key] = {}
 	else:
-		source.remote_grip_targets.erase(limb)
+		source.set_remote_grip(limb,null,"")
+		if cid==dev_npc_cid and is_instance_valid(dev_network_npc):dev_network_npc.enqueue("load",{"key":key,"connected":false},true)
 		_pulls[cid].erase(key)
 		c.remote_pulls.erase(key)
 	c.remote_grabbed = _pulls[cid].size()
@@ -1936,6 +1958,8 @@ func _forget_peer_grabs(peer: int) -> void:
 		for key: Vector2i in (_pulls[cid] as Dictionary).keys():
 			var source: Climber = climbers.get(key.x)
 			if source == null or source.owner_peer == peer:
+				if source != null:source.set_remote_grip(key.y,null,"")
+				if cid==dev_npc_cid and is_instance_valid(dev_network_npc):dev_network_npc.enqueue("load",{"key":key,"connected":false},true)
 				_pulls[cid].erase(key)
 				if c != null: c.remote_pulls.erase(key)
 		if c != null:
@@ -1958,9 +1982,14 @@ func _refresh_remote_pulls() -> void:
 
 
 func _send_contact_loads(c: Climber) -> void:
+	if multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+		_rpc_grip_strain.rpc(c.climber_id,Time.get_ticks_msec(),c.grip_strain_bytes())
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
 		var target: Climber = l.grab_climber
+		if is_instance_valid(dev_network_npc) and target != null and target.climber_id==dev_npc_cid:
+			dev_network_npc.load_from(c,i,true)
+			continue
 		if is_instance_valid(target) and target.state == Climber.State.PUPPET:
 			_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid())
 
@@ -1971,11 +2000,15 @@ func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vecto
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	var key := Vector2i(source_id, limb)
-	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or c.state != Climber.State.LIVE:
+	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or (c.state != Climber.State.LIVE and cid != dev_npc_cid):
 		return
 	if not _pulls.has(cid) or not _pulls[cid].has(key) or not c.bodies.has(piece) or not offset.is_finite() or not force.is_finite():
 		return
+	source.set_remote_grip(limb,c,piece)
 	var cap := Feel.get_k("pull_cap") * c.total_mass * 9.8
+	if cid==dev_npc_cid and is_instance_valid(dev_network_npc):
+		dev_network_npc.enqueue("load",{"key":key,"piece":piece,"offset":offset,"force":force.limit_length(cap),"supported":supported,"directly_supported":directly_supported,"connected":true})
+		return
 	_pulls[cid][key] = {"piece": piece, "offset": offset, "force": force.limit_length(cap), "supported": supported, "directly_supported": directly_supported, "time": _now}
 
 
@@ -2266,11 +2299,11 @@ func _tick_chair(dt: float) -> void:
 		if not chair.in_bubble:
 			chair.release_carrier_when_clear()
 			chair.tick_ropes(dt)
-			chair.settle()
-		if chair.thrower != -1:
+		if chair.thrower != -1 or not chair.pending_body_hits.is_empty():
 			_apply_chair_hits(chair.sweep_hits(dt, chair.thrower))
 			if chair == null:
 				return
+		if not chair.in_bubble:chair.settle()
 		for c: Climber in live_climbers():
 			var selected := _chair_limb(c)
 			if selected >= 0 and chair.can_reach(c, selected):
@@ -2338,7 +2371,18 @@ func _chair_impact(victim: Climber, piece_name: String, local_offset: Vector3, i
 	if piece_name == "head" and victim.knockout_left <= 0 and impulse.length() / piece.mass >= 4.5:
 		victim.knock_out()
 	var offset := piece.global_basis * local_offset
-	if piece_name != "head": impulse = impulse.limit_length(piece.mass * Feel.get_k("chair_body_nudge"))
+	if piece_name != "head":
+		# An intact limb shares a hit through its joints. Budgeting only a tiny
+		# hand's mass made the nudge disappear into those constraints and motors.
+		var reaction_mass:=piece.mass
+		if not victim.joints.is_empty():
+			for limb in victim.limbs:
+				var names: Array=[limb.def.up,limb.def.lo,limb.def.end]
+				if piece_name in names:
+					reaction_mass=0.0
+					for name in names:reaction_mass+=victim.bodies[name].mass
+					break
+		impulse=impulse.limit_length(reaction_mass*Feel.get_k("chair_body_nudge"))
 	piece.apply_impulse(impulse, offset)
 
 
@@ -2383,7 +2427,71 @@ func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose:
 	chair.loose_target = pose
 	chair.set_hit_count(hit_count)
 
+func add_dev_network_npc() -> bool:
+	if not is_host() or stage == null or phase not in ["turn","round","between"] or peak_on: return false
+	var feet := Vector2(2.0, stage.first_line + .2)
+	for player: Climber in live_climbers():
+		if player.owner_peer == me(): feet = player.centre_of_mass() + Vector2(2.0,-.8); break
+	var id := _cid_next; _cid_next += 1
+	_rpc_dev_npc_spawn.rpc(id,feet)
+	dev_network_npc=load("res://game/dev_network_npc.gd").new()
+	add_child(dev_network_npc);dev_network_npc.setup(self,id,feet)
+	announce.emit("Network test NPC: 100 ms RTT, jitter, 1% loss. Numpad * resets.",false)
+	return true
+
+@rpc("authority","call_local","reliable")
+func _rpc_dev_npc_spawn(id: int,feet: Vector2) -> void:
+	_clear_dev_npc()
+	dev_npc_cid=id;xp_tracker.eligible=false
+	var c:=ClimberScript.new();c.climber_id=id;c.owner_peer=1;c.player_id=-1
+	c.display_name="Network test NPC";add_child(c)
+	c.build(feet,world,Wardrobe.CLIMBER if dress else null)
+	c.driver=Drivers.NullDriver.new();c.make_puppet();climbers[id]=c
+	climber_spawned.emit(c)
+
+@rpc("authority","call_local","unreliable_ordered")
+func _rpc_dev_npc_pose(id: int,stamp: int,data: PackedByteArray,supported: bool,strain:=PackedByteArray()) -> void:
+	if id!=dev_npc_cid or not climbers.has(id):return
+	_store_pose(id,stamp,PoseWire.unpack(data),supported,false,stamp)
+	climbers[id].accept_grip_strain(strain,stamp)
+
+@rpc("authority","call_local","unreliable_ordered")
+func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool) -> void:
+	if id!=dev_npc_cid or limb<0 or limb>=4:return
+	var c: Climber=climbers.get(target)
+	if c==null or c.owner_peer!=me() or c.state!=Climber.State.LIVE:return
+	var key:=Vector2i(id,limb)
+	if not _pulls.has(target):_pulls[target]={}
+	if not connected:
+		if climbers.has(id):climbers[id].set_remote_grip(limb,null,"")
+		_pulls[target].erase(key);c.remote_pulls.erase(key)
+	elif c.bodies.has(piece) and offset.is_finite() and force.is_finite():
+		if climbers.has(id):climbers[id].set_remote_grip(limb,c,piece)
+		_pulls[target][key]={"piece":piece,"offset":offset,"force":force.limit_length(Feel.get_k("pull_cap")*c.total_mass*9.8),"supported":supported,"directly_supported":supported,"time":_now}
+	c.remote_grabbed=_pulls[target].size()
+
+func _clear_dev_npc() -> void:
+	if is_instance_valid(dev_network_npc):dev_network_npc.stop();dev_network_npc.queue_free()
+	dev_network_npc=null
+	var c: Climber=climbers.get(dev_npc_cid)
+	if c!=null:
+		_let_go_of(c);climbers.erase(dev_npc_cid);c.remove()
+	for target in _pulls:
+		for key in _pulls[target].keys():
+			if key.x==dev_npc_cid:
+				_pulls[target].erase(key)
+				if climbers.has(target):climbers[target].remote_pulls.erase(key)
+		if climbers.has(target):climbers[target].remote_grabbed=_pulls[target].size()
+	_puppet_buf.erase(dev_npc_cid);_last_seq.erase(dev_npc_cid);_pulls.erase(dev_npc_cid)
+	dev_npc_cid=-1
+
+
 func _clear_climbers() -> void:
+	_round_reset_spawns.clear();_reset_used_at.clear()
+	for burst in _reset_bursts.values():
+		if is_instance_valid(burst):burst.queue_free()
+	_reset_bursts.clear()
+	_clear_dev_npc()
 	if is_instance_valid(partner):
 		_remove_partner()
 	for c in climbers.values():
@@ -2521,3 +2629,54 @@ func _on_xp_achievement(pid: int, title: String, amount: int) -> void:
 func _rpc_xp_notice(pid: int, title: String, amount: int) -> void:
 	if int(roster_entry(pid).get("peer",-1))!=me() or amount<=0: return
 	xp_achievement.emit(title,amount,player_name(pid))
+
+@rpc("any_peer","call_remote","unreliable")
+func _rpc_grip_strain(cid: int,seq: int,data: PackedByteArray) -> void:
+	var c: Climber=climbers.get(cid)
+	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id():return
+	c.accept_grip_strain(data,seq)
+
+func request_round_reset(cid: int) -> void:
+	if is_host():_rpc_round_reset(cid)
+	else:_rpc_round_reset.rpc_id(1,cid)
+
+@rpc("any_peer","call_remote","reliable")
+func _rpc_round_reset(cid: int) -> void:
+	if not is_host() or phase not in ["turn","round"]:return
+	var c: Climber=climbers.get(cid)
+	var sender:=multiplayer.get_remote_sender_id()
+	if sender==0:sender=me()
+	if c==null or c.owner_peer!=sender or c.state==Climber.State.FROZEN or live.get(c.player_id,-1)!=cid:return
+	var pid:=c.player_id
+	if not _round_reset_spawns.has(pid):return
+	var now:=Time.get_ticks_msec()
+	if now-int(_reset_used_at.get(pid,-10000))<3000:return
+	_reset_used_at[pid]=now
+	if chair!=null and chair.holder==cid:
+		chair.drop(c,get_physics_process_delta_time());_send_chair_transition()
+	_rpc_reset_pop.rpc(pid,c.centre_of_mass())
+	var feet: Vector2=_round_reset_spawns[pid].feet
+	var next:=_cid_next;_cid_next+=1
+	_rpc_spawn.rpc(pid,next,feet if peak_on else _open_spawn(feet,cid),c.display_name)
+
+@rpc("any_peer","call_remote","reliable")
+func _rpc_grip_visual(cid: int, limb: int, target_id: int, piece: String, end: Vector3, contact: Vector3) -> void:
+	var c: Climber=climbers.get(cid)
+	if c==null or c.owner_peer!=multiplayer.get_remote_sender_id() or limb<0 or limb>=4:return
+	if target_id==-1:c.visual_grips.erase(limb);return
+	var target: Climber=climbers.get(target_id)
+	if target==null or not target.bodies.has(piece) or not end.is_finite() or not contact.is_finite() or end.length()>3 or contact.length()>3:return
+	c.visual_grips[limb]={"body":target.bodies[piece],"end":end,"contact":contact}
+
+@rpc("any_peer","call_remote","unreliable_ordered")
+func _rpc_reset_charge(cid: int, amount: float) -> void:
+	var c: Climber=climbers.get(cid)
+	if c==null or c.owner_peer!=multiplayer.get_remote_sender_id() or not is_finite(amount):return
+	c.reset_charge=clampf(amount,0,1)
+	if is_instance_valid(c.presentation):c.presentation.reset_seen=Time.get_ticks_msec()
+
+@rpc("authority","call_local","reliable")
+func _rpc_reset_pop(pid: int, at: Vector2) -> void:
+	if not at.is_finite():return
+	var burst: Node3D=_reset_bursts.get(pid)
+	if is_instance_valid(burst):burst.pop(Vector3(at.x,at.y,0))

@@ -1287,6 +1287,38 @@ Batteries springgrapple, neutralgrapple, chairreplica and chairhandoff completed
 ## Absolute Zero smaller fallback (2026-11-28)
 If regular placements leave fewer than6icicles, retry half-size then quarter-size placements, stopping at6. Smaller passes use size-aware separation and permit more than2per part, keeping tower/body blocking and fitted-root checks. Each pass caps expensive attempts at64 and retains frame slicing/cancellation; maximum count10 and render budgets unchanged. Rendered actual-body validation: regular6, forced small-only6/6 across2runs, impossible fitting0 with clean completion; zero geometry readbacks. Observed max CPU setup slice5.990ms on first normal run,1.621/1.678ms fallback runs,1.593ms no-fit; no universal hitch-free claim. Cannot promise6when even tiny placements have no safe surface. Source only, no new build. Evidence workspace crystal-growth-enclosure/frost_small_check.log. Emerald/Topaz saturation changes also remain source-only.
 
+## Build 0.3.156 (2026-11-28)
+Rebuilt the single builds/TopDog.exe from main32a609f3, including restored spring grappling, chair replica correction, cosmetic updates and pulled Peak changes. Local version bumped to0.3.156. Export returned0; importer logged f.is_null errors. Bounded rendered packaged launch returned native access-violation code -1073741819; atlas UID fallback warnings appeared. Build completed but runtime validation is not clean. Logs: %TEMP%/topdog-build156.log and topdog-build156-launch.log. No push performed; GitHub version remains0.3.155.
+
+## Correction: 0.3.156 shutdown diagnosis (2026-11-28)
+The earlier reported startup failure was a test-path error: --quit-after bypassed Main.quit_game and reproduced the documented exported Godot native teardown access violation. The unchanged0.3.156 executable rendered its title and exited0 using --shot through the real quit path. Existing tools/check_windows_build.ps1 title and demo checks both returnedPASS/exit0 with no runtime errors. Inspected title shows0.3.156; demo capture shows only the arena, so gameplay entry is not verified. Engine forced-teardown behavior itself is not repaired; normal game shutdown already has the workaround. Added explicit supported validation guidance to CLAUDE.md to prevent repeating this mistake.
+Import also regenerated palette/house_atlas.png.import with a different UID and default settings, causing atlas UID fallback warnings in the packaged build. Restored the tracked canonical import file without changing atlas pixels or shaders; current binary still contains fallback warnings until re-export. No rebuild/version change/push in this diagnosis. Evidence: %TEMP%/topdog156-real-quit.log, topdog156-title.png, topdog-check-b43bc722d3ed498e9164448f63e9b524, topdog-check-97f21f3f42fa45ec9b01610d40defc78.
+
+## Immediate Absolute Zero branch (2026-11-28)
+Branch codex/absolute-zero-immediate-lock. Frost material and world bounds are bound synchronously before first yield; visible onset begins at10percent progress, continuing3.5s freeze timing while icicles fit in bounded background slices. Preview and match share this path; nonanimated restoration starts settled and preserves age. No extra meshes/passes or runtime readbacks. Test immediate film/process visibility, age monotonicity through setup,6-10icicles, settled restoration and cancellation material cleanup passed. Synchronous activation226/202us, setup max5.958ms cold and1.521ms subsequent (cold fitting spike remains; not a zero-hitch claim). Source only, no export/push. Evidence workspace crystal-growth-enclosure/frost_immediate.log; reusable tests/absolute_zero_immediate.tscn.
+
+
+
+### 2026-11-29 — Host development network NPC and grappling investigation
+
+F4 development mode, then numpad * during a hosted match adds one Network test NPC; repeating replaces it. The NPC uses a separate physics world and exchanges quantized poses and interaction forces through a synthetic delay/loss queue (100 ms RTT, +/-15 ms one-way jitter, 1% packet loss). It is a passive physical target with a ScriptDriver for controlled tests, not a competitive AI player or an actual Steam client. Test matches are excluded from XP. It does not take a turn or lock in. Moving props are sampled collision proxies, so this harness is not a chair ownership or Steam routing test.
+
+Battery --devnetworknpc controls both actors through neutral, light-input, opposing-pull, and released-input phases at 0/100/200 ms RTT. Functional checks cover isolated ownership, delayed pose delivery, bidirectional forces, replacement, finite simulation, and cleanup. The stress fixture aligns a hand contact directly and can introduce overlap; measured instability is a reproduction lead, not a representative real-network benchmark. All three initial profiles reproduced rapid relative wrist rotation and a grip release. Existing springgrapple and chairreplica checks also passed. No general grappling feel constants changed in this task.
+
+Proposed follow-up: first stabilize spring response to remote contact-point corrections and neutral wrist constraints; then ramp newly caught forces, require briefly stable contact before catching, and expose strain before sustained-load breakaway. Preserve swings and cooperative pulls. These are proposals, not changes already applied.
+
+
+## Grapple feedback and passive-catch trial (2026-11-29)
+Isolated on codex/grapple-feedback-passive-catches. See docs/GRAPPLE_FEEDBACK_TRIAL.md for implementation, verified tests and remaining jitter limitations. Local glyph strain arcs and remote limb glow only; no shake or latch dwell. Skips cycle-blocked candidates before passive-contact selection; end contact capacity increased. No main-build replacement or push.
+
+
+## Neutral grappling jitter investigation (2026-11-29)
+Experiment branch codex/grapple-feedback-passive-catches; see docs/GRAPPLE_JITTER_TESTS.md for reproducible cases, fixes, measurements and limitations. Receiving-side grip collision suppression, reliable held-limb state across force packet gaps, coupled planar spring solve, instant catch with50ms force ramp, neutral-only end damping and passive folded-joint braking. No camera or limb shake effects. No export/main push.
+
+
+## Chair body-hit nudge audit (2026-11-29)
+Confirmed6f8c3956 selectively restored grappling, retained chair changes, and added chair replica orientation correction. Body-hit nudge was still present but piece-mass capping made it nearly disappear into intact joints. Experiment branch now budgets articulated arm/leg nudges by connected limb mass; incoming impulse remains capped, head-only KO unchanged. See docs/CHAIR_BODY_NUDGE.md for before/after measurements and validation.
+
 ## The ropes again: taken by touch, a length that cannot stretch, nothing that throws (Parker, 2026-11-28; playtest three, notes 149, 151, 165)
 
 Parker, playing the Peak in 0.3.156: "ropes are weirdly springy, they should not stretch and launch you" (149); "when it comes to a moving object and a rope, the rope should be prioritized" (151); "ok ropes must be reworked again. They should be on the auto grab thing again like the walls, so a regression of how hands connect with them, but still we need them not bouncing and flying around" (165). Then, to Top Dog: "read the notes over in second director, see if you can fix the swinging on ropes as they are shit right now." The notes and their first plans are the Second Director's (`docs/peak/playtest/PLAYTEST_NOTES.html`); the work is here, on main. Not built: on Parker's word.
@@ -1315,8 +1347,39 @@ Parker, playing the Peak in 0.3.156: "ropes are weirdly springy, they should not
 - The numbers (`ROPE_REACH`, `ROPE_BRAKE`, `ROPE_CREEP`, `ROPE_RISE`) are constants in `peak_things.gd`, first guesses from the bench.
 - **Checked:** lint 385; `--peakrope` (rewritten to the touch rule, the tether and the rope against a mover), `--peak` (its rope check no longer presses the button; its pump is timed by the whole body's speed, as the bench's is), `--peakrules`, `--peakride`, `--peakdonkey` all pass; the mine's own rope (`cuerda_minero`) on the bench: no stretch at rest, a fall caught within 1 cm, 3 m climbed in 4.8 s. Not played by a person yet.
 
+## Combined main and left-bumper reset (2026-11-29)
+Merged all local branch tips and origin/main d0df7efa into local main, preserving soft-body contacts, grapple feedback/jitter refinements, chair limb-mass nudges and Peak updates. Left bumper alone held for three real seconds resets a live climber to their original round spawn (nearby clearance if occupied); centered countdown and increasing grayscale cancel on release and clear on success. Online requests validate ownership and reject stale/rapid repeats. Merge integration passes soft contacts into candidate selection and isolates soft-body contacts/holder lookup by physics world. Reset, ENet ownership, spring/neutral grappling, chair replica/handoff and articulated-body reaction checks passed, RESULT fails=0 without runtime errors. Version advanced to0.3.158 for the requested single Windows rebuild. No push requested.
+
+Build0.3.158 export completed successfully in builds/TopDog.exe; atlas import UID/settings unchanged. Packaged title and demo launch/capture/normal shutdown checks returned0 with no runtime errors. Inspected title confirms0.3.158; demo capture shows the arena without players, so full packaged gameplay is not confirmed. Soft bench scrape, hang, stand and eight completed fails=0; local tug exceeded the steady-motion threshold (online tug passed), retained as an outstanding stress limitation. The first broad bench reached the frame watchdog during scrape after earlier cases passed; remaining cases were run separately. Logs: %TEMP%/topdog-build158.log, topdog-158-merged-tests.log, topdog-158-bench-*.log. No push performed.
+
+
+## Standalone grip, chair, reset and camera refinements (2026-11-29)
+Kept separate from partner soft-body changes. Reciprocal catches enabled, capped render-only contact closure, stronger red enemy grip feedback, collision-time thrown-chair nudges, chair slide-out removed, reset tremble/confetti, and LT Players -> Personal -> Pinata cycle (RT camera action removed). See docs/GRAPPLE_REFINEMENTS.md for validation and remaining overlap-stress jitter. Source only; no rebuild or upload.
+
+
+## Shared main release 0.3.160 (2026-11-29)
+Merged origin/main90b6da71 (including Parker's explicit soft-body removal6e2e1f77) and all local branch tips. Our latest reciprocal grips, chair impacts, reset effects, stronger red indicator and LT camera cycle now live on main; Peak rope updates are retained. Removed the obsolete soft-contact merge argument. Shared version0.3.160 is committed once; local exports must not bump it. See docs/SHARED_BUILDS.md and tools/build_windows.ps1 for same-commit/same-engine exports and build-info.json. No executable rebuilt during this merge/push task.
+
 ## A warp stands the climber up (2026-12-02; the a6 frames)
 
 Parker, through the Second Director: "see if he can bug fix whatever issues you ran into." The a6 FRAMES agent found every w4 frame showed the climber limp after a warp (knockout 0, LIVE) once it had stayed 9-12 s somewhere, worst under 6.1's vent. **The cause:** `Peak.warp` (and `tests/peak_watch.gd`'s `stand()`) moved the climber's current pose to the new spot, and nothing ever stands a crumpled climber back up, so a body heaped by the vent's throws arrived heaped, and stayed so through every warp after. **The fix:** `Climber.standing_pose(feet)` is the body exactly as `build` left it (hands on hips), recorded at the end of `build`; the warp and `stand()` put the climber in it. Warps are a dev tool only (F4 and the brackets, `--warp=`, the frames), so play is unchanged.
 - `tests/peak_limp_probe.tscn` (`--watch=limp:6.1:20:6.2,heap:6.1:6.2`): after 20 s at 6.1 the body was 0.47 m from its middle to its lowest piece (heaped); warped to 6.2 it stands, 0.84 m, both feet stuck; the warp's pose equals a freshly built climber's to the millimetre.
 - **Checked:** lint 399, `--peak` and `--peakrules` pass.
+
+## Parker's a6 calls, and the break pieces (2026-12-02)
+Parker answered the a6 La Chimenea calls one by one, then: "do everything, when done, push to main".
+- **The bellows:** the sole stays on its bracket; only the pleats and the top board move (`PeakThings._frame_bellows`).
+- **The statues:** both carved in one stone (statue tone `carved:#hex`), so neither reads as a second climber.
+- **Breakables:** "i think right now we are using place holder breaking animations. So when we make breakable objects in art passes, their breaking chunks need a pass too." A breakable's chunks are now its own model, a broken piece of it (`PeakThings.CHUNK_BY_SKIN / _KIND / _AREA`), scaled to each chunk. a1-a6 have theirs: forja_chalk_shard, gruta_crazed_shard, templo_stone_shard, rotten_wood_shard, boulder_chunk (aguas_catwalk_shard and glaciar_ice_shard as before). An uncracked breakable goes in a dust puff, and a falling rock breaks up at the end of its life instead of blinking out. **The rule from now on:** every art pass that makes a breakable also makes its break piece.
+- **a7's chalk and strata, seen through a6's way out:** in a7's own pass.
+- **The pan chains:** they hang from an iron hanger beam (forja_hanger_beam).
+- **Sparks:** a burst and a clang at each drop hammer's landing (mover def `strike`).
+- **The dynamite fuse:** the spark burns into the stick.
+- **The east wall's ring sockets in 6.7:** they stay where they are.
+- **Grates 2 and 3:** their collision is trimmed to the drawn grate.
+- **The cool bosses:** a per-placement tint (deco `tint`).
+- **The rake handles:** they follow the rafts (follower how "reach").
+- **The three held flint knobs:** each is rooted in the wall on its own boss, and the ruled line is broken (forja_flint_knob_held).
+- **The right-stick look-around:** the art reviews judge the fixed cameras only.
+- **Dan's work on origin/main:** merged into main before the push.
+- **Checked:** `tests/peak_calls_probe.tscn` (chunks, bellows, strike, rakes, statues, tint) all pass. The a6 w9 frames show every fix in game. peak_things_probe's "wrap: a wrapping mover waiting past its far end is not solid" fails, but it was failing before this work.

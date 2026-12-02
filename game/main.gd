@@ -43,7 +43,8 @@ var _results_elapsed := 0.0
 var _results_peak := Vector2.ZERO
 var _personal_camera := false
 var _camera_shared := true
-var _camera_loot := true
+var _camera_loot := false
+var _camera_mode := 0  # Players, Personal, Pinata
 var _camera_slot := 0
 var _camera_buttons := {}
 const PLAZA_CAM_X := 14.0  # the plaza camera's centre stays within this of the ring (x)
@@ -117,6 +118,9 @@ func _ready() -> void:
 	game.world = world
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)
+	var reset_overlay:=preload("res://ui/reset_overlay.gd").new()
+	reset_overlay.main=self
+	add_child(reset_overlay)
 	game.announce.connect(_on_announce)
 	game.phase_changed.connect(_on_phase)
 	game.match_over.connect(_on_over)
@@ -442,6 +446,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not dev_mode or not _rebind_wait.is_empty(): return
+	if key == KEY_KP_MULTIPLY and screen in ["hud","pause"]:
+		if game.is_host(): game.add_dev_network_npc()
+		get_viewport().set_input_as_handled()
+		return
 	if not game.practice or game.peak_on or Net.online: return
 	if screen not in ["hud", "pause", "practice_ai", "results"]: return
 	if screen == "results" and not _dev_results_preview: return
@@ -2133,7 +2141,8 @@ func leave_results() -> void:
 
 func _to_title(reason: String) -> void:
 	_camera_shared = true
-	_camera_loot = true
+	_camera_loot = false
+	_camera_mode = 0
 	_camera_buttons.clear()
 	get_tree().paused = false
 	if screen == "title" and game.phase == "idle":
@@ -2302,13 +2311,13 @@ func _sync_waiting_room() -> void:
 func _tick_camera_controls() -> void:
 	var enabled := screen == "hud" and game.phase in ["turn", "round", "between"] and not game.peak_on and Players.focused
 	for slot in Players.slots.size():
-		for action in ["camera_players", "camera_loot"]:
-			var key := Vector2i(slot, 0 if action == "camera_players" else 1)
-			var down := Players.camera_button(slot, action)
-			if enabled and down and not _camera_buttons.get(key, false):
-				if action == "camera_players":
-					_camera_shared = not _camera_shared
-					_camera_slot = slot
-				else:
-					_camera_loot = not _camera_loot
-			_camera_buttons[key] = down
+		var down := Players.camera_button(slot, "camera_players")
+		if enabled and down and not _camera_buttons.get(slot, false):
+			_set_camera_mode((_camera_mode + 1) % 3)
+			_camera_slot = slot
+		_camera_buttons[slot] = down
+
+func _set_camera_mode(mode: int) -> void:
+	_camera_mode = posmod(mode,3)
+	_camera_shared = _camera_mode == 0
+	_camera_loot = _camera_mode == 2

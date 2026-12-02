@@ -95,11 +95,16 @@ var bodies := {}  # piece name -> RigidBody3D
 ## LIVE CLIMBERS GRAB EACH OTHER (Parker's call 10; taken out in 0.3.30, put back
 ## 11-08: "Dan took out grabbing people. Put it back in").
 var grabbed_by := 0  # grabs other climbers hold on me (local joints)
-var held_by: Array = []  # the climbers holding me (one entry per grab), for THE GROUNDED GROUP
+var held_by: Array = []  # the climbers holding me (one entry per holder), for THE GROUNDED GROUP
 var puppet_on_support := false
 var remote_grabbed := 0  # grabs on me reported from other machines
 ## Online: forces other machines' climbers put on my pieces, piece -> Vector2 (N).
 var remote_pulls := {}
+var incoming_grip_pieces := {}  # Reliable contact lifetime, independent of force packet expiry.
+var remote_grip_pieces := {}
+var presentation: Node
+var reset_charge := 0.0
+var visual_grips := {}
 var remote_grip_targets := {}  # Logical outgoing edges from remote grip notifications.
 var joints := {}  # joint name -> Dictionary
 var limbs: Array = []  # per limb: Dictionary (see _build_limbs)
@@ -131,6 +136,11 @@ var _neutral_angles := {}
 var _buttons_down := [false, false, false, false]
 var _gravity_scale := -1.0
 var _root: Node3D
+var strain_overlay: Node2D
+var remote_strain := PackedByteArray()
+var remote_strain_at := -1.0
+var remote_strain_seq := -1
+var strain_visible := true
 var _glyphs: Array = []  # per limb: the Sprite3D / Label3D riding the hand or foot
 var _hand_meshes := {}  # hand piece -> [mesh, its rest transform on the body]: THE DRAWN WRIST
 var _wrists := {}  # hand piece -> [forearm body, hand body, the wrist in the forearm's frame]
@@ -259,7 +269,7 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		body.collision_layer = LAYER_LIVE
 		body.collision_mask = SOLID_MASK | LAYER_PROP
 		body.contact_monitor = true
-		body.max_contacts_reported = 6
+		body.max_contacts_reported = 16 if _is_end(pname) else 6
 		if _is_end(pname):
 			body.continuous_cd = true
 		body.set_meta("climber", self)
@@ -306,6 +316,9 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		_stand_rel[k] -= feet.x
 		_stand_rel[k + 1] -= feet.y
 	set_tint(tint)
+	presentation = preload("res://climber/grip_presentation.gd").new()
+	presentation.actor = self
+	add_child(presentation)
 
 
 ## The file's T-pose is the build pose; a climber STANDS with its arms at its sides
@@ -541,6 +554,7 @@ func set_tint(c: Color) -> void:
 ## items: [{"tex": Texture2D or null, "text"}].
 ## The glyphs draw over everything (no depth test): hidden under the pause menu.
 func set_glyphs_visible(on: bool) -> void:
+	strain_visible = on
 	for g in _glyphs:
 		if is_instance_valid(g) and g.visible != on:
 			g.visible = on
@@ -666,9 +680,15 @@ static func _make_disc(tex: Texture2D, disc := true) -> Texture2D:
 
 
 func _process(_delta: float) -> void:
+	if removed:return
+	if strain_overlay == null and not bodies.is_empty() and DisplayServer.get_name() != "headless":
+		strain_overlay = preload("res://climber/grip_strain_overlay.gd").new()
+		strain_overlay.actor = self
+		add_child(strain_overlay)
 	if growing():
 		return
 	_draw_wrists()
+	if is_instance_valid(presentation): presentation.draw(_delta)
 	if _glyphs.is_empty():
 		return
 	for i in _glyphs.size():
@@ -1355,6 +1375,11 @@ func _try_grab(i: int) -> void:
 	if hits.is_empty():
 		l.peeled_from = 0
 		return
+	_grab_candidates(i, hits)
+
+func _grab_candidates(i: int, hits: Array) -> void:
+	var l: Dictionary = limbs[i]
+	var end: RigidBody3D = bodies[l.def.end]
 	# Prefer the arena and frozen stack when the same end touches both.
 	var still_touching_peeled := false
 	var best: Object = null
@@ -1405,22 +1430,37 @@ func _tick_live_contact(i: int, dt: float) -> void:
 	var hand_speed := end.linear_velocity + end.angular_velocity.cross(hand_lever)
 	var gap := point - (end.global_position + hand_lever)
 	var weight := total_mass * 9.8
-	var stiffness := weight * Feel.get_k("grapple_stiffness")
-	var damping := 1.6 * sqrt(stiffness * end.mass)
+	l.contact_age = float(l.get("contact_age",0.0)) + dt
+	var ramp := clampf(float(l.contact_age) / maxf(dt,Feel.get_k("grapple_catch_ramp")),0.0,1.0)
+	var pair_grips:=1
+	for grip in rival.limbs:
+		if grip.grab_other==end and rival.bodies[grip.def.end]==other:pair_grips=2
+	for remote_limb in rival.remote_grip_targets:
+		if rival.remote_grip_targets[remote_limb]==self and rival.bodies[rival.limbs[remote_limb].def.end]==other and rival.remote_grip_pieces.get(remote_limb,"")==l.def.end:pair_grips=2
+	# The same pair of endpoints needs one spring budget, even if both players grip.
+	var stiffness := weight * Feel.get_k("grapple_stiffness") * ramp / pair_grips
+	var damping := (2.4 if pair_grips>1 else 1.6) * sqrt(stiffness * end.mass)
 	# Both simulated bodies respond to the spring. Include both masses and the
 	# spring's next-step displacement to prevent alternating corrective impulses.
 	var inverse_mass := 1.0 / end.mass
 	if rival.state == State.LIVE: inverse_mass += 1.0 / other.mass
 	var demand := gap * stiffness + (speed - hand_speed) * damping
-	var direction := demand.normalized()
-	var hand_state := PhysicsServer3D.body_get_direct_state(end.get_rid())
-	if hand_state != null:
-		inverse_mass += pow(hand_lever.cross(direction).z, 2) * hand_state.inverse_inertia.z
-	if rival.state == State.LIVE:
-		var other_state := PhysicsServer3D.body_get_direct_state(other.get_rid())
-		if other_state != null:
-			inverse_mass += pow(lever.cross(direction).z, 2) * other_state.inverse_inertia.z
-	var force := demand / (1.0 + (damping * dt + stiffness * dt * dt) * inverse_mass)
+	# Solve both planar axes together. Off-centre forces rotate a light hand;
+	# using only mass along this tick's demand misses the cross-axis response.
+	var xx:=inverse_mass;var yy:=inverse_mass;var xy:=0.0
+	var hand_state:=PhysicsServer3D.body_get_direct_state(end.get_rid())
+	if hand_state!=null:
+		var inertia: float=hand_state.inverse_inertia.z
+		xx+=hand_lever.y*hand_lever.y*inertia;yy+=hand_lever.x*hand_lever.x*inertia;xy-=hand_lever.x*hand_lever.y*inertia
+	if rival.state==State.LIVE:
+		var other_state:=PhysicsServer3D.body_get_direct_state(other.get_rid())
+		if other_state!=null:
+			var inertia: float=other_state.inverse_inertia.z
+			xx+=lever.y*lever.y*inertia;yy+=lever.x*lever.x*inertia;xy-=lever.x*lever.y*inertia
+	var step:=damping*dt+stiffness*dt*dt
+	var ax:=1.0+step*xx;var ay:=1.0+step*yy;var cross_term:=step*xy
+	var determinant:=ax*ay-cross_term*cross_term
+	var force:=Vector3((ay*demand.x-cross_term*demand.y)/determinant,(ax*demand.y-cross_term*demand.x)/determinant,0)
 	var ratio := force.length() / (weight * 2.0)
 	l.strain_time = maxf(0, float(l.strain_time) + dt * (ratio - Feel.get_k("grapple_strain_ratio")))
 	if l.strain_time > Feel.get_k("grapple_strain_limit") or gap.length() > Feel.get_k("grapple_max_stretch"):
@@ -1444,7 +1484,7 @@ func set_push_load(_i: int, _target: Climber, _pressure: float) -> void:
 	pass
 
 
-## Avoid cyclic grab chains while refining the restored spring interactions.
+## Reachability diagnostic only; reciprocal and cyclic live grips are allowed.
 func _grips_reach(wanted: Climber) -> bool:
 	var pending: Array = [self]
 	var seen := {}
@@ -1477,7 +1517,6 @@ func attach(i: int, other: Object) -> void:
 	var ob := other as CollisionObject3D
 	var at := end.global_position
 	var target := climber_of(other)
-	if target != null and target.state != State.FROZEN and target._grips_reach(self): return
 	# WHAT WAS EXCEPTED BEFORE THE GRAB STAYS EXCEPTED (Parker 11-21: ropes "freak out like crazy and make you
 	# fly around", "I keep colliding with them kinda, even on limbs that are not being controlled"). On Jolt,
 	# turning a joint's collisions back on (below) takes away EVERY exception between its two bodies, both
@@ -1498,9 +1537,19 @@ func attach(i: int, other: Object) -> void:
 					break
 		l.end_offset = end.to_local(at)
 		l.contact_offset = ob.to_local(at)
-		l.last_anchor = at
+		# A reciprocal hand/foot pair shares the original contact, rather than
+		# creating two slightly different springs that twist against each other.
+		for reverse in target.limbs:
+			if reverse.grab_other==end and target.bodies[reverse.def.end]==other:
+				l.end_offset=reverse.contact_offset;l.contact_offset=reverse.end_offset
+		for reverse_i in target.visual_grips:
+			var reverse: Dictionary=target.visual_grips[reverse_i]
+			if reverse.body==end and target.bodies[target.limbs[reverse_i].def.end]==other:
+				l.end_offset=reverse.contact;l.contact_offset=reverse.end
+		l.last_anchor = ob.to_global(l.contact_offset)
 		l.contact_force = Vector3.ZERO
 		l.strain_time = 0.0
+		l.contact_age = 0.0
 	else:
 		# A WELD, as the reference game's grabs are: a hinge on z locked at its current
 		# angle, so a stuck hand or foot can't turn on what it holds (a free pin let the
@@ -1544,7 +1593,7 @@ func attach(i: int, other: Object) -> void:
 			l.grab_piece = other.get_meta("piece")
 			if oc.state != State.FROZEN:
 				oc.grabbed_by += 1
-				oc.held_by.append(self)
+				if self not in oc.held_by:oc.held_by.append(self)
 	grab_made.emit(self, i, other)
 
 
@@ -1631,6 +1680,9 @@ func release(i: int) -> void:
 				if grip.grab_other == end and holder.bodies[grip.def.end] == l.grab_other:
 					reciprocal = true
 					break
+		if holder != null:
+			for remote_limb in holder.remote_grip_targets:
+				if holder.remote_grip_targets[remote_limb]==self and holder.bodies.get(holder.limbs[remote_limb].def.end)==l.grab_other and holder.remote_grip_pieces.get(remote_limb,"")==l.def.end:reciprocal=true
 		if not reciprocal:
 			if bool(l.grab_own_exc):
 				end.remove_collision_exception_with(l.grab_other)
@@ -1639,7 +1691,10 @@ func release(i: int) -> void:
 	var oc = l.grab_climber
 	if oc != null and is_instance_valid(oc) and oc.state != State.FROZEN:
 		oc.grabbed_by = maxi(0, oc.grabbed_by - 1)
-		oc.held_by.erase(self)
+		var still_holding:=false
+		for other_i in limbs.size():
+			if other_i!=i and limbs[other_i].grab_climber==oc:still_holding=true
+		if not still_holding:oc.held_by.erase(self)
 	_solid_frame = -1
 	l.grab_other = null
 	l.grab_climber = null
@@ -1681,9 +1736,11 @@ func _tick_joints(attached: bool, dt: float) -> void:
 	# than servoing back to a stale pose. Actual steering still gets normal drive.
 	var held_joints := {}
 	var passive_grip_ends := {}
+	var passive_grip_mids := {}
 	for l in limbs:
 		if not (l.held and aim != null) and (_limb_has_incoming_grip(l) or (is_instance_valid(l.grab_climber) and l.grab_climber.state != State.FROZEN)):
 			passive_grip_ends[l.end_joint] = true
+			passive_grip_mids[l.def.mid] = true
 		if l.held and attached and not (aim == null and _limb_has_incoming_grip(l)):
 			held_joints[l.def.root] = true
 			held_joints[l.def.mid] = true
@@ -1740,6 +1797,11 @@ func _tick_joints(attached: bool, dt: float) -> void:
 					torque = maxf(torque, (f_fold_held if held_joints.has(jn) else f_fold) * depth)
 			_:
 				torque = f_held if held_joints.has(jn) else f_root
+		# A neutral grabbed fold resists motion but must not keep driving into
+		# the other player. Steering retains the normal fold-restoring motor.
+		if passive_grip_mids.has(jn):
+			want_w = 0.0
+			torque=maxf(torque,Feel.get_k("grapple_idle_friction")*weight*.5)
 		if passive_grip_ends.has(jn):
 			torque = maxf(torque, Feel.get_k("grapple_idle_friction") * weight * 0.5)
 		if _neutral_angles.has(jn):
@@ -2088,6 +2150,8 @@ func freeze() -> void:
 	remote_pulls.clear()
 	remote_support = false
 	set_glyphs([])
+	reset_charge=0;visual_grips.clear()
+	if is_instance_valid(presentation):presentation.draw(0)
 	_draw_wrists()  # the hands as they stand, for good
 	set_process(false)
 	set_physics_process(false)
@@ -2564,6 +2628,7 @@ func remove() -> void:
 	if is_instance_valid(_grow_block):
 		_grow_block.queue_free()
 	_grow_block = null
+	for limb in remote_grip_targets.keys():set_remote_grip(limb,null,"")
 	set_knockout_visual(false)
 	removed = true
 	release_all()
@@ -2580,6 +2645,51 @@ func _limb_has_incoming_grip(limb: Dictionary) -> bool:
 		if not is_instance_valid(holder): continue
 		for grip in holder.limbs:
 			if grip.grab_climber == self and grip.grab_piece in names: return true
+	for piece in incoming_grip_pieces.values():
+		if piece in names:return true
 	for sample in remote_pulls.values():
 		if sample.get("piece", "") in names: return true
 	return false
+
+## Read-only feedback: zero encodes no live grip; 1..255 encodes its release progress.
+func grip_strain_bytes() -> PackedByteArray:
+	var out:=PackedByteArray([0,0,0,0])
+	for i in mini(4,limbs.size()):
+		var l: Dictionary=limbs[i]
+		if not is_instance_valid(l.grab_climber) or l.grab_climber.state==State.FROZEN or not is_instance_valid(l.grab_other):continue
+		var end: RigidBody3D=bodies[l.def.end]
+		var gap: float=l.grab_other.to_global(l.contact_offset).distance_to(end.to_global(l.end_offset))
+		var progress:=maxf(float(l.strain_time)/Feel.get_k("grapple_strain_limit"),gap/Feel.get_k("grapple_max_stretch"))
+		out[i]=1+roundi(clampf(progress,0,1)*254)
+	return out
+
+func accept_grip_strain(data: PackedByteArray,seq: int) -> void:
+	if data.size()!=4 or seq<=remote_strain_seq:return
+	remote_strain_seq=seq;remote_strain=data.duplicate();remote_strain_at=Time.get_ticks_msec()/1000.0
+
+func displayed_grip_strain() -> PackedByteArray:
+	if state!=State.PUPPET:return grip_strain_bytes()
+	if Time.get_ticks_msec()/1000.0-remote_strain_at>.35:return PackedByteArray([0,0,0,0])
+	return remote_strain
+
+## Mirror only the gripping pair's collision exception on the receiving machine.
+## The remote end must not push kinematically against its own spring contact.
+func set_remote_grip(limb: int,target: Climber,piece: String) -> void:
+	if limb<0 or limb>=limbs.size():return
+	var end: RigidBody3D=bodies.get(limbs[limb].def.end)
+	if end==null:return
+	var old=remote_grip_targets.get(limb)
+	var old_piece: String=remote_grip_pieces.get(limb,"")
+	if old==target and old_piece==piece:return
+	if is_instance_valid(old):old.incoming_grip_pieces.erase(Vector2i(climber_id,limb))
+	if is_instance_valid(old) and old.bodies.has(old_piece):
+		var body: RigidBody3D=old.bodies[old_piece]
+		var held_locally: bool=limbs[limb].grab_other==body
+		for grip in old.limbs:
+			if grip.grab_other==end and old.bodies.get(grip.def.end)==body:held_locally=true
+		if not held_locally:end.remove_collision_exception_with(body)
+	remote_grip_targets.erase(limb);remote_grip_pieces.erase(limb)
+	if is_instance_valid(target):
+		remote_grip_targets[limb]=target;remote_grip_pieces[limb]=piece
+		target.incoming_grip_pieces[Vector2i(climber_id,limb)]=piece
+		if target.bodies.has(piece):end.add_collision_exception_with(target.bodies[piece])

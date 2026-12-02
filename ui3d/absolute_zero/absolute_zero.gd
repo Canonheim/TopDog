@@ -102,9 +102,34 @@ func fitted_icicle(point: Vector3, length: float, faces: Array) -> ArrayMesh:
 			var normal: Vector3=(c-a).cross(b-a).normalized()
 			for vertex in [a,c,b,a,d,c]:st.set_normal(normal);st.set_uv(palette[side%4]);st.add_vertex(vertex)
 	return st.commit()
-func setup(actor: Node) -> void:
+func begin_frost(actor: Node,animate: bool) -> void:
+	# Bind the preloaded film before the first await; no mesh readbacks or fitting.
+	var bottom:=INF;var top:=-INF
+	for key in Climber.Layout.ORDER:
+		var body: Node=actor.bodies.get(key) if actor is Climber else actor
+		if body==null:continue
+		var node: Node=body.find_child(Climber.Layout.PIECES[key].mesh,true,false)
+		var meshes: Array=[]
+		if node is MeshInstance3D:meshes=[node]
+		elif node!=null:meshes=node.find_children("*","MeshInstance3D",true,false)
+		for skin: MeshInstance3D in meshes:
+			skins.append({"node":skin,"original":skin.material_override})
+			var bounds: AABB=skin.global_transform*skin.get_aabb()
+			bottom=minf(bottom,bounds.position.y);top=maxf(top,bounds.end.y)
+	if skins.is_empty():return
+	frost_bottom=bottom;frost_span=maxf(.1,top-bottom)
+	var frost_seed:=rng.randf()*20
+	for entry in skins:
+		entry.node.material_override=frost_material
+		entry.node.set_instance_shader_parameter("frost_floor",frost_bottom)
+		entry.node.set_instance_shader_parameter("frost_height",frost_span)
+		entry.node.set_instance_shader_parameter("frost_seed",frost_seed)
+	age=0.0 if animate else 5.0
+	tick(age);show();set_process(true)
+func setup(actor: Node,animate:=true) -> void:
 	setup_slice_started=Time.get_ticks_usec()
 	prepare();rng.randomize();owner_ref=weakref(actor)
+	begin_frost(actor,animate)
 	await yield_setup()
 	if not is_instance_valid(self) or cancelled or not is_instance_valid(actor):return
 	var body_size: float=actor.body_scale if actor is Climber else 1.0
@@ -139,22 +164,9 @@ func setup(actor: Node) -> void:
 						if slot<24:surface_sites[slot]=site
 					if n.y<-.48 and n.z>-.4 and center.z>=skin.global_position.z-.03:
 						candidates.append({"point":center,"normal":n,"part":key})
-			skins.append({"node":skin,"original":skin.material_override})
 			mist_sites.append_array(surface_sites)
 		await yield_setup()
 		if not is_instance_valid(self) or cancelled or not is_instance_valid(actor):return
-	frost_bottom=bottom;frost_span=maxf(.1,top-bottom)
-	var frost_seed:=rng.randf()*20
-	for entry in skins:
-		entry.node.material_override=frost_material
-		entry.node.set_instance_shader_parameter("frost_floor",bottom)
-		entry.node.set_instance_shader_parameter("frost_height",maxf(.1,top-bottom))
-		entry.node.set_instance_shader_parameter("frost_seed",frost_seed)
-		entry.node.set_instance_shader_parameter("frost_progress",0.0)
-		entry.node.set_instance_shader_parameter("frost_shine",-.2)
-	# Preview frost can start while the bounded icicle fitting continues.
-	if not actor is Climber:
-		show();tick(0);set_process(true)
 	for i in range(candidates.size()-1,0,-1):
 		var j:=rng.randi_range(0,i);var swap=candidates[i];candidates[i]=candidates[j];candidates[j]=swap
 	var selected: Array[Vector3]=[];var part_count: Dictionary={}
@@ -222,7 +234,7 @@ func setup(actor: Node) -> void:
 	lod_clock=rng.randf()*.25
 	tick(age);set_meta("ready",true)
 func tick(t: float) -> void:
-	age=t;var progress:=clampf(age/DURATION,0,1)
+	age=t;var progress:=lerpf(.10,1.0,clampf(age/DURATION,0,1))
 	var sweep:=clampf((age-DURATION)/SHINE_DURATION,0,2)
 	var shine_height:=lerpf(1.2,-.2,sweep) if sweep<=1.0 else lerpf(-.2,1.2,sweep-1.0)
 	for entry in skins:
@@ -259,7 +271,7 @@ func _process(dt: float) -> void:
 	if owner_ref!=null:
 		var actor=owner_ref.get_ref()
 		if not is_instance_valid(actor) or (actor is Climber and actor.removed):queue_free();return
-	if not settled:tick(age+dt)
+	if not settled or not get_meta("ready",false):tick(age+dt)
 	else:
 		age+=dt;mist_clock+=dt;lod_clock+=dt
 		if lod_clock>=.25:
@@ -286,6 +298,6 @@ static func attach_owner(owner_node: Node,animate: bool) -> Node:
 	var effect:=new();effect.name="AbsoluteZero";effect.set_meta("persistent_lock_effect",true);effect.set_meta("ready",false)
 	effect.hide();owner_node.add_child(effect);effect.set_process(false);effect.start(owner_node,animate);return effect
 func start(owner_node: Node,animate: bool) -> void:
-	await setup(owner_node)
+	await setup(owner_node,animate)
 	if not is_instance_valid(self) or cancelled or not is_instance_valid(owner_node):return
-	tick(age if animate else 5);show();set_meta("ready",true);set_process(true)
+	tick(age);show();set_meta("ready",true);set_process(true)
