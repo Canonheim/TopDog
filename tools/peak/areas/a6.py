@@ -350,7 +350,7 @@ A.effect("dust", (-252, 560, -234, 587), tone="#FFF2D0")  # motes in the shaft o
 # ================================================================ the dress (the modelling run's)
 a6_dress.dress(A)
 A.light(a6_dress.HUT_LAMP[0], a6_dress.HUT_LAMP[1], color="#FFC27A", rng=4.0, energy=0.9, flicker=True)  # the hut's lamp: the last torch on the climb
-A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, flicker=True)  # the hut's coals
+A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, z=-1.2, flicker=True)  # the hut's coals (z -1.2 over the coal, 12-01: at 1.6 it was 3.45 m off the remade hearth's coal, e6085a38)
 for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below
     # (the two banked mouths' lights at their mouths: forja_hall_wall_low's mouths are real recesses now, face -3.6 to
     # back -4.52, the coal dull embers, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
