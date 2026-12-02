@@ -3061,7 +3061,13 @@ func _shard(stem: String, size: Vector3) -> Node3D:
 
 func _chunk_look(size: Vector3, col: Color, area: String, kind := "", skin := "") -> Node3D:
 	var bit := _shard(chunk_stem(area, kind, skin), size)
-	return bit if bit != null else LuchaKit.box(size, col)
+	if bit == null:
+		return LuchaKit.box(size, col)
+	# each piece its own step darker, as the boxes were (a model's colours are its own: the instance tint)
+	var dark := Color.WHITE.darkened(randf_range(0.0, 0.12))
+	for g in bit.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", dark)
+	return bit
 
 
 ## A mover breaks: whoever is on it lets go, its pieces fall, it is gone (unseen, untouchable).

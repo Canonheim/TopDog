@@ -569,13 +569,16 @@ def dress(A):
     # The pan (skin: a crust of dark matte plates over a dull-ember melt, a6b22137); its back half behind
     # (a23e08fa); two iron cradles under it (12ca821a), each hung on a pair of heavy chains whose bottom
     # links sit in the cradle rig's end shackles at x +-0.3 (z -2.93). The chains' tops still end in the
-    # open slot behind the hall roof at 541: Parker's open call.
+    # slot behind the hall roof at 541, on forja_hanger_beam (12-02).
     skin("forja_slag_pan", -280.3, -263.6, 521.2, 524.6, tone=IRON)
     back("forja_pan_back", -280.3, -263.6, 521.2, 525.4, -1.25, -3.0, tone=IRON)
     for cx, foot, top in ((-275.0, 522.2, 525.170), (-269.0, 521.35, 524.314)):
         A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.03, 3.38, 1.94), tone=IRON)
         for dx in (-0.3, 0.3):
             chain(round(cx + dx, 2), top, 541.0, -2.93)
+    # (12-02, Parker: "Iron hanger beam": the four chains' top links on its clevis pins at 541.0, z -2.93; framed between two
+    # bearers on the hall wall's top, knees to the wall face. fa948b72; origin the chains' line midway between the cradles)
+    A.deco("forja_hanger_beam", -272.0, 541.0, z=-2.93, size=(8.35, 1.5, 2.53), tone=IRON)
     # What moves the rafts: one rake wheel at the pan's head kicked round by a steam nozzle (origin its
     # hub), its feed pipe (vent_pipe at 0.273) up behind the tapping floor, and three rake handles from
     # its cranks toward the rafts (the cradles' old rake eyes are dropped, 12-01).
