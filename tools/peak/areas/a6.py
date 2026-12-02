@@ -13,7 +13,7 @@ from peaklib import Area, box_pts
 import a6_dress  # the chimney's scenery (the modelling run's): decos only
 
 A = Area("a6", "chimney")
-SKY = "#A6C8DA"  # (a hazy pale daylight, 11-30: the slit's saturated #58A8F0 read in the game as a flat cut-out wedge, louder than anything in the shaft: w2_flue_wall, w2_flue_top)
+SKY = "#718894"  # (12-02, the w6 scene review: #A6C8DA under the crack lamps rendered clipped cyan (203,254,255) L239 at 6.9's foot, brighter than the held tops (204); the same card read L177 at the grates; taken down about a third, to about L175 at 6.9. Before that, #A6C8DA, a hazy pale daylight, 11-30: the slit's saturated #58A8F0 read in the game as a flat cut-out wedge, louder than anything in the shaft: w2_flue_wall, w2_flue_top)
 
 # ---------------------------------------------------------------- the shell (the AIR's outline)
 AIR = [
