@@ -605,7 +605,7 @@ def dress(A):
     # The last grilled stair door behind the pier's head (2.8 tall) and over it the last iron pug.
     A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE - 0.01, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)  # (the same: it floated 0.19 m off the wall, the flue far wall's maker 11-30)
     pug(-238.8, 538.68, 1.1, WALL_FACE)
-    skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)
+    skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)  # (12-01, 5a8cbb07: its back carried to -3.59 onto the pier's head coping; the stair door and the flue wall's foot stand on it)
 
     # ============================================================ 6.7 Tiro de Chimenea
     # The baffle (skin: black riveted plate greased with soot, the window's edges scraped bright).
