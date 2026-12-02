@@ -400,8 +400,13 @@ def sweep_skin(aid, c):
             p = deco_piece(d, aid, i)
             if p is None:
                 continue
-            near = [s for _, s in sols if _ov(p.x0 - 1.0, p.x1 + 1.0, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
-                    and _ov(p.y0 - 1.0, p.y1 + 1.0, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
+            # (12-01: the solids the deco's own box overlaps first; only if none, the 1 m window. Close rungs, 1.1 m apart,
+            # each picked up the other's solid and read 1.16 m off: forja_staple_long's maker)
+            near = [s for _, s in sols if _ov(p.x0, p.x1, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
+                    and _ov(p.y0, p.y1, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
+            if not near:
+                near = [s for _, s in sols if _ov(p.x0 - 1.0, p.x1 + 1.0, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
+                        and _ov(p.y0 - 1.0, p.y1 + 1.0, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
             if not near:
                 continue
             xs = [q[0] for s in near for q in s["pts"]]

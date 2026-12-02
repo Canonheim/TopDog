@@ -133,7 +133,7 @@ A.wind((-284.0, 513.0, -268.0, 520.5), (4.0, 0.0), gust={"on": 1.4, "off": 2.6, 
 A.ledge(-288.0, -279.2, 519.5, "plank", t=0.6, skin="forja_bellows_deck")  # L4, the great bellows' top board
 for y in (520.9, 522.0, 524.2):
     A.beam((-286.4, y), (-285.6, y), 0.22, "iron", skin="forja_staple_long")  # rungs up to the slag pan's shore
-    A.deco("forja_staple_long", -286.0, y, z=-1.3, size=(0.8, 0.1, 1.4), tone="iron", skin=True)  # (its legs back into the pier)
+    A.deco("forja_staple_long", -286.0, y, z=-1.3, size=(0.8, 0.22, 1.4), tone="iron", skin=True, flip=(y == 522.0))  # (its legs back into the pier; the middle one flipped so the three wear differently, e17c56a9)
 A.deco("forja_rung_stubs", -286.0, 523.1, z=-1.3, size=(0.9, 0.2, 1.4), tone="iron")  # the snapped rung's stubs: the stick lies in them
 # THE DYNAMITE RUNG (note 58, Parker 11-13: "make the second one from the top a stick of dynamite and
 # explode if you hold it, it's fuse lights and it fuckin blows up"). Where the third rung was, the
