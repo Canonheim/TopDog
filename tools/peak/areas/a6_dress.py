@@ -536,7 +536,7 @@ def dress(A):
     # free end of the top board.
     A.deco("forja_steam_wheel", -287.6, 509.0, z=-2.2, size=(3.4, 3.4, 1.2), tone=IRON)
     back("forja_feed_pipe", -290.9, -289.3, 489.0, 508.2, -1.9, -2.5, tone=IRON)
-    rod((-288.5, 509.5), (-290.3, 514.8), z=-1.5)
+    rod((-288.5, 509.5), (-290.36, 518.415), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
     # The three stepping bellows: each on its iron bracket plate from the wall (the cam reaching up
     # through a slot in the plate), its cam wheel under it on an axle from the wall (origin its hub),
     # one coupling rod joining the three, a long rod from the third to the steam wheel (also 6.3's).
