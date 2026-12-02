@@ -361,7 +361,7 @@ def dress(A):
     def chain(x, y0, y1, z):
         """The temple's heavy chain (the kit's counterweight_chain, links as thick as an arm),
         stretched from y0 to y1. Origin: its middle."""
-        A.deco("counterweight_chain", x, round((y0 + y1) / 2, 3), z=z, size=(0.32, round(y1 - y0, 2), 0.32), tone=IRON)
+        A.deco("forja_chain_heavy", x, round((y0 + y1) / 2, 3), z=z, size=(0.32, round(y1 - y0, 2), 0.32), tone=IRON)  # (12-01, 8ab7f98d: a6's black-iron heavy chain; the shared counterweight_chain stays rust)
 
     def stub(x, y, rot=0.0):
         """An old chain stub: three short thick links on a pin in the far wall (origin: the pin, the
