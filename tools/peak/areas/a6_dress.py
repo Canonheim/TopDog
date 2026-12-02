@@ -345,12 +345,18 @@ def dress(A):
         s = round(w / 8.0, 4)
         A.deco("pug_mask_iron", x, y, z=round(face + 0.3 * s, 3), scale=s, size=(8.0, 9.0, 0.6), tone=IRON)
 
-    def rod(p0, p1, z=-1.45):
-        """A flat iron drive rod with an eye at each end, made upright 1 m long and stretched to its
-        span (FOR THE AREA FILE 6e). Origin: its middle."""
+    def rod(p0, p1, z=-1.45, mids=()):
+        """A forged iron drive rod (12-01, the a6 art pass): the bar (forja_drive_rod 661bfe18, plain ends at the pin
+        centres, stretched to its span) and an unstretched eye (forja_rod_eye 74d6e660) on each end pin and both ways on
+        any pin it passes over (mids); an eye is flipped when sin(rot) < 0 so its oil cup sits high."""
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-        A.deco("forja_drive_rod", round((p0[0] + p1[0]) / 2, 3), round((p0[1] + p1[1]) / 2, 3), z=z,
-               rot=round(math.degrees(math.atan2(dy, dx)) - 90.0, 1), size=(0.14, round(math.hypot(dx, dy), 2), 0.1), tone=IRON)
+        rot = round(math.degrees(math.atan2(dy, dx)) - 90.0, 1)
+        A.deco("forja_drive_rod", round((p0[0] + p1[0]) / 2, 3), round((p0[1] + p1[1]) / 2, 3), z=z, rot=rot,
+               size=(0.21, round(math.hypot(dx, dy), 2), 0.09), tone=IRON)
+        for (x, y), r in [(p0, rot), (p1, rot + 180.0)] + [(q, rot) for q in mids] + [(q, rot + 180.0) for q in mids]:
+            r = round(((r + 180.0) % 360.0) - 180.0, 1)
+            A.deco("forja_rod_eye", x, y, z=z, rot=r, size=(0.39, 0.46, 0.11), tone=IRON,
+                   flip=math.sin(math.radians(r)) < 0.0)
 
     def chain(x, y0, y1, z):
         """The temple's heavy chain (the kit's counterweight_chain, links as thick as an arm),
@@ -537,8 +543,8 @@ def dress(A):
     for bx, by in _SMALL:
         A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.2, 0.5, 2.35), tone=IRON)
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
-    rod((-269.5, 510.3), (-276.3, 514.3))
-    rod((-276.3, 514.3), (-286.7, 509.6))
+    rod((-269.5, 510.3), (-276.3, 514.3), mids=[(-272.9, 512.3)])   # the coupling rod, cam pin 1 to 3, a boss on cam pin 2
+    rod((-276.3, 514.3), (-288.5, 509.5), z=-1.34)                   # the long rod: cam pin 3 to the steam wheel's crank pin (it ended on nothing at -286.7)
     # The rung pier of the temple's blocks, from the deck to the shore, scorched in a star round the
     # dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8).
     back("forja_rung_pier", -286.8, -285.2, 519.5, 524.6, -1.3, -1.9, tone=SOOT)
@@ -571,9 +577,9 @@ def dress(A):
     # its cranks to the rafts' eyes, through eyes on the cradles' hangers.
     A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.6, 2.6, 0.4), tone=IRON)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
-    rod((-280.3, 526.5), (-278.8, 525.6), z=-1.35)
-    rod((-280.3, 526.7), (-273.2, 524.85), z=-1.35)
-    rod((-280.3, 526.9), (-267.2, 524.05), z=-1.35)
+    rod((-281.064, 527.09), (-279.78, 525.053), z=-1.35)   # the rake handles from the rake wheel's crank pins (12-01)
+    rod((-280.336, 527.09), (-274.18, 524.282), z=-1.35)
+    rod((-280.7, 527.72), (-268.18, 523.456), z=-1.35)
     # The two dead crusts (skins): black glassy teeth of slag frozen round the hangers.
     for cx in (-275.0, -269.0):
         y = slag_y(cx)
