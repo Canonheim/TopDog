@@ -5152,6 +5152,7 @@ func _break_faller(rb: RigidBody3D, r: float) -> void:
 		var bit := _shard("boulder_chunk", size)  # (12-02: the boulder's own broken pieces, not grey boxes)
 		ch.add_child(bit if bit != null else LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
 		ch.position = at + Vector3(randf_range(-r, r) * 0.5, randf_range(-r, r) * 0.5, randf_range(-0.3, 0.3))
+		ch.rotation = Vector3(randf_range(-PI, PI), randf_range(-PI, PI), randf_range(-PI, PI))  # (each piece turned its own way: one model, six pieces)
 		ch.linear_velocity = Vector3(randf_range(-1.6, 1.6), randf_range(0.4, 2.2), randf_range(-0.6, 0.6))
 		ch.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-6, 6))
 		root.add_child(ch)
