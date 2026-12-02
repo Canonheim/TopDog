@@ -428,7 +428,7 @@ def dress(A):
     A.deco("forja_smith_hut", -238.8, 478.9, z=-1.95, size=(5.6, 4.19, 1.39), tone=SOOT)
     # On its back wall: a rack of tongs, and three wall rings on pegs, black, finished and half
     # finished (the kit's ring on a pin; origin where the pin meets the wall).
-    A.deco("forja_tongs_rack", -240.1, 480.4, z=round(HUT_FACE, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)  # (onto the hut's wall: its back stood 0.105 m off, 12-01)
+    A.deco("forja_tongs_rack", -238.16, 480.25, z=round(HUT_FACE, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)  # (12-01, db02fb84: flat on the hut's wall between the lamp and the hearth; at -240.1 it hung past the wall's west end and through the lamp)
     for x in (-238.5, -237.9, -237.4):
         A.deco("iron_ring_pin", x, 481.52, z=HUT_FACE, size=(0.5, 0.55, 0.37), tone=IRON)
     # The hearth against the east wall: a block of temple stone, a bed of coals, a small iron hood; its
@@ -479,7 +479,7 @@ def dress(A):
     # The work place by the door: the small anvil (back from -1.0), the tongs rack down from 3 m up
     # the west wall to where a smith could reach it, the stone trough.
     A.deco("anvil_forja", -286.5, round(floor_y(-286.5), 2), z=-1.6, size=(1.2, 0.9, 0.6), tone=IRON)
-    A.deco("forja_tongs_rack", -288.7, 481.2, z=round(WALL_FACE + 0.15, 3), size=(2.0, 1.0, 0.3), tone=IRON)
+    A.deco("forja_tongs_rack", -287.2, 481.2, z=round(WALL_FACE, 3), size=(2.0, 1.0, 0.3), tone=IRON)  # (12-01, db02fb84: flat on the hall wall, clear of the door's side wall and the west pier's proud stones)
     A.deco("forja_quench_trough", -288.30, 479.84, z=-1.9, size=(1.6, 0.6, 0.7), tone=SOOT)  # (12-01: 0.45 m east, out of the door head's east pier; y on forja_floor's level stone, 2171a1c9)
 
     # ============================================================ 6.2 Piedra Caliente
