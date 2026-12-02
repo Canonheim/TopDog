@@ -492,7 +492,7 @@ def dress(A):
     A.deco("forja_coal_heap", -270.8, round(floor_y(-270.8), 2), z=-1.9, scale=1.263, size=(1.9, 0.95, 1.0), tone="back3")
     A.deco("forja_rake", -269.24, 478.6, z=-2.41, rot=4.0, size=(0.25, 2.4, 0.15), tone=IRON)
     # (The nine hot stones and three cool bosses are holds: FOR THE AREA FILE 8.)
-    skin("forja_charging_step", -271.5, -266.8, 495.4, 496.0)
+    skin("forja_charging_step", -271.5, -266.8, 495.4, 496.0)  # (12-01, bf60f068: its back carried to -1.60 onto tier 3 and -2.35 over the corbel, so it sits on the furnace; skins are never scaled)
 
     # ============================================================ 6.3 Geiseres Gemelos
     # The quench pipe: the kit's standpipe (2.2 across, 21 m), its front moved back to 1.3 m behind
@@ -506,7 +506,7 @@ def dress(A):
     skin("forja_hopper_front", -265.86, -258.64, 500.6, 503.5, tone="slick")
     # The branch pipe: off the standpipe, west under the charging step, its elbow up to just behind the
     # first grate (one pipe, two mouths: why they take turns).
-    back("forja_branch_pipe", -268.3, -264.1, 493.4, 495.4, -1.3, -1.9, tone=IRON)
+    back("forja_branch_pipe", -268.3, -264.1, 493.39, 495.39, -1.3, -1.9, tone=IRON)  # (1 cm down, 12-01: its elbow's top ends under the charging step's underside at 495.4, not on its plane)
     grate(-268.0, 496.05, 2.0)      # the first grate, in the charging step (skin)
     # The smiths' hoist on the east end of the loft's lip (at 0.5: post 3.45, arm 1.95): the ring is the
     # eye at its arm's end. The grilled stair door in the wall behind the lip.
