@@ -232,7 +232,7 @@ FOR THE AREA FILE (tools/peak/areas/a6.py; the fix thread's). Line numbers are a
        its crank rod and the great bellows (shutting with each gust, lifting through the quiet:
        note 57, the bellows re-made in parts), the rake wheel and the three rake handles (each
        handle from its crank to its raft's eye), the flap (rattling 0.9 s before the gust, flung
-       open in it), the upper chain stub (lying west in the gust). All stand still until the
+       open in it), the upper chain stub (hanging from its pin). All stand still until the
        engine can drive them.
   9. Effects (the pages'; a6.py's A.effect, lines 335-341, stay): the red in the two banked mouths
      swelling and sinking like breathing, a thread of smoke from the hearth's pipe, a spark each
@@ -364,8 +364,8 @@ def dress(A):
         A.deco("forja_chain_heavy", x, round((y0 + y1) / 2, 3), z=z, size=(0.32, round(y1 - y0, 2), 0.32), tone=IRON)  # (12-01, 8ab7f98d: a6's black-iron heavy chain; the shared counterweight_chain stays rust)
 
     def stub(x, y, rot=0.0):
-        """An old chain stub: three short thick links on a pin in the far wall (origin: the pin, the
-        links standing up from it; rot 90 lays them over to the west)."""
+        """An old chain stub: three short links of the heavy chain's black iron hanging from a forged pin rooted in the far
+        wall (origin: the pin; the last link sprung open at a fresh break). 12-01, a1c6f469."""
         A.deco("forja_chain_stub", x, y, z=round(WALL_FACE + 0.2, 3), rot=rot, size=(0.35, 0.75, 0.4), tone=IRON)
 
     def tuft(x, y, face=WALL_FACE):
@@ -623,10 +623,9 @@ def dress(A):
     # The flap: an iron plate hinged at the top on the far side of the window, hanging slack (origin
     # its hinge).
     A.deco("forja_flap", -241.652, 545.926, z=-0.70, rot=-23.5, size=(0.23, 2.5, 0.9), tone=IRON)  # (12-01, 788eddfa: the remade flap's round pin at its origin, in the baffle's two hinge eyes)
-    # Two chain stubs on the far wall: the lower standing straight up in the draught, the upper (in
-    # the gust band) lying over to the west.
+    # Two chain stubs on the far wall, both hanging from their pins (12-01, a1c6f469: a chain hangs).
     stub(-240.2, 541.15)
-    stub(-239.2, 545.0, rot=90.0)
+    stub(-239.2, 545.0)
     # The cap grille's last bars: one whole from the east wall up to the top ledge (the rings are eyes
     # on short pins from it; one snapped pin where the middle ring was), two snapped behind it.
     A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(6.36, 0.59, 1.03), tone=IRON)  # (12-01, 66e60884: its ends turned into the root and the east wall, lugs where the rings' pins root)
