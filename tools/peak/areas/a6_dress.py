@@ -622,7 +622,7 @@ def dress(A):
     skin("forja_baffle", -241.5, -241.0, 540.0, 548.4, tone="slick")
     # The flap: an iron plate hinged at the top on the far side of the window, hanging slack (origin
     # its hinge).
-    A.deco("forja_flap", -241.5, 546.0, z=-1.75, rot=-23.5, size=(0.4, 2.5, 0.9), tone=IRON)
+    A.deco("forja_flap", -241.56, 545.94, z=-0.70, rot=-23.5, size=(0.4, 2.5, 0.9), tone=IRON)  # (12-01: its pin between the remade baffle's two hinge eyes, dfcc06cd; it stood 0.1 m behind the baffle on nothing)
     # Two chain stubs on the far wall: the lower standing straight up in the draught, the upper (in
     # the gust band) lying over to the west.
     stub(-240.2, 541.15)
