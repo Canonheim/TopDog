@@ -629,7 +629,7 @@ def dress(A):
     stub(-239.2, 545.0, rot=90.0)
     # The cap grille's last bars: one whole from the east wall up to the top ledge (the rings are eyes
     # on short pins from it; one snapped pin where the middle ring was), two snapped behind it.
-    A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(5.4, 0.15, 0.15), tone=IRON)
+    A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(6.36, 0.59, 1.03), tone=IRON)  # (12-01, 66e60884: its ends turned into the root and the east wall, lugs where the rings' pins root)
     A.deco("forja_grille_bar_snapped", -236.75, 548.825, z=-2.05, rot=-23.4, size=(1.5, 0.15, 0.15), tone=IRON)
     A.deco("forja_grille_bar_snapped", -240.31, 549.32, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)  # (its
     # west end on the top ledge, in the whole bar's line: at (-240.45, 550.825) it hung 1.2 m over it on nothing, note 215)
