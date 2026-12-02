@@ -510,7 +510,7 @@ def dress(A):
     grate(-268.0, 496.05, 2.0)      # the first grate, in the charging step (skin)
     # The smiths' hoist on the east end of the loft's lip (at 0.5: post 3.45, arm 1.95): the ring is the
     # eye at its arm's end. The grilled stair door in the wall behind the lip.
-    jib(-263.9, 512.0, s=0.5)
+    jib(-263.71, 512.0, s=0.459)  # (12-01, the jib remade b61f39be: moved and scaled so ring c63's pin roots in its sheave lug; its post wants the loft floor carried back under it)
     A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE - 0.01, 3), size=(2.0, 3.0, 0.4), tone=SOOT)  # (its back is the model's z 0: 1 cm into the wall, not 0.2 m off it, 11-30)
     skin("forja_loft_lip", -267.6, -263.5, 511.4, 512.0)
     # (The falling slag is an effect, FOR THE AREA FILE 9; the stepping bellows' cam wheels are 6.4's.)
