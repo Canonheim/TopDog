@@ -301,6 +301,10 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 			_wrists[hand_name] = [wrist.a, wrist.b, wrist.local_a]  # kept past the joints (puppets, the frozen)
 	_build_limbs()
 	_hands_on_hips()
+	_stand_rel = pose()  # (standing_pose: the body as built, kept relative to its feet)
+	for k in range(0, _stand_rel.size(), 3):
+		_stand_rel[k] -= feet.x
+		_stand_rel[k + 1] -= feet.y
 	set_tint(tint)
 
 
@@ -2218,6 +2222,20 @@ func pose() -> PackedFloat32Array:
 		out[k + 1] = xf.origin.y
 		out[k + 2] = atan2(xf.basis.x.y, xf.basis.x.x)
 		k += 3
+	return out
+
+
+## The climber standing as it is built, its feet at `feet` (world metres), in pose()'s form. A warp puts
+## the climber in this, never in the pose it had: nothing stands a crumpled climber back up, so a body
+## left heaped by a throw or a fall stayed heaped through every warp after (the a6 frames, 12-02).
+var _stand_rel := PackedFloat32Array()
+
+
+func standing_pose(feet: Vector2) -> PackedFloat32Array:
+	var out := _stand_rel.duplicate()
+	for k in range(0, out.size(), 3):
+		out[k] += feet.x
+		out[k + 1] += feet.y
 	return out
 
 

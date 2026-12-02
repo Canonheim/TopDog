@@ -1314,3 +1314,9 @@ Parker, playing the Peak in 0.3.156: "ropes are weirdly springy, they should not
 - Note 177 (the winch crank and levers following the hand from 0.8 m) is the Second Director's and untouched.
 - The numbers (`ROPE_REACH`, `ROPE_BRAKE`, `ROPE_CREEP`, `ROPE_RISE`) are constants in `peak_things.gd`, first guesses from the bench.
 - **Checked:** lint 385; `--peakrope` (rewritten to the touch rule, the tether and the rope against a mover), `--peak` (its rope check no longer presses the button; its pump is timed by the whole body's speed, as the bench's is), `--peakrules`, `--peakride`, `--peakdonkey` all pass; the mine's own rope (`cuerda_minero`) on the bench: no stretch at rest, a fall caught within 1 cm, 3 m climbed in 4.8 s. Not played by a person yet.
+
+## A warp stands the climber up (2026-12-02; the a6 frames)
+
+Parker, through the Second Director: "see if he can bug fix whatever issues you ran into." The a6 FRAMES agent found every w4 frame showed the climber limp after a warp (knockout 0, LIVE) once it had stayed 9-12 s somewhere, worst under 6.1's vent. **The cause:** `Peak.warp` (and `tests/peak_watch.gd`'s `stand()`) moved the climber's current pose to the new spot, and nothing ever stands a crumpled climber back up, so a body heaped by the vent's throws arrived heaped, and stayed so through every warp after. **The fix:** `Climber.standing_pose(feet)` is the body exactly as `build` left it (hands on hips), recorded at the end of `build`; the warp and `stand()` put the climber in it. Warps are a dev tool only (F4 and the brackets, `--warp=`, the frames), so play is unchanged.
+- `tests/peak_limp_probe.tscn` (`--watch=limp:6.1:20:6.2,heap:6.1:6.2`): after 20 s at 6.1 the body was 0.47 m from its middle to its lowest piece (heaped); warped to 6.2 it stands, 0.84 m, both feet stuck; the warp's pose equals a freshly built climber's to the millimetre.
+- **Checked:** lint 399, `--peak` and `--peakrules` pass.

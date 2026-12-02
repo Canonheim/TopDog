@@ -1792,16 +1792,9 @@ func warp(id: String, step := 0) -> String:
 	var c: Dictionary = challenges[_warp_i]
 	var feet := world_of(v2(c.anchor)) + Vector2(0, 0.05)
 	player.release_all()
-	var p := player.pose()
-	var com := player.centre_of_mass()
-	var low := INF
-	for b: RigidBody3D in player.bodies.values():
-		low = minf(low, b.global_position.y)
-	var shift := Vector2(feet.x - com.x, feet.y - low + 0.12)
-	for k in range(0, p.size(), 3):
-		p[k] += shift.x
-		p[k + 1] += shift.y
-	player.apply_pose(p)
+	# Standing, as built: never the pose it had (a body heaped by the vents stayed heaped through every
+	# warp after, the a6 frames 12-02).
+	player.apply_pose(player.standing_pose(feet))
 	for b: RigidBody3D in player.bodies.values():
 		b.linear_velocity = Vector3.ZERO
 		b.angular_velocity = Vector3.ZERO

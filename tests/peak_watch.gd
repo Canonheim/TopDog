@@ -112,17 +112,7 @@ func me() -> Climber:
 func stand(at: Vector2) -> void:
 	var c := me()
 	c.release_all()
-	var p := c.pose()
-	var com := c.centre_of_mass()
-	var low := INF
-	for b: RigidBody3D in c.bodies.values():
-		low = minf(low, b.global_position.y)
-	var feet := pk.world_of(at)
-	var shift := Vector2(feet.x - com.x, feet.y - low + 0.17)
-	for k in range(0, p.size(), 3):
-		p[k] += shift.x
-		p[k + 1] += shift.y
-	c.apply_pose(p)
+	c.apply_pose(c.standing_pose(pk.world_of(at) + Vector2(0.0, 0.05)))  # (standing as built, never the pose it had)
 	still()
 
 
