@@ -575,7 +575,7 @@ def dress(A):
     # What moves the rafts: one rake wheel at the pan's head kicked round by a steam nozzle (origin its
     # hub), its feed pipe (vent_pipe at 0.273) up behind the tapping floor, and three rake handles from
     # its cranks to the rafts' eyes, through eyes on the cradles' hangers.
-    A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.6, 2.6, 0.4), tone=IRON)
+    A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
     rod((-281.064, 527.09), (-279.78, 525.053), z=-1.35)   # the rake handles from the rake wheel's crank pins (12-01)
     rod((-280.336, 527.09), (-274.18, 524.282), z=-1.35)
