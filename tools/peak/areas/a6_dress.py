@@ -581,9 +581,17 @@ def dress(A):
     # its cranks toward the rafts (the cradles' old rake eyes are dropped, 12-01).
     A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
-    rod((-281.064, 527.09), (-279.78, 525.053), z=-1.35)   # the rake handles from the rake wheel's crank pins (12-01)
-    rod((-280.336, 527.09), (-274.18, 524.282), z=-1.35)
-    rod((-280.7, 527.72), (-268.18, 523.456), z=-1.35)
+    RAKES = (((-281.064, 527.09), (-279.78, 525.053), "balsa1"),  # the rake handles from the rake wheel's crank pins
+             ((-280.336, 527.09), (-274.18, 524.282), "balsa2"),  # (12-01) to each raft's eye at its west end
+             ((-280.7, 527.72), (-268.18, 523.456), "balsa3"))
+    for p0, p1, raft in RAKES:
+        rod(p0, p1, z=-1.35)
+        # (12-02, Parker: the handles follow the rafts: the bar re-aimed and stretched from its pin to its raft's eye,
+        # the eye on the pin turned with it, the eye on the raft carried with the raft)
+        ends = dict(pin_x=p0[0], pin_y=p0[1], tip_x=p1[0], tip_y=p1[1])
+        A.follow("forja_drive_rod", ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), raft, "reach", within=0.05, part=0, **ends)
+        A.follow("forja_rod_eye", p0, raft, "reach", within=0.01, part=1, **ends)
+        A.follow("forja_rod_eye", p1, raft, "reach", within=0.01, part=2, **ends)
     # The two dead crusts (skins): matte black slag frozen where the cradle bands cross under the crust (c19a2fac).
     for cx in (-275.0, -269.0):
         y = slag_y(cx)

@@ -79,7 +79,10 @@ HOT = [(-276.2, 487.5, "hot"), (-275.3, 488.3, "hot"), (-275.6, 489.4, "hot"), (
 for x, y, k in HOT:
     if k == "rock":  # (a cool boss: a small pug's head in plain cold stone, item 8)
         A.hold(x, y, 0.3, k, skin="forja_cool_boss")
-        A.deco("forja_cool_boss", x, y, z=0.0, size=(0.6, 0.6, 0.4), tone="rock", skin=True)
+        # (12-02, Parker: a per-placement tint, so the three read as one stone in their own light: the reviewer
+        # measured boss 1 warm grey (163, 146, 146), boss 2 neutral, boss 3 blue-teal (147, 172, 176))
+        BOSS_TINT = {490.0: "#EEFFFF", 496.1: "#FFE6E1"}
+        A.deco("forja_cool_boss", x, y, z=0.0, size=(0.6, 0.6, 0.4), tone="rock", skin=True, tint=BOSS_TINT.get(y))
     else:
         A.hold(x, y, 0.22, k)
 A.ledge(-271.5, -266.8, 496.0, "rock", t=0.6, skin="forja_charging_step")  # L2
@@ -197,7 +200,8 @@ for i in range(3):
             [(box_pts(0, 0.75, 2.0, 1.5), "grease"), ([(-1.0, 1.5), (1.0, 1.5), (0.0, 2.2)], "grease"),
              (box_pts(1.25, 0.15, 0.5, 0.2), "iron")],
             {"type": "cycle", "to": [0.0, 4.2], "t_out": 3.2, "hold_out": 2.6, "t_in": 0.35, "hold_in": 1.0,
-             "phase": 2.4 * i}, ko=True, model="drop_hammer_forja")
+             "phase": 2.4 * i}, ko=True, model="drop_hammer_forja",
+            strike={"at": [0.0, 0.05], "scale": 1.0})  # (12-02, Parker: sparks off the die at the end of each drop)
     A.rope("c66_%d" % (i + 1), (X + 1.5, Y + 0.85), 4.5, kind="chain", anchor="martillo%d" % (i + 1))
 A.ledge(-242.4, -236.0, 535.6, "rock", t=0.6, skin="forja_pier_head")  # L6
 A.challenge("6.6", "La Fragua", (-257.6, 523.0), 4, "A",
@@ -260,10 +264,10 @@ A.cam((-246, 534, -234, 552), half_h=8.5, bias=(-1.5, 0.0))
 A.ledge(-245.6, -244.0, 549.05, "iron", t=0.3, skin="steam_grate")  # vent 1's grate, set in L7
 A.geyser(-244.8, 549.0, 1.6, 4.5, 4.99, period=6.0, on=2.0, phase=0.0, warn=1.0)
 ring(-245.25, 557.9)
-A.ledge(-247.2, -246.0, 557.2, "iron", t=0.4, skin="steam_grate")  # grate 2
+A.ledge(-247.2, -246.0, 557.2, "iron", t=0.144, skin="steam_grate")  # grate 2 (12-02, Parker: its collision trimmed to the drawn grate, the kit's 0.30 at 0.48; it was 0.256 m deeper)
 A.geyser(-246.6, 557.2, 1.4, 4.5, 4.99, period=6.0, on=1.6, phase=2.0, warn=0.9)
 ring(-247.05, 566.1)
-A.ledge(-249.0, -247.8, 565.4, "iron", t=0.4, skin="steam_grate")  # grate 3
+A.ledge(-249.0, -247.8, 565.4, "iron", t=0.144, skin="steam_grate")  # grate 3 (12-02, Parker: its collision trimmed to the drawn grate, the kit's 0.30 at 0.48; it was 0.256 m deeper)
 A.geyser(-248.4, 565.4, 1.4, 4.5, 4.99, period=6.0, on=1.35, phase=4.0, warn=0.8)
 ring(-247.95, 573.5)
 A.ledge(-247.4, -243.4, 572.5, "rock", t=0.6, skin="forja_doorstep")  # L8, the crack's doorstep
@@ -321,8 +325,8 @@ A.solid([(-238.9, 479.08), (-238.3, 479.08), (-238.3, 479.53), (-238.9, 479.53)]
 
 # (a6_dress places the great mask, the grates, the standpipe, the bellows, the anvils, the pan's
 # chains, the hood's ribs, the tongs rack, the bunting and both torches, out of the play space.)
-A.statue(-238.6, 479.55, "sit", flip=True)  # one who tried: he sits by the cold anvil, facing the well
-A.statue(-246.6, 573.45, "reach")  # and one who nearly had it: on the last doorstep, a hand toward the light
+A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#8F8778")  # (12-02, Parker: both carved in bone stone, never a second climber) one who tried: he sits by the cold anvil, facing the well
+A.statue(-246.6, 573.45, "reach", tone="carved:#A0998A")  # and one who nearly had it: on the last doorstep, a hand toward the light
 
 for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "#FF7A30", 1.7, 10.0), (-274.0, 492.0, "#FF4A1C", 2.0, 9.0),
                         (-268.0, 499.5, "#FF9A50", 1.5, 9.0), (-262.5, 507.0, "#FF9A50", 1.4, 9.0), (-266.0, 515.5, "#FFB060", 1.5, 9.0),

@@ -497,6 +497,9 @@ func _build_area(a: Dictionary, dress := true) -> void:
 			sb.add_child(piece)
 			sb.set_meta("peak_pts", pts)
 			sb.set_meta("peak_z", Vector2(vz0, vz1))
+			sb.set_meta("peak_kind", kind)  # (12-02: its break pieces are found by its kind and skin; _crack sets it too)
+			if skinned:
+				sb.set_meta("peak_skin", str(s.skin))
 			sb.set_meta("slick_class", slick_class(kind))  # (what it looks like when it turns slick)
 			if not kind_grips(kind):
 				sb.set_meta("no_weld", true)
@@ -1022,6 +1025,12 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 	if d.has("cut_notch") and not n.has_meta("standin"):
 		_cut_notch(n, float(d.cut_notch[0]), float(d.cut_notch[1]))
 	n.name = str(d.model)
+	if d.has("tint") and not n.has_meta("standin"):
+		# A PLACEMENT'S OWN TINT (`tint`: a colour the model's colours are multiplied by; Parker 12-02, a6's cool bosses:
+		# one stone, each boss a hair cooler or warmer so all three read neutral in their own light)
+		var tc := Color(str(d.tint))
+		for g in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", tc)
 	if d.has("spin") and not n.has_meta("standin"):
 		# A PART OF A MODEL THAT TURNS (`spin`: {node, rps}): about its own up, a whole turn every 1/rps s
 		# (esclusa_drain's funnel under the whirlpool, MINE_PASS F-C11)

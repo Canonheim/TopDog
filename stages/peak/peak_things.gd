@@ -129,6 +129,7 @@ func add_hold(body: CollisionObject3D, def: Dictionary, vis: Node3D, col: Color,
 	if body.has_meta("peak_cracks"):
 		h["cracks"] = body.get_meta("peak_cracks")  # the cracks that spread once it is touched
 	h["kind"] = str(body.get_meta("peak_kind", ""))
+	h["skin"] = str(body.get_meta("peak_skin", ""))  # (its break pieces are found by it: CHUNK_BY_SKIN)
 	body.set_meta("peak_hold", h)
 	holds.append(h)
 
@@ -262,6 +263,11 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		"board_t": 0.0, "tip_t": -1.0, "prog": 0.0, "prev": home, "speed": 0.0, "active": true}
 	if not teeth.is_empty():
 		m["teeth"] = teeth
+	if vis != null and str(def.get("model", "")) == "bellows_forja":
+		var sole := vis.find_child("bellows_forja_base", true, false) as Node3D
+		var leather := vis.find_child("bellows_forja_pleats", true, false) as Node3D
+		if sole != null and leather != null:
+			_bellows.append([m, sole, leather, sole.position, leather.position])
 	if def.has("string"):
 		# A KITE'S STRING (a10_dress 6e): a dark thread from the kite's back to its reel behind, drawn
 		# each frame as the kite flies; never solid.
@@ -766,8 +772,19 @@ func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 ## washes the whole figure in it, multiplied through the cel shader's `color` on its own copy of each
 ## material (the mushroom garden's pass, 11-26: its frozen climber grown over with moss, a step under
 ## the caps, not a pale figure in the climber's own shape beside the route).
+## "carved:<tone>" (Parker 12-02, a6's two statues: "re-tone to bone stone") paints the whole figure in that one
+## stone, every piece its own step lighter or darker, so it reads as a carving and never as a second climber in
+## the climber's own colours.
 func _wash_statue(c: Climber, a: Dictionary, tone_name: String) -> void:
 	if tone_name == "bone":
+		return
+	if tone_name.begins_with("carved:"):
+		var stone := peak.tone(a, tone_name.substr(7))
+		for pname in c.bodies:
+			var step := float(hash(str(pname)) % 7 - 3) * 0.02
+			var col := stone.lightened(step) if step > 0.0 else stone.darkened(-step)
+			for mi in (c.bodies[pname] as Node).find_children("*", "MeshInstance3D", true, false):
+				CelPass.paint(mi as MeshInstance3D, col)
 		return
 	var wash := peak.tone(a, tone_name)
 	for b in c.bodies.values():
@@ -852,6 +869,8 @@ func tick(delta: float) -> void:
 		var m: Dictionary = movers[id]
 		if m.active:
 			_tick_mover(m, delta)
+			if (m.def as Dictionary).has("strike"):
+				_tick_strike(m)
 	for dd: Dictionary in discs:
 		if bool(peak._area_active.get(dd.area, true)):
 			_tick_disc(dd)
@@ -878,6 +897,57 @@ func frame(delta: float) -> void:
 	_frame_glyphs()
 	_frame_followers(delta)
 	_frame_strings()
+	_frame_bellows()
+
+
+## A STROKE THAT ENDS IN A STRIKE THROWS SPARKS (Parker 12-02, a6's drop hammers: "Yes, add the burst"). A mover
+## whose def has `strike` {"at": [x, y] in its own frame, "scale": s} throws a burst of sparks there the moment
+## it comes home at the end of a stroke (its offset back to nothing after it was out), with the clang of iron.
+## As the lock-in effects are made (docs/LOCK_IN_EFFECTS.md): each strike's own local RNG, its sparks thrown in
+## two bounded bands, one each side, so neither side is ever left bare, and only the game's cached spark burst.
+const STRIKE_HOME := 0.02  # m: a mover this near home has come home
+var strikes := 0  # (for the probes: how many strikes there have been)
+
+
+func _tick_strike(m: Dictionary) -> void:
+	var out := (m.offset as Vector2).length()
+	var was := float(m.get("strike_was", 0.0))
+	m["strike_was"] = out
+	if not (was >= STRIKE_HOME and out < STRIKE_HOME):
+		return
+	strikes += 1
+	var st: Dictionary = (m.def as Dictionary).strike
+	var at := _mover_at(m) + Peak.v2(st.get("at", [0.0, 0.0]))
+	var sc := float(st.get("scale", 1.0))
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for side in [-1.0, 1.0]:
+		var dir := Vector2(side * rng.randf_range(0.55, 0.95), rng.randf_range(0.05, 0.45)).normalized()
+		peak.zones.burst(at + Vector2(side * rng.randf_range(0.1, 0.4), 0.0), "sparks", sc * rng.randf_range(0.8, 1.1), dir)
+	peak.audio.play("hammer_clang", at, -2.0, rng.randf_range(0.85, 1.0))
+
+
+## THE BELLOWS' SOLE STAYS ON ITS BRACKET (Parker 12-02): a stepping bellows' mover lifts its whole model, so
+## its iron sole (`bellows_forja_base`) is held down where it rests, on its bracket table, and its leather
+## (`bellows_forja_pleats`, 1.01 m from the board's underside at y -0.35) stretched between the two
+## (bellows_forja's PARTS line). Only the top board and the pleats move.
+const BELLOWS_PLEAT_TOP := -0.35
+const BELLOWS_PLEAT_H := 1.01
+var _bellows: Array = []  # [mover, sole, pleats, the sole's rest position, the pleats' rest position]
+
+
+func _frame_bellows() -> void:
+	for row in _bellows:
+		var m: Dictionary = row[0]
+		var sole: Node3D = row[1]
+		var leather: Node3D = row[2]
+		if not is_instance_valid(sole) or not is_instance_valid(leather):
+			continue
+		var lift := maxf(0.0, (m.offset as Vector2).y)
+		sole.position = (row[3] as Vector3) + Vector3(0.0, -lift, 0.0)
+		var sy := (BELLOWS_PLEAT_H + lift) / BELLOWS_PLEAT_H
+		leather.scale = Vector3(1.0, sy, 1.0)
+		leather.position = (row[4] as Vector3) + Vector3(0.0, BELLOWS_PLEAT_TOP * (1.0 - sy), 0.0)  # (its top stays on the board)
 
 
 ## The kites' strings: [mover, its cord, its reel].
@@ -954,6 +1024,24 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 				var d := -off.y * sc
 				n.position = (f[2] as Vector3) + Vector3(0.0, -d * 0.5, 0.0)
 				n.scale.y = maxf(0.05, float(f[4]) * (ln + d) / ln)
+			"reach":
+				# A ROD FROM A FIXED PIN TO A THING THAT RIDES (Parker 12-02, a6's rake handles "follow the rafts"):
+				# its pin end stays at (pin_x, pin_y), its tip end (tip_x, tip_y) at rest rides the mover. part 0, the
+				# bar: re-aimed between the two and stretched to the span, as the dress's rod() stretches it to its
+				# span at rest; part 1, the eye on the pin: turned with the bar; part 2, the eye on the tip: carried
+				# and turned with it.
+				var pin := Vector2(float(how.get("pin_x", 0.0)), float(how.get("pin_y", 0.0)))
+				var tip0 := Vector2(float(how.get("tip_x", 0.0)), float(how.get("tip_y", 0.0)))
+				var tip := tip0 + off * sc
+				var turn := angle_difference((tip0 - pin).angle(), (tip - pin).angle())
+				n.rotation.z = float(f[3]) + turn
+				match int(how.get("part", 0)):
+					0:
+						var mid := (pin + tip) * 0.5
+						n.position = Vector3(mid.x, mid.y, (f[2] as Vector3).z)
+						n.scale.y = float(f[4]) * pin.distance_to(tip) / maxf(0.05, pin.distance_to(tip0))
+					2:
+						n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
 
 
 ## THINGS THAT FILL AND BLOW (playtest three, note 191: the garden's pod bed, `jardin_pod_bed`). A deco whose follow
@@ -1547,7 +1635,8 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 	stick.position = Vector3(mid.x + randf_range(-1.0, 1.0) * 0.04 * f, mid.y + randf_range(-1.0, 1.0) * 0.04 * f, 0.0)
 	if t >= float(h.get("spark_at", 0.0)):
 		h["spark_at"] = t + 0.05
-		peak.zones.burst(mid + Vector2(0.62 - 0.4 * f, 0.22 - 0.12 * f), "sparks", 0.35)
+		# (12-02, Parker: the spark burns down the fuse INTO the stick, ending at the east crimp, about (0.31, 0.02))
+		peak.zones.burst(mid + Vector2(0.62 - 0.31 * f, 0.22 - 0.20 * f), "sparks", 0.35)
 	if f < 1.0:
 		return
 	# it blows
@@ -2927,28 +3016,52 @@ func _hang_rung(h: Dictionary, on: bool) -> bool:
 	return true
 
 
-## A broken piece's look: on the glacier `glaciar_ice_shard` (made 0.45 x 0.6 x 0.4), scaled to the
-## piece; elsewhere, or until it lands, a box.
-const SHARD_SIZE := Vector3(0.45, 0.6, 0.4)
+## THE BREAK PIECES (Parker 12-02: "when we make breakable objects in art passes, their breaking chunks
+## need a pass too"): a breakable's chunks are its own model, a broken piece of it (the kit's BREAK_CHUNKS_MAKERS.md),
+## found by the breakable's skin (a prefix, so a plate's variants share one), else by
+## its area and kind, else by its area. The model's own box is scaled to the chunk, its middle on the chunk's.
+## A breakable with none, or whose piece hasn't landed, breaks into boxes in its own tone, as before.
+## (a2's catwalk breaks into aguas_catwalk_shard, note 175; a9's ice into glaciar_ice_shard.)
+const CHUNK_BY_SKIN := [["forja_chockstone", "forja_chalk_shard"], ["gruta_crazed_plate", "gruta_crazed_shard"],
+	["templo_bridge_slab", "templo_stone_shard"], ["templo_peg_cracked", "templo_stone_shard"],
+	["aguas_catwalk_rotten", "aguas_catwalk_shard"]]
+const CHUNK_BY_KIND := {"a1:rotten": "rotten_wood_shard", "a2:rusty": "aguas_catwalk_shard"}
+const CHUNK_BY_AREA := {"a9": "glaciar_ice_shard"}
+var _chunk_boxes := {}  # stem -> its model's own box, measured once
 
 
-## (note 175: a2's rusty catwalk breaks into the maker's aguas_catwalk_shard, made 0.42 x 0.30 x 0.54, scaled to
-## the chunk, as a9's ice breaks into its shard)
-const CATWALK_SHARD_SIZE := Vector3(0.42, 0.30, 0.54)
+static func chunk_stem(area: String, kind: String, skin: String) -> String:
+	if skin != "":
+		for row: Array in CHUNK_BY_SKIN:
+			if skin.begins_with(str(row[0])):
+				return str(row[1])
+	if CHUNK_BY_KIND.has(area + ":" + kind):
+		return str(CHUNK_BY_KIND[area + ":" + kind])
+	return str(CHUNK_BY_AREA.get(area, ""))
 
 
-func _chunk_look(size: Vector3, col: Color, area: String, kind := "") -> Node3D:
-	if area == "a2" and kind == "rusty":
-		var bit := LuchaKit.kit_model("aguas_catwalk_shard")
-		if bit != null:
-			bit.scale = size / CATWALK_SHARD_SIZE
-			return bit
-	if area == "a9":
-		var shard := LuchaKit.kit_model("glaciar_ice_shard")
-		if shard != null:
-			shard.scale = size / SHARD_SIZE
-			return shard
-	return LuchaKit.box(size, col)
+## The piece `stem`, scaled to fill `size` with its middle on the origin; null if it hasn't landed.
+func _shard(stem: String, size: Vector3) -> Node3D:
+	if stem == "":
+		return null
+	var bit := LuchaKit.kit_model(stem)
+	if bit == null:
+		return null
+	if not _chunk_boxes.has(stem):
+		_chunk_boxes[stem] = Peak._model_box(bit)
+	var box: AABB = _chunk_boxes[stem]
+	if box.size.x < 0.001 or box.size.y < 0.001 or box.size.z < 0.001:
+		return bit
+	var holder := Node3D.new()
+	bit.scale = size / box.size
+	bit.position = -box.get_center() * bit.scale
+	holder.add_child(bit)
+	return holder
+
+
+func _chunk_look(size: Vector3, col: Color, area: String, kind := "", skin := "") -> Node3D:
+	var bit := _shard(chunk_stem(area, kind, skin), size)
+	return bit if bit != null else LuchaKit.box(size, col)
 
 
 ## A mover breaks: whoever is on it lets go, its pieces fall, it is gone (unseen, untouchable).
@@ -4310,6 +4423,9 @@ func _tick_holds(delta: float) -> void:
 						if str(h.kind) == "rusty":
 							peak.zones.burst(mid2, "sparks", 0.8)
 							peak.audio.play("hammer_clang", mid2, -4.0, 0.8)
+					elif not hangs:
+						# (12-02: a breakable drawn uncracked, a1's rotten planks or a6's chockstone, goes in a puff too)
+						peak.zones.burst(_hold_at(h), "dust", 1.2)
 					if not hangs:
 						_crumble(h)
 					var at := Vector2(body.global_position.x, body.global_position.y)
@@ -4592,7 +4708,7 @@ func _crumble(h: Dictionary) -> void:
 				bx.size = chunk
 				cs.shape = bx
 				rb.add_child(cs)
-				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area), str(h.get("kind", ""))))
+				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area), str(h.get("kind", "")), str(h.get("skin", ""))))
 				rb.position = Vector3(c.x, c.y, (float(half) - 0.5) * depth * 0.5)
 				rb.rotation = Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), randf_range(-0.5, 0.5))
 				rb.linear_velocity = Vector3(randf_range(-1.2, 1.2), randf_range(-0.4, 1.4), randf_range(-0.6, 0.6))
@@ -4731,6 +4847,8 @@ func _tick_spawners(delta: float) -> void:
 			elif t > float(row[1]):
 				if str(def.kind) == "icicle":
 					_shatter_ice(rb, r)
+				elif str(def.kind) in ["rock", "boulder"]:
+					_break_faller(rb, r)  # (12-02: a rock at the end of its life breaks up where it is, never blinks out)
 				else:
 					rb.queue_free()
 				continue
@@ -5025,7 +5143,8 @@ func _break_faller(rb: RigidBody3D, r: float) -> void:
 		bx.size = size
 		cs.shape = bx
 		ch.add_child(cs)
-		ch.add_child(LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
+		var bit := _shard("boulder_chunk", size)  # (12-02: the boulder's own broken pieces, not grey boxes)
+		ch.add_child(bit if bit != null else LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
 		ch.position = at + Vector3(randf_range(-r, r) * 0.5, randf_range(-r, r) * 0.5, randf_range(-0.3, 0.3))
 		ch.linear_velocity = Vector3(randf_range(-1.6, 1.6), randf_range(0.4, 2.2), randf_range(-0.6, 0.6))
 		ch.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-6, 6))

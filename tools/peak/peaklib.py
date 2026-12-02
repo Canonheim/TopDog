@@ -501,7 +501,7 @@ class Area:
         return i
 
     def mover(self, mid, at, shapes, motion, hold=None, model=None, ko=False, tag=None, model_flip=False,
-              model_scale=None, drawn=None):
+              model_scale=None, drawn=None, strike=None):
         """A body that moves by itself. shapes: [(pts relative to `at`, kind), ...].
         motion: see AUTHORING.md (path / spin / swing / cycle / sink / link / tip / crank).
         model_scale: the model drawn at this size (what is drawn must be what is touched).
@@ -523,6 +523,8 @@ class Area:
             m["drawn"] = list(drawn)
         if ko:
             m["ko"] = True  # it knocks out a climber it hits hard
+        if strike:
+            m["strike"] = strike  # sparks where it strikes, at the end of each stroke home ({"at": [x, y], "scale": s}; 12-02)
         if tag:
             m["tag"] = tag
         self.movers.append(m)
@@ -1040,7 +1042,7 @@ class Area:
         best["follow"].update({k: _f(v) for k, v in params.items()})  # (scale, rise, span, len, period, count, lift)
         return best
 
-    def deco(self, model, x, y, z=-0.8, rot=0.0, scale=1.0, size=None, tone=None, flip=False, skin=False):
+    def deco(self, model, x, y, z=-0.8, rot=0.0, scale=1.0, size=None, tone=None, flip=False, skin=False, tint=None):
         """A prop. `model` is a kit model's name (docs/peak/PARTS.md); until it lands the
         game draws a stand-in. size (w, h, d) and tone help the stand-in."""
         d = {"model": model, "at": [_f(x), _f(y), _f(z)], "rot": _f(rot), "scale": _f(scale)}
@@ -1052,6 +1054,8 @@ class Area:
             d["flip"] = True
         if skin:
             d["skin"] = True  # the look of solids that name it: no stand-in while it is missing, never rescaled
+        if tint:
+            d["tint"] = tint  # a colour the landed model's colours are multiplied by, this placement only (12-02)
         self.decos.append(d)
 
     def drop_decos(self, models):
