@@ -545,8 +545,8 @@ def dress(A):
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
     rod((-269.5, 510.3), (-276.3, 514.3), mids=[(-272.9, 512.3)])   # the coupling rod, cam pin 1 to 3, a boss on cam pin 2
     rod((-276.3, 514.3), (-288.5, 509.5), z=-1.34)                   # the long rod: cam pin 3 to the steam wheel's crank pin (it ended on nothing at -286.7)
-    # The rung pier of the temple's blocks, from the deck to the shore, scorched in a star round the
-    # dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8).
+    # The rung pier of the temple's blocks (plinth, set-in shaft, cap), from the deck to the shore, a soft soot smudge
+    # round the dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8). (12-01, 04b3ef1d)
     back("forja_rung_pier", -286.8, -285.2, 519.5, 524.6, -1.3, -1.9, tone=SOOT)
     # The open box of dynamite on the deck behind the rungs: the mine's skull pug stencilled on it,
     # three more red sticks showing (note 58, Parker 11-13: yes).
