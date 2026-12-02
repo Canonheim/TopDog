@@ -432,7 +432,7 @@ def dress(A):
     # The hearth against the east wall: a block of temple stone, a bed of coals, a small iron hood; its
     # ribbed pipe (the kit's vent_pipe at 0.24: 0.53 across) up the wall and out through the roof.
     A.deco("forja_hearth", -236.55, 479.15, z=-1.85, size=(1.15, 2.35, 1.1), tone=SOOT)
-    A.deco("vent_pipe", -236.3, 481.5, z=-1.85, scale=0.24, size=(2.2, 21.0, 2.2), tone=IRON)
+    A.deco("vent_pipe", -236.575, 481.39, z=-1.85, scale=0.24, size=(2.2, 21.0, 2.2), tone=IRON)  # (12-01: onto the hearth hood's collar; it stood 0.275 m east of it, its foot in the air)
     # The little bellows on its stand beside the hearth, worked by a treadle and a rod.
     A.deco("forja_bellows_small", -237.8, 479.17, z=-1.85, size=(1.4, 0.95, 0.7), tone=IRON)
     # The small anvil (the kit's, re-made on a stone footing with the iron pug: item 8), 0.6 m further
