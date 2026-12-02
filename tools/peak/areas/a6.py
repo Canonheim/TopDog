@@ -81,7 +81,7 @@ for x, y, k in HOT:
         A.hold(x, y, 0.3, k, skin="forja_cool_boss")
         # (12-02, Parker: a per-placement tint, so the three read as one stone in their own light: the reviewer
         # measured boss 1 warm grey (163, 146, 146), boss 2 neutral, boss 3 blue-teal (147, 172, 176))
-        BOSS_TINT = {490.0: "#EEFFFF", 496.1: "#FFE6E1"}
+        BOSS_TINT = {490.0: "#EEFFFF"}  # (w9: boss 3 now reads (76, 58, 58) in its own light, darker and warm, so it takes none)
         A.deco("forja_cool_boss", x, y, z=0.0, size=(0.6, 0.6, 0.4), tone="rock", skin=True, tint=BOSS_TINT.get(y))
     else:
         A.hold(x, y, 0.22, k)
@@ -201,7 +201,7 @@ for i in range(3):
              (box_pts(1.25, 0.15, 0.5, 0.2), "iron")],
             {"type": "cycle", "to": [0.0, 4.2], "t_out": 3.2, "hold_out": 2.6, "t_in": 0.35, "hold_in": 1.0,
              "phase": 2.4 * i}, ko=True, model="drop_hammer_forja",
-            strike={"at": [0.0, 0.05], "scale": 1.0})  # (12-02, Parker: sparks off the die at the end of each drop)
+            strike={"at": [0.0, 0.05], "scale": 1.8})  # (12-02, Parker: sparks off the die at the end of each drop)
     A.rope("c66_%d" % (i + 1), (X + 1.5, Y + 0.85), 4.5, kind="chain", anchor="martillo%d" % (i + 1))
 A.ledge(-242.4, -236.0, 535.6, "rock", t=0.6, skin="forja_pier_head")  # L6
 A.challenge("6.6", "La Fragua", (-257.6, 523.0), 4, "A",
@@ -325,8 +325,8 @@ A.solid([(-238.9, 479.08), (-238.3, 479.08), (-238.3, 479.53), (-238.9, 479.53)]
 
 # (a6_dress places the great mask, the grates, the standpipe, the bellows, the anvils, the pan's
 # chains, the hood's ribs, the tongs rack, the bunting and both torches, out of the play space.)
-A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#8F8778")  # (12-02, Parker: both carved in bone stone, never a second climber) one who tried: he sits by the cold anvil, facing the well
-A.statue(-246.6, 573.45, "reach", tone="carved:#A0998A")  # and one who nearly had it: on the last doorstep, a hand toward the light
+A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#6E7480")  # (12-02, Parker: both carved in bone stone, never a second climber; w9: a cool grey that the crack's warm daylight and the forge's red turn to neutral stone, ~L120 / ~L75, not skin) one who tried: he sits by the cold anvil, facing the well
+A.statue(-246.6, 573.45, "reach", tone="carved:#6A7078")  # and one who nearly had it: on the last doorstep, a hand toward the light
 
 for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "#FF7A30", 1.7, 10.0), (-274.0, 492.0, "#FF4A1C", 2.0, 9.0),
                         (-268.0, 499.5, "#FF9A50", 1.5, 9.0), (-262.5, 507.0, "#FF9A50", 1.4, 9.0), (-266.0, 515.5, "#FFB060", 1.5, 9.0),
