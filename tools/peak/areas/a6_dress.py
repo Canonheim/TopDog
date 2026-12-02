@@ -629,8 +629,8 @@ def dress(A):
     # The cap grille's last bars: one whole from the east wall up to the top ledge (the rings are eyes
     # on short pins from it; one snapped pin where the middle ring was), two snapped behind it.
     A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(6.36, 0.59, 1.03), tone=IRON)  # (12-01, 66e60884: its ends turned into the root and the east wall, lugs where the rings' pins root)
-    A.deco("forja_grille_bar_snapped", -236.75, 548.825, z=-2.05, rot=-23.4, size=(1.5, 0.15, 0.15), tone=IRON)
-    A.deco("forja_grille_bar_snapped", -240.31, 549.32, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)  # (its
+    A.deco("forja_grille_bar_snapped", -236.084, 548.534, z=-1.85, rot=-22.8, size=(2.30, 0.37, 0.82), tone=IRON)  # (12-01, 82652e38: its leg turned into the east wall's back)
+    A.deco("forja_grille_bar_snapped", -240.286, 549.901, z=-2.45, rot=-22.8, flip=True, size=(2.30, 0.37, 0.82), tone=IRON)  # (its bend and leg buried in forja_pillar_root)
     # west end on the top ledge, in the whole bar's line: at (-240.45, 550.825) it hung 1.2 m over it on nothing, note 215)
     # (The pale painted daylight column card in front of the far wall is gone, a6 art pass 11-30: FORJA_RULES 5,
     # the light is the game's (DAYLIGHT_COLUMN, the crack's lights, the dust); with the far wall remade it was the
