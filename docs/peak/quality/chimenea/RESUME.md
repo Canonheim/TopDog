@@ -74,3 +74,42 @@ The method is the one the earlier biomes used:
 - The east wall's two ring sockets sit in 6.7's climb band (FORJA_RULES 7 against the brief).
 - The two bone statues (a6.py 316-317) and the pan chains' red beside the holdable chain.
 - In every w4 frame the climber lies limp after the warp; w3 had him standing. It may be a code change since w3.
+
+## 12-01 (after the weekly reset): the machines and the rest landed
+All at 8.5+, committed, not pushed. The w4 holders are handled: the furnace's coal tops are tilted (ead4c31a) and its light is 2.6; the chalk sill (a3b7abbd), chockstone (a87c386f) and crack steps (276f122c) are re-toned to the measured lamp; the crack lamps are down 15% (96126436).
+
+**Landed since w4**
+- Rock and walls: roof split, flue back west (NEW, wired 1a8edb5e), hood (aa665747), forge hood ribs.
+- Pan: slag pan, pan back, pan cradle (12ca821a; the chains now sit in its shackles at z -2.93), dead crust, slag rafts.
+- Machines: smelter, anvils (great 3909debb, small 16128123), drop hammer, lift wheel (peg at rest under the tail), wall jib (P1 re-placed), bellows_forja, cam wheel, bellows bracket, bellows_great (lug; the crank rod is re-aimed to it).
+- Drive rods: the bar plus forja_rod_eye (NEW), with rod() rewired (23d98a85); steam wheel and rake wheel with long pins.
+- Pipes: vent pipe (the hearth flue re-seated), pipe strap, branch pipe (into the standpipe), hood pipe (hung; meets the flue pipe at 549.02).
+- Ledges: steam grate, charging step L2 (seated on the furnace), loft lip L3 plus loft floor (NEW, wired 15b3eb4f), bellows deck L4, L6 pier head (back to -3.59), L7, landing (back to the door head).
+- Hut and floor: floor (carried to the wall, level stones under every foot), smith hut, hearth (its light in to z -1.2), little bellows, tongs rack (both re-placed), quench trough (the door trough moved), coal heap, rake, cool boss (corbelled into the furnace).
+- Iron details: rung pier, tapping floor, shore, shore bracket, hopper front and back, staple (sweeps' skin check fixed, 3c8cc5b6), baffle (the flap moved onto its hinges).
+
+**w5 (18778f67)**
+- Nothing floats and every rod ends on a pin.
+- Still holding then:
+  - the furnace coal, since lit to 2.6;
+  - the sill and chockstone clip, since the lamps went -15%;
+  - the shore's hot band, since remade;
+  - the upper wide's card, since the back west mass covered it.
+- A w6 frames round is owed to confirm all of these.
+
+**Running at this note:** forja_flue_pipe, forja_chain_heavy (NEW, a black-iron a6 copy of counterweight_chain: switch chain() to it), forja_rung_stubs, forja_grille_bar, forja_flap.
+
+**Not yet made:** forja_air_pipe, forja_feed_pipe, forja_chain_stub, forja_dynamite_box, forja_flint_knob, forja_floor_kerb, forja_frog_smith, forja_grille_bar_snapped, forja_hut_sill, forja_ledge_block, forja_ring_bent, forja_ring_side_pin, forja_stair_door, papel_tatters / pug_mask_iron / torch_wall / iron_ring_pin(_long) (shared stems: check before touching), grass_tuft_dry.
+
+**Then:** w6 frames, a scored a6 scene review (every camera to 9), then Parker's sheet.
+
+**For Parker (code or play, his call)**
+- Animation:
+  - the bellows' per-part motion (sole stays on its bracket; recipe in bellows_forja's PARTS line);
+  - the cam sits behind the sole;
+  - the lift wheels can't really lift the hammers;
+  - the rake handles following the rafts.
+- Collision: grates 2 and 3 are 0.256 m deeper than drawn.
+- Tint: a per-placement tint for the cool bosses.
+- Breakables: the chockstone's tan chunk look.
+- Open calls: the pan chains' tops at 541, the east wall's sockets, the bone statues.
