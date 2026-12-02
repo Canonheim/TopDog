@@ -608,7 +608,7 @@ def dress(A):
     # through the hood, up the wall and in under L7 to the first vent of 6.8 (made to its route).
     skin("forja_hood", -258.5, -241.5, 530.4, 542.9, tone="slick")
     A.deco("forge_hood_ribs", -250.0, 530.75, z=-1.5, size=(17.5, 12.5, 0.48), tone=IRON)
-    back("forja_hood_pipe", -258.3, -243.6, 529.5, 548.2, -1.3, -2.3, tone=IRON)
+    back("forja_hood_pipe", -258.3, -243.6, 529.5, 549.0, -1.3, -2.3, tone=IRON)  # (12-01, ff3f9263: hung from the ribs and strapped to the towers; its top meets forja_flue_pipe's foot flange at 549.02)
     # The scorched bunting: one string of the town's cut paper, three flags left, high in the corner
     # where the roof meets the flue, against the far wall (the kit's papel_tatters, 5 m).
     A.deco("papel_tatters", -259.6, 540.0, z=-3.5, rot=-7.1, size=(5.0, 1.0, 0.05), tone="accent")
