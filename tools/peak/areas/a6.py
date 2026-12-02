@@ -189,7 +189,9 @@ A.cam((-286, 521, -255, 533), half_h=9.0, bias=(0.0, -3.0))
 HX, HY = (-253.5, -249.3, -245.1), (523.6, 527.6, 531.6)
 for i in range(3):
     X, Y = HX[i], HY[i]
-    A.ledge(X - 1.5, X + 1.0, Y, "iron", t=0.5, skin="anvil_great_forja")  # the anvil's face
+    A.solid([(X - 1.5, Y), (X + 1.0, Y), (X + 1.0, Y - 0.5), (X - 0.8, Y - 0.5), (X - 0.93, Y - 0.4776), (X - 1.07, Y - 0.4329),
+             (X - 1.2, Y - 0.379), (X - 1.32, Y - 0.3207), (X - 1.42, Y - 0.2666), (X - 1.46, Y - 0.2436), (X - 1.5, Y - 0.22)],
+            "iron", skin="anvil_great_forja")  # the anvil's face (12-02, 3996df79: the horn's underside sweeps up to its point; was a 2.5 x 0.5 box)
     A.solid([(X - 0.8, Y - 0.5), (X + 0.7, Y - 0.5), (X + 0.3, Y - 1.5), (X - 0.4, Y - 1.5)], "slag", skin="anvil_great_forja")  # its waist
     A.mover("martillo%d" % (i + 1), (X, Y + 0.8),
             [(box_pts(0, 0.75, 2.0, 1.5), "grease"), ([(-1.0, 1.5), (1.0, 1.5), (0.0, 2.2)], "grease"),
