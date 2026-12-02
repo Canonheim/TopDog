@@ -413,9 +413,11 @@ def dress(A):
     back("forja_flue_back_west", -297.0, -239.5, 539.0, 592.5, -4.68, -5.9, tone=BASALT)
     # Foreground: the floor's kerb, a low lip of soot-black blocks along the very bottom of the frame
     # in 4 m lengths, its top 1.6 m below the floor's (it covers nothing you can stand on).
+    # (12-01, d16f31ba: pressed into the floor's front face, back at world 1.08; the last length drawn back to the floor's end)
     for k in range(14):
-        x = -289.0 + 4.0 * k
-        A.deco("forja_floor_kerb", x, round(floor_y(x) - 2.5, 2), z=1.65, size=(4.0, 0.9, 0.7), tone=SOOT)
+        x = min(-289.0 + 4.0 * k, -237.92)      # the last length drawn back: the floor's front ends at x -235.9
+        y = round(floor_y(x) - 2.5, 2) if k < 13 else 476.50      # (it runs 0.92 m into the one before, 3 cm over it)
+        A.deco("forja_floor_kerb", x, y, z=1.43, size=(4.0, 0.9, 0.7), tone=SOOT)
 
     # ============================================================ 6.0 The smith's hut
     # The two banked furnace mouths (in the low wall), each under a black iron sheet hood bolted to its lintel (12-01, eacc902b).
