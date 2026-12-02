@@ -153,3 +153,20 @@ All at 8.5+, committed, not pushed. The w4 holders are handled: the furnace's co
 - a7's clipped chalk (for a7's pass).
 
 Nothing pushed, nothing built.
+
+## 12-02: PARKER'S ANSWERS TO THE CALLS (asked one by one)
+Decided, not yet done. Each is his word; do them as written.
+1. **The bellows (6.4, zone 3): fix in code.** The sole stays on its bracket; only the pleats and top move (recipe in bellows_forja's PARTS line).
+2. **The two bone statues (a6.py 316-317): re-tone both to bone stone.** Keep them; they must stop reading as climbers.
+3. **The chockstone: fix in code, AND a breakables pass.** Its chunks take its own chalk colours and the flint knob hides with it. Parker: the breaking chunks everywhere are still placeholders. Find every breakable in every finished area (a1-a6) and give its break a look in its own art. From now on, an art pass that makes a breakable also does its chunks.
+4. **a7 through the door: in a7's own pass.** No a7 work now.
+5. **The pan chains' tops (6.5): an iron hanger beam** across the slot behind the roof.
+6. **Sparks: yes.** A spark burst at the end of each drop-hammer stroke on the anvils (6.6, zone 5), by a mover hook, following docs/LOCK_IN_EFFECTS.md.
+7. **The dynamite fuse: burn into the stick.** peak_things.gd ~1550, end at about (0.31, 0.02).
+- **The east wall's two ring sockets (6.7): KEEP where they are.** The brief wins over FORJA_RULES 7 here; don't flag them again.
+- **Grates 2 and 3: trim the collision to match the art** (0.256 m).
+- **The cool bosses: yes, a per-placement tint.**
+- **The rake handles: follow the rafts** (code).
+- **The three held flint knobs (zone 8): root each back to the wall and break their line** without moving the grab points.
+- **The right-stick look-around: fixed cameras only.** Reviews judge the fixed cameras; what the look-around shows past them needn't be finished. Don't hold a model on it.
+- **Dan's commit on origin/main (90b6da71): merge it into local main** when Parker says push. Not before.
