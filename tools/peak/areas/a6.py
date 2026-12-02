@@ -327,9 +327,12 @@ for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "
                         (-277.0, 520.5, "#FFB060", 1.4, 10.0), (-272.0, 527.5, "#FF5A1C", 2.2, 13.0), (-257.6, 526.5, "#FFB060", 1.5, 9.0),
                         (-249.3, 533.0, "#FF8A40", 1.6, 11.0), (-239.0, 539.0, "#FFA050", 1.5, 9.0), (-238.5, 546.0, "#FFA050", 1.3, 8.0),
                         (-244.0, 552.5, "#FFC080", 1.4, 9.0), (-247.0, 561.0, "#FFD8A8", 1.4, 9.0), (-248.5, 569.0, "#F4E6D0", 1.6, 10.0),
-                        (-241.0, 579.0, "#DCEBFF", 2.2, 12.0), (-235.0, 583.0, "#FFFFFF", 2.6, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
+                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-235.0, 583.0, "#FFFFFF", 2.2, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
                         ):
     A.light(x, y, color=col, rng=r, energy=e, flicker=y < 560)
+# (12-01, w5: the crack's two daylights down 15%, 2.2 -> 1.9 and 2.6 -> 2.2: the re-toned chalk sill and chockstone still clipped
+# white at zone 8 and the way out under them; the opening stays the brightest thing. The great furnace's mouth light 1.3 -> 2.6:
+# its tilted coal tops still read a sixth of the banked mouths' 82.)
 # ((-246.0, 481.5) became the furnace mouth's light, MOUTHS[1], below)
 # (Note 62: the high red blocks are vents 2 and 3's grates, and can be held: a lantern right
 # over each, so the next step is the brightest thing above you. Their steam pipes are the
@@ -356,7 +359,7 @@ for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths an
     # over the coal, as the banked mouths' are: 12-01)
     if k == 2:
         x, y = x, y + 1.4
-    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, z=(-3.1 if k < 2 else -2.85), flicker=True)  # (the great furnace's too since forja_furnace's re-land, 8c908311: at z 1.6 its light lit the jambs and the floor and left the coal black in w3_furnace_mouth, luma 5.8 against the banked mouths' 79; -2.3 is just in front of its surround at -2.5, the recess back at -3.16. The banked mouths: just in front of the dressed surround, -3.4, 11-30: at -2.5 the recesses' backs stayed near-black in w2_mouths; inside the recess, behind the faces, the cel light would leave the jambs and the pier unlit, its reviewer's fit)
+    A.light(x, y, color="#FF3A14", rng=6.0, energy=(1.3 if k < 2 else 2.6), z=(-3.1 if k < 2 else -2.85), flicker=True)  # (the great furnace's too since forja_furnace's re-land, 8c908311: at z 1.6 its light lit the jambs and the floor and left the coal black in w3_furnace_mouth, luma 5.8 against the banked mouths' 79; -2.3 is just in front of its surround at -2.5, the recess back at -3.16. The banked mouths: just in front of the dressed surround, -3.4, 11-30: at -2.5 the recesses' backs stayed near-black in w2_mouths; inside the recess, behind the faces, the cel light would leave the jambs and the pier unlit, its reviewer's fit)
 A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0", rng=6.0, energy=0.7)  # the first daylight down into the shaft
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
