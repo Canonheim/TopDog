@@ -420,13 +420,13 @@ def dress(A):
     for x, y in ((-251.0, 482.0), (-246.3, 482.2)):
         A.deco("forja_mouth_hood", x, y, z=WALL_FACE, scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)  # (its origin is its back: on the
         # wall's face, 11-29; it stood 0.53 m off the wall at WALL_FACE + 0.53, note 215)
-    # The hut: a lean-to of riveted iron sheet sloping down from the east wall on two iron posts, its
-    # back wall of the forge's black blocks (4 x 3), cut away at the front; the roof stops 1.25 m
-    # behind the play plane so a faller passes in front of it.
-    A.deco("forja_smith_hut", -238.8, 478.9, z=-1.95, size=(5.6, 4.05, 1.4), tone=SOOT)
+    # The hut: a lean-to of three lapped iron sheets on an eaves beam, carried by a gallows bracket on one iron post and
+    # two wall brackets, its back wall of the hall's soot-black blocks; the roof stops 1.25 m behind the play plane so a
+    # faller passes in front of it (12-01, 50ae3f92; its roof sleeve fits the hearth flue where it stands).
+    A.deco("forja_smith_hut", -238.8, 478.9, z=-1.95, size=(5.6, 4.19, 1.39), tone=SOOT)
     # On its back wall: a rack of tongs, and three wall rings on pegs, black, finished and half
     # finished (the kit's ring on a pin; origin where the pin meets the wall).
-    A.deco("forja_tongs_rack", -240.1, 480.4, z=round(HUT_FACE + 0.105, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)
+    A.deco("forja_tongs_rack", -240.1, 480.4, z=round(HUT_FACE, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)  # (onto the hut's wall: its back stood 0.105 m off, 12-01)
     for x in (-238.5, -237.9, -237.4):
         A.deco("iron_ring_pin", x, 481.52, z=HUT_FACE, size=(0.5, 0.55, 0.37), tone=IRON)
     # The hearth against the east wall: a block of temple stone, a bed of coals, a small iron hood; its
