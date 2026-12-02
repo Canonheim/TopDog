@@ -643,9 +643,9 @@ def dress(A):
     grate(-244.8, 549.05, 1.6)      # vent 1's grate, in L7 (skin)
 
     # ============================================================ 6.8 El Ultimo Aliento
-    # The steam pipe in three flights up the far wall from L7: up, across, up, across, a capped stub;
-    # an elbow forward to just behind each high grate (note 62: plainly held up, one machine); the
-    # clamp on the second riser whose eye is the first ring (made to its route).
+    # The steam pipe up the far wall from L7 (12-01, a3c74248: no ribs, the hood pipe's iron), its foot the other half of
+    # the hood pipe's joint at 549.02; each run turns forward and up into a cast steam chest right under its grate, so the
+    # steam feeds the grate and holds it up; stand-offs and knee struts to the far wall; ring lugs for rings 1 and 2.
     back("forja_flue_pipe", -248.7, -243.6, 549.0, 566.72, -1.3, -2.3, tone=IRON)
     grate(-246.6, 557.2, 1.2)       # grate 2 (skin): the same rim and red grille
     grate(-248.4, 565.4, 1.2)       # grate 3 (skin), in the daylight
