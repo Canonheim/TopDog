@@ -673,8 +673,11 @@ def dress(A):
     # crack's lights and the daylight do it.)
     back("forja_crack_back_wall", -250.5, -234.0, 568.0, 590.0, CRACK_FACE, -1.8, tone=CHALK)
     # Eight knobs of the flint band sitting flush in the chalk, either side of the three you hold.
-    for x in (-241.0, -240.3, -238.95, -237.9, -236.0, -235.4, -234.9, -234.4):
-        A.deco("forja_flint_knob", x, round(575.87 + (x + 241.0) * 5.73 / 6.7 - 0.2, 2), z=-1.45, size=(0.4, 0.4, 0.4), tone="bone")
+    # (12-01, 8a0d848c: off the old ruled line by uneven amounts, each sunk so only its slate face shows; seats checked
+    # against the back wall in Top Dog Kit\sourceorja_flint_knob_seats.json)
+    for x, y, z in ((-241.323, 575.894, -1.463), (-240.213, 576.476, -1.470), (-238.618, 577.309, -1.462), (-237.753, 578.117, -1.468),
+                    (-236.341, 579.948, -1.465), (-235.090, 580.251, -1.463), (-235.238, 581.193, -1.472), (-234.244, 581.496, -1.466)):
+        A.deco("forja_flint_knob", x, y, z=z, size=(0.4, 0.4, 0.4), tone="bone")
     # The split in the roof over the chockstone, packed with chalk blocks waiting to fall (the roof's
     # skin is cut through over it).
     back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE, -2.45, tone="back")
