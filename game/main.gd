@@ -595,7 +595,7 @@ func _tick_loading(_delta: float) -> void:
 
 ## Close the star, run `work` on the black, wait until `ready` (if given) says the new scene is
 ## settled, then open the star on it. The controls guide shows while it is shut.
-func _wipe_through(work: Callable, ready := Callable()) -> void:
+func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 	if _wiping:
 		return
 	_wiping = true
@@ -618,6 +618,14 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 			await get_tree().process_frame
 			if ready.call():
 				break
+	# THE SETTLE (12-02 solo test, Parker: "the loading screen should last about 3 seconds longer or so, right now once
+	# you load in, it is super laggy for a few seconds. Lets hide that part behind the loading screen"): the world runs
+	# `settle` s more behind the closed star, by the clock, the bar going on to full.
+	if settle > 0.0:
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < int(settle * 1000.0):
+			_loading.set_progress(0.9 + 0.1 * float(Time.get_ticks_msec() - t0) / (settle * 1000.0), "Getting ready…")
+			await get_tree().process_frame
 	_loading.set_progress(1.0, "Ready")
 	for i in 3:
 		await get_tree().process_frame
@@ -626,6 +634,9 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 	_loading_show(0.0)
 	_wipe.visible = false
 	_wiping = false
+
+
+const PEAK_SETTLE_S := 3.0  # (the climb's first laggy seconds, hidden behind the loading screen: 12-02)
 
 
 func start_peak_wiped() -> void:
@@ -638,7 +649,7 @@ func start_peak_wiped() -> void:
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
 		var pk: Peak = game.peak
-		return pk != null and pk.player != null and is_instance_valid(pk.player) and pk.player.live_time > 0.4)
+		return pk != null and pk.player != null and is_instance_valid(pk.player) and pk.player.live_time > 0.4, PEAK_SETTLE_S)
 
 
 ## LEAVING THE SOLO CLIMB, THROUGH THE STAR (Parker 11-23: "also that it shows up when you leave the solo

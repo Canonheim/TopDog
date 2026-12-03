@@ -287,7 +287,16 @@ SHELL_SKINS = {
 
 # Lights for a6.py (FOR THE AREA FILE item 2), filled by dress(): x, y (and z for the torches).
 TORCHES = []
-HUT_LAMP = (-239.2, 481.6)
+# THE FORGE'S DRIVES (12-02 solo test): the steam wheel turns once a gust (4.0 s), its crank's closing stroke centred on
+# the great bellows' gust (t 0 .. 1.4); the cam wheels with it, their cranks set parallel to its crank (+105.95 deg);
+# the great bellows' board swings about its hinge (model (2.3, 1.2)) to keep its lug one crank rod from the pin.
+DRIVE = dict(per=4.0, ph=3.62, dir=1.0)
+STEAM_PIN = dict(DRIVE, hx=-287.6, hy=509.0)
+CAM = dict(DRIVE, ang0=1.8492)
+PUMP = dict(a_x=-288.5, a_y=509.5, a_hx=-287.6, a_hy=509.0, a_per=4.0, a_ph=3.62, a_dir=1.0,
+            b_x=-290.36, b_y=518.415, pump_hx=-284.7, pump_hy=514.4, pump_floor=0.45, pump_deg=38.9)
+RAKE = dict(per=6.0, ph=0.0, dir=1.0)
+HUT_LAMP = (-242.2, 481.6)  # (12-02 solo test, Parker: the sconce out in front of the hut, not inside it)
 HEARTH = (-236.5, 480.4)
 MOUTHS = [(-251.0, 479.3), (-246.3, 479.5), (-274.0, 479.6)]
 DAYLIGHT_COLUMN = (-238.2, 556.0)
@@ -357,6 +366,25 @@ def dress(A):
             r = round(((r + 180.0) % 360.0) - 180.0, 1)
             A.deco("forja_rod_eye", x, y, z=z, rot=r, size=(0.39, 0.46, 0.11), tone=IRON,
                    flip=math.sin(math.radians(r)) < 0.0)
+
+    def link_rod(p0, p1, a, b, z=-1.45, mids=()):
+        """rod(), and it follows its two pins as they move (12-02 solo test: the forge's wheels turn). a and b are the
+        ends' follow keys (see peak_things _pin_at) without their prefix: {"per", "ph", "dir", "ang0", "hx", "hy"} for a
+        pin on a turning wheel, {"lug": 1, ...pump keys} for the great bellows' lug."""
+        n0 = len(A.decos)
+        rod(p0, p1, z=z, mids=mids)
+        mine = A.decos[n0:]
+        keys = {"a_x": p0[0], "a_y": p0[1], "b_x": p1[0], "b_y": p1[1]}
+        keys.update({"a_" + k: v for k, v in a.items()})
+        keys.update({"b_" + k: v for k, v in b.items()})
+        span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        ts = [0.0, 1.0] + [math.hypot(q[0] - p0[0], q[1] - p0[1]) / span for q in mids] * 2
+        for i, d in enumerate(mine):
+            f = {"mover": "", "how": "link", "r": 0.5, "part": 0 if i == 0 else 1}
+            if i > 0:
+                f["t"] = round(ts[i - 1], 4)
+            f.update({k: (v if isinstance(v, str) else round(float(v), 4)) for k, v in keys.items()})
+            d["follow"] = f
 
     def chain(x, y0, y1, z):
         """The temple's heavy chain (the kit's counterweight_chain, links as thick as an arm),
@@ -445,8 +473,9 @@ def dress(A):
     A.deco("anvil_forja", -240.0, 479.02, z=-1.6, size=(1.2, 0.9, 0.6), tone=IRON)
     A.deco("forja_ring_bent", -240.2, 479.92, z=-1.6, size=(0.5, 0.15, 0.5), tone=IRON)
     A.deco("forja_frog_smith", -239.75, 479.92, z=-1.6, size=(0.3, 0.3, 0.3), tone="accent")
-    # The lamp: the east wall's torch comes down under the roof onto the back wall (the last torch).
-    torch(-239.2, 480.3, HUT_FACE)
+    # The lamp, the last torch: on the hall wall just outside the hut's west post (12-02 solo test, Parker: "put the sconce
+    # out in front of the hut instead of inside it"; it was on the hut's back wall at -239.2).
+    torch(-242.2, 480.3, WALL_FACE)
     # Outside the west post: the quenching trough (black water, a pair of tongs in it); between the
     # two furnace mouths a heap of coal.
     A.deco("forja_quench_trough", -243.25, round(floor_y(-243.25), 2), z=-1.85, size=(1.6, 0.6, 0.7), tone=SOOT)
@@ -497,6 +526,12 @@ def dress(A):
     back("forja_furnace", -277.2, -266.9, 478.4, 499.2, FURNACE_FACE, -3.2, tone=SOOT)
     # The air pipe from the bellows loft: out of the wall at 503 and down into the crown.
     back("forja_air_pipe", -275.0, -274.0, 499.0, 503.5, -2.0, WALL_FACE, tone=IRON)
+    # Its blast pipe (12-02 solo test, Parker: "have that little pipe to the left have a part coming off it that is an
+    # open pipe that is shooting the air"): a branch east off the air pipe at 501.3, the kit's vent_pipe at 0.229 (0.42
+    # across, 4.8 long) laid on its side, its open bell mouth at the draught's west edge (-269.4); a forged stay from the
+    # furnace's crown up to it.
+    A.deco("vent_pipe", -274.2, 501.3, z=-2.335, rot=-90.0, scale=0.2286, size=(2.2, 21.0, 2.2), tone=IRON)
+    rod((-270.5, 499.35), (-270.9, 501.3), z=-2.05)
     # On the floor by the mouth: a heap of coal and a long iron rake leaning on the furnace's foot
     # (its back 1.5 cm off the foot's face at -2.5: it stood 0.9 m out on nothing, the furnace's maker 11-30).
     A.deco("forja_coal_heap", -270.8, round(floor_y(-270.8), 2), z=-1.9, scale=1.263, size=(1.9, 0.95, 1.0), tone="back3")
@@ -540,15 +575,26 @@ def dress(A):
     # free end of the top board.
     A.deco("forja_steam_wheel", -287.6, 509.0, z=-2.2, size=(3.4, 3.4, 1.2), tone=IRON)
     back("forja_feed_pipe", -290.9, -289.3, 489.0, 508.2, -1.9, -2.5, tone=IRON)
-    rod((-288.5, 509.5), (-290.36, 518.415), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
+    # (12-02 solo test, Parker: "these background bellows should be pumping and the wheels should be turning". One drive:
+    # the steam wheel turns once a gust (4.0 s, the great bellows' gust), its crank rod working the bellows' top board, which
+    # shuts through the gust; the long rod turns the three cam wheels with it, their cranks set parallel to its crank so the
+    # coupling rod stays one rigid bar.)
+    A.follow("forja_steam_wheel", (-287.6, 509.0), "", "turn", within=0.05, node="forja_steam_wheel", **DRIVE)
+    A.follow("bellows_great", (-287.0, 513.2), "", "pump", within=0.05, **PUMP)
+    link_rod((-288.5, 509.5), (-290.36, 518.415), STEAM_PIN, dict(lug=1.0), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
+    for d in A.decos[-3:]:  # (the crank rod's bar and eyes: its lug end solves the board as the bellows does)
+        d["follow"].update({k: v for k, v in PUMP.items() if k.startswith("pump_")})
     # The three stepping bellows: each on its iron bracket plate from the wall (the cam reaching up
     # through a slot in the plate), its cam wheel under it on an axle from the wall (origin its hub),
     # one coupling rod joining the three, a long rod from the third to the steam wheel (also 6.3's).
     for bx, by in _SMALL:
         A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.2, 0.5, 2.35), tone=IRON)
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
-    rod((-269.5, 510.3), (-276.3, 514.3), mids=[(-272.9, 512.3)])   # the coupling rod, cam pin 1 to 3, a boss on cam pin 2
-    rod((-276.3, 514.3), (-288.5, 509.5), z=-1.34)                   # the long rod: cam pin 3 to the steam wheel's crank pin (it ended on nothing at -286.7)
+        A.follow("forja_cam_wheel", (bx, round(by - 3.0, 2)), "", "turn", within=0.05, node="forja_cam_wheel", **CAM)
+    cam1 = dict(CAM, hx=_SMALL[0][0], hy=round(_SMALL[0][1] - 3.0, 2))
+    cam3 = dict(CAM, hx=_SMALL[2][0], hy=round(_SMALL[2][1] - 3.0, 2))
+    link_rod((-269.5, 510.3), (-276.3, 514.3), cam1, cam3, mids=[(-272.9, 512.3)])   # the coupling rod, cam pin 1 to 3, a boss on cam pin 2
+    link_rod((-276.3, 514.3), (-288.5, 509.5), cam3, STEAM_PIN, z=-1.34)              # the long rod: cam pin 3 to the steam wheel's crank pin (it ended on nothing at -286.7)
     # The rung pier of the temple's blocks (plinth, set-in shaft, cap), from the deck to the shore, a soft soot smudge
     # round the dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8). (12-01, 04b3ef1d)
     back("forja_rung_pier", -286.8, -285.2, 519.5, 524.6, -1.3, -1.9, tone=SOOT)
@@ -571,6 +617,9 @@ def dress(A):
     # links sit in the cradle rig's end shackles at x +-0.3 (z -2.93). The chains' tops still end in the
     # slot behind the hall roof at 541, on forja_hanger_beam (12-02).
     skin("forja_slag_pan", -280.3, -263.6, 521.2, 524.6, tone=IRON)
+    # (12-02 solo test, Parker: "add some glowing red pulsing in the cracks so it looks hotter": the melt's two colours,
+    # under the crust, glow red in a slow wave down the pan)
+    A.decos[-1]["glow"] = {"cols": ["#6B4735", "#483224"], "color": "#FF2A0E", "period": 2.6, "lo": 0.2, "hi": 0.85}
     back("forja_pan_back", -280.3, -263.6, 521.2, 525.4, -1.25, -3.0, tone=IRON)
     for cx, foot, top in ((-275.0, 522.2, 525.170), (-269.0, 521.35, 524.314)):
         A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.03, 3.38, 1.94), tone=IRON)
@@ -583,6 +632,7 @@ def dress(A):
     # hub), its feed pipe (vent_pipe at 0.273) up behind the tapping floor, and three rake handles from
     # its cranks toward the rafts (the cradles' old rake eyes are dropped, 12-01).
     A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
+    A.follow("forja_rake_wheel", (-280.7, 527.3), "", "turn", within=0.05, **RAKE)  # (12-02 solo test, Parker: "this gear should be spinning"; wheel and cranks together)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
     RAKES = (((-281.064, 527.09), (-279.78, 525.053), "balsa1"),  # the rake handles from the rake wheel's crank pins
              ((-280.336, 527.09), (-274.18, 524.282), "balsa2"),  # (12-01) to each raft's eye at its west end
@@ -591,7 +641,8 @@ def dress(A):
         rod(p0, p1, z=-1.35)
         # (12-02, Parker: the handles follow the rafts: the bar re-aimed and stretched from its pin to its raft's eye,
         # the eye on the pin turned with it, the eye on the raft carried with the raft)
-        ends = dict(pin_x=p0[0], pin_y=p0[1], tip_x=p1[0], tip_y=p1[1])
+        ends = dict(pin_x=p0[0], pin_y=p0[1], tip_x=p1[0], tip_y=p1[1], pin_hx=-280.7, pin_hy=527.3,
+                    **{"pin_" + k: v for k, v in RAKE.items()})  # (12-02: its pin goes round with the rake wheel)
         A.follow("forja_drive_rod", ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), raft, "reach", within=0.05, part=0, **ends)
         A.follow("forja_rod_eye", p0, raft, "reach", within=0.01, part=1, **ends)
         A.follow("forja_rod_eye", p1, raft, "reach", within=0.01, part=2, **ends)
@@ -616,6 +667,10 @@ def dress(A):
     for X, Y in zip(_HX, _HY):
         A.deco("anvil_great_forja", round(X - 0.25, 2), round(Y - 1.6, 2), z=0.0, size=(2.63, 2.0, 2.92), tone=IRON, skin=True)  # (12-01, 3909debb: its iron bed on the tread's coping, so it never hovers)
         A.deco("forja_lift_wheel", X, round(Y + 3.7, 2), z=-1.5, size=(4.6, 4.6, 0.45), tone=IRON)  # (12-01, d983be70: its peg at rest at the bottom, under the hammer's tail)
+    # (12-02 solo test, Parker: "the gears in the background should be spinning": each lifting wheel turns once a hammer
+    # cycle (7.15 s), its peg at the bottom 0.8 s into the hammer's rise, so it is round to the side while the die is down)
+    for i, (X, Y) in enumerate(zip(_HX, _HY)):
+        A.follow("forja_lift_wheel", (X, round(Y + 3.7, 2)), "", "turn", within=0.05, per=7.15, ph=round(2.4 * i - 0.8, 3), dir=1.0)
     # The forge's great hood (skin: soot-wet riveted plate), its iron ribs underneath (the kit's, where
     # its maker put it), and the steam pipe up under it with a drop nozzle toward each wheel, on
     # through the hood, up the wall and in under L7 to the first vent of 6.8 (made to its route).
@@ -692,7 +747,14 @@ def dress(A):
     # The split in the roof over the chockstone, packed with chalk blocks waiting to fall (the roof's
     # skin is cut through over it).
     back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE, -2.45, tone="back")
+    # (12-02 solo test: the steps are rotten now and each goes on its own, so the one model is worn as two pieces, cut at
+    # the joint -241.7, each named for its own step; a third copy, its east step only, is step 3 out of the east wall)
     skin("forja_crack_steps", -243.4, -240.0, 573.5, 575.5, tone=BASALT)
+    A.decos[-1].update({"cut_east": -241.7, "skin_at": [-242.55, 573.75]})
+    skin("forja_crack_steps", -243.4, -240.0, 573.5, 575.5, tone=BASALT)
+    A.decos[-1].update({"cut_west": -241.7, "skin_at": [-240.85, 575.25]})
+    skin("forja_crack_steps", -240.5, -237.1, 576.4, 578.4, tone=BASALT)
+    A.decos[-1].update({"cut_west": -238.8, "skin_at": [-237.95, 578.15]})
     skin("forja_chalk_sill", -237.2, -231.0, 579.4, 580.0, tone=CHALK)
     # Foreground: the same basalt fin (at 0.9) in front of the pillar under the steps; a dark chalk
     # overhang in front of the roof over the opening, so the opening is the brightest shape.

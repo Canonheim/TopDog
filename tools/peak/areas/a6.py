@@ -115,7 +115,8 @@ A.geyser(-268.0, 496.0, 2.0, 4.0, 5.5, period=7.0, on=1.5, phase=0.0, warn=1.0)
 A.wind((-269.2, 500.0, -264.2, 508.0), (1.0, 0.0), look="steam")
 A.beam((-264.2, 500.8), (-265.7, 502.06), 0.5, "grease", skin="forja_hopper_front")  # B's funnel, west plate (40 degrees)
 A.beam((-261.8, 500.8), (-258.8, 503.3), 0.5, "grease", skin="forja_hopper_front")  # east plate
-A.geyser(-263.0, 499.0, 2.4, 9.0, 4.4, period=7.0, on=3.2, phase=3.5, warn=1.0)
+A.geyser(-263.0, 499.0, 2.4, 9.0, 4.4, period=7.0, on=3.2, phase=3.5, warn=1.0,
+         mouth=(-263.0, 499.3, -2.0))  # (12-02 solo test, Parker: the steam comes out of the quench pipe's bell mouth, not in front of it)
 ring(-262.1, 514.75, 0.28)  # the hook the chain hangs from (it hangs off the slag pan above)
 A.rope("c63", (-262.1, 514.5), 7.0, kind="chain")  # to y 507.5
 A.ledge(-267.6, -263.5, 512.0, "rock", t=0.6, skin="forja_loft_lip")  # L3
@@ -165,7 +166,7 @@ def slag_y(x):
 
 
 A.solid([PW, PE, (PE[0], PE[1] - 1.1), (PW[0], PW[1] - 1.1)], "slag", skin="forja_slag_pan")  # the pan and its slag
-A.bounce(PW, PE, 5.0, look="lava", min_in=0.0, ko=True)
+A.bounce(PW, PE, 5.0, look="lava", min_in=0.0, ko=True, touch=0.05)  # (12-02 solo test, Parker: it throws you when you touch the slag, not before)
 for i, (xa, xb, sp, wt, ph) in enumerate(((-278.8, -276.8, 0.7, 0.8, 0.0), (-273.2, -270.8, 1.0, 0.6, 1.3),
                                           (-267.2, -265.0, 0.8, 0.7, 2.9))):
     pa, pb = [xa, slag_y(xa) + 0.5], [xb, slag_y(xb) + 0.5]  # raft 0.5 thick: its top rides 0.75 over the slag
@@ -196,13 +197,15 @@ for i in range(3):
              (X - 1.2, Y - 0.379), (X - 1.32, Y - 0.3207), (X - 1.42, Y - 0.2666), (X - 1.46, Y - 0.2436), (X - 1.5, Y - 0.22)],
             "iron", skin="anvil_great_forja")  # the anvil's face (12-02, 3996df79: the horn's underside sweeps up to its point; was a 2.5 x 0.5 box)
     A.solid([(X - 0.8, Y - 0.5), (X + 0.7, Y - 0.5), (X + 0.3, Y - 1.5), (X - 0.4, Y - 1.5)], "slag", skin="anvil_great_forja")  # its waist
-    A.mover("martillo%d" % (i + 1), (X, Y + 0.8),
+    # (12-02 solo test, Parker: "these hammer things should go all the way down to the anvil": the die comes down onto
+    # the anvil's face, 0.8 m lower than before; the top of the stroke is where it was, so it drops 5.0 m)
+    A.mover("martillo%d" % (i + 1), (X, Y),
             [(box_pts(0, 0.75, 2.0, 1.5), "grease"), ([(-1.0, 1.5), (1.0, 1.5), (0.0, 2.2)], "grease"),
              (box_pts(1.25, 0.15, 0.5, 0.2), "iron")],
-            {"type": "cycle", "to": [0.0, 4.2], "t_out": 3.2, "hold_out": 2.6, "t_in": 0.35, "hold_in": 1.0,
+            {"type": "cycle", "to": [0.0, 5.0], "t_out": 3.2, "hold_out": 2.6, "t_in": 0.35, "hold_in": 1.0,
              "phase": 2.4 * i}, ko=True, model="drop_hammer_forja",
             strike={"at": [0.0, 0.05], "scale": 1.8})  # (12-02, Parker: sparks off the die at the end of each drop)
-    A.rope("c66_%d" % (i + 1), (X + 1.5, Y + 0.85), 4.5, kind="chain", anchor="martillo%d" % (i + 1))
+    A.rope("c66_%d" % (i + 1), (X + 1.5, Y + 0.05), 4.5, kind="chain", anchor="martillo%d" % (i + 1))
 A.ledge(-242.4, -236.0, 535.6, "rock", t=0.6, skin="forja_pier_head")  # L6
 A.challenge("6.6", "La Fragua", (-257.6, 523.0), 4, "A",
             moves=[["reach", [-256.2, 523.0], [-255.0, 523.6]], ["reach", [-252.5, 523.6], [-252.0, 524.4]],
@@ -230,7 +233,13 @@ A.solid([(-241.5, 542.9), (-258.5, 531.0), (-258.5, 530.4), (-241.5, 542.3)], "w
 # Then three rings across the shaft's head, weightless in the draught, to L7's lip.
 A.solid([(-241.5, 540.0), (-241.0, 540.0), (-241.0, 543.4), (-241.5, 542.9)], "wet", skin="forja_baffle")  # baffle, under the window
 A.solid([(-241.5, 546.0), (-241.0, 546.0), (-241.0, 548.4), (-241.5, 548.4)], "wet", skin="forja_baffle")  # baffle, over it
-A.wind((-241.0, 536.0, -236.0, 548.6), (0.0, 3.6), look="steam")
+# (12-02 solo test, Parker: "remove the wind, instead, have a bunch of dynamite on the ground that you blow up to give
+# yourself some upward momentum". The updraft is gone. Three sticks lie on L6 under the east rings: touch one and its fuse
+# burns 1.5 s; when it blows it throws you UP (no knock-out), up to 8 m/s with you on top of it, less the further off you
+# stand (2.4 m and nothing): on top, to the ring over the band; a step off, to the staging ring. A fresh stick in 6 s.)
+for dx in (-239.9, -238.7, -237.5):
+    A.beam((dx - 0.4, 535.71), (dx + 0.4, 535.71), 0.22, "iron",
+           hold={"type": "dynamite", "fuse": 1.5, "respawn": 6.0, "power": 8.0, "reach": 2.4, "lift": True, "ko": False})
 A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust={"on": 1.5, "off": 3.5, "phase": 0.0, "warn": 0.9})
 # (Note 61, Parker 11-13: "this place needs less rings. 50%". Seven become four: on the wall the
 # ring under the band and the ring over it; across the head the first and the last. With the
@@ -238,7 +247,7 @@ A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust={"on": 1.5, "off": 3.5,
 # 3.3 s from a standstill: let go up to 1.8 s before the gust ends and you are through
 # within the 3.5 s lull. On the ring over the band at 3.75 s.)
 E_RINGS = [(-236.3, 541.6), (-236.3, 547.3)]
-T_RINGS = [(-237.6, 548.2), (-240.1, 549.3)]
+T_RINGS = [(-237.6, 548.2), (-239.3, 548.9)]  # (12-02: the last one 0.8 m nearer, no draught to float you across: 1.8 m reaches)
 for x, y in E_RINGS:
     ring(x, y, look="forja_ring_side_pin")  # (no wall behind them for a long pin: a ring on a pin driven sideways into the east wall)
 for x, y in T_RINGS:
@@ -246,9 +255,9 @@ for x, y in T_RINGS:
 A.ledge(-245.8, -241.0, 549.0, "rock", t=0.6, skin="forja_basalt_shelf")  # L7
 _r = [E_RINGS[0], E_RINGS[1]] + T_RINGS + [(-241.0, 549.0)]
 A.challenge("6.7", "Tiro de Chimenea", (-241.9, 535.6), 3, "A",
-            moves=[["drift", [-237.0, 537.6], list(_r[0])], ["drift", list(_r[0]), list(_r[1])],
-                   ["reach", list(_r[1]), list(_r[2])], ["drift", list(_r[2]), list(_r[3])],
-                   ["reach", list(_r[3]), list(_r[4])]])  # (a drift: carried by the draught, not an arm's reach)
+            moves=[["blast", [-238.7, 535.8], list(_r[1])],
+                   ["reach", list(_r[1]), list(_r[2])], ["reach", list(_r[2]), list(_r[3])],
+                   ["reach", list(_r[3]), list(_r[4])]])  # (a blast: thrown up by a stick of dynamite, 12-02)
 A.cam((-246, 534, -234, 552), half_h=8.5, bias=(-1.5, 0.0))
 
 # ---------------------------------------------------------------- 6.8 El Ultimo Aliento
@@ -282,8 +291,11 @@ A.cam((-252, 547, -241.6, 575), half_h=12.0, bias=(0.0, -4.0))
 # the way when it is gone. The pipe drops into the top of the updraft shaft: the draught
 # sets you down on L6, two challenges back.
 A.solid([(-243.4, 554.0), (-240.0, 554.0), (-240.0, 575.0), (-241.7, 575.0), (-241.7, 573.5), (-243.4, 573.5)], "wet", skin="forja_pillar")
-A.ledge(-243.4, -241.7, 574.0, "rock", t=0.5, skin="forja_crack_steps")  # step 1
-A.ledge(-241.7, -240.0, 575.5, "rock", t=0.5, skin="forja_crack_steps")  # step 2
+# (12-02 solo test, Parker: "replace the safe steps here with all broken steps": both steps are rotten now, as the
+# chockstone is: 1.2 s and they go, back in 8 s)
+A.ledge(-243.4, -241.7, 574.0, "rotten", t=0.5, skin="forja_crack_steps")  # step 1
+A.ledge(-241.7, -240.0, 575.5, "rotten", t=0.5, skin="forja_crack_steps")  # step 2
+A.ledge(-238.8, -237.2, 578.4, "rotten", t=0.5, skin="forja_crack_steps")  # step 3, out of the east wall over the chockstone (12-02: the knobs' way gone)
 A.solid([(-237.2, 571.0), (-236.0, 566.0), (-234.0, 574.0), (-234.0, 579.4), (-237.2, 579.4)], "wet", skin="forja_crack_east")  # under the sill
 A.solid([(-237.2, 579.4), (-231.0, 579.4), (-231.0, 580.0), (-237.2, 580.0)], "rock", skin="forja_chalk_sill")  # the sill, out through the door
 # THE CHOCKSTONE IS A CRACKED BLOCK OF CHALK (note 64, page 6.9): the same size and wedge, the same
@@ -293,13 +305,15 @@ A.solid([(-240.05, 575.5), (-237.15, 576.2), (-237.15, 577.0), (-240.05, 577.0)]
 A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 1.5, 2.4), tone="bone", skin=True)
 # (12-02, Parker: "Root them and break the line": each knob on its own boss of the crack wall's chalk, turned its
 # own way, the grab where it was. forja_flint_knob_held's origin is the knob's middle.)
-for x, y, rot, flip, sc in ((-239.5, 577.15, -20.0, False, 1.0), (-238.4, 578.1, -90.0, True, 0.92), (-237.45, 578.9, 90.0, True, 1.10)):
-    A.hold(x, y, 0.2, "rock", skin="forja_flint_knob_held")
-    A.deco("forja_flint_knob_held", x, y, z=0.0, rot=rot, flip=flip, scale=sc, tone="bone", skin=True)
+# (12-02 solo test, Parker: "remove the little rocks": the three knobs over the pipe are gone; the way up is the
+# rotten steps and the chockstone, quickly)
+# for x, y, rot, flip, sc in ((-239.5, 577.15, -20.0, False, 1.0), (-238.4, 578.1, -90.0, True, 0.92), (-237.45, 578.9, 90.0, True, 1.10)):
+#     A.hold(x, y, 0.2, "rock", skin="forja_flint_knob_held")
+#     A.deco("forja_flint_knob_held", x, y, z=0.0, rot=rot, flip=flip, scale=sc, tone="bone", skin=True)
 A.challenge("6.9", "La Luz", (-245.2, 572.5), 2, "B",
             moves=[["reach", [-243.4, 572.5], [-243.4, 574.0]], ["reach", [-241.7, 574.0], [-241.7, 575.5]],
-                   ["reach", [-240.0, 575.5], [-239.5, 577.15]], ["reach", [-239.5, 577.15], [-238.4, 578.1]],
-                   ["reach", [-238.4, 578.1], [-237.45, 578.9]], ["reach", [-237.45, 578.9], [-237.2, 580.0]]])
+                   ["reach", [-240.0, 575.5], [-240.0, 577.0]], ["reach", [-239.0, 577.0], [-238.8, 578.4]],
+                   ["reach", [-237.3, 578.4], [-237.2, 580.0]]])
 A.cam((-249, 571, -230, 588), half_h=6.5, bias=(2.0, 1.0))
 A.cam((-296, 476, -236, 484), half_h=6.0, bias=(0.0, 2.0))
 
@@ -327,8 +341,10 @@ A.solid([(-238.9, 479.08), (-238.3, 479.08), (-238.3, 479.53), (-238.9, 479.53)]
 
 # (a6_dress places the great mask, the grates, the standpipe, the bellows, the anvils, the pan's
 # chains, the hood's ribs, the tongs rack, the bunting and both torches, out of the play space.)
-A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#6E7480")  # (12-02, Parker: both carved in bone stone, never a second climber; w9: a cool grey that the crack's warm daylight and the forge's red turn to neutral stone, ~L120 / ~L75, not skin) one who tried: he sits by the cold anvil, facing the well
-A.statue(-246.6, 573.45, "reach", tone="carved:#6A7078")  # and one who nearly had it: on the last doorstep, a hand toward the light
+# (12-02 solo test, Parker: "get rid of the stone man in the forge here": the sitting statue by the hut is gone)
+# A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#6E7480")  # (12-02, Parker: both carved in bone stone, never a second climber; w9: a cool grey that the crack's warm daylight and the forge's red turn to neutral stone, ~L120 / ~L75, not skin) one who tried: he sits by the cold anvil, facing the well
+# (12-02 solo test, Parker: "remove this guy": the reaching statue on the last doorstep is gone too)
+# A.statue(-246.6, 573.45, "reach", tone="carved:#6A7078")  # and one who nearly had it: on the last doorstep, a hand toward the light
 
 for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "#FF7A30", 1.7, 10.0), (-274.0, 492.0, "#FF4A1C", 2.0, 9.0),
                         (-268.0, 499.5, "#FF9A50", 1.5, 9.0), (-262.5, 507.0, "#FF9A50", 1.4, 9.0), (-266.0, 515.5, "#FFB060", 1.5, 9.0),
@@ -351,7 +367,7 @@ A.effect("embers", (-291, 478, -236, 532), density=0.5)
 A.effect("embers", (-281, 522, -262, 530), density=1.5)
 A.effect("steam", (-283, 479.5, -280, 488))
 A.effect("steam", (-264.5, 499, -261.5, 512))
-A.effect("steam", (-241, 536, -236, 550), density=0.6)
+# (the updraft's haze went with the updraft, 12-02 solo test)
 A.effect("drips", (-291, 478, -288, 541), density=0.3)
 A.effect("dust", (-252, 560, -234, 587), tone="#FFF2D0")  # motes in the shaft of daylight
 

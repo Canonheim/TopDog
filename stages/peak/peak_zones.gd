@@ -1091,10 +1091,20 @@ func _tick_bounce(c: Climber) -> void:
 		if vin < float(z.get("min_in", 0.6)):
 			continue
 		var hit := false
-		for body: RigidBody3D in c.bodies.values():
+		var touch := float(z.get("touch", -1.0))
+		for pname in c.bodies:
+			var body: RigidBody3D = c.bodies[pname]
 			var p := peak.local_of(Climber.pos2(body))
 			var s := (p - a).dot(along)
 			var d := (p - a).dot(n)
+			if touch >= 0.0:
+				# THE REAL SURFACE (12-02 solo test, Parker of a6's slag pan: "you get bounced before you even touch it"):
+				# a piece's own shape's nearest point to the line, not its centre 0.42 m out.
+				d = -c.reach_of(pname, Climber.xf2(body), -n) - peak.world_of(a).dot(n)
+				if s >= -0.15 and s <= a.distance_to(b2) + 0.15 and d > -0.5 and d < touch:
+					hit = true
+					break
+				continue
 			if s >= -0.15 and s <= a.distance_to(b2) + 0.15 and d > -0.35 and d < 0.42:
 				hit = true
 				break
@@ -1450,7 +1460,13 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 			row["seep_at"] = peak.clock + randf_range(0.35, 0.7)
 			var at := Peak.v2(row.def.at)
 			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
-				burst(at + Vector2(randf_range(-0.3, 0.3) * float(row.def.w), 0.15), "steam", 0.3)
+				if (row.def as Dictionary).has("mouth"):
+					# (a vent with a drawn mouth seeps from the mouth, at its depth: 12-02 solo test, a6's quench pipe puffed in
+					# front of the pipe, not out of it)
+					var mo: Array = row.def.mouth
+					burst(Vector2(float(mo[0]), float(mo[1])) + Vector2(randf_range(-0.25, 0.25) * float(row.def.w), 0.1), "steam", 0.3, Vector2.UP, float(mo[2]))
+				else:
+					burst(at + Vector2(randf_range(-0.3, 0.3) * float(row.def.w), 0.15), "steam", 0.3)
 
 
 static func _flat(c: Color, alpha: float) -> StandardMaterial3D:
@@ -2569,6 +2585,11 @@ func _geyser_fx(_a: Dictionary, z: Dictionary, root: Node3D) -> CPUParticles3D:
 	p.gravity = Vector3(0, -1.5, 0)
 	p.preprocess = 0.0
 	p.position = Vector3(float(z.at[0]), float(z.at[1]), 0.2)
+	if z.has("mouth"):
+		# THE VENT'S DRAWN MOUTH (12-02 solo test, Parker: "the steam ... should be coming out of the pipe, not from in front
+		# of it"): the blast rises from the pipe's own mouth at its depth; the column you ride is unchanged.
+		p.position = Vector3(float(z.mouth[0]), float(z.mouth[1]), float(z.mouth[2]))
+		p.emission_box_extents.z = 0.3
 	root.add_child(p)
 	return p
 

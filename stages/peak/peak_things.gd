@@ -722,6 +722,9 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		"bell": str(def.get("bell", "")), "bell_mover": str(def.get("bell_mover", "")), "root": root, "wide": float(def.get("wide", 0.0))})
 
 
+const SKELLY_TIM := preload("res://models/skeleton_knight.glb")
+
+
 ## One of the ones who tried: a climber built, posed by joint turns from the T-pose, and frozen.
 func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var c: Climber = ClimberScript.new()
@@ -729,7 +732,9 @@ func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	c.display_name = ""
 	root.add_child(c)
 	var at := peak.world_of(Peak.v2(def.at))
-	c.build(at, root, Game.KNIGHT if peak.game == null or peak.game.dress else null)
+	# (12-02 solo test, Parker: the ones who tried are Skelly Tim, the artist's skeleton (models/skeleton_knight.glb, the
+	# same 16 pieces as Golemheim's skelly_tim, on the house atlas), not a stone climber)
+	c.build(at, root, SKELLY_TIM if peak.game == null or peak.game.dress else null)
 	var s := c.body_scale
 	var angles: Dictionary = POSES.get(str(def.pose), POSES.stand)
 	var flip := bool(def.get("flip", false))
@@ -1002,6 +1007,15 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 			var up := clampf((0.45 - to_next) / 0.45, 0.0, 1.0) if to_next < 0.45 else 0.0
 			n.rotation.z = float(f[3]) + amp * up
 			continue
+		if str(how.how) == "turn":
+			_frame_turn(n, how)
+			continue
+		if str(how.how) == "link":
+			_frame_link(n, f, how)
+			continue
+		if str(how.how) == "pump":
+			_frame_pump(n, how)
+			continue
 		var m: Dictionary = movers.get(str(how.mover), {})
 		if m.is_empty():
 			continue
@@ -1030,18 +1044,191 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 				# bar: re-aimed between the two and stretched to the span, as the dress's rod() stretches it to its
 				# span at rest; part 1, the eye on the pin: turned with the bar; part 2, the eye on the tip: carried
 				# and turned with it.
-				var pin := Vector2(float(how.get("pin_x", 0.0)), float(how.get("pin_y", 0.0)))
+				# (12-02 solo test: the pin may ride a turning wheel, pin_hx/pin_hy/pin_per...: the rake wheel turns)
+				var pin0 := Vector2(float(how.get("pin_x", 0.0)), float(how.get("pin_y", 0.0)))
+				var pin := _pin_at(how, "pin_")
 				var tip0 := Vector2(float(how.get("tip_x", 0.0)), float(how.get("tip_y", 0.0)))
 				var tip := tip0 + off * sc
-				var turn := angle_difference((tip0 - pin).angle(), (tip - pin).angle())
+				var turn := angle_difference((tip0 - pin0).angle(), (tip - pin).angle())
 				n.rotation.z = float(f[3]) + turn
 				match int(how.get("part", 0)):
 					0:
 						var mid := (pin + tip) * 0.5
 						n.position = Vector3(mid.x, mid.y, (f[2] as Vector3).z)
-						n.scale.y = float(f[4]) * pin.distance_to(tip) / maxf(0.05, pin.distance_to(tip0))
+						n.scale.y = float(f[4]) * pin.distance_to(tip) / maxf(0.05, pin0.distance_to(tip0))
+					1:
+						n.position = Vector3(pin.x, pin.y, (f[2] as Vector3).z)
 					2:
 						n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
+
+
+## THE FORGE'S MACHINES TURN (12-02 solo test, Parker: "these background bellows should be pumping and the wheels should
+## be turning", "this gear should be spinning", "the gears in the background should be spinning"). A wheel turns at a
+## steady rate: its angle `ang0` + `dir` x a whole turn every `per` s, `ph` s into it (at clock = -ph it is as placed,
+## plus ang0). Keys carry a prefix: "" for the wheel itself (how "turn"), "a_"/"b_" for a rod's ends (how "link"),
+## "pin_" for a reach's pin. A wheel deco may name the one `node` of its model that turns (its bearing stays).
+func _wheel_angle(how: Dictionary, k: String) -> float:
+	var per := maxf(0.1, float(how.get(k + "per", 4.0)))
+	return float(how.get(k + "ang0", 0.0)) + float(how.get(k + "dir", 1.0)) * TAU * fposmod((peak.clock + float(how.get(k + "ph", 0.0))) / per, 1.0)
+
+
+## A pin where it is now: on a turning wheel (k + "per" > 0, about its hub k + "hx", k + "hy"), on the great bellows'
+## lug (k + "lug" > 0: how "pump"'s keys), or fixed where it was placed (k + "x", k + "y").
+func _pin_at(how: Dictionary, k: String) -> Vector2:
+	var p := Vector2(float(how.get(k + "x", 0.0)), float(how.get(k + "y", 0.0)))
+	if float(how.get(k + "per", 0.0)) > 0.0:
+		var hub := Vector2(float(how.get(k + "hx", p.x)), float(how.get(k + "hy", p.y)))
+		return hub + (p - hub).rotated(_wheel_angle(how, k))
+	if float(how.get(k + "lug", 0.0)) > 0.0:
+		return _pump_lug(how)
+	return p
+
+
+func _frame_turn(n: Node3D, how: Dictionary) -> void:
+	var part: Node3D = how.get("_n")
+	if part == null:
+		part = n
+		if str(how.get("node", "")) != "":
+			var c := n.find_child(str(how.node), true, false) as Node3D
+			if c != null:
+				part = c
+		how["_n"] = part
+		how["_r0"] = part.rotation.z
+	part.rotation.z = float(how._r0) + _wheel_angle(how, "")
+
+
+## A ROD BETWEEN TWO PINS THAT MOVE (how "link"): its ends a_ and b_ (see _pin_at). part 0 is the bar: put between the
+## two, turned and stretched to the span as the dress's rod() made it at rest; any other part is an eye at the fraction
+## `t` of the way from a to b, turned with the bar.
+func _frame_link(n: Node3D, f: Array, how: Dictionary) -> void:
+	var a0 := Vector2(float(how.get("a_x", 0.0)), float(how.get("a_y", 0.0)))
+	var b0 := Vector2(float(how.get("b_x", 0.0)), float(how.get("b_y", 0.0)))
+	var a := _pin_at(how, "a_")
+	var b := _pin_at(how, "b_")
+	n.rotation.z = float(f[3]) + angle_difference((b0 - a0).angle(), (b - a).angle())
+	var z := (f[2] as Vector3).z
+	if int(how.get("part", 0)) == 0:
+		var mid := (a + b) * 0.5
+		n.position = Vector3(mid.x, mid.y, z)
+		n.scale.y = float(f[4]) * a.distance_to(b) / maxf(0.05, a0.distance_to(b0))
+	else:
+		var p := a.lerp(b, float(how.get("t", 0.0)))
+		n.position = Vector3(p.x, p.y, z)
+
+
+## THE GREAT BELLOWS PUMPS (how "pump"): its top board swings about its hinge (pump_hx, pump_hy) so that its lug (b_x,
+## b_y at rest) stays one crank rod's length from the steam wheel's pin (the a_ keys, a wheel): the board's turn from
+## its rest, solved each frame (+ shuts it).
+func _pump_delta(how: Dictionary) -> float:
+	var h := Vector2(float(how.get("pump_hx", 0.0)), float(how.get("pump_hy", 0.0)))
+	var lug0 := Vector2(float(how.get("b_x", 0.0)), float(how.get("b_y", 0.0)))
+	var pin := _pin_at(how, "a_")
+	var ln := lug0.distance_to(Vector2(float(how.get("a_x", 0.0)), float(how.get("a_y", 0.0))))
+	var lo := -0.8
+	var hi := 0.8
+	var f_lo := (h + (lug0 - h).rotated(lo)).distance_to(pin) - ln
+	var f_hi := (h + (lug0 - h).rotated(hi)).distance_to(pin) - ln
+	if signf(f_lo) == signf(f_hi):
+		return lo if absf(f_lo) < absf(f_hi) else hi
+	for i in 24:
+		var mid := (lo + hi) * 0.5
+		var f_mid := (h + (lug0 - h).rotated(mid)).distance_to(pin) - ln
+		if signf(f_mid) == signf(f_lo):
+			lo = mid
+			f_lo = f_mid
+		else:
+			hi = mid
+	return (lo + hi) * 0.5
+
+
+func _pump_lug(how: Dictionary) -> Vector2:
+	var h := Vector2(float(how.get("pump_hx", 0.0)), float(how.get("pump_hy", 0.0)))
+	var lug0 := Vector2(float(how.get("b_x", 0.0)), float(how.get("b_y", 0.0)))
+	return h + (lug0 - h).rotated(_pump_delta(how))
+
+
+## The bellows' one mesh is given two blend shapes at its first frame, the board swung to the least and the most of its
+## stroke (one wheel turn sampled): the board turns whole about the hinge; the leather between the bottom board's top
+## (`pump_floor`, model y) and the board's underside turns by its share of the height; east of the hinge, the head
+## block and below the floor nothing moves. Each frame the solved turn sets the two weights.
+func _frame_pump(n: Node3D, how: Dictionary) -> void:
+	if not how.has("_mi"):
+		how["_mi"] = null
+		var mi := n.find_child("*", true, false) as MeshInstance3D
+		for c in n.find_children("*", "MeshInstance3D", true, false):
+			mi = c
+			break
+		if mi == null or not (mi.mesh is ArrayMesh):
+			return
+		var lo := INF
+		var hi := -INF
+		var per := maxf(0.1, float(how.get("a_per", 4.0)))
+		var keep := peak.clock
+		for i in 48:
+			peak.clock = keep + per * float(i) / 48.0
+			var d := _pump_delta(how)
+			lo = minf(lo, d)
+			hi = maxf(hi, d)
+		peak.clock = keep
+		var to_mesh := (n.global_transform.affine_inverse() * mi.global_transform).affine_inverse() * n.transform.affine_inverse()
+		var h3 := to_mesh * Vector3(float(how.get("pump_hx", 0.0)), float(how.get("pump_hy", 0.0)), 0.0)
+		var h := Vector2(h3.x, h3.y)
+		var floor_y := float(how.get("pump_floor", 0.45))
+		var slope := tan(deg_to_rad(float(how.get("pump_deg", 38.9))))
+		var src := mi.mesh as ArrayMesh
+		var out := ArrayMesh.new()
+		out.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+		out.add_blend_shape(&"shut")
+		out.add_blend_shape(&"open")
+		for si in src.get_surface_count():
+			var arr := src.surface_get_arrays(si)
+			var shapes: Array = []
+			for target in [lo, hi]:
+				var vs := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+				var ns: PackedVector3Array = (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate() if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+				var ts: PackedFloat32Array = (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).duplicate() if arr[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
+				for vi in vs.size():
+					var v := vs[vi]
+					if v.x >= h.x or v.y <= floor_y:
+						continue
+					var under := h.y + slope * (h.x - v.x) - 0.15  # (the board's underside at this x)
+					var k := clampf((v.y - floor_y) / maxf(0.05, under - floor_y), 0.0, 1.0)
+					var ang := float(target) * k
+					var p := Vector2(v.x, v.y) - h
+					p = p.rotated(ang) + h
+					vs[vi] = Vector3(p.x, p.y, v.z)
+					if vi < ns.size():
+						var nn := ns[vi]
+						var n2 := Vector2(nn.x, nn.y).rotated(ang)
+						ns[vi] = Vector3(n2.x, n2.y, nn.z)
+					if vi * 4 + 3 < ts.size():
+						var t2 := Vector2(ts[vi * 4], ts[vi * 4 + 1]).rotated(ang)
+						ts[vi * 4] = t2.x
+						ts[vi * 4 + 1] = t2.y
+				var bs: Array = []
+				bs.resize(Mesh.ARRAY_MAX)
+				bs[Mesh.ARRAY_VERTEX] = vs
+				if arr[Mesh.ARRAY_NORMAL] != null:
+					bs[Mesh.ARRAY_NORMAL] = ns
+				if arr[Mesh.ARRAY_TANGENT] != null:
+					bs[Mesh.ARRAY_TANGENT] = ts
+				shapes.append(bs)
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, shapes)
+			out.surface_set_material(si, src.surface_get_material(si))
+		mi.mesh = out
+		how["_mi"] = mi
+		how["_lo"] = lo
+		how["_hi"] = hi
+	var m: MeshInstance3D = how.get("_mi")
+	if m == null or not is_instance_valid(m):
+		return
+	var d := _pump_delta(how)
+	m.set_blend_shape_value(0, clampf(d / float(how._lo), 0.0, 1.0) if float(how._lo) < -0.001 else 0.0)
+	m.set_blend_shape_value(1, clampf(d / float(how._hi), 0.0, 1.0) if float(how._hi) > 0.001 else 0.0)
+	pumps += 1
+
+
+var pumps := 0  # (for the probes: frames the great bellows has pumped)
 
 
 ## THINGS THAT FILL AND BLOW (playtest three, note 191: the garden's pod bed, `jardin_pod_bed`). A deco whose follow
@@ -1660,13 +1847,22 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 		nearest = minf(nearest, peak.local_of(Climber.pos2(b)).distance_to(mid))
 	# The whole climber is thrown one way, away from the stick through its middle (thrown
 	# part by part, the parts either side of the stick cancelled each other out).
-	if nearest < BLAST_R:
+	# A LAUNCH STICK (12-02 solo test, Parker of 6.7: "a bunch of dynamite on the ground that you blow up to give yourself
+	# some upward momentum"): `lift` throws you up (a little sideways, away from it), at up to `power` m/s within `reach`
+	# m, and `ko` false never knocks you out.
+	var r := float(def.get("reach", BLAST_R))
+	if nearest < r:
 		var com := peak.local_of(c.centre_of_mass())
 		var away := (com - mid).normalized() if com.distance_to(mid) > 0.05 else Vector2.UP
-		var push := Vector3(away.x, away.y + 0.35, 0.0).normalized() * BLAST_V * (1.0 - nearest / BLAST_R)
+		var dir := Vector3(away.x, away.y + 0.35, 0.0).normalized()
+		if bool(def.get("lift", false)):
+			dir = Vector3(clampf(away.x, -1.0, 1.0) * 0.18, 1.0, 0.0).normalized()
+		var push := dir * float(def.get("power", BLAST_V)) * (1.0 - nearest / r)
 		for b: RigidBody3D in c.bodies.values():
+			if bool(def.get("lift", false)):
+				b.linear_velocity.y = maxf(b.linear_velocity.y, 0.0)  # (falling onto it doesn't eat the throw)
 			b.linear_velocity += push
-	if nearest < BLAST_KO and c.knockout_left <= 0.0:
+	if bool(def.get("ko", true)) and nearest < BLAST_KO and c.knockout_left <= 0.0:
 		_ko_wait = 2.5
 		c.knock_out()
 		peak.audio.play("knock_out_bonk", mid, 3.0)
@@ -3024,7 +3220,7 @@ func _hang_rung(h: Dictionary, on: bool) -> bool:
 ## (a2's catwalk breaks into aguas_catwalk_shard, note 175; a9's ice into glaciar_ice_shard.)
 const CHUNK_BY_SKIN := [["forja_chockstone", "forja_chalk_shard"], ["gruta_crazed_plate", "gruta_crazed_shard"],
 	["templo_bridge_slab", "templo_stone_shard"], ["templo_peg_cracked", "templo_stone_shard"],
-	["aguas_catwalk_rotten", "aguas_catwalk_shard"]]
+	["aguas_catwalk_rotten", "aguas_catwalk_shard"], ["forja_crack_steps", "forja_chalk_shard"]]  # (the crack steps, rotten 12-02: the chalk's piece stands in until their own basalt piece is made)
 const CHUNK_BY_KIND := {"a1:rotten": "rotten_wood_shard", "a2:rusty": "aguas_catwalk_shard"}
 const CHUNK_BY_AREA := {"a9": "glaciar_ice_shard"}
 var _chunk_boxes := {}  # stem -> its model's own box, measured once

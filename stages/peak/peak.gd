@@ -713,7 +713,7 @@ func _wear_skins(root: Node3D) -> void:
 		var best_d := 3.0
 		for n in root.get_children():
 			if n is Node3D and not taken.has(n) and str((n as Node).get_meta("deco", "")) == str(row[1]):
-				var d := Vector2((n as Node3D).position.x, (n as Node3D).position.y).distance_to(row[2])
+				var d := ((n as Node).get_meta("skin_at", Vector2((n as Node3D).position.x, (n as Node3D).position.y)) as Vector2).distance_to(row[2])
 				if d < best_d:
 					best_d = d
 					best = n
@@ -1024,9 +1024,15 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 		_cut_at(n, 1, float(d.cut_below))
 	if d.has("cut_west") and not n.has_meta("standin"):
 		_cut_at(n, 0, float(d.cut_west))
+	if d.has("cut_east") and not n.has_meta("standin"):
+		_cut_at(n, 0, float(d.cut_east), true)
+	if d.has("skin_at"):
+		n.set_meta("skin_at", Vector2(float(d.skin_at[0]), float(d.skin_at[1])))  # (which held piece wears it, when two share a place)
 	if d.has("cut_notch") and not n.has_meta("standin"):
 		_cut_notch(n, float(d.cut_notch[0]), float(d.cut_notch[1]))
 	n.name = str(d.model)
+	if d.has("glow") and not n.has_meta("standin"):
+		_glow_cracks(n, d.glow)
 	if d.has("tint") and not n.has_meta("standin"):
 		# A PLACEMENT'S OWN TINT (`tint`: a colour the model's colours are multiplied by; Parker 12-02, a6's cool bosses:
 		# one stone, each boss a hair cooler or warmer so all three read neutral in their own light)
@@ -1051,7 +1057,8 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 ## at its west end the same way, closed with a flat end (the station tunnel's last bed slab,
 ## dsc_bed_d, made level to the old end of the line, cut where the moved line drops away).
 ## axis: 1 keeps what is at or above the height, 0 what is at or east of the x.
-func _cut_at(n: Node3D, axis: int, cut: float) -> void:
+func _cut_at(n: Node3D, axis: int, cut: float, keep_below := false) -> void:
+	var sgn := -1.0 if keep_below else 1.0  # (keep_below: keep the side under the cut, `cut_east`, 12-02)
 	var found: Array = n.find_children("*", "MeshInstance3D", true, false)
 	if n is MeshInstance3D:
 		found.append(n)
@@ -1096,8 +1103,8 @@ func _cut_at(n: Node3D, axis: int, cut: float) -> void:
 				for j in 3:
 					var a: Array = poly[j]
 					var b: Array = poly[(j + 1) % 3]
-					var da := (a[0] as Vector3)[axis] - cut
-					var db := (b[0] as Vector3)[axis] - cut
+					var da := ((a[0] as Vector3)[axis] - cut) * sgn
+					var db := ((b[0] as Vector3)[axis] - cut) * sgn
 					if da >= 0.0:
 						kept.append(a)
 					if (da >= 0.0) != (db >= 0.0):
@@ -1136,7 +1143,7 @@ func _cut_at(n: Node3D, axis: int, cut: float) -> void:
 				var cv := PackedVector3Array()
 				var cn := PackedVector3Array()
 				var cu := PackedVector2Array()
-				var out_n := Vector3.DOWN if axis == 1 else Vector3.LEFT
+				var out_n := (Vector3.DOWN if axis == 1 else Vector3.LEFT) * sgn
 				var down := (xf.basis.transposed() * out_n).normalized()
 				for j in range(1, hull.size() - 2):
 					for tri: Array in [[0, j, j + 1], [0, j + 1, j]]:
@@ -1862,3 +1869,86 @@ static func has_save() -> bool:
 static func summited() -> bool:
 	var cf := ConfigFile.new()
 	return cf.load(SAVE_PATH) == OK and int(cf.get_value("peak", "summits", 0)) > 0
+
+
+## THE MELT GLOWS (12-02 solo test, Parker of a6's slag pan: "add some glowing red pulsing in the cracks so it looks
+## hotter"): a deco's `glow` {"cols": [the model's colours that glow], "color", "period", "lo", "hi"} lays a thin
+## additive red skin over just those faces (found by their atlas colour), pulsing in a wave along the pan. The crust's
+## plates still cover it: it shows only in the cracks and pools.
+static var _atlas_img: Image = null
+const GLOW_SHADER := """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform vec4 glow : source_color = vec4(1.0, 0.18, 0.06, 1.0);
+uniform float period = 2.4;
+uniform float lo = 0.25;
+uniform float hi = 0.9;
+varying float wx;
+void vertex() { wx = (MODEL_MATRIX * vec4(VERTEX, 1.0)).x; }
+void fragment() {
+	float t = 0.5 + 0.5 * sin(TIME * 6.2832 / period - wx * 0.8);
+	ALBEDO = glow.rgb * mix(lo, hi, t * t);
+}
+"""
+
+
+func _glow_cracks(n: Node3D, g: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if _atlas_img == null:
+		_atlas_img = CelPass.ATLAS.get_image()
+		if _atlas_img.is_compressed():
+			_atlas_img.decompress()
+		_atlas_img.convert(Image.FORMAT_RGB8)
+	var w := _atlas_img.get_width()
+	var h := _atlas_img.get_height()
+	var cols: Array = []
+	for c in g.get("cols", []):
+		cols.append(Color(str(c)))
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = GLOW_SHADER
+	mat.shader = sh
+	mat.set_shader_parameter("glow", Color(str(g.get("color", "#FF2E10"))))
+	mat.set_shader_parameter("period", float(g.get("period", 2.4)))
+	mat.set_shader_parameter("lo", float(g.get("lo", 0.25)))
+	mat.set_shader_parameter("hi", float(g.get("hi", 0.9)))
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var any := false
+		for si in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+			var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			if uvs.is_empty():
+				continue
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var count := idx.size() if not idx.is_empty() else vs.size()
+			for t in range(0, count - 2, 3):
+				var i0 := idx[t] if not idx.is_empty() else t
+				var uv := uvs[i0]
+				var c := _atlas_img.get_pixel(clampi(int(uv.x * w), 0, w - 1), clampi(int(uv.y * h), 0, h - 1))
+				var hit := false
+				for want: Color in cols:
+					if absf(c.r - want.r) < 0.03 and absf(c.g - want.g) < 0.03 and absf(c.b - want.b) < 0.03:
+						hit = true
+						break
+				if not hit:
+					continue
+				for k in 3:
+					var vi := idx[t + k] if not idx.is_empty() else t + k
+					var nn := ns[vi] if vi < ns.size() else Vector3.UP
+					st.add_vertex(vs[vi] + nn * 0.004)
+				any = true
+		if not any:
+			continue
+		var gm := MeshInstance3D.new()
+		gm.name = "Glow"
+		gm.mesh = st.commit()
+		gm.material_override = mat
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(gm)
+

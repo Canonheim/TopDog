@@ -666,14 +666,19 @@ class Area:
             z["gust"] = gust
         self.zones.append(z)
 
-    def geyser(self, x, y, w, height, speed, period, on=1.0, phase=0.0, warn=1.0):
+    def geyser(self, x, y, w, height, speed, period, on=1.0, phase=0.0, warn=1.0, mouth=None):
         """A vent at (x, y), w wide. Every `period` s it blows for `on` s: a climber in the
-        column (up to `height`) is carried up at up to `speed` m/s. It gurgles `warn` s before."""
-        self.zones.append({"type": "geyser", "at": _pt((x, y)), "w": _f(w), "height": _f(height), "speed": _f(speed),
-                           "period": _f(period), "on": _f(on), "phase": _f(phase), "warn": _f(warn)})
+        column (up to `height`) is carried up at up to `speed` m/s. It gurgles `warn` s before.
+        mouth=(x, y, z): where its steam is drawn from (a pipe's mouth behind the play plane);
+        the column is unchanged."""
+        z = {"type": "geyser", "at": _pt((x, y)), "w": _f(w), "height": _f(height), "speed": _f(speed),
+             "period": _f(period), "on": _f(on), "phase": _f(phase), "warn": _f(warn)}
+        if mouth is not None:
+            z["mouth"] = [_f(v) for v in mouth]
+        self.zones.append(z)
 
     def bounce(self, p0, p1, power, look="cap", min_in=0.6, gain=0.0, ko=False, throw=None, model=None, model_scale=1.0,
-               squash=None):
+               squash=None, touch=None):
         """A springy surface from p0 to p1 (a mushroom cap's top, a ring rope). It throws
         whatever hits it off along its normal (the LEFT of p0 -> p1) at `power` m/s, plus
         `gain` x the speed it was hit with. Not solid by itself: lay it on a solid for a cap.
@@ -683,6 +688,8 @@ class Area:
         squashes and springs when hit, as Del Mar's floats do. look "ring" boings like one."""
         z = {"type": "bounce", "a": _pt(p0), "b": _pt(p1), "power": _f(power), "look": look,
              "min_in": _f(min_in), "gain": _f(gain), "ko": bool(ko)}
+        if touch is not None:
+            z["touch"] = _f(touch)  # (it fires when a piece's own shape is within `touch` m of the line, not its centre 0.42 m)
         if throw is not None:
             z["throw"] = _pt(throw)
         if model:
@@ -1039,7 +1046,7 @@ class Area:
                     best, bd = d, dd
         assert best is not None, ("follow: no deco", model, near)
         best["follow"] = {"mover": mover or "", "how": how, "r": _f(r)}
-        best["follow"].update({k: _f(v) for k, v in params.items()})  # (scale, rise, span, len, period, count, lift)
+        best["follow"].update({k: (v if isinstance(v, str) else _f(v)) for k, v in params.items()})  # (scale, rise, span, len, period, count, lift)
         return best
 
     def deco(self, model, x, y, z=-0.8, rot=0.0, scale=1.0, size=None, tone=None, flip=False, skin=False, tint=None):

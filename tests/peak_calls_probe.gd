@@ -8,7 +8,9 @@ extends Node
 ##            pleats' top on the board and their foot on the sole.
 ##   strike   each drop hammer strikes once a cycle (PeakThings.strikes).
 ##   rakes    the three rake handles: each bar's middle between its pin and its raft's eye, the raft's eye carried.
-##   statues  a6's two statues carved: every piece on the one material in one stone, none in the climber's colours.
+##   statues  (12-02 solo test) a6 has no statues; every other is Skelly Tim (models/skeleton_knight.glb).
+##   machines (12-02 solo test) the forge's wheels turn, the great bellows pumps, the coupling rod stays one length,
+##            the crank rod's end stays on the bellows' lug.
 ##   tint     a6's cool boss 1 carries its placement's tint (boss 3's was dropped after the w9 frames).
 ## Each part prints PROBE lines and a verdict line "PROBE <part>: PASS|FAIL ...".
 var pk: Peak
@@ -30,7 +32,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.get_slice("=", 1)
-	for part in ["chunks", "bellows", "strike", "rakes", "statues", "tint"]:
+	for part in ["chunks", "bellows", "strike", "rakes", "statues", "tint", "machines"]:
 		if only == "" or part in only.split(","):
 			await call("_" + part)
 	print("PROBE RESULT fails=%d" % fails)
@@ -136,7 +138,7 @@ func _rakes() -> void:
 		var node: Node3D = f[0]
 		var m := _mover(str(how.mover))
 		var off: Vector2 = m.offset
-		var pin := Vector2(float(how.pin_x), float(how.pin_y))
+		var pin: Vector2 = pk.things._pin_at(how, "pin_")  # (12-02: the pin goes round with the rake wheel)
 		var tip := Vector2(float(how.tip_x), float(how.tip_y)) + off
 		var p := Vector2(node.position.x, node.position.y)
 		var want := (pin + tip) * 0.5 if int(how.part) == 0 else (pin if int(how.part) == 1 else tip)
@@ -147,23 +149,73 @@ func _rakes() -> void:
 
 
 func _statues() -> void:
-	var ok := true
+	var in_a6 := 0
+	var skelly := 0
 	var n := 0
 	for c: Climber in pk.things.statues:
-		var at := pk.local_of(Climber.pos2(c.bodies["pelvis"]))
-		if at.y < 470.0 or at.y > 600.0:
-			continue
 		n += 1
-		var bad := 0
-		var all := 0
+		var at := pk.local_of(Climber.pos2(c.bodies["pelvis"]))
+		if at.y > 470.0 and at.y < 600.0 and at.x < -225.0:
+			in_a6 += 1
+		var paths := {}
 		for b in c.bodies.values():
 			for mi in (b as Node).find_children("*", "MeshInstance3D", true, false):
-				all += 1
-				if (mi as MeshInstance3D).material_override != CelPass.one():
-					bad += 1
-		print("PROBE statues  a6 statue at %s: %d of %d pieces not carved" % [at, bad, all])
-		ok = ok and bad == 0 and all > 0
-	verdict("statues", ok and n == 2, "%d a6 statues" % n)
+				var m := (mi as MeshInstance3D).mesh
+				if m != null:
+					paths[m.resource_path.get_slice("::", 0)] = true
+		var is_skelly := paths.has("res://models/skeleton_knight.glb")
+		if is_skelly:
+			skelly += 1
+		print("PROBE statues  at %s: %s" % [at, paths.keys()])
+	verdict("statues", in_a6 == 0 and n > 0 and skelly == n, "%d statues, %d Skelly Tim, %d in a6" % [n, skelly, in_a6])
+
+
+func _machines() -> void:
+	pk.things.set_area_active("a6", true)
+	var turns: Array = []
+	var links: Array = []
+	var pumps := 0
+	for f: Array in pk.things.followers:
+		var how: Dictionary = f[1]
+		match str(how.how):
+			"turn":
+				turns.append(f)
+			"link":
+				links.append(f)
+			"pump":
+				pumps += 1
+	var rot0 := {}
+	for f in turns:
+		var part: Node3D = (f[1] as Dictionary).get("_n", f[0])
+		rot0[f] = part.rotation.z
+	var len0 := {}
+	for f in links:
+		if int((f[1] as Dictionary).get("part", 0)) == 0:
+			len0[f] = (f[0] as Node3D).scale.y
+	var pumped: int = pk.things.pumps
+	await step(int(1.3 * hz))
+	var moved := 0
+	for f in turns:
+		var part: Node3D = (f[1] as Dictionary).get("_n", f[0])
+		if absf(angle_difference(float(rot0[f]), part.rotation.z)) > 0.05:
+			moved += 1
+	print("PROBE machines  %d wheels, %d turned in 1.3 s; %d pump, %d pumping frames" % [turns.size(), moved, pumps, pk.things.pumps - pumped])
+	var ok := turns.size() == 8 and moved == 8 and pumps == 1 and pk.things.pumps - pumped > 10
+	# the coupling rod (both ends on cam cranks set alike) keeps its length; every bar's ends on its pins
+	for f in links:
+		var how: Dictionary = f[1]
+		var a: Vector2 = pk.things._pin_at(how, "a_")
+		var b: Vector2 = pk.things._pin_at(how, "b_")
+		var n: Node3D = f[0]
+		var p := Vector2(n.position.x, n.position.y)
+		var want := (a + b) * 0.5 if int(how.get("part", 0)) == 0 else a.lerp(b, float(how.get("t", 0.0)))
+		if p.distance_to(want) > 0.01:
+			print("PROBE machines  a rod piece off its pins by %.3f m" % p.distance_to(want))
+			ok = false
+		if int(how.get("part", 0)) == 0 and float(how.get("a_x", 0.0)) == -269.5:
+			print("PROBE machines  coupling rod length x%.4f of its rest" % (n.scale.y / float(len0.get(f, n.scale.y))))
+			ok = ok and absf(n.scale.y / float(len0.get(f, n.scale.y)) - 1.0) < 0.002
+	verdict("machines", ok, "%d rod pieces" % links.size())
 
 
 func _tint() -> void:
