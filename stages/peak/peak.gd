@@ -509,7 +509,9 @@ func _build_area(a: Dictionary, dress := true) -> void:
 				sb.set_meta("peak_tag", str(s.tag))
 				zones.tag(str(s.tag), sb)
 			if hold != null:
-				if str((hold as Dictionary).get("type", "")) == "crumble" and CRACK_INK.has(kind):
+				# (12-03, a7 art pass: not on the dead tree's breaking branches: their skins draw their own rot and split,
+				# and the strokes, on the beam's front face, stood a metre in front of the thin bough)
+				if str((hold as Dictionary).get("type", "")) == "crumble" and CRACK_INK.has(kind) and not str(s.get("skin", "")).begins_with("riscos_branch_break"):
 					_crack(sb, piece, pts, vz1, kind, rng, s.has("skin"))
 				things.add_hold(sb, hold, piece, kind_color(a, kind), tone(a, "slick"), a)
 			continue
