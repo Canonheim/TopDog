@@ -68,7 +68,9 @@ DOOR = [(-152.0, -12.9), (-148.0, -12.9), (-148.0, -7.5), (-152.0, -7.5)]  # thr
 # chamber's west wall. And the chimney the cave-in's rocks fall out of (page 1.10), carved up
 # out of the shaft's top where nobody can reach it.
 FROG_CAVE = [(-248.0, -27.5), (-248.0, -25.4), (-249.2, -25.4), (-249.2, -24.8), (-253.4, -24.8), (-253.4, -27.5)]
-CHIMNEY = [(-221.3, 76.9), (-219.3, 76.9), (-219.5, 81.2), (-221.0, 81.2)]
+# (Taller, to 84, note 155: the rocks are born at its top, out of every view, and come down out of it. The mass's skin
+# is cut through its whole depth up to 84, a thin front lip above 82.5.)
+CHIMNEY = [(-221.3, 76.9), (-219.3, 76.9), (-219.5, 81.2), (-219.6, 84.0), (-221.1, 84.0), (-221.0, 81.2)]
 SLOT = [(FALL_X0, 86.0), (FALL_X1, 86.0), (FALL_X1, 90.0), (FALL_X0, 90.0)]  # the fall comes in here
 EXIT = [(-236.0, 86.0), (-232.0, 86.0), (-232.0, 90.0), (-236.0, 90.0)]  # the dry shaft out, to A2
 # A2's lip ledge (grip, top y 90, x -232..-226) lies on this roof. The roof is rebated 0.6 m
@@ -88,7 +90,11 @@ def carve():
     main = unary_union([Polygon(CHAMBER).difference(Polygon(PILLAR))] +
                        [Polygon(p) for p in (GALLERY, SHAFT, UPPER, DRIFT, FROG_CAVE, CHIMNEY)])
     assert main.geom_type == "Polygon", "the air is in pieces"
-    hull = unary_union([main.buffer(THICK, join_style=2)] + [Polygon(p) for p in FILLS])
+    # (The rock's outer edge is the air's WITHOUT the chimney, which is still cut as air (note 155): thickened round the
+    # taller chute it pushed rock up to 88, outside the mass's skin, and the old one already rose to 85.2 over it.)
+    hull_air = unary_union([Polygon(CHAMBER).difference(Polygon(PILLAR))] +
+                           [Polygon(p) for p in (GALLERY, SHAFT, UPPER, DRIFT, FROG_CAVE)])
+    hull = unary_union([hull_air.buffer(THICK, join_style=2)] + [Polygon(p) for p in FILLS])
     hull = Polygon(hull.exterior)  # no pockets inside the rock
     rock = hull.difference(unary_union([main] + [Polygon(p) for p in (DOOR, SLOT, EXIT, LIP_REBATE)]))
     xs = sorted({round(x, 3) for g in getattr(rock, "geoms", [rock])
@@ -166,7 +172,9 @@ A.wind((FALL_X0, -22.0, FALL_X1, 90.0), (0.0, -6.0))
 # Out, MINE_PASS F-C11, 11-18: the falls' own spray and the drips carry the wet.)
 
 # The walk of shame: a grip incline with sleepers, from the landing stage up to the gallery.
-A.patch((-175.8, -12.64), (-189.4, -30.1), "rock", t=0.7)
+# (Its front 2 cm back, z 1.18: the landing stage and three of the sleepers overlap it on screen, and their fronts and its
+# front were one plane at z 1.2: the sweeps' ZFIGHT, 11-29.)
+A.patch((-175.8, -12.64), (-189.4, -30.1), "rock", t=0.7, z=(-1.18, 1.18))
 for y in (-14.8, -17.0, -19.2, -21.4, -23.6, -25.8):
     x = -176.0 - (-12.9 - y) / 1.2833
     A.box(x - 0.25, y + 0.42, 1.1, 0.3, "wood")
@@ -188,7 +196,7 @@ for x in (-228.5, -219.0, -211.0, -194.5):
 # of the fitted kit's pale caps, solid 47's skin once landed. Origin the middle of the solid's foot.
 A.ledge(-148.0, -155.5, -12.6, "rock", t=0.5, **_cope("mina_gallery_floor"))  # (it runs through the door frame to meet A0's floor)
 if _cope("mina_gallery_floor"):
-    A.deco("mina_gallery_floor", -151.75, -13.1, z=0.0, size=(7.5, 0.673, 2.96), tone="rock2", skin=True)
+    A.deco("mina_gallery_floor", -151.738, -13.1, z=0.0, size=(7.5, 0.673, 2.96), tone="rock2", skin=True)  # (1.2 cm east: its west end and the lining's bay shared x -155.5, sweeps 11-29)
 A.ledge(-165.5, -176.0, -12.6, "rock", t=0.5)
 A.ledge(-160.0, -162.0, -16.9, "rock", t=0.5)  # the pit's bottom
 BEAM_Y = -10.6
@@ -281,6 +289,8 @@ A.ledge(-199.8, -191.9, 26.2, "plank", t=0.3)  # the station deck. It stops 2.1 
 # the back-stay, in one piece. (It took the place of the two flat cards painted in the back wall's grey:
 # the gallows and the broken back boards. Dark, flat and broad stays this mine's word for "behind you,
 # not for hands": no rungs, no lattice, no line.)
+# (The two lines are back, note 150, 11-29, Parker: "there is not a rope on this pulley, there should be one": dark wire
+# rope in the hoistway's back tone at z -1.56, drawn only, off the sheave to each weight; a1_dress.)
 # (Thrown out: three stacked station_scaffold models, which in the game were a bright
 # orange cross-braced tower in the colour of every timber you hold, a climbing frame; and
 # the gallows alone, which left the bucket and the counterweight afloat in the dark.)
@@ -318,7 +328,7 @@ A.challenge("1.6", "Vetas de Lodo", (-198.0, 26.2), 2, "B", moves=[
 # rib of the back wall: put a hand up and take it. The cart is the only way to the chain.
 # Up the chain, then ring to ring, to the underside of Las Vigas's first beam.
 # The stub's deck stays solid to x -213.2 (Parker 11-12, note 6).
-A.ledge(-213.2, -208.5, 40.0, "wood", t=0.4)
+A.ledge(-213.2, -208.9, 40.0, "wood", t=0.4)  # (it ends where the pillar's top begins: it ran 0.4 m on under it, both tops at 40.0, sweeps 11-29)
 # The road: the rail from the stub's end (-213.2, 40.0) over a crest of 2.2 m radius, down
 # at 72 degrees, round a dip of 2.5 m radius whose lowest point is (-220.51, 28.0), and up
 # at 45 degrees to the lip (-223.0, 29.45): the page's own line (_road in a1_areas.py).
@@ -425,8 +435,10 @@ A.ledge(-237.2, -232.2, 52.45, "plank", t=0.2)
 A.ledge(-237.2, -232.2, 52.25, "wet", t=0.1)  # its underside slick too (Parker's drawing; note 103)
 _w = A.wheel("polea_grande", WHEEL, 3.0, -3.0, spokes=6, kind="wood", rim=0.18, model="winding_wheel")
 _w["model_scale"] = 6.0 / 3.2  # (the Carpenter's wheel is 3.2 across; this one is 6)
-A.ledge(-230.6, -229.6, 57.4, "plank", t=0.4)  # the porch, half a metre clear of the rim
-A.ledge(-230.0, -218.5, 57.4, "rock", t=0.5)  # the upper gallery's floor
+# (Note 153, 11-29: the porch ran 0.4 m on under the gallery's rock floor, both tops at 57.4 and one front face, and the
+# strip flickered orange by the ore crate. It ends where the floor begins now: no two faces in one place.)
+A.ledge(-230.6, -230.012, 57.4, "plank", t=0.4)  # the porch, half a metre clear of the rim
+A.ledge(-230.012, -218.5, 57.4, "rock", t=0.5)  # the upper gallery's floor (1.2 cm proud of the upper works' west face at -230: one plane, sweeps 11-29)
 # The awning: a slick roof over the wheel. Whoever comes off La Cortina lands on it and is
 # slid west off its tip (x -237.8) into the fall, and so to the Sump.
 # (MINE_PASS C7b, 11-18: a plank roof, 0.15 thick, with an eave lip hanging 0.45 at its tip, in place of the 0.55 slab;
@@ -468,19 +480,27 @@ for side, top, length in STUBS:
 ROCK_GAPS = [4.6, 0.4, 5.5, 2.2, 3.8, 3.8, 2.2, 5.0, 0.4, 5.1, 3.0, 3.0]
 ROCK_ORDER = "ABAABABAABAB"  # A is the west source (was every 4.0 s), B the east (every 5.6 s)
 _rock_times, _rock_loop = Area.rhythm(ROCK_GAPS, ROCK_ORDER)
+# BORN AT THE CHUTE'S TOP (note 155, Parker 11-28: "rocks are still not falling out of the chute above, they just spawn
+# below it"). They were made at 76.3, 0.6 m under the chute's foot, at rest, in plain view. Now at 83.3, in the taller
+# chute, out of every view; the 7 m more of fall takes 1.6 s at a rock's gravity (5.4 m/s2), so every drop is 1.6 s
+# earlier and each still passes the chute's mouth on its old beat (Parker's written pattern, 11-12, kept).
+ROCK_BORN_Y, ROCK_EARLY = 83.3, 1.6
+_rock_times = {k: sorted(round((t - ROCK_EARLY) % _rock_loop, 3) for t in v) for k, v in _rock_times.items()}
 # ("make the hitbox on the boulder here a little smaller": a knock-out was the rock's
 # middle within 0.74 m of your head, chest or hips; now 0.60.)
 # life: a rock leaves by the board below, never by the clock. 12 s is only the net under
 # one that somehow never got there (it breaks up where it lies).
-A.spawner("rock", (-220.4, 76.3), times=_rock_times["A"], loop=_rock_loop, r=0.42, life=12.0, warn=1.2, hit=0.6)
-A.spawner("rock", (-220.2, 76.3), times=_rock_times["B"], loop=_rock_loop, r=0.42, life=12.0, warn=1.2, hit=0.6)
+A.spawner("rock", (-220.4, ROCK_BORN_Y), times=_rock_times["A"], loop=_rock_loop, r=0.42, life=12.0, warn=1.2, hit=0.6)
+A.spawner("rock", (-220.2, ROCK_BORN_Y), times=_rock_times["B"], loop=_rock_loop, r=0.42, life=12.0, warn=1.2, hit=0.6)
 # THE BOARD THEY LEAVE BY ("the rocks shouldnt despawn, they should bounce into the
 # background off a little messed up board"): a snapped catwalk board at the fallen beam's
-# foot, propped on a heap of rubble. A rock coming off the beam runs onto it and is thrown
-# up and back, into the dark behind the gallery; it drops out of sight behind the
-# gallery's own floor and is gone there (the floor's top is y 57.4, the rock under it 2 m
-# deep). They used to blink out 3 s after they fell, wherever they were.
-A.board((-223.25, 57.47), (-224.6, 58.03), p2=(-225.15, 57.93), throw=(-1.4, 5.2, -3.3), depth=-2.3, gone=56.5)
+# foot, propped on a heap of rubble. They used to blink out 3 s after they fell, wherever they were.
+# UP AND OVER THE PILE (note 152, Parker 11-28: "the rocks here can just bounce straight up and over the pile of rubble
+# then back behind it"). It threw them west, up at the gallery where you stand, to drop behind its floor (gone 56.5). Now
+# each goes straight up off the board, about 5.9 m (to about 63.9, over the heap's top at about 62.9) in about 1.5 s,
+# drifting 3.4 m east to come down over the heap's middle (x about -220.9), 2.3 m back (just in front of the shaft's
+# lining at -2.55), and is gone under 60.0, where the heap hides it. (A rock's gravity is 0.55 of the engine's, 5.4 m/s2.)
+A.board((-223.25, 57.47), (-224.6, 58.03), p2=(-225.15, 57.93), throw=(2.3, 8.0, -3.3), depth=-2.3, gone=60.0)
 if not _cope("mina_derrumbe_foot"):  # (the board rests on the foot's own prop once it lands)
     A.deco("rubble_pile", -224.55, 57.4, z=0.1, size=(1.1, 0.58, 0.36), tone="rock2")  # its prop (the size sets its scale)
 A.effect("dust", (-222.1, 61.0, -218.5, 77.0), density=0.5)
@@ -489,7 +509,7 @@ A.effect("dust", (-222.1, 61.0, -218.5, 77.0), density=0.5)
 # path, rotten sleepers, ore heaps, a broken lip over the shaft. Origin the middle of the solid's foot.
 A.ledge(-230.0, -222.1, 72.0, "rock", t=0.5, **_cope("mina_drift_floor"))  # the top drift
 if _cope("mina_drift_floor"):
-    A.deco("mina_drift_floor", -226.05, 71.5, z=0.0, size=(7.9, 0.635, 3.82), tone="rock2", skin=True)
+    A.deco("mina_drift_floor", -226.038, 71.5, z=0.0, size=(7.9, 0.635, 3.82), tone="rock2", skin=True)  # (1.2 cm east: its west end and the works body's shared x -230, sweeps 11-29)
 A.ledge(-233.2, -229.6, 72.0, "plank", t=0.35)  # its balcony into the throat
 A.challenge("1.10", "El Derrumbe", (-225.5, 57.4), 3, "B", moves=[
     ["reach", [-218.9, 61.4], [-219.25, 63.0]], ["reach", [-219.25, 63.0], [-219.25, 64.3]],
@@ -541,6 +561,12 @@ STAPLE_LOOK = {
 for side in (0, 1):
     _top = (_col_x(DRIP_TOP_Y, side), DRIP_TOP_Y)
     A.drips(_top, (_col_x(DRIP_FOOT_Y, side), DRIP_FOOT_Y), speed=DRIP_SPEED, gap=DRIP_GAP, phase=3.5 * side)
+    # THE METABALL DRIP (note 157, Parker 11-28: "lets use some metaballs like the fire but to make it a water ball dripping
+    # down"; the engine's 33423fc8): each drop gathers as a bead under a staple, pinches off, falls and splats on the next
+    # bar as its hold goes wet, on the same clock. `stops` are the staples' points on this line. (Written already moved
+    # by MOVE: peaklib's end_shift does not move a zone's `stops`. If it ever does, drop the + MOVE here.)
+    A.zones[-1]["stops"] = [[round(_col_x(ROW0_Y + ROW_DY * r, side) + MOVE[0], 3), round(ROW0_Y + ROW_DY * r + MOVE[1], 3)]
+                            for r in range(ROWS)]
     for r in range(ROWS):
         y = ROW0_Y + ROW_DY * r
         x = _col_x(y, side)
@@ -564,14 +590,9 @@ cortina_moves.append(["reach", [round(CORTINA[-1][1], 2), CORTINA[-1][2]], [-232
 # (MINE_PASS F-C5: moved under La Esclusa, its east 3.5 m ran on under the section's rock in a 0.3 m slot. Trimmed to
 # the alcove, x -291 .. -288 after the move.)
 A.ledge(-232.0, -229.0, 89.7, "rock", t=0.5, **_cope("esclusa_coping_alcove"))  # the alcove's floor at La Cortina's top (was the roof's grip under A2's lip ledge)
-# A ROPE FROM THE TOP, TO HALF WAY (Parker 11-12: "make a rope hanging about half way down
-# this challenge", and of a short rope in the middle or a long one from the lip: "b").
-# It hangs from an iron bracket under the lip, a hand east of the east column, 8 m long:
-# its tail is by rows 6 and 7. From there the upper half can be climbed on the rope, which
-# never gets wet, and the lip is a short step from its top.
-ROPE_X = -232.42
-A.box(ROPE_X + 0.2, 89.52, 0.5, 0.12, "iron")   # the bracket, out of the shaft's east wall
-A.rope("cuerda_cortina", (ROPE_X, 89.4), 8.0, kind="rope", look="hemp")  # (laid hemp, not a thin pole: the reviewer's q28)
+# (The rope from the top to half way, 11-12, and its iron bracket under the lip are out: note 156, Parker 11-28, "get rid
+# of this rope". The upper half is wet staples all the way again, the five dry rests among them; the lint's line was
+# always up the staples.)
 A.challenge("1.11", "La Cortina", (-231.4, 72.0), 3, "A", moves=cortina_moves)
 # A LIFE RING AT THE FOOT OF THE WET SLAB (Parker 11-12: "add a bouncy lifesaver here that
 # lunches you back at least to the ledge on the right"). Whoever comes off the balcony or
@@ -640,7 +661,13 @@ A.decos[:] = [d for d in A.decos if not (abs(d["at"][0] + 237.025) < 0.4 and d["
 # (a1_dress item 9: the water wheel behind La Polea Grande turns with the winding wheel; the
 # pulley over the hoistway turns, stops and turns back with the lift's counterweight)
 A.follow("water_wheel", (-234.2, 57.4), "polea_grande", "spin")
-A.follow("pulley", (-188.95, 31.4), "cubo_peso", "roll", r=0.4)
+# (note 150: the sheave rolls at the line's own radius, so it turns exactly as fast as the line runs; each line hangs from
+# its fixed top at 31.4 to its weight; the socket and the yoke ride their weights)
+A.follow("mina_hoist_sheave", (-188.95, 31.4), "cubo_peso", "roll", r=1.25)
+A.follow("mina_hoist_cable", (-190.2, 23.635), "cubo_peso", "hang", len=15.53)
+A.follow("mina_hoist_cable", (-187.7, 29.5), "cubo", "hang", len=3.8)
+A.follow("mina_hoist_cable_socket", (-190.2, 15.59), "cubo_peso", "ride")
+A.follow("mina_hoist_bucket_yoke", (-187.7, 27.02), "cubo", "ride")
 for x, y in a1_dress.LANTERN_LIGHTS:
     A.light(x, y, color="#FFB860", rng=10.0, energy=1.5, flicker=True)
 
@@ -662,7 +689,8 @@ A.end_shift()  # (everything above is moved by MOVE at save; La Esclusa, below, 
 # stone edge on a dark body (the pale grip on top, the end and the underside dark): the pier's top at the ladder's foot,
 # the platform, the alcove's floor, the east landing, the quay and the sill as one run, and L1 and L2. Each wears its
 # solids (their lines below, and the alcove's in the mine's block) once landed.
-for _m, _at, _size in (("esclusa_coping_pier", (-296.0, 73.01), (2.0, 0.3, 2.46)), ("esclusa_coping_platform", (-292.75, 79.4), (4.5, 0.3, 2.46)),
+# (The pier's coping 1.2 cm east: its west end and the moved mine's upper works shared x -297, sweeps 11-29.)
+for _m, _at, _size in (("esclusa_coping_pier", (-295.988, 73.01), (2.0, 0.3, 2.46)), ("esclusa_coping_platform", (-292.75, 79.4), (4.5, 0.3, 2.46)),
                        ("esclusa_coping_alcove", (-289.5, 72.7), (3.0, 0.3, 2.46)), ("esclusa_coping_quay", (-251.5, 79.4), (17.8, 1.35, 3.52)),
                        ("esclusa_coping_l1", (-238.9, 83.0), (1.4, 1.7, 3.38)), ("esclusa_coping_l2", (-228.8, 81.0), (1.6, 1.7, 3.38))):
     if _cope(_m):
@@ -678,8 +706,8 @@ for _m, _at, _size in (("esclusa_coping_pier", (-296.0, 73.01), (2.0, 0.3, 2.46)
 
 # ================================================================ LA ESCLUSA (note 146): the new section, x -303 .. -222, y 73 .. 90
 # Between the moved mine's roof (73) and the black waters' floor, under their east end: the keepers'
-# ladder straight up beside the great falls, 1.12 Los Barriles (the flume, the barrels running west to a
-# kicker that throws them into the background), and 1.13 La Esclusa (the lock that floats you up to El
+# ladder straight up beside the great falls, 1.12 Los Barriles (the flume, the barrels running west down the
+# drain, note 159), and 1.13 La Esclusa (the lock that floats you up to El
 # Borde). Every number from the design pages (design/rearrange_146/make_rearrange.py, final at 35c3f2e).
 # Scenery: plain stand-ins until the makers come.
 from shapely.geometry import Polygon as _Poly, box as _sbox
@@ -699,10 +727,9 @@ LANDING = 79.4                  # the landings' tops
 WEST_LANDING = (-295.0, -290.5) # the platform on the flume's west end
 EAST_LANDING = (-260.4, -258.5)
 QUAY = (-258.5, -245.0)
-WHIRL = (-287.6, -285.4)        # the whirlpool, 1 m east of the kicker
+WHIRL = (-287.6, -285.4)        # the whirlpool round the drain's eye (x -286.5), where the barrels go down (note 159)
 PIPE = [(-287.05, 75.7), (-285.95, 75.7), (-285.95, 74.0), (-287.0, 73.1), (-288.0, 73.1), (-288.0, 74.2), (-287.05, 74.6)]
-KICKER = [(-287.6, 77.05), (-290.4, 78.25)]   # the tipping ramp: barrels run up it and are thrown up and back
-KICK_THROW = (-1.2, 4.5, -3.5)                # (x -0.6 till 11-18: the barrels brushed the chute frame's east post going in)
+# (KICKER and KICK_THROW, the tipping ramp's, went with it: note 159)
 CHUTE = (-291.4, -286.4, 78.6, 82.2)          # the waste chute's mouth in the back wall, where they go
 GATE = (-245.0, -244.0)         # the lock's lower gate (its wicket 79.4 .. 81.9)
 LOCK = (-244.0, -228.0)         # the chamber, 16 m; the slot (where the river comes in) at its west end
@@ -790,8 +817,13 @@ def _section_rock():
         # (The falls' west bank, x -307 .. -303 under the black waters' rock: quality run F4, reviewer 8.5, 11-19. It was
         # drawn as the code's own wet rock, the "big brown slab with tan cracks" at the west edge of every ladder frame.)
         west_bank = max(q[0] for q in pts) <= -302.99 and min(q[1] for q in pts) >= MINE_TOP - 0.01
-        A.solid(pts, "rock2" if min(q[1] for q in pts) >= 82.9 else "wet",
-                skin="esclusa_mass_low" if low else ("esclusa_vault" if vaulted and VAULT_LANDED else
+        # (The pier's foot between the slot and the dry shaft, x -238 .. -236, y 89 .. 89.4, is slick, as the works' pier
+        # on it: it was this piece in grip rock2 AND a wet box laid on it in one place, flickering (notes 158, 160, 11-29).
+        # One solid now. The way out past it is the handles, below. Note 160's scene review: it wears the works' pier,
+        # whose coursed stone now runs down to 89.0 over it; drawn as its own box it stood 8 cm proud and read bare.)
+        pier_foot = min(q[0] for q in pts) >= PIER[0] - 0.01 and max(q[0] for q in pts) <= PIER[1] + 0.01 and min(q[1] for q in pts) >= LOCK_CEIL - 0.01
+        A.solid(pts, "rock2" if min(q[1] for q in pts) >= 82.9 and not pier_foot else "wet",
+                skin="aguas_borde_pier" if pier_foot else "esclusa_mass_low" if low else ("esclusa_vault" if vaulted and VAULT_LANDED else
                                                      ("esclusa_vault_lock" if lock_roof and _cope("esclusa_vault_lock") else
                                                       ("esclusa_mass_west" if west_bank and _cope("esclusa_mass_west") else None))))
 
@@ -804,7 +836,13 @@ VAULT_LANDED = _sweeps.model_bounds("esclusa_vault") is not None  # (the flume's
 # the cut changes no collision, only what is drawn there.) The rock over 89 stays, the gate's top under it.
 GATE_LANDED = _sweeps.model_bounds("esclusa_lower_gate") is not None
 _section_rock()
-_box(PIER[0], LOCK_CEIL, PIER[1], 89.4, "wet")              # the pier's foot between the slot and the dry shaft
+# The section's doors up into a2 (the leak check, 11-29: 1586 cells got out through them, undeclared): the great falls'
+# shaft and, beside it over the crane, a2's slab for a roof (y 83); a2's slab over the east landing and the quay's west
+# end (y 86); the slot and the dry shaft, the way out to El Borde (y 89.4).
+A.opening(-303.0, 82.5, -292.0, 83.5)
+A.opening(-258.5, 85.5, -252.0, 86.5)
+A.opening(-244.0, 88.9, -232.0, 90.0)
+# (the pier's foot between the slot and the dry shaft is the section rock's own piece, wet: 158)
 _box(-297.0, MINE_TOP - 0.29, -295.0, MINE_TOP + 0.01, "stone", **_cope("esclusa_coping_pier"))  # the pier's top, coped: the ladder's foot, 1.12's start (1 cm proud of the mine's roof: no shared plane)
 # ---------------------------------------------------------------- 1.12 Los Barriles
 # Up the keepers' ladder beside the falls (6.4 m, 1.6 m from their edge, in their spray) to the platform;
@@ -825,22 +863,27 @@ A.zones[-1]["splash"] = "flat"  # (its splashes rings on the surface, no thrown 
 # (its surface drawn back to the wall's face, z -2.2: it runs into the barrels' tunnel's mouth, where the bore's own
 # black water begins, and its edge is not drawn in the mouth: the reviewer's q20)
 _loop = sum(BARREL_GAPS)
+# DOWN THE DRAIN (note 159, Parker 11-28: "have the barrels spin and get sucked down the drain insstead of launching into
+# the background"; the engine's 429cc668). At the whirlpool's eye each barrel is caught: it circles the eye 1.5 times,
+# the circle tightening, tips end-on, spins faster and sinks 1.6 m in 1.1 s, gone. The road and the rhythm are as they
+# were; only where it leaves them moved, from the kicker (1.35 m short of the road's end) to the eye.
+WHIRL_EYE = (-286.5, S)
+DRAIN_AT = round(COVE_X - WHIRL_EYE[0], 3)  # the metres along the road to the eye: 24.7
 _t = 0.0
 for i in range(8):
     A.mover("esclusa_barril%d" % (i + 1), (COVE_X, BARREL_Y), [(BARREL, "wood")],  # (ids are the mountain's: a2 had barril1 ..)
             {"type": "path", "pts": [[COVE_X, BARREL_Y], [KICK_X, BARREL_Y]], "speed": BARREL_SPEED, "mode": "wrap",
              "wait": round((_loop - ROAD) / BARREL_SPEED, 3), "phase": round(_t / BARREL_SPEED, 3), "trigger": "none",
-             "loose": round(COVE_X - (KICK_X + 1.35), 3), "mass": 60.0, "push": 1.3, "tip": 1.5,
+             "loose": DRAIN_AT, "mass": 60.0, "push": 1.3, "tip": 1.5,
              "emerge": {"depth": -6.0, "over": 2.4}}, model="aguas_barrel")  # (note 114, MINE_PASS F-C9: born deep in the dark)
+    A.movers[-1]["motion"]["drain"] = A.drain(WHIRL_EYE[0], WHIRL_EYE[1])
     _t += BARREL_GAPS[i]
-# THE KICKER: a loose barrel runs up the tipping ramp and is thrown up and back into the waste chute's mouth
-# in the back wall (never into the falls, 8 m west). The game kicks a loose barrel that meets a board.
-# (MINE_PASS F-C2: not a step: slick and dark, not the red-orange of a hold; its model made to the board.)
-A.board(KICKER[0], KICKER[1], throw=KICK_THROW, depth=-3.0, gone=79.6, t=0.22, model="esclusa_tipping_ramp",
-        made=round(math.dist(KICKER[0], KICKER[1]), 2), kind="grease")
+# (The kicker, the tipping ramp `esclusa_tipping_ramp` that threw each barrel up and back into the waste chute's mouth,
+# is out: the barrels go down the drain, note 159.)
 # THE WHIRLPOOL AND ITS PIPE: a body under the water here goes down the pipe and out of its mouth in the
 # alcove's east wall (x -288, y 73.1 .. 74.2), onto the alcove's floor, as a ride, not a fall.
-A.zones.append({"type": "pipe", "rect": [WHIRL[0], BED, WHIRL[1], S + 0.3], "to": [-289.2, 73.75], "vel": [-1.4, 0.4]})  # (a floating body's middle rides at the surface)
+A.zones.append({"type": "pipe", "rect": [WHIRL[0], BED, WHIRL[1], S + 0.3], "to": [-289.2, 73.75], "vel": [-1.4, 0.4],
+                "eye": list(WHIRL_EYE)})  # (the swirl's centre on the whirl's eye, -286.5, at the surface: note 159)  # (a floating body's middle rides at the surface)
 A.ride((-291.0, 72.6, WHIRL[1], S + 0.4))
 # (The whirlpool's mist, phase 0's floating spray balls over the flume, is out: MINE_PASS F-C11, 11-18. Its ring and eye
 # come with esclusa_drain, F13.)
@@ -905,7 +948,26 @@ A.movers[-1]["look"] = "matte"
 # -238.98, its sill at 85.38) down to the low water. (Till 11-18 a sheet from the roof down the wall's river track beside
 # the gate, x -244 .. -242.2: it read as a fall down the gate's edge, its source above the frame: the reviewer's q25.)
 A.effect("waterfall", (-241.2, LOCK_LOW, -239.3, 85.38), x=-240.25, width=1.2, z=-1.86, through=True)  # (4 cm off the chamber face, z -1.9: no shared plane; the culvert's side stones beside it)
-A.challenge("1.13", "La Esclusa", (-249.3, 79.4), 3, "B", moves=[["reach", [-233.0, 88.6], [-232.0, 90.0]]])
+# HANDLES OFF THE BLACK ROCK (note 160, Parker 11-28: "this rock is black and looks like you cannot grab it ... just add
+# some handles coming off it"). The rock round the dry shaft's mouth is slick and stays dark: the handles are the thing
+# to take. Two of El Cubo's iron staples (`iron_staple_cubo`, legs 0.9 out of a side face, 3 cm in), just over the high
+# water (88.5), one out of each side of the shaft: the pier's foot on its west (where a hand goes first, Parker's
+# picture) and the rock under El Borde's lip on its east, 0.8 under the lip ledge's corner. From anywhere under the
+# shaft at the top of the rise one of them is within 1.7 m; between them is the water, 3 m of swim.
+ESCLUSA_HANDLES = [(-235.6, 89.2, "iron_staple_cubo", False), (-232.4, 89.2, "iron_staple_cubo_b", True)]
+for x, y, _look, _flip in ESCLUSA_HANDLES:
+    A.box(x, y, 1.0, 0.14, "iron", skin=_look)
+    A.deco(_look, x, y, z=0.0, flip=_flip, size=(0.93, 0.18, 0.44), tone="iron", skin=True)
+# THE FLAP'S SHEET (note 161, Parker 11-28: "this water fall is messed up"). The river curls over its own lip in a2
+# (a2.py, its pool's fall, down to 89.4, the shut flap's top). While the flap is open (the engine's `while`, 516a2128 and
+# e77a0e87: shown while `compuerta` is away from home, in depth too, fading 0.25 s) this sheet carries it on from the
+# curl's foot down through the slot into the lock: the curl's own line there (x -243.0, about 0.5 thick, at its pool's
+# front, z 1.43, so the two read as one fall). It stands in the lock, so the lock clips it at the water and rings the
+# surface where it lands (peak_zones _lock_falls: the foam where it meets the lock water). (Scene review 11-29: at z -1.0,
+# 1.2 wide and from 90.9 it started beside the spout, east of the river's flat end.) Clear of L1 and its lantern.
+A.effect("waterfall", (-243.3, LOCK_LOW, -242.7, 89.45), x=-243.0, width=0.5, z=1.43, through=True, mist=False, **{"while": "compuerta"})
+A.challenge("1.13", "La Esclusa", (-249.3, 79.4), 3, "B", moves=[["reach", [-233.0, 88.6], [-232.45, 89.2]],
+                                                                  ["reach", [-232.45, 89.2], [-232.0, 90.0]]])
 # ---------------------------------------------------------------- the section's cameras, light and stand-ins
 A.cam((-297.5, 72.5, -290.0, 80.5), 5.5, bias=(1.0, 1.0))     # the ladder beside the falls
 A.cam((-290.0, 75.0, -258.0, 82.8), 6.0, bias=(0.0, 0.5))     # the flume
@@ -959,7 +1021,7 @@ if _cope("esclusa_mass_west"):
 A.deco("esclusa_vault", -275.25, 83.0, z=0.0, size=(33.5, 3.0, 3.25), tone="rock2", skin=True)
 # The lock's roof (quality run, MINE_PASS F6's lid, reviewer 8.5, 11-18): solid 214 wears it once landed.
 if _cope("esclusa_vault_lock"):
-    A.deco("esclusa_vault_lock", -248.5, 86.0, z=0.0, size=(8.0, 3.4, 3.35), tone="rock2", skin=True)
+    A.deco("esclusa_vault_lock", -248.488, 86.0, z=0.0, size=(8.0, 3.4, 3.35), tone="rock2", skin=True)  # (1.2 cm east: its east end and a2's aguas_borde_bed's shared x -244, the SEAM sweep, note 158; west, their undersides met at -252)
 # Los Barriles' hero (quality run, MINE_PASS F-E5, reviewer 8.5, 11-18): the company's barrel crane on its stone seat at
 # the platform's back, dark riveted iron, the pug on its cast foot, the winch with its chain laid down, the back-stay
 # knee into the arcade; the jib snapped at its stub and hanging west behind the falls, a metre over the ladder's top

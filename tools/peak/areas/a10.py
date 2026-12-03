@@ -305,6 +305,10 @@ A.cam((-340, 955.4, -326, 966), half_h=6.0, bias=(1.0, -1.0))
 # under a11's own wall) is grip, level with the exit ledge's foot: never a slick flat.
 A.solid([(-314.0, 880.0), (-362.0, 880.0), (-362.0, 961.6), (-339.9, 961.6)], "wet", skin="tormenta_ridge_mass")
 A.solid([(-333.9, 962.0), (-362.0, 962.0), (-362.0, 961.6), (-339.9, 961.6), (-341.6, 959.4)], "rock2", skin="tormenta_ridge_mass")
+# The glacier's exit (a9.py's till 11-29, moved here with their skins' decos: in a9 the build drew them under a10's skins,
+# SEAM): the porch, rock, top 886, x -312 .. -302, and the ridge's rock behind it.
+A.ledge(-312.0, -302.0, 886.0, "rock", t=1.4, skin="tormenta_porch")
+A.solid([(-341, 884.6), (-312, 884.6), (-312, 886.0), (-341, 886.0)], "rock", skin="tormenta_ridge_mass")
 
 # ================================================================ the picture
 # (a10_dress places the ridge's look: its flank, the nook and the cabin, the towers' bodies and collars,

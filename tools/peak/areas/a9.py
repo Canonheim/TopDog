@@ -105,8 +105,8 @@ A.solid([(-285.5, 834.7), (-281.0, 834.7), (-279.5, 834.5), (-279.5, 834.75), (-
          (-285.5, 845.7)], ICE, skin="glaciar_brow")
 
 # The exit: the storm ridge's foot. Rock, top y 886, x -312 .. -302.
-A.ledge(-312.0, -302.0, 886.0, "rock", t=1.4, skin="tormenta_porch")  # (the porch: a10_dress's)
-A.solid([(-341, 884.6), (-312, 884.6), (-312, 886.0), (-341, 886.0)], "rock", skin="tormenta_ridge_mass")  # the ridge's rock behind it
+# (The porch, the ledge x -312 .. -302 at 886, and the ridge's rock behind it are a10.py's since 11-29: their skins are
+# a10_dress's decos, and built here the build drew them as well, under the skins: SEAM.)
 # Verglas on its nose: a lump of black ice, 33 degrees, that sheds a short landing.
 A.solid([(-302.9, 886.0), (-302.9, 886.75), (-301.75, 886.0), (-301.75, 884.6), (-302.0, 884.6), (-302.0, 886.0)], ICE,
         skin="glaciar_verglas_nose")

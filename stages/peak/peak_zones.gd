@@ -33,6 +33,7 @@ var water_bodies: Array = []  # the DRAWN water: one per connected stretch (see 
 var _sheds: Array = []  # wheels that lift water and drop it
 var _drip_until := 0.0  # the climber, just out of the water, drips until this second
 var _drip_next := 0.0
+var _torn_seen := 0  # the climber the torn-body guard was switched on for (its instance id)
 
 
 func _init(p: Peak) -> void:
@@ -111,6 +112,9 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				root.add_child(ball)
 				row["vis"] = ball
 				row["back"] = -1.0
+				row["popped"] = -99.0  # (when it last burst: its pop and its regrowing are drawn from this: note 197)
+				row["rest_scale"] = ball.scale
+				row["rest_pos"] = ball.position
 				# IN A DARK PLACE THE PUFFBALLS ARE THE LIGHT (they are "the eyes"): each
 				# casts a pale pool, so the route is drawn in light, and one that has burst
 				# is dark until it grows back.
@@ -278,8 +282,17 @@ func tick(delta: float) -> void:
 	_tick_locks()
 	if c == null or c.state != Climber.State.LIVE:
 		_clear_through()
+		if not _pipe_run.is_empty():
+			_pipe_abort()
 		return
+	if c.get_instance_id() != _torn_seen:
+		_torn_seen = c.get_instance_id()
+		c.torn_guard = true  # THE TORN-BODY GUARD, the whole mountain (note 219: climber.gd; a battery may turn it off after)
+	var crunch_t = peak.things.get("_crunch_t")  # (the crunch timing a squeeze has first claim: CODE-THINGS's)
+	c.torn_hold = crunch_t != null and float(crunch_t) > 0.0
 	_tick_pipes(c)
+	if c.carried:
+		return  # (a pipe has it: nothing else of the water, the wind or a bounce takes it on the way)
 	_tick_ride_through(c)
 	_tick_water(c, delta)
 	_tick_wind(c)
@@ -354,6 +367,17 @@ func _lock_falls(row: Dictionary, z: Dictionary, level: float) -> void:
 				mine.append(f)
 		row["falls"] = mine
 		row["ring_t"] = 0.0
+		# A NEIGHBOUR'S FALL AT ITS RIM (note 161, the a1/a2 seam: a2's curl is `through`, its end on the flap's top
+		# at 89.4, just over the chamber's top): a fall from another area that carries on (`through`) and ends at or
+		# up to LOCK_RIM_ABOVE over the chamber's top is the lock's too. Under its end hangs a short spill of the same
+		# water, LOCK_RIM_M long, cut at the lock's level like any fall in it, so it breaks white and rings at the
+		# water whenever the water comes within reach; while the flap's own sheet takes it on (a `while` fall starting
+		# at its end, open), nothing is drawn at the handover.
+		var rims: Array = []
+		for f: Dictionary in fall_sheets:
+			if str(f.area) != str(row.area) and bool(f.get("through", false)) and is_instance_valid(f.node) 					and float(f.x) >= float(r[0]) - 0.3 and float(f.x) <= float(r[2]) + 0.3 					and float(f.foot) >= float(r[3]) - 0.5 and float(f.foot) <= float(r[3]) + LOCK_RIM_ABOVE:
+				rims.append(_rim_spill(f))
+		row["rims"] = rims
 	var vis: Node3D = row.get("lock_vis")
 	var sea: DelMarSea = vis.get_meta("sea") if vis != null and is_instance_valid(vis) and vis.has_meta("sea") else null
 	for f: Dictionary in row.falls:
@@ -364,6 +388,64 @@ func _lock_falls(row: Dictionary, z: Dictionary, level: float) -> void:
 			# where it lands, a ring as each slug of water hits; drowned, a slow faint boil over the mouth
 			row.ring_t = peak.clock + (1.1 if drowned else 0.35)
 			sea.ripple(Vector3(float(f.x) + Peak.ORIGIN.x, level + Peak.ORIGIN.y, 0.0), 0.45 if drowned else 0.8)
+	for rim: Dictionary in row.rims:
+		var rf: Dictionary = rim.f
+		var reach := clampf((level - (float(rf.foot) - LOCK_RIM_M)) / 0.3, 0.0, 1.0)  # (the water within its reach)
+		var handed := float((rim.gate as Dictionary).get("k", 0.0)) if not (rim.gate as Dictionary).is_empty() else 0.0
+		var show := reach * (1.0 - handed)
+		rim.shown = show
+		(rim.mat as ShaderMaterial).set_shader_parameter("clip_y", level + Peak.ORIGIN.y)
+		var sp: MeshInstance3D = rim.node
+		if is_instance_valid(sp):
+			sp.visible = show > 0.001
+			sp.transparency = 1.0 - show
+		if show > 0.5 and sea != null and peak.clock >= float(rim.ring_t):
+			rim.ring_t = peak.clock + 0.35
+			rim.rings = int(rim.rings) + 1
+			sea.ripple(Vector3(float(rf.x) + Peak.ORIGIN.x, level + Peak.ORIGIN.y, 0.0), 0.8)
+
+
+const LOCK_RIM_ABOVE := 1.5  # m: a neighbour's fall ending this far over a lock's top is the lock's (note 161)
+const LOCK_RIM_M := 1.4  # m: the spill under its end, down toward the water
+
+
+## The spill under a neighbour's fall at a lock's rim: the same ribbon's water carried on LOCK_RIM_M down from its
+## end (its own material, no white of its own: the lock's clip draws the white where it meets the water), and the
+## flap's sheet that takes it on, if any. {f, node, mat, gate, ring_t, rings, shown}
+func _rim_spill(f: Dictionary) -> Dictionary:
+	var src: MeshInstance3D = f.node
+	var x := float(f.x)
+	var w := float(f.get("w", 0.5))
+	var y0 := float(f.foot)
+	var y1 := y0 - LOCK_RIM_M
+	var l0 := float(f.get("len", 0.0))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Array in [[x - w * 0.5, y0, 0.0, l0], [x + w * 0.5, y0, 1.0, l0], [x + w * 0.5, y1, 1.0, l0 + LOCK_RIM_M],
+			[x - w * 0.5, y0, 0.0, l0], [x + w * 0.5, y1, 1.0, l0 + LOCK_RIM_M], [x - w * 0.5, y1, 0.0, l0 + LOCK_RIM_M]]:
+		st.set_uv(Vector2(float(v[2]), float(v[3])))
+		st.add_vertex(Vector3(float(v[0]), float(v[1]), 0.0))
+	var sp := MeshInstance3D.new()
+	sp.name = "RimSpill"
+	sp.mesh = st.commit()
+	var m := (f.mat as ShaderMaterial).duplicate() as ShaderMaterial
+	m.set_shader_parameter("top_white", 0.0)
+	m.set_shader_parameter("foot_white", 0.0)
+	m.set_shader_parameter("length_m", l0 + LOCK_RIM_M)
+	sp.material_override = m
+	sp.position = src.position
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.extra_cull_margin = 1.0
+	sp.visible = false
+	sp.transparency = 1.0
+	if src.get_parent() != null:
+		src.get_parent().add_child(sp)
+	var gate := {}
+	for g: Dictionary in _gated_falls:
+		if g.has("x") and absf(float(g.x) - x) <= w * 0.5 + 1.0 and absf(float(g.top) - y0) <= 0.6:
+			gate = g
+			break
+	return {"f": f, "node": sp, "mat": m, "gate": gate, "ring_t": 0.0, "rings": 0, "shown": 0.0}
 
 
 ## THE KEEPER HAULS HIS LEVER (note 146, page 1.13: "one second before each fill he hauls it over: that is the
@@ -420,7 +502,7 @@ func _lock_vis(a: Dictionary, z: Dictionary, root: Node3D) -> Node3D:
 	# the front: x0 .. x1, 0 .. 1 high, stretched to the level every tick
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var still := Color(0.5, 1.0 if bool(z.get("rings", true)) else 0.0, 0.0, 1.0)  # (no current, a still patch: the body shader's vertex colour)
+	var still := Color(0.5, 1.0 if bool(z.get("rings", false)) else 0.0, 0.0, 1.0)  # (no current, a still patch: the body shader's vertex colour; its rings are gone, note 170)
 	var steps := maxi(1, int(ceil((x1 - x0) / 0.5)))
 	for i in steps:
 		var xl := lerpf(x0, x1, float(i) / steps)
@@ -578,41 +660,279 @@ func _clear_through() -> void:
 ## water in `rect` is taken: it lets go of everything and comes out of the pipe's mouth at `to`, moving at
 ## `vel`, with a splash at each end. (A ride zone round both, in the area file, keeps it from counting as
 ## a fall.)
+## OVER A SECOND, ANIMATED (notes 159 and 202, Parker 11-28: "have it take a second and have an animation when
+## you get sucked into the tube instead of an instant teleport"; of the void: "some kind of animation to voiding
+## out when you fall"). One pipe code, each pipe its own `look`:
+## - the waterworks' (the default): caught limp, swung once round the eye with the swirl (`eye` [x, y], default
+##   the rect's middle at its top; `spin` +1 counter-clockwise, -1 clockwise), drawn down and squashed into it with
+##   a gurgle and bubbles, a beat gone in the pipe (its sound running off under the floor), then spat out of the
+##   mouth with a gush, on at `vel`;
+## - "void" (the temple's lower hall): drawn down limp while the dark closes over you from the edges of the
+##   screen, a deep rush falling away, a beat of black, then out at the dog's mouth (note 203: its jaw opens as
+##   you come and shuts after: `jaw`, below).
+## Every fall in still comes out at `to`. PIPE_TIMES are the steps (s from caught), one row per look.
+const PIPE_TIMES := {
+	"": {"swirl": 0.5, "down": 0.75, "out": 1.0},
+	"void": {"swirl": 0.0, "down": 0.6, "out": 1.0},
+}
+## THE MOUTH THAT SPITS YOU OUT (note 203, Parker 11-28: "the mouth should open to spit you out"): a void pipe's
+## `jaw` names the part that opens: {"deco": a deco's model id in the pipe's area (default "mask_first_dog"),
+## "node": a part inside that model to move, or "" to move the whole deco (default "mask_jaw", the part the head
+## is made with), "hinge": [y, z] in the moved node's parent's units, about which it tips (default its own origin),
+## "open": the tip in degrees, its front edge down and out (default 14), "drop": metres it drops (default 0.5)}.
+## It opens over JAW_OPEN_S just before you come out, holds while you leave, and shuts over JAW_SHUT_S.
+## `"jaw": {}` turns the defaults on for any pipe; `"jaw": false` keeps a void's mouth still.
+const JAW_OPEN_S := 0.22
+const JAW_HOLD_S := 0.55
+const JAW_SHUT_S := 0.5
+var _pipe_run: Dictionary = {}  # the pipe taking the climber now: {row, c, t, look, from, eye, ...}
+var _jaws: Array = []  # [row, node, rest transform, seconds since it began to open, spec]
+var _void_dark := 0.0  # 0..1: how far the dark has closed over the screen (the void's look)
+var _void_layer: CanvasLayer = null
+var _void_rect: ColorRect = null
+var cam_cut := false  # set every tick a pipe holds the climber unseen far away: main's camera is put there (it clears it)
+const VOID_SHADER := preload("res://stages/peak/peak_void_dark.gdshader")
+
+
+## True while a pipe has the climber (probes read it).
+func pipe_busy() -> bool:
+	return not _pipe_run.is_empty()
+
+
 func _tick_pipes(c: Climber) -> void:
+	if not _pipe_run.is_empty():
+		_tick_pipe_run(c)
+		return
 	var com := peak.local_of(c.centre_of_mass())
 	for row in pipes:
 		var z: Dictionary = row.def
 		if peak.clock < float(row.next) or not Peak.rect_has(z.rect, com):
 			continue
-		row.next = peak.clock + 1.5
-		var to := Peak.v2(z.to)
-		var vel := Peak.v2(z.get("vel", [0, 0]))
-		# THE VOID (Parker 11-27, the temple's lower hall: "a black void that sucks you in and makes you pop
-		# out of the dog's mouth"): `look: "void"` swallows you in a dark puff and spits you out with a pop.
-		var void_look := str(z.get("look", "")) == "void"
-		if void_look:
+		var look := "void" if str(z.get("look", "")) == "void" else ""
+		var rect: Array = z.rect
+		var eye := Peak.v2(z.eye) if z.has("eye") else Vector2((float(rect[0]) + float(rect[2])) * 0.5, float(rect[3]) - 0.3)
+		if look == "void":
+			eye = Vector2(com.x, com.y - 1.6)  # (the void takes you straight down where you fell)
 			burst(com, "void", 1.6, Vector2.DOWN)
-			peak.audio.play("wind_gust", com, -2.0, 0.7)
+			peak.audio.play("wind_gust", com, -1.0, 0.55)  # the deep rush, falling away
+			peak.audio.play("fall_wind_loop", com, -4.0, 0.5)
 		else:
 			splash_at(com, 1.0)
-		c.release_all()
-		var p := c.pose()
-		var shift := to - com
-		for k in range(0, p.size(), 3):
-			p[k] += shift.x
-			p[k + 1] += shift.y
-		c.apply_pose(p)
-		for b: RigidBody3D in c.bodies.values():
-			b.linear_velocity = Vector3(vel.x, vel.y, 0)
-			b.angular_velocity = Vector3.ZERO
-		if void_look:
-			burst(to, "void", 1.2, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-			burst(to, "dust", 1.0, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-			peak.audio.play("puffball_pop", to, 3.0, 0.8)
-			return
-		burst(to, "drops", 1.4, vel.normalized() if vel.length() > 0.01 else Vector2.UP)
-		splash_at(to, 0.8)
+			peak.audio.play("water_paddle", com, 0.0, 0.6)
+		c.carry_begin()
+		var off := com - eye
+		var sp := float(z.get("spin", 1.0))
+		_pipe_run = {"row": row, "c": c, "t": 0.0, "look": look, "from": com, "eye": eye,
+			"r0": clampf(off.length(), 0.25, 1.0), "a0": off.angle() if off.length() > 0.05 else PI * 0.5,
+			"spin": -1.0 if sp < 0.0 else 1.0, "gone": false, "jaw": false, "gurgled": false}
 		return
+
+
+## One tick of the pipe that has the climber (the steps: PIPE_TIMES).
+func _tick_pipe_run(c: Climber) -> void:
+	var run := _pipe_run
+	if run.c != c or not c.carried:
+		_pipe_abort()
+		return
+	run.t = float(run.t) + 1.0 / Engine.physics_ticks_per_second
+	var t := float(run.t)
+	var z: Dictionary = (run.row as Dictionary).def
+	var tm: Dictionary = PIPE_TIMES[run.look]
+	var to := Peak.v2(z.to)
+	var vel := Peak.v2(z.get("vel", [0, 0]))
+	var eye: Vector2 = run.eye
+	var from: Vector2 = run.from
+	if t >= float(tm.out):
+		_pipe_out(c, to, vel)
+		return
+	if run.look == "void":
+		# drawn down limp, turning a little, the dark closing over the screen from its edges
+		var down := float(tm.down)
+		if t < down:
+			var e := pow(t / down, 2.0)
+			_void_dark = smoothstep(0.0, 1.0, t / down)
+			c.carry_to(peak.world_of(from.lerp(eye, e)), 0.6 * e * float(run.spin), Vector2.ONE * lerpf(1.0, 0.75, e), lerpf(1.0, 0.8, e))
+		else:
+			_void_dark = 1.0
+			run.gone = true
+			cam_cut = true  # (every tick while black: the camera waits at the mouth)
+			c.carry_to(peak.world_of(to), 0.0, Vector2.ONE * 0.6, 0.6, false)  # (gone: waiting in the mouth, unseen)
+			if not bool(run.jaw) and t >= float(tm.out) - JAW_OPEN_S:
+				run.jaw = true
+				_jaw_open(run.row)
+		return
+	# the waterworks': once round the eye with the swirl, the circle tightening, then down and squashed into it
+	var swirl := float(tm.swirl)
+	var sink := float(tm.down)
+	if t < swirl:
+		var k := t / swirl
+		var a := float(run.a0) + float(run.spin) * TAU * k  # (once round, the circle tightening)
+		var r := lerpf(float(run.r0), 0.3, k)
+		var at := eye + Vector2(cos(a) * r, 0.0)  # (the swirl lies in the water: seen edge-on, it swings side to side)
+		at.y = lerpf(from.y, eye.y + 0.15, k) + sin(a) * r * 0.12
+		at = from.lerp(at, smoothstep(0.0, 0.2, k))  # (taken from where it was: no snap onto the circle)
+		c.carry_to(peak.world_of(at), float(run.spin) * TAU * k * 1.2, Vector2.ONE, 1.0)
+		if randf() < 0.25:
+			burst(at + Vector2(randf_range(-0.4, 0.4), 0.1), "drops", 0.35, Vector2.UP, 0.4)
+	elif t < sink:
+		var k := (t - swirl) / (sink - swirl)
+		if not bool(run.gurgled):
+			run.gurgled = true
+			peak.audio.play("water_paddle", eye, 2.0, 0.45)  # the gurgle
+			peak.audio.play("drip", eye, 0.0, 0.6)
+			burst(eye + Vector2(0, 0.1), "drops", 1.0, Vector2.UP, 0.4)
+		var at := eye + Vector2(cos(float(run.a0)) * 0.3 * (1.0 - k), 0.15 - 0.9 * k * k)  # (on from where the swirl left it)
+		var sq := Vector2(lerpf(1.0, 0.35, k), lerpf(1.0, 0.12, k))  # squashed into the eye: narrowed, then flattened
+		c.carry_to(peak.world_of(at), float(run.spin) * TAU * (1.2 + k * 0.8), sq, lerpf(1.0, 0.25, k))
+		if randf() < 0.5:
+			burst(eye + Vector2(randf_range(-0.3, 0.3), 0.05), "drops", 0.4, Vector2.UP, 0.3)  # bubbles
+	else:
+		if not bool(run.gone):
+			run.gone = true
+			peak.audio.play("water_paddle", eye.lerp(to, 0.5) + Vector2(0, -1.0), -2.0, 0.5)  # the pipe running off under the floor
+		if eye.distance_to(to) > 20.0:
+			cam_cut = true  # (a long pipe: the camera cuts to its mouth; a short one follows you along it)
+		c.carry_to(peak.world_of(to), 0.0, Vector2.ONE * 0.5, 0.5, false)  # (in the pipe: unseen)
+
+
+func _pipe_out(c: Climber, to: Vector2, vel: Vector2) -> void:
+	var run := _pipe_run
+	_pipe_run = {}
+	var row: Dictionary = run.row
+	row.next = peak.clock + 1.5
+	if run.look == "void" and not bool(run.jaw):
+		_jaw_open(row)
+	c.carry_to(peak.world_of(to), 0.0, Vector2.ONE, 1.0, true)
+	c.carry_end(vel)
+	var d := vel.normalized() if vel.length() > 0.01 else Vector2.UP
+	if run.look == "void":
+		burst(to, "void", 1.2, d)
+		burst(to, "dust", 1.0, d)
+		peak.audio.play("puffball_pop", to, 3.0, 0.8)
+		return
+	burst(to, "drops", 1.6, d)
+	burst(to, "drops", 1.0, d.rotated(0.3))
+	splash_at(to, 0.9)
+	peak.audio.play("water_paddle", to, 3.0, 0.8)  # the gush
+
+
+func _pipe_abort() -> void:
+	var run := _pipe_run
+	_pipe_run = {}
+	_void_dark = 0.0
+	var c = run.get("c")
+	if c != null and is_instance_valid(c) and (c as Climber).carried:
+		(c as Climber).carry_end()
+
+
+## The jaw's part (note 203), found once: [the node, its rest transform, the spec], or [] when there is none.
+func _jaw_of(row: Dictionary) -> Array:
+	if row.has("jaw_node"):
+		return row.jaw_node
+	row["jaw_node"] = []
+	var z: Dictionary = row.def
+	var spec = z.get("jaw", {} if str(z.get("look", "")) == "void" else null)
+	if not spec is Dictionary:
+		return row.jaw_node
+	var root: Node = peak._roots.get(row.area)
+	if root == null:
+		return row.jaw_node
+	var want := str((spec as Dictionary).get("deco", "mask_first_dog"))
+	var part := str((spec as Dictionary).get("node", "mask_jaw"))
+	for n in root.find_children("*", "Node3D", true, false):
+		if str(n.get_meta("deco", "")) != want:
+			continue
+		var target: Node3D = n
+		if part != "":
+			target = n.find_child(part, true, false) as Node3D
+		if target != null:
+			row["jaw_node"] = [target, target.transform, spec]
+		break
+	return row.jaw_node
+
+
+func _jaw_open(row: Dictionary) -> void:
+	var j := _jaw_of(row)
+	if j.is_empty():
+		return
+	for e in _jaws:
+		if e[1] == j[0]:
+			e[3] = 0.0
+			return
+	_jaws.append([row, j[0], j[1], 0.0, j[2]])
+	peak.audio.play("stone_grind_loop", Peak.v2(row.def.to), -3.0, 0.6)  # the grind of stone
+
+
+func _frame_jaws(delta: float) -> void:
+	for i in range(_jaws.size() - 1, -1, -1):
+		var e: Array = _jaws[i]
+		var n: Node3D = e[1]
+		if not is_instance_valid(n):
+			_jaws.remove_at(i)
+			continue
+		e[3] = float(e[3]) + delta
+		var t := float(e[3])
+		var rest: Transform3D = e[2]
+		if t >= JAW_OPEN_S + JAW_HOLD_S + JAW_SHUT_S:
+			n.transform = rest
+			_jaws.remove_at(i)
+			continue
+		var k := 1.0
+		if t < JAW_OPEN_S:
+			k = smoothstep(0.0, 1.0, t / JAW_OPEN_S)
+		elif t > JAW_OPEN_S + JAW_HOLD_S:
+			k = 1.0 - smoothstep(0.0, 1.0, (t - JAW_OPEN_S - JAW_HOLD_S) / JAW_SHUT_S)
+		n.transform = jaw_pose(rest, e[4], k, n)
+
+
+## The jaw `k` of the way open (0 shut at rest, 1 open), in its parent's frame.
+static func jaw_pose(rest: Transform3D, spec: Dictionary, k: float, n: Node3D) -> Transform3D:
+	var hinge := rest.origin
+	if spec.has("hinge"):
+		hinge = Vector3(rest.origin.x, float(spec.hinge[0]), float(spec.hinge[1]))
+	var tip := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(float(spec.get("open", 14.0))) * k), Vector3.ZERO)
+	var moved := Transform3D(Basis(), hinge) * tip * Transform3D(Basis(), -hinge) * rest
+	var sc := 1.0
+	var par := n.get_parent() as Node3D
+	if par != null:
+		sc = maxf(par.global_basis.get_scale().y, 0.01)
+	moved.origin.y -= float(spec.get("drop", 0.5)) * k / sc
+	return moved
+
+
+## The void's dark over the screen: a ring closing in from the edges on the climber, then black; it opens
+## again as you come out.
+func _frame_void(delta: float, cam: Camera3D) -> void:
+	if _pipe_run.is_empty() or str(_pipe_run.look) != "void":
+		_void_dark = maxf(0.0, _void_dark - delta / 0.3)
+	if _void_dark <= 0.0 and _void_layer == null:
+		return
+	if _void_layer == null:
+		_void_layer = CanvasLayer.new()
+		_void_layer.layer = 0  # (over the world and its 3D HUD, under main's menus)
+		_void_rect = ColorRect.new()
+		_void_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_void_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = VOID_SHADER
+		_void_rect.material = m
+		_void_layer.add_child(_void_rect)
+		peak.add_child(_void_layer)
+	_void_layer.visible = _void_dark > 0.0
+	if not _void_layer.visible:
+		return
+	var vs := _void_rect.get_viewport_rect().size
+	var mid := Vector2(0.5, 0.5)
+	if cam != null and peak.player != null and is_instance_valid(peak.player) and not bool(_pipe_run.get("gone", false)):
+		var com := peak.player.centre_of_mass()
+		var sp := cam.unproject_position(Vector3(com.x, com.y, 0.0))
+		mid = Vector2(clampf(sp.x / maxf(vs.x, 1.0), 0.0, 1.0), clampf(sp.y / maxf(vs.y, 1.0), 0.0, 1.0))
+	var mat := _void_rect.material as ShaderMaterial
+	if bool(_pipe_run.get("gone", false)) or _pipe_run.is_empty():
+		mid = Vector2(0.5, 0.5) if _void_dark >= 0.99 else (mat.get_shader_parameter("centre") as Vector2)
+	mat.set_shader_parameter("centre", mid)
+	mat.set_shader_parameter("aspect", vs.x / maxf(vs.y, 1.0))
+	mat.set_shader_parameter("close", _void_dark)
 
 
 func _tick_water(c: Climber, _delta: float) -> void:
@@ -812,10 +1132,7 @@ func _tick_puffs() -> void:
 		var z: Dictionary = row.def
 		if float(row.back) >= 0.0:
 			if peak.clock >= float(row.back):
-				row.back = -1.0
-				(row.vis as Node3D).visible = true
-				if row.has("glow"):
-					(row.glow as OmniLight3D).visible = true
+				row.back = -1.0  # (whole again: it throws once more; the regrowing was drawn over its last PUFF_GROW_S)
 			continue
 		if c == null or c.state != Climber.State.LIVE:
 			continue
@@ -832,11 +1149,92 @@ func _tick_puffs() -> void:
 				for body: RigidBody3D in c.bodies.values():
 					body.linear_velocity = Vector3(dir.x, dir.y, 0) * float(z.power)
 				row.back = peak.clock + float(z.get("respawn", 4.0))
-				(row.vis as Node3D).visible = false
-				if row.has("glow"):
-					(row.glow as OmniLight3D).visible = false
+				row.popped = peak.clock
+				row["dir"] = dir
 				peak.audio.play("puffball_pop", at, 3.0)
 				break
+
+
+## A PUFFBALL BURSTS AND GROWS BACK (note 197, Parker 11-28: "these eye things need animations for popping and coming
+## back"; note 139 asked the same of the orange ones). THE POP, over PUFF_POP_S: it swells a touch, its eye shuts
+## (the model's own lid, puffball_lid, snaps down), and it bursts to a collapsed skin on its neck, a puff of spores
+## blowing out the way it threw you, its light flaring and going out. COMING BACK, over the last PUFF_GROW_S of its
+## respawn: small and wrinkled, swelling round, its light coming back with it, the eye opening last (a blink as it's
+## ready). It throws only once whole, on the same clock as before (row.back).
+const PUFF_POP_S := 0.2
+const PUFF_GROW_S := 1.2
+const PUFF_SKIN := Vector3(0.86, 0.24, 0.62)  # the burst skin's size against the whole ball's (it slumps too: _frame_puffs)
+const PUFF_LIGHT := 1.3
+
+
+func _frame_puffs() -> void:
+	for row in puffs:
+		var ball: Node3D = row.get("vis")
+		if ball == null or not is_instance_valid(ball) or not ball.is_visible_in_tree():
+			continue
+		if not row.has("lid"):
+			row["lid"] = ball.find_child("puffball_lid", true, false) as Node3D  # (the eyelid: its origin is its hinge)
+			row["rest_rot"] = ball.rotation
+			var at0 := Peak.v2(row.def.at)
+			row["slump"] = 1.0 if fposmod(at0.x * 7.31 + at0.y * 3.17, 2.0) < 1.0 else -1.0  # (which way its skin falls)
+		var rest_s: Vector3 = row.rest_scale
+		var rest_p: Vector3 = row.rest_pos
+		var r := float(row.def.r)
+		var t := peak.clock - float(row.popped)
+		var back := float(row.back)
+		var sc := Vector3.ONE
+		var light := 1.0
+		var shut := 0.0  # the eyelid: 0 open, 1 shut
+		if back < 0.0 and t > PUFF_POP_S:
+			sc = Vector3.ONE  # whole
+		elif t >= 0.0 and t < PUFF_POP_S:
+			var k := t / PUFF_POP_S
+			if k < 0.6:
+				sc = Vector3.ONE * lerpf(1.0, 1.14, minf(k / 0.4, 1.0))  # swells
+				light = lerpf(1.0, 1.6, minf(k / 0.4, 1.0))
+				shut = smoothstep(0.4, 0.5, k)  # the eye snaps shut
+				if k >= 0.4:
+					light = 2.4
+			else:
+				if not bool(row.get("burst", false)):
+					row["burst"] = true
+					var d: Vector2 = row.get("dir", Vector2.UP)
+					# (an eye puffball: one in the dark, or the kit's puffball with its eyelid; the others puff orange)
+					var eye: bool = row.has("glow") or (row.get("lid") != null and is_instance_valid(row.get("lid")))
+					burst(Peak.v2(row.def.at) + d * r * 0.6, "eye_spores" if eye else "puff_spores", 1.1, d, 0.6)
+				var e := (k - 0.6) / 0.4
+				sc = (Vector3.ONE * 1.14).lerp(PUFF_SKIN, sqrt(e))  # bursts and slumps onto its neck
+				light = lerpf(2.6, 0.0, e)  # the light flares and goes out
+				shut = 1.0
+		elif back >= 0.0 and peak.clock < back - PUFF_GROW_S:
+			sc = PUFF_SKIN  # a collapsed skin in the hollow
+			light = 0.0
+			shut = 1.0
+			row["burst"] = false
+		elif back >= 0.0:
+			var g := clampf(1.0 - (back - peak.clock) / PUFF_GROW_S, 0.0, 1.0)
+			var grow := smoothstep(0.0, 1.0, minf(g / 0.85, 1.0))
+			var wr := (1.0 - grow) * 0.12  # wrinkled while small: lumps that settle as it swells
+			sc = PUFF_SKIN.lerp(Vector3.ONE, grow) * 0.55 + Vector3.ONE * 0.45 * grow
+			sc += Vector3(sin(g * 31.0), sin(g * 23.0 + 1.0), sin(g * 17.0 + 2.0)) * wr
+			shut = 1.0 - smoothstep(0.85, 1.0, g)  # the eye opens last, as it's ready
+			light = grow
+		# THE SKIN SLUMPS (the reviewer, 11-29: at 2x the flat skin read as a plate with the cord's knob on it): the
+		# flatter it is, the more it lolls to one side and forward, lopsided, so it reads as a collapsed bag
+		var flat := clampf((1.0 - sc.y) / (1.0 - PUFF_SKIN.y), 0.0, 1.0)
+		var side := float(row.slump)
+		sc.x *= 1.0 - 0.12 * flat * flat
+		var rest_r: Vector3 = row.rest_rot
+		ball.rotation = rest_r + Vector3(0.35 * flat, 0.0, 0.42 * flat * side)
+		ball.scale = Vector3(rest_s.x * sc.x, rest_s.y * sc.y, rest_s.z * sc.z)
+		ball.position = rest_p + Vector3(r * 0.22 * flat * side, -r * (1.0 - sc.y) * 0.62, 0.0)  # (it sinks onto its neck as it goes flat)
+		var lid: Node3D = row.lid
+		if lid != null and is_instance_valid(lid):
+			lid.rotation.x = deg_to_rad(40.0) * shut
+		if row.has("glow"):
+			var glow: OmniLight3D = row.glow
+			glow.visible = light > 0.01
+			glow.light_energy = PUFF_LIGHT * light
 
 
 func _tick_strikes(c: Climber) -> void:
@@ -1000,6 +1398,9 @@ func _bolt(row: Dictionary, tip: Vector2) -> void:
 
 func frame(_delta: float, _cam: Camera3D) -> void:
 	_frame_bounces(_delta)
+	_frame_puffs()
+	_frame_jaws(_delta)
+	_frame_void(_delta, _cam)
 	_frame_drips()
 	_frame_sheds()
 	if peak.clock < _drip_until and peak.clock >= _drip_next and peak.player != null and not _wet:
@@ -1011,9 +1412,12 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 	_dark = lerpf(_dark, dark_want, 1.0 - exp(-_delta * DARK_EASE))
 	if absf(_dark - dark_want) < 0.002:
 		_dark = dark_want
+	_frame_gated_falls(_delta)
 	for ch in _churns:
 		if peak.clock < float(ch[3]) or not bool(peak._area_active.get(ch[4], true)):
 			continue
+		if ch.size() > 5 and not (ch[5] as Dictionary).is_empty() and float((ch[5] as Dictionary).k) < 0.5:
+			continue  # (its fall is shut off)
 		ch[3] = peak.clock + randf_range(0.12, 0.22) / clampf((float(ch[2]) - float(ch[1])) / 0.9, 1.0, 4.0)  # (a broad foot sprays more often)
 		var z: Dictionary = (ch[0] as Dictionary).def
 		var at := Vector2(randf_range(float(ch[1]), float(ch[2])), float(z.surface))
@@ -1349,8 +1753,18 @@ func _body_vis(a: Dictionary, zs: Array, root: Node3D) -> Dictionary:
 	# FOAM WHERE THE WATER MEETS SOMETHING: its two ends, and every pile or pillar that
 	# stands through the waterline. (A lip and the foot of a fall add theirs: _fall_vis.)
 	var area := str(a.id)
-	body.foams.append(Vector3(x0, 0.55, 1.0))
-	body.foams.append(Vector3(x1, 0.55, 1.0))
+	# (`foam_ends`: [west, east] on any of the body's water rules, false at an end to lay no foam there: a pool fed
+	# over a modelled weir lip, whose round end foam read as pale blobs, note 166)
+	var foam_w := true
+	var foam_e := true
+	for z: Dictionary in zs:
+		if z.has("foam_ends"):
+			foam_w = foam_w and bool(z.foam_ends[0])
+			foam_e = foam_e and bool(z.foam_ends[1])
+	if foam_w:
+		body.foams.append(Vector3(x0, 0.55, 1.0))
+	if foam_e:
+		body.foams.append(Vector3(x1, 0.55, 1.0))
 	var was := false
 	var x := x0 + 0.15
 	while x < x1 - 0.15:
@@ -1429,6 +1843,22 @@ func _fall_lip(a: Dictionary, r: Array) -> Dictionary:
 ## In the data: "x" places a fall that no pool in this area feeds, "head" (0..1) is how
 ## white its top is then, "through" says it carries on into the area below (no foot),
 ## "density" under 1 is a thinner one.
+const FALL_GATE_S := 0.25
+var _gated_falls: Array = []  # {mover, m, deg, node, k}: falls that run only while their mover is open (note 161)
+
+
+func _frame_gated_falls(delta: float) -> void:
+	for g: Dictionary in _gated_falls:
+		var m: Dictionary = peak.things.movers.get(str(g.mover), {})
+		var open := false
+		if not m.is_empty():
+			open = (m.get("offset", Vector2.ZERO) as Vector2).length() > float(g.m) or absf(float(m.get("zoff", 0.0))) > float(g.m) 					or absf(rad_to_deg(float(m.get("angle", 0.0)))) > float(g.deg)  # (a flap may open in depth only: zoff)
+		g.k = move_toward(float(g.k), 1.0 if open else 0.0, delta / FALL_GATE_S)
+		var n: MeshInstance3D = g.node
+		if is_instance_valid(n):
+			n.transparency = 1.0 - float(g.k)  # (its visible is a lock's, when it stands in one: _lock_falls)
+
+
 func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var r: Array = e.rect
 	var density := float(e.get("density", 1.0))
@@ -1508,7 +1938,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var through := bool(e.get("through", false))  # it carries on into the area below: no foot here
 	fm.set_shader_parameter("foot_white", 0.0 if through else 1.0)
 	sheet.material_override = fm
-	fall_sheets.append({"area": str(a.id), "x": xr, "top": top_y, "foot": foot_y, "mat": fm, "node": sheet})
+	fall_sheets.append({"area": str(a.id), "x": xr, "top": top_y, "foot": foot_y, "mat": fm, "node": sheet,
+		"through": through, "w": float(mid[mid.size() - 1][2]), "len": along})
 	# A fall that leaves a pool is drawn where the pool's front is, so the two are one
 	# piece of water (and it is in front of the climber, as the pool is). One that comes
 	# out of the rock stays behind the climb unless the data says "front".
@@ -1517,7 +1948,22 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	sheet.position = Vector3(0, 0, lip_front - 0.01 if in_front else float(e.get("z", -0.4)))  # (at its pool's front)
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.extra_cull_margin = 1.0
-	root.add_child(sheet)
+	var gate := {}
+	if e.has("while"):
+		# A FALL THAT RUNS ONLY WHILE A MOVER IS OPEN (note 161, La Esclusa's slot flap): `while` names the mover;
+		# the sheet shows (fading over FALL_GATE_S) while it is more than `while_m` (default 0.05 m, across or in depth) or `while_deg`
+		# (default 3) away from home, and its foot churns only then. Without `while` it runs always, as before.
+		gate = {"mover": str(e["while"]), "m": float(e.get("while_m", 0.05)), "deg": float(e.get("while_deg", 3.0)), "node": sheet, "k": 0.0,
+			"x": xr, "top": top_y}
+		_gated_falls.append(gate)
+		sheet.transparency = 1.0
+	if bool(e.get("ribbon", true)):
+		root.add_child(sheet)
+	else:
+		# (`ribbon: false`: a modelled lip draws the falling water (note 166, the works' weir); the fall keeps its
+		# foot's churn, its mist and its sound, and the lip's end foam goes as for any lip)
+		fall_sheets.pop_back()
+		sheet.free()
 	peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
 	if lip.has("body"):
 		# (no foam piled against a wall at this end: there is no wall, it goes over)
@@ -1536,7 +1982,7 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var hw := maxf(0.45, width * 0.5)
 	var foot := _water_row(Vector2(xr, foot_y))
 	if not foot.is_empty():
-		_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id)])
+		_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id), gate])
 		if foot.has("body"):
 			var n_foam := clampi(int(round(hw / 0.9)), 1, 4)
 			for k in n_foam:
@@ -1546,6 +1992,7 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	if top_y - foot_y > 2.5 and spray:
 		var mist := _particles(Color("#EAF6FC"), 5.0, int(clampf(7.0 * density + 4.0, 5.0, 14.0)), 2.6)
 		(mist.material_override as StandardMaterial3D).albedo_color.a = 0.26
+		_fade_motes(mist, true)
 		mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		mist.emission_box_extents = Vector3(hw + 0.1, 0.12, 0.4)
 		mist.amount = int(clampf(float(mist.amount) * hw / 0.45, float(mist.amount), 40.0))
@@ -1777,34 +2224,94 @@ func _frame_bounces(delta: float) -> void:
 ## like a slow moving water drip you can watch fall down and get them wet"). The drip is
 ## the tell AND the cause: a hold on the line turns wet as a drip reaches it (its own
 ## `wet` clock is set to this line's by the course: peaklib's drip_phase).
+## THE METABALL DRIP (note 157, Parker 11-28: "these water drops look awful. Lets use some metaballs like the fire but
+## to make it a water ball dripping down"): each drip is a small raymarched volume (stages/peak/peak_drip_metaball:
+## the fire's way, its own shader), three lobes set here every frame. Its clock is the line's as before: a drip is
+## at s = speed x (clock + phase) mod gap + gap x i along the line, so the holds' wet (peaklib.drip_phase) still
+## goes off as it arrives. With `stops` (the staples on the line, [[x, y], ...], top to bottom, from the area file)
+## it lives a real drop's life between each two: it gathers as a bead under the staple, swells, necks and pinches off,
+## falls stretched into a teardrop with a small satellite that catches it up and merges, and splats over the next
+## bar the moment it reaches it, then gathers again underneath. Without `stops` it falls the line as a teardrop.
+const DRIP_BOX := Vector3(0.5, 0.9, 0.4)  # the volume each drip is drawn in (m)
+const DRIP_R := 0.08  # a full drop's radius (0.16 m across)
+const DRIP_HANG := 0.55  # of each staple-to-staple run spent gathering under the staple
+const DRIP_SPLAT := 0.12  # ... and the first part of it splatted over the bar
+const DRIP_SHADER := preload("res://stages/peak/peak_drip_metaball.gdshader")
+static var _drip_mat: ShaderMaterial = null
+
+
 func _drips_vis(z: Dictionary, root: Node3D, row: Dictionary) -> void:
-	var length := Peak.v2(z.a).distance_to(Peak.v2(z.b))
+	var a := Peak.v2(z.a)
+	var b := Peak.v2(z.b)
+	var length := a.distance_to(b)
 	var count := int(ceil(length / maxf(1.0, float(z.gap)))) + 1
+	if _drip_mat == null:
+		_drip_mat = ShaderMaterial.new()
+		_drip_mat.shader = DRIP_SHADER
+		_drip_mat.set_shader_parameter("half_box", DRIP_BOX * 0.5)
+	var box := BoxMesh.new()
+	box.size = DRIP_BOX
 	var nodes: Array = []
 	for i in count:
-		# (A thin running streak, no ball: its head a bright sliver where the wet is, a short fainter trail over it.
-		# The fat ball and its 1.5 m tail read as floating pale balls beside the staples: the reviewer's q28, note 4.)
-		var drop := Node3D.new()
-		var head := MeshInstance3D.new()
-		var hq := QuadMesh.new()
-		hq.size = Vector2(0.05, 0.2)
-		head.mesh = hq
-		head.material_override = _flat(Color("#CFEFFF"), 0.7)
-		head.position = Vector3(0, 0.1, 0)
-		head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		drop.add_child(head)
-		var tail := MeshInstance3D.new()  # the wet it leaves behind it
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.03, 0.7)
-		tail.mesh = qm
-		tail.material_override = _flat(Color("#9FD0F0"), 0.28)
-		tail.position = Vector3(0, 0.55, -0.01)
-		tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		drop.add_child(tail)
+		var drop := MeshInstance3D.new()
+		drop.mesh = box
+		drop.material_override = _drip_mat
+		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		drop.custom_aabb = AABB(-DRIP_BOX * 0.5, DRIP_BOX)
 		drop.visible = false
 		root.add_child(drop)
 		nodes.append(drop)
 	row["nodes"] = nodes
+	# the staples' distances down the line
+	var stops := PackedFloat32Array()
+	for st in z.get("stops", []):
+		var p := Peak.v2(st)
+		var d := clampf((p - a).dot((b - a) / maxf(length, 0.001)), 0.0, length)
+		stops.append(d)
+	stops.sort()
+	row["stops"] = stops
+
+
+## Where a drip whose clock puts it `s` down the line is drawn, and its three lobes: [s shown, lobe0, shape0,
+## lobe1, lobe2] (lobes: Vector4 x, y, z, radius in the drip's frame, +y up the line; shape0: the drop's stretch).
+static func drip_shape(s: float, stops: PackedFloat32Array, length: float) -> Array:
+	var r := DRIP_R
+	if stops.is_empty():
+		# no staples: a teardrop falling the line, its satellite just behind it
+		return [s, Vector4(0, 0, 0, r * 0.9), Vector2(1.0, 1.5), Vector4.ZERO, Vector4(0, r * 1.9, 0, r * 0.35)]
+	var top := 0.0
+	var bot := stops[0]
+	for i in stops.size():
+		if stops[i] <= s:
+			top = stops[i]
+			bot = stops[i + 1] if i + 1 < stops.size() else length
+	var run := maxf(bot - top, 0.01)
+	var u := clampf((s - top) / run, 0.0, 1.0)
+	var under := 0.07  # a bead hangs this far under its bar
+	if u < DRIP_HANG:
+		var g := u / DRIP_HANG
+		var at := top + under
+		if u < DRIP_SPLAT and top > 0.0:
+			# splatted over the bar: flattened and spread, gathering back in
+			var k := u / DRIP_SPLAT
+			return [top + 0.02, Vector4(0, 0, 0, r * lerpf(0.95, 0.55, k)), Vector2(lerpf(1.9, 1.1, k), lerpf(0.35, 0.9, k)),
+				Vector4(0, -under * k, 0, r * 0.4 * k), Vector4.ZERO]
+		# gathering: the bead swells under the bar; near the end it necks (the drop sags away from what stays)
+		var neck := smoothstep(0.7, 1.0, g)
+		var drop_r := r * lerpf(0.45, 1.0, smoothstep(0.0, 0.8, g))
+		return [at + neck * 0.09, Vector4(0, 0, 0, drop_r), Vector2(1.0, lerpf(1.0, 1.25, neck)),
+			Vector4(0, neck * 0.09, 0, r * 0.45 * neck), Vector4.ZERO]
+	# falling: pinched off, stretched into a teardrop, the bead left under the bar shrinking back, the satellite
+	# behind it catching up and merging
+	var f := (u - DRIP_HANG) / (1.0 - DRIP_HANG)
+	var fall := f * f
+	var shown := top + under + 0.09 + (bot - top - under - 0.09) * fall
+	var behind := shown - (top + under)
+	var bead := Vector4(0, behind, 0, r * 0.45 * (1.0 - smoothstep(0.0, 0.25, f)))
+	var sat := Vector4(0, lerpf(r * 2.2, r * 0.6, smoothstep(0.1, 0.7, f)), 0, r * 0.38 * (1.0 - smoothstep(0.6, 0.75, f)))
+	if behind > DRIP_BOX.y * 0.5 - 0.05:
+		bead.w = 0.0
+	return [shown, Vector4(0, 0, 0, r), Vector2(lerpf(1.0, 0.85, fall), lerpf(1.3, 1.7, fall)), bead, sat]
 
 
 func _frame_drips() -> void:
@@ -1819,14 +2326,20 @@ func _frame_drips() -> void:
 		var gap := maxf(1.0, float(z.gap))
 		var head := fposmod(float(z.speed) * (peak.clock + float(z.get("phase", 0.0))), gap)
 		var nodes: Array = row.nodes
+		var stops: PackedFloat32Array = row.get("stops", PackedFloat32Array())
 		for i in nodes.size():
 			var s := head + gap * i
-			var n: Node3D = nodes[i]
+			var n: MeshInstance3D = nodes[i]
 			n.visible = on and s <= length
 			if n.visible:
-				var p := a.lerp(b, s / length)
+				var sh := drip_shape(s, stops, length)
+				var p := a.lerp(b, clampf(float(sh[0]) / length, 0.0, 1.0))
 				n.position = Vector3(p.x, p.y, -0.25)  # (behind the climber's plane, in front of the staples' wall)
 				n.rotation.z = (b - a).angle() + PI * 0.5
+				n.set_instance_shader_parameter("lobe0", sh[1])
+				n.set_instance_shader_parameter("shape0", sh[2])
+				n.set_instance_shader_parameter("lobe1", sh[3])
+				n.set_instance_shader_parameter("lobe2", sh[4])
 
 
 static var _puff_tex: GradientTexture2D
@@ -1836,15 +2349,18 @@ static var _puff_tex: GradientTexture2D
 static func _puff() -> GradientTexture2D:
 	if _puff_tex == null:
 		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
+		# (a long soft shoulder to nothing at the rim, so a puff never shows an edge: note 190's frames read the old
+		# falloff as a grey coin)
+		g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 0.9, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.82), Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.08), Color(1, 1, 1, 0)])
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
 		_puff_tex = GradientTexture2D.new()
 		_puff_tex.gradient = g
 		_puff_tex.fill = GradientTexture2D.FILL_RADIAL
 		_puff_tex.fill_from = Vector2(0.5, 0.5)
 		_puff_tex.fill_to = Vector2(1.0, 0.5)
-		_puff_tex.width = 64
-		_puff_tex.height = 64
+		_puff_tex.width = 128
+		_puff_tex.height = 128
 	return _puff_tex
 
 
@@ -1855,6 +2371,7 @@ func _particles(c: Color, size: float, amount: int, life: float) -> CPUParticles
 	p.mesh = q
 	var m := _flat(c, 0.8)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true  # (a mote's colour ramp is its fade: note 190; white, its colour's own, with none)
 	if size >= 2.0:
 		m.albedo_texture = _puff()  # (mist, steam, cloud: a soft round puff, not a grey square)
 	p.material_override = m
@@ -1865,10 +2382,48 @@ func _particles(c: Color, size: float, amount: int, life: float) -> CPUParticles
 	return p
 
 
+## EVERY DRIFTING MOTE FADES IN AND OUT (note 190, Parker 11-28: "these white puffs in the air need to fade in and
+## out, not spawn in and out with no animation"): a mote comes in over the first MOTE_IN of its life and goes over
+## the last MOTE_OUT, at its kind's own strength in between (the colour ramp multiplies its colour: white there);
+## the big soft ones (mist, steam, clouds) also swell as they come and shrink a little as they go. A burst is born
+## whole and thins away at its end.
+const MOTE_IN := 0.2
+const MOTE_OUT := 0.3
+static var _ramps := {}
+
+
+static func _ramp(fade_in: bool) -> Gradient:
+	if not _ramps.has(fade_in):
+		var g := Gradient.new()
+		if fade_in:
+			g.offsets = PackedFloat32Array([0.0, MOTE_IN, 1.0 - MOTE_OUT, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		else:
+			g.offsets = PackedFloat32Array([0.0, 1.0 - MOTE_OUT, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		_ramps[fade_in] = g
+	return _ramps[fade_in]
+
+
+static var _swell: Curve = null
+
+
+func _fade_motes(p: CPUParticles3D, big: bool) -> void:
+	p.color_ramp = _ramp(true)
+	if big:
+		if _swell == null:
+			_swell = Curve.new()
+			_swell.add_point(Vector2(0.0, 0.6))
+			_swell.add_point(Vector2(MOTE_IN, 1.0))
+			_swell.add_point(Vector2(1.0 - MOTE_OUT, 1.0))
+			_swell.add_point(Vector2(1.0, 0.8))
+		p.scale_amount_curve = _swell
+
+
 ## A BURST: a puff of something at a point, once. One table for every kind the mountain
 ## uses, so they speak the same language (the playtest of 11-12 asked again and again for
 ## "obvious effects": Parker, "we can use particle effects if we need it").
-##   colour, size, how many, life s, speed lo, speed hi, gravity, spread deg, soft blob?
+##   colour, size, how many, life s, speed lo, speed hi, gravity, spread deg, soft blob?[, fades in too?]
 const BURSTS := {
 	"dust": [Color("#E9DCC0"), 2.6, 14, 0.9, 0.5, 1.6, Vector3(0, -0.6, 0), 60.0, true],
 	"steam": [Color("#F4F8FF"), 3.6, 16, 0.9, 0.8, 2.4, Vector3(0, 1.6, 0), 40.0, true],
@@ -1880,6 +2435,9 @@ const BURSTS := {
 	"drops": [Color("#BFE4F6"), 0.5, 8, 0.6, 0.6, 2.0, Vector3(0, -6.0, 0), 50.0, false],
 	"frost": [Color("#DFF4FF"), 0.5, 18, 0.7, 0.8, 2.6, Vector3(0, -2.0, 0), 80.0, false],
 	"void": [Color("#160C20"), 3.4, 18, 1.0, 0.6, 2.2, Vector3(0, -2.5, 0), 70.0, true],  # (the temple's void: a dark gulp)
+	"eye_spores": [Color("#C9C45A"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an eye puffball's: soft round green-gold motes, note 197)
+	"puff_spores": [Color("#F2A040"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an orange puffball's: the same, orange)
+	"gold_puff": [Color("#E8C66A"), 2.0, 14, 1.0, 3.0, 4.0, Vector3(0, -0.4, 0), 12.0, true, true],  # (the garden's pod bed breathing, note 191: soft, fading in and out)
 }
 
 
@@ -1890,6 +2448,8 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	var p := _particles(b[0], float(b[1]) * (0.75 + 0.25 * scale), int(round(float(b[2]) * scale)), float(b[3]))
 	if not bool(b[8]):
 		(p.material_override as StandardMaterial3D).albedo_texture = _dot() if kind == "drops" else null
+	else:
+		(p.material_override as StandardMaterial3D).albedo_texture = _puff()  # (soft: a round puff at any size, never a square: note 197's frame)
 	p.one_shot = true
 	p.explosiveness = 0.92
 	p.preprocess = 0.0
@@ -1907,6 +2467,7 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	fade.add_point(Vector2(0.25, 1.0))
 	fade.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = fade
+	p.color_ramp = _ramp(b.size() > 9 and bool(b[9]))  # (and it thins away at its end, note 190; a 10th `true`: it comes in soft too)
 	p.position = Vector3(at.x, at.y, z)
 	peak.add_child(p)
 	p.emitting = true
@@ -2056,8 +2617,13 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	# the reviewer read its square motes as stray pixels. Big ones already take the soft puff.)
 	if bool(e.get("round", false)) and (p.material_override as StandardMaterial3D).albedo_texture == null:
 		(p.material_override as StandardMaterial3D).albedo_texture = _dot()
+	if kind in ["mist", "steam", "clouds"]:
+		# (the big soft ones are always a soft round puff, whatever size an area gives them: at a small size they took
+		# no texture, or `round`'s solid dot, and read as flat grey coins with hard edges: note 190's frames)
+		(p.material_override as StandardMaterial3D).albedo_texture = _puff()
 	if kind == "rain" or kind == "drips":
 		(p.mesh as QuadMesh).size = Vector2(0.03, 0.5 if kind == "rain" else 0.16)
+	_fade_motes(p, float(c[1]) >= 2.0)
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(w * 0.5, h * 0.5, Peak.HALF * 1.5)
 	var vel: Vector3 = c[3]

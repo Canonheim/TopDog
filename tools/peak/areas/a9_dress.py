@@ -423,7 +423,8 @@ def dress(A):
         """A candle lantern hanging from a hook cut from an axe shaft, the shaft driven level into the
         ice and standing 1.0 m out of it (made 0.3 x 0.75 x 1.05; origin the middle of its foot on the
         wall: the lantern's bottom, 0.3 under its flame; the lantern itself 1.0 m out)."""
-        A.deco("glaciar_lantern_hook", x, round(flame_y - 0.3, 3), z=round(wall + 0.525, 3), size=(0.3, 0.75, 1.05), tone="gold")
+        A.deco("glaciar_lantern_hook", x, round(flame_y - 0.3, 3), z=round(wall + 0.02, 3), size=(0.3, 0.75, 1.05), tone="gold")
+        # (the model's origin is its shaft's foot, on the wall: at wall + 0.525 the shaft stood 0.5 m off the ice, note 215, 11-29)
 
     def deep(x, y, rot):
         """One of the ones who tried, deep in the ice: the kit's frozen_climber_deep, flat on a back
@@ -483,7 +484,7 @@ def dress(A):
     # kit's icicle_row (origin the middle of its top), from the roof's underside (790.5), over the deck's ice.
     A.deco("icicle_row", -275.4, 790.5, z=-1.55, size=(12.0, 1.14, 0.39), tone=PALE)
     # The first cane, at the back of the alcove on the floor's snow, its flag almost slack, leaning west.
-    cane(-283.4, FLOOR, -1.6, east=False)
+    cane(-283.4, FLOOR, -1.1, east=False)  # (z -1.6 till 11-29: behind the floor's back edge, on nothing; note 215)
     # The tunnel's lantern, 1.5 m inside its mouth, above head height, on the side you go through: the first
     # lit lamp since the frog's car (light: item 2).
     lantern_hook(-286.1, 789.7)

@@ -232,7 +232,7 @@ FOR THE AREA FILE (tools/peak/areas/a6.py; the fix thread's). Line numbers are a
        its crank rod and the great bellows (shutting with each gust, lifting through the quiet:
        note 57, the bellows re-made in parts), the rake wheel and the three rake handles (each
        handle from its crank to its raft's eye), the flap (rattling 0.9 s before the gust, flung
-       open in it), the upper chain stub (lying west in the gust). All stand still until the
+       open in it), the upper chain stub (hanging from its pin). All stand still until the
        engine can drive them.
   9. Effects (the pages'; a6.py's A.effect, lines 335-341, stay): the red in the two banked mouths
      swelling and sinking like breathing, a thread of smoke from the hearth's pipe, a spark each
@@ -279,7 +279,7 @@ SHELL_SKINS = {
     2: "forja_east_wall",                   # the flue's own rock, wet with soot (the two empty ring sockets on it)
     3: "forja_crack_east", 4: "forja_crack_east",   # the gap's black glassy wall, on under the sill (line 267)
     6: "forja_crack_roof", 7: "forja_crack_roof", 8: "forja_crack_roof",   # chalk and basalt, the split cut through it
-    9: "forja_flue_crown", 10: "forja_flue_crown",  # the flue's crown, pale dry basalt lit from above
+    9: "forja_flue_crown", 10: "forja_flue_crown",  # the flue's crown: soot-dark basalt slabs, the crack roof's rock carried on (remade 11-30, 417cf54a; nothing of it is held)
     11: "forja_flue_west_wall",             # the flue's west wall, leaning in over the climb
     12: "forja_hall_roof",                  # the hall's roof: black, the soot thickest under it
     13: "forja_west_wall",                  # the forge's west wall over the door
@@ -345,21 +345,27 @@ def dress(A):
         s = round(w / 8.0, 4)
         A.deco("pug_mask_iron", x, y, z=round(face + 0.3 * s, 3), scale=s, size=(8.0, 9.0, 0.6), tone=IRON)
 
-    def rod(p0, p1, z=-1.45):
-        """A flat iron drive rod with an eye at each end, made upright 1 m long and stretched to its
-        span (FOR THE AREA FILE 6e). Origin: its middle."""
+    def rod(p0, p1, z=-1.45, mids=()):
+        """A forged iron drive rod (12-01, the a6 art pass): the bar (forja_drive_rod 661bfe18, plain ends at the pin
+        centres, stretched to its span) and an unstretched eye (forja_rod_eye 74d6e660) on each end pin and both ways on
+        any pin it passes over (mids); an eye is flipped when sin(rot) < 0 so its oil cup sits high."""
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-        A.deco("forja_drive_rod", round((p0[0] + p1[0]) / 2, 3), round((p0[1] + p1[1]) / 2, 3), z=z,
-               rot=round(math.degrees(math.atan2(dy, dx)) - 90.0, 1), size=(0.14, round(math.hypot(dx, dy), 2), 0.1), tone=IRON)
+        rot = round(math.degrees(math.atan2(dy, dx)) - 90.0, 1)
+        A.deco("forja_drive_rod", round((p0[0] + p1[0]) / 2, 3), round((p0[1] + p1[1]) / 2, 3), z=z, rot=rot,
+               size=(0.21, round(math.hypot(dx, dy), 2), 0.09), tone=IRON)
+        for (x, y), r in [(p0, rot), (p1, rot + 180.0)] + [(q, rot) for q in mids] + [(q, rot + 180.0) for q in mids]:
+            r = round(((r + 180.0) % 360.0) - 180.0, 1)
+            A.deco("forja_rod_eye", x, y, z=z, rot=r, size=(0.39, 0.46, 0.11), tone=IRON,
+                   flip=math.sin(math.radians(r)) < 0.0)
 
     def chain(x, y0, y1, z):
         """The temple's heavy chain (the kit's counterweight_chain, links as thick as an arm),
         stretched from y0 to y1. Origin: its middle."""
-        A.deco("counterweight_chain", x, round((y0 + y1) / 2, 3), z=z, size=(0.32, round(y1 - y0, 2), 0.32), tone=IRON)
+        A.deco("forja_chain_heavy", x, round((y0 + y1) / 2, 3), z=z, size=(0.32, round(y1 - y0, 2), 0.32), tone=IRON)  # (12-01, 8ab7f98d: a6's black-iron heavy chain; the shared counterweight_chain stays rust)
 
     def stub(x, y, rot=0.0):
-        """An old chain stub: three short thick links on a pin in the far wall (origin: the pin, the
-        links standing up from it; rot 90 lays them over to the west)."""
+        """An old chain stub: three short links of the heavy chain's black iron hanging from a forged pin rooted in the far
+        wall (origin: the pin; the last link sprung open at a fresh break). 12-01, a1c6f469."""
         A.deco("forja_chain_stub", x, y, z=round(WALL_FACE + 0.2, 3), rot=rot, size=(0.35, 0.75, 0.4), tone=IRON)
 
     def tuft(x, y, face=WALL_FACE):
@@ -383,6 +389,8 @@ def dress(A):
     skin("forja_flue_west_wall", -265.0, -257.0, 541.0, 566.0, tone=BASALT)
     skin("forja_hall_roof", -291.0, -262.0, 541.0, 544.0, tone=SOOT)
     skin("forja_west_wall", -294.0, -291.0, 488.0, 541.0, tone=SOOT)
+    # (the corner pier carried back from the west wall's back to the hall pier's face: the dark slot beside the hall face, 12-01, 371fdb4a)
+    back("forja_west_return", -294.0, -291.0, 488.97, 541.0, -1.15, -3.65, tone=SOOT)
 
     # ============================================================ the hall (every floor page)
     # The hall's back wall, low (6.0, 6.1, 6.2, 6.3): the temple's soot-black blocks in bays, a sloped
@@ -401,29 +409,34 @@ def dress(A):
     # (what cards 296-297 draw today, gold dying into the red below 552); the slit of sky open through
     # it from 562 up (x -246.6 .. -242.6 widening: the sky cards behind at -5).
     back("forja_flue_far_wall", -262.0, -234.0, 535.6, 578.0, WALL_FACE, -4.6, tone=BASALT)
+    # The mountain's dark rock behind the upper chimney's west half, hiding a6.py's shell card (12-01, da3d85ff).
+    back("forja_flue_back_west", -297.0, -239.5, 539.0, 592.5, -4.68, -5.9, tone=BASALT)
     # Foreground: the floor's kerb, a low lip of soot-black blocks along the very bottom of the frame
     # in 4 m lengths, its top 1.6 m below the floor's (it covers nothing you can stand on).
+    # (12-01, d16f31ba: pressed into the floor's front face, back at world 1.08; the last length drawn back to the floor's end)
     for k in range(14):
-        x = -289.0 + 4.0 * k
-        A.deco("forja_floor_kerb", x, round(floor_y(x) - 2.5, 2), z=1.65, size=(4.0, 0.9, 0.7), tone=SOOT)
+        x = min(-289.0 + 4.0 * k, -237.92)      # the last length drawn back: the floor's front ends at x -235.9
+        y = round(floor_y(x) - 2.5, 2) if k < 13 else 476.50      # (it runs 0.92 m into the one before, 3 cm over it)
+        A.deco("forja_floor_kerb", x, y, z=1.43, size=(4.0, 0.9, 0.7), tone=SOOT)
 
     # ============================================================ 6.0 The smith's hut
-    # The two banked furnace mouths (in the low wall), each under a ribbed iron hood.
+    # The two banked furnace mouths (in the low wall), each under a black iron sheet hood bolted to its lintel (12-01, eacc902b).
     for x, y in ((-251.0, 482.0), (-246.3, 482.2)):
-        A.deco("forja_mouth_hood", x, y, z=round(WALL_FACE + 0.65 * 0.82, 3), scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)
-    # The hut: a lean-to of riveted iron sheet sloping down from the east wall on two iron posts, its
-    # back wall of the forge's black blocks (4 x 3), cut away at the front; the roof stops 1.25 m
-    # behind the play plane so a faller passes in front of it.
-    A.deco("forja_smith_hut", -238.8, 478.9, z=-1.95, size=(5.6, 4.05, 1.4), tone=SOOT)
+        A.deco("forja_mouth_hood", x, y, z=WALL_FACE, scale=0.82, size=(4.4, 1.5, 1.3), tone=IRON)  # (its origin is its back: on the
+        # wall's face, 11-29; it stood 0.53 m off the wall at WALL_FACE + 0.53, note 215)
+    # The hut: a lean-to of three lapped iron sheets on an eaves beam, carried by a gallows bracket on one iron post and
+    # two wall brackets, its back wall of the hall's soot-black blocks; the roof stops 1.25 m behind the play plane so a
+    # faller passes in front of it (12-01, 50ae3f92; its roof sleeve fits the hearth flue where it stands).
+    A.deco("forja_smith_hut", -238.8, 478.9, z=-1.95, size=(5.6, 4.19, 1.39), tone=SOOT)
     # On its back wall: a rack of tongs, and three wall rings on pegs, black, finished and half
     # finished (the kit's ring on a pin; origin where the pin meets the wall).
-    A.deco("forja_tongs_rack", -240.1, 480.4, z=round(HUT_FACE + 0.105, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)
+    A.deco("forja_tongs_rack", -238.16, 480.25, z=round(HUT_FACE, 3), scale=0.7, size=(2.0, 1.0, 0.3), tone=IRON)  # (12-01, db02fb84: flat on the hut's wall between the lamp and the hearth; at -240.1 it hung past the wall's west end and through the lamp)
     for x in (-238.5, -237.9, -237.4):
         A.deco("iron_ring_pin", x, 481.52, z=HUT_FACE, size=(0.5, 0.55, 0.37), tone=IRON)
     # The hearth against the east wall: a block of temple stone, a bed of coals, a small iron hood; its
     # ribbed pipe (the kit's vent_pipe at 0.24: 0.53 across) up the wall and out through the roof.
     A.deco("forja_hearth", -236.55, 479.15, z=-1.85, size=(1.15, 2.35, 1.1), tone=SOOT)
-    A.deco("vent_pipe", -236.3, 481.5, z=-1.85, scale=0.24, size=(2.2, 21.0, 2.2), tone=IRON)
+    A.deco("vent_pipe", -236.575, 481.39, z=-1.85, scale=0.24, size=(2.2, 21.0, 2.2), tone=IRON)  # (12-01: onto the hearth hood's collar; it stood 0.275 m east of it, its foot in the air)
     # The little bellows on its stand beside the hearth, worked by a treadle and a rod.
     A.deco("forja_bellows_small", -237.8, 479.17, z=-1.85, size=(1.4, 0.95, 0.7), tone=IRON)
     # The small anvil (the kit's, re-made on a stone footing with the iron pug: item 8), 0.6 m further
@@ -456,7 +469,7 @@ def dress(A):
     # wall, chin 4.2 m over the floor, two small folded ears, brow wrinkles; the ring's place in its
     # nose (491.6), its mouth over the chain, its tongue lolling out of the east corner of its mouth
     # and flattening into the plate you land on (the tongue's root on the mask, its plate the skin).
-    A.deco("forja_great_mask", -281.5, 484.2, z=-1.6, size=(8.0, 11.0, 0.6), tone=IRON)
+    A.deco("forja_great_mask", -281.5, 484.2, z=-1.6, size=(8.0, 11.0, 2.31), tone=IRON)
     skin("forja_mask_tongue", -280.3, -276.4, 485.5, 486.0, tone=RUST)
     # The breath pipe: the kit's ribbed vent_pipe at 0.273 (0.6 across) up out of the floor behind the
     # grate and into the mask's chin.
@@ -468,26 +481,28 @@ def dress(A):
     # The work place by the door: the small anvil (back from -1.0), the tongs rack down from 3 m up
     # the west wall to where a smith could reach it, the stone trough.
     A.deco("anvil_forja", -286.5, round(floor_y(-286.5), 2), z=-1.6, size=(1.2, 0.9, 0.6), tone=IRON)
-    A.deco("forja_tongs_rack", -288.7, 481.2, z=round(WALL_FACE + 0.15, 3), size=(2.0, 1.0, 0.3), tone=IRON)
-    A.deco("forja_quench_trough", -288.75, round(floor_y(-288.75), 2), z=-1.9, size=(1.6, 0.6, 0.7), tone=SOOT)
+    A.deco("forja_tongs_rack", -287.2, 481.2, z=round(WALL_FACE, 3), size=(2.0, 1.0, 0.3), tone=IRON)  # (12-01, db02fb84: flat on the hall wall, clear of the door's side wall and the west pier's proud stones)
+    A.deco("forja_quench_trough", -288.30, 479.84, z=-1.9, size=(1.6, 0.6, 0.7), tone=SOOT)  # (12-01: 0.45 m east, out of the door head's east pier; y on forja_floor's level stone, 2171a1c9)
 
     # ============================================================ 6.2 Piedra Caliente
     # The great furnace (also 6.1's right side and 6.3's crown): four tiers of the temple's blocks
     # stepping back (-277.2 .. -268 at the foot to -275.4 .. -269.6 at the crown, 499.2), a worn carved
     # band round the top of each of the first three (490.0, 493.6, 496.1: the cool bosses on them are
     # holds); its first tier's face at -1.45 overhanging a foot set back to -2.5 below 485, where the
-    # mouth is (a stepped arch 3.2 wide, 478.7 .. 482.6, the fire in it) under a ribbed iron hood
-    # (483 .. 484.5) cast with it; the charging step's corbel (-268.8 .. -266.9, 493.8 .. 495.4, its
-    # face at -2.0 so the branch pipe passes in front); the crown open and glowing. The burnt strip
-    # along the holds is a6.py's card (line 82) just in front of the face.
+    # mouth is (a real recess 3.2 wide, 478.7 .. 482.6, 0.74 m deep, banked coal with dull ember tops:
+    # no fire painted, the mouth's light is the heat) under a riveted iron hood (483 .. 484.5) cast with
+    # it; the charging step's corbel (-268.8 .. -266.9, 493.8 .. 495.4, its face at -2.0 so the branch
+    # pipe passes in front); the crown open round a dark throat for the air pipe, no glow. The burnt
+    # line along the holds is the furnace's own stones (the a6 art pass, 8c908311; a6.py's card cut).
     back("forja_furnace", -277.2, -266.9, 478.4, 499.2, FURNACE_FACE, -3.2, tone=SOOT)
     # The air pipe from the bellows loft: out of the wall at 503 and down into the crown.
     back("forja_air_pipe", -275.0, -274.0, 499.0, 503.5, -2.0, WALL_FACE, tone=IRON)
-    # On the floor by the mouth: a heap of coal and a long iron rake leaning on the furnace's foot.
+    # On the floor by the mouth: a heap of coal and a long iron rake leaning on the furnace's foot
+    # (its back 1.5 cm off the foot's face at -2.5: it stood 0.9 m out on nothing, the furnace's maker 11-30).
     A.deco("forja_coal_heap", -270.8, round(floor_y(-270.8), 2), z=-1.9, scale=1.263, size=(1.9, 0.95, 1.0), tone="back3")
-    A.deco("forja_rake", -269.24, 478.6, z=-1.6, rot=4.0, size=(0.25, 2.4, 0.15), tone=IRON)
+    A.deco("forja_rake", -269.24, 478.6, z=-2.41, rot=4.0, size=(0.25, 2.4, 0.15), tone=IRON)
     # (The nine hot stones and three cool bosses are holds: FOR THE AREA FILE 8.)
-    skin("forja_charging_step", -271.5, -266.8, 495.4, 496.0)
+    skin("forja_charging_step", -271.5, -266.8, 495.4, 496.0)  # (12-01, bf60f068: its back carried to -1.60 onto tier 3 and -2.35 over the corbel, so it sits on the furnace; skins are never scaled)
 
     # ============================================================ 6.3 Geiseres Gemelos
     # The quench pipe: the kit's standpipe (2.2 across, 21 m), its front moved back to 1.3 m behind
@@ -501,13 +516,15 @@ def dress(A):
     skin("forja_hopper_front", -265.86, -258.64, 500.6, 503.5, tone="slick")
     # The branch pipe: off the standpipe, west under the charging step, its elbow up to just behind the
     # first grate (one pipe, two mouths: why they take turns).
-    back("forja_branch_pipe", -268.3, -264.1, 493.4, 495.4, -1.3, -1.9, tone=IRON)
+    back("forja_branch_pipe", -268.3, -264.1, 493.39, 495.39, -1.3, -1.9, tone=IRON)  # (1 cm down, 12-01: its elbow's top ends under the charging step's underside at 495.4, not on its plane)
     grate(-268.0, 496.05, 2.0)      # the first grate, in the charging step (skin)
     # The smiths' hoist on the east end of the loft's lip (at 0.5: post 3.45, arm 1.95): the ring is the
     # eye at its arm's end. The grilled stair door in the wall behind the lip.
-    jib(-263.9, 512.0, s=0.5)
-    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE + 0.2, 3), size=(2.0, 3.0, 0.4), tone=SOOT)
+    jib(-263.71, 512.0, s=0.459)  # (12-01, the jib remade b61f39be: moved and scaled so ring c63's pin roots in its sheave lug; its post stands on forja_loft_floor)
+    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE - 0.01, 3), size=(2.0, 3.0, 0.4), tone=SOOT)  # (its back is the model's z 0: 1 cm into the wall, not 0.2 m off it, 11-30)
     skin("forja_loft_lip", -267.6, -263.5, 511.4, 512.0)
+    # The loft's floor behind L3, back to the hall wall on two stepped corbels (12-01, a7daff91): the jib's post and the stair door's sill stand on it.
+    back("forja_loft_floor", -267.6, -263.5, 510.2, 512.0, -1.2, -3.62, tone=SOOT)
     # (The falling slag is an effect, FOR THE AREA FILE 9; the stepping bellows' cam wheels are 6.4's.)
 
     # ============================================================ 6.4 El Fuelle
@@ -523,17 +540,17 @@ def dress(A):
     # free end of the top board.
     A.deco("forja_steam_wheel", -287.6, 509.0, z=-2.2, size=(3.4, 3.4, 1.2), tone=IRON)
     back("forja_feed_pipe", -290.9, -289.3, 489.0, 508.2, -1.9, -2.5, tone=IRON)
-    rod((-288.5, 509.5), (-290.3, 514.8), z=-1.5)
+    rod((-288.5, 509.5), (-290.36, 518.415), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
     # The three stepping bellows: each on its iron bracket plate from the wall (the cam reaching up
     # through a slot in the plate), its cam wheel under it on an axle from the wall (origin its hub),
     # one coupling rod joining the three, a long rod from the third to the steam wheel (also 6.3's).
     for bx, by in _SMALL:
         A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.2, 0.5, 2.35), tone=IRON)
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
-    rod((-269.5, 510.3), (-276.3, 514.3))
-    rod((-276.3, 514.3), (-286.7, 509.6))
-    # The rung pier of the temple's blocks, from the deck to the shore, scorched in a star round the
-    # dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8).
+    rod((-269.5, 510.3), (-276.3, 514.3), mids=[(-272.9, 512.3)])   # the coupling rod, cam pin 1 to 3, a boss on cam pin 2
+    rod((-276.3, 514.3), (-288.5, 509.5), z=-1.34)                   # the long rod: cam pin 3 to the steam wheel's crank pin (it ended on nothing at -286.7)
+    # The rung pier of the temple's blocks (plinth, set-in shaft, cap), from the deck to the shore, a soft soot smudge
+    # round the dynamite rung from the last time; the rungs and the stick are holds (FOR THE AREA FILE 8). (12-01, 04b3ef1d)
     back("forja_rung_pier", -286.8, -285.2, 519.5, 524.6, -1.3, -1.9, tone=SOOT)
     # The open box of dynamite on the deck behind the rungs: the mine's skull pug stencilled on it,
     # three more red sticks showing (note 58, Parker 11-13: yes).
@@ -541,33 +558,44 @@ def dress(A):
     # The iron shore (skin) and the tapping floor carrying on back to the wall, on two brackets.
     skin("forja_shore", -285.0, -280.3, 524.6, 525.2, tone=RUST)
     back("forja_tapping_floor", -291.0, -280.3, 524.6, 525.2, -1.25, WALL_FACE, tone=IRON)
-    A.deco("forja_shore_bracket", -284.25, 523.1, z=-2.1, size=(1.5, 1.5, 1.6), tone=IRON)
-    A.deco("forja_shore_bracket", -281.25, 523.1, z=-2.1, flip=True, size=(1.5, 1.5, 1.6), tone=IRON)
+    A.deco("forja_shore_bracket", -284.25, 523.1, z=-2.1, size=(1.63, 1.97, 2.34), tone=IRON)  # (12-01, 57f755f2: each upright on an I-beam out of the hall wall)
+    A.deco("forja_shore_bracket", -281.25, 523.1, z=-2.1, flip=True, size=(1.63, 1.97, 2.34), tone=IRON)
 
     # ============================================================ 6.5 Escoria
     # The smelter on the tapping floor: a round-bellied furnace of temple stone, the iron pug on its
     # front, a stone spout from its tap hole to the head of the pan.
     back("forja_smelter", -286.7, -280.2, 525.2, 530.0, SMELTER_FACE, -3.2, tone=SOOT)
     pug(-284.3, 526.6, 1.4, SMELTER_FACE)
-    # The pan (skin: black riveted plate, slag frozen in runs over its rim, the slag bright yellow-orange
-    # in the middle of each gap and skinned dark red at its edges); its back half behind, made in
-    # place with the tilt; two iron cradles under it, each hung from the hall's roof on a pair of heavy
-    # chains well back (the chains in front of you today go).
+    # The pan (skin: a crust of dark matte plates over a dull-ember melt, a6b22137); its back half behind
+    # (a23e08fa); two iron cradles under it (12ca821a), each hung on a pair of heavy chains whose bottom
+    # links sit in the cradle rig's end shackles at x +-0.3 (z -2.93). The chains' tops still end in the
+    # slot behind the hall roof at 541, on forja_hanger_beam (12-02).
     skin("forja_slag_pan", -280.3, -263.6, 521.2, 524.6, tone=IRON)
     back("forja_pan_back", -280.3, -263.6, 521.2, 525.4, -1.25, -3.0, tone=IRON)
-    for cx, foot, top in ((-275.0, 522.2, 524.9), (-269.0, 521.35, 524.1)):
-        A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.0, 2.7, 1.75), tone=IRON)
+    for cx, foot, top in ((-275.0, 522.2, 525.170), (-269.0, 521.35, 524.314)):
+        A.deco("forja_pan_cradle", cx, foot, z=-2.125, size=(1.03, 3.38, 1.94), tone=IRON)
         for dx in (-0.3, 0.3):
-            chain(round(cx + dx, 2), top, 541.0, -2.6)
+            chain(round(cx + dx, 2), top, 541.0, -2.93)
+    # (12-02, Parker: "Iron hanger beam": the four chains' top links on its clevis pins at 541.0, z -2.93; framed between two
+    # bearers on the hall wall's top, knees to the wall face. fa948b72; origin the chains' line midway between the cradles)
+    A.deco("forja_hanger_beam", -272.0, 541.0, z=-2.93, size=(8.35, 1.5, 2.53), tone=IRON)
     # What moves the rafts: one rake wheel at the pan's head kicked round by a steam nozzle (origin its
     # hub), its feed pipe (vent_pipe at 0.273) up behind the tapping floor, and three rake handles from
-    # its cranks to the rafts' eyes, through eyes on the cradles' hangers.
-    A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.6, 2.6, 0.4), tone=IRON)
+    # its cranks toward the rafts (the cradles' old rake eyes are dropped, 12-01).
+    A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
-    rod((-280.3, 526.5), (-278.8, 525.6), z=-1.35)
-    rod((-280.3, 526.7), (-273.2, 524.85), z=-1.35)
-    rod((-280.3, 526.9), (-267.2, 524.05), z=-1.35)
-    # The two dead crusts (skins): black glassy teeth of slag frozen round the hangers.
+    RAKES = (((-281.064, 527.09), (-279.78, 525.053), "balsa1"),  # the rake handles from the rake wheel's crank pins
+             ((-280.336, 527.09), (-274.18, 524.282), "balsa2"),  # (12-01) to each raft's eye at its west end
+             ((-280.7, 527.72), (-268.18, 523.456), "balsa3"))
+    for p0, p1, raft in RAKES:
+        rod(p0, p1, z=-1.35)
+        # (12-02, Parker: the handles follow the rafts: the bar re-aimed and stretched from its pin to its raft's eye,
+        # the eye on the pin turned with it, the eye on the raft carried with the raft)
+        ends = dict(pin_x=p0[0], pin_y=p0[1], tip_x=p1[0], tip_y=p1[1])
+        A.follow("forja_drive_rod", ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), raft, "reach", within=0.05, part=0, **ends)
+        A.follow("forja_rod_eye", p0, raft, "reach", within=0.01, part=1, **ends)
+        A.follow("forja_rod_eye", p1, raft, "reach", within=0.01, part=2, **ends)
+    # The two dead crusts (skins): matte black slag frozen where the cradle bands cross under the crust (c19a2fac).
     for cx in (-275.0, -269.0):
         y = slag_y(cx)
         skin("forja_dead_crust", cx - 0.4, cx + 0.4, round(y - 0.1, 2), round(y + 0.6, 2), tone="slick")
@@ -586,50 +614,50 @@ def dress(A):
     # The three great anvils (skins: the kit's, re-made: item 8): their bright faces, their glassy
     # waists. The three lifting wheels on the towers' axles, paddles and one peg (origin the hub).
     for X, Y in zip(_HX, _HY):
-        A.deco("anvil_great_forja", round(X - 0.25, 2), round(Y - 1.6, 2), z=0.0, size=(2.55, 1.6, 1.2), tone=IRON, skin=True)
-        A.deco("forja_lift_wheel", X, round(Y + 3.7, 2), z=-1.5, size=(4.6, 4.6, 0.3), tone=IRON)
+        A.deco("anvil_great_forja", round(X - 0.25, 2), round(Y - 1.6, 2), z=0.0, size=(2.63, 2.0, 2.92), tone=IRON, skin=True)  # (12-01, 3909debb: its iron bed on the tread's coping, so it never hovers)
+        A.deco("forja_lift_wheel", X, round(Y + 3.7, 2), z=-1.5, size=(4.6, 4.6, 0.45), tone=IRON)  # (12-01, d983be70: its peg at rest at the bottom, under the hammer's tail)
     # The forge's great hood (skin: soot-wet riveted plate), its iron ribs underneath (the kit's, where
     # its maker put it), and the steam pipe up under it with a drop nozzle toward each wheel, on
     # through the hood, up the wall and in under L7 to the first vent of 6.8 (made to its route).
     skin("forja_hood", -258.5, -241.5, 530.4, 542.9, tone="slick")
     A.deco("forge_hood_ribs", -250.0, 530.75, z=-1.5, size=(17.5, 12.5, 0.48), tone=IRON)
-    back("forja_hood_pipe", -258.3, -243.6, 529.5, 548.2, -1.3, -2.3, tone=IRON)
+    back("forja_hood_pipe", -258.3, -243.6, 529.5, 549.0, -1.3, -2.3, tone=IRON)  # (12-01, ff3f9263: hung from the ribs and strapped to the towers; its top meets forja_flue_pipe's foot flange at 549.02)
     # The scorched bunting: one string of the town's cut paper, three flags left, high in the corner
     # where the roof meets the flue, against the far wall (the kit's papel_tatters, 5 m).
     A.deco("papel_tatters", -259.6, 540.0, z=-3.5, rot=-7.1, size=(5.0, 1.0, 0.05), tone="accent")
     # The last grilled stair door behind the pier's head (2.8 tall) and over it the last iron pug.
-    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE + 0.2 * 0.933, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)
+    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE - 0.01, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)  # (the same: it floated 0.19 m off the wall, the flue far wall's maker 11-30)
     pug(-238.8, 538.68, 1.1, WALL_FACE)
-    skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)
+    skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)  # (12-01, 5a8cbb07: its back carried to -3.59 onto the pier's head coping; the stair door and the flue wall's foot stand on it)
 
     # ============================================================ 6.7 Tiro de Chimenea
     # The baffle (skin: black riveted plate greased with soot, the window's edges scraped bright).
     skin("forja_baffle", -241.5, -241.0, 540.0, 548.4, tone="slick")
     # The flap: an iron plate hinged at the top on the far side of the window, hanging slack (origin
     # its hinge).
-    A.deco("forja_flap", -241.5, 546.0, z=-1.75, rot=-23.5, size=(0.4, 2.5, 0.9), tone=IRON)
-    # Two chain stubs on the far wall: the lower standing straight up in the draught, the upper (in
-    # the gust band) lying over to the west.
+    A.deco("forja_flap", -241.652, 545.926, z=-0.70, rot=-23.5, size=(0.23, 2.5, 0.9), tone=IRON)  # (12-01, 788eddfa: the remade flap's round pin at its origin, in the baffle's two hinge eyes)
+    # Two chain stubs on the far wall, both hanging from their pins (12-01, a1c6f469: a chain hangs).
     stub(-240.2, 541.15)
-    stub(-239.2, 545.0, rot=90.0)
+    stub(-239.2, 545.0)
     # The cap grille's last bars: one whole from the east wall up to the top ledge (the rings are eyes
     # on short pins from it; one snapped pin where the middle ring was), two snapped behind it.
-    A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(5.4, 0.15, 0.15), tone=IRON)
-    A.deco("forja_grille_bar_snapped", -236.75, 548.825, z=-2.05, rot=-23.4, size=(1.5, 0.15, 0.15), tone=IRON)
-    A.deco("forja_grille_bar_snapped", -240.45, 550.825, z=-2.05, rot=-22.2, flip=True, size=(1.5, 0.15, 0.15), tone=IRON)
-    # The pale daylight down the gap from under the chockstone into the shaft's head: a dusty column
-    # in front of the far wall, ending before the window (the first daylight on the climb).
-    A.card([(-239.85, 550.4), (-236.4, 549.2), (-236.4, 566.0), (-240.0, 566.0)], z=-3.1, tone="#CFC6B4", edge=False)
+    A.deco("forja_grille_bar", -238.5, 548.55, z=-1.85, rot=-22.8, size=(6.36, 0.59, 1.03), tone=IRON)  # (12-01, 66e60884: its ends turned into the root and the east wall, lugs where the rings' pins root)
+    A.deco("forja_grille_bar_snapped", -236.084, 548.534, z=-1.85, rot=-22.8, size=(2.30, 0.37, 0.82), tone=IRON)  # (12-01, 82652e38: its leg turned into the east wall's back)
+    A.deco("forja_grille_bar_snapped", -240.286, 549.901, z=-2.45, rot=-22.8, flip=True, size=(2.30, 0.37, 0.82), tone=IRON)  # (its bend and leg buried in forja_pillar_root)
+    # west end on the top ledge, in the whole bar's line: at (-240.45, 550.825) it hung 1.2 m over it on nothing, note 215)
+    # (The pale painted daylight column card in front of the far wall is gone, a6 art pass 11-30: FORJA_RULES 5,
+    # the light is the game's (DAYLIGHT_COLUMN, the crack's lights, the dust); with the far wall remade it was the
+    # brightest thing at 6.8 and in the wide.)
     # Foreground: a heavy chain's last three links in the top corner, in front of the solid east wall
     # (origin: the middle of its top).
-    A.deco("forja_chain_links", -234.6, 552.65, z=1.45, size=(0.7, 2.1, 0.35), tone=IRON)
+    A.deco("forja_chain_links", -234.6, 552.65, z=1.45, size=(0.72, 2.36, 0.87), tone=IRON)  # hangs from an eye bolt in the east wall's face (11-30, 5d69dbf1)
     skin("forja_basalt_shelf", -245.8, -241.0, 548.4, 549.0, tone=BASALT)   # L7: the first ledge nobody cut
     grate(-244.8, 549.05, 1.6)      # vent 1's grate, in L7 (skin)
 
     # ============================================================ 6.8 El Ultimo Aliento
-    # The steam pipe in three flights up the far wall from L7: up, across, up, across, a capped stub;
-    # an elbow forward to just behind each high grate (note 62: plainly held up, one machine); the
-    # clamp on the second riser whose eye is the first ring (made to its route).
+    # The steam pipe up the far wall from L7 (12-01, a3c74248: no ribs, the hood pipe's iron), its foot the other half of
+    # the hood pipe's joint at 549.02; each run turns forward and up into a cast steam chest right under its grate, so the
+    # steam feeds the grate and holds it up; stand-offs and knee struts to the far wall; ring lugs for rings 1 and 2.
     back("forja_flue_pipe", -248.7, -243.6, 549.0, 566.72, -1.3, -2.3, tone=IRON)
     grate(-246.6, 557.2, 1.2)       # grate 2 (skin): the same rim and red grille
     grate(-248.4, 565.4, 1.2)       # grate 3 (skin), in the daylight
@@ -643,17 +671,24 @@ def dress(A):
     # Foreground: a rough fin of basalt in front of the pillar's foot (it covers only the pillar).
     A.deco("forja_basalt_fin", -241.75, 554.0, z=1.6, size=(3.1, 4.8, 0.6), tone=BASALT)
     skin("forja_pillar", -243.4, -240.0, 554.0, 575.0, tone="slick")
+    # The pillar's root (11-30, a6 art pass, eeea2c6c): its foot hung 5 m over L7 on nothing; a buttress of the same
+    # wet basalt carries it back into the far wall and down behind L7, behind the play space (nothing floats).
+    back("forja_pillar_root", -244.65, -239.15, 544.62, 569.00, -1.15, -4.45, tone=BASALT)
     skin("forja_doorstep", -247.4, -243.4, 571.9, 572.5, tone=BASALT)
 
     # ============================================================ 6.9 La Luz (6 to 7)
     # The crack's back wall, 1.25 m behind you: the flue's basalt west of a slanting line, pale chalk
     # east of it for the last few metres; the gap's black glassy wall under the chockstone (-240 ..
-    # -236.5, 568 .. 575.6), worn smooth; the flint band slanting from the second step to the opening;
-    # the edge of daylight painted across it to the climber's raised hand.
+    # -236.5, 568 .. 575.6), worn smooth; the flint band slanting from the second step to the opening.
+    # (Remade 11-30, the a6 art pass, af97090a: leaning basalt slabs and blocky worn chalk, no painted light: the
+    # crack's lights and the daylight do it.)
     back("forja_crack_back_wall", -250.5, -234.0, 568.0, 590.0, CRACK_FACE, -1.8, tone=CHALK)
     # Eight knobs of the flint band sitting flush in the chalk, either side of the three you hold.
-    for x in (-241.0, -240.3, -238.95, -237.9, -236.0, -235.4, -234.9, -234.4):
-        A.deco("forja_flint_knob", x, round(575.87 + (x + 241.0) * 5.73 / 6.7 - 0.2, 2), z=-1.45, size=(0.4, 0.4, 0.4), tone="bone")
+    # (12-01, 8a0d848c: off the old ruled line by uneven amounts, each sunk so only its slate face shows; seats checked
+    # against the back wall in Top Dog Kit\sourceorja_flint_knob_seats.json)
+    for x, y, z in ((-241.323, 575.894, -1.463), (-240.213, 576.476, -1.470), (-238.618, 577.309, -1.462), (-237.753, 578.117, -1.468),
+                    (-236.341, 579.948, -1.465), (-235.090, 580.251, -1.463), (-235.238, 581.193, -1.472), (-234.244, 581.496, -1.466)):
+        A.deco("forja_flint_knob", x, y, z=z, size=(0.4, 0.4, 0.4), tone="bone")
     # The split in the roof over the chockstone, packed with chalk blocks waiting to fall (the roof's
     # skin is cut through over it).
     back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE, -2.45, tone="back")
@@ -662,6 +697,6 @@ def dress(A):
     # Foreground: the same basalt fin (at 0.9) in front of the pillar under the steps; a dark chalk
     # overhang in front of the roof over the opening, so the opening is the brightest shape.
     A.deco("forja_basalt_fin", -241.75, 568.0, z=1.6, scale=0.9, size=(3.1, 4.8, 0.6), tone=BASALT)
-    A.deco("forja_chalk_overhang", -236.1, 584.8, z=1.65, size=(3.0, 4.1, 0.7), tone="back2")
+    A.deco("forja_chalk_overhang", -236.1, 584.8, z=1.65, size=(2.88, 4.1, 1.04), tone="back2")  # (remade 11-30, 034afcd2: its back buried in the crack roof)
     # (Through the opening: the Peak's own far layers. The chockstone, the nubs and the climber are
     # a6.py's.)

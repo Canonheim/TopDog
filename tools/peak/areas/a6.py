@@ -13,7 +13,7 @@ from peaklib import Area, box_pts
 import a6_dress  # the chimney's scenery (the modelling run's): decos only
 
 A = Area("a6", "chimney")
-SKY = "#58A8F0"
+SKY = "#99B6C8"  # (12-02 r2: #718894 landed too dark in w7, L102 at 6.9's foot and L90 at the grates; this sits about three quarters of the way back, aiming at L~165 / ~155, under the clip. r1, the w6 scene review: #A6C8DA under the crack lamps rendered clipped cyan (203,254,255) L239 at 6.9's foot, brighter than the held tops (204); the same card read L177 at the grates; taken down about a third, to about L175 at 6.9. Before that, #A6C8DA, a hazy pale daylight, 11-30: the slit's saturated #58A8F0 read in the game as a flat cut-out wedge, louder than anything in the shaft: w2_flue_wall, w2_flue_top)
 
 # ---------------------------------------------------------------- the shell (the AIR's outline)
 AIR = [
@@ -79,7 +79,10 @@ HOT = [(-276.2, 487.5, "hot"), (-275.3, 488.3, "hot"), (-275.6, 489.4, "hot"), (
 for x, y, k in HOT:
     if k == "rock":  # (a cool boss: a small pug's head in plain cold stone, item 8)
         A.hold(x, y, 0.3, k, skin="forja_cool_boss")
-        A.deco("forja_cool_boss", x, y, z=0.0, size=(0.6, 0.6, 0.4), tone="rock", skin=True)
+        # (12-02, Parker: a per-placement tint, so the three read as one stone in their own light: the reviewer
+        # measured boss 1 warm grey (163, 146, 146), boss 2 neutral, boss 3 blue-teal (147, 172, 176))
+        BOSS_TINT = {490.0: "#EEFFFF"}  # (w9: boss 3 now reads (76, 58, 58) in its own light, darker and warm, so it takes none)
+        A.deco("forja_cool_boss", x, y, z=0.0, size=(0.6, 0.6, 0.4), tone="rock", skin=True, tint=BOSS_TINT.get(y))
     else:
         A.hold(x, y, 0.22, k)
 A.ledge(-271.5, -266.8, 496.0, "rock", t=0.6, skin="forja_charging_step")  # L2
@@ -87,10 +90,9 @@ _route = [[-276.8, 487.6]] + [[x, y] for x, y, _ in HOT] + [[-271.5, 496.0]]
 # (Parker 11-12: "these have no indication of what is going on and no leading indicator".
 # Part of it was red knobs on a red wall. The furnace face is burnt black along the line
 # of the holds now, so the hot ones burn against dark; the game itself makes every hot
-# hold pulse, smoke and show its time running out.)
-from shapely.geometry import LineString as _LS
-_scorch = _LS([(x, y) for x, y, _ in HOT]).buffer(1.25, resolution=3).simplify(0.25)
-A.card([(round(px, 2), round(py, 2)) for px, py in list(_scorch.exterior.coords)[:-1]], z=-1.35, tone="#2B1512")
+# hold pulse, smoke and show its time running out. Since the a6 art pass (11-30) the burnt
+# line is the furnace's own stones, a soot step darker along the holds, x -277.2 .. -270.2,
+# y 486.2 .. 498.3: forja_furnace landed 8c908311; the flat scorch card that stood here is cut.)
 A.challenge("6.2", "Piedra Caliente", (-277.4, 486.0), 3, "A",
             moves=[["reach", _route[i], _route[i + 1]] for i in range(len(_route) - 1)])
 A.cam((-279, 485, -269, 498), half_h=9.0, bias=(0.0, -3.0))
@@ -134,8 +136,8 @@ A.wind((-284.0, 513.0, -268.0, 520.5), (4.0, 0.0), gust={"on": 1.4, "off": 2.6, 
 A.ledge(-288.0, -279.2, 519.5, "plank", t=0.6, skin="forja_bellows_deck")  # L4, the great bellows' top board
 for y in (520.9, 522.0, 524.2):
     A.beam((-286.4, y), (-285.6, y), 0.22, "iron", skin="forja_staple_long")  # rungs up to the slag pan's shore
-    A.deco("forja_staple_long", -286.0, y, z=-1.3, size=(0.8, 0.1, 1.4), tone="iron", skin=True)  # (its legs back into the pier)
-A.deco("forja_rung_stubs", -286.0, 523.1, z=-1.3, size=(0.9, 0.2, 1.4), tone="iron")  # the snapped rung's stubs: the stick lies in them
+    A.deco("forja_staple_long", -286.0, y, z=-1.3, size=(0.8, 0.22, 1.4), tone="iron", skin=True, flip=(y == 522.0))  # (its legs back into the pier; the middle one flipped so the three wear differently, e17c56a9)
+A.deco("forja_rung_stubs", -286.0, 523.1, z=-1.3, size=(0.79, 0.27, 1.52), tone="iron")  # the snapped rung's stubs: the stick lies in them
 # THE DYNAMITE RUNG (note 58, Parker 11-13: "make the second one from the top a stick of dynamite and
 # explode if you hold it, it's fuse lights and it fuckin blows up"). Where the third rung was, the
 # same size, held like one: touch it and its fuse burns for 1 s (letting go doesn't save the
@@ -190,13 +192,16 @@ A.cam((-286, 521, -255, 533), half_h=9.0, bias=(0.0, -3.0))
 HX, HY = (-253.5, -249.3, -245.1), (523.6, 527.6, 531.6)
 for i in range(3):
     X, Y = HX[i], HY[i]
-    A.ledge(X - 1.5, X + 1.0, Y, "iron", t=0.5, skin="anvil_great_forja")  # the anvil's face
+    A.solid([(X - 1.5, Y), (X + 1.0, Y), (X + 1.0, Y - 0.5), (X - 0.8, Y - 0.5), (X - 0.93, Y - 0.4776), (X - 1.07, Y - 0.4329),
+             (X - 1.2, Y - 0.379), (X - 1.32, Y - 0.3207), (X - 1.42, Y - 0.2666), (X - 1.46, Y - 0.2436), (X - 1.5, Y - 0.22)],
+            "iron", skin="anvil_great_forja")  # the anvil's face (12-02, 3996df79: the horn's underside sweeps up to its point; was a 2.5 x 0.5 box)
     A.solid([(X - 0.8, Y - 0.5), (X + 0.7, Y - 0.5), (X + 0.3, Y - 1.5), (X - 0.4, Y - 1.5)], "slag", skin="anvil_great_forja")  # its waist
     A.mover("martillo%d" % (i + 1), (X, Y + 0.8),
             [(box_pts(0, 0.75, 2.0, 1.5), "grease"), ([(-1.0, 1.5), (1.0, 1.5), (0.0, 2.2)], "grease"),
              (box_pts(1.25, 0.15, 0.5, 0.2), "iron")],
             {"type": "cycle", "to": [0.0, 4.2], "t_out": 3.2, "hold_out": 2.6, "t_in": 0.35, "hold_in": 1.0,
-             "phase": 2.4 * i}, ko=True, model="drop_hammer_forja")
+             "phase": 2.4 * i}, ko=True, model="drop_hammer_forja",
+            strike={"at": [0.0, 0.05], "scale": 1.8})  # (12-02, Parker: sparks off the die at the end of each drop)
     A.rope("c66_%d" % (i + 1), (X + 1.5, Y + 0.85), 4.5, kind="chain", anchor="martillo%d" % (i + 1))
 A.ledge(-242.4, -236.0, 535.6, "rock", t=0.6, skin="forja_pier_head")  # L6
 A.challenge("6.6", "La Fragua", (-257.6, 523.0), 4, "A",
@@ -259,10 +264,10 @@ A.cam((-246, 534, -234, 552), half_h=8.5, bias=(-1.5, 0.0))
 A.ledge(-245.6, -244.0, 549.05, "iron", t=0.3, skin="steam_grate")  # vent 1's grate, set in L7
 A.geyser(-244.8, 549.0, 1.6, 4.5, 4.99, period=6.0, on=2.0, phase=0.0, warn=1.0)
 ring(-245.25, 557.9)
-A.ledge(-247.2, -246.0, 557.2, "iron", t=0.4, skin="steam_grate")  # grate 2
+A.ledge(-247.2, -246.0, 557.2, "iron", t=0.144, skin="steam_grate")  # grate 2 (12-02, Parker: its collision trimmed to the drawn grate, the kit's 0.30 at 0.48; it was 0.256 m deeper)
 A.geyser(-246.6, 557.2, 1.4, 4.5, 4.99, period=6.0, on=1.6, phase=2.0, warn=0.9)
 ring(-247.05, 566.1)
-A.ledge(-249.0, -247.8, 565.4, "iron", t=0.4, skin="steam_grate")  # grate 3
+A.ledge(-249.0, -247.8, 565.4, "iron", t=0.144, skin="steam_grate")  # grate 3 (12-02, Parker: its collision trimmed to the drawn grate, the kit's 0.30 at 0.48; it was 0.256 m deeper)
 A.geyser(-248.4, 565.4, 1.4, 4.5, 4.99, period=6.0, on=1.35, phase=4.0, warn=0.8)
 ring(-247.95, 573.5)
 A.ledge(-247.4, -243.4, 572.5, "rock", t=0.6, skin="forja_doorstep")  # L8, the crack's doorstep
@@ -286,9 +291,11 @@ A.solid([(-237.2, 579.4), (-231.0, 579.4), (-231.0, 580.0), (-237.2, 580.0)], "r
 # out of the roof's split (the dress places the split over it).
 A.solid([(-240.05, 575.5), (-237.15, 576.2), (-237.15, 577.0), (-240.05, 577.0)], "rotten", skin="forja_chockstone")
 A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 1.5, 2.4), tone="bone", skin=True)
-for x, y in ((-239.5, 577.15), (-238.4, 578.1), (-237.45, 578.9)):
-    A.hold(x, y, 0.2, "rock", skin="forja_flint_knob")
-    A.deco("forja_flint_knob", x, round(y - 0.2, 3), z=0.0, size=(0.4, 0.4, 0.4), tone="bone", skin=True)
+# (12-02, Parker: "Root them and break the line": each knob on its own boss of the crack wall's chalk, turned its
+# own way, the grab where it was. forja_flint_knob_held's origin is the knob's middle.)
+for x, y, rot, flip, sc in ((-239.5, 577.15, -20.0, False, 1.0), (-238.4, 578.1, -90.0, True, 0.92), (-237.45, 578.9, 90.0, True, 1.10)):
+    A.hold(x, y, 0.2, "rock", skin="forja_flint_knob_held")
+    A.deco("forja_flint_knob_held", x, y, z=0.0, rot=rot, flip=flip, scale=sc, tone="bone", skin=True)
 A.challenge("6.9", "La Luz", (-245.2, 572.5), 2, "B",
             moves=[["reach", [-243.4, 572.5], [-243.4, 574.0]], ["reach", [-241.7, 574.0], [-241.7, 575.5]],
                    ["reach", [-240.0, 575.5], [-239.5, 577.15]], ["reach", [-239.5, 577.15], [-238.4, 578.1]],
@@ -306,24 +313,34 @@ A.card([(-297, 470), (-230, 470), (-230, 579.4), (-234, 579.4), (-234, 586), (-2
        z=-6.0, tone="back2", edge=False)  # (to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c)
 # La Luz: a slit of sky that widens up the last 20 m, and the light it throws down the flue.
 A.card([(-246.6, 566.0), (-246.3, 566.0), (-242.6, 573.0), (-243.6, 573.0)], z=-5.0, tone=SKY, edge=False)
-A.card([(-243.6, 573.0), (-242.6, 573.0), (-238.0, 579.0), (-240.4, 579.0)], z=-5.0, tone=SKY, edge=False)
-A.card([(-240.4, 579.0), (-238.0, 579.0), (-234.0, 579.4), (-234.0, 586.0), (-237.0, 586.0)], z=-5.0, tone=SKY, edge=False)  # (stops at the door)
+# (The slit's two upper cards, 573 .. 586, are gone, 11-30: forja_crack_back_wall, remade, stands in front of the whole of
+# them, and the last one showed past its east edge at -234 as a cyan strip at the way out.)
+# The far wall's slit (forja_flue_far_wall, the a6 art pass, b8eab780): a ragged fissure from 562.5, 0.3 m at its
+# foot, 2.7 at 568; what shows through it is sky (its layout.json's sky_card; 2 cm behind the cards above, which
+# overlap it in the same plane and colour).
+A.card([(-245.36, 562.73), (-245.17, 561.80), (-243.66, 561.80), (-243.00, 563.80), (-242.92, 564.92), (-242.72, 565.30),
+        (-242.66, 566.40), (-242.23, 568.25), (-242.01, 568.67), (-241.92, 569.58), (-241.52, 570.50), (-247.08, 570.50),
+        (-246.13, 566.45), (-246.16, 565.89), (-245.88, 565.02), (-245.91, 564.46), (-245.63, 563.84), (-245.59, 563.21)],
+       z=-5.02, tone=SKY, edge=False)
 # THE FROZEN CLIMBER'S SEAT (note 59, page 6.0): an upturned iron bucket under him, held and stood on.
 A.solid([(-238.9, 479.08), (-238.3, 479.08), (-238.3, 479.53), (-238.9, 479.53)], "iron", skin="mine_bucket_upturned")
 
 # (a6_dress places the great mask, the grates, the standpipe, the bellows, the anvils, the pan's
 # chains, the hood's ribs, the tongs rack, the bunting and both torches, out of the play space.)
-A.statue(-238.6, 479.55, "sit", flip=True)  # one who tried: he sits by the cold anvil, facing the well
-A.statue(-246.6, 573.45, "reach")  # and one who nearly had it: on the last doorstep, a hand toward the light
+A.statue(-238.6, 479.55, "sit", flip=True, tone="carved:#6E7480")  # (12-02, Parker: both carved in bone stone, never a second climber; w9: a cool grey that the crack's warm daylight and the forge's red turn to neutral stone, ~L120 / ~L75, not skin) one who tried: he sits by the cold anvil, facing the well
+A.statue(-246.6, 573.45, "reach", tone="carved:#6A7078")  # and one who nearly had it: on the last doorstep, a hand toward the light
 
 for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "#FF7A30", 1.7, 10.0), (-274.0, 492.0, "#FF4A1C", 2.0, 9.0),
                         (-268.0, 499.5, "#FF9A50", 1.5, 9.0), (-262.5, 507.0, "#FF9A50", 1.4, 9.0), (-266.0, 515.5, "#FFB060", 1.5, 9.0),
                         (-277.0, 520.5, "#FFB060", 1.4, 10.0), (-272.0, 527.5, "#FF5A1C", 2.2, 13.0), (-257.6, 526.5, "#FFB060", 1.5, 9.0),
                         (-249.3, 533.0, "#FF8A40", 1.6, 11.0), (-239.0, 539.0, "#FFA050", 1.5, 9.0), (-238.5, 546.0, "#FFA050", 1.3, 8.0),
                         (-244.0, 552.5, "#FFC080", 1.4, 9.0), (-247.0, 561.0, "#FFD8A8", 1.4, 9.0), (-248.5, 569.0, "#F4E6D0", 1.6, 10.0),
-                        (-241.0, 579.0, "#DCEBFF", 2.2, 12.0), (-235.0, 583.0, "#FFFFFF", 2.6, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
+                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-235.0, 583.0, "#FFFFFF", 2.2, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
                         ):
     A.light(x, y, color=col, rng=r, energy=e, flicker=y < 560)
+# (12-01, w5: the crack's two daylights down 15%, 2.2 -> 1.9 and 2.6 -> 2.2: the re-toned chalk sill and chockstone still clipped
+# white at zone 8 and the way out under them; the opening stays the brightest thing. The great furnace's mouth light 1.3 -> 2.6:
+# its tilted coal tops still read a sixth of the banked mouths' 82.)
 # ((-246.0, 481.5) became the furnace mouth's light, MOUTHS[1], below)
 # (Note 62: the high red blocks are vents 2 and 3's grates, and can be held: a lantern right
 # over each, so the next step is the brightest thing above you. Their steam pipes are the
@@ -341,9 +358,16 @@ A.effect("dust", (-252, 560, -234, 587), tone="#FFF2D0")  # motes in the shaft o
 # ================================================================ the dress (the modelling run's)
 a6_dress.dress(A)
 A.light(a6_dress.HUT_LAMP[0], a6_dress.HUT_LAMP[1], color="#FFC27A", rng=4.0, energy=0.9, flicker=True)  # the hut's lamp: the last torch on the climb
-A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, flicker=True)  # the hut's coals
-for x, y in a6_dress.MOUTHS:  # the two banked furnace mouths and the great furnace's mouth, red from below
-    A.light(x, y, color="#FF3A14", rng=6.0, energy=1.3, flicker=True)
+A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, z=-1.2, flicker=True)  # the hut's coals (z -1.2 over the coal, 12-01: at 1.6 it was 3.45 m off the remade hearth's coal, e6085a38)
+for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below
+    # (the two banked mouths' lights at their mouths: forja_hall_wall_low's mouths are real recesses now, face -3.6 to
+    # back -4.52, the coal dull embers, and at z 1.6 the red never reached them: the a6 art pass, 11-30)
+    # (the great furnace's mouth, k 2: at z -2.3 its light reddened the floor and the jambs and never the coal (w3b, luma 6.0):
+    # the coal lies in the recess between the surround (-2.5) and the back (-3.16), so its light is in there too, 1.4 m up
+    # over the coal, as the banked mouths' are: 12-01)
+    if k == 2:
+        x, y = x, y + 1.4
+    A.light(x, y, color="#FF3A14", rng=6.0, energy=(1.3 if k < 2 else 2.6), z=(-3.1 if k < 2 else -2.85), flicker=True)  # (the great furnace's too since forja_furnace's re-land, 8c908311: at z 1.6 its light lit the jambs and the floor and left the coal black in w3_furnace_mouth, luma 5.8 against the banked mouths' 79; -2.3 is just in front of its surround at -2.5, the recess back at -3.16. The banked mouths: just in front of the dressed surround, -3.4, 11-30: at -2.5 the recesses' backs stayed near-black in w2_mouths; inside the recess, behind the faces, the cel light would leave the jambs and the pier unlit, its reviewer's fit)
 A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0", rng=6.0, energy=0.7)  # the first daylight down into the shaft
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome

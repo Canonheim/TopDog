@@ -35,9 +35,14 @@ def airbox(x0, y0, x1, y1):
     AIR.append(sbox(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
 
 
-def cap(x0, x1, y, kind="stone", t=0.5):
-    """A grip top on a rock floor (the air's floor is drawn 0.3 under y)."""
-    A.ledge(x0, x1, y, kind, t=t)
+def cap(x0, x1, y, kind="stone", t=0.5, out=(0.0, 0.0)):
+    """A grip top on a rock floor (the air's floor is drawn 0.3 under y). out: how far its west and east ends stand
+    proud of the rock under it, at an open end (note 169's rule, the sweeps 11-29: a cap's end in one plane with the
+    end of the rock's skin flickers; CAP_OUT, 1.5 cm, over the air, never into another solid)."""
+    A.ledge(x0 - out[0], x1 + out[1], y, kind, t=t)
+
+
+CAP_OUT = 0.015
 
 
 def _cope(model):
@@ -46,11 +51,23 @@ def _cope(model):
     return {"skin": model} if sweeps.model_bounds(model) is not None else {}
 
 
-def slab(x0, x1, y, kind="stone", t=0.7, skin=None):
+def slab(x0, x1, y, kind="stone", t=0.7, skin=None, top_skin=None):
     """A hanging platform: a slick body with a grip top (a pale stone coping, like every
-    place you stand in the works). Water runs under it. skin: the body's painted piece."""
-    A.solid([(x0, y - t), (x1, y - t), (x1, y - 0.2), (x0, y - 0.2)], "wet", skin=skin)
-    A.ledge(x0, x1, y, kind, t=0.3)
+    place you stand in the works). Water runs under it. skin: the body's painted piece; top_skin: the top's (one
+    model for both, as the catwalk's sound plates: note 175).
+    NOTE 169 (Parker 11-28, "more z fighting"): the body stops just under the coping (its top at y - 0.3, where the
+    coping's underside is: they overlapped 0.1 m, y - 0.3 to y - 0.2) and stands SLAB_IN in from the coping's two
+    ends and from its front and back, so no face of the body shares a plane with one of the coping's. (A body's
+    skin is placed by a2_dress with its top at y - 0.3 too.)"""
+    a, b = min(x0, x1), max(x0, x1)
+    A.solid([(a + SLAB_IN, y - t), (b - SLAB_IN, y - t), (b - SLAB_IN, y - 0.3), (a + SLAB_IN, y - 0.3)], "wet", skin=skin,
+            z=(-1.2 + SLAB_IN, 1.2 - SLAB_IN))
+    A.ledge(a, b, y, kind, t=0.3, **({"skin": top_skin} if top_skin else {}))
+
+
+SLAB_IN = 0.015  # m: a hanging slab's body, in from its coping's ends and faces (note 169)
+
+
 # (The works' lanterns are a2_dress's, on the walls, out of the play space; their steady
 # lights are placed with the dress, at the end. Note 17: nothing in this biome's light pulses.)
 
@@ -65,7 +82,7 @@ air([(-288, RIV_B), (-244, RIV_B), (-244, 84), (-238, 84), (-238, 91.5), (-236, 
 A.opening(-244, 85, -238, 89)  # the waterfall's slot
 A.opening(-236, 85, -232, 91)  # the dry shaft from the mine
 A.solid([(-238, 91.5), (-236, 91.5), (-237, 92.2)], "wet", skin="aguas_borde_pier")  # the pier's peaked top: sheds both ways
-cap(-232, -226, 90.0)  # THE LIP LEDGE (entry). The pier keeps the river (1 m higher) off it
+cap(-232, -226, 90.0, out=(CAP_OUT, 0.0))  # THE LIP LEDGE (entry). The pier keeps the river (1 m higher) off it
 # (The small slick patches that stood on this area's rest ledges are gone, every one. Parker 11-12: "remove them all they feel like bugs".)
 A.water((-288, RIV_B, -252, RIV_S), RIV_S, flow=(2.2, 0.0))
 A.water((-252, RIV_B, -244, RIV_S), RIV_S, flow=(2.4, 0.0))  # it quickens at the lip
@@ -95,7 +112,7 @@ L1C = 107.4
 airbox(-257.2, T0C - 0.1, -255.4, L1C)  # the ladder well
 air([(-255.4, Q1Y - 0.3), (-253.5, Q1Y - 0.3), (-253.5, RB), (-226, RB), (-226, L1C), (-255.4, L1C)])
 airbox(-229, T0C - 0.1, -226, RB + 0.1)  # the race's drain: it drops you on the lip ledge
-cap(-255.4, -253.5, Q1Y, "stone")  # Q1
+cap(-255.4, -253.5, Q1Y, "stone", out=(CAP_OUT, CAP_OUT))  # Q1
 A.water((-253.5, RB, -229, RS), RS, flow=(1.4, 0.0), look="race")
 
 # ---------------------------------------------------------------- 2.2 La Rueda
@@ -129,8 +146,8 @@ air([(-249.2, Q3Y - 0.3), (-246.6, Q3Y - 0.3), (-246.6, MB), (-230.8, MB), (-230
      (-226, L2C), (-249.2, L2C)])
 airbox(-227.8, L1C - 0.1, -226, Q2Y - 0.2)  # the hatch
 airbox(-232.6, L1C - 0.1, -230.8, MB + 0.1)  # the channel's drain: down to the race
-cap(-230.8, -227.8, Q2Y, "stone")  # Q2
-cap(-249.2, -246.6, Q3Y, "stone")  # Q3
+cap(-230.8, -227.8, Q2Y, "stone", out=(CAP_OUT, CAP_OUT))  # Q2
+cap(-249.2, -246.6, Q3Y, "stone", out=(0.0, CAP_OUT))  # Q3
 A.water((-246.6, MB, -232.6, MS), MS, flow=(1.1, 0.0), look="race")
 A.beam((-229.5, Q2Y + 2.0), (-236.6, Q2Y + 2.0), 0.3, "paint")  # hand over hand out over the drain, then drop in
 for y in (MS + 0.5, MS + 1.3):
@@ -157,15 +174,35 @@ air([(-255.6, GATES[2][1] - GH), (-253.45, GATES[2][1] - GH), (-253.45, GATES[1]
 # raised ram's lowest 2.2 m could be walked into, and its slam left you inside it for good). The extra runs down
 # into the housing, as the drawing does.
 RAM = 5.6
+# NOTE 162 (Parker 11-28, "this piston from above sticks into the room ... fix that"): down, a ram's foot is 5.6 m under
+# its head. Gates 2 and 3 have 4 m of rock under their steps, so it stays hidden; gate 1's step (108.4) has only 1 m of
+# rock over the mill's ceiling (107.4), so its last 1.2 m hung into the mill. A ram that hides there is at most 4.4 m
+# (the 3.4 to its step and the 1 m of rock); a ram that still meets its housing when raised needs 3.2 m of rise plus
+# the 2.4 m from its head to a 1 m housing's top. Both hold only with a taller housing: gate 1 stands on a fixed gland
+# 2.25 m tall (RAM1_HOUSING) and its ram is 4.35 m (RAM1): down, its foot is 5 cm into the rock over the mill; raised,
+# it sits on the gland. Its two models are a maker's (the head and stop ring as aguas_ram_head, the rod shorter; the
+# housing taller): until both land, gate 1 is as it was.
+RAM1, RAM1_HOUSING = 4.35, 2.25
+# NOTE 164 (Parker 11-28, "make these go way faster and have random timing"): up in 0.6 s, held up 0.7, slammed down in 0.2,
+# held down 1.5 (a beat of about 3 s, it was 6.2), each hold drawn fresh every cycle (up 0.4 .. 1.2 s, down 0.5 .. 2.5 s),
+# never under 0.5 s; each gate on its own seeded stream and phase, so the three never fall into step and the same run
+# plays every time; each head shudders and hisses for 0.3 s before it slams.
+GATE_SEED = (1641, 1642, 1643)
+GATE_PHASE = (0.0, 1.1, 2.3)
+GATE1_SHORT = bool(_cope("aguas_ram_head_short")) and bool(_cope("aguas_ram_housing_tall"))
 for i, (cx, low) in enumerate(GATES):
+    short = i == 0 and GATE1_SHORT
+    ram, hh = (RAM1, RAM1_HOUSING) if short else (RAM, 1.0)
     A.mover("compuerta%d" % (i + 1), (cx, low),
-            [(box_pts(0, -RAM / 2, 2.05, RAM), "grease"), (box_pts(0, -0.12, 2.05, 0.24), "iron")],
-            {"type": "cycle", "to": [0, GT], "t_out": 1.8, "hold_out": 2.0, "t_in": 0.4, "hold_in": 2.0,
-             "phase": 3.1 if i == 1 else 0.0}, model="aguas_ram_head")
+            [(box_pts(0, -ram / 2, 2.05, ram), "grease"), (box_pts(0, -0.12, 2.05, 0.24), "iron")],
+            A.cycle([0, GT], t_out=0.6, hold_out=0.7, t_in=0.2, hold_in=1.5, phase=GATE_PHASE[i],
+                    jitter={"hold_out": (0.4, 1.2), "hold_in": (0.5, 2.5)}, seed=GATE_SEED[i], floor=0.5, warn=0.3),
+            model="aguas_ram_head_short" if short else "aguas_ram_head")
     step = low - GH
-    A.solid([(cx - 1.025, step), (cx + 1.025, step), (cx + 1.025, step + 1.0), (cx - 1.025, step + 1.0)], "grease",
-            skin="aguas_ram_housing")
-    A.deco("aguas_ram_housing", cx, step, z=0.0, size=(2.05, 1.0, 2.0), tone="iron", skin=True)
+    housing = "aguas_ram_housing_tall" if short else "aguas_ram_housing"
+    A.solid([(cx - 1.025, step), (cx + 1.025, step), (cx + 1.025, step + hh), (cx - 1.025, step + hh)], "grease",
+            skin=housing)
+    A.deco(housing, cx, step, z=0.0, size=(2.05, hh, 2.0), tone="iron", skin=True)
 A.challenge("2.5", "Las Compuertas", (-247.9, Q3Y), 3, "B")
 
 # ================================================================ EL DESAGUE: the Tobogan's drain
@@ -178,8 +215,8 @@ A.opening(-266, 175, -258, 181)
 airbox(-265.5, T0C - 0.1, -258.2, FUN + 0.1)  # the lower pipe: it opens in the river tunnel's roof
 air([(-284, Q4Y - 0.3), (-271.2, Q4Y - 0.3), (-265.5, FUN), (-258.2, FUN), (-258.2, Q4Y - 0.3), (-255.6, Q4Y - 0.3),
      (-255.6, WINC), (-272, WINC), (-272, Q4Y + 4.6), (-284, Q4Y + 4.6)])  # the window, and the gallery west of it
-cap(-258.2, -255.6, Q4Y, "stone")  # Q4
-cap(-284, -271.2, Q4Y, "stone")  # Q5, the gallery
+cap(-258.2, -255.6, Q4Y, "stone", out=(0.0, CAP_OUT))  # Q4
+cap(-284, -271.2, Q4Y, "stone", out=(CAP_OUT, 0.0))  # Q5, the gallery
 
 # ---------------------------------------------------------------- 2.6 Cadenas
 A.rope("cadena1", (-258.9, WINC), 6.6, kind="chain")
@@ -203,12 +240,14 @@ A.opening(-306, 175, -294, 181)
 # that still runs to the old cascade and El Borde's river (a fall beside the falls lands in one or the other).
 FALLS = (-303.0, -297.0)
 airbox(FALLS[0], 83.0, FALLS[1], 113.2)  # the falls' shaft through the floor (the rock there is cut on purpose)
+A.opening(FALLS[0], 83.0, FALLS[1], 87.0)  # (declared, 11-29: the leak check's 1770 cells got out down it to La Esclusa, as a1's doors up into a2 did)
 A.water((-320.5, 113, -306.0, CS), CS, flow=(1.0, 0.0), look="pool")       # the west pool, running east
 A.water((-306.0, 113, -303.0, CS), CS, flow=(1.6, 0.0), look="pool")       # quicker at the sill (FIRST GUESS), on over it to the falls
 A.water((-297.0, 113, -288, CS), CS, flow=(1.0, 0.0), look="pool")         # the east basin, on to the old cascade; from the falls, over its sill
 for _z in A.zones[-3:]:  # (the three pool rules: the front face set back behind the channel's solid faces, and darker with
     _z["front"] = 1.1      # depth over 0.9 m, so the 2 m pool reads as water in its channel, not a glass tank standing
     _z["fade"] = 0.9       # before the ledge: the reviewer's q35, 11-19)
+A.zones[-3]["foam_ends"] = [False, True]  # (note 166: no end foam at the west pool's west end, where the flume pours in over its weir lip)
 A.zones[-1]["fade"] = 0.4  # (the east basin, lit under the ledge, darker still and sooner: it read as a lit box, q36)
 A.zones[-1]["dark"] = 0.3
 # (Both pools drawn on over their slick sills to the falls' edge, 11-19: aguas_launch_ledge's maker took out its water
@@ -221,7 +260,8 @@ A.solid([(-297.0, 113.0), (-296.6, 113.0), (-296.6, CS - 0.3), (-297.0, CS - 0.3
 # falls (so the throw stays inside F2). Plain until its re-made skin: the old one was 7 m.
 # (Q6 written out as slab() lays it, body then grip, so the solids' order holds; both wear THE LAUNCH LEDGE's model,
 # `aguas_launch_ledge` (MINE_PASS F16, reviewer 8.5, 11-19), with the two sills, once it has landed.)
-A.solid([(-297.0, 116.7), (-284.0, 116.7), (-284.0, 117.2), (-297.0, 117.2)], "wet", **_cope("aguas_launch_ledge"))  # Q6's body
+A.solid([(-297.0 + SLAB_IN, 116.7), (-284.0 - SLAB_IN, 116.7), (-284.0 - SLAB_IN, 117.1), (-297.0 + SLAB_IN, 117.1)], "wet",
+        z=(-1.2 + SLAB_IN, 1.2 - SLAB_IN), **_cope("aguas_launch_ledge"))  # Q6's body (under its coping, as slab() has it: note 169)
 A.ledge(-297.0, -284.0, 117.4, "stone", t=0.3, **_cope("aguas_launch_ledge"))  # Q6, over the cascade's lip and the east basin
 if _cope("aguas_launch_ledge"):
     A.deco("aguas_launch_ledge", -290.5, 117.4, z=0.0, size=(19.4, 4.9, 7.06), tone="stone", skin=True)
@@ -251,15 +291,18 @@ A.challenge("2.7", "El Salto de la Cascada", (-287.0, 117.4), 3, "X", moves=[
 FS = 116.0  # flume and tail pool surface (bed 114.5)
 airbox(-346, 114.5, -320.5, 122.5)  # the flume
 airbox(-380, 114.5, -346, 142)  # the pipe hall, over the tail pool
-slab(-325, -320.5, 118.0, t=0.5, skin="aguas_flume_landing")  # Q8: the way in, over the flume's foot
+slab(-325, -320.52, 118.0, t=0.5, skin="aguas_flume_landing")  # Q8: the way in, over the flume's foot (its east end 2 cm back off Q7's line at -320.5: note 169)
 A.water((-380, 114.5, -346, FS), FS, flow=(1.4, 0.0))  # the tail pool
 A.water((-346, 114.5, -320.5, FS), FS, flow=(1.5, 0.0), look="flume")  # the flume: hard (the swim tops out at 2.0 m/s: tests/peak_swim_probe)
 # The eddies behind the three pillars. Not quite still (0.3 m/s): rest, but keep a hand moving.
 PILLARS = (-325.0, -330.5, -336.0)
 for px in PILLARS:
     A.water((px - 2.5, 114.5, px, FS), FS, flow=(0.3, 0.0), look="eddy")
-slab(-349, -344.5, 118.2, "iron", t=0.5)  # Q9: the grating at the flume's head
-A.rope("flume_out", (-344.45, 117.6), 1.2, kind="chain")  # the way out: its end is 0.4 m over the water, so only a raised arm takes it
+slab(-349, -344.2, 118.2, "iron", t=0.5)  # Q9: the grating at the flume's head
+# NOTE 171 (Parker 11-28, "this is not connected to the background"): the chain's shackle hung 10 cm under Q9 and 5 cm past
+# its east end, touching nothing. Its hook is in Q9's underside now (117.7), and Q9 runs on 0.3 m east over it, so the
+# chain hangs from the platform. Its end stays 0.4 m over the water (116.4), so the swim to it is as it was.
+A.rope("flume_out", (-344.45, 117.7), 1.3, kind="chain")  # the way out: its end is 0.4 m over the water, so only a raised arm takes it
 A.challenge("2.8", "Contracorriente", (-323.0, 118.0), 4, "B")
 
 # ---------------------------------------------------------------- 2.9 Tuberia
@@ -267,8 +310,9 @@ COOL = [(-349.3, 120.0), (-377.6, 136.6)]
 HOT = [(-350.2, 121.2), (-351.0, 122.4), (-351.9, 123.6), (-360.0, 125.6), (-360.7, 126.9), (-361.6, 128.1),
        (-362.3, 129.3), (-370.0, 131.1), (-370.7, 132.4), (-371.6, 133.6), (-372.3, 134.7)]
 RUNS = [(-359.0, -352.6, 124.6), (-369.0, -363.0, 130.1), (-377.3, -372.9, 135.4)]
-for p in COOL:
-    A.hold(p[0], p[1], r=0.24, kind="paint", n=8)
+for p in COOL:  # NOTE 174: each wears its valve (`aguas_valve_hold`: the wheel, its spindle and the pull ring in one piece; no plate)
+    A.hold(p[0], p[1], r=0.24, kind="paint", n=8, skin="aguas_valve_hold")
+    A.deco("aguas_valve_hold", p[0], p[1], z=0.0, size=(0.89, 0.89, 2.13), tone="accent", skin=True)
 for p in HOT:
     A.hold(p[0], p[1], r=0.26, kind="hotpipe", n=8)
 for x0, x1, y in RUNS:
@@ -287,11 +331,20 @@ A.water((-392, 134.5, -380, PS), PS, flow=(1.0, 0.0), look="pool")
 A.zones[-1].update({"front": 1.1, "fade": 0.8, "dark": 0.25, "murk": 0.9})  # (2.10's pool: in its basin, darker down, not a glass edge)
 slab(-385, -378, 138.0, t=0.5, skin="aguas_cascada_landing")  # Q10, over the spill's lip
 WET = [(-385.6, 139.4), (-386.7, 140.5), (-387.9, 141.5), (-388.8, 142.8), (-388.0, 150.0), (-389.2, 151.1), (-390.4, 152.2)]
+# NOTE 173: each tread is a broken stone step's end (three ends, a b c b c a b up the stair), held by its own outline (the
+# end's held top and its broken front, in the hold's metres), wet on the clock as La Cortina's stone is: not the mud's
+# near-black, Parker's "flat black". Its skins are only the water film on the stone, so its look is "stone_wet" (the stone
+# dark under water's sheen); "water" read as a blue cap on it (the stair maker, 11-29).
+TREAD_END = ("aguas_tread_end", "aguas_tread_end_b", "aguas_tread_end_c")
+TREAD_OF = (0, 1, 2, 1, 2, 0, 1)
+TREAD_PTS = [(-0.275, -0.05), (-0.15, -0.2), (0.262, -0.2), (0.275, -0.12), (0.275, 0.05), (0.262, 0.12), (0.225, 0.165),
+             (0.16, 0.178), (0.06, 0.135), (-0.08, 0.148), (-0.19, 0.185), (-0.275, 0.2)]
 for i, p in enumerate(WET):
-    A.hold(p[0], p[1], r=0.24, kind="rock", skin="aguas_tread_end",
-           hold={"type": "wet", "on": 1.6, "off": 3.4, "phase": (i * 1.0) % 5.0})
+    stem = TREAD_END[TREAD_OF[i]]
+    A.solid([(round(p[0] + dx, 3), round(p[1] + dy, 3)) for dx, dy in TREAD_PTS], "rock", skin=stem,
+            hold={"type": "wet", "on": 1.6, "off": 3.4, "phase": (i * 1.0) % 5.0, "look": "stone_wet"})
     # (a2_dress item 7: the free end of a stone tread; its root running back into the wall is the dress's)
-    A.deco("aguas_tread_end", p[0], p[1], z=0.0, size=(0.55, 0.4, 0.3), tone="stone", skin=True)
+    A.deco(stem, p[0], p[1], z=0.0, size=(0.55, 0.4, 1.5), tone="stone", skin=True)
 A.rope("cuerda_niebla", (-386.6, 158.0), 13.6, kind="rope")
 A.challenge("2.10", "La Cascada Chica", (-381.5, 138.0), 4, "B",
             moves=[["reach", [-385.0, 138.0], list(WET[0])], ["reach", list(WET[0]), list(WET[1])],
@@ -316,22 +369,49 @@ A.water((-425.5, 149.5, -392, US), US, flow=(1.2, 0.0))
 FLOOR_T = 3.4
 
 
-def weak(x0, x1):
-    A.ledge(x0, x1, 153.0, "rusty", t=0.3, hold={"type": "crumble", "t": FLOOR_T, "respawn": 8.0})
+def weak(x0, x1, stem):
+    A.ledge(x0, x1, 153.0, "rusty", t=0.3, hold={"type": "crumble", "t": FLOOR_T, "respawn": 8.0}, skin=stem)
 
 
-slab(-393.5, -391.5, 153.0, "iron", t=0.4)                  # the landing at the top of the cascade
+# NOTE 175 (Parker 11-28, "these breakable things look un finished"): every length wears its own model (Top Dog Kit, r13
+# 8.5): the rotten lengths a rusted-through grating on its cross-bar, sagging and holed, the sound plates the same catwalk
+# whole, each running back to the wall (z -2.2) on its brackets. Each rotten one is its crumble hold's skin (it shakes,
+# breaks and comes back with it); a sound plate's model is both its solids' skin. (stem, centre x, flip)
+CATWALK = [("aguas_catwalk_sound", -392.5, False), ("aguas_catwalk_rotten_b", -394.55, True), ("aguas_catwalk_rotten", -396.65, True),
+           ("aguas_catwalk_rotten_c", -398.75, False), ("aguas_catwalk_rotten_b", -400.85, False), ("aguas_catwalk_rotten", -402.95, False),
+           ("aguas_catwalk_sound", -406.3, False), ("aguas_catwalk_rotten_200", -408.3, False), ("aguas_catwalk_rotten_220", -410.4, False),
+           ("aguas_catwalk_sound", -413.8, True), ("aguas_catwalk_rotten_185", -415.725, False),
+           ("aguas_catwalk_rotten_185b", -417.575, False), ("aguas_catwalk_rotten_190", -420.75, False),
+           ("aguas_catwalk_rotten_190b", -422.65, False), ("aguas_catwalk_sound_190", -424.55, False)]
+CAT = {round(x, 3): stem for stem, x, _ in CATWALK}
+CAT_LEN = {"aguas_catwalk_sound": 2.0, "aguas_catwalk_sound_190": 1.9, "aguas_catwalk_rotten_200": 2.0, "aguas_catwalk_rotten_220": 2.2,
+           "aguas_catwalk_rotten_185": 1.85, "aguas_catwalk_rotten_185b": 1.85, "aguas_catwalk_rotten_190": 1.9,
+           "aguas_catwalk_rotten_190b": 1.9}  # (the rest are 2.1 m)
+
+
+def sound(x0, x1):
+    stem = CAT[round((x0 + x1) / 2, 3)]
+    slab(x0, x1, 153.0, "iron", t=0.4, skin=stem, top_skin=stem)
+
+
+sound(-393.5, -391.5)                                       # the landing at the top of the cascade
 for k in range(5):
-    weak(-404.0 + 2.1 * k, -404.0 + 2.1 * (k + 1))          # x -404 .. -393.5
-slab(-407.3, -405.3, 153.0, "iron", t=0.4)                  # a rest plate
-weak(-409.3, -407.3)                                        # (it was the one plank that creaked)
-weak(-411.5, -409.3)
-slab(-414.8, -412.8, 153.0, "iron", t=0.4)                  # a rest plate
-weak(-416.65, -414.8)
-weak(-418.5, -416.65)
-weak(-421.7, -419.8)
-weak(-423.6, -421.7)
-slab(-425.5, -423.6, 153.0, "iron", t=0.4)                  # the landing on the dam's apron
+    _x0, _x1 = -404.0 + 2.1 * k, -404.0 + 2.1 * (k + 1)     # x -404 .. -393.5
+    weak(_x0, _x1, CAT[round((_x0 + _x1) / 2, 3)])
+sound(-407.3, -405.3)                                       # a rest plate
+weak(-409.3, -407.3, CAT[-408.3])                           # (it was the one plank that creaked)
+weak(-411.5, -409.3, CAT[-410.4])
+sound(-414.8, -412.8)                                       # a rest plate
+weak(-416.65, -414.8, CAT[-415.725])
+weak(-418.5, -416.65, CAT[-417.575])
+weak(-421.7, -419.8, CAT[-420.75])
+weak(-423.6, -421.7, CAT[-422.65])
+sound(-425.5, -423.6)                                       # the landing on the dam's apron
+for _stem, _x, _flip in CATWALK:
+    _sound = "sound" in _stem
+    _L = CAT_LEN.get(_stem, 2.1)
+    A.deco(_stem, _x, 152.6 if _sound else 152.7, z=0.0, size=(_L, 0.41 if _sound else 0.39, 3.42 if _sound else 3.44),
+           tone="iron", flip=_flip, skin=True)
 
 # ================================================================ LA PRESA
 # (Note 25, Parker 11-13: "replace this area with one elevator platform and the spiney which is
@@ -354,10 +434,10 @@ SHAFT_X0, SHAFT_X1 = -440.0, -437.4
 airbox(SHAFT_X1, 151.9, X1, 154.8)  # the inspection gallery, through the dam's foot
 airbox(SHAFT_X0, 151.9, SHAFT_X1, 170.0)  # the lift shaft, straight up inside the dam
 A.opening(-456, 175, -449, 181)
-cap(X1, -425.5, 152.2)  # Q11, the apron
+cap(X1, -425.5, 152.2, out=(0.0, CAP_OUT))  # Q11, the apron
 cap(SHAFT_X1, X1, 152.2)  # the gallery's floor: the apron's coping, on into the dam
 A.box(SHAFT_X1 + 0.3, (160.9 + 170.0) / 2, 0.6, 170.0 - 160.9, "wet", skin="aguas_shaft_wall")  # the shaft's east wall, from the third step to the roof
-cap(-449, -440, 167.0)  # the dam's crest
+cap(-449, -440, 167.0, out=(CAP_OUT, CAP_OUT))  # the dam's crest
 A.water((-459, 163, -449, 166.2), 166.2, flow=(0.0, 0.0), look="lake")
 A.beam((-449.5, 168.6), (-449.5, 178.2), 0.35, "iron")  # the rungs out, up through the roof
 # The cage: its deck (its top at the mover's point) and its top bar, 2.2 m up, both held as
@@ -366,6 +446,18 @@ CAGE_X = (SHAFT_X0 + SHAFT_X1) / 2
 A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank"), (box_pts(0, 2.2, 2.0, 0.12), "iron")],
              rise=(0.0, 167.0 - 152.2), winch_at=(0.45, 1.5), r=0.35, per_turn=0.6, fall=0.3, model="aguas_winch_cage")
 A.challenge("2.11", "La Presa", (-426.3, 152.2), 3, "B")
+# THE FROGS IN THE DAM (note 176, Parker 11-28: "this area is one you can get stuck on ... If you get near one, a frog pops
+# out and punches you off to the right, knocking you out"): the three steps a climber can stand on (the fourth is the
+# shaft's) each have a drain hole in the wall at their back (the dam's skin and the shaft wall's, made with them), and a
+# frog in it (aguas_presa_frog). Anyone on the step within 1.5 m of the hole is punched east and a little up, knocked
+# out, back down by the apron and the gallery. Zone: the step's tread, from its riser to its lip, a rise high.
+STEP_TREAD = [(X1 - k * STEP, X1 - (k - 1) * STEP, R1 - 0.3 + k * RISE) for k in (1, 2, 3)]  # (x0, x1, tread y)
+A.frog_hole("rana1", -432.4, 155.75, rest=(-1.5, 0, 0),
+            zone=(STEP_TREAD[0][0], STEP_TREAD[0][2], STEP_TREAD[0][1], STEP_TREAD[0][2] + RISE))
+A.frog_hole("rana2", -435.0, 158.65, rest=(-1.5, 0, 0),
+            zone=(STEP_TREAD[1][0], STEP_TREAD[1][2], STEP_TREAD[1][1], STEP_TREAD[1][2] + RISE))
+A.frog_hole("rana3", -436.8, 161.5, rest=(0, -0.72, -0.5),  # (the third's back is the shaft's thin wall, x -436.8: its tread runs from there)
+            zone=(-436.8, STEP_TREAD[2][2], STEP_TREAD[2][1], STEP_TREAD[2][2] + RISE))
 
 # ================================================================ CAMERAS (the drop under every fling)
 A.cam((-256, 86, -226, T0C), 5.0, bias=(-2.0, -1.0))  # the lip: the slot is in frame
@@ -385,16 +477,19 @@ A.cam((-459, 150, -426, 176), 7.0, bias=(-1.5, 2.0))  # the dam
 # card and window, the well's slot and dot, the pool hall's arches, the dam's flank, the
 # wheel's frame, P1's bracket, the dam's stamp, the boiler and the bunting are gone: the
 # dress places what takes their places, out of the play space.)
-A.deco("valve_wheel", -349.3, 120.0, z=-0.4, size=(0.9, 0.9, 0.2), tone="accent")  # the first cool joint's look
-A.deco("valve_wheel", -377.6, 136.6, z=-0.4, size=(0.9, 0.9, 0.2), tone="accent")  # and the last's (page 2.9)
+# (The two cool joints' valve wheels are their holds' own skins now, `aguas_valve_hold`: note 174.)
 A.light(-300, 121.0, color="#DDF2EC", rng=14.0, energy=0.9, z=-2.0)  # the well's far daylight on the pool
-A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True)  # over the lip, onto the lock's flap (La Esclusa, a1, carries it on down its back wall)
+# THE RIVER OVER ITS LIP (note 161; the scene review, 11-29: "the river doesn't go over its lip"): the fall curls off the
+# river's own end at x -244 (this area's pool: the lip, its depth and its 2.4 m/s), out about a metre and down to 89.4,
+# the shut flap's top, where it lands. While the flap is open (each rise) La Esclusa's sheet (a1.py, `while`
+# "compuerta") carries it on from there down into the lock, at this curl's foot (x -243.0, 0.5 thick, z 1.43).
+A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True, mist=False)
 # (`mist=False` on every one: no mist balls at their feet and no spatter, the floating white spray balls at 2.1, 2.9 and
 # 2.10, as the mine's went (F-C11; the black waters' first look, 11-20). Where they land in water they still churn and
 # foam. The cascade's mist effect over 2.10 is out for the same reason.)
 A.effect("waterfall", (-232.6, RS, -230.8, MS), density=1.0, width=0.6, mist=False)  # the mill channel's drain, into the race (note 22)
 A.effect("waterfall", (-229.0, 90.0, -226.0, RS), density=1.0, width=0.8, mist=False)  # the race's drain, onto the lip ledge (a spout, not a thin line by 2.1's climber)
-A.effect("waterfall", (-320.5, 115.0, -318.6, 116.0), mist=False)  # the flume spills a metre into the pool (El Charco del Pozo)
+A.effect("waterfall", (-320.5, 115.0, -318.6, 116.0), mist=False, ribbon=False)  # the flume spills a metre into the pool (El Charco del Pozo). NOTE 166: its sheet is the modelled weir lip's (aguas_flume_weir_lip, a2_dress): no ribbon, the churn and sound kept
 A.effect("waterfall", (-288, RIV_S, -284.5, 115), lip_depth=0.35, mist=False)  # the first cascade (its top 0.35 m over the basin's lip, as a weir: q36)
 A.effect("waterfall", (-380.6, 116, -379, 136), mist=False)  # the spill into the pipe hall
 A.effect("waterfall", (-392, 136, -389.5, 151), mist=False)  # LA CASCADA CHICA
@@ -456,12 +551,14 @@ build_rock()
 
 # THE PITS' INSIDES CAN'T BE HELD (note 52; Parker 11-13: all the slots the check finds,
 # `python tools/peak/checks.py pits`): each inside face lined slick under its lip.
-A.line_pit(-405.30, -404.00, 153.00)
-A.line_pit(-412.80, -411.50, 153.00)
-A.line_pit(-419.80, -418.50, 153.00)
+for _x0, _x1 in ((-405.30, -404.00), (-412.80, -411.50), (-419.80, -418.50)):
+    A.line_pit(_x0, _x1, 153.00)
+    # (note 175: each liner wears the length beside it as its skin, so it is not drawn as a slick strip; its collision stays)
+    A.solids[-2]["skin"] = CAT[min(CAT, key=lambda c: abs(c - (_x0 - 0.95)))]
+    A.solids[-1]["skin"] = CAT[min(CAT, key=lambda c: abs(c - (_x1 + 0.95)))]
 
 # Each chain ends at the top in a shackle (a2_dress item 7).
-for x, y in ((-258.9, WINC), (-265.3, WINC), (-269.3, WINC), (-344.45, 117.6), (-246.6, PY - 0.2)):
+for x, y in ((-258.9, WINC), (-265.3, WINC), (-269.3, WINC), (-344.45, 117.7), (-246.6, PY - 0.2)):
     A.deco("aguas_chain_shackle", x, y, z=0.0, size=(0.3, 0.4, 0.3), tone="iron")
 
 # ================================================================ the dress (the modelling run's)
@@ -475,6 +572,8 @@ A.drop_decos({"aguas_beam_end", "aguas_beam_end_long"})
 for _d in A.decos:
     if _d["model"] in ("aguas_borde_pier", "aguas_east_wall"):
         _d["cut_below"] = 89.4
+    if _d["model"] == "aguas_borde_pier":
+        _d["cut_below"] = 89.0  # (note 160, 11-29: the pier carries on over a1's pier foot, 89.0 .. 89.4, which wears it)
     # (aguas_borde_bed was made as a box to x -244: east of -252 a2's solid 105 is only its strip over La Esclusa's lock
     # roof, 89.4 .. 90, and the box under it filled a1's roof (solid 214, under 89.4): notched out there, 11-18)
     if _d["model"] == "aguas_borde_bed":
@@ -495,8 +594,10 @@ A.light(-442.0, 172.6, color="#F2F6FF", rng=6.0, energy=1.0)  # the bright cryst
 # the body's grey-tan, or the sky.
 A.card([(-472, 76), (-216, 76), (-216, 194), (-472, 194)], z=-11.6, tone="back3", edge=False)
 # (East of the area's edge, past x -222, st's body card (z -9, its grey-tan) stood uncut and filled 2.4's frame's
-# right edge, the brightest flat there (the black waters' first look, 11-20): this biome's dark in front of it.)
-A.card([(-222.6, 88), (-212, 88), (-212, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)
+# right edge, the brightest flat there (the black waters' first look, 11-20): this biome's dark in front of it.
+# 11-29: down to 76 and east to -200, so the works' far east wall (aguas_east_far_wall, foot 86, east end -207) stands
+# on this dark and not on the grey-tan, under its foot in 2.1's zoom and past its end in 2.3's: its review r2.)
+A.card([(-222.6, 76), (-200, 76), (-200, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()

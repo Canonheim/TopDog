@@ -4007,12 +4007,14 @@ func _run_peakrules() -> void:
 	wall.scale = Vector3.ONE
 	jaw.scale = Vector3.ONE
 	fake.speed = 0.0
+	c.torn_guard = false  # (CODE-ZONES, note 219: boxes set onto the chest every tick tear the body, which the torn-body guard would knock out; this checks the crunch only)
 	for i in int(0.3 * Engine.physics_ticks_per_second):
 		var cp := (c.bodies["chest"] as RigidBody3D).global_position
 		wall.global_position = cp + Vector3(0.12, 0, 0)
 		jaw.global_position = cp + Vector3(-0.12, 0, 0)
 		await pticks(pk, 1)
 	var still_ok := pk.things.crunches == before and c.knockout_left <= 0.0
+	c.torn_guard = true
 	t("peak rules: squeezed between two still things is not a crunch", still_ok, "crunches %d" % (pk.things.crunches - before))
 	# the moving jaw closes on the chest against the wall: knocked out
 	fake.speed = 1.2
@@ -4316,7 +4318,7 @@ func _run_peakride() -> void:
 	if cart.is_empty():
 		t("peak ride: the cart exists", false)
 		return
-	var c := _peak_climber(pk, -9.0, 2.8)
+	var c := _peak_climber(pk, -8.5, 2.8)  # (in the cart's east end: since note 177 the hand must really reach the lever's grip all the way over)
 	await psec(pk, 2.5)
 	t("peak ride: standing in the cart does not start it (Parker 11-13: only the lever does)", not bool(cart.run) and float(cart.dist) == 0.0)
 	# THE LEVER (note 72): the right hand, its button held, is put on the handle and takes

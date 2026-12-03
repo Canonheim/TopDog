@@ -393,7 +393,8 @@ for x0, x1, kind in ((-271.0, -268.0, "ice"), (-272.6, -271.0, "plank"), (-276.4
 # The face behind the deck's west end, where our wall's top meets a9's first slab: one plug of
 # scree on the face's own line, so no crack is left under the boards.
 A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face_d")
-A.solid([(-268.0, 785.42), (-268.0, 782.9), (-269.9, 785.42)], "blackice")
+A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice")  # (its top the deck's underside, 785.4: at 785.42 it
+# overlapped the board 2 cm and their east ends flickered in one plane, ZFIGHT, 11-29)
 A.box(-267.93, 784.44, 0.14, 3.08, "blackice")  # and up its east edge, to 2 cm under the top
 wire((-270.4, 785.3), (-279.4, 777.8), z=-0.7, t=0.3, tone=STEEL)  # its strut to the face: a card (a solid one would make a slick pocket against the face)
 # THE HIGH STATION'S ROOF IS REAL (note 77; page 8.11): tin on timber, 0.3 m thick, x -281.4

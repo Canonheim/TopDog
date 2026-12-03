@@ -23,7 +23,7 @@ What a miss costs:
   3.3 A   the start hall itself is the chasm.
   3.4 B   out of the geode's gap (or off its crown) to the start floor or a stair top.
   3.5 A   La Rampa, to the stair's foot.
-  3.6 B   the glass plate under the shelves, the raft, and back to the first needle.
+  3.6 A   La Rampa, to the stair's foot (note 184: the plate and the raft are gone).
   3.7 A   La Rampa.
   3.8 A   La Rampa.
   3.9 B   the top of 3.8's glass plate, which slides you back to R7: 3.8 and 3.9 again.
@@ -194,7 +194,8 @@ def _cut_hollow():
 
 
 _cut_hollow()
-A.ledge(-461.3, -459.0, 176.0, "rock", t=0.3)  # the frog's room's frosted floor
+A.ledge(-461.3, -459.0, 176.0, "rock", t=0.3, skin="gruta_floor_west")  # the frog's room's frosted floor (its look the floor's skin:
+# drawn plain, its top shared a plane with a2's dam roof under it, the SEAM sweep, 11-29)
 
 # ---------------------------------------------------------------- 3.1 Primer Destello
 # (Note 26, Parker 11-13: "truly slanted pointed shafts, with sloping tops, and the six flings
@@ -299,7 +300,7 @@ A.deco("gruta_frozen_shell", -443.4, 176.0, z=0.4, size=(2.4, 3.6, 1.6), tone="a
 BEETLE_WALK = {
     "legs": "gruta_rhino_beetle_leg", "hips": [[0.13, 0.105, 0.075], [0.0, 0.105, 0.085], [-0.14, 0.105, 0.075]],
     "stride": 0.24, "swing": 0.35, "splay": 0.9, "lift": 0.018, "bob": 0.008, "turn": 0.7,
-    "front": 0.33, "reach": 0.08, "v": 3.0, "up": 1.8, "cool": 1.2}
+    "front": 0.33, "reach": 0.08, "v": 6.5, "up": 3.5, "cool": 1.2}  # (note 180: v 3.0 -> 6.5, up 1.8 -> 3.5)
 
 
 def beetle(mid, x_w, x_e, y, speed=1.2, wait=1.2, phase=0.0, **walk):
@@ -398,23 +399,13 @@ m36 = [["reach", list(E5), list(SHELF[0])]]
 for i in range(7):
     m36.append(["reach", list(SHELF[i]), list(SHELF[i + 1])])
 m36.append(["reach", list(SHELF[7]), list(E6)])
-A.challenge("3.6", "El Prisma", (-384.6, 222.3), 3, "B", moves=m36)
+A.challenge("3.6", "El Prisma", (-384.6, 222.3), 3, "A", moves=m36)
 A.cam((-384.5, 221, -377, 233), 9.0, bias=(-3.0, -4.0))
-# The catch (cost B): a glass plate under the shelves pours a faller into a crystal raft
-# that hangs under R5. The raft sinks west under its rider, 24 m, to a berth below R4:
-# from there the only way on is up R4's frosted east face to the first needle, so 3.5
-# and 3.6 are both to do again. Left empty, the raft goes home.
-PL_E, PL_W = (-376.2, 219.84), (-384.6, 219.84 - 0.7 * 8.4)
-A.solid([PL_W, PL_E, (PL_E[0], PL_E[1] - 0.8), (PL_W[0], PL_W[1] - 0.8)], "glass", skin="gruta_prism_face")
-root([PL_W, PL_E, (PL_E[0], PL_E[1] - 0.8), (PL_W[0], PL_W[1] - 0.8)])
-RAFT = (-386.45, 212.0)
-A.mover("balsa", RAFT, [
-    (box_pts(0.0, -0.2, 4.3, 0.4), "rock"),       # its floor
-    (box_pts(-2.35, 1.45, 0.4, 3.7), "crystal"),  # its back wall: stops what the plate throws at it
-    (box_pts(2.05, 0.25, 0.2, 0.5), "crystal"),   # a kerb at its open end
-], {"type": "sink", "to": [-24.0, -4.0], "speed": 3.5, "back": 3.0}, model="gruta_raft")
-A.hold(-413.3, 212.4, r=0.22, kind="crystal", skin="gruta_nub")  # from the raft's wall to R4's face
-A.patch((-413.5, 213.0), (-413.5, 214.3), "crystal", t=0.3, skin="gruta_rest_r4")
+# THE RETURN SCRAPPED (note 184, Parker 11-28: "scrap this whole return thing in general actually
+# ... its not needed"; note 182 dropped with it). The glass plate under the shelves, the raft and its
+# rail, the berth's nub under R4 and the frosted patch up R4's face are gone: a miss from the shelves
+# drops onto La Rampa, 35 degrees, about 25 m under them (y 194 .. 200), and slides to the stair's foot, as a
+# miss at 3.5, 3.7 or 3.8 does (cost A).
 
 # ---------------------------------------------------------------- 3.7 Pendulo de Cuarzo
 # A 13 m quartz pendulum, 38 degrees each way, 6 s a swing: 16 m from R6's lip to R7's.
@@ -448,7 +439,10 @@ def under(x):
 
 A.solid([SL_L, SL_U, (SL_U[0], SL_U[1] - 1.0), (SL_L[0], SL_L[1] - 1.0)], "glass", skin="gruta_ceiling_slab")
 root([SL_L, SL_U, (SL_U[0], SL_U[1] - 1.0), (SL_L[0], SL_L[1] - 1.0)])
-A.box(-342.1, under(-342.1) - 0.3, 0.36, 0.8, "crystal", skin="gruta_tooth")  # a broken tooth under its lip: the first hold
+# A crystal growth under its lip, the first hold (note 185: `gruta_tooth` remade 11-29 as a druse grown down out of
+# the plate's broken lip; placed as before, its held outline the model's frosted crystal, its top up into the plate).
+A.solid([(-342.24, 233.474), (-342.29, 233.528), (-342.29, 233.956), (-341.91, 234.194), (-341.91, 233.542), (-341.957, 233.494),
+         (-342.112, 233.398)], "crystal", skin="gruta_tooth")
 TOOTH = (-342.1, under(-342.1) - 0.55)
 A.patch((-340.9, under(-340.9)), (-339.3, under(-339.3)), "crystal", t=0.3, skin="gruta_crust_long")  # patch 1, the long one: a reach from the tooth
 PATCH = [(-339.7, under(-339.7))]
@@ -498,8 +492,8 @@ def _cut_trough():
 
 _cut_trough()
 # (his horn turns 0.45 m short of each slope's foot.) His trough is short enough that you are
-# always in his beat: after a throw he is a ghost for at least 4 s, not 1.2, so a throw never
-# bats you straight back the other way when he turns; 4 s is time to walk out up a slope.
+# always in his beat: after a throw he waits out 4 s, not 1.2, before he throws again, time to
+# walk out up a slope (note 180: he is never a ghost now, and never leaves the play plane).
 beetle("beetle2", -319.1, -313.4, TROUGH_Y, phase=1.7, cool=4.0)
 
 # ---------------------------------------------------------------- 3.9 La Columna
@@ -517,41 +511,59 @@ beetle("beetle2", -319.1, -313.4, TROUGH_Y, phase=1.7, cool=4.0)
 # runs up and west from beside the lower shelf (R8), 2 up and east, 3 up and west, and a
 # new west horn 1.2 m over its end takes you east onto the upper shelf (R9). Every number
 # is a first try. (The spikes are plain stand-ins until their models land.)
-COL_X = -328.0
-CROSS = [((-325.0, 250.9), (-331.0, 254.7)), ((-331.0, 255.7), (-325.0, 259.5)), ((-325.0, 260.5), (-331.0, 264.3))]
-SPIKE_SPEED = math.dist(*CROSS[0]) / 10.0  # 10 s a crossing
-PAIR_GAP_S, TURN_S, COLLAR_LAG_S = 12.7, 4 * 12.7, 8.0
-TRAIL_S = 1.3 / SPIKE_SPEED  # the pair's second spike, 1.3 m behind the first
-for c, (lo, hi) in enumerate(CROSS):
-    for p in range(4):
-        # Blink phases (each on the spike's own clock): the leading spike is in at 2.0-3.5 s and
-        # 6.5-8.0 s of its crossing, never in its first 2 s or its last 2 s, so the hand-off at
-        # each corner (this collar's leading spike near its end, the next collar's leading
-        # spike just out 1 m above) has both out for about 1.4 s; the trailing spike is in
-        # when the leader is out, half a cycle on in the leader's time.
-        for k, (lag, blink) in enumerate(((0.0, 1.0), (TRAIL_S, round((1.0 - 2.25 - TRAIL_S) % 4.5, 3)))):
-            start = c * COLLAR_LAG_S + p * PAIR_GAP_S + lag
-            A.mover("pua%d_%d%s" % (c + 1, p + 1, "ab"[k]), lo, [(ngon(0, 0, 0.22, 6), "crystal")],
-                    {"type": "path", "pts": [list(lo), list(hi)], "speed": round(SPIKE_SPEED, 4), "mode": "wrap",
-                     "wait": round(TURN_S - 10.0, 3), "phase": round(-start, 3),
-                     "emerge": {"over": 0.35, "depth": -1.2, "back": True},
-                     # in for 1.5 s of every 4.5 (after 0.5 s of shaking); the pair's two
-                     # spikes half a cycle apart, so one of them is always out
-                     "blink": {"period": 4.5, "in": 1.5, "warn": 0.5, "phase": blink}},
-                    model="gruta_collar_spike")  # (its tip the hold, running back into its collar)
+#
+# THE DISCS TURN (note 187, Parker 11-28: "these background objects discs are supposed to be rotating. Make
+# the spikes on it part of the rotating disk and make them not go in and out"). Each collar is a rigid disc
+# turning on the column, its eight spikes (four pairs) fixed radially on its rim: a spike's hold is where it
+# pierces the play plane, sliding along the crossing while the disc turns, and it comes round behind the
+# column (nothing slides in or out, nothing blinks). Rigid spiked discs on neighbouring collars must not pass
+# through each other: at today's 32 degrees, 4.8 m apart, they met at every hand-off (the disc maker's sums,
+# 11-29), so the slant is flattened to 20 degrees at the same hubs (the column's three waists): the two discs'
+# planes now cross 7.0 m out from the hubs, past the spikes' 6.17 m reach, 0.58 m clear at their nearest.
+# The crossings come out longer and flatter (6.7 m across, 2.4 up, still 10 s at 0.71 m/s, a turn in 50.8 s)
+# and the hand-offs 2.4 m apart: too far for a reach, so each hand-off (and the first reach off R8) has a
+# hold beside it, a little to the side of the crossings' ends, so the next spike to come by never runs into
+# a climber hanging there. The turning disc's hold is the spike while it is on the front half; until the
+# disc's model lands the spikes are path movers on the play plane, as before. (It landed 11-29: below.)
+COL_X, COL_Z = -328.0, -5.05
+COLLAR_Y = (252.8, 257.6, 262.4)      # the hubs, on the column's axis (its waists)
+COLLAR_SLANT = 20.0                    # degrees; high end west, east, west
+SPIKE_R = 6.17                         # a spike's tip from its hub (the reach to the play plane)
+_h = math.sqrt(SPIKE_R ** 2 - COL_Z ** 2)  # half a crossing, along it
+_dx, _dy = _h * math.cos(math.radians(COLLAR_SLANT)), _h * math.sin(math.radians(COLLAR_SLANT))
+CROSS = []
+for _c, _y in enumerate(COLLAR_Y):
+    _e, _w = (COL_X + _dx, _y - _dy), (COL_X - _dx, _y + _dy)  # (the low end east for collars 1 and 3)
+    if _c == 1:
+        _e, _w = (COL_X - _dx, _y - _dy), (COL_X + _dx, _y + _dy)
+    CROSS.append((tuple(round(v, 3) for v in _e), tuple(round(v, 3) for v in _w)))
+# (CROSS: where each disc's spikes cross the play plane, low end to high, about 10 s of a 50.8 s turn: the route's rides)
+# THE DISCS (the maker's `gruta_collar_disc`, landed 11-29; the engine's spike discs, c42d4daa): each call draws
+# its turning disc and drives its eight spikes' holds from the same clock (they cannot drift apart). Collar 2 is
+# turned 200 degrees (its high end east) and runs the other way; collar c's spikes are 8 s behind collar c - 1's.
+for _c, _y in enumerate(COLLAR_Y):
+    A.spike_disc("columna%d" % (_c + 1), (COL_X, _y, COL_Z), 200.0 if _c == 1 else -COLLAR_SLANT, _c)
+# The hand-off holds: the tips of three thin crystals grown out of the column (`gruta_nub_reach`, the dress's),
+# each 0.8 m clear of both discs' planes. One off R8 to the first spike, one at each corner.
+HANDOFF = [(-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)]
+for hx, hy in HANDOFF:
+    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")
 # The west horn: a rough pale shaft 7.7 m long and 0.7 m thick, level, from the root of the
 # great horn on R9 west over the front of the column to a point, 1.2 m over collar 3's end.
 WH_Y = CROSS[2][1][1] + 1.2 + 0.35
 A.beam((-324.3, WH_Y), (-331.2, WH_Y), t=0.7, kind="crystal", skin="gruta_west_horn")
 A.solid([(-331.2, WH_Y - 0.35), (-332.0, WH_Y), (-331.2, WH_Y + 0.35)], "crystal", skin="gruta_west_horn")
 A.challenge("3.9", "La Columna", (-322.5, 249.4), 4, "B", moves=[
-    ["reach", [-324.3, 249.4], list(CROSS[0][0])],
+    ["reach", [HANDOFF[0][0], 249.4], list(HANDOFF[0])],
+    ["reach", list(HANDOFF[0]), list(CROSS[0][0])],
     ["ride", list(CROSS[0][0]), list(CROSS[0][1])],
-    ["reach", list(CROSS[0][1]), list(CROSS[1][0])],
+    ["reach", list(CROSS[0][1]), list(HANDOFF[1])],
+    ["reach", list(HANDOFF[1]), list(CROSS[1][0])],
     ["ride", list(CROSS[1][0]), list(CROSS[1][1])],
-    ["reach", list(CROSS[1][1]), list(CROSS[2][0])],
+    ["reach", list(CROSS[1][1]), list(HANDOFF[2])],
+    ["reach", list(HANDOFF[2]), list(CROSS[2][0])],
     ["ride", list(CROSS[2][0]), list(CROSS[2][1])],
-    ["reach", list(CROSS[2][1]), [CROSS[2][1][0], WH_Y - 0.35]],
+    ["reach", list(CROSS[2][1]), [-331.2, WH_Y - 0.35]],
     ["reach", [-326.0, WH_Y + 0.35], [-324.3, 266.0]]])
 A.cam((-334.5, 247, -322, 272), 11.0, bias=(-5.5, -3.0))  # (page 3.9: 1.5 m further west, for the column moved back)
 
@@ -565,7 +577,7 @@ A.ledge(-313.5, -306.0, 264.25, "crystal", t=0.5, skin="gruta_door_sill")  # the
 HORN_TIP = (-304.6, 271.5)
 HU = (math.cos(math.radians(20)), math.sin(math.radians(20)))
 HN = (-HU[1], HU[0])
-H0 = (HORN_TIP[0] - HU[0] * 16.0, HORN_TIP[1] - HU[1] * 16.0)
+H0 = (HORN_TIP[0] - HU[0] * 17.75, HORN_TIP[1] - HU[1] * 17.75)  # (note 188: from 16.0, the horn grows out of R9 through its root crown: no step at its foot)
 HQ = (HORN_TIP[0] - HU[0] * 1.5, HORN_TIP[1] - HU[1] * 1.5)
 A.beam(H0, HQ, t=0.9, kind="crystal", skin="gruta_horn")
 A.solid([(HQ[0] - HN[0] * 0.45, HQ[1] - HN[1] * 0.45), HORN_TIP, (HQ[0] + HN[0] * 0.45, HQ[1] + HN[1] * 0.45)], "crystal",
@@ -617,7 +629,12 @@ A.effect("mist", (-300, 262, -292, 280), density=0.3, tone="#9CF07A")  # and gre
 A.effect("spores", (-300, 263, -290, 279), density=0.3, speed=0.6, tone="#9CF07A")  # the garden's spores drifting west across the well
 A.effect("dust", (-461.9, 176.0, -459.0, 178.8), density=2.0, tone=WHITE)  # motes of glitter in the frog's room (3.0)
 A.effect("drips", (-420.7, 204.5, -420.1, 206.5), density=1.5, tone=CYAN)  # the drip from the nest's bottom lip (3.4)
-A.cam((-459, 176, -447.5, 184), 9.0, bias=(7.0, 5.0))  # coming up out of the hole: the whole hall
+# Coming up out of the hole (note 179, Parker 11-28: "this room steals your camera controls terribly. Fix this."):
+# its lean was 7 m east and 5 up, framing you in the screen's bottom-left corner under the HUD, looking at bare
+# rock, and stepping out into the hall's zone swung the view 9 m back west. Now it leans a little up and east
+# (the hall ahead), you near the middle; its east edge meets the hall's zone (no gap of the default between),
+# and the two leans differ by about a metre, so walking from one into the other the view barely moves.
+A.cam((-459, 176, -446, 184), 9.0, bias=(0.5, 1.5))
 
 # ================================================================ the dress (the modelling run's)
 a3_dress.dress(A)
@@ -631,8 +648,9 @@ A.light(a3_dress.GARDEN_LIGHT[0], a3_dress.GARDEN_LIGHT[1], color="#8FE07A", rng
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
-# the body's grey-tan, or the sky.
-A.card([(-472, 162), (-300, 162), (-300, 290), (-472, 290)], z=-11.6, tone="#1B1722", edge=False)
+# the body's grey-tan, or the sky. (West to -495, 11-29: seen past the west wall's skin, in perspective from the hole's camera,
+# the body card showed as a grey strip at the screen's left edge, note 179's frame; st's window widened with it.)
+A.card([(-495, 162), (-300, 162), (-300, 290), (-495, 290)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29)
 
 if __name__ == "__main__":
     A.save()

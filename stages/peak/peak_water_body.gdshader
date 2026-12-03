@@ -8,7 +8,7 @@
 //   - a body with depth: the cave's two blues, shallow to deep;
 //   - current you can read: long soft streaks that slide with the flow (each vertex
 //     carries its own flow speed, so a river, its quick end and its eddies are one
-//     surface), and slow turning marks in the still patches;
+//     surface; a still patch has none: note 170);
 //   - foam where the water meets a wall, a pile, a lip or the foot of a fall.
 // Vertex COLOR: r = flow along x (0.5 is still, +-4 m/s is 1 and 0), g = how still a
 // patch it is (an eddy), b unused.
@@ -98,18 +98,9 @@ void fragment() {
 	float d1 = dashes(vec2(wp.x - flow * (t1 - 0.5) * 5.0 + 17.3, under + 0.6), stretch);
 	float near = mix(1.0, 0.3, clamp(under / 1.6, 0.0, 1.0));
 	float marks = (d0 * w0 + d1 * (1.0 - w0)) * moving * near * streak;
-	// a still patch: slow arcs, turning
-	if (eddy > 0.3) {
-		float ci = floor(wp.x / 1.4);
-		float size = mix(0.7, 1.15, hash1(ci + 5.0));
-		vec2 ctr = vec2((ci + 0.3 + 0.4 * hash1(ci + 1.0)) * 1.4, surface_y - 0.38 - 0.4 * hash1(ci));
-		vec2 q = (wp - ctr) / size;
-		float r = length(q);
-		float a = atan(q.y, q.x) - TIME * 0.55 * (hash1(ci + 3.0) > 0.5 ? 1.0 : -1.0);
-		float ring = (1.0 - smoothstep(0.016, 0.04, abs(r - 0.27))) * smoothstep(0.0, 0.7, cos(a));
-		ring += (1.0 - smoothstep(0.012, 0.03, abs(r - 0.13))) * smoothstep(0.0, 0.7, cos(a + 2.6));
-		marks = max(marks, ring * smoothstep(0.3, 0.8, eddy) * 0.42);
-	}
+	// (A still patch drew slow turning rings here; they read as pale donuts on the water and are out, everywhere:
+	// note 170, Parker 11-28: "idk what these wierd donut bubbles are about ... remove them". A still patch is still
+	// by its own slow ripple and the light on its edge.)
 	float pale = max(max(line * line_color.a, glow), marks);
 	ALBEDO = mix(col.rgb, line_color.rgb, pale);
 	ALPHA = mix(col.a, 1.0, max(line * line_color.a, marks * 0.55));

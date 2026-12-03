@@ -117,6 +117,10 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 		_build_board(a, b, root)
 	for s in a.get("statues", []):
 		_build_statue(a, s, root)
+	for cr in a.get("critters", []):
+		_build_critter(a, cr, root)
+	for dd in a.get("discs", []):
+		_build_disc(a, dd, root)
 
 
 func add_hold(body: CollisionObject3D, def: Dictionary, vis: Node3D, col: Color, slick: Color, a: Dictionary) -> void:
@@ -125,6 +129,7 @@ func add_hold(body: CollisionObject3D, def: Dictionary, vis: Node3D, col: Color,
 	if body.has_meta("peak_cracks"):
 		h["cracks"] = body.get_meta("peak_cracks")  # the cracks that spread once it is touched
 	h["kind"] = str(body.get_meta("peak_kind", ""))
+	h["skin"] = str(body.get_meta("peak_skin", ""))  # (its break pieces are found by it: CHUNK_BY_SKIN)
 	body.set_meta("peak_hold", h)
 	holds.append(h)
 
@@ -258,6 +263,11 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		"board_t": 0.0, "tip_t": -1.0, "prog": 0.0, "prev": home, "speed": 0.0, "active": true}
 	if not teeth.is_empty():
 		m["teeth"] = teeth
+	if vis != null and str(def.get("model", "")) == "bellows_forja":
+		var sole := vis.find_child("bellows_forja_base", true, false) as Node3D
+		var leather := vis.find_child("bellows_forja_pleats", true, false) as Node3D
+		if sole != null and leather != null:
+			_bellows.append([m, sole, leather, sole.position, leather.position])
 	if def.has("string"):
 		# A KITE'S STRING (a10_dress 6e): a dark thread from the kite's back to its reel behind, drawn
 		# each frame as the kite flies; never solid.
@@ -390,6 +400,140 @@ func _hemp_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, last: bool
 			rb.add_child(strand)
 
 
+## A VINE THAT READS AS A VINE (a rope's `look: "vine"`; note 198, the scene review r3 and r4: the garden's school
+## vines read as straight gold cane poles, then, knotted, as lime bamboo). Each piece is two strands twisted round
+## each other in a slow helix (one turn in VINE_PITCH), one in the stem's tone and one in the twist's, their width
+## wobbling along the rope (two slow waves, from the rope's own seed: no two vines alike, no even beat anywhere);
+## a few small dark leaves at uneven spacing, some single and some in pairs, to either side; and one or two short
+## curled tendrils, big enough to read. Matte. The colours are warm and dry (held, so pale) as the garden's light
+## shows them, not as their raw values: there (measured off the r4 frame, the leaves' #B4C47E seen as about
+## (203, 254, 100)) red comes out about x1.2, green x1.3 and blue x0.85, and the first try's #D6D09A burned to
+## lime-yellow (255, 255, 139). So the stem is a redder straw than it looks raw, which the light brings to a tan
+## straw of about (238, 211, 118), and the twist to about (202, 172, 94). The drawing only: the piece's body, its
+## length and its grip are a rope's as ever.
+const VINE_STEM := Color("#C6A28A")
+const VINE_TWIST := Color("#A8846E")
+const VINE_LEAF := Color("#5E7A3E")
+const VINE_PITCH := 0.62  # m: one turn of the two strands round each other
+const VINE_STRAND := 0.032  # m: a strand's radius, before its wobble
+const VINE_OFF := 0.024  # m: each strand's middle from the vine's
+
+
+## The vine's own plan, from its seed: {wobble phases, leaves [[distance from the top, side, pair?, tilt]],
+## tendrils [[distance, side]], helix phase}.
+static func _vine_plan(rid: String, n: int, seg_len: float) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(rid) & 0x7fffffff
+	var total := float(n) * seg_len
+	var leaves: Array = []
+	var d := rng.randf_range(0.15, 0.9)
+	while d < total - 0.15:
+		leaves.append([d, -1.0 if rng.randf() < 0.5 else 1.0, rng.randf() < 0.4, rng.randf_range(-0.35, 0.35)])
+		d += rng.randf_range(0.35, 1.5)  # (uneven: from a hand's width to a body's length apart)
+	var tendrils: Array = []
+	var nt := 1 if total < 3.5 else 2
+	for k in nt:
+		tendrils.append([rng.randf_range(0.2, 0.85) * total if nt == 1 else rng.randf_range(0.15 + 0.45 * k, 0.5 + 0.45 * k) * total,
+			-1.0 if rng.randf() < 0.5 else 1.0])
+	return {"w1": rng.randf_range(0.0, TAU), "w2": rng.randf_range(0.0, TAU), "f1": rng.randf_range(1.6, 2.6),
+		"f2": rng.randf_range(4.1, 6.3), "turn": rng.randf_range(0.0, TAU), "leaves": leaves, "tendrils": tendrils}
+
+
+static func _vine_wobble(plan: Dictionary, dist: float) -> float:
+	return 1.0 + 0.22 * sin(dist * float(plan.f1) + float(plan.w1)) + 0.12 * sin(dist * float(plan.f2) + float(plan.w2))
+
+
+## One strand of a piece: a six-sided tube round a helix, from the piece's top (local +y) to its foot.
+static func _vine_strand(plan: Dictionary, i: int, seg_len: float, phase: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := 8
+	var sides := 6
+	var ext := 0.015  # (each piece laps a little into the next)
+	var pts: Array = []
+	for k in rings + 1:
+		var f := float(k) / float(rings)
+		var y := (seg_len * 0.5 + ext) - f * (seg_len + 2.0 * ext)
+		var dist := float(i) * seg_len + (seg_len * 0.5 - y)
+		var a := dist * TAU / VINE_PITCH + float(plan.turn) + phase
+		var w := _vine_wobble(plan, dist)
+		var c := Vector3(cos(a) * VINE_OFF * w, y, sin(a) * VINE_OFF * w)
+		var ring: Array = []
+		for sdx in sides:
+			var b := TAU * float(sdx) / float(sides)
+			ring.append(c + Vector3(cos(b), 0.0, sin(b)) * VINE_STRAND * w)
+		pts.append(ring)
+	for k in rings:
+		for sdx in sides:
+			var a0: Vector3 = pts[k][sdx]
+			var a1: Vector3 = pts[k][(sdx + 1) % sides]
+			var b0: Vector3 = pts[k + 1][sdx]
+			var b1: Vector3 = pts[k + 1][(sdx + 1) % sides]
+			for v: Vector3 in [a0, b0, a1, a1, b0, b1]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
+func _vine_piece(mi: MeshInstance3D, rb: RigidBody3D, seg_len: float, i: int, plan: Dictionary) -> void:
+	mi.mesh = _vine_strand(plan, i, seg_len, 0.0)
+	CelPass.paint(mi, VINE_STEM)
+	var twist := MeshInstance3D.new()
+	twist.mesh = _vine_strand(plan, i, seg_len, PI)
+	CelPass.paint(twist, VINE_TWIST)
+	rb.add_child(twist)
+	var top := float(i) * seg_len
+	for lf: Array in plan.leaves:
+		var along := float(lf[0]) - top
+		if along < 0.0 or along >= seg_len:
+			continue
+		var y := seg_len * 0.5 - along
+		var r := (VINE_OFF + VINE_STRAND) * _vine_wobble(plan, float(lf[0]))
+		var sides: Array = [float(lf[1])]
+		if bool(lf[2]):
+			sides.append(-float(lf[1]))
+		for k in sides.size():
+			rb.add_child(_vine_leaf(float(sides[k]), r, y - 0.05 * k, float(lf[3]) + 0.2 * k, 1.0 - 0.18 * k))
+	for td: Array in plan.tendrils:
+		var along2 := float(td[0]) - top
+		if along2 < 0.0 or along2 >= seg_len:
+			continue
+		rb.add_child(_vine_tendril(float(td[1]), (VINE_OFF + VINE_STRAND) * _vine_wobble(plan, float(td[0])), seg_len * 0.5 - along2))
+
+
+## A small leaf: a pointed blade 0.22 m long and 0.1 across, out to `side` and a little down, matte dark green.
+func _vine_leaf(side: float, r: float, y: float, tilt: float, size: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = Vector3(side * r, y, 0.03)
+	pivot.rotation.z = side * (-0.9 + tilt)  # (out and drooping)
+	var blade := Node3D.new()
+	blade.scale = Vector3(1.0, 0.42, 1.0)
+	blade.position = Vector3(side * 0.11 * size, 0.0, 0.0)
+	var box := LuchaKit.box(Vector3(0.155 * size, 0.155 * size, 0.014), VINE_LEAF, Vector3.ZERO)
+	box.rotation.z = PI * 0.25  # (a square turned on its corner and squashed: a pointed leaf)
+	blade.add_child(box)
+	pivot.add_child(blade)
+	return pivot
+
+
+## A short curled tendril: seven little links along a tightening spiral, about 0.3 m of it, out to `side`.
+func _vine_tendril(side: float, r: float, y: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = Vector3(side * r, y, 0.035)
+	var p := Vector2.ZERO
+	var ang := -0.35  # (out and a little down, then curling up and back)
+	for k in 7:
+		var ln := 0.055 - 0.004 * k
+		var link := LuchaKit.box(Vector3(ln + 0.01, 0.022, 0.022), VINE_LEAF.lightened(0.12), Vector3.ZERO)
+		var mid := p + Vector2(cos(ang), sin(ang)) * ln * 0.5
+		link.position = Vector3(side * mid.x, mid.y, 0.0)
+		link.rotation.z = ang if side > 0.0 else PI - ang
+		root.add_child(link)
+		p += Vector2(cos(ang), sin(ang)) * ln
+		ang += 0.62 + 0.06 * k
+	return root
+
+
 func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var top := Peak.v2(def.at)
 	var kind := str(def.kind)
@@ -415,6 +559,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var dir := (end - top).normalized() if both else Vector2(0, -1)
 	var step := (end - top) / float(n) if both else Vector2(0, -seg)
 	var seg_len := step.length()
+	var vine_plan: Dictionary = _vine_plan(str(def.id), n, seg_len) if str(def.get("look", "")) == "vine" else {}
 	for i in n:
 		var rb := RigidBody3D.new()
 		rb.mass = PLANK_MASS if planks else float(ROPE_MASS.get(kind, 0.3))
@@ -452,6 +597,8 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 			cs.shape = cap
 			if str(def.get("look", "")) == "hemp":
 				_hemp_piece(mi, rb, seg_len, i == n - 1)
+			elif not vine_plan.is_empty():
+				_vine_piece(mi, rb, seg_len, i, vine_plan)
 			elif kind == "chain" and not def.has("ladder"):
 				# A CHAIN OF LINKS (the reviewer's w1 at 2.6, 11-20: "two thin red hanging lines ... as thin as a drawn
 				# line. Give them visible links and some weight"): each piece one forged link, turned face on and edge
@@ -492,7 +639,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 				var cord := LuchaKit.box(Vector3(0.07, seg_len + 0.04, 0.07), Color("#F0ECE2"), Vector3(0.0, 0.0, zc))
 				rb.add_child(cord)
 		if kind == "vine" and not planks:
-			if i % 2 == 1 and _leaf_ok:
+			if i % 2 == 1 and _leaf_ok and vine_plan.is_empty():
 				# a vine hangs leaves (a4_dress item 8), turned to either side by turns
 				var leaf: Node3D = Peak.kit("vine_leaf")
 				if leaf == null:
@@ -625,8 +772,19 @@ func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 ## washes the whole figure in it, multiplied through the cel shader's `color` on its own copy of each
 ## material (the mushroom garden's pass, 11-26: its frozen climber grown over with moss, a step under
 ## the caps, not a pale figure in the climber's own shape beside the route).
+## "carved:<tone>" (Parker 12-02, a6's two statues: "re-tone to bone stone") paints the whole figure in that one
+## stone, every piece its own step lighter or darker, so it reads as a carving and never as a second climber in
+## the climber's own colours.
 func _wash_statue(c: Climber, a: Dictionary, tone_name: String) -> void:
 	if tone_name == "bone":
+		return
+	if tone_name.begins_with("carved:"):
+		var stone := peak.tone(a, tone_name.substr(7))
+		for pname in c.bodies:
+			var step := float(hash(str(pname)) % 7 - 3) * 0.02
+			var col := stone.lightened(step) if step > 0.0 else stone.darkened(-step)
+			for mi in (c.bodies[pname] as Node).find_children("*", "MeshInstance3D", true, false):
+				CelPass.paint(mi as MeshInstance3D, col)
 		return
 	var wash := peak.tone(a, tone_name)
 	for b in c.bodies.values():
@@ -711,6 +869,11 @@ func tick(delta: float) -> void:
 		var m: Dictionary = movers[id]
 		if m.active:
 			_tick_mover(m, delta)
+			if (m.def as Dictionary).has("strike"):
+				_tick_strike(m)
+	for dd: Dictionary in discs:
+		if bool(peak._area_active.get(dd.area, true)):
+			_tick_disc(dd)
 	_tick_rope_grabs()
 	_tick_rope_tethers(delta)
 	_tick_bells(delta)
@@ -718,6 +881,7 @@ func tick(delta: float) -> void:
 	_tick_winches()
 	_tick_strain(delta)
 	_tick_crunch(delta)
+	_tick_critters(delta)
 	_tick_holds(delta)
 	_tick_burns()
 	_tick_strays()
@@ -729,9 +893,61 @@ func tick(delta: float) -> void:
 func frame(delta: float) -> void:
 	_fly_thrown(delta)
 	_fly_kicked(delta)
+	_fly_drains()
 	_frame_glyphs()
-	_frame_followers()
+	_frame_followers(delta)
 	_frame_strings()
+	_frame_bellows()
+
+
+## A STROKE THAT ENDS IN A STRIKE THROWS SPARKS (Parker 12-02, a6's drop hammers: "Yes, add the burst"). A mover
+## whose def has `strike` {"at": [x, y] in its own frame, "scale": s} throws a burst of sparks there the moment
+## it comes home at the end of a stroke (its offset back to nothing after it was out), with the clang of iron.
+## As the lock-in effects are made (docs/LOCK_IN_EFFECTS.md): each strike's own local RNG, its sparks thrown in
+## two bounded bands, one each side, so neither side is ever left bare, and only the game's cached spark burst.
+const STRIKE_HOME := 0.02  # m: a mover this near home has come home
+var strikes := 0  # (for the probes: how many strikes there have been)
+
+
+func _tick_strike(m: Dictionary) -> void:
+	var out := (m.offset as Vector2).length()
+	var was := float(m.get("strike_was", 0.0))
+	m["strike_was"] = out
+	if not (was >= STRIKE_HOME and out < STRIKE_HOME):
+		return
+	strikes += 1
+	var st: Dictionary = (m.def as Dictionary).strike
+	var at := _mover_at(m) + Peak.v2(st.get("at", [0.0, 0.0]))
+	var sc := float(st.get("scale", 1.0))
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for side in [-1.0, 1.0]:
+		var dir := Vector2(side * rng.randf_range(0.55, 0.95), rng.randf_range(0.05, 0.45)).normalized()
+		peak.zones.burst(at + Vector2(side * rng.randf_range(0.1, 0.4), 0.0), "sparks", sc * rng.randf_range(0.8, 1.1), dir)
+	peak.audio.play("hammer_clang", at, -2.0, rng.randf_range(0.85, 1.0))
+
+
+## THE BELLOWS' SOLE STAYS ON ITS BRACKET (Parker 12-02): a stepping bellows' mover lifts its whole model, so
+## its iron sole (`bellows_forja_base`) is held down where it rests, on its bracket table, and its leather
+## (`bellows_forja_pleats`, 1.01 m from the board's underside at y -0.35) stretched between the two
+## (bellows_forja's PARTS line). Only the top board and the pleats move.
+const BELLOWS_PLEAT_TOP := -0.35
+const BELLOWS_PLEAT_H := 1.01
+var _bellows: Array = []  # [mover, sole, pleats, the sole's rest position, the pleats' rest position]
+
+
+func _frame_bellows() -> void:
+	for row in _bellows:
+		var m: Dictionary = row[0]
+		var sole: Node3D = row[1]
+		var leather: Node3D = row[2]
+		if not is_instance_valid(sole) or not is_instance_valid(leather):
+			continue
+		var lift := maxf(0.0, (m.offset as Vector2).y)
+		sole.position = (row[3] as Vector3) + Vector3(0.0, -lift, 0.0)
+		var sy := (BELLOWS_PLEAT_H + lift) / BELLOWS_PLEAT_H
+		leather.scale = Vector3(1.0, sy, 1.0)
+		leather.position = (row[4] as Vector3) + Vector3(0.0, BELLOWS_PLEAT_TOP * (1.0 - sy), 0.0)  # (its top stays on the board)
 
 
 ## The kites' strings: [mover, its cord, its reel].
@@ -761,12 +977,18 @@ func _frame_strings() -> void:
 var followers: Array = []
 
 
-func _frame_followers() -> void:
+func _frame_followers(delta := 1.0 / 60.0) -> void:
 	for f in followers:
 		var n: Node3D = f[0]
 		if not is_instance_valid(n):
 			continue
 		var how: Dictionary = f[1]
+		if str(how.how) == "look":
+			_frame_look(n, f, how, delta)
+			continue
+		if str(how.how) == "breathe":
+			_frame_breathe(n, how)
+			continue
 		if str(how.how) == "mallet":
 			# THE DRUM'S MALLET (page 5.9): it lifts before each count of the bar and strikes on it,
 			# hardest on the first. period = the bar, count = a count, lift = the first's lift (rad).
@@ -802,6 +1024,166 @@ func _frame_followers() -> void:
 				var d := -off.y * sc
 				n.position = (f[2] as Vector3) + Vector3(0.0, -d * 0.5, 0.0)
 				n.scale.y = maxf(0.05, float(f[4]) * (ln + d) / ln)
+			"reach":
+				# A ROD FROM A FIXED PIN TO A THING THAT RIDES (Parker 12-02, a6's rake handles "follow the rafts"):
+				# its pin end stays at (pin_x, pin_y), its tip end (tip_x, tip_y) at rest rides the mover. part 0, the
+				# bar: re-aimed between the two and stretched to the span, as the dress's rod() stretches it to its
+				# span at rest; part 1, the eye on the pin: turned with the bar; part 2, the eye on the tip: carried
+				# and turned with it.
+				var pin := Vector2(float(how.get("pin_x", 0.0)), float(how.get("pin_y", 0.0)))
+				var tip0 := Vector2(float(how.get("tip_x", 0.0)), float(how.get("tip_y", 0.0)))
+				var tip := tip0 + off * sc
+				var turn := angle_difference((tip0 - pin).angle(), (tip - pin).angle())
+				n.rotation.z = float(f[3]) + turn
+				match int(how.get("part", 0)):
+					0:
+						var mid := (pin + tip) * 0.5
+						n.position = Vector3(mid.x, mid.y, (f[2] as Vector3).z)
+						n.scale.y = float(f[4]) * pin.distance_to(tip) / maxf(0.05, pin.distance_to(tip0))
+					2:
+						n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
+
+
+## THINGS THAT FILL AND BLOW (playtest three, note 191: the garden's pod bed, `jardin_pod_bed`). A deco whose follow
+## is how "breathe" (peaklib `breathe`) has parts that swell and puff, each on its own phase of one `period`:
+## - its `nodes` (a name with %d, 1..count: each swells along its own +y from its root) ease in to `fill` [x/z, y]
+##   over `fill_t` s, snap to `blow` by `blow_t`, and sag back to 1 with a little `wobble` by the period's end,
+##   kept within `lo` .. `hi` ([x/z, y] each);
+## - its `lips` (the same, %d: each at its vent) are put under their part at load (where they are) and flare to
+##   `flare` [x/z, y] as it blows, back by `lip_back` s;
+## - at `puff_at` s it puffs: the zones' `puff` burst from the vent, `dir` up, and the `sound` (when the climber
+##   is within 40 m). `phases`: each part's offset into the period (s).
+func _frame_breathe(n: Node3D, how: Dictionary) -> void:
+	var st: Dictionary = how.get("_s", {})
+	if st.is_empty():
+		var parts: Array = []
+		var cnt := int(how.get("count", 5))
+		for i in cnt:
+			var b := n.find_child(str(how.get("nodes", "")) % (i + 1), true, false) as Node3D
+			if b == null:
+				continue
+			var lip: Node3D = null
+			if str(how.get("lips", "")) != "":
+				lip = n.find_child(str(how.lips) % (i + 1), true, false) as Node3D
+				if lip != null and lip.get_parent() != b:
+					lip.reparent(b, true)
+			parts.append({"b": b, "s": b.scale, "lip": lip, "ls": lip.scale if lip != null else Vector3.ONE, "last": -1.0, "i": i})
+		st = {"parts": parts}
+		how["_s"] = st
+	var per := maxf(0.2, float(how.get("period", 2.5)))
+	var fill_t := float(how.get("fill_t", 1.6))
+	var blow_t := float(how.get("blow_t", 1.78))
+	var lip_back := float(how.get("lip_back", 2.1))
+	var puff_at := float(how.get("puff_at", 1.62))
+	var fill: Array = how.get("fill", [1.16, 1.10])
+	var blow: Array = how.get("blow", [0.88, 0.90])
+	var flare: Array = how.get("flare", [1.12, 1.10])
+	var lo: Array = how.get("lo", [0.88, 0.90])
+	var hi: Array = how.get("hi", [1.18, 1.12])
+	var phases: Array = how.get("phases", [])
+	var wob := float(how.get("wobble", 0.04))
+	var near := peak.player != null and peak.player_at().distance_to(peak.local_of(Vector2(n.global_position.x, n.global_position.y))) < 40.0
+	for p: Dictionary in st.parts:
+		var i := int(p.i)
+		var tt := fposmod(peak.clock + (float(phases[i]) if i < phases.size() else 0.0), per)
+		var sxz := 1.0
+		var sy := 1.0
+		if tt < fill_t:
+			var k := _ease(tt / maxf(0.01, fill_t))
+			sxz = lerpf(1.0, float(fill[0]), k)
+			sy = lerpf(1.0, float(fill[1]), k)
+		elif tt < blow_t:
+			var k := 1.0 - pow(1.0 - (tt - fill_t) / maxf(0.01, blow_t - fill_t), 3.0)  # (a snap)
+			sxz = lerpf(float(fill[0]), float(blow[0]), k)
+			sy = lerpf(float(fill[1]), float(blow[1]), k)
+		else:
+			var k := (tt - blow_t) / maxf(0.01, per - blow_t)
+			var w := wob * sin(k * TAU * 1.5) * (1.0 - k)
+			sxz = lerpf(float(blow[0]), 1.0, _ease(k)) + w
+			sy = lerpf(float(blow[1]), 1.0, _ease(k)) - w
+		sxz = clampf(sxz, float(lo[0]), float(hi[0]))
+		sy = clampf(sy, float(lo[1]), float(hi[1]))
+		var s0: Vector3 = p.s
+		(p.b as Node3D).scale = Vector3(s0.x * sxz, s0.y * sy, s0.z * sxz)
+		if p.lip != null and is_instance_valid(p.lip):
+			var fk := 0.0
+			if tt >= fill_t and tt < blow_t:
+				fk = (tt - fill_t) / maxf(0.01, blow_t - fill_t)
+			elif tt >= blow_t and tt < lip_back:
+				fk = 1.0 - _ease((tt - blow_t) / maxf(0.01, lip_back - blow_t))
+			var ls: Vector3 = p.ls
+			(p.lip as Node3D).scale = Vector3(ls.x * lerpf(1.0, float(flare[0]), fk), ls.y * lerpf(1.0, float(flare[1]), fk), ls.z * lerpf(1.0, float(flare[0]), fk))
+		var last := float(p.last)
+		if near and last >= 0.0 and ((last < puff_at and tt >= puff_at) or (tt < last and puff_at >= last)):
+			var vent: Node3D = p.lip if p.lip != null else p.b
+			var at := peak.local_of(Vector2(vent.global_position.x, vent.global_position.y))
+			peak.zones.burst(at, str(how.get("puff", "spores")), float(how.get("puff_size", 0.8)), Vector2.UP, vent.global_position.z)
+			peak.audio.play(str(how.get("sound", "spore_puff")), at, float(how.get("db", -6.0)), randf_range(0.9, 1.1))
+			breaths += 1
+		p.last = tt
+
+
+var breaths := 0  # (for the probes: how many puffs the breathing decos have made)
+
+
+## THE EYES FOLLOW YOU (playtest three, note 209, Parker 11-28, of the First Top Dog's mask: "make his little eye
+## rock parts follow you and look at you while you move around"). A deco whose follow is how "look" (peaklib
+## `look_at_climber`) watches the climber: within `within` m of him it slides up to `slide` m from its rest
+## toward him (in x and y: it stays in its socket) and turns its face (+z, toward the camera) toward his middle,
+## at most `turn` rad either way, easing heavily (`rate` a second: a slow stone stare, not a twitch). Out of
+## reach (`reach`) it settles back. Its own light (an OmniLight3D of the area's within `light_r` m of it, found once)
+## moves with it. Two eyes looking at one point converge as he comes close under them.
+func _frame_look(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
+	var st: Dictionary = how.get("_s", {})
+	if st.is_empty():
+		st = {"rot": n.rotation, "off": Vector2.ZERO, "yaw": 0.0, "pitch": 0.0, "light": null, "light_at": Vector3.ZERO}
+		n.scale *= float(how.get("scale", 1.0))  # (a bigger stone, if the course says: note 209 r2)
+		var lr := float(how.get("light_r", 1.2))
+		var me := n.global_position
+		var par := n.get_parent()
+		for up in 2:
+			if par == null or lr <= 0.0 or st.light != null:
+				break
+			for ch in par.find_children("*", "OmniLight3D", true, false):
+				var lp := (ch as Node3D).global_position
+				if Vector2(lp.x - me.x, lp.y - me.y).length() < lr:
+					st.light = ch
+					st.light_at = (ch as Node3D).position
+					break
+			par = par.get_parent()
+		how["_s"] = st
+	var rest: Vector3 = f[2]
+	var want_off := Vector2.ZERO
+	var want_yaw := 0.0
+	var want_pitch := 0.0
+	if peak.player != null:
+		var me := peak.player_at()
+		var d := me - Vector2(rest.x, rest.y)
+		if d.length() < float(how.get("reach", 60.0)):
+			# THE WHOLE SOCKET (note 209, the scene review r2: "the eyes move only about 30 px inside a socket about 200
+			# px wide"): across and up each on its own, `slide_x` and `slide_y` (else `slide`) at most, reached when the
+			# climber is `span` m off that way, kept inside that ellipse. (Taking the direction whole, a climber far
+			# below moved the eye almost only down, and west to east hardly at all.)
+			var sx := float(how.get("slide_x", how.get("slide", 0.2)))
+			var sy := float(how.get("slide_y", how.get("slide", 0.2)))
+			var span := maxf(0.5, float(how.get("span", 8.0)))
+			var o := Vector2(sx * clampf(d.x / span, -1.0, 1.0), sy * clampf(d.y / span, -1.0, 1.0))
+			var e := Vector2(o.x / maxf(sx, 0.001), o.y / maxf(sy, 0.001)).length()
+			want_off = o / e if e > 1.0 else o
+			var deep := maxf(0.5, -rest.z + float(how.get("deep", 1.0)))  # (how far in front of it his middle is)
+			var turn := float(how.get("turn", 0.45))
+			want_yaw = clampf(atan2(d.x, deep), -turn, turn)
+			want_pitch = clampf(-atan2(d.y, deep), -turn, turn)
+	var k := 1.0 - exp(-delta * float(how.get("rate", 1.4)))
+	st.off = (st.off as Vector2).lerp(want_off, k)
+	st.yaw = lerpf(float(st.yaw), want_yaw, k)
+	st.pitch = lerpf(float(st.pitch), want_pitch, k)
+	var off: Vector2 = st.off
+	n.position = rest + Vector3(off.x, off.y, 0.0)
+	var r0: Vector3 = st.rot
+	n.rotation = Vector3(r0.x + float(st.pitch), r0.y + float(st.yaw), r0.z)
+	if st.light != null and is_instance_valid(st.light):
+		(st.light as Node3D).position = (st.light_at as Vector3) + Vector3(off.x, off.y, 0.0)
 
 
 ## A LEVER A HAND TAKES AND DRAWS OVER (playtest note 72, Parker 11-13: "make it so you
@@ -813,10 +1195,12 @@ func _frame_followers() -> void:
 ## way it drops into the second notch with a clunk and starts its mover, and stays there
 ## until the mover is home again. Let go short of that and it springs back. It stands
 ## behind the climb and is never solid: nothing sticks to it and nothing is stopped by it.
-## (Note 25's winch will want the same taking and keeping.)
+## THE HAND IS ON THE HANDLE (playtest three, note 177, Parker 11-28: "make it so when you attach to
+## the handles of thing, you actually are attached, not using telekinesis"). It used to follow the hand
+## from up to 0.8 m away. Now taking it pins the hand to its grip (THE GRIP ARM below): the lever is a
+## light body turning on its pivot, the hand carried with it, and it turns only as the hand drags it.
+## Let go of the button and the hand lets go of it, as before.
 const LEVER_TAKE := 0.3  # m: a held hand this near the grip takes it
-const LEVER_LOSE := 0.8  # m: further than this from the grip, it is let go of
-const LEVER_FOLLOW := 26.0  # 1/s: how closely it follows the hand
 const LEVER_SPRING := 12.0  # 1/s: how fast it springs back
 const LEVER_CHOCK_M := 0.42  # m: how far the rod draws the chock out, the lever fully over
 var levers: Array = []
@@ -857,7 +1241,8 @@ func _build_lever(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	turn.rotation.z = rest
 	levers.append({"id": str(def.id), "area": str(a.id), "at": at, "len": length, "grip": float(def.get("grip", 0.4)),
 		"rest": rest, "pull": deg_to_rad(float(def.get("pull", -12.0))), "ang": rest, "starts": str(def.get("starts", "")),
-		"limb": -1, "thrown": false, "turn": turn, "rod": rod, "rod_x": rod.position.x if rod != null else 0.0})
+		"limb": -1, "thrown": false, "turn": turn, "rod": rod, "rod_x": rod.position.x if rod != null else 0.0,
+		"arm": _grip_arm(root, _anchors[a.id], at, rest, Vector3(0.0, length - float(def.get("grip", 0.4)) * 0.5, 0.0)), "g": {}})
 
 
 ## Where a lever's handle is (the middle of its grip), in the course's metres.
@@ -882,34 +1267,41 @@ func _tick_levers(delta: float) -> void:
 			# In its second notch until what it started is home again.
 			want = pull
 			lv.limb = -1
+			_grip_drop(lv.g)
 			if m.is_empty() or (not bool(m.run) and float(m.arrived) < 0.0 and float(m.dist) <= 0.0 and not bool(m.get("pulled", false))):
 				lv.thrown = false
 				peak.audio.play("lever_clunk", lever_handle(lv), -5.0)
 		else:
-			var handle := lever_handle(lv)
-			if int(lv.limb) >= 0 and (held != int(lv.limb) or peak.local_of(c.limb_end(held)).distance_to(handle) > LEVER_LOSE):
-				lv.limb = -1  # the button came up, or the hand left it: it springs back
+			if int(lv.limb) >= 0 and (held != int(lv.limb) or not _grip_ok(lv.g)):
+				_grip_drop(lv.g)  # the button came up: the hand lets go and it springs back
+				lv.limb = -1
 			if int(lv.limb) < 0 and held >= 0:
 				# along the grip: its top `grip` metres
 				var dir := Vector2(-sin(float(lv.ang)), cos(float(lv.ang)))
 				var h := peak.local_of(c.limb_end(held))
 				var along := clampf((h - (lv.at as Vector2)).dot(dir), float(lv.len) - float(lv.grip), float(lv.len))
 				if h.distance_to((lv.at as Vector2) + dir * along) <= LEVER_TAKE:
-					lv.limb = held
-					Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
+					lv.g = _grip_take(lv.arm, c, held, Vector3(0.0, along, 0.0))
+					if not (lv.g as Dictionary).is_empty():
+						lv.limb = held
+						Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
 			if int(lv.limb) >= 0:
-				var h2 := peak.local_of(c.limb_end(int(lv.limb))) - (lv.at as Vector2)
-				want = clampf(atan2(-h2.x, h2.y), minf(rest, pull), maxf(rest, pull))
-		var rate := LEVER_FOLLOW if int(lv.limb) >= 0 else LEVER_SPRING
-		lv.ang = lerp_angle(float(lv.ang), want, 1.0 - exp(-delta * rate))
+				want = _grip_turn(lv.g, delta, minf(rest, pull), maxf(rest, pull))
+		if int(lv.limb) >= 0:
+			lv.ang = want  # (the hand turns it)
+		else:
+			lv.ang = lerp_angle(float(lv.ang), want, 1.0 - exp(-delta * LEVER_SPRING))
 		if not bool(lv.thrown) and int(lv.limb) >= 0 and absf(float(lv.ang) - pull) < 0.025:
 			# all the way: into the second notch
 			lv.ang = pull
 			lv.thrown = true
 			lv.limb = -1
+			_grip_drop(lv.g)
 			peak.audio.play("lever_clunk", lever_handle(lv), 0.0)
 			if not m.is_empty():
 				m["pulled"] = true
+		if int(lv.limb) < 0:
+			_grip_steer(lv.arm, float(lv.ang), delta)  # (nobody has it: the arm is turned where the lever is)
 		(lv.turn as Node3D).rotation.z = float(lv.ang)
 		if lv.rod != null and not is_equal_approx(rest, pull):
 			(lv.rod as Node3D).position.x = float(lv.rod_x) + LEVER_CHOCK_M * clampf((rest - float(lv.ang)) / (rest - pull), 0.0, 1.0)
@@ -918,30 +1310,77 @@ func _tick_levers(delta: float) -> void:
 ## THE WINCH THAT RIDES ITS LIFT (playtest note 25; Parker 11-13: "stand in the elevator and
 ## spin the winch"; "it connects to the hand like the chair does"). The handle is taken by
 ## the limb whose button is held, when that hand comes within LEVER_TAKE of it, and kept
-## while the button is held and the hand stays near; while it is held the crank follows the
-## hand round its hub, and every bit it turns (either way) winds the lift up. Nothing to
-## weld: the hand steers, the crank follows. A plain stand-in (a hub, an arm, a red grip)
-## until its model lands.
-func _build_winch(m: Dictionary, _a: Dictionary) -> void:
+## while the button is held; every bit the crank turns (either way) winds the lift up.
+## THE HAND IS ON THE HANDLE (note 177, Parker 11-28: "you actually are attached, not using
+## telekinesis"): taken, the hand is pinned to the crank's grip, a light arm turning on the hub
+## (THE GRIP ARM), so the hand is carried round the circle and the crank turns only as the hand
+## drags it. A plain stand-in (a hub, an arm, a red grip) until its model lands.
+## THE CAGE'S OWN CRANK (note 177, aguas_winch_cage remade, 833bbea5): when the mover's model has its crank
+## (`<model>_winch`: hub, spokes, rim, the iron arm to r 0.35 and the turned grip, made in the cage's own frame,
+## pivot (0.45, 1.5) along z) it is hung on the arm in place of the stand-in drum, bar and red grip, so the arm's
+## turn turns it about its pivot; and its pinion (`<model>_pinion`, about x through y 1.5, z -1.196) turns on the
+## shaft's rack as the lift rises, by -(the rise) / WINCH_PINION_R rad. The hand's pin is on the model's grip:
+## (0.45, 1.5) + 0.35 along the arm, (0.80, 1.5) at angle 0, the winch's own `at` and `r`.
+const WINCH_PINION_R := 0.119  # m: the pinion's pitch radius on the rack
+const WINCH_PINION_AT := Vector3(0.0, 1.5, -1.196)  # its axle, in the cage's frame
+
+
+## `to`'s transform in `from`'s frame (to is somewhere under from).
+static func _xf_under(from: Node3D, to: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = to
+	while n != null and n != from:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+func _build_winch(m: Dictionary, a: Dictionary) -> void:
 	var w: Dictionary = (m.def as Dictionary).winch
 	var r := float(w.get("r", 0.35))
 	var at := Peak.v2(w.at)
 	var hub := Node3D.new()
 	hub.position = Vector3(at.x, at.y, -0.15)
-	var drum := LuchaKit.cyl(0.16, 0.3, Color("#4A4F58"), Vector3.ZERO, Vector3.BACK)
-	hub.add_child(drum)
 	var arm := Node3D.new()
-	var bar := LuchaKit.box(Vector3(r, 0.07, 0.07), Color("#6A7078"))
-	bar.position = Vector3(r * 0.5, 0, 0.12)
-	arm.add_child(bar)
-	var grip := LuchaKit.cyl(0.06, 0.32, Color("#C8322E"), Vector3(r, 0, 0.22), Vector3.BACK)
-	arm.add_child(grip)
 	hub.add_child(arm)
 	(m.nodes[0] as Node3D).add_child(hub)
+	var body: Node3D = m.nodes[0]
+	var model := str((m.def as Dictionary).get("model", ""))
+	var vis: Node3D = m.vis
+	var crank: Node3D = vis.find_child(model + "_winch", true, false) as Node3D if model != "" and vis != null else null
+	if crank != null:
+		# the model's crank onto the arm, where it was (so its pivot sits on the arm's)
+		var in_body := _xf_under(body, crank)
+		crank.get_parent().remove_child(crank)
+		arm.add_child(crank)
+		crank.transform = (hub.transform * arm.transform).affine_inverse() * in_body
+		m["w_model"] = crank
+		var pinion := vis.find_child(model + "_pinion", true, false) as Node3D
+		if pinion != null:
+			var pivot := Node3D.new()
+			pivot.name = "pinion_axle"
+			pinion.get_parent().add_child(pivot)
+			pivot.position = WINCH_PINION_AT
+			var keep := pinion.transform
+			pinion.get_parent().remove_child(pinion)
+			pivot.add_child(pinion)
+			pinion.transform = Transform3D(keep.basis, keep.origin - WINCH_PINION_AT)
+			m["w_pinion"] = pivot
+	else:
+		var drum := LuchaKit.cyl(0.16, 0.3, Color("#4A4F58"), Vector3.ZERO, Vector3.BACK)
+		hub.add_child(drum)
+		var bar := LuchaKit.box(Vector3(r, 0.07, 0.07), Color("#6A7078"))
+		bar.position = Vector3(r * 0.5, 0, 0.12)
+		arm.add_child(bar)
+		var grip := LuchaKit.cyl(0.06, 0.32, Color("#C8322E"), Vector3(r, 0, 0.22), Vector3.BACK)
+		arm.add_child(grip)
 	m["w_arm"] = arm
 	m["w_ang"] = 0.0
 	m["w_limb"] = -1
 	m["w_turned"] = 0.0
+	m["w_body"] = _grip_arm((m.nodes[0] as Node3D).get_parent(), m.nodes[0], winch_hub(m), 0.0, Vector3(r, 0.0, 0.0))
+	m["w_g"] = {}
 
 
 ## Where a winch's hub and handle are, in the course's metres.
@@ -956,33 +1395,187 @@ func winch_handle(m: Dictionary) -> Vector2:
 
 func _tick_winches() -> void:
 	var c := peak.player
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
 	for m: Dictionary in movers.values():
-		if not m.has("w_arm") or not bool(m.active):
+		if not m.has("w_arm"):
+			continue
+		if not bool(m.active):
+			if not (m.w_g as Dictionary).is_empty():
+				_grip_drop(m.w_g)
+				m.w_limb = -1
 			continue
 		var held := -1
 		if c != null and c.state == Climber.State.LIVE and c.knockout_left <= 0.0:
 			held = c.active_limb()
 		var limb := int(m.w_limb)
-		if limb >= 0 and (held != limb or peak.local_of(c.limb_end(limb)).distance_to(winch_handle(m)) > LEVER_LOSE):
+		if limb >= 0 and (held != limb or not _grip_ok(m.w_g)):
+			_grip_drop(m.w_g)
 			m.w_limb = -1
 			limb = -1
 		if limb < 0 and held >= 0 and peak.local_of(c.limb_end(held)).distance_to(winch_handle(m)) <= LEVER_TAKE:
-			m.w_limb = held
-			limb = held
-			Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
+			var r := float((m.def as Dictionary).winch.get("r", 0.35))
+			m.w_g = _grip_take(m.w_body, c, held, Vector3(r, 0.0, 0.0))
+			if not (m.w_g as Dictionary).is_empty():
+				m.w_limb = held
+				limb = held
+				Sound.play_at("grip", Vector3(c.limb_end(held).x, c.limb_end(held).y, 0), -2.0)
 		if limb >= 0:
-			var h := peak.local_of(c.limb_end(limb)) - winch_hub(m)
-			if h.length() > 0.05:
-				var want := atan2(h.y, h.x)
-				var d := angle_difference(float(m.w_ang), want)
-				m.w_ang = want
-				m.w_turned = float(m.w_turned) + absf(d)
-				# the pawl clicks every quarter turn
-				m["w_click"] = float(m.get("w_click", 0.0)) + absf(d)
-				if float(m.w_click) > PI * 0.5:
-					m.w_click = 0.0
-					peak.audio.play("lever_clunk", winch_hub(m), -14.0, 1.6)
+			var want := _grip_turn(m.w_g, dt, -INF, INF)
+			var d := angle_difference(float(m.w_ang), want)
+			m.w_ang = want
+			m.w_turned = float(m.w_turned) + absf(d)
+			# the pawl clicks every quarter turn
+			m["w_click"] = float(m.get("w_click", 0.0)) + absf(d)
+			if float(m.w_click) > PI * 0.5:
+				m.w_click = 0.0
+				peak.audio.play("lever_clunk", winch_hub(m), -14.0, 1.6)
+		else:
+			_grip_steer(m.w_body, float(m.w_ang), dt)  # (let go, the crank stays where it was left)
 		(m.w_arm as Node3D).rotation.z = float(m.w_ang)
+		if m.has("w_pinion"):
+			var rise := float(m.get("prog", 0.0)) * Peak.v2((m.mo as Dictionary).to).length()
+			(m.w_pinion as Node3D).rotation.x = -rise / WINCH_PINION_R
+
+
+## THE GRIP ARM (note 177): the part of a lever or a crank the hand is on. A light body that touches
+## nothing, pinned at its pivot to what it stands on (the area's anchor, or the lift it rides) from the
+## start, and, while it is taken, pinned to the hand's end at its grip, so the hand can only go round the
+## pivot and the arm turns only as the hand drags it. While nobody has it, it is turned where its lever or
+## crank is (_grip_steer). `grip` is the grip's middle in the arm's own frame (its x along a crank's arm;
+## its y up a lever). The hand is never left off its grip: taken up to LEVER_TAKE from it, its pin starts
+## where the hand is and slides along to the grip in a few hundredths of a second (GRIP_SLIDE).
+## (It is not a hold: the climber holds nothing, so a rope near it never takes the hand off it: the
+## ropes leave a steered limb alone, and the arm is only kept while the button is down.)
+## (Always a moving body, never frozen between takes: a pin made to a frozen body, then freed, was not
+## there at all on Jolt, and the arm went wherever the hand dragged it.)
+const GRIP_SLIDE := 4.0  # m/s: the hand's pin slides onto the grip
+const GRIP_STRETCH := 0.4  # m: a hand further than this off its pin (the solver gave way) lets go
+## PULLED PAST YOUR REACH YOU LET GO (CODE-ZONES' torn-body guard knocks you out once a joint is 0.5 m open for
+## 0.15 s): a hand on a grip lets go of it as soon as any of the climber's joints is GRIP_TEAR open, as a hold
+## gives way before the body does.
+const GRIP_TEAR := 0.35  # m
+const GRIP_SNUG := 0.015  # m: a hand this near its pin is on it
+const GRIP_PULL_BACK := 0.5  # of what it is off its pin, made good each tick
+const GRIP_FIX_MAX := 4.0  # m/s: at most
+static var grip_mass := 1.2  # kg (a static var: the probe tries others)
+
+
+func _grip_arm(root: Node3D, on: CollisionObject3D, pivot: Vector2, ang: float, grip: Vector3) -> RigidBody3D:
+	var rb := RigidBody3D.new()
+	rb.collision_layer = 0
+	rb.collision_mask = 0
+	rb.mass = grip_mass
+	rb.gravity_scale = 0.0
+	rb.can_sleep = false
+	rb.axis_lock_linear_z = true
+	rb.axis_lock_angular_x = true
+	rb.axis_lock_angular_y = true
+	rb.angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	rb.angular_damp = 3.0
+	# Its middle is its pivot, and it turns like a bar of its own length: with the middle out at the grip (a
+	# small ball's), the pin at the pivot pulled on a body with next to no turn in it, and the solver let the
+	# arm wander half a metre off its pivot.
+	rb.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	rb.center_of_mass = Vector3.ZERO
+	var turn := maxf(0.02, grip_mass * grip.length_squared() * 0.4)
+	rb.inertia = Vector3(turn, turn, turn)
+	var cs := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = 0.06
+	cs.shape = sp
+	cs.position = grip
+	rb.add_child(cs)
+	rb.set_meta("no_weld", true)
+	rb.set_meta("crunch_ignore", true)
+	root.add_child(rb)
+	var w := peak.world_of(pivot)
+	rb.global_transform = Transform3D(Basis(Vector3.BACK, ang), Vector3(w.x, w.y, 0.0))
+	Climber.sync_server(rb)
+	Climber.sync_server(on)
+	var hub := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_pin(hub, on.get_rid(), on.to_local(Vector3(w.x, w.y, 0.0)), rb.get_rid(), Vector3.ZERO)
+	rb.set_meta("hub_joint", hub)
+	return rb
+
+
+## Nobody has it: turn it to `ang` (a turn rate, never a move).
+func _grip_steer(rb: RigidBody3D, ang: float, dt: float) -> void:
+	if rb == null or not is_instance_valid(rb):
+		return
+	var av := angle_difference(rb.global_rotation.z, ang) * 0.5 / maxf(dt, 0.001)
+	PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(0.0, 0.0, av))
+
+
+## Take it: limb `limb`'s end pinned to the arm where it is (the pin then slides onto the grip).
+func _grip_take(rb: RigidBody3D, c: Climber, limb: int, grip: Vector3) -> Dictionary:
+	if rb == null or not is_instance_valid(rb):
+		return {}
+	var end: RigidBody3D = c.bodies[c.limbs[limb].def.end]
+	var from := rb.to_local(end.global_position)
+	from.z = 0.0
+	var hand := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_pin(hand, end.get_rid(), Vector3.ZERO, rb.get_rid(), from)
+	return {"rb": rb, "hand": hand, "at": from, "grip": grip, "end": end, "c": c}
+
+
+func _grip_ok(g: Dictionary) -> bool:
+	if g.is_empty() or not is_instance_valid(g.end) or not is_instance_valid(g.c) or (g.c as Climber).removed:
+		return false
+	var rb: RigidBody3D = g.rb
+	if (g.c as Climber).worst_joint_gap() > GRIP_TEAR:
+		grip_tears += 1
+		return false
+	return (g.end as RigidBody3D).global_position.distance_to(rb.global_transform * (g.at as Vector3)) < GRIP_STRETCH
+
+
+var grip_tears := 0  # (for the probes: how many times a hand was pulled off a grip past its reach)
+
+
+## The arm's angle now (its pin sliding on to the grip), kept between lo and hi (a lever's notches).
+func _grip_turn(g: Dictionary, dt: float, lo: float, hi: float) -> float:
+	if g.is_empty():
+		return 0.0
+	var rb: RigidBody3D = g.rb
+	var at: Vector3 = g.at
+	if at.distance_to(g.grip) > 0.001:
+		# (made again where it has slid to: on Jolt a pin's own point can't be moved once it is made)
+		g.at = at.move_toward(g.grip, GRIP_SLIDE * dt)
+		PhysicsServer3D.free_rid(g.hand)
+		g.hand = PhysicsServer3D.joint_create()
+		PhysicsServer3D.joint_make_pin(g.hand, (g.end as RigidBody3D).get_rid(), Vector3.ZERO, rb.get_rid(), g.at)
+	# THE HAND KEPT ON ITS PIN: the climber's own pull on a steered hand is several body weights, and against it
+	# the pin gave by a hand's width; what it gives is taken back here, as a speed toward the pin (never a move).
+	var end: RigidBody3D = g.end
+	var pin: Vector3 = rb.global_transform * (g.at as Vector3)
+	var off := Vector2(pin.x - end.global_position.x, pin.y - end.global_position.y)
+	if off.length() > GRIP_SNUG:
+		var fix := (off * GRIP_PULL_BACK / maxf(dt, 0.001)).limit_length(GRIP_FIX_MAX)
+		end.linear_velocity += Vector3(fix.x, fix.y, 0.0)
+	var ang := rb.global_rotation.z
+	if ang < lo or ang > hi:
+		# Its stop: no turning on past it, and what it went past is turned back over the next ticks. (Never put
+		# back by a move: the pins answer a move of the body with a throw.)
+		var av := rb.angular_velocity.z
+		av = minf(av, 0.0) - (ang - hi) * 0.5 / maxf(dt, 0.001) if ang > hi else maxf(av, 0.0) + (lo - ang) * 0.5 / maxf(dt, 0.001)
+		PhysicsServer3D.body_set_state(rb.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(0.0, 0.0, av))
+		ang = clampf(ang, lo, hi)
+	return ang
+
+
+func _grip_drop(g: Dictionary) -> void:
+	if g.is_empty():
+		return
+	if (g.hand as RID).is_valid():
+		PhysicsServer3D.free_rid(g.hand)
+	g.clear()
+
+
+## Where a grip arm's grip is now, in the course's metres (for the probes: the hand on the grip).
+func grip_point(g: Dictionary) -> Vector2:
+	if g.is_empty():
+		return Vector2.INF
+	var p: Vector3 = (g.rb as RigidBody3D).global_transform * (g.grip as Vector3)
+	return peak.local_of(Vector2(p.x, p.y))
 
 
 ## THE DYNAMITE RUNG (playtest note 58; Parker 11-13: "make the second one from the top a
@@ -1042,7 +1635,8 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 	stick.position = Vector3(mid.x + randf_range(-1.0, 1.0) * 0.04 * f, mid.y + randf_range(-1.0, 1.0) * 0.04 * f, 0.0)
 	if t >= float(h.get("spark_at", 0.0)):
 		h["spark_at"] = t + 0.05
-		peak.zones.burst(mid + Vector2(0.62 - 0.4 * f, 0.22 - 0.12 * f), "sparks", 0.35)
+		# (12-02, Parker: the spark burns down the fuse INTO the stick, ending at the east crimp, about (0.31, 0.02))
+		peak.zones.burst(mid + Vector2(0.62 - 0.31 * f, 0.22 - 0.20 * f), "sparks", 0.35)
 	if f < 1.0:
 		return
 	# it blows
@@ -1204,22 +1798,83 @@ func _held_things(c: Climber) -> Dictionary:
 ## "Make them knock you out if you get crunched by them"; of El Pilon's sheave: "Make it
 ## knock you out if you get crunched"; settled: "Head or body only"). When the head, the
 ## chest or the hips are caught between a moving piece and anything solid (or between two
-## moving pieces) with no room left, you are knocked out, with the stars and the sound, and
-## you drop. A trapped hand or foot slips free as before. One rule for gears, sheaves,
-## pistons and counterweights: a small ball inside each of the three parts (well inside
-## its own shape) must be touched by both, for CRUNCH_S. Resting against a wall while a
-## piece carries you past it does not do it: the wall has to be inside you.
+## moving pieces), you are knocked out, with the stars and the sound, and you drop. A trapped
+## hand or foot slips free as before. One rule for gears, sheaves, pistons and counterweights.
+## READ FROM THE CONTACTS (playtest three, note 208, Parker 11-28: "getting smooshed in the gears
+## is supposed to knock you out, and it doesn't"). It used to need the two pieces INSIDE a small
+## ball in the part, 38% of the way in at once; the solver pushes the part out long before, so you
+## were squashed and squirted out and never knocked out. Now: the part is touched by two things
+## pressing from opposite sides (their contact normals more than CRUNCH_APART apart), at least one
+## of them a moving piece, for CRUNCH_S (a contact that blinks out for a tick or two, CRUNCH_GRACE,
+## doesn't start it over). Riding a tooth, touching nothing else, is one side only: never a crunch.
+## Resting against a wall while a piece carries you past it is one side too (the wall's), unless
+## the piece is the other side, pressing you into it. The old ball is kept as well, for a piece
+## driven right into you.
 const CRUNCH_PARTS := ["head", "chest", "pelvis"]
 const CRUNCH_IN := 0.62  # the ball's size against the part's own (a circle's radius, a box's shorter half)
 const CRUNCH_S := 0.08  # s: held so long
+const CRUNCH_GRACE := 0.04  # s: a squeeze that lets up no longer than this still counts as held
 const CRUNCH_MOVING := 0.15  # m/s or rad/s: a piece moving this much is moving
+const CRUNCH_APART := 120.0  # degrees: two contacts' normals at least this far apart press from opposite sides
 var _crunch_t := 0.0
+var _crunch_miss := 0.0
 var _crunch_q: PhysicsShapeQueryParameters3D = null
 var _mover_of := {}  # a mover's body (instance id) -> the mover
+var last_crunch := {}  # (for the probes: what the last crunch was read from)
 
 
 func _mover_moving(m: Dictionary) -> bool:
 	return float(m.get("speed", 0.0)) > CRUNCH_MOVING or float(m.get("spin", 0.0)) > CRUNCH_MOVING
+
+
+## What the crunch makes of something a part touches: "" (it doesn't count: a rope, a swing seat,
+## the beetle, a climber's own piece), "moving" or "still".
+func _crunch_side(o: Object) -> String:
+	if o == null or not is_instance_valid(o) or not (o is Node):
+		return ""
+	var n := o as Node
+	if n.has_meta("peak_rope") or n.has_meta("peak_swing") or n.has_meta("climber") or n.has_meta("crunch_ignore"):
+		return ""
+	var m = _mover_of.get(o.get_instance_id())
+	if m != null:
+		if (m as Dictionary).has("walk"):
+			return ""  # (the cave's beetle throws you; he never crushes you: note 120)
+		return "moving" if _mover_moving(m) else "still"
+	if o is RigidBody3D and not (o as RigidBody3D).freeze:
+		var rb := o as RigidBody3D
+		return "moving" if Vector2(rb.linear_velocity.x, rb.linear_velocity.y).length() > CRUNCH_MOVING or absf(rb.angular_velocity.z) > CRUNCH_MOVING else "still"
+	return "still"
+
+
+## The part squeezed from opposite sides by what it touches (note 208), or "" if it isn't.
+func _crunch_contacts(b: RigidBody3D) -> String:
+	var st := PhysicsServer3D.body_get_direct_state(b.get_rid())
+	if st == null:
+		return ""
+	var sides: Array = []  # [normal, moving, the thing]
+	for j in st.get_contact_count():
+		var o: Object = st.get_contact_collider_object(j)
+		var kind := _crunch_side(o)
+		if kind == "":
+			continue
+		var n3 := st.get_contact_local_normal(j)
+		var n := Vector2(n3.x, n3.y)
+		if n.length() < 0.2:
+			continue
+		sides.append([n.normalized(), kind == "moving", _crunch_name(o)])  # (one mover is one thing, however many bodies)
+	var apart := cos(deg_to_rad(CRUNCH_APART))
+	for i in sides.size():
+		for k in range(i + 1, sides.size()):
+			if sides[i][2] == sides[k][2] or not (bool(sides[i][1]) or bool(sides[k][1])):
+				continue
+			if (sides[i][0] as Vector2).dot(sides[k][0]) <= apart:
+				return "%s / %s" % [sides[i][2], sides[k][2]]
+	return ""
+
+
+func _crunch_name(o: Object) -> String:
+	var m = _mover_of.get(o.get_instance_id())
+	return str(m.id) if m != null else "%s#%d" % [(o as Node).name, o.get_instance_id()]
 
 
 func _tick_crunch(delta: float) -> void:
@@ -1234,10 +1889,15 @@ func _tick_crunch(delta: float) -> void:
 	var space := peak.get_world_3d().direct_space_state
 	var geo: Dictionary = c.get("_shape_geo")
 	var caught := ""
+	var how := ""
 	for pname: String in CRUNCH_PARTS:
 		var b: RigidBody3D = c.bodies.get(pname)
 		if b == null or not geo.has(pname):
 			continue
+		how = _crunch_contacts(b)
+		if how != "":
+			caught = pname
+			break
 		var g: Array = geo[pname]
 		var r := 0.1
 		match str(g[0]):
@@ -1252,28 +1912,28 @@ func _tick_crunch(delta: float) -> void:
 		var moving := {}
 		var still := 0
 		for hit: Dictionary in space.intersect_shape(_crunch_q, 8):
-			var o: Object = hit.get("collider")
-			if o == null or (o as Node).has_meta("peak_rope") or (o as Node).has_meta("peak_swing"):
-				continue
-			var m = _mover_of.get(o.get_instance_id())
-			if m != null and (m as Dictionary).has("walk"):
-				continue  # (the cave's beetle throws you; he never crushes you: note 120)
-			if m != null and _mover_moving(m):
-				moving[str(m.id)] = true
-			else:
+			var kind := _crunch_side(hit.get("collider"))
+			if kind == "moving":
+				moving[_crunch_name(hit.get("collider"))] = true
+			elif kind == "still":
 				still += 1
 		if moving.size() >= 2 or (moving.size() >= 1 and still >= 1):
 			caught = pname
+			how = "inside"
 			break
 	if caught == "":
-		_crunch_t = 0.0
+		_crunch_miss += delta
+		if _crunch_miss > CRUNCH_GRACE:
+			_crunch_t = 0.0
 		return
+	_crunch_miss = 0.0
 	_crunch_t += delta
 	if _crunch_t < CRUNCH_S:
 		return
 	_crunch_t = 0.0
 	_ko_wait = 2.5
 	var at := peak.local_of(Climber.pos2(c.bodies[caught]))
+	last_crunch = {"part": caught, "by": how, "at": at, "t": peak.clock}
 	c.knock_out()
 	peak.audio.play("knock_out_bonk", at, 3.0)
 	peak.audio.play("rock_hit", at, 0.0, 0.8)
@@ -1831,6 +2491,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 					d = fposmod(tt * speed, total + wait * speed)
 					jumped = d < was - 1.0
 					m.vis.visible = d <= total
+					var waiting := d > total  # (past its far end, unseen, waiting to come round again)
 					d = minf(d, total)
 					if mo.has("loose"):
 						# IT GOES OVER THE END FOR REAL (Parker 11-12, the pool's barrels: "the
@@ -1839,7 +2500,10 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 						# its place, with whoever was on it (see _let_stray).
 						var gone := d >= float(mo.loose)
 						if gone and not bool(m.get("shed", false)) and not jumped:
-							_let_stray(m, d)
+							if mo.has("drain"):
+								_drain_away(m, d)
+							else:
+								_let_stray(m, d)
 						m["shed"] = gone
 						m.vis.visible = not gone
 					if mo.has("emerge"):
@@ -1869,12 +2533,16 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 							vis_n.position = Vector3(randf_range(-0.04, 0.04), randf_range(-0.04, 0.04), 0.0)
 						else:
 							vis_n.position = Vector3.ZERO
-					var solid := not bool(m.get("shed", false)) and absf(float(m.get("zoff", 0.0))) < 0.45
+					# WAITING IT IS NOT THERE (note 187, COURSE-a3: a wrapping piece waiting unseen at its far end stayed
+					# solid there; only an emerge's depth took it away)
+					var solid := not bool(m.get("shed", false)) and absf(float(m.get("zoff", 0.0))) < 0.45 and not waiting
 					if not solid and bool(m.get("was_solid", true)):
 						_release_from(m.nodes)  # (it went in under the hand)
 					m["was_solid"] = solid
 					for node: AnimatableBody3D in m.nodes:
 						node.collision_layer = Climber.LAYER_WORLD if solid else 0
+				"pingpong" when m.has("walk"):
+					d = _walk_step(m, total, speed, wait, delta)
 				"pingpong":
 					var leg := total / speed
 					var cyc := fposmod(tt, 2.0 * (leg + wait))
@@ -1889,6 +2557,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 					if bool(mo.get("ease", true)) and wait > 0.0:
 						d = _ease(d / total) * total
 					m["far_now"] = cyc >= leg and cyc < leg + wait  # (at its far end: `clack` below)
+					m["near_now"] = cyc >= 2.0 * leg + wait  # (at its home end)
 				"once":
 					var trig := str(mo.get("trigger", "board"))
 					if not m.run and float(m.arrived) < 0.0:
@@ -1962,7 +2631,9 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 						# Home again once nobody is near (or the wait is long over).
 						var away := peak.player == null or peak.player_at().distance_to((m.home as Vector2) + (m.offset as Vector2)) > 22.0
 						var reset := float(mo.get("reset", 10.0))
-						if (t - float(m.arrived) > reset and away) or (t - float(m.arrived) > reset * 3.0 and not _player_limbs_on(m.nodes) and not _player_aboard(m)):
+						if mo.has("home") and not m.has("fly"):
+							_roll_home(m, mo, trig, reset, delta)
+						elif (t - float(m.arrived) > reset and away) or (t - float(m.arrived) > reset * 3.0 and not _player_limbs_on(m.nodes) and not _player_aboard(m)):
 							m.dist = 0.0
 							m.arrived = -1.0
 							m.board_t = 0.0
@@ -1973,18 +2644,30 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				m.dist = d
 			var at: Array = _along(m, d)
 			m.offset = (at[0] as Vector2) - (m.home as Vector2)
-			if mo.has("clack"):
+			if mo.has("clack") or bool(mo.get("grind", false)):
 				# THE PAIRS MEET (Parker 11-27, the temple's lower hall: "two platforms that collide in the
 				# middle then separate back and forth", "hard stops nice and fast"): the moment a back-and-forth
 				# slab reaches its far end it strikes its partner there, a knock of stone and a puff of dust
 				# at `clack` (metres from its middle). One of each pair carries it.
+				# A PITCHED CLAP (playtest three, note 201, Parker 11-28: "add a pitched sound to it"): the knock is
+				# the slabs' own stone clap with a ring in it, on the pair's own note (`clack_pitch`, a playback
+				# rate: 1 is D3) and a little spread each time, louder the nearer you are; and each slab grinds
+				# softly as it sets off from either end (the clap's carrier, and its partner with `grind`).
 				var far_now := bool(m.get("far_now", false))
-				if far_now and not bool(m.get("far_was", false)):
+				var near_now := bool(m.get("near_now", false))
+				var here := at[0] as Vector2
+				var close := peak.player != null and peak.player_at().distance_to(here) < 40.0
+				if far_now and not bool(m.get("far_was", false)) and mo.has("clack"):
 					var ck: Array = mo.clack
-					var hit_p := (at[0] as Vector2) + Vector2(float(ck[0]), float(ck[1]))
+					var hit_p := here + Vector2(float(ck[0]), float(ck[1]))
 					peak.zones.burst(hit_p, "dust", 1.1, Vector2.UP)
-					peak.audio.play("rock_hit", hit_p, 2.0)
+					peak.audio.play("stone_clap", hit_p, float(mo.get("clack_db", 3.0)), float(mo.get("clack_pitch", 1.0)) * randf_range(0.97, 1.03))
+					clacks += 1
+				if close and ((not far_now and bool(m.get("far_was", false))) or (not near_now and bool(m.get("near_was", false)))):
+					peak.audio.play("stone_grind_short", here, float(mo.get("grind_db", -8.0)), randf_range(0.9, 1.1))
+					grinds += 1
 				m["far_was"] = far_now
+				m["near_was"] = near_now
 			if bool(mo.get("tilt", false)):
 				var dir: Vector2 = at[1]
 				var want := atan2(dir.y, dir.x)
@@ -2001,6 +2684,15 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 			var t_in := float(mo.get("t_in", 0.5))
 			var h_in := float(mo.get("hold_in", 1.0))
 			var cyc := fposmod(t + float(mo.get("phase", 0.0)), t_out + h_out + t_in + h_in)
+			if mo.has("jitter"):
+				var cj := _cycle_now(m, mo, t)
+				h_out = cj[0]
+				h_in = cj[1]
+				cyc = cj[2]
+			m["cy_now"] = [t_out, h_out, t_in, h_in, cyc]
+			if mo.has("warn"):
+				var nth := int(m.cy.n) if m.has("cy") else int(floor((t + float(mo.get("phase", 0.0))) / maxf(0.01, t_out + h_out + t_in + h_in)))
+				_cycle_warn(m, mo, cyc, t_out + h_out, nth)
 			var f := 0.0
 			if cyc < t_out:
 				f = _ease(cyc / maxf(t_out, 0.001))
@@ -2077,6 +2769,51 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 		_wall_wipe(m)
 		if (m.def as Dictionary).has("socket") and str(m.type) == "cycle":
 			_socket_tell(m)
+
+
+## IT ROLLS HOME (playtest three, note 213, Parker 11-28, of 5.7's rolling gear: "the gear should slide back into
+## place after instead of teleporting back"). A "once" path mover whose motion has `home` (m/s) is not put back at
+## its start in one frame: once its `reset` s are up and nobody holds it, it runs back along its road at `home`
+## m/s (a roller turns the other way as it goes: its turn is its travel), and can be ridden while it does. Take
+## hold of it (or board it, or pull its lever: its own trigger) while it is on its way home and it stops and sets
+## off again from where it is. Off unless `home` is given.
+func _roll_home(m: Dictionary, mo: Dictionary, trig: String, reset: float, delta: float) -> void:
+	var t := peak.clock
+	if not bool(m.get("homing", false)):
+		if t - float(m.arrived) > reset and not _player_limbs_on(m.nodes):
+			m["homing"] = true
+			peak.audio.play("zip_whirr" if not str(m.id).begins_with("cart") else "cart_start", _mover_at(m), -6.0, 0.8)
+		return
+	# on its way home: its trigger starts it out again from here
+	var go := false
+	if trig == "grab":
+		go = _player_limbs_on(m.nodes)
+	elif trig == "lever":
+		go = bool(m.get("pulled", false))
+		m["pulled"] = false
+	else:
+		m.board_t = float(m.board_t) + delta if _player_aboard(m) else 0.0
+		go = float(m.board_t) >= BOARD_S
+	if go:
+		m.homing = false
+		m.arrived = -1.0
+		m.run = true
+		m.v = 0.0
+		m["rolling"] = false
+		peak.audio.play("cart_start" if str(m.id).begins_with("cart") else "zip_whirr", _mover_at(m))
+		return
+	m.dist = maxf(0.0, float(m.dist) - float(mo.home) * delta)
+	if float(m.dist) <= 0.0:
+		m.homing = false
+		m.arrived = -1.0
+		m.board_t = 0.0
+		homed += 1
+		_reset_chock(m)
+
+
+var clacks := 0  # (for the probes: how many times a pair has met, and slabs have set off grinding)
+var grinds := 0
+var homed := 0  # (for the probes: how many once-movers have rolled home)
 
 
 ## THE CART HOPS THE BROKEN RAIL (playtest note 73; Parker 11-13: "real hop and make dust come
@@ -2279,18 +3016,58 @@ func _hang_rung(h: Dictionary, on: bool) -> bool:
 	return true
 
 
-## A broken piece's look: on the glacier `glaciar_ice_shard` (made 0.45 x 0.6 x 0.4), scaled to the
-## piece; elsewhere, or until it lands, a box.
-const SHARD_SIZE := Vector3(0.45, 0.6, 0.4)
+## THE BREAK PIECES (Parker 12-02: "when we make breakable objects in art passes, their breaking chunks
+## need a pass too"): a breakable's chunks are its own model, a broken piece of it (the kit's BREAK_CHUNKS_MAKERS.md),
+## found by the breakable's skin (a prefix, so a plate's variants share one), else by
+## its area and kind, else by its area. The model's own box is scaled to the chunk, its middle on the chunk's.
+## A breakable with none, or whose piece hasn't landed, breaks into boxes in its own tone, as before.
+## (a2's catwalk breaks into aguas_catwalk_shard, note 175; a9's ice into glaciar_ice_shard.)
+const CHUNK_BY_SKIN := [["forja_chockstone", "forja_chalk_shard"], ["gruta_crazed_plate", "gruta_crazed_shard"],
+	["templo_bridge_slab", "templo_stone_shard"], ["templo_peg_cracked", "templo_stone_shard"],
+	["aguas_catwalk_rotten", "aguas_catwalk_shard"]]
+const CHUNK_BY_KIND := {"a1:rotten": "rotten_wood_shard", "a2:rusty": "aguas_catwalk_shard"}
+const CHUNK_BY_AREA := {"a9": "glaciar_ice_shard"}
+var _chunk_boxes := {}  # stem -> its model's own box, measured once
 
 
-func _chunk_look(size: Vector3, col: Color, area: String) -> Node3D:
-	if area == "a9":
-		var shard := LuchaKit.kit_model("glaciar_ice_shard")
-		if shard != null:
-			shard.scale = size / SHARD_SIZE
-			return shard
-	return LuchaKit.box(size, col)
+static func chunk_stem(area: String, kind: String, skin: String) -> String:
+	if skin != "":
+		for row: Array in CHUNK_BY_SKIN:
+			if skin.begins_with(str(row[0])):
+				return str(row[1])
+	if CHUNK_BY_KIND.has(area + ":" + kind):
+		return str(CHUNK_BY_KIND[area + ":" + kind])
+	return str(CHUNK_BY_AREA.get(area, ""))
+
+
+## The piece `stem`, scaled to fill `size` with its middle on the origin; null if it hasn't landed.
+func _shard(stem: String, size: Vector3) -> Node3D:
+	if stem == "":
+		return null
+	var bit := LuchaKit.kit_model(stem)
+	if bit == null:
+		return null
+	if not _chunk_boxes.has(stem):
+		_chunk_boxes[stem] = Peak._model_box(bit)
+	var box: AABB = _chunk_boxes[stem]
+	if box.size.x < 0.001 or box.size.y < 0.001 or box.size.z < 0.001:
+		return bit
+	var holder := Node3D.new()
+	bit.scale = size / box.size
+	bit.position = -box.get_center() * bit.scale
+	holder.add_child(bit)
+	return holder
+
+
+func _chunk_look(size: Vector3, col: Color, area: String, kind := "", skin := "") -> Node3D:
+	var bit := _shard(chunk_stem(area, kind, skin), size)
+	if bit == null:
+		return LuchaKit.box(size, col)
+	# each piece its own step darker, as the boxes were (a model's colours are its own: the instance tint)
+	var dark := Color.WHITE.darkened(randf_range(0.0, 0.12))
+	for g in bit.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", dark)
+	return bit
 
 
 ## A mover breaks: whoever is on it lets go, its pieces fall, it is gone (unseen, untouchable).
@@ -2375,6 +3152,74 @@ func _wall_wipe(m: Dictionary) -> void:
 				break
 
 
+## RANDOM TIMING (playtest three, note 164, Parker 11-28, of 2.5's piston gates: "make these go way faster and
+## have random timing"). A cycle mover with `jitter` {"hold_out": [lo, hi], "hold_in": [lo, hi], "seed": n,
+## "floor": s} draws each of its holds fresh every cycle from its range, never under `floor` (so a step always
+## stays open long enough to step on and off). Each mover has its own stream (its seed, or its id's), drawn
+## cycle by cycle from the climb's own clock: the same run every time (the watch scenes, the batteries).
+## A range left out keeps the plain hold. Off unless `jitter` is given: nothing else changes.
+const JITTER_FLOOR := 0.4  # s: the shortest hold a jittered cycle draws, unless its own floor says
+var cycle_holds := {}  # (for the probes: mover id -> every [hold_out, hold_in] it has drawn, in order)
+
+
+## [this cycle's hold out, hold in, the time into this cycle] for a jittered cycle mover at clock t.
+func _cycle_now(m: Dictionary, mo: Dictionary, t: float) -> Array:
+	var tc := t + float(mo.get("phase", 0.0))
+	var t_out := float(mo.get("t_out", 0.5))
+	var t_in := float(mo.get("t_in", 0.5))
+	var cy: Dictionary = m.get("cy", {})
+	if cy.is_empty() or tc < float(cy.start):
+		cy = {"n": 0, "start": 0.0}
+		_cycle_draw(m, mo, cy)
+		m["cy"] = cy
+		cycle_holds[str(m.id)] = [[cy.h_out, cy.h_in]]
+	var guard := 0
+	while tc >= float(cy.start) + t_out + float(cy.h_out) + t_in + float(cy.h_in) and guard < 10000:
+		cy.start = float(cy.start) + t_out + float(cy.h_out) + t_in + float(cy.h_in)
+		cy.n = int(cy.n) + 1
+		_cycle_draw(m, mo, cy)
+		(cycle_holds[str(m.id)] as Array).append([cy.h_out, cy.h_in])
+		guard += 1
+	return [float(cy.h_out), float(cy.h_in), tc - float(cy.start)]
+
+
+func _cycle_draw(m: Dictionary, mo: Dictionary, cy: Dictionary) -> void:
+	var j: Dictionary = mo.jitter
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(j.get("seed", hash(str(m.id)))), int(cy.n)])
+	var lo := float(j.get("floor", JITTER_FLOOR))
+	for k in ["hold_out", "hold_in"]:
+		var v := float(mo.get(k, 1.0))
+		if j.has(k):
+			var r: Array = j[k]
+			v = rng.randf_range(float(r[0]), float(r[1]))
+		cy["h_out" if k == "hold_out" else "h_in"] = maxf(lo, v)
+
+
+## THE SLAM'S WARNING (note 164: "the slam gets a short warning (a hiss and a shudder of the head just before it
+## drops)"). A cycle mover with `warn` {"t": s, "shake": m, "sound": name, "db": db} shudders (its drawn piece,
+## not its solid) for the last `t` s before it sets off back (its `t_in`, the slam), and hisses once as the
+## shudder starts, when the climber is within 30 m.
+func _cycle_warn(m: Dictionary, mo: Dictionary, cyc: float, go_at: float, n: int) -> void:
+	var w: Dictionary = mo.warn
+	var wt := float(w.get("t", 0.3))
+	var vis: Node3D = m.vis
+	var on := cyc >= go_at - wt and cyc < go_at
+	if on:
+		var a := float(w.get("shake", 0.035))
+		vis.position = m.get("vis_at", Vector3.ZERO) + Vector3(randf_range(-a, a), randf_range(-a, a) * 0.5, 0.0)
+		if int(m.get("warned", -1)) != n:
+			m["warned"] = n
+			var at := _mover_at(m)
+			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
+				peak.audio.play(str(w.get("sound", "steam_hiss")), at, float(w.get("db", -4.0)), float(w.get("pitch", 1.2)))
+	elif bool(m.get("warn_on", false)):
+		vis.position = m.get("vis_at", Vector3.ZERO)
+	elif not on and not m.has("vis_at"):
+		m["vis_at"] = vis.position  # (where its drawn piece sits when still: a model's own offset)
+	m["warn_on"] = on
+
+
 ## ...AND YOU CAN SEE IT COMING: a piece that lives in a socket grinds and puffs dust at
 ## the socket's mouth just before it starts back in. (`socket`: where the mouth is.)
 const SOCKET_TELL_S := 0.5
@@ -2388,6 +3233,10 @@ func _socket_tell(m: Dictionary) -> void:
 	var ph := peak.clock + float(mo.get("phase", 0.0))
 	var cyc := fposmod(ph, total)
 	var n := int(floor(ph / total))
+	if m.has("cy"):
+		h_out = float(m.cy_now[1])
+		cyc = float(m.cy_now[4])
+		n = int(m.cy.n)
 	if int(m.get("told", -1)) == n or cyc < t_out + h_out - SOCKET_TELL_S or cyc > t_out + h_out:
 		return
 	m["told"] = n
@@ -2571,6 +3420,80 @@ func _tick_strays() -> void:
 			else:
 				rb.queue_free()
 				_strays.remove_at(k)
+
+
+## DOWN THE DRAIN (playtest three, note 159, Parker 11-28, of La Esclusa's barrels: "have the barrels spin and
+## get sucked down the drain instead of launching into the background, and have it take a second"). A wrapping
+## mover whose motion has `drain` {"x": the eye's x, "z": its depth (0: the play plane), "y": the surface,
+## "turns": 1.5, "time": 1.1, "depth": 1.6, "dir": 1 (counter-clockwise from above) or -1} is, at its `loose`
+## metres (where it would have gone loose), caught by the whirlpool: its look circles the eye, the circle
+## tightening, tips up end-on, spins faster and sinks into the eye, in `time` s, with a swirl of drops and a
+## gulp, and is gone. Nothing touches it once it is caught (hands on it let go: the water and its pipe have
+## you). The piece on its line comes back at its start, as before. (It needs no board: the course takes the
+## board away.)
+var _drains: Array = []  # {n, born, def}
+var drained := 0  # (for the probes: how many have gone down)
+
+
+func _drain_away(m: Dictionary, d: float) -> void:
+	var mo: Dictionary = m.mo
+	var def: Dictionary = m.def
+	var dr: Dictionary = mo.drain
+	var pos: Vector2 = _along(m, d)[0]
+	_release_from(m.nodes)
+	var look: Node3D = Peak.kit(str(def.model)) if def.has("model") else null
+	if look == null:
+		look = _shapes_mesh(peak.areas[0], def.shapes)
+	elif def.has("model_scale"):
+		look.scale = Vector3.ONE * float(def.model_scale)
+	var n := Node3D.new()
+	n.add_child(look)
+	(m.nodes[0] as Node3D).get_parent().add_child(n)
+	var eye := Vector2(float(dr.get("x", pos.x)), float(dr.get("z", 0.0)))  # (x, z: the whirlpool lies on the water)
+	var from := Vector2(pos.x, float(m.get("zoff", 0.0))) - eye
+	var y := float(dr.get("y", pos.y))
+	n.position = Vector3(pos.x, pos.y, float(m.get("zoff", 0.0)))
+	n.rotation.z = float(m.angle)
+	_drains.append({"n": n, "born": peak.clock, "dr": dr, "eye": eye, "r0": maxf(0.25, from.length()), "a0": from.angle(),
+		"y0": pos.y, "y": y, "roll0": float(m.angle), "gulped": false, "next_swirl": peak.clock})
+	peak.audio.play("water_paddle", pos, -2.0, 0.7)
+	drained += 1
+
+
+func _fly_drains() -> void:
+	var t := peak.clock
+	for k in range(_drains.size() - 1, -1, -1):
+		var dn: Dictionary = _drains[k]
+		var n: Node3D = dn.n
+		if not is_instance_valid(n):
+			_drains.remove_at(k)
+			continue
+		var dr: Dictionary = dn.dr
+		var dur := maxf(0.3, float(dr.get("time", 1.1)))
+		var f := clampf((t - float(dn.born)) / dur, 0.0, 1.0)
+		var dir := signf(float(dr.get("dir", 1.0)))
+		# round the eye, faster and faster as the circle tightens
+		var a := float(dn.a0) + dir * float(dr.get("turns", 1.5)) * TAU * f * f
+		var r := float(dn.r0) * pow(1.0 - f, 1.3)
+		var eye: Vector2 = dn.eye
+		var sink := float(dr.get("depth", 1.6)) * smoothstep(0.5, 1.0, f)
+		var bob := lerpf(float(dn.y0), float(dn.y), smoothstep(0.0, 0.25, f))
+		n.position = Vector3(eye.x + cos(a) * r, bob - sink, eye.y + sin(a) * r)
+		# it tips up end-on, and spins about its own length, faster and faster
+		var spin := a + dir * TAU * 3.0 * f * f * f
+		n.basis = Basis(Vector3.UP, -spin) * Basis(Vector3.BACK, lerp_angle(float(dn.roll0), PI * 0.5, smoothstep(0.15, 0.6, f)))
+		var at := Vector2(eye.x, float(dn.y))
+		if t >= float(dn.next_swirl):
+			dn.next_swirl = t + 0.12
+			peak.zones.burst(Vector2(n.position.x, float(dn.y)), "drops", 0.5 + f, Vector2.UP)
+		if f > 0.75 and not bool(dn.gulped):
+			dn.gulped = true
+			peak.zones.splash_at(at, 0.9)
+			peak.audio.play("water_paddle", at, 0.0, 0.55)
+			peak.audio.play("drip", at, -2.0, 0.6)
+		if f >= 1.0:
+			n.queue_free()
+			_drains.remove_at(k)
 
 
 ## A kicked stray, flown as a thrown rock is: [its look, velocity, spin, depth, gone under y, when].
@@ -2764,13 +3687,15 @@ func _mover_at(m: Dictionary) -> Vector2:
 ##   back is riding him) throws the whole climber his way, as the bounce caps throw: every grip
 ##   let go, the body's middle sent `v` m/s forward and `up` m/s up, a thwack and a chime, dust
 ##   and a glint. Never a knock-out (the crunch rule passes him by too);
-## - ONE THROW A MEETING: after a throw he is a ghost to you (not solid, throws nobody) for at
-##   least `cool` s and until you are behind him, he has turned round, or you are far off; and
-##   while he passes he steps round you, behind the play plane. Without it he would catch you
-##   again where you landed and herd you the length of the floor.
+## - HE STAYS ON THE PLANE AND SOLID (playtest three, note 180, Parker 11-28: "Make the bug in this room hit
+##   harder and not move to the background"). He was a ghost after a throw, stepping round you behind the play
+##   plane; that is gone. After a throw he waits out his `cool` s; then, if you are still in front of him, he
+##   throws you again (lying in his path gets you thrown, not walked through). While he can't throw (his
+##   cool-down) and you are in his way, he turns round there and walks back the other way: you are never
+##   pushed under him. So his walk is his own: he goes to and fro at `speed`, waits `wait` at each end, and
+##   turns round early where you block him (`_walk_step`).
 const WALK_BACK := 0.33  # m over his foot: a piece above this, over his shell, is on his back
 const WALK_HORN := 0.55  # m: in front of his face the horn reaches this high
-const WALK_SIDESTEP := -0.6  # m: how far behind the play plane he steps round you while a ghost
 var bumps := 0  # (for the probes: how many times the beetle has thrown the climber)
 var last_bump := {}
 
@@ -2803,7 +3728,58 @@ func _build_walker(m: Dictionary) -> void:
 			legs.append({"n": pivot, "base": base, "s": side, "off": PI * float((i + (0 if side > 0.0 else 1)) % 2), "y": pivot.position.y})
 			pivot.rotation.y = base
 	m["walk"] = {"legs": legs, "root": root, "vis": vis, "bob_y": vis.position.y, "yaw": 0.0, "set": false, "face": 1.0,
-		"phase": 0.0, "prev": _mover_at(m), "ghost": false, "hit_t": -INF, "ghost_face": 1.0, "side_z": 0.0}
+		"phase": 0.0, "prev": _mover_at(m), "hit_t": -INF, "blocked": false}
+
+
+## His own walk (note 180): [where along his road he is] this tick. He starts where the plain to-and-fro would
+## have him at the clock's start (his phase), then walks: `speed` along, `wait` at each end, and where you
+## block him (`blocked`, set by _tick_walker) he stops, turns round (his `turn` s) and goes back.
+func _walk_step(m: Dictionary, total: float, speed: float, wait: float, delta: float) -> float:
+	var st: Dictionary = m.walk
+	var mo: Dictionary = m.mo
+	if not st.has("d"):
+		var leg := total / speed
+		var cyc := fposmod(peak.clock + float(mo.get("phase", 0.0)), 2.0 * (leg + wait))
+		if cyc < leg:
+			st["d"] = cyc * speed
+			st["dir"] = 1.0
+			st["wait_left"] = 0.0
+		elif cyc < leg + wait:
+			st["d"] = total
+			st["dir"] = -1.0
+			st["wait_left"] = leg + wait - cyc
+		elif cyc < 2.0 * leg + wait:
+			st["d"] = total - (cyc - leg - wait) * speed
+			st["dir"] = -1.0
+			st["wait_left"] = 0.0
+		else:
+			st["d"] = 0.0
+			st["dir"] = 1.0
+			st["wait_left"] = 2.0 * (leg + wait) - cyc
+	var w: Dictionary = (m.def as Dictionary).walker
+	if bool(st.blocked) and float(st.wait_left) <= 0.0:
+		st.dir = -float(st.dir)
+		st.wait_left = float(w.get("turn", 0.7))
+		turns_back += 1
+	st.blocked = false
+	var dd := float(st.d)
+	if float(st.wait_left) > 0.0:
+		st.wait_left = float(st.wait_left) - delta
+	else:
+		dd += float(st.dir) * speed * delta
+		if dd >= total:
+			dd = total
+			st.dir = -1.0
+			st.wait_left = wait
+		elif dd <= 0.0:
+			dd = 0.0
+			st.dir = 1.0
+			st.wait_left = wait
+	st.d = dd
+	return dd
+
+
+var turns_back := 0  # (for the probes: how many times a walker has turned round in front of a climber it couldn't throw)
 
 
 func _tick_walker(m: Dictionary, delta: float) -> void:
@@ -2817,13 +3793,7 @@ func _tick_walker(m: Dictionary, delta: float) -> void:
 	var moved: Vector2 = pos - (st.prev as Vector2)
 	st.prev = pos
 	var out := signf(pts[pts.size() - 1].x - pts[0].x)  # (the way he walks from his road's first point)
-	var face := float(st.face)
-	if d >= total - 0.001:
-		face = -out  # (at the far end: he turns to go back)
-	elif d <= 0.001:
-		face = out
-	elif absf(moved.x) > 0.0005:
-		face = signf(moved.x)
+	var face := out * float(st.get("dir", 1.0))  # (his own walk: the way he is going, or about to go once he has turned)
 	st.face = face
 	# he turns round on the spot, face to the camera halfway (yaw 0: east; -PI: west)
 	var want := 0.0 if face > 0.0 else -PI
@@ -2854,36 +3824,26 @@ func _tick_walker(m: Dictionary, delta: float) -> void:
 	var live := c != null and c.state == Climber.State.LIVE
 	var nearest := INF
 	var hit := Vector2.INF
-	var behind := true
-	var inside := false
 	if live:
 		var front := float(w.get("front", 0.33))
 		var reach := float(w.get("reach", 0.08))
 		for b: RigidBody3D in c.bodies.values():
-			var p := peak.local_of(Climber.pos2(b)) - pos
-			nearest = minf(nearest, p.length())
-			if p.x * face > -0.4:
-				behind = false
+			nearest = minf(nearest, (peak.local_of(Climber.pos2(b)) - pos).length())
 		if nearest < 2.5:
 			# what he walks INTO: the climber's shapes in a box in front of him up to under his back's top
 			# (a piece lying on his back is riding), and in front of his face up to his horn's point
 			hit = _walker_touch(pos, face, 0.0, front + reach, 0.02, WALK_BACK - 0.06)
 			if not hit.is_finite():
 				hit = _walker_touch(pos, face, front - 0.04, front + reach + 0.04, 0.02, WALK_HORN)
-			if bool(st.ghost):
-				inside = _walker_touch(pos, 1.0, -front - 0.05, front + 0.05, 0.0, WALK_BACK + 0.05).is_finite()
-	if bool(st.ghost):
+	if live and hit.is_finite():
 		var cool := t - float(st.hit_t) >= float(w.get("cool", 1.2))
-		if cool and (not live or behind or face != float(st.ghost_face) or nearest > 6.0) and not inside:
-			st.ghost = false
-			for node: AnimatableBody3D in m.nodes:
-				node.collision_layer = Climber.LAYER_WORLD
-	elif live and hit.is_finite() and moved.length() / maxf(delta, 0.0001) > 0.3:
-		_walker_throw(m, c, face, hit, pos)
-	# while a ghost he steps round you, behind the play plane
-	var side_want := WALK_SIDESTEP if bool(st.ghost) and nearest < 1.8 else 0.0
-	st.side_z = move_toward(float(st.side_z), side_want, 1.6 * delta)
-	root.position.z = float(st.side_z)
+		if cool and float(st.get("wait_left", 0.0)) <= 0.0 and moved.length() / maxf(delta, 0.0001) > 0.3:
+			_walker_throw(m, c, face, hit, pos)
+		elif t - float(st.hit_t) > 0.4 and (not cool or float(st.get("wait_left", 0.0)) <= 0.0):
+			# (he can't throw you yet, and you are still in his way once the throw has had time to clear you: he
+			# turns round, never over you)
+			st.blocked = true
+	root.position.z = 0.0
 
 
 var _walk_q: PhysicsShapeQueryParameters3D = null
@@ -2917,11 +3877,7 @@ func _walker_throw(m: Dictionary, c: Climber, face: float, hit: Vector2, pos: Ve
 		l.regrip = 0.3
 	for b: RigidBody3D in c.bodies.values():
 		b.linear_velocity += Vector3(want.x - com_v.x, want.y - com_v.y, 0.0)
-	st.ghost = true
 	st.hit_t = peak.clock
-	st.ghost_face = face
-	for node: AnimatableBody3D in m.nodes:
-		node.collision_layer = 0
 	peak.audio.play("kick_thwack", hit, 2.0, 1.15)
 	peak.audio.play("crystal_chime", hit, -3.0, 1.3)
 	peak.zones.burst(Vector2(hit.x, pos.y + 0.05), "dust", 0.7, Vector2(face, 1.0))
@@ -2957,6 +3913,397 @@ func _mover_ko(m: Dictionary) -> void:
 				return
 
 
+## THE CRITTERS: PLACED THINGS THAT ANSWER A TOUCH (playtest three, notes 176 and 193). A critter stands where
+## it is put (the area's `critters`, peaklib's `critter`, `frog_hole` and `big_bug`) and does one thing when
+## the climber comes to it: it throws the whole climber at `v` (m/s; every grip let go, as the burro's kick),
+## knocked out if `ko`, then waits `cool` s before it can do it again.
+## - note 176, LA PRESA'S FROGS (Parker 11-28: "If you get near one, a frog pops out and punches you off to the
+##   right, knocking you out"): `pop` {"axis": "x" or "z", "out": m, "t": s}: the frog hides in its hole and pops
+##   out along x (out of a riser, `out` m that way) or forward along z (from `out` m behind, to the play plane)
+##   when any piece of the climber comes within `near` m of the hole (and inside `zone`, if given: "on that
+##   step"), punches, and pulls back in. Not solid, not a hold.
+## - note 193, THE GARDEN'S BIG BUG (Parker 11-28: "If you touch him, he head butts you to the left"): `shapes`
+##   make him solid and slick (never a hold); touching him, any piece within `pad` of his box, has him rear
+##   back and butt you `v` (west and up), not knocked out.
+## The model's origin is the critter's `at` (its foot, or its hole's mouth); `face` is the way it punches or
+## butts (+1 east, -1 west), and its model is mirrored for -1 unless `flip` says otherwise.
+const CRITTER_NEAR := 1.5  # m: a frog's reach from its hole, if its own `near` isn't given
+const CRITTER_PUNCH_S := 0.35  # s: out, the punch and the hold before it goes back in
+const CRITTER_BACK_S := 0.3  # s: going back in
+var critters: Array = []
+var critter_hits := 0  # (for the probes: how many times a critter has thrown the climber)
+var last_critter := {}
+
+
+func _build_critter(a: Dictionary, def: Dictionary, root: Node3D) -> void:
+	var at := Peak.v2(def.at)
+	var z := float(def.get("z", 0.0))
+	var holder := Node3D.new()
+	holder.position = Vector3(at.x, at.y, z)
+	root.add_child(holder)
+	var look: Node3D = Peak.kit(str(def.get("model", ""))) if def.has("model") else null
+	if look == null:
+		look = LuchaKit.box(Vector3(0.5, 0.45, 0.4), Color("#6F8F3A"), Vector3(0.0, 0.22, 0.0))
+	var face := float(def.get("face", 1.0))
+	look.scale = Vector3.ONE * float(def.get("scale", 1.0))
+	if bool(def.get("flip", face < 0.0)):
+		look.scale.x = -look.scale.x
+	var mover := Node3D.new()  # (what the pop and the punch move; the look sits on it)
+	mover.add_child(look)
+	holder.add_child(mover)
+	var body: AnimatableBody3D = null
+	var lo := Vector2(-0.3, 0.0)
+	var hi := Vector2(0.3, 0.5)
+	if def.has("shapes"):
+		body = AnimatableBody3D.new()
+		body.sync_to_physics = false
+		body.collision_layer = Climber.LAYER_WORLD
+		body.collision_mask = 0
+		body.set_meta("no_weld", true)  # (solid, never a hold)
+		var pm := PhysicsMaterial.new()
+		pm.friction = 0.02
+		body.physics_material_override = pm
+		lo = Vector2(INF, INF)
+		hi = Vector2(-INF, -INF)
+		for sh in def.shapes:
+			peak._add_shapes(body, peak._pts(sh.pts), -Peak.HALF, Peak.HALF)
+			for p in sh.pts:
+				lo = lo.min(Peak.v2(p))
+				hi = hi.max(Peak.v2(p))
+		body.position = Vector3(at.x, at.y, 0.0)
+		root.add_child(body)
+		Climber.sync_server(body)
+	var pop: Dictionary = def.get("pop", {})
+	var cr := {"id": str(def.get("id", "")), "area": str(a.id), "def": def, "at": at, "z": z, "face": face, "mover": mover,
+		"look": look, "body": body, "lo": lo, "hi": hi, "pop": pop, "t": -INF, "out": 0.0, "phase": randf() * TAU}
+	# ITS FIST (the maker's model: `frog` and `frog_fist`): the punch is the fist's, out along the model's +x and
+	# back; without one the whole critter lunges.
+	var fist := look.find_child("frog_fist", true, false) as Node3D
+	if fist != null:
+		cr["fist"] = fist
+		cr["fist_at"] = fist.position
+	# ITS PIVOTS (the maker's big bug, jardin_big_bug: identity parts): each named part is hung in a Node3D at its
+	# pivot (its mesh offset by minus the pivot), a pivot's `parent` the name of another's: [name, node, at, parent].
+	var piv := {}
+	for pv in def.get("pivots", []):
+		var part := look.find_child(str(pv[1]), true, false) as Node3D
+		if part == null:
+			continue
+		var at3 := Vector3(float(pv[2][0]), float(pv[2][1]), float(pv[2][2]))
+		var holder2 := Node3D.new()
+		var up: Node3D = part.get_parent()
+		var base := Vector3.ZERO
+		if str(pv[3]) != "" and piv.has(str(pv[3])):
+			up = piv[str(pv[3])][0]
+			base = piv[str(pv[3])][1]
+		up.add_child(holder2)
+		holder2.position = at3 - base
+		part.reparent(holder2, false)
+		part.position = -at3
+		piv[str(pv[0])] = [holder2, at3]
+	if not piv.is_empty():
+		cr["piv"] = piv
+		var bnode: Node3D = null
+		if def.has("body_node"):
+			bnode = look.find_child(str(def.body_node), true, false) as Node3D
+		if bnode != null:
+			cr["body_node"] = bnode
+	if not pop.is_empty():
+		_critter_place(cr, 0.0, 0.0)
+	critters.append(cr)
+
+
+## The pop's place: `out` 0 (in its hole) .. 1 (out), and the punch's lunge on top.
+## THE BIG BUG'S MOTION (note 193, the maker's contract): the butt: his head turns about +z to -25 degrees (rears
+## back, 0.25 s), then to +15 (0.12 s) as he slides 6 cm forward, then back to 0 (0.25 s); idle: his body breathes
+## (1.5% in y), his head nods (3 degrees), his antennae twitch (12), and now and then his paw scrapes (-20) with a
+## snort. [his slide forward, m]
+func _critter_bug(cr: Dictionary, since: float, delta: float) -> float:
+	var piv: Dictionary = cr.piv
+	cr.phase = fposmod(float(cr.phase) + delta, 1000.0)
+	var ph := float(cr.phase)
+	var head := 0.0
+	var slide := 0.0
+	if since < 0.25:
+		head = -25.0 * _ease(since / 0.25)
+	elif since < 0.37:
+		var k := (since - 0.25) / 0.12
+		head = lerpf(-25.0, 15.0, _ease(k))
+		slide = 0.06 * _ease(k)
+	elif since < 0.62:
+		var k := (since - 0.37) / 0.25
+		head = lerpf(15.0, 0.0, _ease(k))
+		slide = 0.06 * (1.0 - _ease(k))
+	else:
+		head = 3.0 * sin(ph * 1.3)
+	if piv.has("head"):
+		(piv.head[0] as Node3D).rotation.z = deg_to_rad(head)
+	for k2 in ["ant_n", "ant_f"]:
+		if piv.has(k2):
+			(piv[k2][0] as Node3D).rotation.z = deg_to_rad(12.0 * sin(ph * (7.0 if k2 == "ant_n" else 5.3)) * (0.5 + 0.5 * sin(ph * 0.9)))
+	if piv.has("paw"):
+		# now and then (every 6 to 9 s) the paw scrapes, to -20 and back over 0.6 s, with a snort
+		var next := float(cr.get("scrape_at", ph + 4.0))
+		if not cr.has("scrape_at"):
+			cr["scrape_at"] = next
+		var into := ph - next
+		var paw := 0.0
+		if into >= 0.0 and into < 0.6:
+			paw = -20.0 * sin(into / 0.6 * PI)
+			if not bool(cr.get("snorted", false)):
+				cr["snorted"] = true
+				if peak.player != null and peak.player_at().distance_to(cr.at) < 25.0:
+					peak.audio.play("bellows_whoosh", cr.at, -8.0, 0.6)
+		elif into >= 0.6:
+			cr["scrape_at"] = ph + randf_range(6.0, 9.0)
+			cr["snorted"] = false
+		(piv.paw[0] as Node3D).rotation.z = deg_to_rad(paw)
+	if cr.has("body_node"):
+		var bn: Node3D = cr.body_node
+		bn.scale = Vector3(1.0, 1.0 + 0.015 * sin(ph * 1.6), 1.0)
+	return slide
+
+
+## A pop's `rest` [x, y, z] (the maker's contract for aguas_presa_frog: its offset from the hole's centre while it
+## hides: (-1.5, 0, 0) in a bore, (0, -0.72, -0.5) behind a thin wall with an eye and a lid showing) is slid to
+## (0, 0, 0) to come out (x mirrored for a critter facing west); or the older `axis` and `out`.
+func _critter_place(cr: Dictionary, out: float, lunge: float) -> void:
+	var pop: Dictionary = cr.pop
+	var mv: Node3D = cr.mover
+	var face := float(cr.face)
+	var dist := float(pop.get("out", 0.5))
+	var hide := Vector3.ZERO
+	if pop.has("rest"):
+		var r: Array = pop.rest
+		hide = Vector3(float(r[0]) * face, float(r[1]), float(r[2]))
+	elif not pop.is_empty():
+		hide = Vector3(0.0, 0.0, -dist) if str(pop.get("axis", "x")) == "z" else Vector3(-dist * face, 0.0, 0.0)
+	var strike := Vector3.ZERO
+	if cr.has("fist"):
+		(cr.fist as Node3D).position = (cr.fist_at as Vector3) + Vector3(lunge, 0.0, 0.0)  # (the model's own +x; mirrored with it)
+	else:
+		strike = Vector3(face * lunge, 0.0, 0.0)
+	mv.position = hide * (1.0 - out) + strike
+	# a touch bigger while it strikes, so it reads from the camera
+	var big := 1.0 + float((cr.def as Dictionary).get("swell", 0.0)) * clampf(lunge / maxf(0.01, float((cr.def as Dictionary).get("lunge", 0.18))), 0.0, 1.0)
+	mv.scale = Vector3.ONE * big
+	mv.visible = pop.is_empty() or pop.has("rest") or out > 0.02
+
+
+func _tick_critters(delta: float) -> void:
+	var c := peak.player
+	var t := peak.clock
+	var live := c != null and c.state == Climber.State.LIVE and c.knockout_left <= 0.0
+	for cr: Dictionary in critters:
+		if not bool(peak._area_active.get(cr.area, true)):
+			continue
+		var def: Dictionary = cr.def
+		var since := t - float(cr.t)
+		var cool := since >= float(def.get("cool", 1.5))
+		# its motion: popped out, the punch's lunge, back in; or, for one that stands, its breath
+		var pop: Dictionary = cr.pop
+		var pt := float(pop.get("t", 0.12))
+		var out := 0.0
+		var lunge := 0.0
+		if since < pt:
+			out = _ease(since / maxf(0.01, pt))
+		elif since < pt + CRITTER_PUNCH_S:
+			out = 1.0
+			var k := (since - pt) / CRITTER_PUNCH_S
+			lunge = float(def.get("lunge", 0.18)) * sin(clampf(k * 2.2, 0.0, 1.0) * PI * 0.5) * (1.0 - smoothstep(0.6, 1.0, k))
+		elif since < pt + CRITTER_PUNCH_S + CRITTER_BACK_S:
+			out = 1.0 - _ease((since - pt - CRITTER_PUNCH_S) / CRITTER_BACK_S)
+		if pop.is_empty() and cr.has("piv"):
+			lunge = _critter_bug(cr, since, delta)
+		elif pop.is_empty():
+			# (a big bug: he rears back, then butts: a turn of his look about his foot, back and forth)
+			var rear := 0.0
+			if since < 0.5:
+				var k2 := since / 0.5
+				rear = -0.22 * sin(clampf(k2 * 2.0, 0.0, 1.0) * PI * 0.5) * (1.0 - k2) + 0.12 * sin(k2 * PI) * float(k2 > 0.35)
+				lunge = float(def.get("lunge", 0.25)) * sin(clampf((k2 - 0.3) / 0.4, 0.0, 1.0) * PI)
+			(cr.mover as Node3D).rotation.z = rear * -float(cr.face)
+			# breathing, between times
+			cr.phase = fposmod(float(cr.phase) + delta * 1.6, TAU)
+			(cr.look as Node3D).position.y = 0.012 * sin(float(cr.phase))
+		_critter_place(cr, out, lunge)
+		if not live or not cool:
+			continue
+		# what sets it off
+		var hit := Vector2.INF
+		if pop.is_empty():
+			hit = _critter_touch(cr, c)
+		else:
+			hit = _critter_near(cr, c)
+		if not hit.is_finite():
+			continue
+		cr.t = t
+		var v := Peak.v2(def.get("v", [4.0, 1.5]))
+		var com_v := c.velocity()
+		c.release_all()
+		for l in c.limbs:
+			l.regrip = 0.45
+		for b: RigidBody3D in c.bodies.values():
+			b.linear_velocity += Vector3(v.x - com_v.x, v.y - com_v.y, 0.0)
+		if bool(def.get("ko", false)):
+			_ko_wait = 2.5
+			c.knock_out()
+			peak.audio.play("knock_out_bonk", hit, 3.0)
+		peak.audio.play(str(def.get("sound", "kick_thwack")), hit, 2.0, float(def.get("pitch", 1.0)))
+		peak.zones.burst(hit, "dust", 0.7, Vector2(signf(v.x), 1.0))
+		peak.cam_kick = maxf(peak.cam_kick, 0.3)
+		critter_hits += 1
+		last_critter = {"id": cr.id, "at": hit, "v": v, "t": t, "ko": bool(def.get("ko", false))}
+
+
+## A frog's trigger: the climber's piece nearest its hole, if one is within `near` (and in its `zone`).
+func _critter_near(cr: Dictionary, c: Climber) -> Vector2:
+	var def: Dictionary = cr.def
+	var near := float(def.get("near", CRITTER_NEAR))
+	var zone: Array = def.get("zone", [])
+	var best := Vector2.INF
+	var bd := near
+	for b: RigidBody3D in c.bodies.values():
+		var p := peak.local_of(Climber.pos2(b))
+		if not zone.is_empty() and not Peak.rect_has(zone, p):
+			continue
+		var d := p.distance_to(cr.at)
+		if d <= bd:
+			bd = d
+			best = p
+	return best
+
+
+## A big bug's: any of the climber's pieces within `pad` of his box.
+func _critter_touch(cr: Dictionary, c: Climber) -> Vector2:
+	var pad := float((cr.def as Dictionary).get("pad", 0.12))
+	var lo: Vector2 = (cr.at as Vector2) + (cr.lo as Vector2) - Vector2(pad, pad)
+	var hi: Vector2 = (cr.at as Vector2) + (cr.hi as Vector2) + Vector2(pad, pad)
+	for b: RigidBody3D in c.bodies.values():
+		var p := peak.local_of(Climber.pos2(b))
+		if p.x >= lo.x and p.x <= hi.x and p.y >= lo.y and p.y <= hi.y:
+			return p
+	return Vector2.INF
+
+
+## THE TURNING SPIKE DISCS (playtest three, note 187, La Columna: the maker's gruta_collar_disc). A disc (an
+## area's `discs`, peaklib `spike_disc`) is one model turning about its own +y on the climb's clock, its basis
+## RotZ(rot) * RotY(a), a = -(a0 + rate * (t - shift)) degrees, its hub `at` [x, y, z] behind the play plane;
+## and its spikes' holds, driven from the same clock, so the drawing and the holds never drift apart. Spike k
+## stands at `spikes[k]` degrees in the model (from +x toward +z); its world angle th = spikes[k] + a0 + rate *
+## (t - shift). Where it crosses the play plane (|th - 90| <= the disc's reach) its hold sits on z 0 at
+## hub_xy + u * depth / tan(th) (u: the model's +x in the world, depth: how far the hub is behind), the spike's
+## hexagon cut by the plane: corners along u at +-rho / sin(th) and +-rho / (2 sin th), flats +-0.866 rho along
+## the axle; rho `rho` while |th - 90| <= `full`, narrowing to nothing at the disc's rim. Past `solid` degrees it
+## is not there to hold (a hand on it is let go), and comes back on the far side of the turn.
+var discs: Array = []
+
+
+func _build_disc(a: Dictionary, def: Dictionary, root: Node3D) -> void:
+	var at: Array = def.at
+	var hub := Vector3(float(at[0]), float(at[1]), float(at[2]))
+	var look: Node3D = Peak.kit(str(def.get("model", "gruta_collar_disc")))
+	if look == null:
+		look = LuchaKit.cyl(float(def.get("r", 6.17)), 0.3, Color("#55409A"), Vector3.ZERO, Vector3.UP)
+	var turn := Node3D.new()
+	turn.position = hub
+	turn.add_child(look)
+	root.add_child(turn)
+	var rot := deg_to_rad(float(def.get("rot", 0.0)))
+	var u := Vector2(cos(rot), sin(rot))
+	var v := Vector2(-sin(rot), cos(rot))
+	var m := {"id": str(def.id), "speed": 0.8, "spin": 0.0, "disc": true}
+	var spikes: Array = []
+	for k in (def.get("spikes", []) as Array).size():
+		var sb := AnimatableBody3D.new()
+		sb.sync_to_physics = false
+		sb.collision_layer = 0
+		sb.collision_mask = 0
+		var pm := PhysicsMaterial.new()
+		pm.friction = 1.0
+		sb.physics_material_override = pm
+		var cs := CollisionShape3D.new()
+		var sh := ConvexPolygonShape3D.new()
+		cs.shape = sh
+		sb.add_child(cs)
+		sb.position = Vector3(hub.x, hub.y - 50.0, 0.0)
+		sb.set_meta("peak_kind", str(def.get("kind", "crystal")))
+		root.add_child(sb)
+		Climber.sync_server(sb)
+		_mover_of[sb.get_instance_id()] = m
+		spikes.append({"body": sb, "shape": sh, "thm": float(def.spikes[k]), "on": false})
+	discs.append({"def": def, "area": str(a.id), "turn": turn, "hub": hub, "rot": rot, "u": u, "v": v, "spikes": spikes, "m": m})
+	_tick_disc(discs[-1])
+
+
+## The disc's turn now (degrees: the model's a) and a spike's world angle th.
+func disc_angle(d: Dictionary) -> float:
+	var def: Dictionary = d.def
+	return -(float(def.get("a0", 54.9)) + float(def.get("rate", 7.0866)) * (peak.clock - float(def.get("shift", 0.0))))
+
+
+## Where spike `sp`'s hold is now (the course's metres), its hexagon's rho and whether it is solid.
+func disc_spike(d: Dictionary, sp: Dictionary) -> Array:
+	var def: Dictionary = d.def
+	var th := fposmod(float(sp.thm) - disc_angle(d), 360.0)
+	var off := absf(th - 90.0)
+	var reach := float(def.get("reach", 35.07))
+	if off > reach:
+		return [Vector2.INF, 0.0, false, th]
+	var depth := -float((d.hub as Vector3).z)
+	var s := sin(deg_to_rad(th))
+	var r_now := depth / maxf(0.05, s)
+	var r_full := depth / sin(deg_to_rad(90.0 - float(def.get("full", 28.6))))
+	var rim := float(def.get("r", 6.17))
+	var rho := float(def.get("rho", 0.22))
+	if r_now > r_full:
+		rho *= clampf((rim - r_now) / maxf(0.01, rim - r_full), 0.0, 1.0)
+	var at := Vector2((d.hub as Vector3).x, (d.hub as Vector3).y) + (d.u as Vector2) * depth / tan(deg_to_rad(th))
+	return [at, rho, off <= float(def.get("solid", 33.3)) and rho > 0.01, th]
+
+
+func _tick_disc(d: Dictionary) -> void:
+	var rot := float(d.rot)
+	var a := deg_to_rad(disc_angle(d))
+	(d.turn as Node3D).basis = Basis(Vector3.BACK, rot) * Basis(Vector3.UP, a)
+	var u: Vector2 = d.u
+	var v: Vector2 = d.v
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var fastest := 0.0
+	for sp: Dictionary in d.spikes:
+		var r: Array = disc_spike(d, sp)
+		var sb: AnimatableBody3D = sp.body
+		var solid := bool(r[2])
+		if solid:
+			var rho := float(r[1])
+			var s := maxf(0.2, sin(deg_to_rad(float(r[3]))))
+			var hx := rho / s
+			# (its outline made again only once it has changed by a centimetre: a shape remade under a held hand
+			# every tick shook the hand off its weld and tore the body)
+			if absf(hx - float(sp.get("hx", -1.0))) > 0.01 or absf(rho - float(sp.get("rho", -1.0))) > 0.01:
+				sp["hx"] = hx
+				sp["rho"] = rho
+				var pts := PackedVector3Array()
+				for p: Vector2 in [u * hx, u * hx * 0.5 + v * 0.866 * rho, -u * hx * 0.5 + v * 0.866 * rho, -u * hx,
+						-u * hx * 0.5 - v * 0.866 * rho, u * hx * 0.5 - v * 0.866 * rho]:
+					pts.append(Vector3(p.x, p.y, -Peak.HALF))
+					pts.append(Vector3(p.x, p.y, Peak.HALF))
+				(sp.shape as ConvexPolygonShape3D).points = pts
+			var w: Vector2 = r[0]
+			var was: Vector3 = sb.position
+			sb.position = Vector3(w.x, w.y, 0.0)  # (the area's root is the course's own metres)
+			if bool(sp.on):
+				fastest = maxf(fastest, Vector2(w.x - was.x, w.y - was.y).length() / dt)
+		if solid != bool(sp.on):
+			sp.on = solid
+			sb.collision_layer = Climber.LAYER_WORLD if solid else 0
+			if not solid:
+				_release_from([sb])  # (it leaves the play plane under the hand: let go, cleanly)
+				sp.erase("hx")
+				sb.position = Vector3(sb.position.x, sb.position.y - 50.0, 0.0)
+	(d.m as Dictionary).speed = fastest
+
+
 # ---------------------------------------------------------------- holds with behaviours
 
 func _tick_holds(delta: float) -> void:
@@ -2970,9 +4317,11 @@ func _tick_holds(delta: float) -> void:
 			_last_grab[i] = o
 			if o == null or not is_instance_valid(o):
 				_grip_on.erase(i)
+				peak.audio.held_stop("hiss%d" % i)
 				continue
 			if not (o as Node).has_meta("peak_hold"):
 				_grip_on.erase(i)
+				peak.audio.held_stop("hiss%d" % i)
 				continue
 			var h: Dictionary = (o as Node).get_meta("peak_hold")
 			var def: Dictionary = h.def
@@ -2998,11 +4347,17 @@ func _tick_holds(delta: float) -> void:
 							peak.zones.burst(at, str(tell.hand_puff), 0.35 + 0.9 * used)
 							if float(_grip_t[i]) > limit - 0.5:
 								peak.zones.burst(_hold_at(h), str(tell.spit), 0.6)
+					if hot and not bool(def.get("quiet", false)):
+						# THE HISS (note 172): a steam loop on the held joint from the moment the hand takes it,
+						# rising in loudness and pitch with its heat, into the sizzle and the burst it has. (Every hot
+						# timed hold: 2.9's hot pipe joints and the hot plates; a hold's own "quiet" stills it.)
+						peak.audio.held_loop("hiss%d" % i, "steam_loop", _hold_at(h), lerpf(-20.0, -1.0, used), lerpf(0.75, 1.7, used * used))
 					if not bool(_grip_warned[i]) and float(_grip_t[i]) > limit - 0.5:
 						_grip_warned[i] = true
 						peak.audio.play("sizzle" if hot else "ice_tick", at)
 					if float(_grip_t[i]) >= limit:
 						var end: RigidBody3D = c.bodies[l.def.end]
+						peak.audio.held_stop("hiss%d" % i)
 						c.release(i)
 						l.regrip = float(def.get("rearm", 0.6))
 						_grip_on.erase(i)
@@ -3074,6 +4429,9 @@ func _tick_holds(delta: float) -> void:
 						if str(h.kind) == "rusty":
 							peak.zones.burst(mid2, "sparks", 0.8)
 							peak.audio.play("hammer_clang", mid2, -4.0, 0.8)
+					elif not hangs:
+						# (12-02: a breakable drawn uncracked, a1's rotten planks or a6's chockstone, goes in a puff too)
+						peak.zones.burst(_hold_at(h), "dust", 1.2)
 					if not hangs:
 						_crumble(h)
 					var at := Vector2(body.global_position.x, body.global_position.y)
@@ -3137,16 +4495,16 @@ func _tick_holds(delta: float) -> void:
 						for g in (h.vis as Node).find_children("*", "GeometryInstance3D", true, false):
 							(g as GeometryInstance3D).material_override = Peak.slick_material(cls) if wet else null
 					if near_me:
-						# The drip lands on it (a splash of drops, a drip's sound); or the
+						# The drip lands on it (two or three small beads, a drip's sound); or the
 						# last drops fall as it dries, and its colour comes back over a moment.
-						peak.zones.burst(_hold_at(h), "drops", 1.0 if wet else 0.6)
+						# (Playtest three, note 157, Parker 11-28: "these water drops look awful": the water is the
+						# zones' own drip now; here only a few small beads, never a spray of dots.)
+						peak.zones.burst(_hold_at(h), "drops", 0.35 if wet else 0.25)
 						if wet:
 							peak.audio.play("drip", _hold_at(h), -4.0)
 						else:
 							h["dry_at"] = t
-				if near_me and wet and t >= float(h.get("drop_at", 0.0)):
-					h["drop_at"] = t + 0.6  # (fewer and smaller, so the drip's streak is the tell, not a spray of dots: q29)
-					peak.zones.burst(_hold_at(h) + Vector2(randf_range(-0.15, 0.15), -0.2), "drops", 0.2, Vector2.DOWN)
+				# (no more drops shed while it is wet: the zones' drip is the tell now, note 157)
 				if showy and h.has("dry_at"):
 					var f := clampf((t - float(h.dry_at)) / 0.45, 0.0, 1.0)
 					_hold_tint(h, Color(0.62, 0.8, 1.0).lerp(Color(1, 1, 1), f))
@@ -3356,7 +4714,7 @@ func _crumble(h: Dictionary) -> void:
 				bx.size = chunk
 				cs.shape = bx
 				rb.add_child(cs)
-				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area)))
+				rb.add_child(_chunk_look(chunk, col.darkened(randf_range(0.0, 0.14)), str(h.area), str(h.get("kind", "")), str(h.get("skin", ""))))
 				rb.position = Vector3(c.x, c.y, (float(half) - 0.5) * depth * 0.5)
 				rb.rotation = Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), randf_range(-0.5, 0.5))
 				rb.linear_velocity = Vector3(randf_range(-1.2, 1.2), randf_range(-0.4, 1.4), randf_range(-0.6, 0.6))
@@ -3495,6 +4853,8 @@ func _tick_spawners(delta: float) -> void:
 			elif t > float(row[1]):
 				if str(def.kind) == "icicle":
 					_shatter_ice(rb, r)
+				elif str(def.kind) in ["rock", "boulder"]:
+					_break_faller(rb, r)  # (12-02: a rock at the end of its life breaks up where it is, never blinks out)
 				else:
 					rb.queue_free()
 				continue
@@ -3789,8 +5149,10 @@ func _break_faller(rb: RigidBody3D, r: float) -> void:
 		bx.size = size
 		cs.shape = bx
 		ch.add_child(cs)
-		ch.add_child(LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
+		var bit := _shard("boulder_chunk", size)  # (12-02: the boulder's own broken pieces, not grey boxes)
+		ch.add_child(bit if bit != null else LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
 		ch.position = at + Vector3(randf_range(-r, r) * 0.5, randf_range(-r, r) * 0.5, randf_range(-0.3, 0.3))
+		ch.rotation = Vector3(randf_range(-PI, PI), randf_range(-PI, PI), randf_range(-PI, PI))  # (each piece turned its own way: one model, six pieces)
 		ch.linear_velocity = Vector3(randf_range(-1.6, 1.6), randf_range(0.4, 2.2), randf_range(-0.6, 0.6))
 		ch.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-5, 5), randf_range(-6, 6))
 		root.add_child(ch)

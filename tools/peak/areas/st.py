@@ -160,12 +160,12 @@ _dark_rock(-289.0, 384.5, -238.0, 469.5, 25)        # east, between the garden a
 # Its walls where no area stands beside it, with the six doors left open.
 for x0, x1, spans in (
     (-310.0, -306.0, [(176, 264), (278, 362), (382, 474), (488, 498)]),  # west wall
-    (-294.0, -290.0, [(176, 262), (280, 364), (380, 474), (488, 498)]),  # east wall
+    (-294.0, -290.0, [(176, 262), (280, 363.2), (380, 474), (488, 498)]),  # east wall
 ):
     for y0, y1 in spans:
         # (beside the mushroom garden, y 280 .. 364, the east wall stood 1 m into the garden's hall,
         # x -291 .. -290: it stops at the garden's own wall line there. a4_dress 7a.)
-        xe = -291.0 if (x0, y0) == (-294.0, 280) else x1
+        xe = -291.0 if (x0, y0) == (-294.0, 280) else x1  # (its top at 363.2, under the diving board's sill: the wall's lit top showed as a white strip beside the great cap, note 199, 11-29)
         # (beside the temple, y 382 .. 474, the west wall reached 1 m into the temple's air and lay
         # on the temple's own east slab: two faces in one place. The temple's slab is that wall
         # now (its skin templo_east_wall). a5_dress 7a.)
@@ -179,7 +179,14 @@ for x0, x1, spans in (
         # chimney: it wears the cave's rock, `gruta_well_wall_west`, placed by a3_dress. The crystal cave's pass, 11-25:
         # drawn plain it was brown planks over half the screen on the chimney.)
         skin = "gruta_well_wall_west" if (x0, y0) == (-310.0, 176) else None
-        A.solid([(x0, y0), (xe, y0), (xe, y1), (x0, y1)], "wet", skin=skin)
+        top = [(xe, y1), (x0, y1)]
+        if (x0, y0) == (-294.0, 280):
+            # (its top runs under a4's diving-board sill: the fitted kit laid its pale ground cap along that open top
+            # edge, in front of the sill's face, and it showed as a white line under the great cap (note 199, scene
+            # review r2; found by COURSE-a4's line probe). peak_fit lays caps only on edges 1 m or longer, so the top
+            # is cut into four 0.75 m edges: the same solid, no cap.)
+            top = [(xe, y1), (-291.75, y1), (-292.5, y1), (-293.25, y1), (x0, y1)]
+        A.solid([(x0, y0), (xe, y0)] + top, "wet", skin=skin)
 # The cap over the well room (to the forge's wall line, x -291), open for the falls' shaft (note 147) through a THROAT,
 # x -299.8 .. -297.8, 10 m deep (494 .. 504), with a slick chamfer down to it from each of the shaft's walls. A body
 # sliding down a wall is turned into it, meets one of its sides and leaves it falling straight down, its middle at
@@ -188,7 +195,7 @@ for x0, x1, spans in (
 # 11-19: down the east wall a rider landed on censer 2's chain; turned in by a short chamfer he went on west across the
 # well and lay on the banner beam; leaving along the shaft's east wall he drifted onto the root ledge.)
 A.solid([(-310, 494), (-299.8, 494), (-299.8, 498), (-310, 498)], "wet")
-A.solid([(-297.8, 494), (-291, 494), (-291, 498), (-297.8, 498)], "wet")
+A.solid([(-297.8, 494), (-294, 494), (-294, 498), (-297.8, 498)], "wet")  # (to -294, 12-01: its east 3 m lay inside a6's west wall solid, x -294 .. -291, which holds that span, and the fitted kit drew it as a band of planks 5 cm in front of forja_west_wall's face, its east end in the wall's own plane: the west wall's maker)
 A.solid([(-303.0, 498.0), (-299.8, 498.0), (-299.8, 504.0), (-303.0, 504.0)], "wet")  # the throat's sides
 A.solid([(-297.8, 498.0), (-297.0, 498.0), (-297.0, 504.0), (-297.8, 504.0)], "wet")
 A.solid([(-303.0, 504.0), (-299.8, 504.0), (-303.0, 510.0)], "wet")  # the chamfers
@@ -203,9 +210,26 @@ A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0))
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0)).difference(box(-313.0, 366.0, -309.0, 453.0)).difference(box(-291.0, 476.0, -287.0, 498.0))  # (and the forge hall's west end, x -291 .. -288, y 476 .. 498, where the cards stood in front of forja_hall_wall_low's west pier at 6.1 and the way in: the a6 art pass, 11-30; and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218; and the temple hall's east end west of its east wall's face, x -312 .. -309, where the cards stood in front of the hall's far wall as a near-black column from the hood's top to the keeper's balcony: 11-30, the early frames; carried down to the dock floor, 366, with templo_hall_east_return, the dock frames)
+    # A card is drawn from its outline only, so a cut wholly inside it (a hole) would not show: split any part with a
+    # hole along the holes' sides, so every cut is a notch (note 218: the well's cut was a hole and the card stayed whole)
+    parts = []
     for part in getattr(g, "geoms", [g]):
-        if part.geom_type == "Polygon" and part.area > 0.01:
+        if part.geom_type != "Polygon":
+            continue
+        if part.interiors:
+            xs = sorted({round(c[0], 3) for ring in part.interiors for c in ring.coords})
+            cuts = [min(xs), max(xs)]
+            x0, y0, x1, y1 = part.bounds
+            edges = [x0 - 1.0] + cuts + [x1 + 1.0]
+            for k in range(len(edges) - 1):
+                piece = part.intersection(box(edges[k], y0 - 1.0, edges[k + 1], y1 + 1.0))
+                parts += [q for q in getattr(piece, "geoms", [piece]) if q.geom_type == "Polygon"]
+        else:
+            parts.append(part)
+    for part in parts:
+        if part.area > 0.01:
+            assert not part.interiors, "a card part still has a hole"
             A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
 
 _well_card([(-312, 170), (-288, 170), (-288, 500), (-312, 500)], z=-5.0, tone="#0B0A10")
@@ -230,6 +254,8 @@ for _z, _tone, _reach in ((-3.2, "#2B2634", 2.0), (-4.1, "#1B1722", 3.3)):
         _well_card(_pts, z=_z, tone=_tone, edge=False)
 for _i in range(46):
     _gx, _gy, _gs = _w.uniform(-301.6, -298.4), _w.uniform(180.0, 492.0), _w.uniform(0.07, 0.16)
+    if 390.0 <= _gy <= 494.0:
+        continue  # (the temple's well: its own back is drawn there now, note 218; the draw above keeps the others where they were)
     A.card([(_gx - _gs, _gy), (_gx, _gy - _gs * 1.6), (_gx + _gs, _gy), (_gx, _gy + _gs * 1.6)], z=-4.9, tone="#7E789C", edge=False)
 
 # ---------------------------------------------------------------- the outer slope, slick scree
@@ -248,6 +274,14 @@ A.solid([(-174, 400), (-150, 322), (-158, 684), (-172, 684)], "scree")
 # ---------------------------------------------------------------- La Boca and El Tobogan
 # The mouth at the throat's foot, x -180 to -174, and the tube down to the river's roof.
 tube([(-177, 399), (-177, 380), (-174, 330), (-171, 280), (-172, 252), (-262, 178), (-262, 174)], 5.0)
+# (El Tobogan's west wall beside the east garden, y 279.7 .. 379.9, the two slabs and their corner fillers: drawn by the
+# fitted kit it was a ruled plank column at a4's east views; it wears one skin, `tobogan_wall`, placed by a4_dress.
+# Note 189, the change pass's last holder, 11-30.)
+for _s in A.solids:
+    _xs = [q[0] for q in _s["pts"]]
+    _ys = [q[1] for q in _s["pts"]]
+    if min(_xs) >= -182.51 and max(_xs) <= -173.49 and min(_ys) >= 279.72 and max(_ys) <= 379.92:
+        _s["skin"] = "tobogan_wall"
 
 # ---------------------------------------------------------------- the world's edges (unseen)
 A.box(-116.0, 675.0, 4.0, 690.0, "void")  # the sky's east wall, above the slope
@@ -287,9 +321,9 @@ BODY_WINDOWS = [((-134.0, -13.0, -122.5, -4.0), -128.0),   # a0, 0.3c's gap
                 ((-307.0, 73.0, -222.0, 90.0), -265.0),     # a1, La Esclusa above it (note 146)
                 ((-207.0, -42.0, -148.0, 25.0), -178.0),    # a1, where the mine was, over the ride's incline (11-18)
                 ((-466.0, 82.0, -222.0, 188.0), -344.0),    # a2, the black waters (its far wall's span)
-                ((-466.0, 168.0, -300.0, 284.0), -383.0),   # a3, the crystal cave
+                ((-495.0, 168.0, -300.0, 284.0), -383.0),   # a3, the crystal cave
                 ((-294.0, 258.0, -186.0, 384.0), -240.0),   # a4, the garden (its far wall's span)
-                ((-440.0, 344.0, -305.0, 488.0), -343.0),   # a5, the temple (west to -440 and down to 344: the lower hall remade, 11-27)
+                ((-440.0, 344.0, -305.0, 499.0), -343.0),   # a5, the temple (west to -440 and down to 344: the lower hall remade, 11-27; top to 499 so the body card never shows above the hall: note 221, 11-29)
                 ((-297.0, 470.0, -236.0, 577.0), -265.0)]   # a6, the forge (to its east wall, under the crack)
 
 

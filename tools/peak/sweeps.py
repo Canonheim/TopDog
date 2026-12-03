@@ -12,7 +12,7 @@ Every drawn piece is placed in the course's metres (x, y) and depth (z) as the g
     does (peak.gd _deco: a size more than a quarter off rescales it), mirrored if flipped;
   - a deco whose model has not landed: its stand-in card (none in front of the play space or 10 m back);
   - a card: a plane at its z.
-The five sweeps:
+The seven sweeps:
   1. ZFIGHT   two pieces' flat faces in one plane, facing the same way (both at the camera, both up, or both down),
               overlapping: they flicker (notes 109, 119). Read from the meshes' own faces.
   2. DEPTH    a real thing near the climb (a model, z -2.6 .. 1.3, under 30 m2) that overlaps another piece
@@ -24,7 +24,11 @@ The five sweeps:
               landed skin has no deco near it to wear).
   5. CARD     a blank or flat card: one tone over CARD_AREA m2, in the set (z -11 .. +3: the interiors' dark
               backstops at -11.6 are meant flat).
-A model's bounds stand for it in sweeps 2 and 3: a hit there is a place to look, and the frame decides.
+  6. FLOAT    nothing floats (Parker 11-28, note 215): a rope's or chain's top, a swing's pivot, a hanging deco
+              with nothing at its top, any other deco touching nothing (sweep_float's docstring; FLOAT_OK lists what
+              floats on purpose).
+  7. SEAM     ZFIGHT across the seam with the area before (the two files' pieces near each other: note 158).
+A model's bounds stand for it in sweeps 2, 3 and 6: a hit there is a place to look, and the frame decides.
 """
 import json, math, os, struct, sys
 
@@ -38,6 +42,14 @@ HALF = 1.2
 PLANE = 0.004       # m: faces this close are one plane
 OVERLAP = 0.02      # m2: a shared face must overlap this much to flicker
 SKIN_TOL = 0.3      # m: a skin's edge further than this from its solid's is a mismatch
+# Pairs of models whose makers measured their faces clear by their true distance, where the 5 mm plane grid (each
+# triangle filed by its first vertex) names them falsely: a long, slightly tilted triangle of one spans the other's
+# height. The resolve must not part them: parting them IS the fault (each pair: why, and the maker's own check).
+PAIR_OK = {
+    # 11-30, note 212: the hood's seam skins lie 8 mm proud on the east wall's beds (Top Dog Kit
+    # source/templo_hood_sweep.py); the resolve moved the hood 1.5 cm forward and the game inked that step full height.
+    frozenset(("templo_hood", "templo_east_wall")),
+}
 CARD_AREA = 6.0     # m2
 FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bellows_forja": "bellows",
             "slag_raft_forja": "slag_raft", "drop_hammer_forja": "drop_hammer", "anvil_forja": "anvil",
@@ -46,7 +58,7 @@ FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bel
             "counterweight_hung_tele": "counterweight_hung", "cable_station_low_tele": "cable_station_low",
             "tormenta_vane": "anemometer", "tormenta_kite": "kite", "tormenta_balloon": "weather_balloon",
             "tormenta_wind_sock": "wind_sock", "cumbre_bell": "summit_bell"}
-STRETCH = {"hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod"}
+STRETCH = {"hanger_chain", "counterweight_chain", "forja_chain_heavy", "balloon_tether", "forja_drive_rod", "mina_hoist_cable"}
 _glb, _bounds, _faces = {}, {}, {}
 
 
@@ -95,8 +107,9 @@ def model_bounds(name):
 
 
 def model_faces(name):
-    """A model's flat faces that can flicker: {("z", plane): [triangles (x, y)], ("y", plane): [triangles (x, z)]},
-    the faces whose normal points at the camera (+z) or up (+y), by plane (to 5 mm)."""
+    """A model's flat faces that can flicker: {("z", plane): [triangles (x, y)], ("y" | "-y", plane): [triangles (x, z)],
+    ("x" | "-x", plane): [triangles (y, z)]}: the faces whose normal points at the camera (+z), up, down, east or west,
+    by plane (to 5 mm)."""
     if name in _faces:
         return _faces[name]
     out = {}
@@ -130,6 +143,8 @@ def model_faces(name):
                             out.setdefault(("y", round(A[1] / 0.005) * 0.005), []).append(((A[0], A[2]), (B[0], B[2]), (C[0], C[2])))
                         elif ny / L < -0.995:  # (an underside: seen from below, under a roof, it flickers too: q8 at 1.13)
                             out.setdefault(("-y", round(A[1] / 0.005) * 0.005), []).append(((A[0], A[2]), (B[0], B[2]), (C[0], C[2])))
+                        elif abs(nx / L) > 0.995:  # (an end: seen as the camera passes, two ends in one plane flicker: 11-29)
+                            out.setdefault(("x" if nx > 0 else "-x", round(A[0] / 0.005) * 0.005), []).append(((A[1], A[2]), (B[1], B[2]), (C[1], C[2])))
         except Exception:
             out = {}
     _faces[name] = out
@@ -159,7 +174,7 @@ def _rot_box(x0, x1, y0, y1, ang):
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def deco_piece(d, aid, i):
+def deco_piece(d, aid, i, faces=True):
     from shapely.geometry import box as sbox
     x, y, z = d["at"][0], d["at"][1], (d["at"][2] if len(d["at"]) > 2 else -0.8)
     s = float(d.get("scale", 1.0))
@@ -184,10 +199,14 @@ def deco_piece(d, aid, i):
             ratio = size[0] / bx if wide else size[1] / by
             if ratio > 1.3 or ratio < 0.75:
                 s *= ratio
+    sy = s
+    if size and d["model"] in STRETCH and hi[1] - lo[1] > 1e-4:
+        sy = float(size[1]) / (hi[1] - lo[1])  # (peak.gd stretches a STRETCH model's y to its size: SWEEP thread, 11-29)
     mx0, mx1 = (lo[0] * s, hi[0] * s) if not d.get("flip") else (-hi[0] * s, -lo[0] * s)
-    x0, x1, y0, y1 = _rot_box(mx0, mx1, lo[1] * s, hi[1] * s, float(d.get("rot", 0.0)))
+    x0, x1, y0, y1 = _rot_box(mx0, mx1, lo[1] * sy, hi[1] * sy, float(d.get("rot", 0.0)))
     pc = Piece("deco", d["model"], x + x0, x + x1, y + y0, y + y1, z + lo[2] * s, z + hi[2] * s, "%s deco %d" % (aid, i))
-    _deco_faces(pc, d, s, x, y, z)
+    if faces:
+        _deco_faces(pc, d, s, x, y, z)
     _cut(pc, d)
     return pc
 
@@ -201,17 +220,23 @@ def _cut(pc, d):
         c = float(d["cut_west"])
         pc.x0 = max(pc.x0, c)
         keep = sbox(c, -BIG, BIG, BIG)  # (x >= c, in both the (x, y) and the (x, z) planes)
-        pc.faces = [(a, pl, g.intersection(keep)) for a, pl, g in pc.faces]
+        pc.faces = [(a, pl, g.intersection(keep) if a not in ("x", "-x") else g) for a, pl, g in pc.faces
+                    if a not in ("x", "-x") or pl >= c - 1e-6]
     if "cut_notch" in d:
         cx, cy = float(d["cut_notch"][0]), float(d["cut_notch"][1])
         notch = sbox(cx, -BIG, BIG, cy)
-        pc.faces = [(a, pl, g.difference(notch) if a == "z" else (g.intersection(sbox(-BIG, -BIG, cx, BIG)) if pl < cy - 1e-6 else g))
+        above = sbox(cy, -BIG, BIG, BIG)  # (an end's shape is (y, z): east of the notch only y >= cy is left; COURSE-a2, 11-29)
+        pc.faces = [(a, pl, g.difference(notch) if a == "z" else
+                     ((g.intersection(above) if pl > cx + 1e-6 else g) if a in ("x", "-x") else
+                      (g.intersection(sbox(-BIG, -BIG, cx, BIG)) if pl < cy - 1e-6 else g)))
                     for a, pl, g in pc.faces]
     if "cut_below" in d:
         c = float(d["cut_below"])
         pc.y0 = max(pc.y0, c)
         keep = sbox(-BIG, c, BIG, BIG)
-        pc.faces = [(a, pl, g.intersection(keep) if a == "z" else g) for a, pl, g in pc.faces if a == "z" or pl >= c - 1e-6]
+        keep_yz = sbox(c, -BIG, BIG, BIG)  # (an end's shape is (y, z): y >= c)
+        pc.faces = [(a, pl, g.intersection(keep) if a == "z" else (g.intersection(keep_yz) if a in ("x", "-x") else g))
+                    for a, pl, g in pc.faces if a in ("z", "x", "-x") or pl >= c - 1e-6]
     pc.faces = [f for f in pc.faces if f[2].area > 0.01]
 
 
@@ -226,6 +251,8 @@ def _deco_faces(pc, d, s, x, y, z):
         for t in tris:
             if axis == "z":  # (turned about z, a face toward the camera stays one)
                 pts = [(x + (u * fx) * c - (v * s) * sn, y + (u * fx) * sn + (v * s) * c) for u, v in t]
+            elif abs(ang) < 0.01 and axis in ("x", "-x"):
+                pts = [(y + u * s, z + w * s) for u, w in t]
             elif abs(ang) < 0.01:
                 pts = [(x + u * fx, z + w * s) for u, w in t]
             else:
@@ -236,7 +263,11 @@ def _deco_faces(pc, d, s, x, y, z):
         if polys:
             u = unary_union(polys)
             if u.area > 0.01:
-                pc.faces.append((axis, round((z + plane * s) if axis == "z" else (y + plane * s), 3), u))
+                if axis in ("x", "-x"):  # (a flipped model's east end is its west one)
+                    ax = axis if fx > 0 else ("-x" if axis == "x" else "x")
+                    pc.faces.append((ax, round(x + plane * fx, 3), u))
+                else:
+                    pc.faces.append((axis, round((z + plane * s) if axis == "z" else (y + plane * s), 3), u))
 
 
 def solid_z(s):
@@ -278,6 +309,9 @@ def pieces_of(aid, c, grips):
                     pc.faces.append(("y", round(ay, 3), sbox(min(ax, bx), z0, max(ax, bx), z1)))  # (an edge with air above it)
                 elif abs(ay - by) < 1e-3 and abs(ax - bx) > 0.05 and not poly.contains(Point((ax + bx) / 2, ay - 0.01)):
                     pc.faces.append(("-y", round(ay, 3), sbox(min(ax, bx), z0, max(ax, bx), z1)))  # (an edge with air below it)
+                elif abs(ax - bx) < 1e-3 and abs(ay - by) > 0.05:  # (an upright edge: the solid's east or west end)
+                    east = not poly.contains(Point(ax + 0.01, (ay + by) / 2))
+                    pc.faces.append(("x" if east else "-x", round(ax, 3), sbox(min(ay, by), z0, max(ay, by), z1)))
         out.append(pc)
     for i, d in enumerate(c.get("decos", [])):
         p = deco_piece(d, aid, i)
@@ -306,8 +340,11 @@ def sweep_zfight(P):
         for b in P[i + 1:]:
             if b.x0 > a.x1 + 0.01:
                 break
-            if a.kind == "solid" and b.kind == "solid":
-                continue  # (the area's own rock mesh is one piece: its faces are welded)
+            if a.kind == "solid" and b.kind == "solid" and a.name == b.name:
+                continue  # (one kind's faces in one plane are one colour: if they flicker, it can't be seen. Two kinds
+                # can: a plank on rock, a coping on its slick body, notes 153 and 169. 11-29: they were all skipped)
+            if frozenset((a.name, b.name)) in PAIR_OK:
+                continue
             if _ov(a.y0 - 0.01, a.y1 + 0.01, b.y0, b.y1) <= 0 or b.z0 > a.z1 + 0.01 or a.z0 > b.z1 + 0.01:
                 continue
             best = None
@@ -320,7 +357,8 @@ def sweep_zfight(P):
                         best = (fa, ov)
             if best:
                 (axis, plane, _), ov = best
-                hits.append((a, b, "%s both at %s %.2f, overlapping %.2f m2" % ({"z": "front faces", "y": "tops", "-y": "undersides"}[axis], axis.lstrip("-"), plane, ov)))
+                hits.append((a, b, "%s both at %s %.2f, overlapping %.2f m2" % ({"z": "front faces", "y": "tops", "-y": "undersides",
+                                                                                   "x": "east ends", "-x": "west ends"}[axis], axis.lstrip("-"), plane, ov)))
     return hits
 
 
@@ -362,8 +400,13 @@ def sweep_skin(aid, c):
             p = deco_piece(d, aid, i)
             if p is None:
                 continue
-            near = [s for _, s in sols if _ov(p.x0 - 1.0, p.x1 + 1.0, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
-                    and _ov(p.y0 - 1.0, p.y1 + 1.0, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
+            # (12-01: the solids the deco's own box overlaps first; only if none, the 1 m window. Close rungs, 1.1 m apart,
+            # each picked up the other's solid and read 1.16 m off: forja_staple_long's maker)
+            near = [s for _, s in sols if _ov(p.x0, p.x1, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
+                    and _ov(p.y0, p.y1, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
+            if not near:
+                near = [s for _, s in sols if _ov(p.x0 - 1.0, p.x1 + 1.0, min(q[0] for q in s["pts"]), max(q[0] for q in s["pts"])) > 0
+                        and _ov(p.y0 - 1.0, p.y1 + 1.0, min(q[1] for q in s["pts"]), max(q[1] for q in s["pts"])) > 0]
             if not near:
                 continue
             xs = [q[0] for s in near for q in s["pts"]]
@@ -396,6 +439,21 @@ def sweep_standin(aid, c, P):
             p = deco_piece(d, aid, i)
             if p is not None:
                 drawn.setdefault(d["model"], []).append(p)
+    # (a solid may wear a skin the next area places: a1's pier foot wears a2's `aguas_borde_pier`, note 160, 11-29.
+    # The neighbours' skin decos count for INVISIBLE only; DRAWN, NOT SOLID stays this area's own.)
+    near = {}
+    k = AREAS.index(aid) if aid in AREAS else -1
+    for j in (k - 1, k + 1):
+        if k >= 0 and 0 <= j < len(AREAS):
+            try:
+                cn = load(AREAS[j])
+            except (OSError, ValueError):
+                continue
+            for i, d in enumerate(cn.get("decos", [])):
+                if d.get("skin") and model_bounds(d["model"]) is not None:
+                    p = deco_piece(d, AREAS[j], i)
+                    if p is not None:
+                        near.setdefault(d["model"], []).append(p)
     boxes = {}
     for i, s in enumerate(c.get("solids", [])):
         stem = s.get("skin")
@@ -404,9 +462,18 @@ def sweep_standin(aid, c, P):
         xs, ys = [q[0] for q in s["pts"]], [q[1] for q in s["pts"]]
         boxes.setdefault(stem, []).append((min(xs), max(xs), min(ys), max(ys)))
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-        if not any(p.x0 - 0.5 <= cx <= p.x1 + 0.5 and p.y0 - 0.5 <= cy <= p.y1 + 0.5 for p in drawn.get(stem, [])):
+        if not any(p.x0 - 0.5 <= cx <= p.x1 + 0.5 and p.y0 - 0.5 <= cy <= p.y1 + 0.5 for p in drawn.get(stem, []) + near.get(stem, [])):
             hits.append((Piece("solid", s["kind"], min(xs), max(xs), min(ys), max(ys), -HALF, HALF, "%s solid %d" % (aid, i)), None,
                          "INVISIBLE: its skin `%s` has landed, so the solid is not drawn, and no deco of it covers it" % stem))
+    # (st.json's shared well solids can wear a skin an area places: a3's gruta_well_wall_west is on st's "wet" solid,
+    # x -310 .. -306: those count as its solid too. Change pass, 11-29.)
+    try:
+        for s in load("st").get("solids", []):
+            if s.get("skin") in drawn and s["kind"] != "void":
+                xs, ys = [q[0] for q in s["pts"]], [q[1] for q in s["pts"]]
+                boxes.setdefault(s["skin"], []).append((min(xs), max(xs), min(ys), max(ys)))
+    except (OSError, ValueError):
+        pass
     for stem, ps in drawn.items():
         for p in ps:
             if not any(_ov(p.x0, p.x1, b[0], b[1]) > 0 and _ov(p.y0, p.y1, b[2], b[3]) > 0 for b in boxes.get(stem, [])):
@@ -426,6 +493,182 @@ def sweep_card(aid, c):
             xs, ys = [p[0] for p in cd["pts"]], [p[1] for p in cd["pts"]]
             hits.append((Piece("card", cd.get("tone", "?"), min(xs), max(xs), min(ys), max(ys), z, z, "%s card %d" % (aid, i), card=True),
                          None, "a flat card of one tone, %.0f m2, at z %.1f" % (a, z)))
+    return hits
+
+
+# THE FLOATING SWEEP (Parker 11-28, note 215: "make sure we don't have floating things anywhere unless it is super
+# intentional"). What hangs needs something at its top; everything else needs something it touches.
+TOUCH = 0.05        # m: bounds this close touch
+HOLD = 0.12         # m: a rope's or a pivot's top this close to a solid, a mover or a deco holds it
+ROPE_Z = 0.15       # m: a holder of a rope or a pivot must reach the play plane (z 0) this closely
+ZTOL = 0.3          # m: a deco this close in depth to what it lies against (seen front-on, a gap this deep doesn't read)
+FAR = -8.0          # z: decos wholly behind this are the far painted layers (they stand on the backdrop, not the set)
+HANGS = ("chain", "lantern", "lamp_hang", "censer", "banner", "bunting", "sign_", "tatters", "hook_lantern", "pod_lamp",
+         "stalactite", "root_hang", "hanger", "pulley", "_bracket", "hoist_block", "shackle")
+STANDS_NOT_HANGS = ("lantern_post", "lamp_post", "lantern_wall", "banner_beam", "censer_bracket", "chain_boss")
+# Models whose origin is their foot (they stand, so the "touches something" test holds them, not the "something at the top"
+# test): a name, or area:name for one area only (COURSE-a1, 11-29).
+STANDS = {"a1:lantern_mine", "a1:cold_lantern", "a1:sign_pug_arrow_east"}
+# ON PURPOSE: things that float by design (motes, flying things). Each one with its reason.
+FLOAT_OK = {
+    "vulture_flying": "flies", "tormenta_kite": "flies on its line", "tormenta_balloon": "flies on its tether",
+    # (area:model: on purpose in that area only)
+    "a2:aguas_mill_far_arcade": "a far painted arcade seen only through the mill's arches; its feet hidden behind the walls (COURSE-a2, 11-29)",
+    "a11:frog_sit": "the frog sitting in the hot spring's water (its foot 1 cm under the surface)",
+    "a2:flume_pillar": "the far row of flume pillars seen only through the culverts; feet hidden behind the walls (COURSE-a2, 11-29)",
+}
+FLOAT_OK_PREFIX = ("tormenta_bank_",)  # (a10's painted cloud banks 7 m back: clouds float)
+
+
+def _hangs(name):
+    return any(k in name for k in HANGS) and not any(k in name for k in STANDS_NOT_HANGS)
+
+
+def _box_gap(a, b):
+    """The largest of the three axes' gaps between two pieces' bounds (<= 0: they touch or overlap)."""
+    return max(b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 - b.y1, b.z0 - a.z1, a.z0 - b.z1)
+
+
+def float_holders(aid, c):
+    """Every piece that can hold another, as the sweeps place it: solids (their prisms), movers at rest (their
+    shapes and their model's bounds), decos (their model's bounds; a stand-in's card) and cards (planes)."""
+    from shapely.geometry import Polygon
+    out = []
+    for i, s in enumerate(c.get("solids", [])):
+        if s["kind"] == "void":
+            continue
+        xs, ys = [p[0] for p in s["pts"]], [p[1] for p in s["pts"]]
+        z0, z1 = solid_z(s)
+        pc = Piece("solid", s["kind"], min(xs), max(xs), min(ys), max(ys), z0, z1, "%s solid %d" % (aid, i))
+        pc.faces = Polygon(s["pts"]).buffer(0)
+        out.append(pc)
+    for m in c.get("movers", []):
+        for sh in m.get("shapes", []):
+            pts = [(m["at"][0] + q[0], m["at"][1] + q[1]) for q in sh["pts"]]
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            pc = Piece("mover", m["id"], min(xs), max(xs), min(ys), max(ys), -HALF, HALF, "%s mover %s" % (aid, m["id"]))
+            pc.faces = Polygon(pts).buffer(0)
+            out.append(pc)
+        b = model_bounds(m.get("model", "")) if m.get("model") else None
+        if b:
+            lo, hi = b
+            ms = m.get("model_scale", 1.0)
+            sc = float(ms) if not isinstance(ms, list) else 1.0
+            ox, oy = (m.get("model_at") or [0.0, 0.0])[:2]
+            pc = Piece("mover", m["model"], m["at"][0] + ox + lo[0] * sc, m["at"][0] + ox + hi[0] * sc,
+                       m["at"][1] + oy + lo[1] * sc, m["at"][1] + oy + hi[1] * sc, lo[2] * sc, hi[2] * sc,
+                       "%s mover %s (model)" % (aid, m["id"]))
+            pc.faces = None
+            out.append(pc)
+    for i, d in enumerate(c.get("decos", [])):
+        p = deco_piece(d, aid, i, faces=False)
+        if p is not None:
+            p.faces = None
+            out.append(p)
+    for i, cd in enumerate(c.get("cards", [])):
+        xs, ys = [p[0] for p in cd["pts"]], [p[1] for p in cd["pts"]]
+        z = float(cd.get("z", -4.0))
+        pc = Piece("card", cd.get("tone", "?"), min(xs), max(xs), min(ys), max(ys), z, z, "%s card %d" % (aid, i), card=True)
+        pc.faces = Polygon(cd["pts"]).buffer(0)
+        out.append(pc)
+    return out
+
+
+def _holds_point(h, x, y, zlo, zhi, r):
+    """Does holder h hold the point (x, y) at depth zlo .. zhi, within r?"""
+    if h.z0 > zhi + 1e-6 or h.z1 < zlo - 1e-6:
+        return False
+    if x < h.x0 - r or x > h.x1 + r or y < h.y0 - r or y > h.y1 + r:
+        return False
+    if h.faces is not None:
+        from shapely.geometry import Point
+        return h.faces.distance(Point(x, y)) <= r
+    return True
+
+
+def sweep_float(aid, c, extra=None):
+    """Ropes' and chains' tops, swing arms' pivots and decos with nothing holding them (FLOAT_OK aside).
+      - a rope (its `at`, and its `to` when both ends are tied) or a swing's pivot: held by a solid, a mover or a
+        deco reaching the play plane (z 0) within HOLD; a rope on a mover (`anchor`) is held;
+      - a deco that hangs (a chain, lantern, censer, banner, sign...: HANGS): something at its top (the top edge's
+        middle, its depth) within TOUCH: a solid, a mover, another deco, or a card it lies on;
+      - any other deco: its bounds touching something's (solid, mover, deco, or a card in its depth) within TOUCH
+        on screen and ZTOL in depth;
+      - decos wholly behind FAR (the far painted layers) are not swept.
+    A model's bounds stand for it: a cap whose box overlaps its stalk's box passes even if the mesh leaves a gap
+    (note 189), so the frames still decide; what this finds is sure to float."""
+    hits = []
+    H = float_holders(aid, c)
+    if extra:  # (the neighbouring areas' pieces near this one: a thing can rest on the next area's deck)
+        H = H + list(extra)
+    solidish = [h for h in H if h.kind in ("solid", "mover", "deco")]
+    for r in c.get("ropes", []):
+        if r.get("anchor"):
+            continue
+        ends = [("top", r["at"])] + ([("far end", r["to"])] if r.get("to") else [])
+        for which, (x, y) in ends:
+            if not any(_holds_point(h, x, y, -ROPE_Z, ROPE_Z, HOLD) for h in solidish):
+                hits.append((Piece("rope", "%s %s" % (r["kind"], r["id"]), x, x, y, y, 0.0, 0.0, "%s rope %s" % (aid, r["id"])), None,
+                             "its %s at %.2f, %.2f hangs from nothing (no solid, mover or deco reaches the play plane there)" % (which, x, y)))
+    for m in c.get("movers", []):
+        if m["motion"]["type"] != "swing":
+            continue
+        x, y = m["at"][0], m["at"][1]
+        own = "%s mover %s" % (aid, m["id"])
+        b = model_bounds(m.get("model", "")) if m.get("model") else None
+        zlo = min(-ROPE_Z, b[0][2]) if b else -ROPE_Z  # (a swing whose model cranks back, as the chairs' poles to their cable)
+        if not any(_holds_point(h, x, y, zlo, ROPE_Z, HOLD) for h in solidish if not h.where.startswith(own)):
+            hits.append((Piece("pivot", m["id"], x, x, y, y, 0.0, 0.0, own), None,
+                         "the swing's pivot at %.2f, %.2f hangs from nothing (no boss, bracket or beam at its depth)" % (x, y)))
+    idx = {h.where: h for h in H}
+    srt = sorted(H, key=lambda h: h.x0)
+    for i, d in enumerate(c.get("decos", [])):
+        name = d["model"]
+        if name in FLOAT_OK or ("%s:%s" % (aid, name)) in FLOAT_OK or (FLOAT_OK_PREFIX and name.startswith(FLOAT_OK_PREFIX)) or d.get("skin"):
+            continue
+        me = idx.get("%s deco %d" % (aid, i))
+        if me is None or me.z1 < FAR:
+            continue
+        if _hangs(name) and name not in STANDS and ("%s:%s" % (aid, name)) not in STANDS:
+            # held if something holds its top (middle, or either end: a bracket's wall end, a garland's poles),
+            # or it stands on something at its foot (a sign on its post, a lantern set down: SWEEP thread, 11-29)
+            cx, top = (me.x0 + me.x1) / 2, me.y1
+            pts = [(cx, top + TOUCH * 0.5), (me.x0, top), (me.x1, top),
+                   (cx, me.y0 - TOUCH * 0.5)]
+            ok = False
+            for h in srt:
+                if h is me:
+                    continue
+                if h.x0 > me.x1 + TOUCH:
+                    break
+                for px, py in pts:
+                    if h.card:
+                        if me.z0 - ZTOL <= h.z0 <= me.z1 + ZTOL and _holds_point(h, px, py, h.z0, h.z0, TOUCH):
+                            ok = True
+                    elif _holds_point(h, px, py, me.z0 - ZTOL, me.z1 + ZTOL, TOUCH):
+                        ok = True
+                    if ok:
+                        break
+                if ok:
+                    break
+            if not ok:
+                hits.append((me, None, "HANGS from nothing: nothing at its top (%.2f, %.2f, z %.2f .. %.2f)" % (cx, top, me.z0, me.z1)))
+            continue
+        ok = False
+        for h in srt:
+            if h is me:
+                continue
+            if h.x0 > me.x1 + TOUCH:
+                break
+            if h.card:
+                if me.z0 - ZTOL <= h.z0 <= me.z1 + ZTOL and _ov(me.x0, me.x1, h.x0, h.x1) > 0 and _ov(me.y0, me.y1, h.y0, h.y1) > 0:
+                    ok = True
+                    break
+            elif max(h.x0 - me.x1, me.x0 - h.x1, h.y0 - me.y1, me.y0 - h.y1) <= TOUCH and max(h.z0 - me.z1, me.z0 - h.z1) <= ZTOL:
+                ok = True
+                break
+        if not ok:
+            hits.append((me, None, "touches NOTHING (no solid, mover, deco or card within %.0f cm on screen, %.0f cm in depth)" % (TOUCH * 100, ZTOL * 100)))
     return hits
 
 
@@ -462,6 +705,10 @@ def resolve(aid, c, grips, keep_decos=False):
                     d["at"][1] = round(d["at"][1] + 0.012, 3)
                 elif why.startswith("undersides"):
                     d["at"][1] = round(d["at"][1] - 0.012, 3)
+                elif why.startswith("east ends"):
+                    d["at"][0] = round(d["at"][0] - 0.012, 3)
+                elif why.startswith("west ends"):
+                    d["at"][0] = round(d["at"][0] + 0.012, 3)
                 else:
                     d["at"][2] = round((d["at"][2] if len(d["at"]) > 2 else -0.8) + 0.015, 3)
                 did.append("moved %s off %s (%s)" % (p.label(), (b if p is a else a).label(), why))
@@ -479,13 +726,47 @@ def resolve(aid, c, grips, keep_decos=False):
 def run_data(aid, c, grips):
     P = pieces_of(aid, c, grips)
     return {"ZFIGHT": sweep_zfight(P), "DEPTH": sweep_depth(P), "SKIN": sweep_skin(aid, c),
-            "STANDIN": sweep_standin(aid, c, P), "CARD": sweep_card(aid, c)}
+            "STANDIN": sweep_standin(aid, c, P), "CARD": sweep_card(aid, c), "FLOAT": sweep_float(aid, c)}
+
+
+def float_neighbours(aid, c, near=4.0):
+    """The holders of the areas either side of this one, near its region (FLOAT's holders across a seam)."""
+    k = AREAS.index(aid) if aid in AREAS else -1
+    out = []
+    x0, y0, x1, y1 = c["region"]
+    for j in (k - 1, k + 1):
+        if 0 <= j < len(AREAS) and k >= 0:
+            for h in float_holders(AREAS[j], load(AREAS[j])):
+                if h.x1 > x0 - near and h.x0 < x1 + near and h.y1 > y0 - near and h.y0 < y1 + near:
+                    out.append(h)
+    return out
+
+
+SEAM_NEAR = 4.0  # m: pieces this close to the next area's region are swept with its pieces
+
+
+def sweep_seam(aid, c, bid, cb, grips):
+    """ZFIGHT across a seam (note 158: the mine's roof and the works' bed, each from its own file, were never swept
+    together): the pieces of two neighbouring areas near each other's regions, every pair from different areas."""
+    def near(P, r):
+        x0, y0, x1, y1 = r
+        return [p for p in P if p.x1 > x0 - SEAM_NEAR and p.x0 < x1 + SEAM_NEAR and p.y1 > y0 - SEAM_NEAR and p.y0 < y1 + SEAM_NEAR]
+    A = near(pieces_of(aid, c, grips), cb["region"])
+    B = near(pieces_of(bid, cb, grips), c["region"])
+    return [h for h in sweep_zfight(A + B) if h[0].where.split(" ")[0] != h[1].where.split(" ")[0]]
 
 
 def run(areas):
     meta = json.load(open(os.path.join(COURSE, "_meta.json"), encoding="utf-8"))
     grips = {k for k, v in meta["kinds"].items() if v.get("grip")}
-    return {aid: run_data(aid, load(aid), grips) for aid in areas}
+    res = {}
+    for aid in areas:
+        c = load(aid)
+        res[aid] = run_data(aid, c, grips)
+        res[aid]["FLOAT"] = sweep_float(aid, c, extra=float_neighbours(aid, c))
+        k = AREAS.index(aid)
+        res[aid]["SEAM"] = sweep_seam(AREAS[k - 1], load(AREAS[k - 1]), aid, c, grips) if k > 0 else []
+    return res
 
 
 def counts(r):
@@ -509,7 +790,8 @@ def write_report(res, path=REPORT, head=""):
          "as built. A hit is a place to look; the frame decides. The tool's docstring says what each sweep means.", ""]
     if head:
         L += [head, ""]
-    L += ["| Biome | " + " | ".join(next(iter(res.values())).keys()) + " |", "|---|" + "---|" * 5]
+    keys = list(next(iter(res.values())).keys())
+    L += ["| Biome | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
     for aid, r in res.items():
         L.append("| %s %s | " % (aid, names.get(aid, "")) + " | ".join(str(len(v)) for v in r.values()) + " |")
     L.append("")

@@ -295,13 +295,15 @@ SHELL_SKINS_ROOM.update({e: "templo_west_wall" for e in range(11, 20)})   # the 
 # First Top Dog's head behind the dock, whose open mouth the void spits you out of.
 ISLA = (-410.5, -405.5, 386.0)
 DOG = (-325.5, 366.0)             # the head's origin: its chin's bottom, on the dock
-DOG_MOUTH = (-325.5, 369.6)       # where the void's pipe puts you, in front of the open mouth
+EYE_FOOT = 13.64                  # the jade eyes' feet over DOG (their middles at +14.2 once drawn 1.6x: note 209 r2)
+DOG_MOUTH = (-325.5, 371.4)       # where the void's pipe puts you: the open mouth's middle (open, it runs y 369.8 .. 373.0,
+#                                   x -329.2 .. -321.8), so you come out from inside it (notes 202, 203)
 
 # Lights for a5.py (FOR THE AREA FILE item 2), filled by dress(): x, y (and z for the torches).
 TORCHES = []
 ALTAR_LIGHTS = [(-327.5, 470.62), (-310.5, 481.3)]
 FROG_LAMPS = [(-368.38, 455.95), (-367.42, 455.95)]
-MALLET = (-341.1, 466.0)        # the drum's mallet, its axle (item 8)
+MALLET = (-343.02, 465.66)      # the drummer's mallet arm, its shoulder (note 216; item 8)
 
 # 5.1: each tier's east edge and its top (a5_areas.py _TIERS); the three that slide.
 _FALSE = [(-335.0, 371.0), (-341.0, 376.0), (-344.0, 378.5)]
@@ -352,8 +354,15 @@ def dress(A):
 
     def boss(x, y_top, z=-1.75, s=1.0):
         """A chain boss: a carved pug with a bronze ring in its mouth, reaching the ring forward
-        (made 0.9 x 0.9 x 0.6; origin: the middle of its top, on the ceiling or beam it hangs from)."""
+        (made 0.9 x 0.9 x 0.6; origin: the middle of its top, on the ceiling or beam it hangs from). Its ring is
+        0.7 x s under its top and 0.17 x s in front of its origin: z -0.17 x s puts the ring on the play plane."""
         A.deco("templo_chain_boss", x, y_top, z=z, scale=s, size=(0.9, 0.9, 0.6), tone=STONE)
+
+    def boss_long(x, y, s=1.0):
+        """THE LONG BOSS (notes 212, 215; landed 11-29): the pug on a stepped dark corbel out of the back wall, a
+        carved bone in its teeth running forward to the play plane, the chain's ring through its front knuckle
+        (made 0.9 x 1.14 x 3.01; origin: the ring's centre, on the chain's top at z 0)."""
+        A.deco("templo_chain_boss_long", x, y, z=0.0, scale=s, size=(0.9, 1.14, 3.01), tone=STONE)
 
     def cheeks(x, y, z, s=1.0):
         """Axle cheeks and a stone axle: two carved cheeks with the axle's end between (made 1.4 x
@@ -367,7 +376,7 @@ def dress(A):
     def column_base(x, y, s=1.0):
         """Foreground: a column's base, its top level with or below the floor behind it (made 1.5
         wide, 1.45 tall, 0.6 deep), its back at z 1.3."""
-        A.deco("templo_column_base", x, y, z=round(1.3 + 0.3 * s, 3), scale=s, size=(1.5, 1.45, 0.6), tone=STONE)
+        A.deco("templo_column_base", x, y, z=1.3, scale=s, size=(1.5, 1.45, 0.6), tone=STONE)   # (its origin is its back)
 
     def forearm(x, y, z, rot=0.0):
         """A champion's broken forearm, 1.9 m of carved stone with a rough old break at each end,
@@ -411,14 +420,20 @@ def dress(A):
     # dock (the paving carried back) stays; the void's back is black (a5.py's cards).
     back("templo_salon_back_wall", -432.0, -357.2, 366.0, 404.0, -6.0, -7.0, tone="back3")   # (11-27, reviewer 8.5: its foot a broken lip falling dark over the void)
     back("templo_floor_back", -342.0, -309.0, 363.0, ENTRY, -1.25, -6.0, tone="rock2")
+    # THE SLABS' ROADS (note 200, Parker 11-28: "there should be some indication in the background like the tracks of
+    # other moving things"; landed 11-29, r2 8.5): every slab's road cut in the hall's back walls, one model, behind the
+    # climb (no collision, nothing moves).
+    A.deco("templo_carriles", -394.6, 366.0, z=-6.5, rot=0.0, scale=1.0, size=(88.48, 34.5, 4.06), tone="back3")
     skin("templo_isla", ISLA[0], ISLA[1], ISLA[2] - 0.8, ISLA[2])
-    skin("templo_threshold_shaft", -368.0, -366.5, 398.8, 399.6)   # (5.3's start, in the shaft's mouth)
+    # (The threshold in the shaft's mouth is gone: note 204. 5.3 starts on the Embolo.)
     # The First Top Dog: the great mask, moved from the old hall to stand over the dock, set back so its
-    # face is behind you; its mouth open on the gullet. The void spits you out of it (a5.py's pipe).
+    # face is behind you. Its jaw (`mask_jaw` inside it, its origin the hinge) is shut at rest and drops open as the
+    # void spits you out of it (a5.py's pipe, notes 202, 203). (The gullet is gone: it poked through the opening jaw.)
     A.deco("mask_first_dog", DOG[0], DOG[1], z=-3.4, scale=2.1, size=(9.0, 10.0, 2.0), tone="accent")
-    A.deco("templo_gullet", DOG[0], DOG[1], z=-3.5, size=(4.7, 8.4, 3.0), tone="back3")
+    # (Note 209 r2: the game draws each stone 1.6x about its foot, so its foot sits 0.21 m lower to keep its middle where it
+    # was, the socket's middle: from there it slides 1.4 across and 0.6 up or down, inside the 4 x 2.4 m socket.)
     for dx in (-4.05, 3.95):
-        A.deco("templo_jade_eye", round(DOG[0] + dx, 2), round(DOG[1] + 13.85, 2), z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
+        A.deco("templo_jade_eye", round(DOG[0] + dx, 2), round(DOG[1] + EYE_FOOT, 2), z=-1.9, size=(0.7, 0.7, 0.3), tone=JADE)
     # Torches on the hall's back wall along the way: the dock, the Barredoras' meeting, the wheel, La
     # Isla, the Topes' meeting, the Gemelos.
     for x, y in ((-339.5, 369.0), (-312.5, 369.0), (-381.0, 374.0), (-427.0, 392.0), (-408.0, 390.0),
@@ -436,11 +451,16 @@ def dress(A):
     back("templo_door_side", -309.0, -305.5, ENTRY, 382.0, -1.25, -3.0, tone=STONE)
     skin("templo_door_sill", -309.1, -304.0, 362.0, ENTRY)
     skin("templo_banner_beam", -310.0, -300.9, 379.7, 384.2)
-    boss(-303.0, 379.7)
-    boss(-301.5, 379.7)
+    boss(-303.0, 379.7, z=-0.17)   # (forward to the chains: each ring on the play plane at the chain's top, 379.0: note 212)
+    boss(-301.5, 379.7, z=-0.17)
     A.deco("jardin_root_flat", -305.8, 369.5, z=-1.34, rot=-50.6, scale=0.45, size=(0.7, 8.5, 0.4), tone="root")
     # The hood over the door (skin): polished black, the drain's east side.
     skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick")
+    # The great hall's east side wall (note 212, scene review): one face at x -309.006 from the east
+    # wall's arris back to z -9.5 behind the far wall, closing the dark strip at the hall's east end;
+    # a 6 mm skin over the east wall's plain west side from the hood's top to the peg wall's foot.
+    # (Carried down to 365.5 under the dock floor behind templo_door_side, z -2.99 .. -9.5, with st's cards cut to 366: the dock frames.)
+    A.deco("templo_hall_east_return", -308.75, 365.5, z=-6.245, size=(0.5, 91.5, 10.65), tone="back2")
     # Foreground: the low balustrade along the paving's front edge, a step down, its top below the floor.
     A.deco("templo_balustrade", -321.0, 364.9, z=1.45, size=(20.0, 0.8, 0.3), tone=STONE)
 
@@ -462,8 +482,9 @@ def dress(A):
     skin("templo_pier_cornice", -368.2, -360.2, 411.1, 412.0)
     # Torches: one over the throat, one under the pier, one at the head of the shaft; none between
     # the tracks.
-    for x, y in ((-370.4, 396.8), (-359.0, 397.2), (-370.6, 412.6)):
+    for x, y in ((-370.4, 396.8), (-359.0, 397.2)):
         torch(x, y, SHAFT_FACE)
+    torch(-370.6, 412.6, GEAR_FACE)   # (the head of the shaft: above the shaft's back wall (to 412), on the gear room's)
 
     # ============================================================ 5.4 Engranajes
     # The gear room's back wall, 2.8 m behind you, browner than the cogs, the carved band at three
@@ -475,8 +496,8 @@ def dress(A):
     # Two square carved posts from floor to roof, pug capitals, two pairs of axle cheeks each, black
     # runs of grease down them from every axle; the west one stands on a stepped corbel over the open
     # shaft (its foot is in the model): the east post carries wheels 1 and 3, the west 2 and 4.
-    A.deco("templo_gear_post", -368.56, 411.9, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
-    A.deco("templo_gear_post", -364.6, 412.0, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
+    A.deco("templo_gear_post", -368.71, 411.9, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)   # (under the gears' axles, moved 0.15 m apart with them)
+    A.deco("templo_gear_post", -364.45, 412.0, z=-1.95, size=(1.9, 22.1, 1.3), tone=STONE)
     # Three bronze jaws: a dark bronze plate cast as a pug's open jaws behind each mesh.
     for y in _MESH:
         A.deco("templo_bronze_jaws", -366.58, round(y - 0.9, 2), z=-1.5, size=(2.8, 1.8, 0.4), tone=BRONZE)
@@ -510,11 +531,12 @@ def dress(A):
     torch(-364.4, 432.0, GEAR_FACE)          # on the balcony, on the wall behind it
     # The three champions (Parker 11-28, "completely re do those champions"): the skins of a5.py's
     # CAMPEONES solids, their belts and hands. Origin: El Primero between his knees on the balcony;
-    # El Alto and El Gigante between their feet on their consoles' tops (each console runs back to
-    # its pilaster's face, z -9.15). Never rescaled.
+    # El Alto and El Gigante between their feet on their consoles' tops (note 210, Parker 11-28: "make the pedistals
+    # these statues are on not weirdly sideways": each console rebuilt square under its statue, with a pier straight back
+    # into the far wall; the statues byte-identical). Never rescaled.
     A.deco("templo_campeon_a", -355.2, 430.0, z=-2.0, size=(6.19, 6.4, 3.18), tone=STONE, skin=True)   # El Primero
-    A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 18.59, 9.57), tone=STONE, skin=True)  # El Alto
-    A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.94, 19.73, 9.57), tone=STONE, skin=True)  # El Gigante
+    A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 41.79, 9.82), tone=STONE, skin=True)  # El Alto (his console square, a pier back into the wall: note 210)
+    A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.28, 45.53, 9.82), tone=STONE, skin=True)  # El Gigante (the same: note 210)
     sprig(-362.8, 444.6, HALL_FACE)
     sprig(-345.5, 443.8, HALL_FACE)
 
@@ -531,16 +553,21 @@ def dress(A):
     # over the shaft at 457, the shaft's wall lit.
     back("templo_keeper_alcove", -312.8, -309.0, 442.73, 457.0, -1.25, ALCOVE_FACE, tone="back2")   # (3 cm up off the new balcony's underside, 11-27)
     skin("templo_keeper_balcony", -312.8, -309.0, 442.7, 443.6)
-    arch(-310.6, 443.6, ALCOVE_FACE, s=0.9)
-    A.deco("templo_incense_jars", -312.4, 443.6, z=-2.6, size=(0.7, 2.0, 0.6), tone=BRONZE)
-    # Two chain bosses: over the censer under the hall's roof, and under the stone above the shaft.
+    # (The alcove remade in coursed stone, its wall's face at -2.0 (-1.94 at its proudest stone): the doorway at 0.9 sat with its
+    # dark inside 0.57 m behind that face, so it showed stone, and the jars behind it were hidden. The doorway now stands on
+    # the wall, its back (the dark inside) 2.5 cm in front of the proudest stone and its frame's front behind the climb
+    # (-1.25), which takes it to 0.7 (2.1 x 3.15 m); the jars on the alcove's floor (443.63) in front of the wall. Note 212.)
+    A.deco("templo_arch_door", -310.6, 443.63, z=-1.945, scale=0.7, size=(3.0, 4.5, 1.0), tone="back3")   # (origin: its back)
+    A.deco("templo_incense_jars", -312.4, 443.63, z=-1.55, size=(0.7, 2.0, 0.6), tone=BRONZE)
+    # Two chain bosses: over the censer under the hall's roof, and under the stone above the shaft (the long one:
+    # the gallery chain hangs from the ring in its bone, note 212).
     boss(-320.0, 450.0)
-    boss(-311.0, 457.0)
+    boss_long(-311.0, 456.25, s=0.75)
     # Torches: either side of the swing and well clear of it, in the shaft,
     # and low by the drain so the drop is lit.
     for x, y in ((-325.4, 444.4), (-314.4, 444.8), (-320.5, 408.6)):   # (the one by the last champion went: El Gigante stands there, 11-28)
         torch(x, y, HALL_FACE)
-    torch(-309.8, 450.6, ALCOVE_FACE)
+    torch(-309.8, 450.6, -1.95)   # (on the alcove's mounting stone: the shaft wall remade in coursed stone, its face at -2.0 and the stone 5.5 cm proud, note 212, 11-29)
 
     # ============================================================ 5.7 El Contrapeso (and the gallery)
     # The upper works' back wall (also 5.0's, 5.8's and 5.9's): wall bays behind the gallery, the
@@ -555,7 +582,7 @@ def dress(A):
     # column bases in front of the floor went with the floor: Parker 11-28, the rolling gear. Its torches are on
     # the back wall now, over the gear's line.)
     for x in (-349.0, -343.0, -332.3, -325.3):
-        torch(x, 456.2, UPPER_FACE)
+        torch(x, 455.2, UPPER_FACE)  # (1 m lower, 11-29: Parker, "lower these torches so they are not clipping into the thing above it")
     # The gear's axle slot (the skin of a5.py's drawn-only slot): two cheeks of long stones, the near-black channel,
     # its east stop set into the keeper's doorway's west jamb, three-course corbels back to the wall (reviewer PASS r2).
     A.deco("templo_engranaje_riel", -337.6, 452.18, z=-1.45, size=(49.6, 1.56, 2.14), tone=STONE, skin=True)
@@ -593,20 +620,26 @@ def dress(A):
     # Nine ram slots up the back wall behind the vertebrae, bronze-lined, each as tall as its rise.
     for _ri, cx in enumerate(_SERP):   # (three heads dealt A C B A B C B A C west to east, 11-28)
         A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
-    # Three small serpent heads looking down out of the wall under the roof, mouths open, each fang
-    # its one great tooth (the fangs are skins).
+    # Three small serpent heads looking down out of the wall under the roof, mouths open, in the gaps between the
+    # rattles (note 214: they stood behind them, hidden); the rattles are skins.
+    # (Not a ruled row, the scene review r1, r2: uneven gaps, each its own height, size and tip, the middle one turned the
+    # other way. Their backs stay on the wall, their fronts behind the climb.)
+    for hx, hy, fl, rt, sc in ((-363.3, 465.05, False, 2.5, 0.94), (-356.8, 464.72, True, -5.0, 1.0), (-350.8, 464.95, False, 3.5, 1.07)):
+        A.deco("templo_serpent_head_down", hx, hy, z=round(-2.6 + 0.65 * sc + 0.01, 3), rot=rt, flip=fl, scale=sc,
+               size=(2.6, 1.6, 1.3), tone=STONE)
     for fx in _FANGS:
-        A.deco("templo_serpent_head_down", fx, 464.9, z=-1.95, size=(2.6, 1.6, 1.3), tone=STONE)
         skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
     # looking back down its spine with jade eyes (the kit's at 1.1, its top under the drum's shelf).
     A.deco("serpent_head", -342.8, 461.7, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
     skin("templo_head_ledge", -344.0, -340.0, 461.1, 461.7)
-    # The tail's boss at the spine's west end, the tail chain hanging from its ring; the tail ledge.
-    boss(-363.5, 460.5, s=0.9)
+    # The tail's boss at the spine's west end, the tail chain hanging from the ring in its bone (the long one, its
+    # back in the upper back wall: note 215); the tail ledge.
+    boss_long(-363.5, 459.9)
     skin("templo_tail_ledge", -366.0, -364.0, 459.6, 460.2)
-    for x in (-357.0, -351.0, -345.4):
-        torch(x, 464.5, UPPER_FACE)
+    # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
+    for x, y in ((-357.3, 463.1), (-345.4, 464.5)):
+        torch(x, y, UPPER_FACE)
 
     # ============================================================ 5.9 Bloques Fantasma
     # The spine of the upper works (skin): the head's ledge, the stair's ramp polished black with pale
@@ -616,13 +649,14 @@ def dress(A):
     skin("templo_threshold", -331.5, -323.5, 467.7, THRESHOLD)          # the ring of jade paw prints drawn on it (note 54)
     # It carried back: the head's ledge, the stair and the threshold to the back walls.
     back("templo_spine_back", -344.0, -323.5, 457.5, THRESHOLD, -1.25, ALTAR_FACE, tone="back")
-    # The temple drum on a stone shelf over the serpent's head (the kit's at 0.85: 1.36 across, 1.5
-    # tall), the stone arm with the bone mallet on its axle between two cheeks (origin: the axle).
-    A.deco("templo_drum_shelf", -342.5, 463.9, z=-1.95, size=(2.2, 0.3, 1.3), tone=STONE)
-    A.deco("drum_temple", -342.5, 464.2, z=-1.98, scale=0.85, size=(1.6, 1.8, 1.6), tone="accent")
-    A.deco("templo_mallet_arm", MALLET[0], MALLET[1], z=-1.9, rot=12.5, size=(1.0, 0.4, 0.4), tone="bone")
-    cheeks(-341.1, 465.6, -2.15, s=0.6)
-    torch(-346.0, 462.8, UPPER_FACE)
+    # THE DRUMMER (note 216, Parker 11-28: "we dont get what this thing is supposed to be ... Make it look better or
+    # replace it"; landed 11-29, r1 8.5): a carved stone pug drummer seated on the shelf over the serpent's head, his
+    # drum beside him, his mallet arm striking it on each count of the blocks' bar (a5.py's follow; origin: the shoulder).
+    A.deco("templo_drum_shelf", -342.85, 463.9, z=-1.9, size=(4.0, 0.3, 1.4), tone=STONE)
+    A.deco("templo_drummer", -343.0, 464.2, z=-2.0, size=(2.06, 2.28, 1.18), tone=STONE)
+    A.deco("drum_temple", -341.62, 464.2, z=-1.68, size=(1.11, 0.765, 1.11), tone="accent")
+    A.deco("templo_mallet_arm", MALLET[0], MALLET[1], z=-1.40, rot=0.0, size=(1.46, 0.89, 0.34), tone=STONE)
+    # (The torch on the last ram slot is gone: note 217, "this torch is bad get rid of it".)
     torch(-336.4, 469.6, UPPER_FACE)
     sprig(-338.6, 470.0, UPPER_FACE)
 
@@ -666,9 +700,10 @@ def dress(A):
     # to the flat cap (st's solid); the keystone pug 3.4 m across under the cap, between the chains.
     back("templo_well_vault", -306.0, -294.0, 489.6, 494.0, -1.25, -6.0, tone=STONE)
     plaque(-300.0, 489.5, 3.4, -7.0, stem="pug_mask_b")
-    # The two great chain bosses, the same boss at its large size (1 m).
-    boss(-303.0, 494.0, z=-1.8, s=1.11)
-    boss(-297.075, 494.0, z=-1.8, s=1.11)
+    # The two great chain bosses, the same boss at its large size (1.29 m), brought forward so each ring is at its
+    # censer's pivot (y 493, z 0), the plate under the cap at 494 (note 221).
+    boss(-303.0, 494.0, z=-0.243, s=1.429)
+    boss(-297.075, 494.0, z=-0.243, s=1.429)
     # The temple's side: the sill (skin: pale carved stone, a worn notch at its very end where the
     # first tassel comes to hand, the ring of jade paw prints before the stone), carried back; the
     # exit's sill block and lintel (skin); the doorway's side through the well's wall behind them.
@@ -681,6 +716,6 @@ def dress(A):
     A.deco("templo_sacrifice_niche", -310.5, SILL, z=-2.0, size=(3.0, 3.4, 1.4), tone="back3")
     A.deco("altar", -310.5, SILL, z=-1.85, scale=0.733, size=(3.0, 1.5, 1.5), tone=STONE)
     torch(-312.7, 481.2, ALTAR_FACE)
-    # Foreground: a column base at the bottom edge of the frame, in front of the rock under the sill.
-    column_base(-311.0, 474.5, s=1.2)
+    # (The foreground column base in front of the peg wall is gone: standing on nothing and under nothing, it read as
+    # floating on screen, the maker's and the reviewer's read with note 218's well room.)
     # (East of the well, the forge's side, is a6's: page 6.1.)

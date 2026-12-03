@@ -25,7 +25,7 @@ const FALL_COUNT_M := 15.0  # a drop of this much is a fall on the tally
 ## metallic max shiney to indicate they are wet"): one colour for everything that can't be
 ## held, in every area, with the house shader's polished glint and rim.
 const SLICK := Color("#3A2616")
-const STRETCH := ["hanger_chain", "counterweight_chain", "balloon_tether", "forja_drive_rod"]
+const STRETCH := ["hanger_chain", "counterweight_chain", "forja_chain_heavy", "balloon_tether", "forja_drive_rod", "mina_hoist_cable"]
 const FACET := 0.3  # how far a rock face's facets stand out of its body
 const LIGHT_FADE_S := 0.5  # a lantern takes this long to come on or go off
 const LIGHT_FLICKER := 0.05  # how far a flickering lantern's cast light swings (it was 0.14 each side of 0.86)
@@ -51,6 +51,15 @@ const SLICK_LOOKS := {
 	# stone is a shiny blue-grey: plainly still there, plainly wet. (A hold asks for it with
 	# "look": "water"; the rest of the mountain's wet holds are as they were.)
 	"water": [Color("#3F6A8C"), Color(0.5, 0.66, 0.8, 0.5), Color(0.85, 0.95, 1.0, 0.5), "#8FB8D8", "", Color(0.62, 0.82, 1.0, 0.5)],
+	# A WATER FILM ON STONE (playtest three, note 173: the keepers' stair at 2.10). Its skins are
+	# only the film on the held stone, so "water"'s blue read as a blue cap: here the stone itself
+	# goes dark with the water's sheen and rim. (The test is Parker's 11-12 one: plainly wet; if a
+	# frame says it doesn't read, the stair goes back to "water".)
+	# (11-29 frames: with water's full cave sheen the film went white as snow under a lamp and barely showed elsewhere;
+	# now the stone goes plainly darker than the pale dry stone, with a low soft sheen in the caves and out.)
+	# (r3 frames: the lowest tread, under the lamp, still capped pale blue-white: a tread's top is seen nearly edge-on,
+	# where the rim light is strongest; the rim and sheen are now a dark neutral, so wet is dark stone with a dull gleam.)
+	"stone_wet": [Color("#5A5546"), Color(0.2, 0.21, 0.22, 0.5), Color(0.3, 0.31, 0.32, 0.25), "#B4AFA2", "", Color(0.2, 0.21, 0.22, 0.5)],
 }
 static var _slick_mats := {}
 ## SHINY IN THE CAVES, SOFT IN THE SUN (Parker 11-12, of "metallic max shiney"): inside the
@@ -490,6 +499,9 @@ func _build_area(a: Dictionary, dress := true) -> void:
 			sb.add_child(piece)
 			sb.set_meta("peak_pts", pts)
 			sb.set_meta("peak_z", Vector2(vz0, vz1))
+			sb.set_meta("peak_kind", kind)  # (12-02: its break pieces are found by its kind and skin; _crack sets it too)
+			if skinned:
+				sb.set_meta("peak_skin", str(s.skin))
 			sb.set_meta("slick_class", slick_class(kind))  # (what it looks like when it turns slick)
 			if not kind_grips(kind):
 				sb.set_meta("no_weld", true)
@@ -855,6 +867,8 @@ func _crack(sb: Node, piece: Node3D, pts: PackedVector2Array, z: float, kind: St
 	for stage in 2:
 		var mb := PeakMesh.new()
 		var count := clampi(int(long / (0.55 if stage == 0 else 0.3)), 2 if stage == 0 else 3, 14)
+		if stage == 0 and skinned and kind == "rusty":
+			count = 0  # (note 175: a skinned rusty hold's model is its rust; painted strokes at rest stood 13 mm proud of its face)
 		for k in count:
 			var at := (float(k) + rng.randf_range(0.25, 0.75)) / count * long
 			var steps := maxi(2, int(short / 0.12))
@@ -1013,6 +1027,12 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 	if d.has("cut_notch") and not n.has_meta("standin"):
 		_cut_notch(n, float(d.cut_notch[0]), float(d.cut_notch[1]))
 	n.name = str(d.model)
+	if d.has("tint") and not n.has_meta("standin"):
+		# A PLACEMENT'S OWN TINT (`tint`: a colour the model's colours are multiplied by; Parker 12-02, a6's cool bosses:
+		# one stone, each boss a hair cooler or warmer so all three read neutral in their own light)
+		var tc := Color(str(d.tint))
+		for g in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", tc)
 	if d.has("spin") and not n.has_meta("standin"):
 		# A PART OF A MODEL THAT TURNS (`spin`: {node, rps}): about its own up, a whole turn every 1/rps s
 		# (esclusa_drain's funnel under the whirlpool, MINE_PASS F-C11)
@@ -1783,16 +1803,9 @@ func warp(id: String, step := 0) -> String:
 	var c: Dictionary = challenges[_warp_i]
 	var feet := world_of(v2(c.anchor)) + Vector2(0, 0.05)
 	player.release_all()
-	var p := player.pose()
-	var com := player.centre_of_mass()
-	var low := INF
-	for b: RigidBody3D in player.bodies.values():
-		low = minf(low, b.global_position.y)
-	var shift := Vector2(feet.x - com.x, feet.y - low + 0.12)
-	for k in range(0, p.size(), 3):
-		p[k] += shift.x
-		p[k + 1] += shift.y
-	player.apply_pose(p)
+	# Standing, as built: never the pose it had (a body heaped by the vents stayed heaped through every
+	# warp after, the a6 frames 12-02).
+	player.apply_pose(player.standing_pose(feet))
 	for b: RigidBody3D in player.bodies.values():
 		b.linear_velocity = Vector3.ZERO
 		b.angular_velocity = Vector3.ZERO

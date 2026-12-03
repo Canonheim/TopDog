@@ -1243,6 +1243,37 @@ def stone_drum(rng, v):
     return reverb(y, rng, 1.4, 0.25, lo=200, hi=2500)
 
 
+def stone_clap(rng, v):
+    """THE MEETING SLABS' CLAP (playtest three, note 201, Parker 11-28: "these two platforms that slam into
+    eachother, add a pitched sound to it"). Two stone slabs meeting face to face: a short broadband crack, a
+    heavy low thump, and a ring in it: a stone bar's partials (1, 2.76, 5.4) on D3 (the climb is in D), dying in
+    about half a second, in the temple's room. The game pitches it per pair (pitch_scale) with a little spread."""
+    n = nsamp([1.4, 1.5][v])
+    t = tvec(n)
+    f = [146.83, 146.83 * 1.005][v]  # D3 (the second a hair sharp: the two variants beat differently)
+    y = 0.9 * thump(n, 160, 62, 0.02, [0.09, 0.11][v])
+    y += 1.5 * burst(n, rng, 500, 5000, 0.006) + 0.9 * burst(n, rng, 150, 1400, 0.03)
+    ring = modal(n, [(f, 1.0, 0.75), (f * 1.003, 0.5, 0.7, 1.3), (f * 2.76, 0.45, 0.35, rng.uniform(0, TAU)),
+                     (f * 5.40, 0.16, 0.16, rng.uniform(0, TAU)), (f * 2.0, 0.12, 0.4, rng.uniform(0, TAU))])
+    y += 0.9 * ring * np.clip(t / 0.0015, 0, 1)
+    grit = resonate(impulses(n, rng, 400.0 * np.exp(-t / 0.06)), STONE)
+    y += 0.3 * pk(grit)
+    return reverb(np.tanh(1.2 * y), rng, 1.3, 0.3, hi=4000)
+
+
+def stone_grind_short(rng, v):
+    """A SLAB SETS OFF (note 201): a soft grind of stone on stone, half a second, swelling and gone."""
+    dur = [0.6, 0.75][v]
+    n = nsamp(dur)
+    t = tvec(n)
+    env = np.clip(t / 0.003, 0, 1) * np.exp(-t / (dur * 0.5)) * (1.0 + 0.8 * np.sin(np.pi * np.clip(t / dur, 0, 1)))
+    g = resonate(impulses(n, rng, 1100.0, heavy=1.0) * (0.4 + slow(n, rng, 12.0) ** 2), STONE)
+    y = 1.6 * np.tanh(unit(g) / 2.0) * env
+    y += 0.5 * noise(n, rng, lo=40, hi=220, tilt=-5.0) * env
+    y += 0.5 * noise(n, rng, lo=900, hi=3200, tilt=-5.0) * env * slow(n, rng, 20.0) ** 2
+    return y
+
+
 def steam_hiss(rng, v):
     dur = [0.8, 1.3][v]
     n = nsamp(dur)
@@ -1696,6 +1727,8 @@ add_n("puffball_pop", 2, "a fast falling sine (the pop) and a breath of noise af
 add_n("vine_creak", 2, "slow stick-slip through low green resonators with a faint wet squeak", vine_creak)
 add_n("stone_slam", 2, "a 55 Hz thump, a crack, grit through stone resonators, temple room", stone_slam)
 add_n("stone_drum", 2, "seven drum-head modes with a pitch drop at the strike (D2, A1), a beater thud, a room", stone_drum)
+add_n("stone_clap", 2, "the meeting slabs (note 201): a crack, a heavy thump and a stone bar's ring on D3, in the temple's room", stone_clap)
+add_n("stone_grind_short", 2, "a slab sets off (note 201): half a second of stone grinding on stone, swelling and gone", stone_grind_short)
 add_n("steam_hiss", 2, "hiss 1.2 to 6 kHz with a fast attack and a falling whistle band", steam_hiss)
 add("geyser_warn", "shot", "bubbles coming faster and higher (140 to 660 Hz) over a growing rumble", geyser_warn)
 add_n("geyser_burst", 2, "a low thump, a roar of band noise that opens then falls, spray, patter", geyser_burst)

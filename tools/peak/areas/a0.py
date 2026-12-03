@@ -76,13 +76,15 @@ A.mover("cart0", RIDE[0], cart_shapes,
 # THE STATION'S LEVER (Parker 11-13, note 72: "make it so you have to pull the lever to start
 # the cart, regardless of if you are in the cart. If you pull the lever it goes"). Its foot
 # is on the deck just east of the cart; at rest it leans west with its handle at about
-# (-7.95, 3.86), over the cart's east end, in reach from the cart and from the deck. Drawn
+# (-8.05, 3.86), over the cart's east end, in reach from the cart and from the deck. Drawn
 # east 0.7 m at the handle it drops into its second notch and the cart goes. It comes back
 # to its first notch when the cart comes home.
 # It stands just in front of the near rail (z +0.65), so the whole shaft shows across the
 # cart's end and its chock shows under the cart's near wheel. The arm's notches are 11.9
 # degrees either side of upright.
-A.lever("palanca", (-7.6, 2.2), "cart0", length=1.7, rest=11.9, pull=-11.9, grip=0.4, z=0.65)
+# (Foot at x -7.7, 0.1 m west of the first one, 11-29: since note 177 pins the hand to the grip, a climber at the
+# cart's middle, x -9.0, fell 6 cm short of the second notch.)
+A.lever("palanca", (-7.7, 2.2), "cart0", length=1.7, rest=11.9, pull=-11.9, grip=0.4, z=0.65)
 # The rails (the Carpenter's rail_straight, 4 m a piece): their base 0.55 under the cart's road.
 # West of x -197 (the run-out after the incline) they are laid in three even pieces along the road
 # to the buffer stop's face (x -209.0, 1.6 m past the road's end), not one piece a segment: the
