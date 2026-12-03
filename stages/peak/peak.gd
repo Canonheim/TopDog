@@ -358,8 +358,6 @@ func setup(p_game, sliced := false) -> void:
 			continue
 		var a: Dictionary = JSON.parse_string(t2)
 		areas.append(a)
-		if sliced:
-			_prefetch(a)
 		await _build_area(a, not sliced)
 		build_progress.emit(float(areas.size()) / (meta.order.size() + 2))
 		for c in a.get("challenges", []):
@@ -630,17 +628,10 @@ var _undressed := {}
 const DRESS_MS := 5  # a tick's worth of placing props behind the play
 
 
-## An area's prop models asked for on the loader's own threads, so that placing them later finds them read
-## (reading one from disk on the spot held a frame for 0.1 s and more).
-var _prefetched := {}
-
-
-func _prefetch(a: Dictionary) -> void:
-	for d in a.get("decos", []):
-		var path := LuchaKit.KIT_DIR + str(d.model) + ".glb"
-		if not _prefetched.has(path) and ResourceLoader.exists(path):
-			_prefetched[path] = true
-			ResourceLoader.load_threaded_request(path)
+## Models are loaded through LuchaKit's retained scene cache as each area is dressed.
+## Do not queue parallel loads for every area here: those requests shared scene
+## dependencies with main-thread instantiation and reproduced a native heap crash
+## during the sliced menu launch. Existing dressing slices keep loading incremental.
 
 
 ## Where the climb will start: where the save left the climber, or the station's entry.

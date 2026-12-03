@@ -25,3 +25,5 @@ misclassified the engine shutdown failure as a launch failure.
 Build 0.3.133 passed both packaged title and local demo checks with exit code 0,
 valid screenshots, and no runtime error messages. This verifies rendering and
 normal shutdown; it does not replace a full gameplay or multiplayer test.
+
+Peak menu-launch regression: ./tools/check_windows_build.ps1 -Scene peak -Seconds 45 -TimeoutSeconds 100. This uses --peak-menu-check to run the actual loading-screen path (unlike direct --peak), requires PEAK_MENU_READY, and captures live gameplay. It loads the current solo save; normal gameplay/autosave may advance it.

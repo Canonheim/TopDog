@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
     [string]$Executable = (Join-Path $PSScriptRoot '..\builds\TopDog.exe'),
-    [ValidateSet('title','match')][string]$Scene = 'title',
-    [ValidateRange(2,20)][int]$Seconds = 8,
-    [ValidateRange(25,60)][int]$TimeoutSeconds = 45
+    [ValidateSet('title','match','peak')][string]$Scene = 'title',
+    [ValidateRange(2,90)][int]$Seconds = 8,
+    [ValidateRange(25,120)][int]$TimeoutSeconds = 45
 )
 $ErrorActionPreference = 'Stop'
 $Executable = (Resolve-Path -LiteralPath $Executable).Path
@@ -19,6 +19,7 @@ $stderr = Join-Path $artifacts 'stderr.log'
 # crash. The screenshot hook renders a real frame, then uses the game's Quit path.
 $arguments = @('--windowed', '--', '--no-steam', ('"--shot=' + $shot.Replace('\','/') + ',' + $Seconds + '"'))
 if ($Scene -eq 'match') { $arguments += '--demo' }
+if ($Scene -eq 'peak') { $arguments += '--peak-menu-check' }
 $run = Start-Process -FilePath $Executable -ArgumentList $arguments -WorkingDirectory ([IO.Path]::GetDirectoryName($Executable)) -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 if (-not $run.WaitForExit($TimeoutSeconds * 1000)) {
     # Only terminate the process created by this check; never an existing game.
@@ -35,4 +36,5 @@ if ($bytes.Length -lt 1000 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4
     throw "Invalid rendered screenshot: $shot"
 }
 if (-not (Select-String -LiteralPath $stdout -SimpleMatch 'SHOT ' -Quiet)) { throw "Capture completion marker missing: $stdout" }
+if ($Scene -eq 'peak' -and -not (Select-String -LiteralPath $stdout -SimpleMatch 'PEAK_MENU_READY' -Quiet)) { throw "Peak never reached a live player. Logs: $artifacts" }
 [pscustomobject]@{ Result='PASS'; Scene=$Scene; ExitCode=$run.ExitCode; Screenshot=$shot; Logs=$artifacts }
