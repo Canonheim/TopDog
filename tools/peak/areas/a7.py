@@ -17,7 +17,7 @@ Where falls go:
 East of x -194 nothing of ours stands but the horn (x -185..-182): the fall line from
 the cableway down to La Garganta is open.
 """
-import math, os, sys
+import json, math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from peaklib import Area, box_pts, ngon, fling_speed
 from shapely.geometry import Polygon, box as sbox
@@ -167,9 +167,11 @@ def tp(s, off=0.0):
     return (TR[0] + TD[0] * s - TD[1] * off, TR[1] + TD[1] * s + TD[0] * off)
 
 
-A.beam(tp(0.0), tp(8.0), 0.7, "bone", skin="riscos_dead_tree")
-A.beam(tp(8.0), tp(19.5), 0.7, SL, skin="riscos_dead_tree")
-A.beam(tp(19.5), tp(24.0), 0.7, "bone", skin="riscos_dead_tree")
+# (12-03, a7 art pass: the trunk as the remade riscos_dead_tree draws it, bending at its foot and tapering; its outline
+# from Top Dog Kit source/riscos_dead_tree_shapes.json meta.outline. From s 8 up the axis is the old one.)
+TREE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "riscos_dead_tree_outline.json")))
+for _part, _kind in (("lower", "bone"), ("scar", SL), ("top", "bone")):
+    A.solid([tuple(p) for p in TREE[_part]], _kind, skin="riscos_dead_tree")
 STUBS = [tp(8.8 + 1.4 * i, 0.5 if i % 2 == 0 else -0.5) for i in range(8)]
 for _sx, _sy in STUBS:  # (each a branch's broken root, bleached: riscos_tree_stub, its origin the stub's centre)
     A.hold(_sx, _sy, 0.22, "bone", skin="riscos_tree_stub")
