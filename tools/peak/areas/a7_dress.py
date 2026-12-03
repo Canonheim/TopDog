@@ -743,7 +743,7 @@ def dress(A):
     skin("riscos_brace_head", -235.92, -232.67, 682.86, 687.48, tone=WOOD)
     # Foreground: the scaffold's front west post, 0.3 m, from the catwalk up to the deck's underside,
     # at the frame's west edge in front of air nobody climbs through, 1.4 m clear of the brace's head.
-    A.deco("riscos_front_post", -237.4, CATWALK + 0.1, z=1.4, size=(0.3, 24.4, 0.3), tone="#C8962E")  # (0.1 up, 11-29: its
+    A.deco("riscos_front_post", -236.76, CATWALK, z=1.0, size=(0.48, 24.5, 0.4), tone="#C8962E")  # (12-03, a7 art pass f3c523ab: in its iron shoe on the catwalk plank's west end, up to the deck's underside; its old foot stood on nothing)
     # top under the deck's underside, 687.5; it stopped 10 cm short, note 215)
 
     # ============================================================ 7 to 8: the low station
