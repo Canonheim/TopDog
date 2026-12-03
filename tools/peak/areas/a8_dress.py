@@ -462,7 +462,7 @@ def dress(A):
     # stopped cars (at -222 and -178); on the middle tower's top its wind engine with the cups gone. Mid
     # values, the legs fading into painted haze below 640 so its foot never shows (item 7e). Nothing else of
     # ours stands east of the shoulder: the valley, the town, the ranges and the cloud banks are given.
-    A.deco("tele_far_line", -195.75, FAR_FOOT, z=-20.25, size=(90.7, 129.0, 0.5), tone=HAZE)
+    A.deco("tele_far_line", -201.381, 669.651, z=-40.0, size=(108.038, 87.709, 0.1), tone=HAZE)  # (12-03, a8 art pass, 5322a3b5: Parker "push it back a bit": 40 m back, built at world size, faint hazed silhouettes, no painted haze foot)
     # The mountain's shoulder (8.10, 8.11, and behind the low station): the cliffs' flat cut-out card
     # carried on up, 12 m and more back: chalk gives way to dark scree with snow lying in its gullies, and
     # the glacier's blue edge hangs over its top section. Its east edge cut in steps of 4 m that lean back

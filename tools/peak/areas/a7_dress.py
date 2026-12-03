@@ -645,8 +645,15 @@ def dress(A):
     # The scaffold's four legs (item 7g): raking struts in yellow ochre from the catwalk's posts down
     # to iron shoes in the needles' sides and onto the balcony's back, each meeting the rock under a
     # ledge, so nothing stands on a ledge you land on (also 7.10's).
-    for xp, xf, yf in STRUTS:
-        strut(xp, xf, yf)
+    # (12-03, a7 art pass, 0b8bc02e: the framework's legs re-made, each on an iron shoe bolted to the rock it stands on;
+    # the 7.7 leg upright on the arch's top with a knee brace from its own shoe (Parker: "make it connect to something,
+    # like it is bolted onto rock"). Placed as their maker measured them: Top Dog Kit source/riscos_scaffold_wire.json.)
+    for m, at, rot, sc, size in (("riscos_scaffold_strut", (-237.1, 649.99), -0.46, 0.968, (0.65, 12.88, 0.64)),
+                                 ("riscos_scaffold_strut", (-226.42, 649.5), 12.18, 1.029, (0.65, 12.88, 0.64)),
+                                 ("riscos_scaffold_strut", (-222.15, 650.0), -6.68, 0.974, (0.65, 12.88, 0.64)),
+                                 ("riscos_scaffold_strut_short", (-212.1, 654.0), 6.13, 1.003, (0.65, 8.48, 0.64))):
+        A.deco(m, at[0], at[1], z=-2.3, rot=rot, scale=sc, size=size, tone="#C8962E")
+    A.deco("riscos_scaffold_knee", -238.3, 649.94, z=-2.3, size=(1.74, 2.86, 0.59), tone="#C8962E")
     # One short dead tree on the arch's body, behind the first kick.
     A.deco("dead_tree", -241.0, 649.7, z=-2.4, scale=0.4, size=(6.0, 8.0, 1.0), tone="bone")
 
@@ -757,7 +764,7 @@ def dress(A):
     # ledger down to iron shoes in the face, a pug plate at each strut's head (made in place: the
     # ledger x -250 .. -236 at 687.05 .. 687.35; struts (-244, 687.05) to (-250.8, 681.4) and
     # (-239, 687.05) to (-247.6, 679.5)). The scaffold's west post is under its east end.
-    back("riscos_deck_frame", -250.8, -236.0, 679.5, 687.35, -1.45, -1.8, tone="#C8962E")
+    A.deco("riscos_deck_frame", -243.85, 679.3, z=-2.3, size=(12.9, 8.41, 0.48), tone="#C8962E")  # (12-03, 0b8bc02e: back on its post, its struts bolted to the face)
     # The cold lantern, moved back to hang on a bracket beside the house's door: not lit (the last lit
     # lantern was the tea cave's). The kit's mine_lantern_bracket (origin its plate on the wall, the
     # strap +x, the hook 0.42 along) and lantern_cold hanging from its hook.
@@ -781,4 +788,4 @@ def dress(A):
         A.deco("pennant_line", round(ox, 3), round(oy, 3), z=-2.3, rot=round(math.degrees(rot), 2), scale=round(s, 3), size=(6.0, 0.68, 0.02), tone=ACCENT)
     # Foreground: one painted post in front of the deck's west end, from below the frame up to just
     # under the deck's top, in front of the air under the deck where nobody is (biome 8 counts on it).
-    A.deco("riscos_front_post_short", -249.45, 679.5, z=1.4, size=(0.3, 8.4, 0.3), tone="#C8962E")
+    A.deco("riscos_front_post_short", -251.6, 681.37, z=0.5, rot=-21.19, scale=1.006, size=(0.65, 6.68, 0.64), tone="#C8962E")  # (12-03, 0b8bc02e: a raking prop on the west face's step; it hung over 32 m of air)
