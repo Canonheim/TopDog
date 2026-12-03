@@ -1,5 +1,6 @@
 class_name Peak
 extends Node3D
+signal build_progress(value: float)
 ## THE PEAK OF DEGAYO: the solo climb (docs/peak/PEAK_DESIGN.md).
 ##
 ## The course is data: stages/peak/course/<area>.json, written by tools/peak/areas/*.py
@@ -351,6 +352,7 @@ func setup(p_game, sliced := false) -> void:
 		if sliced:
 			_prefetch(a)
 		await _build_area(a, not sliced)
+		build_progress.emit(float(areas.size()) / (meta.order.size() + 2))
 		for c in a.get("challenges", []):
 			var row: Dictionary = (c as Dictionary).duplicate()
 			row["area"] = a.id

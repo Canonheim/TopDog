@@ -550,13 +550,8 @@ const WIPE_OUT_S := 0.6
 const WIPE_SPIN := 1.1  # radians the star turns as it closes (and back as it opens)
 var _wipe: ColorRect
 var _wiping := false
-## THE LOADING STAR (Parker 11-23: "make sure the star screen transition has a little spinning star that
-## says loading in the corner"): a small gold star turning beside LOADING in the bottom right, shown
-## while the wipe is shut.
+## Shared controller guide above the closed transition.
 var _loading: Control
-var _loading_star: Polygon2D
-const LOADING_STAR_R := 26.0  # px at 1080 lines
-const LOADING_SPIN := 3.2  # radians a second
 
 
 func _ensure_wipe() -> void:
@@ -572,30 +567,9 @@ func _ensure_wipe() -> void:
 	mat.shader = load("res://shaders/star_wipe.gdshader")
 	_wipe.material = mat
 	layer.add_child(_wipe)
-	_loading = Control.new()
-	_loading.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_loading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading = preload("res://ui/loading_screen.gd").new()
 	_loading.visible = false
 	layer.add_child(_loading)
-	var outline := Polygon2D.new()  # the star's dark edge, a touch bigger behind it
-	_loading_star = Polygon2D.new()
-	_loading_star.polygon = _star_points(LOADING_STAR_R)
-	_loading_star.color = LuchaKit.GOLD
-	outline.polygon = _star_points(LOADING_STAR_R + 4.0)
-	outline.color = LuchaKit.INK
-	_loading_star.add_child(outline)
-	outline.show_behind_parent = true
-	_loading.add_child(_loading_star)
-	var word := Label.new()
-	word.name = "Word"
-	word.text = "LOADING"
-	if ResourceLoader.exists(LuchaKit.TITLE_FONT):
-		word.add_theme_font_override("font", load(LuchaKit.TITLE_FONT))
-	word.add_theme_font_size_override("font_size", 40)
-	word.add_theme_color_override("font_color", LuchaKit.GOLD)
-	word.add_theme_color_override("font_outline_color", LuchaKit.INK)
-	word.add_theme_constant_override("outline_size", 10)
-	_loading.add_child(word)
 
 
 ## A five-pointed star's outline, its points `r` from the middle, one point up.
@@ -607,38 +581,26 @@ static func _star_points(r: float) -> PackedVector2Array:
 	return pts
 
 
-## Shown (fading with the wipe) and placed in the bottom-right corner at this window's size.
+## Full-screen guide fades with the closed transition.
 func _loading_show(alpha: float) -> void:
 	if _loading == null:
 		return
 	_loading.visible = alpha > 0.01
 	_loading.modulate.a = alpha
-	if not _loading.visible:
-		return
-	var vs := get_viewport().get_visible_rect().size
-	var k := vs.y / 1080.0
-	var word := _loading.get_node("Word") as Label
-	word.scale = Vector2.ONE * k
-	var word_w := word.get_combined_minimum_size().x * k
-	var margin := 44.0 * k
-	word.position = Vector2(vs.x - margin - word_w, vs.y - margin - 46.0 * k)
-	_loading_star.scale = Vector2.ONE * k
-	_loading_star.position = Vector2(word.position.x - (LOADING_STAR_R + 22.0) * k, vs.y - margin - 22.0 * k)
 
 
-func _tick_loading(delta: float) -> void:
-	if _loading != null and _loading.visible:
-		_loading_star.rotation += LOADING_SPIN * delta / maxf(Engine.time_scale, 0.001)
-		_loading_show(_loading.modulate.a)
+func _tick_loading(_delta: float) -> void:
+	pass
 
 
 ## Close the star, run `work` on the black, wait until `ready` (if given) says the new scene is
-## settled, then open the star on it. The loading star shows while it's shut.
+## settled, then open the star on it. The controls guide shows while it is shut.
 func _wipe_through(work: Callable, ready := Callable()) -> void:
 	if _wiping:
 		return
 	_wiping = true
 	_ensure_wipe()
+	_loading.set_progress(0.0, "Preparing game…")
 	var vs := get_viewport().get_visible_rect().size
 	(_wipe.material as ShaderMaterial).set_shader_parameter("aspect", vs.x / maxf(1.0, vs.y))
 	_wipe_set(1.0)
@@ -649,12 +611,14 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 	# Black: let two frames be drawn so the black (and LOADING) is what stays on screen while it builds.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	await work.call()  # (the climb's build gives frames back as it goes, so LOADING's star keeps turning)
+	await work.call()  # Loading yields frames so the controls guide remains responsive.
+	_loading.set_progress(0.9, "Getting ready…")
 	if ready.is_valid():
 		for i in 900:
 			await get_tree().process_frame
 			if ready.call():
 				break
+	_loading.set_progress(1.0, "Ready")
 	for i in 3:
 		await get_tree().process_frame
 	Sound.play("star_wipe_out", -3.0)
@@ -667,9 +631,10 @@ func _wipe_through(work: Callable, ready := Callable()) -> void:
 func start_peak_wiped() -> void:
 	# Open on the climber standing at the station: wait until he is in and settled (the camera snaps to him
 	# then), as the watch scenes do, and past the climb's first hitching frames.
-	# The mountain is built first, a slice a frame (game.prebuild_peak): the star turns all through it.
+	# Build the mountain a slice per frame and report completed areas.
 	var build := func():
-		await game.prebuild_peak()
+		_loading.peak_mode = true
+		await game.prebuild_peak(func(value: float): _loading.set_progress(value * 0.85, "Building the climb…"))
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
 		var pk: Peak = game.peak

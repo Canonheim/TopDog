@@ -296,7 +296,7 @@ func _manifest(configurations: String) -> String:
 	for a in DIGITAL:
 		buttons += '\t\t\t\t"%s"\t\t"#Action_%s"\n' % [a, a]
 	var loc := '\t\t\t"Set_Game"\t\t"Top Dog"\n\t\t\t"Action_steer"\t\t"Steer the held limb"\n\t\t\t"Action_look"\t\t"Look around (the solo climb)"\n'
-	var names := {"reset_left":"Reset: left bumper", "camera_players": "Cycle camera: Players / Personal / Pinata", "fart": "Fart", "arm_l": "Left hand", "arm_r": "Right hand", "leg_l": "Left foot", "leg_r": "Right foot", "lock": "Lock in", "pause": "Pause",
+	var names := {"reset_left":"Reset: left bumper", "camera_players": "Cycle camera: Players / Personal / Pinata", "fart": "Taunt", "arm_l": "Left hand", "arm_r": "Right hand", "leg_l": "Left foot", "leg_r": "Right foot", "lock": "Lock in", "pause": "Pause",
 		"menu_up": "Menu up", "menu_down": "Menu down", "menu_left": "Menu left", "menu_right": "Menu right", "menu_select": "Menu select", "menu_back": "Menu back",
 		"zoom": "Zoom out (the solo climb)"}
 	for a in DIGITAL:

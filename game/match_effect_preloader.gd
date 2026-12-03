@@ -6,7 +6,9 @@ const Pickup=preload("res://game/cosmetic_pinata.gd")
 var report: Dictionary={"effects":[],"errors":[],"max_unit_ms":0.0,"gpu_samples":0,"pinata_ms":0.0}
 var view: SubViewport
 var camera: Camera3D
-var label: Label
+var card: Control
+var completed_units := 0
+var total_units := 1
 var overlay: CanvasLayer
 var cancelled:=false
 var started:=0
@@ -23,9 +25,10 @@ func start(roster: Array, show_ui:=true) -> void:
  started=Time.get_ticks_msec()
  if show_ui:
   overlay=CanvasLayer.new();overlay.layer=100;add_child(overlay)
-  var bg:=ColorRect.new();bg.color=Color(0.025,.035,.04,.94);bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);overlay.add_child(bg)
-  label=Label.new();label.text="Preparing match…";label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER;label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);bg.add_child(label)
+  card=preload("res://ui/loading_screen.gd").new();overlay.add_child(card)
+  card.peak_mode=bool(get_parent().get("peak_on"))
  report.effects=selected(roster)
+ total_units=report.effects.size()+5
  # An earlier failure (a load that failed once) gets a fresh try every match.
  Prep.retry_failed(report.effects)
  await get_tree().process_frame
@@ -34,7 +37,7 @@ func start(roster: Array, show_ui:=true) -> void:
  var sun:=DirectionalLight3D.new();view.add_child(sun)
  for id in report.effects:
   if cancelled:return
-  if is_instance_valid(label):label.text="Preparing match… %d / %d" % [report.effects.find(id)+1,report.effects.size()+1]
+  update_progress("Preparing player effects…")
   while not Prep.is_prepared(id):
    if cancelled:return
    if Time.get_ticks_msec()-started>90000 or Prep.failed_effects.has(id):
@@ -49,9 +52,11 @@ func start(roster: Array, show_ui:=true) -> void:
    if cancelled:return
    if not report.errors.is_empty():finish();return
    rendered[render_key]=true
+  completed_units+=1
+  update_progress("Preparing player effects…")
  var pinata_key:=str(view.msaa_3d)
  if not pinata_rendered.has(pinata_key):
-  if is_instance_valid(label):label.text="Preparing match… Piñata"
+  update_progress("Preparing piñatas…")
   # Five rarity styles plus collection pipelines. Silent, separate world, never a live pickup.
   for rarity in 5:
    var tick:=Time.get_ticks_usec()
@@ -68,6 +73,8 @@ func start(roster: Array, show_ui:=true) -> void:
    await frames(5)
    if cancelled:return
    pickup.free()
+   completed_units+=1
+   update_progress("Preparing piñatas…")
    await get_tree().process_frame
   pinata_rendered[pinata_key]=true
  finish()
@@ -147,13 +154,18 @@ func warm_effect(id: String) -> void:
 func finish() -> void:
  report.total_ms=Time.get_ticks_msec()-started
  if is_instance_valid(view):view.queue_free()
- if is_instance_valid(label):label.text="Waiting for players…"
+ if report.errors.is_empty():
+  completed_units=total_units
+  update_progress("Ready · Waiting for players…")
  completed.emit(report)
 func fail() -> void:
- if is_instance_valid(label):label.text="Match preparation failed. Return to the lobby and retry."
+ update_progress("Loading failed · Return to the lobby and retry.")
  if is_instance_valid(overlay):
   var button:=Button.new();button.text="Return";button.position=Vector2(40,40);overlay.add_child(button)
   button.pressed.connect(func():
    var main=get_parent().get_parent()
    if main.has_method("leave_results"):main.leave_results())
 func _exit_tree() -> void:cancelled=true
+
+func update_progress(message: String) -> void:
+ if is_instance_valid(card):card.set_progress(float(completed_units)/total_units,message)

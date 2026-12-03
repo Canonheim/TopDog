@@ -1360,3 +1360,10 @@ Kept separate from partner soft-body changes. Reciprocal catches enabled, capped
 
 ## Shared main release 0.3.160 (2026-11-29)
 Merged origin/main90b6da71 (including Parker's explicit soft-body removal6e2e1f77) and all local branch tips. Our latest reciprocal grips, chair impacts, reset effects, stronger red indicator and LT camera cycle now live on main; Peak rope updates are retained. Removed the obsolete soft-contact merge argument. Shared version0.3.160 is committed once; local exports must not bump it. See docs/SHARED_BUILDS.md and tools/build_windows.ps1 for same-commit/same-engine exports and build-info.json. No executable rebuilt during this merge/push task.
+
+
+## Controller loading screen (2026-11-30)
+Replaced the corner spinner and plain match-preparation overlay with a shared full-screen controller guide, current saved pad/keyboard binds, and a bottom progress bar. Match progress counts prepared effects and five piñata variants; completed local loading explicitly waits for peers. Peak reports completed area builds before final preparation. Error return remains available. Visual preview and offline loading passed; simulated online fixture failed its final phase assertion (line46), so online completion is not validated. Source only; executable not rebuilt.
+
+## Loading-screen visual style (2026-12-01)
+Matched the controller guide and progress bar to LuchaKit colors, ink outlines, gold/red panels, stars and bunting. Replaced the enlarged raster controller with a crisp vector illustration. Renamed player-facing Fart labels to Taunt in the guide, controls settings and Steam Input manifest generation; action IDs and bindings unchanged. Rendered preview passed without script errors. Source updated; packaged executable not rebuilt during this styling task.
