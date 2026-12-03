@@ -575,20 +575,24 @@ func _build_caves() -> void:
 		node.name = "Cave_" + id
 		add_child(node)
 		# the deep dark, then two layers of silhouettes before it
-		# (12-03, a7 art pass: the chimney opens to the sky, and from a7's cameras its deep card's top (the region + 60, y 648)
-		# showed through the open air as a pink plane with a tan edge. a6's layers stop at its region's top.)
-		var within: PackedVector2Array = body
+		# (12-03, a7 art pass: the chimney opens to the sky, so a6's layers stop at its region's top: grown, the deep card's
+		# top (y 648) showed through a7's open air as a pink plane. Only the rects' tops are capped; the cut is the body's.)
+		var cap := INF
 		if id == "a6":
-			var top := r.end.y + 2.0
-			var under := Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(-100000.0, -100000.0), Vector2(100000.0, -100000.0), Vector2(100000.0, top), Vector2(-100000.0, top)]))
-			if not under.is_empty():
-				within = under[0]
-		var deep := r.grow(60.0)
-		node.add_child(_cards(_cut([PackedVector2Array([deep.position, Vector2(deep.end.x, deep.position.y), deep.end, Vector2(deep.position.x, deep.end.y)])], within), -60.0, tones[2]))
-		node.add_child(_cards(_cut(_cave_layer(r.grow(34.0), str(cave[1]), 1.6, rng), within), -36.0, tones[1]))
-		node.add_child(_cards(_cut(_cave_layer(r.grow(16.0), str(cave[1]), 1.0, rng), within), -18.0, tones[0]))
+			cap = r.end.y + 2.0
+		var deep := _capped(r.grow(60.0), cap)
+		node.add_child(_cards(_cut([PackedVector2Array([deep.position, Vector2(deep.end.x, deep.position.y), deep.end, Vector2(deep.position.x, deep.end.y)])], body), -60.0, tones[2]))
+		node.add_child(_cards(_cut(_cave_layer(_capped(r.grow(34.0), cap), str(cave[1]), 1.6, rng), body), -36.0, tones[1]))
+		node.add_child(_cards(_cut(_cave_layer(_capped(r.grow(16.0), cap), str(cave[1]), 1.0, rng), body), -18.0, tones[0]))
 		node.visible = false
 		_caves.append([node, r.grow(80.0)])
+
+
+## A rect with its top (end.y) no higher than `cap`.
+static func _capped(r: Rect2, cap: float) -> Rect2:
+	if r.end.y <= cap:
+		return r
+	return Rect2(r.position, Vector2(r.size.x, maxf(cap - r.position.y, 1.0)))
 
 
 ## One layer of a cavern's far wall: rock teeth down from the roof and up from the
