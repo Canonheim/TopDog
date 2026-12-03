@@ -511,10 +511,11 @@ def dress(A):
     # 625.9), (-195.4, 627.1), (-194.3, 628.2), (-194.2, 630.6), (-197.3, 634.6), (-200.6, 638.2),
     # (-202.6, 640.2)). It meets the tower's body at x -202.6.
     back("riscos_cornice_body", -202.6, -194.2, 625.7, 641.0, BODY_FACE, -3.0)
-    # The rest of the seam along the body's underside: eight grey knobs behind the six white ones.
-    for i in range(8):
-        x = -202.3 + 0.95 * i
-        A.deco("riscos_flint_grey", round(x, 2), round(_roof_y(x) - 0.5 - 0.3, 2), z=-1.6, size=(0.3, 0.3, 0.3), tone="back2")
+    # The rest of the seam along the body's underside: grey knobs behind the six white ones, in two clusters (12-03 a7
+    # art pass: eight every 0.95 m read as a ruled row of dark dots under the lip, the cornice's reviewer, five rounds).
+    for dx, dy, dz in ((0.0, 0.0, -1.6), (0.38, -0.16, -1.66), (0.62, 0.07, -1.58), (3.9, -0.1, -1.62), (4.55, 0.05, -1.6)):
+        x = -202.3 + dx
+        A.deco("riscos_flint_grey", round(x, 2), round(_roof_y(x) - 0.5 - 0.3 + dy, 2), z=dz, size=(0.3, 0.3, 0.3), tone="back2")
     # The stair's back row: behind each peg its twin in the body, a stub in dull brown rust; two
     # treads still on, broken short, both behind you.
     for x, y in _PEGS:
