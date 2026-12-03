@@ -167,7 +167,7 @@ PALETTES = {
                "back": "#4F4353", "back2": "#3B313F", "back3": "#29222C", "sky": "#140C08", "sun": 0.34, "amb": "#9E7046", "inside": 1.0},
     "chimney": {"rock": "#B8A092", "rock2": "#A08878", "slick": "#3A2616", "accent": "#F2A21E",
                 "back": "#4C3038", "back2": "#38232B", "back3": "#26171D", "sky": "#1C0A06", "sun": 0.38, "amb": "#B05A38", "inside": 1.0},
-    "cliffs": {"rock": "#E6DCC6", "rock2": "#D2C4A6", "slick": "#3A2616", "accent": "#D8262E",
+    "cliffs": {"rock": "#E6DCC6", "rock2": "#D2C4A6", "slick": "#3A2616", "accent": "#D8262E", "wood2": "#B89464",  # (12-03, a7 art pass: the held planks paler and drier, aiming at luma 165-185; st has no plain planks)
                "back": "#B9C4CE", "back2": "#9FB0C0", "back3": "#8AA0B6", "sky": "#58A8F0", "sun": 1.3, "amb": "#D5DCE6", "inside": 0.0},
     "cable": {"rock": "#E2D2B4", "rock2": "#CDB893", "slick": "#3A2616", "accent": "#D8262E", "iron": "#C4502C",
               "back": "#D9C6A6", "back2": "#C3AC8C", "back3": "#A9927A", "sky": "#F2B66A", "sun": 1.2, "amb": "#E6D2B8", "inside": 0.0},
