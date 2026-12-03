@@ -1992,12 +1992,23 @@ func _send_contact_loads(c: Climber) -> void:
 			dev_network_npc.load_from(c,i,true)
 			continue
 		if is_instance_valid(target) and target.state == Climber.State.PUPPET:
-			_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid())
+			_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset)
+	# My word on each grip another machine has on this climber (Climber.hold_out): whether it hangs by it,
+	# and, where its piece follows the hand there, what is left of its pull.
+	for key: Vector2i in c.hold_out:
+		var holder: Climber = climbers.get(key.x)
+		var word: Dictionary = c.hold_out[key]
+		if holder == null:
+			continue
+		if is_instance_valid(dev_network_npc) and key.x == dev_npc_cid:
+			dev_network_npc.hold_from(key.y, c.climber_id, word)
+		elif holder.state == Climber.State.PUPPET and holder.owner_peer != me():
+			_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain)
 
 
 
 @rpc("any_peer", "call_remote", "unreliable")
-func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vector3, force: Vector3, supported: bool, directly_supported: bool = false) -> void:
+func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vector3, force: Vector3, supported: bool, directly_supported: bool = false, lead: Vector3 = Vector3.INF, hanging: bool = false, mode: int = Climber.GRIP_SOFT, end: Vector3 = Vector3.INF) -> void:
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	var key := Vector2i(source_id, limb)
@@ -2008,9 +2019,17 @@ func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vecto
 	source.set_remote_grip(limb,c,piece)
 	var cap := Feel.get_k("pull_cap") * c.total_mass * 9.8
 	if cid==dev_npc_cid and is_instance_valid(dev_network_npc):
-		dev_network_npc.enqueue("load",{"key":key,"piece":piece,"offset":offset,"force":force.limit_length(cap),"supported":supported,"directly_supported":directly_supported,"connected":true})
+		var npc_load := {"key":key,"piece":piece,"offset":offset,"force":force.limit_length(cap),"supported":supported,"directly_supported":directly_supported,"connected":true,"hanging":hanging,"mode":clampi(mode,Climber.GRIP_TIGHT,Climber.GRIP_IDLE)}
+		if end.is_finite():npc_load["end"]=end
+		if lead.is_finite():npc_load["lead"]=lead
+		dev_network_npc.enqueue("load",npc_load)
 		return
-	_pulls[cid][key] = {"piece": piece, "offset": offset, "force": force.limit_length(cap), "supported": supported, "directly_supported": directly_supported, "time": _now}
+	var sample := {"piece": piece, "offset": offset, "force": force.limit_length(cap), "supported": supported, "directly_supported": directly_supported, "time": _now, "hanging": hanging, "mode": clampi(mode, Climber.GRIP_TIGHT, Climber.GRIP_IDLE)}
+	if end.is_finite() and end.length() < 3.0:
+		sample["end"] = end  # (where on its hand the grip is: a piece that follows it needs both ends)
+	if lead.is_finite():
+		sample["lead"] = lead  # (the point the pull leads to: Climber's remote_pulls loop)
+	_pulls[cid][key] = sample
 
 
 @rpc("any_peer", "call_remote", "unreliable")
@@ -2457,7 +2476,7 @@ func _rpc_dev_npc_pose(id: int,stamp: int,data: PackedByteArray,supported: bool,
 	climbers[id].accept_grip_strain(strain,stamp)
 
 @rpc("authority","call_local","unreliable_ordered")
-func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool) -> void:
+func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool,lead: Vector3 = Vector3.INF,hanging: bool = false,mode: int = Climber.GRIP_SOFT,end: Vector3 = Vector3.INF) -> void:
 	if id!=dev_npc_cid or limb<0 or limb>=4:return
 	var c: Climber=climbers.get(target)
 	if c==null or c.owner_peer!=me() or c.state!=Climber.State.LIVE:return
@@ -2468,7 +2487,9 @@ func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vect
 		_pulls[target].erase(key);c.remote_pulls.erase(key)
 	elif c.bodies.has(piece) and offset.is_finite() and force.is_finite():
 		if climbers.has(id):climbers[id].set_remote_grip(limb,c,piece)
-		_pulls[target][key]={"piece":piece,"offset":offset,"force":force.limit_length(Feel.get_k("pull_cap")*c.total_mass*9.8),"supported":supported,"directly_supported":supported,"time":_now}
+		_pulls[target][key]={"piece":piece,"offset":offset,"force":force.limit_length(Feel.get_k("pull_cap")*c.total_mass*9.8),"supported":supported,"directly_supported":supported,"time":_now,"hanging":hanging,"mode":clampi(mode,Climber.GRIP_TIGHT,Climber.GRIP_IDLE)}
+		if end.is_finite():_pulls[target][key]["end"]=end
+		if lead.is_finite():_pulls[target][key]["lead"]=lead
 	c.remote_grabbed=_pulls[target].size()
 
 func _clear_dev_npc() -> void:
@@ -2630,6 +2651,18 @@ func _on_xp_achievement(pid: int, title: String, amount: int) -> void:
 func _rpc_xp_notice(pid: int, title: String, amount: int) -> void:
 	if int(roster_entry(pid).get("peer",-1))!=me() or amount<=0: return
 	xp_achievement.emit(title,amount,player_name(pid))
+
+## The held climber's machine answers a grip (Climber.accept_hold).
+@rpc("any_peer", "call_remote", "unreliable")
+func _rpc_hold(cid: int, limb: int, holder_id: int, force: Vector3, lead: Vector3, hanging: bool, following: bool, strain: float) -> void:
+	var c: Climber = climbers.get(cid)
+	var held: Climber = climbers.get(holder_id)
+	if c == null or held == null or c.owner_peer != me() or c.state != Climber.State.LIVE or held.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= c.limbs.size():
+		return
+	if c.limbs[limb].grab_climber != held or not force.is_finite() or not is_finite(strain):
+		return
+	c.accept_hold(limb, {"force": force.limit_length(Feel.get_k("pull_cap") * c.total_mass * 9.8), "lead": lead, "hanging": hanging, "following": following, "strain": maxf(0.0, strain)})
+
 
 @rpc("any_peer","call_remote","unreliable")
 func _rpc_grip_strain(cid: int,seq: int,data: PackedByteArray) -> void:

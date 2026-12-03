@@ -46,7 +46,10 @@ func enqueue(kind: String,data: Dictionary,reliable:=false) -> void:
  packets.append({"at":now+maxf(0,one_way+rng.randf_range(-jitter,jitter)),"kind":kind,"data":data.duplicate(true)})
 func load_from(source: Climber,limb: int,connected: bool) -> void:
  var grip: Dictionary=source.limbs[limb]
- enqueue("load",{"key":Vector2i(source.climber_id,limb),"piece":grip.grab_piece,"offset":grip.contact_offset,"force":grip.contact_force,"supported":source.grounded_locally(),"directly_supported":source.touches_solid(),"connected":connected},not connected)
+ enqueue("load",{"key":Vector2i(source.climber_id,limb),"piece":grip.grab_piece,"offset":grip.contact_offset,"force":grip.contact_force,"lead":grip.contact_lead,"hanging":grip.load_hanging,"mode":grip.load_mode,"end":grip.end_offset,"supported":source.grounded_locally(),"directly_supported":source.touches_solid(),"connected":connected},not connected)
+func hold_from(limb: int,from_id: int,word: Dictionary) -> void:
+ var data:=word.duplicate();data["limb"]=limb;data["from"]=from_id
+ enqueue("hold_in",data)
 func _physics_process(dt: float) -> void:
  if stopped or not is_instance_valid(actor):return
  now+=dt/maxf(.001,Engine.time_scale)
@@ -83,10 +86,14 @@ func _physics_process(dt: float) -> void:
    if not is_instance_valid(c) or c.removed:continue
    _ensure_mirror(c)
    enqueue("mirror",{"id":id,"pose":Wire.pack(c.pose()),"support":c.touches_solid(),"frozen":c.state==Climber.State.FROZEN,"stamp":now})
+  for key in actor.hold_out:
+   var word: Dictionary=actor.hold_out[key].duplicate()
+   word["target"]=key.x;word["limb"]=key.y
+   enqueue("hold",word)
   for limb in outgoing.keys():
    var grip: Dictionary=actor.limbs[limb]
    if is_instance_valid(grip.grab_climber):
-    enqueue("force",{"target":grip.grab_climber.climber_id,"limb":limb,"piece":grip.grab_piece,"offset":grip.contact_offset,"force":grip.contact_force,"supported":actor.grounded_locally(),"connected":true})
+    enqueue("force",{"target":grip.grab_climber.climber_id,"limb":limb,"piece":grip.grab_piece,"offset":grip.contact_offset,"force":grip.contact_force,"lead":grip.contact_lead,"hanging":grip.load_hanging,"mode":grip.load_mode,"end":grip.end_offset,"supported":actor.grounded_locally(),"connected":true})
  scene_time+=dt
  if scene_time>=.5:
   scene_time=0;_sync_terrain(game.world)
@@ -119,10 +126,23 @@ func _deliver(kind: String,data: Dictionary) -> void:
     var source: Climber=mirrors[data.key.x]
     source.set_remote_grip(data.key.y,actor,data.piece)
    data.time=now;incoming[data.key]=data
+  "hold":
+   # The NPC's word on a host climber's grip on it (Game._rpc_hold's path).
+   var gripper: Climber=game.climbers.get(data.target)
+   if gripper==null or gripper.state!=Climber.State.LIVE or data.limb<0 or data.limb>=gripper.limbs.size():return
+   var held=gripper.limbs[data.limb].grab_climber
+   if not is_instance_valid(held) or held.climber_id!=cid:return
+   gripper.accept_hold(data.limb,data)
+  "hold_in":
+   # A host climber's word on the NPC's grip on it.
+   if data.limb<0 or data.limb>=actor.limbs.size():return
+   var mine=actor.limbs[data.limb].grab_climber
+   if not is_instance_valid(mine) or mine.climber_id!=int(data.from):return
+   actor.accept_hold(data.limb,data)
   "force":
    if int(data.sequence)<=int(force_sequence.get(data.limb,-1)):return
    force_sequence[data.limb]=data.sequence
-   game._rpc_dev_npc_force.rpc(cid,data.target,data.limb,data.piece,data.offset,data.force,data.supported,data.connected)
+   game._rpc_dev_npc_force.rpc(cid,data.target,data.limb,data.piece,data.offset,data.force,data.supported,data.connected,data.get("lead",Vector3.INF),data.get("hanging",false),data.get("mode",Climber.GRIP_SOFT),data.get("end",Vector3.INF))
 func _ensure_mirror(source: Climber) -> void:
  if mirrors.has(source.climber_id):return
  var copy:=Climber.new();copy.climber_id=source.climber_id;copy.owner_peer=source.owner_peer

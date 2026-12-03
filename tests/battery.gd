@@ -1886,7 +1886,7 @@ func _run_wrestling() -> void:
 		c._physics_process(1.0 / 120)
 	t("player contact: a sustained shove can peel the opponent off their footing", c.limbs[2].grab_other == null and attacker.limbs[0].grab_climber == c, "foot free %s, contact load %.1f N" % [c.limbs[2].grab_other == null, attacker.limbs[0].contact_force.length()])
 	target.global_position = original + Vector3.RIGHT * 0.54
-	for tick in 24:
+	for tick in 240:  # (the strain is what the grip really pulls with, the cap at most: a second and a bit at the cap, 12-02)
 		if attacker.limbs[0].grab_other == null:
 			break
 		attacker._tick_live_contact(0, 1.0 / 120)
@@ -4869,7 +4869,7 @@ func _run_springgrapple() -> void:
 	hand.global_position=body.global_position;Climber.sync_server(hand)
 	c.attach(1,body)
 	body.linear_velocity=Vector3(100,0,0)
-	for tick in 30:
+	for tick in 240:  # (the strain is what the grip really pulls with, the cap at most: a second and a bit at the cap, 12-02)
 		if grip.grab_other==null:break
 		c._tick_live_contact(1,1.0/120)
 	t("spring grip: sustained load breaks contact without overstretch",grip.grab_other==null)
@@ -5031,10 +5031,7 @@ func _dev_npc_profile(latency: float,jitter: float,loss: float,neutral:=false) -
 	for piece: RigidBody3D in player.bodies.values():
 		piece.global_position+=offset;piece.linear_velocity=Vector3.ZERO;piece.angular_velocity=Vector3.ZERO;Climber.sync_server(piece)
 	if neutral:await frames(90)  # Let the placement reach both owners before catching.
-	player.attach(1,visible.bodies.hand_l)
-	if neutral:
-		var at: Vector3=player.bodies.hand_r.global_position+Vector3(.06,0,0)
-		player.limbs[1].end_offset=player.bodies.hand_r.to_local(at);player.limbs[1].contact_offset=visible.bodies.hand_l.to_local(at);player.limbs[1].last_anchor=at
+	player.attach(1,visible.bodies.hand_l)  # (the tie is at the hand's own middle: Climber.attach, 12-02)
 	var peak_gap:=0.0
 	var peak_spin:=0.0
 	var release_count:=0
@@ -5154,9 +5151,7 @@ func _run_contactjitter() -> void:
 				var shift:=Vector3(left-right-.001,target.global_position.y-hand.global_position.y,0)
 				for body: RigidBody3D in a.bodies.values():body.global_position+=shift;Climber.sync_server(body)
 				# An edge contact, not coincident hand centres or an overlapping whole-body teleport.
-				a.attach(1,target)
-				var contact:=Vector3(left,hand.global_position.y,0)
-				a.limbs[1].end_offset=hand.to_local(contact);a.limbs[1].contact_offset=target.to_local(contact);a.limbs[1].last_anchor=contact
+				a.attach(1,target)  # (the tie is at the hand's own middle: Climber.attach, 12-02)
 				var origin:=target.global_position
 				var peak:=0.0;var flips:=0;var prev:=0.0;var gap_peak:=0.0;var lost:=false
 				for tick in 480:

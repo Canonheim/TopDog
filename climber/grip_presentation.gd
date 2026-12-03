@@ -25,11 +25,16 @@ func draw(dt: float) -> void:
    var info: Dictionary=actor.visual_grips[i]
    other=info.body if is_instance_valid(info.body) else null
    end_offset=info.end;contact_offset=info.contact
-  if not is_instance_valid(other) or Climber.climber_of(other)==null:continue
+  if not is_instance_valid(other):continue
+  var rival:=Climber.climber_of(other)
+  # Only a hold on a LIVE climber is closed up (Parker 12-02: "the feet when attaching to any part of the
+  # tower were weirdly teleporting around and through the tower"). A hold on the frozen tower is a weld
+  # made where the foot is, with no offsets of its own: this read the last live grip's (or none: the two
+  # pieces' centres) and drew the foot up to 0.3 m into the tower.
+  if rival==null or rival.state==Climber.State.FROZEN:continue
   var end: RigidBody3D=actor.bodies[l.def.end]
   var gap: Vector3=other.to_global(contact_offset)-end.to_global(end_offset)
   # Both ends of an end-to-end reciprocal hold meet at the same midpoint.
-  var rival:=Climber.climber_of(other)
   var reciprocal:=false
   for grip in rival.limbs:
    if grip.grab_other==end and rival.bodies.get(grip.def.end)==other:reciprocal=true

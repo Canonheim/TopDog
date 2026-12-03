@@ -106,6 +106,7 @@ var presentation: Node
 var reset_charge := 0.0
 var visual_grips := {}
 var remote_grip_targets := {}  # Logical outgoing edges from remote grip notifications.
+var remote_grip_extra := {}  # limb -> the [my piece, its piece] pairs my holding limb passes through there (set_remote_grip)
 var joints := {}  # joint name -> Dictionary
 var limbs: Array = []  # per limb: Dictionary (see _build_limbs)
 var total_mass := 0.0
@@ -136,7 +137,6 @@ var _neutral_angles := {}
 var _buttons_down := [false, false, false, false]
 var _gravity_scale := -1.0
 var _root: Node3D
-var strain_overlay: Node2D
 var remote_strain := PackedByteArray()
 var remote_strain_at := -1.0
 var remote_strain_seq := -1
@@ -505,6 +505,14 @@ func _build_limbs() -> void:
 			"grab": RID(),  # pin joint RID while stuck
 			"grab_other": null,  # the body stuck to
 			"live_anchor": null,
+			"live_joint": RID(),  # the spring joint of a grip on a live climber (_tick_live_contact)
+			"contact_lead": Vector3.ZERO,  # online: the point this grip's pull leads the held piece to
+			"load_force": Vector3.ZERO, "load_speed": Vector3.ZERO,  # online: the smoothed pull, and the held point's smoothed speed
+			"load_hanging": false,  # online: this body hangs by this grip (its weight is on what it holds)
+			"mode": -1, "mode_time": 0.0, "load_mode": GRIP_SOFT,  # how the grip is held (GRIP_*), and what is sent
+			"hold": {},  # online: the held one's last word on this grip (accept_hold)
+			"contact_age": 0.0, "built_end": Vector3.ZERO, "built_contact": Vector3.ZERO,
+			"grab_extra": [],  # [my piece, its piece] pairs this grip lets pass through each other (attach)
 			"grab_climber": null,  # its climber, if it is one
 			"grab_piece": "",
 			"end_offset": Vector3.ZERO, "contact_offset": Vector3.ZERO, "last_anchor": Vector3.ZERO,
@@ -681,10 +689,6 @@ static func _make_disc(tex: Texture2D, disc := true) -> Texture2D:
 
 func _process(_delta: float) -> void:
 	if removed:return
-	if strain_overlay == null and not bodies.is_empty() and DisplayServer.get_name() != "headless":
-		strain_overlay = preload("res://climber/grip_strain_overlay.gd").new()
-		strain_overlay.actor = self
-		add_child(strain_overlay)
 	if growing():
 		return
 	_draw_wrists()
@@ -767,12 +771,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_impact_guard = maxf(0, _impact_guard - delta)
 	_tick_torn(delta)
-	for load_info: Dictionary in remote_pulls.values():
-		var piece: RigidBody3D = bodies.get(load_info.piece)
-		if piece != null:
-			var force: Vector3 = load_info.force
-			piece.apply_force(force, piece.global_basis * (load_info.offset as Vector3))
-			_incoming_pull = maxf(_incoming_pull, force.length() * (1.0 if load_info.get("directly_supported", false) else 0.2))
+	for load_key in remote_pulls:
+		_tick_incoming(load_key, remote_pulls[load_key], delta)
 	_forget_dead_holds()
 	_tick_slip(delta)
 	if knockout_left > 0:
@@ -1325,6 +1325,8 @@ func _forget_dead_holds() -> void:
 			if (l.grab as RID).is_valid():
 				PhysicsServer3D.free_rid(l.grab)
 			l.grab = RID()
+			_free_live_spring(l)
+			l.grab_extra = []
 			if is_instance_valid(l.live_anchor): l.live_anchor.queue_free()
 			l.live_anchor = null
 			l.grab_other = null
@@ -1410,7 +1412,43 @@ func _grab_candidates(i: int, hits: Array) -> void:
 		attach(i, best)
 
 
-## Live grips exchange spring forces; only sustained strain or overstretch peels them.
+## A LIVE GRIP IS A SPRING JOINT (Parker 12-02, playing online: "the location of our limbs was still sliding a
+## decent amount, instead of being better attached"; "a large amount of shaking back and forth, even with no
+## inputs from us ... it seems like some kind of physics bug").
+##
+## It was a force this script put on the hand each tick, divided down so a 0.4 kg hand could take it: it came
+## out five times softer than its number (a hanging player sat 6-11 cm off the grip). Now the hand is tied to
+## the held piece by a spring JOINT, solved with the body's own joints, as stiff as it says (4 mm under the
+## same load). This tick measures it (for the strain that peels a grip) and softens it at the force cap.
+##
+## ONLINE the held climber is a puppet, a moment behind its own machine (the stream's delay), and anything
+## sent back arrives later still. A stiff tie answered late shakes: a player hanging from another's foot
+## whipped it to and fro, harder each time, until the grip tore after 1-4 s with nobody steering
+## (tests/grapple_shake_probe). So whose machine holds what depends on who hangs by the grip:
+##  - TIGHT: I hang by it (nothing else holds me up). My end follows the held piece, tight, here: my weight is
+##    carried on my own machine. There, the held piece carries my mass at once (_carry); only what is left of
+##    my pull crosses, smoothed.
+##  - LED: the held one hangs by my grip (I caught it). The same, the other way round: ITS piece follows my
+##    hand on its machine (_tick_follow), my hand carries its mass here.
+##  - SOFT: both of us stand on something. Nobody's weight is on the grip: a soft, well damped tether on EACH
+##    machine (my hand to its piece here, its piece to my hand there), and nothing sent across. (A pull sent
+##    across and answered late was only ever kept quiet by heavy friction in the held limb.)
+##  - LOCAL: both climbers are on this machine. One solver, no delay: tight.
+## The grip's owner decides which, and says so with every pull it sends.
+const GRIP_LOCAL := 0
+const GRIP_TIGHT := 1
+const GRIP_SOFT := 2
+const GRIP_LED := 3
+const GRIP_IDLE := 4  # (only ever sent: this grip borrows its pair's tie, the held one has nothing to do for it)
+const GRIP_SWITCH_S := 0.25  # a change of who hangs has to last this long to change the grip
+const HOLD_FRESH_S := 0.5  # how long the held one's last word stands
+const FOLLOW_REEL := 0.3  # m/s: a caught piece is drawn in to where the grip was made
+## A tie that pulls on a light hand or foot simulated on this machine, off its middle (the hand a local player
+## holds; my own hand when another machine's hand caught it), is this much softer: at full stiffness it spins
+## the little piece instead of holding it.
+const END_ON_END := 0.3
+
+
 func _tick_live_contact(i: int, dt: float) -> void:
 	var l: Dictionary = limbs[i]
 	var other: RigidBody3D = l.grab_other
@@ -1420,60 +1458,370 @@ func _tick_live_contact(i: int, dt: float) -> void:
 		attach(i, other)
 		return
 	var end: RigidBody3D = bodies[l.def.end]
-	var point := other.to_global(l.contact_offset)
-	var lever := point - other.global_position
-	var speed := other.linear_velocity + other.angular_velocity.cross(lever)
-	if rival.state == State.PUPPET:
-		speed = (point - (l.last_anchor as Vector3)) / dt
-	l.last_anchor = point
-	var hand_lever := end.global_basis * (l.end_offset as Vector3)
-	var hand_speed := end.linear_velocity + end.angular_velocity.cross(hand_lever)
-	var gap := point - (end.global_position + hand_lever)
+	var mode := _grip_mode(l, rival, dt)
+	var held_back := _pair_held_back(l, end, other, rival)
+	var borrowed := (l.end_offset as Vector3) != Vector3.ZERO  # (the pair's tie is the other grip's: attach)
+	if borrowed and (not held_back or mode == GRIP_TIGHT):
+		# The other grip of the pair is gone (or I hang by this one now): this one holds, through my own middle.
+		l.end_offset = Vector3.ZERO
+		l.contact_offset = other.to_local(end.global_position)
+		borrowed = false
+	if l.end_offset != l.built_end or l.contact_offset != l.built_contact:
+		# (the tie was moved: the joint goes where the grip now says it is)
+		_free_live_spring(l)
+		l.live_joint = _make_live_spring(end, l.end_offset, other, l.contact_offset)
+		l.built_end = l.end_offset
+		l.built_contact = l.contact_offset
 	var weight := total_mass * 9.8
-	l.contact_age = float(l.get("contact_age",0.0)) + dt
-	var ramp := clampf(float(l.contact_age) / maxf(dt,Feel.get_k("grapple_catch_ramp")),0.0,1.0)
-	var pair_grips:=1
-	for grip in rival.limbs:
-		if grip.grab_other==end and rival.bodies[grip.def.end]==other:pair_grips=2
-	for remote_limb in rival.remote_grip_targets:
-		if rival.remote_grip_targets[remote_limb]==self and rival.bodies[rival.limbs[remote_limb].def.end]==other and rival.remote_grip_pieces.get(remote_limb,"")==l.def.end:pair_grips=2
-	# The same pair of endpoints needs one spring budget, even if both players grip.
-	var stiffness := weight * Feel.get_k("grapple_stiffness") * ramp / pair_grips
-	var damping := (2.4 if pair_grips>1 else 1.6) * sqrt(stiffness * end.mass)
-	# Both simulated bodies respond to the spring. Include both masses and the
-	# spring's next-step displacement to prevent alternating corrective impulses.
-	var inverse_mass := 1.0 / end.mass
-	if rival.state == State.LIVE: inverse_mass += 1.0 / other.mass
-	var demand := gap * stiffness + (speed - hand_speed) * damping
-	# Solve both planar axes together. Off-centre forces rotate a light hand;
-	# using only mass along this tick's demand misses the cross-axis response.
-	var xx:=inverse_mass;var yy:=inverse_mass;var xy:=0.0
-	var hand_state:=PhysicsServer3D.body_get_direct_state(end.get_rid())
-	if hand_state!=null:
-		var inertia: float=hand_state.inverse_inertia.z
-		xx+=hand_lever.y*hand_lever.y*inertia;yy+=hand_lever.x*hand_lever.x*inertia;xy-=hand_lever.x*hand_lever.y*inertia
-	if rival.state==State.LIVE:
-		var other_state:=PhysicsServer3D.body_get_direct_state(other.get_rid())
-		if other_state!=null:
-			var inertia: float=other_state.inverse_inertia.z
-			xx+=lever.y*lever.y*inertia;yy+=lever.x*lever.x*inertia;xy-=lever.x*lever.y*inertia
-	var step:=damping*dt+stiffness*dt*dt
-	var ax:=1.0+step*xx;var ay:=1.0+step*yy;var cross_term:=step*xy
-	var determinant:=ax*ay-cross_term*cross_term
-	var force:=Vector3((ay*demand.x-cross_term*demand.y)/determinant,(ax*demand.y-cross_term*demand.x)/determinant,0)
-	var ratio := force.length() / (weight * 2.0)
+	l.contact_age = float(l.contact_age) + dt
+	var ramp := clampf(float(l.contact_age) / maxf(dt, Feel.get_k("grapple_catch_ramp")), 0.0, 1.0)
+	var tight := mode == GRIP_LOCAL or mode == GRIP_TIGHT
+	var stiffness := weight * ramp * Feel.get_k("grapple_stiffness" if tight else "grapple_soft_stiffness")
+	var damping := stiffness * Feel.get_k("grapple_damping" if tight else "grapple_soft_damping")
+	if mode == GRIP_LOCAL and _is_end(str(l.grab_piece)):
+		stiffness *= END_ON_END  # (the held piece is a light hand or foot simulated here: see END_ON_END)
+		damping *= END_ON_END
+	if mode == GRIP_LED or borrowed:
+		stiffness = 0.0
+		damping = 0.0
+	elif mode != GRIP_TIGHT and held_back:
+		stiffness *= 0.5  # (both closed at once, each through its own middle: one spring's worth between them)
+		damping *= 0.5
+	var m := _measure_link(l, end, l.end_offset, other, l.contact_offset, rival.state == State.PUPPET, stiffness, damping, dt)
+	var force: Vector3 = m.force  # (on my end)
+	var gap: Vector3 = m.gap
+	# THE CAP: past it the joint is softened to pull exactly the cap, so a snap (a jump in the stream, a
+	# body flung past, two bodies shoved apart by their own collisions) is a firm tug, never a launch.
+	var cap := weight * Feel.get_k("grapple_force_cap")
+	var soften := minf(1.0, cap / maxf(force.length(), 0.001))
+	_set_live_spring(l.live_joint, stiffness * soften, damping * soften)
+	force *= soften
+	# THE STRAIN is what the grip really pulls with (the cap at most): a stiff joint a few centimetres
+	# off would read as many body weights, and a pile of bodies jostling would shed every grip in it.
+	var strain_force := force.length()
+	var stretch := Feel.get_k("grapple_max_stretch")
+	if mode == GRIP_LED:
+		# (the joint is on the held one's machine: what it measures there comes with its holds; and my view
+		# of the gap is a stream's delay late, so a fast pair is not a torn grip)
+		strain_force = float(l.hold.get("strain", 0.0)) if _hold_fresh(l) else 0.0
+		stretch *= 2.0
+	var ratio := strain_force / (weight * 2.0)
 	l.strain_time = maxf(0, float(l.strain_time) + dt * (ratio - Feel.get_k("grapple_strain_ratio")))
-	if l.strain_time > Feel.get_k("grapple_strain_limit") or gap.length() > Feel.get_k("grapple_max_stretch"):
+	if l.strain_time > Feel.get_k("grapple_strain_limit") or gap.length() > stretch:
 		l.peeled_from = rival.get_instance_id()
 		release(i)
 		l.regrip = Feel.get_k("grapple_regrip")
 		return
-	force = force.limit_length(weight * Feel.get_k("grapple_force_cap"))
-	end.apply_force(force, hand_lever)
-	l.contact_force = -force
-	if rival.state == State.LIVE:
-		other.apply_force(-force, lever)
+	l.load_mode = GRIP_IDLE if borrowed else mode
+	if mode == GRIP_LOCAL:
+		l.contact_force = -force
 		rival._incoming_pull = maxf(rival._incoming_pull, force.length() * (1.0 if touches_solid() else 0.2))
+		return
+	_send_link(l, -force, m, rival, mode == GRIP_TIGHT, mode != GRIP_TIGHT, dt)
+	var led_key := Vector2i(rival.climber_id, -1 - i)
+	if mode == GRIP_LED and _hold_fresh(l) and bool(l.hold.get("following", false)):
+		# The held one follows my hand on its machine: here my hand carries its mass, and takes what is
+		# left of its pull.
+		if not _carried.has(led_key):
+			_carry(led_key, l.def.end, rival.total_mass)
+			_share_carried(rival.climber_id, rival.total_mass * Feel.get_k("grapple_carried_mass"))
+		set_carried_hanging(led_key, bool(l.hold.get("hanging", false)))
+		_apply_led_pull(end, m.at - end.global_position, l.hold.get("force", Vector3.ZERO), l.hold.get("lead", Vector3.INF))
+	elif _carried.has(led_key):
+		_drop_carried(led_key)
+		_share_carried(rival.climber_id, rival.total_mass * Feel.get_k("grapple_carried_mass"))
+
+
+## Who hangs by this grip decides how it is held (see above). A change has to last GRIP_SWITCH_S.
+func _grip_mode(l: Dictionary, rival: Climber, dt: float) -> int:
+	if rival.state != State.PUPPET:
+		l.mode = GRIP_LOCAL
+		return GRIP_LOCAL
+	var me_hangs := not _anchored_without(rival)
+	var rival_hangs: bool = bool(l.hold.get("hanging", false)) if _hold_fresh(l) else not rival.puppet_on_support
+	l.load_hanging = me_hangs
+	var want := GRIP_SOFT
+	if me_hangs and (not rival_hangs or climber_id < rival.climber_id):
+		want = GRIP_TIGHT
+	elif rival_hangs:
+		want = GRIP_LED  # (it hangs and I don't; or we both do, and the lower id is the one that follows)
+	if int(l.mode) < 0 or int(l.mode) == GRIP_LOCAL:
+		l.mode = want
+		l.mode_time = 0.0
+	elif want != int(l.mode):
+		l.mode_time = float(l.mode_time) + dt
+		if float(l.mode_time) >= GRIP_SWITCH_S:
+			l.mode = want
+			l.mode_time = 0.0
+			l.contact_age = 0.0  # (the joint comes in over the catch ramp again)
+			l.load_force = Vector3.ZERO
+	else:
+		l.mode_time = 0.0
+	return int(l.mode)
+
+
+## Something other than `rival` holds me up: the arena or the tower under me, or another climber who stands
+## on them (one step along the grips; a longer chain reads as hanging).
+func _anchored_without(rival: Climber) -> bool:
+	if touches_solid() or float_mode or scramble:
+		return true
+	for l in limbs:
+		var c = l.grab_climber
+		if l.grab_other != null and c != null and is_instance_valid(c) and c != rival and c.touches_solid():
+			return true
+	for holder in held_by:
+		if is_instance_valid(holder) and holder != rival and holder.touches_solid():
+			return true
+	for key in remote_pulls:
+		if key is Vector2i and (rival == null or key.x != rival.climber_id) and bool(remote_pulls[key].get("directly_supported", false)):
+			return true
+	return false
+
+
+func _hold_fresh(l: Dictionary) -> bool:
+	return l.hold.has("at") and live_time - float(l.hold.at) < HOLD_FRESH_S
+
+
+## The held one's word on a grip of mine (online, from its machine): whether it hangs by it, and, where its
+## piece follows my hand there (LED), what is left of its pull and what its joint measures.
+func accept_hold(limb: int, sample: Dictionary) -> void:
+	if limb < 0 or limb >= limbs.size():
+		return
+	sample["at"] = live_time
+	limbs[limb].hold = sample
+
+
+## The rival holds this same pair of ends back (hand in hand, both gripping).
+func _pair_held_back(l: Dictionary, end: RigidBody3D, other: RigidBody3D, rival: Climber) -> bool:
+	for grip in rival.limbs:
+		if grip.grab_other == end and rival.bodies[grip.def.end] == other:
+			return true
+	for remote_limb in rival.remote_grip_targets:
+		if rival.remote_grip_targets[remote_limb] == self and rival.bodies[rival.limbs[remote_limb].def.end] == other and rival.remote_grip_pieces.get(remote_limb, "") == l.def.end:
+			return true
+	return false
+
+
+## One spring tie, measured: `mine` at `mine_off` to `theirs` at `their_off` (each in its body's own space).
+## `st` keeps its state between ticks (a limb, or a follow entry). A puppet's speed is read off its motion.
+func _measure_link(st: Dictionary, mine: RigidBody3D, mine_off: Vector3, theirs: RigidBody3D, their_off: Vector3, puppet: bool, stiffness: float, damping: float, dt: float) -> Dictionary:
+	var point := theirs.to_global(their_off)
+	var lever := point - theirs.global_position
+	var speed := theirs.linear_velocity + theirs.angular_velocity.cross(lever)
+	if puppet:
+		speed = (point - (st.last_anchor as Vector3)) / dt
+	st.last_anchor = point
+	var arm := mine.global_basis * mine_off
+	var mine_speed := mine.linear_velocity + mine.angular_velocity.cross(arm)
+	var gap := point - (mine.global_position + arm)
+	return {"gap": gap, "force": gap * stiffness + (speed - mine_speed) * damping, "point": point, "speed": speed, "at": mine.global_position + arm}
+
+
+## What crosses to the other machine for one tie: `pull` is its pull on the other's piece, now.
+func _send_link(st: Dictionary, pull: Vector3, m: Dictionary, rival: Climber, carried_there: bool, silent: bool, dt: float) -> void:
+	if silent:
+		st.load_force = Vector3.ZERO
+		st.contact_force = Vector3.ZERO
+		st.contact_lead = m.point
+		return
+	var smooth := Feel.get_k("grapple_load_smooth")
+	var blend := 1.0 if smooth <= 0.0 else 1.0 - exp(-dt / smooth)
+	if carried_there:
+		# WHAT ITS OWN MACHINE ALREADY HAS IS NOT SENT: there the other's piece carries this body's mass at
+		# once (_carry: its weight while this body hangs by the tie, and what it takes to move it along).
+		# Only the rest crosses, smoothed: a pull by hand, a body braced against something.
+		var before: Vector3 = st.load_speed
+		st.load_speed = before.lerp(m.speed, blend)
+		var carried := total_mass * Feel.get_k("grapple_carried_mass") / maxf(1.0, float(_tight_links(rival)))
+		var along := ((st.load_speed as Vector3) - before) / dt  # (the held point's smoothed acceleration)
+		var hanging := 1.0 if bool(st.load_hanging) else 0.0
+		pull -= Vector3(0.0, -carried * 9.8 * Feel.climber_gravity(true) * hanging, 0.0) - along * carried
+		pull *= Feel.get_k("grapple_load_gain")
+	st.load_force = (st.load_force as Vector3).lerp(pull, blend)
+	st.contact_force = st.load_force
+	# (and the point the pull leads to: as far along it as this body's middle is from the tie)
+	var com := centre_of_mass()
+	var at: Vector3 = m.at
+	var reach := maxf(0.5, Vector2(com.x - at.x, com.y - at.y).length())
+	var aim: Vector3 = st.contact_force
+	st.contact_lead = (m.point as Vector3) + aim.normalized() * reach if aim.length() > 0.001 else m.point
+
+
+## The ties to `rival` that carry me (my tight grips on it, and my pieces that follow its hands).
+func _tight_links(rival: Climber) -> int:
+	var n := 0
+	for l in limbs:
+		if l.grab_other != null and l.grab_climber == rival and int(l.mode) == GRIP_TIGHT:
+			n += 1
+	for key: Vector2i in _carried:
+		if key.x == rival.climber_id and bool(_carried[key].get("follow", false)) and bool(_carried[key].get("tight", false)):
+			n += 1
+	return n
+
+
+## A grip of my own already ties me to `source` the way its grip on my piece asks: a tight one of mine
+## anywhere on it (I hang by that), or, for the soft tether, mine on the same two pieces (hand in hand).
+func _ties_same_pair(key: Vector2i, info: Dictionary, source: Climber, tight: bool) -> bool:
+	var its_end: RigidBody3D = source.bodies.get(source.limbs[key.y].def.end)
+	for l in limbs:
+		if l.grab_other == null or l.grab_climber != source:
+			continue
+		if tight and int(l.mode) == GRIP_TIGHT:
+			return true
+		if not tight and l.grab_other == its_end and str(l.def.end) == str(info.piece) and (l.end_offset as Vector3) == Vector3.ZERO:
+			return true  # (and mine is the pair's own tie, not one that borrows the other's: attach)
+	return false
+
+
+## A pull from another machine on one of my pieces, aimed at the point it leads to (see _tick_incoming).
+func _apply_led_pull(piece: RigidBody3D, arm: Vector3, pull: Vector3, lead: Vector3) -> void:
+	if pull.length() < 0.001:
+		return
+	if lead.is_finite() and Feel.get_k("grapple_load_lead") > 0.0:
+		var to := lead - (piece.global_position + arm)
+		to.z = 0.0
+		if to.length() > 0.05:
+			pull = to.normalized() * pull.length()
+	piece.apply_force(pull, arm)
+
+
+## ANOTHER MACHINE'S GRIP ON ONE OF MY PIECES, each tick: its pull, and my half of how it is held.
+func _tick_incoming(key, info: Dictionary, dt: float) -> void:
+	var piece: RigidBody3D = bodies.get(info.piece)
+	if piece == null:
+		return
+	var arm: Vector3 = piece.global_basis * (info.offset as Vector3)
+	var source: Climber = incoming_grip_from.get(key) if key is Vector2i else null
+	if is_instance_valid(source) and not source.removed:
+		var mode := int(info.get("mode", GRIP_SOFT))
+		var out := {"hanging": not _anchored_without(source), "following": false, "force": Vector3.ZERO, "lead": Vector3.INF, "strain": 0.0}
+		var share := source.total_mass * Feel.get_k("grapple_carried_mass")
+		if mode == GRIP_TIGHT:
+			# It hangs by its grip and follows my piece on its machine: my piece carries its mass.
+			if not _carried.has(key) or bool(_carried[key].get("follow", false)):
+				_carry(key, info.piece, share)
+				_share_carried(source.climber_id, share)
+			set_carried_hanging(key, bool(info.get("hanging", false)))
+		elif (mode == GRIP_LED or mode == GRIP_SOFT) and info.has("end") and key.y >= 0 and key.y < source.limbs.size() and not _ties_same_pair(key, info, source, mode == GRIP_LED) and live_time >= float(_follow_block.get(key, 0.0)):
+			_tick_follow(key, info, piece, source, out, mode == GRIP_LED, dt)
+		elif _carried.has(key):
+			_drop_carried(key)
+			_share_carried(source.climber_id, share)
+		hold_out[key] = out
+	# THE PULL LEADS TO A POINT, NOT ALONG A LINE. The other machine worked it out from where this piece was
+	# a moment ago; kept as a fixed direction it lags this body's own swing and feeds it. It comes with the
+	# point it leads to (the puller's own middle, for a hanging player) and is aimed there from where this
+	# piece is NOW: a rope tied to a point, which steadies a swing.
+	var force: Vector3 = info.force
+	_apply_led_pull(piece, arm, force, info.get("lead", Vector3.INF))
+	_incoming_pull = maxf(_incoming_pull, force.length() * (1.0 if info.get("directly_supported", false) else 0.2))
+
+
+## THE CAUGHT ONE FOLLOWS (LED, the held one's half): I hang by another machine's grip on my piece, so my
+## piece is tied tight to its hand HERE, where my weight is. What is left of my pull goes back with my holds.
+func _tick_follow(key: Vector2i, info: Dictionary, piece: RigidBody3D, source: Climber, out: Dictionary, tight: bool, dt: float) -> void:
+	var hand: RigidBody3D = source.bodies.get(source.limbs[key.y].def.end)
+	if hand == null:
+		return
+	var e: Dictionary = _carried.get(key, {})
+	if e.is_empty() or not bool(e.get("follow", false)):
+		_drop_carried(key)
+		# (tied where the hand is on my piece NOW: the grip was made a stream's delay ago, and I have fallen
+		# a little since; taking that up at once would read as a tear)
+		var here: Vector3 = piece.to_local(hand.to_global(info.end))
+		e = {"body": null, "joint": _make_live_spring(piece, here, hand, info.end), "piece": str(info.piece), "follow": true, "off": here, "built": here,
+			"last_anchor": hand.to_global(info.end), "contact_age": 0.0, "load_force": Vector3.ZERO, "load_speed": Vector3.ZERO,
+			"contact_force": Vector3.ZERO, "contact_lead": Vector3.ZERO, "load_hanging": false, "tight": tight}
+		_carried[key] = e
+		_share_carried(source.climber_id, source.total_mass * Feel.get_k("grapple_carried_mass"))
+	e.contact_age = float(e.contact_age) + dt
+	# (and reeled in to where the grip was made, FOLLOW_REEL m/s: both machines then draw the one contact)
+	e.off = (e.off as Vector3).move_toward(info.offset, FOLLOW_REEL * dt)
+	if (e.off as Vector3).distance_to(e.built) > 0.004:
+		PhysicsServer3D.free_rid(e.joint)
+		e.joint = _make_live_spring(piece, e.off, hand, info.end)
+		e.built = e.off
+	var ramp := clampf(float(e.contact_age) / maxf(dt, Feel.get_k("grapple_catch_ramp")), 0.0, 1.0)
+	var weight := total_mass * 9.8
+	var stiffness := weight * ramp * (Feel.get_k("grapple_stiffness") * (END_ON_END if _is_end(str(info.piece)) else 1.0) if tight else Feel.get_k("grapple_soft_stiffness"))
+	var damping := stiffness * Feel.get_k("grapple_damping" if tight else "grapple_soft_damping")
+	e.tight = tight
+	var m := _measure_link(e, piece, e.off, hand, info.end, true, stiffness, damping, dt)
+	var force: Vector3 = m.force
+	var soften := minf(1.0, weight * Feel.get_k("grapple_force_cap") / maxf(force.length(), 0.001))
+	_set_live_spring(e.joint, stiffness * soften, damping * soften)
+	if not tight:
+		return  # (SOFT: my half of the tether, and nothing to send)
+	e.load_hanging = bool(out.hanging)
+	_send_link(e, -force * soften, m, source, true, false, dt)
+	out.following = true
+	out.force = e.contact_force
+	out.lead = e.contact_lead
+	out.strain = (force * soften).length()
+
+
+## The limb `def`'s three pieces stop colliding with `target`'s body and limbs (but `end` with `held`, which
+## the grip itself looks after). NOT with its hands and feet: those still meet the holding arm, so the held
+## climber can catch the arm that holds it. Returns the pairs it made, for _end_pass_through.
+func _pass_through(def: Dictionary, end: RigidBody3D, held: Object, target: Climber) -> Array:
+	var made: Array = []
+	for mine_name in [def.end, def.lo, def.up]:
+		var mine: RigidBody3D = bodies.get(mine_name)
+		if mine == null:
+			continue
+		var has := mine.get_collision_exceptions()
+		for theirs: RigidBody3D in target.bodies.values():
+			if (mine == end and theirs == held) or theirs in has or _is_end(str(theirs.get_meta("piece", ""))):
+				continue
+			mine.add_collision_exception_with(theirs)
+			made.append([mine, theirs])
+	return made
+
+
+func _end_pass_through(pairs: Array) -> void:
+	for pair in pairs:
+		if is_instance_valid(pair[0]) and is_instance_valid(pair[1]):
+			(pair[0] as RigidBody3D).remove_collision_exception_with(pair[1])
+
+
+## The spring joint of a live tie: `end` at `end_offset` tied to `other` at `contact_offset` (each in its own
+## body's space), free to turn. Its stiffness is set each tick.
+func _make_live_spring(end: RigidBody3D, end_offset: Vector3, other: PhysicsBody3D, contact_offset: Vector3) -> RID:
+	# (On Jolt, a joint told to let its two bodies collide takes away every exception between them, both
+	# ways: see attach. What was excepted before the joint stays excepted: a reciprocal grip's, the other
+	# machine's (set_remote_grip), this grip's own when its joint is remade.)
+	var had := other in end.get_collision_exceptions()
+	var had_back := end in other.get_collision_exceptions()
+	var rid := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_generic_6dof(rid, end.get_rid(), Transform3D(Basis(), end_offset), other.get_rid(), Transform3D(Basis(), contact_offset))
+	for axis in [Vector3.AXIS_X, Vector3.AXIS_Y, Vector3.AXIS_Z]:
+		PhysicsServer3D.generic_6dof_joint_set_flag(rid, axis, PhysicsServer3D.G6DOF_JOINT_FLAG_ENABLE_LINEAR_LIMIT, false)
+		PhysicsServer3D.generic_6dof_joint_set_flag(rid, axis, PhysicsServer3D.G6DOF_JOINT_FLAG_ENABLE_ANGULAR_LIMIT, false)
+	for axis in [Vector3.AXIS_X, Vector3.AXIS_Y]:
+		PhysicsServer3D.generic_6dof_joint_set_flag(rid, axis, PhysicsServer3D.G6DOF_JOINT_FLAG_ENABLE_LINEAR_SPRING, true)
+		PhysicsServer3D.generic_6dof_joint_set_param(rid, axis, PhysicsServer3D.G6DOF_JOINT_LINEAR_SPRING_EQUILIBRIUM_POINT, 0.0)
+	_set_live_spring(rid, 0.0, 0.0)
+	# (collisions between the two: the explicit exception attach makes, as a weld's; see attach)
+	PhysicsServer3D.joint_disable_collisions_between_bodies(rid, false)
+	if had and other not in end.get_collision_exceptions():
+		end.add_collision_exception_with(other)
+	if had_back and end not in other.get_collision_exceptions():
+		other.add_collision_exception_with(end)
+	return rid
+
+
+func _set_live_spring(rid: RID, stiffness: float, damping: float) -> void:
+	if not rid.is_valid():
+		return
+	for axis in [Vector3.AXIS_X, Vector3.AXIS_Y]:
+		PhysicsServer3D.generic_6dof_joint_set_param(rid, axis, PhysicsServer3D.G6DOF_JOINT_LINEAR_SPRING_STIFFNESS, stiffness)
+		PhysicsServer3D.generic_6dof_joint_set_param(rid, axis, PhysicsServer3D.G6DOF_JOINT_LINEAR_SPRING_DAMPING, damping)
+
+
+func _free_live_spring(l: Dictionary) -> void:
+	if (l.live_joint as RID).is_valid():
+		PhysicsServer3D.free_rid(l.live_joint)
+	l.live_joint = RID()
 
 ## Stick limb i's end to `other` (a PhysicsBody3D) right where it is.
 # Legacy entry points remain harmless for existing callers; pushing never peels grips.
@@ -1528,28 +1876,38 @@ func attach(i: int, other: Object) -> void:
 	var had_other := target == null and ob is PhysicsBody3D and end in (ob as PhysicsBody3D).get_collision_exceptions()
 
 	if target != null and target.state != State.FROZEN:
-		var physics := PhysicsServer3D.body_get_direct_state(end.get_rid())
-		if physics != null:
-			for j in physics.get_contact_count():
-				if physics.get_contact_collider_object(j) == other:
-					at = physics.get_contact_collider_position(j)
-					at.z = 0
-					break
-		l.end_offset = end.to_local(at)
-		l.contact_offset = ob.to_local(at)
-		# A reciprocal hand/foot pair shares the original contact, rather than
-		# creating two slightly different springs that twist against each other.
+		# THE TIE IS AT THIS END'S OWN MIDDLE: where the middle of the hand or foot is now, on the held
+		# piece. (It was the touching point on the hand's rim. A stiff tie on the rim of a 0.4 kg hand turns
+		# the hand rather than holding it, and the solver cannot keep that: two hands tied rim to rim were
+		# driven 12 cm through each other. Through the middle it pulls the hand, and the arm behind it,
+		# straight. A hand in a hand: each grip ties its own hand's middle.)
+		l.end_offset = Vector3.ZERO
+		l.contact_offset = ob.to_local(end.global_position)
+		# A HAND IN A HAND IS ONE TIE: the second to close takes the first one's (and only draws by it; the
+		# first one's joint does the holding: _tick_live_contact). Two ties, each through its own hand's
+		# middle, agree only until one hand turns: then they hold the pair 10 cm apart.
 		for reverse in target.limbs:
-			if reverse.grab_other==end and target.bodies[reverse.def.end]==other:
-				l.end_offset=reverse.contact_offset;l.contact_offset=reverse.end_offset
+			if reverse.grab_other == end and target.bodies[reverse.def.end] == other:
+				l.end_offset = reverse.contact_offset
+				l.contact_offset = reverse.end_offset
 		for reverse_i in target.visual_grips:
-			var reverse: Dictionary=target.visual_grips[reverse_i]
-			if reverse.body==end and target.bodies[target.limbs[reverse_i].def.end]==other:
-				l.end_offset=reverse.contact;l.contact_offset=reverse.end
+			var reverse: Dictionary = target.visual_grips[reverse_i]
+			if reverse.body == end and target.bodies[target.limbs[reverse_i].def.end] == other:
+				l.end_offset = reverse.contact
+				l.contact_offset = reverse.end
 		l.last_anchor = ob.to_global(l.contact_offset)
 		l.contact_force = Vector3.ZERO
+		l.load_force = Vector3.ZERO
+		l.load_speed = Vector3.ZERO
+		l.contact_lead = l.last_anchor
 		l.strain_time = 0.0
 		l.contact_age = 0.0
+		l.mode = -1
+		l.mode_time = 0.0
+		l.hold = {}
+		l.live_joint = _make_live_spring(end, l.end_offset, ob as PhysicsBody3D, l.contact_offset)
+		l.built_end = l.end_offset
+		l.built_contact = l.contact_offset
 	else:
 		# A WELD, as the reference game's grabs are: a hinge on z locked at its current
 		# angle, so a stuck hand or foot can't turn on what it holds (a free pin let the
@@ -1582,6 +1940,13 @@ func attach(i: int, other: Object) -> void:
 	if ob not in end.get_collision_exceptions():
 		end.add_collision_exception_with(ob)
 	l.grab_own_exc = target != null or not had_end  # (release takes away only what the grab made)
+	# THE ARM THAT HOLDS A CLIMBER PASSES THROUGH IT: the holding limb's three pieces against the held
+	# climber's (all but its hands and feet: _pass_through). An arm reaching into a body it holds was shoved back out of it, its hand 8-15 cm off
+	# the grip for good: a soft grip floated there ("sliding ... instead of being better attached", Parker
+	# 12-02), a firm one strained against it until it let go. The rest of the two bodies still collide.
+	l.grab_extra = []
+	if target != null and target.state != State.FROZEN:
+		l.grab_extra = _pass_through(l.def, end, ob, target)
 	_solid_frame = -1
 	l.grab_other = other
 	l.grab_climber = null
@@ -1669,6 +2034,13 @@ func release(i: int) -> void:
 	if l.grab.is_valid():
 		PhysicsServer3D.free_rid(l.grab)
 		l.grab = RID()
+	_free_live_spring(l)
+	_end_pass_through(l.grab_extra)
+	l.grab_extra = []
+	for led_key: Vector2i in _carried.keys():
+		if led_key.y == -1 - i:
+			_drop_carried(led_key)  # (what my hand carried of a climber I had caught)
+			_share_carried(led_key.x, 0.0)
 	var end: RigidBody3D = bodies[l.def.end]
 	if l.grab_other != null and is_instance_valid(l.grab_other) and l.grab_other is CollisionObject3D:
 		# Inactive hands can latch each other in both directions. Releasing one
@@ -2136,6 +2508,7 @@ func freeze() -> void:
 		return
 	release_all()
 	_free_joints()
+	_drop_all_carried()
 	for b in bodies.values():
 		var rb: RigidBody3D = b
 		rb.linear_velocity = Vector3.ZERO
@@ -2260,6 +2633,7 @@ func make_puppet() -> void:
 	state = State.PUPPET
 	release_all()
 	_free_joints()
+	_drop_all_carried()
 	for b in bodies.values():
 		var rb: RigidBody3D = b
 		rb.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -2311,16 +2685,34 @@ func apply_pose(p: PackedFloat32Array) -> void:
 	if carried:
 		carry_end()  # (and a carry: a warp or a respawn mid-pipe)
 	var k := 0
+	var any_jumped := false
 	for pname in Layout.ORDER:
 		var b: RigidBody3D = bodies[pname]
 		var to := Vector3(p[k], p[k + 1], 0.0)
 		var jumped := b.global_position.distance_to(to) > 1.0
+		any_jumped = any_jumped or jumped
 		b.global_transform = Transform3D(Basis(Vector3.BACK, p[k + 2]), to)
 		if jumped:
 			b.reset_physics_interpolation()  # (a respawn or a warp is drawn where it lands, not slid to: core/smooth_motion.gd)
 		if state != State.PUPPET:
 			sync_server(b)
 		k += 3
+	if any_jumped and state == State.LIVE:
+		# (a warp or a respawn leaves the hands that had caught me behind: a piece still tied to one of them
+		# (_tick_follow) would be hauled straight back; their own machines let go when they see the jump)
+		for key: Vector2i in _carried.keys():
+			if bool(_carried[key].get("follow", false)):
+				_drop_carried(key)
+				hold_out.erase(key)
+				_follow_block[key] = live_time + 1.0
+	for e in _carried.values():  # (and it carries its loads along)
+		if not is_instance_valid(e.body) or not bodies.has(e.piece):
+			continue
+		var lump: RigidBody3D = e.body
+		if true:
+			lump.global_position = (bodies[e.piece] as RigidBody3D).global_position
+			lump.linear_velocity = Vector3.ZERO
+			sync_server(lump)
 
 
 ## The highest point of any piece, metres above y = 0.
@@ -2613,6 +3005,11 @@ func _notification(what: int) -> void:
 		for limb in limbs:
 			if limb.grab.is_valid():
 				PhysicsServer3D.free_rid(limb.grab)
+			if (limb.live_joint as RID).is_valid():
+				PhysicsServer3D.free_rid(limb.live_joint)
+		for e in _carried.values():
+			if (e.joint as RID).is_valid():
+				PhysicsServer3D.free_rid(e.joint)
 		_free_joints()
 		# NO GHOSTS: the pieces live in the world, not under this node. A climber freed
 		# any way but remove() (its game freed under it) takes its pieces with it, so
@@ -2633,6 +3030,7 @@ func remove() -> void:
 	removed = true
 	release_all()
 	_free_joints()
+	_drop_all_carried()
 	for b in bodies.values():
 		b.queue_free()
 	bodies.clear()
@@ -2672,6 +3070,86 @@ func displayed_grip_strain() -> PackedByteArray:
 	if Time.get_ticks_msec()/1000.0-remote_strain_at>.35:return PackedByteArray([0,0,0,0])
 	return remote_strain
 
+## THE CARRIED LOAD (Parker 12-02, online: "a large amount of shaking back and forth, even with no inputs").
+## Another machine's climber that hangs by a tie to one of my pieces follows it there, a moment late (the
+## stream's delay), and what its body does to mine comes back later still. A light piece (a foot, a hand)
+## answering the late weight of a whole body overshoots, is pulled back late, and overshoots further: the held
+## foot whipped to and fro every half second, four times harder each time, until the grip tore
+## (tests/grapple_shake_probe). So the piece carries the hanging climber's mass HERE, at once: a lump pinned
+## to it, weighing what the climber weighs while it hangs, there for as long as the tie is tight. The late
+## pull is then only the little that is left (_send_link).
+## An entry is either that lump, or (follow) the spring joint of a piece of mine that follows a hand (_tick_follow).
+var _carried := {}  # Vector2i(the other's climber id, its limb; -1 - my limb for one I caught) -> Dictionary
+var incoming_grip_from := {}  # Vector2i(holder's id, its limb) -> its Climber here (a puppet)
+var hold_out := {}  # the same key -> my word on that grip, for its machine (Game sends it; accept_hold there)
+var _follow_block := {}  # the same key -> live_time until which I do not follow that hand again (a warp: apply_pose)
+
+
+func _carry(key: Vector2i, piece: String, mass: float) -> void:
+	_drop_carried(key)
+	if state != State.LIVE or removed or mass <= 0.0 or not bodies.has(piece) or not is_instance_valid(_root):
+		return
+	var on: RigidBody3D = bodies[piece]
+	var lump := RigidBody3D.new()
+	lump.name = "carried_%d_%d_%d" % [climber_id, key.x, key.y]
+	var col := CollisionShape3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.05
+	col.shape = ball
+	lump.add_child(col)
+	lump.mass = mass
+	lump.gravity_scale = 0.0
+	lump.can_sleep = false
+	lump.axis_lock_linear_z = true
+	lump.axis_lock_angular_x = true
+	lump.axis_lock_angular_y = true
+	lump.collision_layer = 0
+	lump.collision_mask = 0
+	_root.add_child(lump)
+	lump.global_position = on.global_position
+	lump.linear_velocity = on.linear_velocity
+	sync_server(lump)
+	var rid := PhysicsServer3D.joint_create()
+	PhysicsServer3D.joint_make_pin(rid, on.get_rid(), Vector3.ZERO, lump.get_rid(), Vector3.ZERO)
+	_carried[key] = {"body": lump, "joint": rid, "piece": piece, "follow": false}
+
+
+func _drop_carried(key: Vector2i) -> void:
+	if not _carried.has(key):
+		return
+	var e: Dictionary = _carried[key]
+	_carried.erase(key)
+	if (e.joint as RID).is_valid():
+		PhysicsServer3D.free_rid(e.joint)
+	if is_instance_valid(e.body):
+		(e.body as Node).queue_free()
+
+
+## One climber's mass is shared among the lumps of it I carry.
+func _share_carried(other_id: int, mass: float) -> void:
+	var lumps: Array = []
+	for key: Vector2i in _carried:
+		if key.x == other_id and is_instance_valid(_carried[key].body):
+			lumps.append(_carried[key].body)
+	for lump: RigidBody3D in lumps:
+		lump.mass = maxf(0.1, mass / lumps.size())
+
+
+## It weighs on my piece only while its climber hangs by the tie (the other machine says, with each pull).
+func set_carried_hanging(key: Vector2i, hanging: bool) -> void:
+	if not _carried.has(key):
+		return
+	var lump = _carried[key].body
+	if is_instance_valid(lump):
+		(lump as RigidBody3D).gravity_scale = Feel.climber_gravity(true) if hanging else 0.0
+
+
+func _drop_all_carried() -> void:
+	for key in _carried.keys():
+		_drop_carried(key)
+	hold_out.clear()
+
+
 ## Mirror only the gripping pair's collision exception on the receiving machine.
 ## The remote end must not push kinematically against its own spring contact.
 func set_remote_grip(limb: int,target: Climber,piece: String) -> void:
@@ -2681,15 +3159,26 @@ func set_remote_grip(limb: int,target: Climber,piece: String) -> void:
 	var old=remote_grip_targets.get(limb)
 	var old_piece: String=remote_grip_pieces.get(limb,"")
 	if old==target and old_piece==piece:return
-	if is_instance_valid(old):old.incoming_grip_pieces.erase(Vector2i(climber_id,limb))
+	if is_instance_valid(old):
+		old.incoming_grip_pieces.erase(Vector2i(climber_id,limb))
+		old.incoming_grip_from.erase(Vector2i(climber_id,limb))
+		old._follow_block.erase(Vector2i(climber_id,limb))
+		old.hold_out.erase(Vector2i(climber_id,limb))
+		old._drop_carried(Vector2i(climber_id,limb))
+		old._share_carried(climber_id,total_mass*Feel.get_k("grapple_carried_mass"))
 	if is_instance_valid(old) and old.bodies.has(old_piece):
 		var body: RigidBody3D=old.bodies[old_piece]
 		var held_locally: bool=limbs[limb].grab_other==body
 		for grip in old.limbs:
 			if grip.grab_other==end and old.bodies.get(grip.def.end)==body:held_locally=true
 		if not held_locally:end.remove_collision_exception_with(body)
+	_end_pass_through(remote_grip_extra.get(limb,[]))
+	remote_grip_extra.erase(limb)
 	remote_grip_targets.erase(limb);remote_grip_pieces.erase(limb)
 	if is_instance_valid(target):
 		remote_grip_targets[limb]=target;remote_grip_pieces[limb]=piece
 		target.incoming_grip_pieces[Vector2i(climber_id,limb)]=piece
+		target.incoming_grip_from[Vector2i(climber_id,limb)]=self  # (how it is held comes with its pulls: _tick_incoming)
+		# (and my holding limb passes through all of it, as on the grip's own machine: attach)
+		remote_grip_extra[limb]=_pass_through(limbs[limb].def,end,target.bodies.get(piece),target)
 		if target.bodies.has(piece):end.add_collision_exception_with(target.bodies[piece])
