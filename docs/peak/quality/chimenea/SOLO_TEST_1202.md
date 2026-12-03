@@ -34,4 +34,5 @@ Parker's notes as he played, in order; each is his direct ask. Status after each
    reach, a 4.1 m/s fling), so a rotten step 3 juts from the east wall at 578.4 (-238.8 .. -237.2), the step model's
    east step cut out for it. CHECK: it has nothing under it but the wall it is set in.
 
-Not yet checked in Godot (Parker's game was running): lint, the calls probe, frames.
+Checked headless on top of Top Dog's grip commits (75723801): lint 409/0, the calls probe 7/7 (12 Skelly Tims, 0 in a6;
+8 wheels turn, the pump pumps, the coupling rod rigid), batteries --peak --peakrules fails=0. Frames not taken.
