@@ -45,11 +45,13 @@ def tube(centre, width, kind="scree"):
 # of the glacier's wall: it crosses neither's play space), turns east at 780 m and runs under the glacier's meltwater
 # pool (its roof under the pool's bed, a9's, 780), and pours its rider out of the great falls' shaft's west wall,
 # 12.5 m under the falls' head (FALLS_HEAD): the celebratory drop, all the way down the falls to the Sump.
-FROG_SLIDE = [(-499.3, 957.0), (-499.3, 953.0), (-497.2, 949.4), (-490.0, 946.4), (-385.0, 923.6), (-375.2, 920.2),
-              (-373.0, 917.0), (-372.2, 913.0), (-372.0, 908.0), (-372.0, 850.0), (-372.0, 792.0), (-371.6, 787.0),
-              (-370.4, 782.6), (-368.0, 779.2), (-364.5, 776.9), (-360.0, 775.7), (-345.0, 774.6), (-310.0, 771.5), (-306.02, 771.5)]
-# (Under the pool it falls 5 degrees to the mouth, its last 4 m level: run flat, a limp rider came to rest in the mouth,
-# the probe, 11-19.)
+FROG_SLIDE = [(-499.3, 957.0), (-499.3, 953.0), (-497.2, 949.4), (-490.0, 946.4), (-388.0, 892.2), (-378.6, 888.8),
+              (-374.2, 885.4), (-372.4, 881.3), (-372.0, 876.0), (-372.0, 850.0), (-372.0, 788.0), (-371.6, 783.0),
+              (-370.4, 778.6), (-368.0, 775.2), (-364.5, 772.9), (-360.0, 771.4), (-306.02, 758.5)]
+# (12-03, Parker: "there is way too many LOOONG flat areas where you go incredibly slow. It can definitely be a lot
+# steeper": the run under the summit falls 28 degrees, not 12 (to 892.2 at x -388, then down); the run under the pool
+# falls 13.6 degrees, not 4.5, to a mouth 25.5 m under the falls' head, not 12.5. Nothing but st stands west of x -372.)
+# (Under the pool it fell 5 degrees to the mouth (a limp rider came to rest in a flat mouth, the probe, 11-19); 13.6 since 12-03.)
 FROG_W = 2.6
 FROG_MOUTH = (FROG_SLIDE[-1][1] - FROG_W / 2, FROG_SLIDE[-1][1] + FROG_W / 2)  # its mouth in the shaft's west wall
 _n0 = len(A.solids)
@@ -88,9 +90,9 @@ for _s in A.solids[_n0:]:
     _s["skin"] = "tormenta_ridge_mass"
 A.solid([(-318.0, 886.22), (-315.2, 886.22), (-315.2, 888.68), (-318.0, 888.68)], "blackice")  # the plug
 # ("the celebratory drop all the way down": a ride, not a fall, wherever it lands)
-A.ride((-505.0, 905.0, -360.0, 1004.0))  # down the summit's west flank and under it (12 degrees: the drop probe, 11-19)
-A.ride((-381.0, 771.0, -360.0, 964.0))  # down the mountain's west side, behind the storm ridge and the glacier
-A.ride((-372.0, 769.0, -303.0, 779.8))  # east under the glacier's pool, into the falls' shaft
+A.ride((-505.0, 884.0, -360.0, 1004.0))  # down the summit's west flank and under it (28 degrees since 12-03)
+A.ride((-381.0, 768.0, -360.0, 964.0))  # down the mountain's west side, behind the storm ridge and the glacier
+A.ride((-372.0, 755.0, -303.0, 779.8))  # east under the glacier's pool, into the falls' shaft
 
 # ---------------------------------------------------------------- THE GREAT FALLS (notes 142, 146 and 147)
 # "The well (El Pozo del Diablo): a waterfall all the way from its top down to the black waters at the bottom" (note
