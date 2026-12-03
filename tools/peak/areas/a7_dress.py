@@ -560,8 +560,12 @@ def dress(A):
     outcrop(-237.0, 645.5, BODY_FACE, "shrub")
     # The rock fence's frame, moved back to stand on the counter-slope behind you, leaning down it
     # (the kit's; item 7d): its posts, the torn netting and the heap at its foot.
-    A.deco("rock_fence_frame", -218.0, 634.4, z=-1.54,  # (1 cm forward, 11-29: ZFIGHT with the tower's body)
-           rot=-33.0, size=(18.94, 3.01, 0.38), tone=WOOD)
+    # (12-03, a7 art pass: the cliffs' own frame, built in place at rot 0: four leaning posts, chock stones, lashings and
+    # the netting's heap; the torn netting hangs from rail a's skin. The kit's rock_fence_frame at rot -33 ran downhill.)
+    A.deco("riscos_fence_frame", -219.795, 630.173, z=-1.667, rot=0.0, size=(19.755, 11.941, 0.76), tone=WOOD)
+    skin("riscos_fence_rail_a", -216.557, -210.343, 638.089, 641.411, tone=WOOD)
+    skin("riscos_fence_rail_b", -222.669, -217.831, 634.196, 637.504, tone=WOOD)
+    skin("riscos_fence_rail_c", -228.711, -223.989, 633.375, 634.025, tone=WOOD)
     # Where the boulders start: the rubble pile on the roof's shelf over the gully's head, moved back
     # out of the play space, and the next three boulders sitting on it (the kit's boulder at 1.1 m,
     # its origin its centre).

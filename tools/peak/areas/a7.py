@@ -278,8 +278,8 @@ A.solid([(-249.5, 653.0), (-243.8, 653.8), (-243.6, 654.4), (-250.2, 658.8), (-2
 # the hole, where your feet are in the boulders' road. CLIMB it: knobs up each tread
 # (1.6 m apart), and under each lip a pocket (grip floor, 2 m of roof) the boulders jump.
 RAIL = [((-210.4, 641.3), (-216.5, 638.2)), ((-217.9, 637.4), (-222.6, 634.3)), ((-224.0, 633.9), (-228.7, 633.5))]
-for p0, p1 in RAIL:
-    A.beam(p0, p1, 0.25, "wood")
+for (p0, p1), sk in zip(RAIL, ("riscos_fence_rail_a", "riscos_fence_rail_b", "riscos_fence_rail_c")):  # (12-03, a7 art pass: lashed poles gone grey)
+    A.beam(p0, p1, 0.25, "wood", skin=sk)
 
 
 def tread(top_east, n=4):
