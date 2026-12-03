@@ -243,6 +243,8 @@ FOR THE AREA FILE (tools/peak/areas/a8.py; the fix thread's). Line numbers are a
      stay gold, the ice's shiver (8.11). No wavy wind lines anywhere here: this wind does not push.
 """
 import math
+import random
+_BAYS_PLACED = []  # (bays() across the whole dress: no two neighbouring columns share a variant)
 
 # ------------------------------------------------------------------ the course's own numbers (a8.py)
 DECK = 688.0            # the low station's deck (a7's)
@@ -360,8 +362,18 @@ def dress(A):
         if foot is None:
             foot = top - 4.0 * n
         stem, w = ("tele_lattice_bay_narrow", 2.6) if narrow else ("tele_lattice_bay", 3.0)
+        # (12-03, a8 art pass: a family of six bays on the same joints, a61e856e; no column reads as one bay stacked,
+        # and neighbouring columns don't match)
+        FAMILY = ("", "_v1", "_v2", "_v3", "_v4", "_v5")
+        rnd, last = random.Random("bays %.1f" % xc), []
         for k in range(n):
-            A.deco(stem, xc, round(foot + 4.0 * k, 2), z=TOWER_Z, size=(w, 4.0, 0.3), tone=STEEL, flip=(k % 2 == 1))
+            y = round(foot + 4.0 * k, 2)
+            ok = [i for i in range(6) if i not in last[-2:] and not (i == 2 and 2 in last[-5:])]
+            near = {i for px, py, i in _BAYS_PLACED if abs(px - xc) < 16 and abs(py - y) < 2.5}
+            i = rnd.choice([i for i in ok if i not in near] or ok)
+            last.append(i)
+            _BAYS_PLACED.append((xc, y, i))
+            A.deco(stem + FAMILY[i], xc, y, z=TOWER_Z, size=(w, 4.0, 0.3), tone=STEEL, flip=(k % 2 == 1))
 
     def run(stem, unit, p0, p1, z, thick, tone, long_unit=None, long_stem=None, switch=7.0):
         """A straight run laid as equal lengths of one made piece (origin its middle, running +x), turned
