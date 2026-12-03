@@ -76,7 +76,7 @@ func place(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1: 
 	if plan.is_empty():
 		return false
 	var wet := "" if peak.kind_grips(kind) else Peak.slick_class(kind)
-	var mat := str(MATERIAL.get(kind, ""))
+	var mat := _mat(kind)
 	var tinted := mat in TINTED and wet == ""
 	var tint := _tint(kind) if tinted else Color.WHITE
 	for t: Array in plan:
@@ -95,7 +95,7 @@ func place(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1: 
 ## wedge, one of the mountain's masses): caps laid along each edge a climber could stand
 ## on, where the air above it is open. The piece's own body is drawn by the caller.
 func top_caps(pts: PackedVector2Array, kind: String, z0: float, z1: float) -> void:
-	var mat := str(MATERIAL.get(kind, ""))
+	var mat := _mat(kind)
 	if mat == "" or _pick("fit_%s_cap" % mat) == "":
 		return
 	var out: Array = []
@@ -156,7 +156,7 @@ func _cap_edges(pts: PackedVector2Array) -> Array:
 func clipped(pts: PackedVector2Array, kind: String, z0: float, z1: float) -> float:
 	if pts.size() == 4 or pts.size() < 3:
 		return INF
-	var mat := str(MATERIAL.get(kind, ""))
+	var mat := _mat(kind)
 	var panel_base := "fit_%s_panel" % mat
 	if mat == "" or _pick(panel_base) == "":
 		return INF
@@ -375,7 +375,7 @@ func single(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1:
 	if plan.is_empty():
 		return null
 	var wet := "" if peak.kind_grips(kind) else Peak.slick_class(kind)
-	var mat := str(MATERIAL.get(kind, ""))
+	var mat := _mat(kind)
 	var holder := Node3D.new()
 	holder.set_meta("fitted", true)
 	for t: Array in plan:
@@ -439,6 +439,17 @@ func commit() -> void:
 		root.add_child(mi)
 
 
+## The kit material a kind is made of here. An area's palette may name its own wood (`wood_set`, 12-03: the wind
+## cliffs' sun-dried planks, fit_drywood_*): used once its cap has landed, else the shared wood.
+func _mat(kind: String) -> String:
+	var m := str(MATERIAL.get(kind, ""))
+	if m == "wood" and peak != null:
+		var own := str(peak.palette_of(area).get("wood_set", ""))
+		if own != "" and _pick("fit_%s_cap" % own) != "":
+			return own
+	return m
+
+
 func _tint(kind: String) -> Color:
 	var c: Color = peak.kind_color(area, kind)
 	return Color(minf(c.r / NEUTRAL, 1.0), minf(c.g / NEUTRAL, 1.0), minf(c.b / NEUTRAL, 1.0))
@@ -457,7 +468,7 @@ func _material(file: String, wet: String) -> Material:
 ## [[file name, Transform3D], ...] for a solid; empty when nothing fits it.
 func _plan(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1: float) -> Array:
 	_n += 1
-	var mat := str(MATERIAL.get(kind, ""))
+	var mat := _mat(kind)
 	if mat == "":
 		return []
 	var out: Array = []
