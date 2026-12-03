@@ -627,7 +627,7 @@ func _plan(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1: 
 		for ix in nx:
 			var at: Vector2 = foot + ax * (-w * 0.5 + pw * (ix + 0.5)) + ay * (ph * (iy + 0.5))
 			var panel := panel_base if panel_base == "fit_wood_panel_b" else _pick(panel_base, ix * 7 + iy * 13)
-			if mat == "wood":
+			if mat == "wood" or mat == "drywood":  # (12-03: the cliffs' own dry wood picks its panels the same way)
 				# (the kit's two timber panels are different things: cribbing for the works of
 				# men, a stump's bark in the fungus garden)
 				var want := "fit_wood_panel_b" if str(area.get("palette", "")) == "fungus" else "fit_wood_panel_a"
