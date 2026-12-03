@@ -585,7 +585,7 @@ func _build_caves() -> void:
 		node.add_child(_cards(_cut(_cave_layer(_capped(r.grow(34.0), cap), str(cave[1]), 1.6, rng), body), -36.0, tones[1]))
 		node.add_child(_cards(_cut(_cave_layer(_capped(r.grow(16.0), cap), str(cave[1]), 1.0, rng), body), -18.0, tones[0]))
 		node.visible = false
-		_caves.append([node, r.grow(80.0)])
+		_caves.append([node, Rect2(r.position - Vector2(10.0, 10.0), r.size + Vector2(20.0, 11.0)) if id == "a6" else r.grow(80.0)])  # (12-03: a6's only up to 1 m over its region's top: grown 80 m it stayed on over a7 and its deep card darkened 7.2's west edge)
 
 
 ## A rect with its top (end.y) no higher than `cap`.

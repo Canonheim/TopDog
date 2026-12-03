@@ -1040,6 +1040,11 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 			_spinners.append([part, float(d.spin.get("rps", 0.25)) * TAU])
 	if model.contains("torch") and not n.has_meta("standin"):
 		_light_torch(n)
+	if at.z <= -10.0 and not n.has_meta("standin"):
+		# A FAR CARD takes no sun shadow (12-03, a7 art pass: the scaffold, 11 m in front of a7's shoulder cards, cast
+		# its posts on them, so they read see-through at 7.7): the cel shader's `shadow_free` drops the sun's shadow only.
+		for g in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).set_instance_shader_parameter(&"shadow_free", 1.0)
 	return n
 
 

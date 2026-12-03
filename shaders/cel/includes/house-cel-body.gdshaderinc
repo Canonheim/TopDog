@@ -115,6 +115,8 @@ group_uniforms;
 //   tint       multiplies the colour (LuchaKit.tint_part: a card's band, a streamer).
 instance uniform vec2 swatch_uv = vec2(-1.0, -1.0);
 instance uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// 1.0: the sun casts no shadow on this instance (the Peak's far cards: a cut-out 10 m and more back, 12-03).
+instance uniform float shadow_free = 0.0;
 
 void vertex() {
 	UV = UV * uv_scale.xy + uv_offset.xy;
@@ -219,7 +221,7 @@ ALBEDO = color.rgb * tint.rgb * texture(base_texture, base_uv).rgb;
 }
 
 void light() {
-	float sun_att = ATTENUATION;
+	float sun_att = (LIGHT_IS_DIRECTIONAL && shadow_free > 0.5) ? 1.0 : ATTENUATION;
 #if USE_BACKLIGHT
 	DIFFUSE_LIGHT += backlight_diffuse(
 			ALBEDO,
