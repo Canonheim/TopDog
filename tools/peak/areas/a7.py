@@ -224,19 +224,20 @@ A.solid([(TE, 626.2), (-195.4, roof_y(-195.4)), (-194.7, 628.4), (-195.0, 629.6)
 A.solid([(-195.9, 627.5), (-194.6, 627.8), (-194.3, 628.8), (-195.0, 629.85), (-196.1, 629.4)], "rock", skin="riscos_flint_nose")  # the nose knob
 
 
-def flint(x, y, r=0.22, box=None):
-    """A knob of flint in its white rind (forja_flint_knob, its origin its foot): a7_dress item 8."""
+def flint(x, y, r=0.22, box=None, stem="riscos_flint_knob"):
+    """A knob of flint in its white rind (its origin its foot): a7_dress item 8. (12-03, a7 art pass: the cliffs' own
+    riscos_flint_knob in place of a6's forja_flint_knob; under La Cornisa riscos_flint_knob_shade, toned for its shadow.)"""
     if box:
-        A.box(x, y, box[0], box[1], "rock", skin="forja_flint_knob")
+        A.box(x, y, box[0], box[1], "rock", skin=stem)
     else:
-        A.hold(x, y, r, "rock", skin="forja_flint_knob")
-    A.deco("forja_flint_knob", round(x, 3), round(y - (box[1] / 2 if box else r), 3), z=0.0, size=(0.4, 0.4, 0.4), tone="bone", skin=True)
+        A.hold(x, y, r, "rock", skin=stem)
+    A.deco(stem, round(x, 3), round(y - (box[1] / 2 if box else r), 3), z=0.0, size=(0.4, 0.4, 0.4), tone="bone", skin=True)
 
 
-flint(-204.5, 625.95, box=(0.4, 0.5))  # the first knob, hanging in the mouth
+flint(-204.5, 625.95, box=(0.4, 0.5), stem="riscos_flint_knob_shade")  # the first knob, hanging in the mouth
 ROOF = [(x, roof_y(x) - 0.2) for x in (-203.0, -201.5, -200.0, -198.3, -196.8, -195.6)]
 for _x, _y in ROOF:
-    flint(_x, _y)
+    flint(_x, _y, stem="riscos_flint_knob_shade")
 PEGS = [(x, 629.7 + 0.839 * (-195.0 - x)) for x in (-196.3, -197.6, -198.9, -200.2, -201.5, -202.8)]
 for _x, _y in PEGS:  # (the kit's iron_peg: a square hammered head on a plate)
     A.hold(_x, _y, 0.2, "iron", skin="iron_peg")
