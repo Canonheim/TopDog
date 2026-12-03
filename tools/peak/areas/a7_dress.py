@@ -381,7 +381,7 @@ def dress(A):
     # and its west balcony carried back to -3 under the standing hoist (7.7). Its top (656) meets the
     # tower top's body exactly.
     back("riscos_tower_body_low", -211.6, -202.6, 573.0, 611.0, -1.25, -3.0)
-    back("riscos_tower_body_high", -216.2, -201.9, 611.0, 656.0, -1.25, -3.0)
+    back("riscos_tower_body_high", -216.2, -201.9, 611.0, 657.12, -1.25, -3.0)  # (12-03 a7 art pass 7d6aa3cf: its top steps proud of the tower top's body to 657.12)
     outcrop(-210.9, 603.5, BODY_FACE, "grass")
     outcrop(-211.0, 646.6, BODY_FACE, "shrub")
     # The pug arrow, pointing east along the shelf, moved back out of the play space onto its floor.
