@@ -185,6 +185,8 @@ func _ready() -> void:
 			_peak_warp = a3.get_slice("=", 1)
 		if a3.begins_with("--peaktour="):
 			call_deferred("_peak_tour", a3.get_slice("=", 1))
+	if "--peak-menu-check" in OS.get_cmdline_user_args():
+		call_deferred("_check_peak_menu_launch")
 	if "--peak" in OS.get_cmdline_user_args():
 		call_deferred("_start_peak")
 	if "--demo-heap" in OS.get_cmdline_user_args():
@@ -637,6 +639,15 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 
 
 const PEAK_SETTLE_S := 3.0  # (the climb's first laggy seconds, hidden behind the loading screen: 12-02)
+
+
+## Packaged regression follows the real menu path, unlike the direct --peak shortcut.
+func _check_peak_menu_launch() -> void:
+ await start_peak_wiped()
+ if game.peak != null and is_instance_valid(game.peak.player) and not _wiping:
+  print("PEAK_MENU_READY")
+ else:
+  push_error("Peak menu launch did not reach a live player")
 
 
 func start_peak_wiped() -> void:
