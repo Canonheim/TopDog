@@ -673,7 +673,7 @@ def dress(A):
     # Two flags streaming west in the gust: 2.4 m at the back of the window's mouth; 1.6 m on the back
     # of the horn's top at its west end (moved 2.5 m west, clear of the snag and the bird's hover).
     flag(-203.4, R7, 2.4, east=False)
-    flag(-184.8, R7, 1.6, east=False, z=-1.4)
+    flag(-184.8, R7, 1.6, east=False, z=-1.55)  # (12-03: on the stalk's top; at -1.4 it stood in the gap between the horn's back and the stalk)
     # The wind sock on the porch (where today's third flag is): on a post at the porch's back, red and
     # white bands, filling and pointing west into the porch in the gust (the kit's wind_sock, its eye
     # on the post's top; the kit's bunting_pole at 0.75 as the post, 2.4 m).
