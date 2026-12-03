@@ -722,7 +722,7 @@ def dress(A):
     # the brace, the short ones 2.5 m over the platform. Corners of its road: (-233.2, 688.25) -
     # (-213.4, 677.5) - (-220, 677.5) / drum / (-220, 672.5) - (-211.4, 676.5) - (-211.0, 677.5) -
     # (-232.8, 688.95) (pages 7.10, 7 to 8 and 8.1).
-    back("riscos_haul_cable", -233.3, -210.4, 672.35, 689.05, -1.925, -2.075, tone="back3")
+    A.deco("riscos_haul_cable", -224.7, 672.35, z=-2.0, size=(23.0, 16.65, 0.15), tone="back3")  # (12-03, a7 art pass: at its own origin, x -224.7; back() centred it at -221.85, 2.85 m east, through the drum)
     # Along the back of the old catwalk: the trail's handrail of lashed poles, 1.1 m high, unpainted,
     # one rag of bunting; against it a stack of ochre posts carried up and never used; and the
     # platform's missing board lying on the catwalk below the gap.
