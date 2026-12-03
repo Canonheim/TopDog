@@ -492,7 +492,7 @@ def dress(A):
     flag(-204.6, R4, 2.0, east=True)
     # Foreground: the two front posts, snapped off 0.3 m above the floor (too low to cover anything).
     for x in (-220.325, -209.675):
-        A.deco("riscos_post_stump", x, R4, z=1.375, size=(0.25, 0.3, 0.25), tone=WOOD)
+        A.deco("riscos_post_stump", x, R4, z=0.95, size=(0.25, 0.3, 0.25), tone=WOOD)  # (12-03, a7 art pass: at 1.375 they stood 0.22 m out past R3's and R4's chalk fronts)
 
     # ============================================================ 7.5 La Cornisa
     # The cornice (skin): one hard bed jutting 9 m east like a hat's brim: its underside a dark seam
