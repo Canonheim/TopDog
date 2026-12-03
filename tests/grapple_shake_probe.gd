@@ -3,7 +3,7 @@ extends "res://tests/battery.gd"
 ## of shaking back and forth, even with no inputs from us"; "the location of our limbs was still sliding").
 ## Two owners in their own physics worlds (the host's player, and the dev network NPC), each seeing the other
 ## as a delayed puppet, as two machines do. They stand side by side and hold hands; nobody steers. Headless:
-##   Godot_console.exe --headless --path . --audio-driver Dummy res://tests/grapple_shake_probe.tscn -- --no-steam --frozenfeet --shake
+##   Godot_console.exe --headless --path . --audio-driver Dummy res://tests/grapple_shake_probe.tscn -- --no-steam --frozenfeet --solidarm --shake
 ##       [--rtt=0,100,200] [--case=hanglocal,hanglocalrecip,hang,hangrecip,hangcatch,oneway,recip,pull,pullrecip] [--feel=key:value,...] [--detail=TICKS] [--secs=N]
 ## The cases: hang (the player hangs from the NPC's foot; the NPC hangs from a bar), hangrecip (and the foot
 ## holds the hand back), hangcatch (only the NPC grips: it has caught the player), hanglocal / hanglocalrecip
@@ -51,13 +51,13 @@ func _shake_case(case: String, rtt_ms: float) -> void:
 	var visible: Climber = g.climbers[g.dev_npc_cid]
 	var player: Climber = g.climbers[g.live[0]]
 	await frames(120)
-	# Stand the NPC beside the player, at the player's own foot height, hands 0.1 m apart.
+	# Stand the NPC beside the player, at the player's own foot height, hands 0.4 m apart.
 	var k_hr := Climber.Layout.ORDER.find("hand_r") * 3
 	var k_hl := Climber.Layout.ORDER.find("hand_l") * 3
 	var k_fl := Climber.Layout.ORDER.find("foot_l") * 3
 	var rel := player.standing_pose(Vector2.ZERO)
 	var p_feet := Vector2(player.bodies.foot_l.global_position.x - rel[k_fl], player.bodies.foot_l.global_position.y - rel[k_fl + 1])
-	var gap_x := float(_arg("apart", "0.1"))
+	var gap_x := float(_arg("apart", "0.4"))  # (side by side, no part of one inside the other: nothing in play starts overlapped)
 	var o_feet := Vector2(player.bodies.hand_r.global_position.x + gap_x - rel[k_hl], p_feet.y + 0.01)
 	owner.release_all()
 	owner.apply_pose(owner.standing_pose(o_feet))
@@ -121,7 +121,7 @@ func _shake_case(case: String, rtt_ms: float) -> void:
 			var touch: Array = []
 			for pn in player.bodies:
 				for o in (player.bodies[pn] as RigidBody3D).get_colliding_bodies():
-					touch.append("%s>%s" % [pn, str(o.get_meta("piece", o.name))])
+					touch.append("%s>%s.%s@%s" % [pn, str((o.get_meta("climber") as Climber).climber_id) if o.has_meta("climber") else "?", str(o.get_meta("piece", o.name)), _v((o as Node3D).global_position)])
 			print("  t %.2f chest %s v %s | pelvis v %s | hand %s v %s | feet stuck %s | mode %d attached %s | F %s | touching %s" % [tick / 120.0, _v(player.bodies.chest.global_position), _v(player.bodies.chest.linear_velocity), _v(player.bodies.pelvis.linear_velocity), _v(hand.global_position), _v(hand.linear_velocity), _stuck(player), int(l.mode), player.is_attached(), _v((l.contact_force as Vector3) / (player.total_mass * 9.8)), touch])
 		var cp: float = player.bodies.chest.linear_velocity.length()
 		var co: float = owner.bodies.chest.linear_velocity.length()
@@ -377,3 +377,63 @@ func _run_frozenfeet() -> void:
 	a.remove()
 	b.remove()
 	await frames(2)
+
+
+## THE ARM THAT HOLDS IS SOLID (Parker 12-02: "Arms that hold players should not pass through them ... the
+## arm shouldn't be able to phase through people other than just the hand"). Only the holding hand passes
+## through the climber it holds; the forearm and upper arm behind it meet that climber as any body does.
+## Checked on the grip's own machine and on a machine that only sees the grip (set_remote_grip).
+func _run_solidarm() -> void:
+	for seen_remotely in [false, true]:
+		var a := spawn(Vector2(-3, 4))
+		var b := spawn(Vector2(0, 4))
+		for c: Climber in [a, b]:
+			c.release_all()
+			for body: RigidBody3D in c.bodies.values():
+				body.gravity_scale = 0
+			c.bodies.pelvis.freeze = true
+			c.bodies.chest.freeze = true
+			for l in c.limbs:
+				l.regrip = 100000.0
+		arm_out(a, "arm_r")
+		var hand: RigidBody3D = a.bodies.hand_r
+		var target: RigidBody3D = b.bodies.arm_l_lo
+		var shift := Vector3(-b.reach_of("arm_l_lo", Climber.xf2(target), Vector2.LEFT) - a.reach_of("hand_r", Climber.xf2(hand), Vector2.RIGHT) - 0.001, target.global_position.y - hand.global_position.y, 0)
+		for body: RigidBody3D in a.bodies.values():
+			body.global_position += shift
+			Climber.sync_server(body)
+		if seen_remotely:
+			a.set_remote_grip(1, b, "arm_l_lo")
+		else:
+			a.attach(1, target)
+		var arm_passes: Array = []
+		for mine in ["arm_r_lo", "arm_r_up"]:
+			for other in (a.bodies[mine] as RigidBody3D).get_collision_exceptions():
+				if other.get_meta("climber", null) == b:
+					arm_passes.append("%s>%s" % [mine, other.get_meta("piece", "?")])
+		var hand_passes: Array = []
+		for other in hand.get_collision_exceptions():
+			if other.get_meta("climber", null) == b:
+				hand_passes.append(str(other.get_meta("piece", "?")))
+		var label := "seen from another machine" if seen_remotely else "on its own machine"
+		t("solid arm (%s): the forearm and upper arm of the holding arm pass through nothing of the held climber" % label, arm_passes.is_empty(), arm_passes)
+		t("solid arm (%s): the holding hand passes through the held climber's body and limbs, not its hands and feet" % label, hand_passes.has("arm_l_lo") and hand_passes.has("chest") and hand_passes.has("arm_l_up") and not hand_passes.has("hand_r") and not hand_passes.has("foot_l"), hand_passes)
+		if seen_remotely:
+			a.set_remote_grip(1, null, "")
+		else:
+			for tick in 240:
+				await frames(1)
+			var l: Dictionary = a.limbs[1]
+			var gap := 1.0
+			if l.grab_climber == b:
+				gap = target.to_global(l.contact_offset).distance_to(hand.to_global(l.end_offset))
+			t("solid arm (%s): the grip holds at its contact with the arm solid (two seconds, under 1 cm)" % label, l.grab_climber == b and gap < 0.01, gap)
+			a.release(1)
+		var left: Array = []
+		for other in hand.get_collision_exceptions():
+			if other.get_meta("climber", null) == b:
+				left.append(str(other.get_meta("piece", "?")))
+		t("solid arm (%s): letting go makes the hand solid to it again" % label, left.is_empty(), left)
+		a.remove()
+		b.remove()
+		await frames(3)

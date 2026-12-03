@@ -106,7 +106,7 @@ var presentation: Node
 var reset_charge := 0.0
 var visual_grips := {}
 var remote_grip_targets := {}  # Logical outgoing edges from remote grip notifications.
-var remote_grip_extra := {}  # limb -> the [my piece, its piece] pairs my holding limb passes through there (set_remote_grip)
+var remote_grip_extra := {}  # limb -> the [my hand, its piece] pairs my holding hand passes through there (set_remote_grip)
 var joints := {}  # joint name -> Dictionary
 var limbs: Array = []  # per limb: Dictionary (see _build_limbs)
 var total_mass := 0.0
@@ -1760,21 +1760,21 @@ func _tick_follow(key: Vector2i, info: Dictionary, piece: RigidBody3D, source: C
 	out.strain = (force * soften).length()
 
 
-## The limb `def`'s three pieces stop colliding with `target`'s body and limbs (but `end` with `held`, which
-## the grip itself looks after). NOT with its hands and feet: those still meet the holding arm, so the held
-## climber can catch the arm that holds it. Returns the pairs it made, for _end_pass_through.
-func _pass_through(def: Dictionary, end: RigidBody3D, held: Object, target: Climber) -> Array:
+## The holding hand or foot `end`, AND ONLY IT, stops colliding with `target`'s body and limbs (but not with
+## `held`, which the grip itself looks after). The arm behind the hand stays solid to the climber it holds
+## (Parker 12-02: "the arm shouldn't be able to phase through people other than just the hand"). And NOT
+## with its hands and feet: those still meet the holding hand, so the held climber can catch it back.
+## Returns the pairs it made, for _end_pass_through.
+func _pass_through(end: RigidBody3D, held: Object, target: Climber) -> Array:
 	var made: Array = []
-	for mine_name in [def.end, def.lo, def.up]:
-		var mine: RigidBody3D = bodies.get(mine_name)
-		if mine == null:
+	if end == null:
+		return made
+	var has := end.get_collision_exceptions()
+	for theirs: RigidBody3D in target.bodies.values():
+		if theirs == held or theirs in has or _is_end(str(theirs.get_meta("piece", ""))):
 			continue
-		var has := mine.get_collision_exceptions()
-		for theirs: RigidBody3D in target.bodies.values():
-			if (mine == end and theirs == held) or theirs in has or _is_end(str(theirs.get_meta("piece", ""))):
-				continue
-			mine.add_collision_exception_with(theirs)
-			made.append([mine, theirs])
+		end.add_collision_exception_with(theirs)
+		made.append([end, theirs])
 	return made
 
 
@@ -1940,13 +1940,14 @@ func attach(i: int, other: Object) -> void:
 	if ob not in end.get_collision_exceptions():
 		end.add_collision_exception_with(ob)
 	l.grab_own_exc = target != null or not had_end  # (release takes away only what the grab made)
-	# THE ARM THAT HOLDS A CLIMBER PASSES THROUGH IT: the holding limb's three pieces against the held
-	# climber's (all but its hands and feet: _pass_through). An arm reaching into a body it holds was shoved back out of it, its hand 8-15 cm off
-	# the grip for good: a soft grip floated there ("sliding ... instead of being better attached", Parker
-	# 12-02), a firm one strained against it until it let go. The rest of the two bodies still collide.
+	# THE HAND THAT HOLDS A CLIMBER PASSES THROUGH IT, the arm behind it does not: only the holding hand or
+	# foot against the held climber's body and limbs (_pass_through). A hand tied by its middle to a piece
+	# it touched is shoved off its grip by whatever else of that climber comes against it, and floats there
+	# ("sliding ... instead of being better attached", Parker 12-02). The forearm and upper arm stay solid
+	# to it: "Arms that hold players should not pass through them" (Parker, the same day).
 	l.grab_extra = []
 	if target != null and target.state != State.FROZEN:
-		l.grab_extra = _pass_through(l.def, end, ob, target)
+		l.grab_extra = _pass_through(end, ob, target)
 	_solid_frame = -1
 	l.grab_other = other
 	l.grab_climber = null
@@ -3179,6 +3180,6 @@ func set_remote_grip(limb: int,target: Climber,piece: String) -> void:
 		remote_grip_targets[limb]=target;remote_grip_pieces[limb]=piece
 		target.incoming_grip_pieces[Vector2i(climber_id,limb)]=piece
 		target.incoming_grip_from[Vector2i(climber_id,limb)]=self  # (how it is held comes with its pulls: _tick_incoming)
-		# (and my holding limb passes through all of it, as on the grip's own machine: attach)
-		remote_grip_extra[limb]=_pass_through(limbs[limb].def,end,target.bodies.get(piece),target)
+		# (and my holding hand passes through it, as on the grip's own machine: attach)
+		remote_grip_extra[limb]=_pass_through(end,target.bodies.get(piece),target)
 		if target.bodies.has(piece):end.add_collision_exception_with(target.bodies[piece])

@@ -72,6 +72,25 @@ func spawn(feet: Vector2) -> Climber:
 	return c
 
 
+## `c`'s arm held straight out sideways, as the body is drawn: its hand leads and no other part of the arm
+## is past it. An arm that holds a climber is solid to it, only the hand passes through (Parker 12-02), so
+## a fixture that sets a hand on another climber reaches for it the way a player does, hand first, and
+## never starts with a forearm inside the other body.
+func arm_out(c: Climber, arm_id: String) -> void:
+	var chest: RigidBody3D = c.bodies.chest
+	var from := c._piece_rest_centre("chest")
+	for ld in Climber.Layout.LIMBS:
+		if ld.id != arm_id:
+			continue
+		for pname: String in [ld.up, ld.lo, ld.end]:
+			var body: RigidBody3D = c.bodies[pname]
+			var at := c._piece_rest_centre(pname) - from
+			body.global_transform = Transform3D(Basis(Vector3.BACK, 0.0), chest.global_position + Vector3(at.x, at.y, 0.0))
+			body.linear_velocity = Vector3.ZERO
+			body.angular_velocity = Vector3.ZERO
+			Climber.sync_server(body)
+
+
 func static_box(centre: Vector2, half: Vector2) -> StaticBody3D:
 	var sb := StaticBody3D.new()
 	var col := CollisionShape3D.new()
@@ -4621,7 +4640,9 @@ func _run_neutralgrapple() -> void:
 		var b := spawn(Vector2(1,0.1))
 		var hand: RigidBody3D = a.bodies.hand_r
 		var target: RigidBody3D = b.bodies.hand_l
-		var shift := target.global_position - hand.global_position
+		# Hand to hand at arm's length, rim to rim: nothing of one arm inside the other (arm_out).
+		arm_out(a,"arm_r");arm_out(b,"arm_l")
+		var shift := Vector3(-b.reach_of("hand_l",Climber.xf2(target),Vector2.LEFT)-a.reach_of("hand_r",Climber.xf2(hand),Vector2.RIGHT)-.001,target.global_position.y-hand.global_position.y,0)
 		for body: RigidBody3D in a.bodies.values():
 			body.global_position += shift
 			Climber.sync_server(body)
@@ -5146,6 +5167,7 @@ func _run_contactjitter() -> void:
 				if remote:b.make_puppet()
 				var hand: RigidBody3D=a.bodies.hand_r
 				var target: RigidBody3D=b.bodies[part]
+				arm_out(a,"arm_r")  # (the hand reaches in first: the arm behind it is solid to b)
 				var left: float=-b.reach_of(part,Climber.xf2(target),Vector2.LEFT)
 				var right: float=a.reach_of("hand_r",Climber.xf2(hand),Vector2.RIGHT)
 				var shift:=Vector3(left-right-.001,target.global_position.y-hand.global_position.y,0)
