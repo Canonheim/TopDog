@@ -630,7 +630,7 @@ func _plan(s: Dictionary, pts: PackedVector2Array, kind: String, z0: float, z1: 
 			if mat == "wood" or mat == "drywood":  # (12-03: the cliffs' own dry wood picks its panels the same way)
 				# (the kit's two timber panels are different things: cribbing for the works of
 				# men, a stump's bark in the fungus garden)
-				var want := "fit_wood_panel_b" if str(area.get("palette", "")) == "fungus" else "fit_wood_panel_a"
+				var want := ("fit_%s_panel_b" % mat) if str(area.get("palette", "")) == "fungus" else ("fit_%s_panel_a" % mat)
 				if _mesh(want) != null:
 					panel = want
 			out.append([panel, _xf(at, r.ang, Vector3(pw / 2.0, ph / 2.0, zs), zc)])
