@@ -36,3 +36,12 @@ Parker's notes as he played, in order; each is his direct ask. Status after each
 
 Checked headless on top of Top Dog's grip commits (75723801): lint 409/0, the calls probe 7/7 (12 Skelly Tims, 0 in a6;
 8 wheels turn, the pump pumps, the coupling rod rigid), batteries --peak --peakrules fails=0. Frames not taken.
+
+## Parker's calls, 12-03
+
+- **The 6.7 cross-gust: KEEP**, "make sure there is a vent or something that the wind is coming from". DONE: the kit's
+  vent_pipe (0.42 across) laid out of the east wall in the window band at 544.5, its bell mouth 0.5 m into the shaft
+  pointing west at the window, the rest buried in the wall (z -1.0). FLOAT 0. Not yet seen in a frame.
+- **6.9 step 3 on bare wall: fine as is.**
+- **The crack steps' break piece: make dark stone chunks** (their own basalt piece, by BREAK_CHUNKS_MAKERS.md; with the
+  a7 pass). Until then they throw forja_chalk_shard.

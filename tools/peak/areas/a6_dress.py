@@ -691,6 +691,12 @@ def dress(A):
     # The flap: an iron plate hinged at the top on the far side of the window, hanging slack (origin
     # its hinge).
     A.deco("forja_flap", -241.652, 545.926, z=-0.70, rot=-23.5, size=(0.23, 2.5, 0.9), tone=IRON)  # (12-01, 788eddfa: the remade flap's round pin at its origin, in the baffle's two hinge eyes)
+    # The gust's vent (12-03, Parker on the cross-gust: "Keep it and make sure there is a vent or something that the wind
+    # is coming from"): the kit's vent_pipe at 0.2286 (0.42 across, 4.8 long) laid on its side out of the east wall in
+    # the window band (y 542.9 .. 546.1), its open bell mouth 0.5 m into the shaft pointing west at the window; the rest
+    # of it buried in the east wall (z -1.0: the wall is -1.2 .. 1.2 deep; behind it the pipe hung on nothing, FLOAT).
+    # Clear of the rings (541.6, 547.3).
+    A.deco("vent_pipe", -231.7, 544.5, z=-1.0, rot=90.0, scale=0.2286, size=(2.2, 21.0, 2.2), tone=IRON)
     # Two chain stubs on the far wall, both hanging from their pins (12-01, a1c6f469: a chain hangs).
     stub(-240.2, 541.15)
     stub(-239.2, 545.0)
