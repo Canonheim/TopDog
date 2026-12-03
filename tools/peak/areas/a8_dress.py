@@ -538,7 +538,7 @@ def dress(A):
     # The first tower: two legs 3 m apart, zigzag braces, a pug plate at every joint, 2.5 m back, from below
     # the frame to its top at 708 (where the link girder sits). Its perch (skin): open iron grating, rust
     # orange and dry, 2.4 m, the one rail post on its west end red with a cream band round its top.
-    bays(-228.4, 11, top=708.0)
+    bays(-228.4, 5, foot=DECK)  # (12-03, a7/a8 art pass: the towers stand ON a7's low deck (688), not down through its scaffold to 664 (Director's call on Parker's word: best judgment); 688 + 5 x 4 = 708)
     skin("tele_perch", -229.6, -227.2, 701.7, 703.0, tone=IRON)
     # The streamer on the tower's top (on the girder), 3 m, the town's bunting colours, streaming east.
     streamer(-229.9, 709.0, -2.6)
@@ -573,8 +573,8 @@ def dress(A):
 
     # ============================================================ 8.2 De Gondola a Gondola
     # Line 2's two towers (also 8.3): the west one to 708 (the girder), the east one to 712 (its arm).
-    bays(-216.4, 11, top=708.0)
-    bays(-210.4, 12, top=712.0)
+    bays(-216.4, 5, foot=DECK)  # (on a7's deck, 688 .. 708)
+    bays(-210.4, 6, foot=DECK)  # (on a7's deck, 688 .. 712)
     # Line 2's loop and its guide wheels, and its bull wheel, greyed, inside its driven (west) end; the crossed
     # belt down from the girder's shaft, which is why line 2 turns the other way.
     loop2 = [W_LO, E2_LO, E2_HI, W_HI]
