@@ -323,8 +323,8 @@ A.cam((-296, 476, -236, 484), half_h=6.0, bias=(0.0, 2.0))
 # (a6_dress item 4: the dark behind everything stops round the door, so the real valley, the
 # Peak's far layers, shows through it; the far walls, the furnace face, the slag's glow and drip,
 # the hammer guides, the light shaft, the soot and the floor's lip are the dress's now.)
-A.card([(-297, 470), (-230, 470), (-230, 579.4), (-234, 579.4), (-234, 586), (-230, 586), (-230, 592), (-297, 592)],
-       z=-6.0, tone="back2", edge=False)  # (to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c)
+A.card([(-297, 470), (-230, 470), (-230, 578.0), (-234, 578.0), (-234, 592), (-297, 592)],
+       z=-6.0, tone="back2", edge=False)  # (to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c. 12-03, a7 art pass: above El Balcon (578) it stops at the door's line, x -234: its strip -234 .. -230 showed as a maroon band past the door at 7.1 and the way in, w2)
 # La Luz: a slit of sky that widens up the last 20 m, and the light it throws down the flue.
 A.card([(-246.6, 566.0), (-246.3, 566.0), (-242.6, 573.0), (-243.6, 573.0)], z=-5.0, tone=SKY, edge=False)
 # (The slit's two upper cards, 573 .. 586, are gone, 11-30: forja_crack_back_wall, remade, stands in front of the whole of
