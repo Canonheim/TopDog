@@ -375,7 +375,8 @@ def dress(A):
         for i in range(n):
             t = (i + 0.5) / n
             A.deco(stem, round(p0[0] + (p1[0] - p0[0]) * t, 3), round(p0[1] + (p1[1] - p0[1]) * t, 3), z=z, rot=round(rot, 2),
-                   scale=round(s, 3), size=(unit, thick, thick if thick < 0.3 else 0.06), tone=tone)
+                   scale=round(s, 3), size=(unit, thick, thick if thick < 0.3 else 0.06), tone=tone,
+                   flip=((i + int(abs(p0[0]) * 10)) % 2 == 1))  # (12-03, a8 art pass: every other length turned, and runs side by side out of step, so a cable's fittings never repeat in a row)
 
     def cable(p0, p1, z=CABLE_Z):
         """A run of black greased cable, 0.15 m thick and taut, 2 m behind you (made in lengths of 10 m,
