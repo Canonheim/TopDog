@@ -643,11 +643,11 @@ const PEAK_SETTLE_S := 3.0  # (the climb's first laggy seconds, hidden behind th
 
 ## Packaged regression follows the real menu path, unlike the direct --peak shortcut.
 func _check_peak_menu_launch() -> void:
- await start_peak_wiped()
- if game.peak != null and is_instance_valid(game.peak.player) and not _wiping:
-  print("PEAK_MENU_READY")
- else:
-  push_error("Peak menu launch did not reach a live player")
+	await start_peak_wiped()
+	if game.peak != null and is_instance_valid(game.peak.player) and not _wiping:
+		print("PEAK_MENU_READY")
+	else:
+		push_error("Peak menu launch did not reach a live player")
 
 
 func start_peak_wiped() -> void:
