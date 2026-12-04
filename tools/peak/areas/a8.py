@@ -251,8 +251,9 @@ FANG_HOLDS = [on_face(y, 0.1) for y in (708.3, 710.1, 711.9, 713.7)]  # 1.83 m a
 FANG_HOLDS.append((-176.15, 714.95))  # the nose
 FANG_HOLDS.append((-175.43, 716.36))  # over it
 FANG_HOLDS += [on_slab(s, 0.1) for s in (0.5, 2.3, 4.1, 5.9, 7.7, 9.5, 11.2)]  # the slab, 1.8 m apart
-for hx, hy in FANG_HOLDS:
-    A.hold(hx, hy, 0.2, "rock", skin="tele_chalk_block")  # (thirteen chalk blocks: a8_dress places each at KNOBS)
+_CHALK_V = (0, 2, 1, 3, 0, 1, 2, 3, 1, 0, 3, 2, 0)  # (12-03: each hold wears one of four chalk nodules, as a8_dress places them)
+for _i, (hx, hy) in enumerate(FANG_HOLDS):
+    A.hold(hx, hy, 0.2, "rock", skin="tele_chalk_block_v%d" % (_CHALK_V[_i % 13] + 1))  # (thirteen chalk blocks: a8_dress places each at KNOBS)
 A.ledge(-166.6, -164.0, 725.4, "iron", t=0.4, skin="tele_fang_anchor")  # the anchor plate on the top: 2.6 m
 A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor", ghost=True)  # the zipline's anchor post (12-03: drawn, not touched, so you walk past it into the house's station)
 # THE HOUSE ON THE FANG'S TOP (Parker 12-03: "a whole little house there, with the zipline zone on the left and then a little
