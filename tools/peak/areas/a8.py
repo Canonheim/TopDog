@@ -254,7 +254,12 @@ FANG_HOLDS += [on_slab(s, 0.1) for s in (0.5, 2.3, 4.1, 5.9, 7.7, 9.5, 11.2)]  #
 for hx, hy in FANG_HOLDS:
     A.hold(hx, hy, 0.2, "rock", skin="tele_chalk_block")  # (thirteen chalk blocks: a8_dress places each at KNOBS)
 A.ledge(-166.6, -164.0, 725.4, "iron", t=0.4, skin="tele_fang_anchor")  # the anchor plate on the top: 2.6 m
-A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor")  # the zipline's anchor post
+A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor", ghost=True)  # the zipline's anchor post (12-03: drawn, not touched, so you walk past it into the house's station)
+# THE HOUSE ON THE FANG'S TOP (Parker 12-03: "a whole little house there, with the zipline zone on the left and then a little
+# station you can walk through, then a balcony overlooking the void on the right with a frog with his hands up on the railing").
+# Its floor carries the plate's height east over the void, on braces bolted to the fang's east face; the railing stands
+# behind the play space, so the long fall east (all the way down the front of the mountain) stays open.
+A.ledge(-164.0, -155.0, 725.4, "plank", t=0.3, skin="tele_fang_house")
 _route = [list(on_face(706.6))] + [list(p) for p in FANG_HOLDS] + [[-166.6, 725.2]]
 A.challenge("8.6", "El Colmillo", (-174.3, 702.9), 4, "X",
             moves=[["reach", _route[i], _route[i + 1]] for i in range(len(_route) - 1)])
@@ -450,7 +455,7 @@ A.cam((-236, 684, -206.5, 712), half_h=11.0, bias=(2.0, -3.5))  # lines 1 and 2:
 A.cam((-206.5, 690, -190.4, 719), half_h=9.0, bias=(2.0, -3.0))  # the cable and pylon 2
 A.cam((-190.4, 696, -177.0, 719), half_h=10.0, bias=(2.0, -3.5))  # the chairs
 A.cam((-177.0, 696, -158.0, 722), half_h=8.0, bias=(-2.0, -2.0))  # the fang
-A.cam((-190.0, 722, -158.0, 736), half_h=13.0, bias=(-10.0, -3.0))  # the top and the zipline: the deck is in frame
+A.cam((-190.0, 722, -154.0, 736), half_h=13.0, bias=(-10.0, -3.0))  # the top and the zipline: the deck is in frame (to -154: the house's balcony, 12-03)
 A.cam((-207.0, 719, -190.0, 746.0), half_h=9.0, bias=(-2.0, -2.0))  # the deck and the counterweights
 A.cam((-216.0, 746.0, -200.0, 762), half_h=9.0, bias=(-5.0, -2.0))  # pylon 3 and the dead gondola
 A.cam((-268.0, 742, -216.0, 796), half_h=14.0, bias=(0.0, -3.0))  # the express lines

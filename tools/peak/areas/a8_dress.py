@@ -683,8 +683,13 @@ def dress(A):
     # The top's fittings: the post's back stay, a thick iron rod down to an eye bolt in the horn (made 4.06 m,
     # standing +y; origin its lower end at the eye bolt); the linesman's box (the kit's open toolbox) and a
     # cold lantern on the shelf; a streamer pole on the horn's tip, pointing east.
-    A.deco("tele_back_stay", -162.2, 724.6, z=-1.4, rot=round(math.degrees(math.atan2(-(ZIP_POST[0] + 162.2), ZIP_POST[1] - 724.6)), 2),
-           size=(0.12, 4.06, 0.12), tone=IRON)
+    # (12-03: the back stay is gone: it ran through the house's floor and back wall.)
+    # The house on the fang's top (12-03, a8 art pass 848d66d0): the station you walk through and the balcony over the void,
+    # the frog on its railing cheering with both hands up; its crest and a cold lantern on the station's back wall.
+    A.deco("tele_fang_house", -159.5, 725.4, z=0.0, size=(9.49, 9.92, 3.29), tone=WOOD, skin=True)
+    A.deco("frog_cheer_tele", -155.48, 726.4, z=-1.335, size=(1.19, 1.16, 0.49), tone=ACCENT)
+    crest(-161.45, 728.05, -1.27, 0.9)
+    cold_lantern_on_wall(-159.70, 728.25, -1.30)
     A.deco("toolbox_open", -165.0, 725.4, z=-1.5, size=(0.8, 0.52, 0.45), tone=ACCENT)
     A.deco("lantern_cold", -165.75, 725.4, z=-1.45, size=(0.28, 0.48, 0.28), tone="gold")
     streamer(-166.0, 727.4, -2.5)
