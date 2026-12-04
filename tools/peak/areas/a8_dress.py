@@ -637,11 +637,11 @@ def dress(A):
     # The chair shed under it, 2.5 m back (also 8.5, 8.7): a board wall in the greyed red below bare grey
     # boards, no cream, its own tarred gable to 719.2; a bench against it and the hand winch that wound the
     # chair line (x -195.0 .. -190.6; the wall's face at z -2.2, the bench and the winch forward to -1.9).
-    A.deco("tele_chair_shed", -192.8, HEAD2, z=-2.1, size=(4.4, 4.7, 0.4), tone=STEEL)
+    A.deco("tele_chair_shed", -192.8, HEAD2, z=-2.1, size=(4.34, 5.26, 1.48), tone=STEEL)  # (12-03, a8 art pass c39b271e: a proper little board house with its tarred gable, door, window, bench and winch)
     # On the shed: the cold lantern on its bracket (lit today, 0.8 m back: it goes to the wall and goes cold)
     # and the peeling pug crest on the gable (0.9 m back today).
     cold_lantern_on_wall(-194.42, 716.84, -2.2)
-    crest(-193.0, 717.6, -2.17, 1.2)
+    crest(-193.0, 717.80, -2.15, 1.0)  # (12-03: on the remade gable, over the wall plate)
     # Pylon 2's wind engine on a mast over the roof, 3 m back (also 8.7, 8.8): the mast 10.6 m from the
     # tower's top (made at that height, `tele_engine_mast_tall`).
     A.deco("tele_engine_mast_tall", -192.5, 719.4, z=ENGINE_Z, size=(0.3, 10.6, 0.3), tone=STEEL)
@@ -652,7 +652,7 @@ def dress(A):
     # through the four chairs' pivots; from the eave it runs back into the shed to the hand winch. It does not
     # move. The anchor arm on the fang: an iron arm bolted into the fang's body, 2 m back, a pug plate on it.
     cable((-189.4, 717.1), (-175.3, 707.7))
-    cable((-189.4, 717.1), (-191.4, 715.4))
+    cable((-189.4, 717.1), (-191.615, 715.755))  # (12-03: onto the winch drum's upper tangent, through the east wall's slot)
     guide((-189.4, 717.1))
     guide((-175.3, 707.7))
     A.deco("tele_anchor_arm", -175.05, 707.0, z=-2.1, size=(1.7, 1.0, 0.3), tone=STEEL)
