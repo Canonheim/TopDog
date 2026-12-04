@@ -3221,7 +3221,7 @@ func _hang_rung(h: Dictionary, on: bool) -> bool:
 const CHUNK_BY_SKIN := [["forja_chockstone", "forja_chalk_shard"], ["gruta_crazed_plate", "gruta_crazed_shard"],
 	["templo_bridge_slab", "templo_stone_shard"], ["templo_peg_cracked", "templo_stone_shard"],
 	["aguas_catwalk_rotten", "aguas_catwalk_shard"], ["forja_crack_steps", "forja_basalt_shard"],
-	["riscos_branch_break", "riscos_deadwood_shard"]]  # (the crack steps, rotten 12-02: their own basalt piece, 12-03)
+	["riscos_branch_break", "riscos_deadwood_shard"], ["riscos_brace_rotten", "riscos_deadwood_shard"]]  # (the crack steps, rotten 12-02: their own basalt piece, 12-03)
 const CHUNK_BY_KIND := {"a1:rotten": "rotten_wood_shard", "a2:rusty": "aguas_catwalk_shard"}
 const CHUNK_BY_AREA := {"a9": "glaciar_ice_shard"}
 var _chunk_boxes := {}  # stem -> its model's own box, measured once
