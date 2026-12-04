@@ -101,3 +101,41 @@ No scene is at 9 yet. w1 was 4.5 to 6.5.
    - a8's pylon legs in the upper wide's sky.
 6. **Touches:** R2's whitewash in riscos_face_slab sits at x -239.6..-238.1, while its nest is at -241.6.
 7. **A w5 shoot** of all 19 cameras after the late fixes: the far cards' shadows, the cave, the station house.
+
+## 12-04 night: where it stands (w6, `W6_SHEET.jpg`)
+
+| Scene | Score |
+|---|---|
+| 7.1 | **9** |
+| 7.2 | 8.5 |
+| 7.3 | **9** |
+| 7.4 | 8.5 |
+| 7.5 | 8 |
+| 7.6 | 8 |
+| 7.7 | **9** |
+| 7.8 | 8.5 |
+| 7.9 | 8 |
+| 7.10 | 8.5 |
+| zone 3 | 8.5 |
+| zone 4 | 8 |
+| zone 6 | 8.5 |
+| zone 8 | 8.5 |
+| way in | 8.5 |
+| way out | 8.5 |
+| wides (lower, middle, upper) | 8.5, 8.5, 8 |
+
+Parker's 12-03 calls, all done:
+- **The tower top:** remade (53e990f3).
+- **The planks:** a7's own dry set, `fit_drywood_*`, through peak_fit's new `wood_set`, lifted 12-04.
+- **The scaffold:** the Director's judgment. a8's towers stand on a7's deck at 688; every leg sits in a bolted iron shoe; the 7.7 leg is upright with a knee; the front post and deck frame sit on rock (0b8bc02e, f3c523ab).
+- **Zone 6:** the pink band and edge were a8's far line, now gone (z -40).
+- **The brace:** faded held red; its rotten middle breaks into riscos_deadwood_shard.
+
+Left:
+1. **a8's pylon 2 leg** ends in the air at 7.9 and the upper wide (a8_dress `bays(-192.5, 14, top=719.4)`, foot 663.4). It needs a design: a raking bracket to the horn, or a foot on rock.
+2. **fit_drywood's straps** are in the kit's rust and show as clipped orange tabs under every deck: re-tone them.
+3. **The planks' median** is about 10 under 165 (p75 174-179).
+4. **The shoulder's plain fields** at 7.4 and the way in.
+5. **The rock bodies** at 7.5, 7.6 and zone 4 are a level of detail short.
+6. **Zone 8:** a8's far-line masts show through the scaffold bays.
+7. **R2's whitewash** sits away from its nest (face_slab).
