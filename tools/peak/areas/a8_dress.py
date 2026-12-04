@@ -669,8 +669,13 @@ def dress(A):
     skin("tele_colmillo", -176.0, -158.0, 684.0, 725.0, tone=SLICK)
     # The thirteen chalk holds (skins of the A.holds, line 243): plain white blocks with square ends, 0.4 m
     # across, dry and matte, each the end of one of the rock's beds where it meets the face.
-    for hx, hy in KNOBS:
-        skin("tele_chalk_block", round(hx - 0.2, 3), round(hx + 0.2, 3), round(hy - 0.2, 3), round(hy + 0.2, 3), tone=ROCK)
+    # (12-03, a8 art pass 30eb3111: four chalk nodule variants, no two neighbours alike, each set at the fang's face behind
+    # its hold (Top Dog Kit source/tele_chalk_block_place.py; re-fit with tele_chalk_block_fit.py if the fang's face moves))
+    _CV = ("tele_chalk_block_v1", "tele_chalk_block_v2", "tele_chalk_block_v3", "tele_chalk_block_v4")
+    _CO = (0, 2, 1, 3, 0, 1, 2, 3, 1, 0, 3, 2, 0)
+    _CZ = (0.785, 0.585, 0.473, 0.486, 1.127, 1.14, 1.149, 0.865, 0.149, 0.577, 0.626, 0.689, 0.752)
+    for i, (hx, hy) in enumerate(KNOBS):
+        A.deco(_CV[_CO[i % 13]], round(hx, 3), round(hy - 0.2, 3), z=_CZ[i % 13], size=(0.4, 0.4, 0.24), tone=ROCK, skin=True)
     # The anchor plate and the zip line's post (skin): rust-orange iron, dry, both held.
     skin("tele_fang_anchor", -166.6, -164.0, 725.0, 728.1, tone=IRON)
     # The fang's far horn (also 8.7): its own body carrying on behind the slice you climb, one big form in two
