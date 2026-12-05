@@ -188,3 +188,19 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 3. Check `jardin_pit_climb_root`'s drawing matches the new solids (drawing = solid where held), and run the SKIN and FLOAT sweeps.
 
 **State:** noted (not started).
+
+## 233. 4.8 La Escuela de los Ojos: the roots solid but not grabbable; only the outer two vines
+
+![233](shots/233_jardin_escuela_roots.webp)
+
+> "make the roots that the ropes are coming out of solid. Not grabbable but solid. Remove the 2 middle ropes as well, so only 2 ropes remain, the one on far left and right stay"
+
+**What's going on:** 4.8 (`tools/peak/areas/a4.py` about lines 368-386) hangs four vines over four eye puffs (`ESC_ROOTS` x -251.3, -254.2, -258.0, -261.1). Each vine comes out of the tip of an upper root, `jardin_mother_root`, a deco 4.3 to 5.2 m long leaning out of the roof at `ESC_LEAN`. The roots are drawing only, with no solid, so you pass through them.
+
+**Plan:**
+1. Give each upper root a solid that follows its drawn shape, in a slick kind that can't be held (as the course's other "wet" or "slime" solids), so it blocks a body but no hand catches it.
+2. Remove the two middle vines (`escuela_r1`, `escuela_r2`, at x -254.2 and -258.0). Keep the far left and far right (x -261.1 and -251.3).
+3. The middle roots stay as roots, now solid with nothing hanging from them; or shorten them, whichever reads better.
+4. Re-solve the crossing with two vines and the four eyes. The eyes' power, `ESC_POWER`, may need retuning, and maybe the eyes' places too. Re-run the 4.8 probe (the eye-to-eye sweep) and the reach checker so the way across to L8 stays possible.
+
+**State:** noted (not started).
