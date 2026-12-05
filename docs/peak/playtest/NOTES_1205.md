@@ -496,16 +496,34 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 
 **State:** noted (not started).
 
-## 249. 5.8/5.9 (about 460 m): remove the little stand with the disc by the torch
+## 249. 5.8 La Serpiente (about 460 m): remove the little stand with the disc under the serpent's tail
 
 ![249](shots/249_templo_bed_end.webp)
 
 > "remove this thing"
 
-**What's going on:** the circled piece is a small carved stand (a pale arched tablet beside a jade disc on a plinth). It sits next to the torch at (-343.0, 455.2) at the east end of the serpent's stone bed (`templo_serpent_bed`, (-353.45, 457.6, z -1.75), 18.9 m wide, so its east end is at x -344), under the serpent's head ledge (HL, -344..-340 at 461.7). No deco of its own is placed there in a5.json, so it's most likely the bed model's east end: the serpent's drive or end bracket, built into `templo_serpent_bed`.
+**What's going on:** (placed with note 250) this is 5.8's start. The white ledge on the left is the tail ledge SL (`templo_tail_ledge`, x -366..-364 at 460.2), the red chain is `serpent_tail`, and the bones to the right are the vertebrae (from x -362). The circled piece is a small carved stand (a pale arched tablet beside a jade disc on a plinth) under the first vertebra. It's at the serpent's stone bed's WEST end: `templo_serpent_bed` at (-353.45, 457.6, z -1.75), 18.9 m wide, so it runs x -362.9..-344. No deco of its own is placed there in a5.json, so it's most likely built into the bed model's west end (the serpent's drive or end bracket).
 
 **Plan:**
 1. Confirm the owner with a hide test in game (hide `templo_serpent_bed`). If it's the bed's end, remove that part from the model (its maker's script; one review round, re-land). If it turns out to be another piece, remove that deco.
-2. The bed's end then finishes cleanly against the wall, as the beam you see beyond it does.
+2. The bed's west end then finishes cleanly under the tail ledge.
+
+**State:** noted (not started).
+
+## 250. 5.8 La Serpiente: remove the serpent's tail chain too
+
+> "remove the chain here too"
+
+**What's going on:** the red chain in note 249's picture is `serpent_tail`, `A.rope("serpent_tail", (-363.5, 459.9), 4.5, kind="chain")` (`tools/peak/areas/a5.py` line 431). It's 5.8's way up: "Up the serpent's tail (a chain) to its tail ledge, then 20 m along its back". You come off the rolling gear onto the exit ledge (about (-362.3, 455.0)), climb the chain 4.5 m, and step onto SL (x -366..-364 at 460.2).
+
+**Plan:**
+1. Remove `serpent_tail`.
+2. 5.8 needs another way from the gear's exit ledge up to SL, about 5 m. Options, in the temple's language:
+   - a short stair of carved stone blocks or bone knobs up the wall (held, pale and worn);
+   - the serpent's actual tail as a solid curl of vertebrae rising from the bed to SL (climbable, not a chain);
+   - raising the exit ledge or lowering SL so it's one reach.
+
+   My pick is the tail as solid stone vertebrae curling up, which fits "La Serpiente" and replaces the chain with the serpent itself. Its make is a new kit stem.
+3. Re-run the reach checker for 5.8's first moves, and check the fall from 5.7's gear still lands right.
 
 **State:** noted (not started).
