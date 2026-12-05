@@ -41,14 +41,13 @@ var steam_shown := ""
 const LOCK_UP_S := 0.12
 const LOCK_DOWN_S := 0.35
 var _lock_hold := 0.0
-const NAME_DROP := 0.09  # of the face height: the capitals on the face's middle
 ## The stretch: on yours, model x from FACE_U0 (the face's outer end, by the medallion) to FACE_U1 (its
 ## inner end, where the swallowtail starts) grows; past FACE_U1 everything moves along; the enemy's is
 ## the mirror. GAP_MIN: the HUD units the two flags always leave between them.
 const FACE_U0 := -0.90
 const FACE_U1 := 1.27
 const GAP_MIN := 0.6
-const NAME_FILL := 0.72  # the letters' height, of the face's height
+const NAME_FILL := 0.95  # the line's height (the font's line box: capitals are about two thirds of it), of the face's
 ## [root, side, {MeshInstance3D: its first mesh}, the face's centre, the face's width, the stretch now]
 var _tags: Array = []
 var _half_w_seen := 0.0
@@ -146,7 +145,7 @@ func _build_tag(stem: String, side: int) -> Array:
 		face_full = box.size.x
 		_face_w = box.size.x * 0.92
 		_face_h = box.size.y
-		face_c = box.get_center() + Vector3(0, -_face_h * NAME_DROP * 0.5, box.size.z * 0.5 + 0.012)
+		face_c = box.get_center() + Vector3(0, 0, box.size.z * 0.5 + 0.012)  # (the capitals centred on it: center_digits)
 		name_node.position = face_c
 	tag.add_child(name_node)
 	var originals := {}
@@ -215,14 +214,26 @@ func _fill(i: int, s: String, ink: Color) -> void:
 	for ch in holder.get_children():
 		ch.queue_free()
 	var size := _face_h * NAME_FILL
-	var natural := s.length() * 0.62 * size / 0.94  # (fit_text's own width guess at that size)
-	var want := maxf(0.0, natural / 0.92 - float(e[4]))
+	# THE WORDS' REAL WIDTH, from the font (Parker 12-05, the longest names: "there is tons of room in the
+	# flags"; a guess of 0.62 of the height a letter came out a third too wide for this font).
+	var per := _text_width(s, 1.0)
+	var want := maxf(0.0, per * size / 0.92 - float(e[4]))
 	_stretch(e, minf(want, _room()))
 	if s == "":
 		return
-	var t := LuchaKit.fit_text(s, (float(e[4]) + float(e[5])) * 0.92, size, ink, LuchaKit.INK)
+	var room_w := (float(e[4]) + float(e[5])) * 0.92
+	var t := LuchaKit.poster_text(s, minf(size, room_w / maxf(per, 0.001)), ink, LuchaKit.INK, 0.02)
+	LuchaKit.center_digits(t)  # (capitals on the face's middle: a label centres its whole line box)
 	holder.add_child(t)
 	LuchaUI.no_shadows(t)
+
+
+## The width `s` takes in the kit's title font at line height `size` (HUD model units).
+static var _measure_font: Font = null
+static func _text_width(s: String, size: float) -> float:
+	if _measure_font == null:
+		_measure_font = load(LuchaKit.TITLE_FONT) if ResourceLoader.exists(LuchaKit.TITLE_FONT) else ThemeDB.fallback_font
+	return _measure_font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x * size / 96.0
 
 
 ## How far each flag may grow (model units): the two always GAP_MIN apart in the HUD's width now.
