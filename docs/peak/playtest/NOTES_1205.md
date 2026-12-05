@@ -292,3 +292,23 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 6. **A probe:** three bounces, then it's green and grabbable; leave it 5 s, then it's orange again.
 
 **State:** noted (not started).
+
+## 238. Under 4.9's dome (the moss floor west of the pit): random eyes to hit, and the background's art pass with the walls
+
+![238](shots/238_jardin_ojos_floor.webp)
+
+> "add some random eye balls in this area that you might hit, also do another art pass of the background in this whole area, since we will be doing an art pass on the walls anyway"
+
+**What's going on:** the circled stretch is the moss floor under 4.9 Los Ojos, west of the pit's root sling (`jardin_pit_sling`, a4.py about line 396), below the eye dome, about y 352-356 (x about -295 to -267). Nothing happens on it today: a few bell mushrooms and an open dark wall behind. The eyes are puffballs, `A.puff(x, y, 0.6, power, respawn=4.0)` with a light, each throwing you straight away from its middle (a4.py 4.9's `EYES`).
+
+**Plan:**
+1. **Eyes:** add 3 to 5 eye puffs over this floor at uneven heights and sizes (0.5 to 0.66, as 4.8's), low enough that walking, falling or flinging across can hit them: hazards that push you about, not part of the route.
+   - Keep them off the landings and reaches the checker uses (4.8's way back from the pit, 4.9's way up), and out of the line a faller takes from the dome.
+   - Each with its little light, at power 4-5.
+   - Check none can throw you into a soft lock: an eye under the dome's roof could pin you. Test with the eye sweep.
+2. **The background's art pass for the whole 4.8/4.9 area**, with note 235's walls:
+   - the back wall here is flat dark planes;
+   - give it the garden's language: mossy rock masses, root curtains, bell clusters, a few eyes set into the rock far back, and mycelium threads.
+   - One maker per model, reviewer to 8.5, then this area's scenes to 9 by the art-pass method (frames, scene review).
+
+**State:** noted (not started).
