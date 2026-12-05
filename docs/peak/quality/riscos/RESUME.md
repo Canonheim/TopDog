@@ -160,3 +160,21 @@ Left:
 4. **Owners still to name** with an owner mask: the dark pole at the wides' right edge, and an ochre bar on the stage.
 5. **The shoulder's ledges** went warm tan; they want a step of blue.
 6. **Reshoot the way out** without a7's title card.
+
+**12-05, after w7 (not yet shot):** the rock bodies got their third level for 7.5, 7.6 and zone 4.
+
+| Body | Commit | Review |
+|---|---|---|
+| `riscos_tower_body_high` | a91d6c7d | reviewer 9 |
+| `riscos_cornice_body` | 6822ac26 | 8.5 |
+| `riscos_arch_body` | 50afa4f7 | 8.5 |
+
+What each did:
+- **Tower body:** broken-off corners and creases.
+- **Cornice body:** a crease per mass and fractured chunks.
+- **Arch body:** broken corners and leaning creases.
+
+Next:
+- shoot 7.5, 7.6 and zone 4 (w8);
+- re-check the cornice body's seam against the new tower body;
+- re-tone `riscos_tower_body_low` and `_high` together: the body lands at 85-114 against the 105-135 band.
