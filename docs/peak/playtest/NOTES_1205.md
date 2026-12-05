@@ -204,3 +204,20 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 4. Re-solve the crossing with two vines and the four eyes. The eyes' power, `ESC_POWER`, may need retuning, and maybe the eyes' places too. Re-run the 4.8 probe (the eye-to-eye sweep) and the reach checker so the way across to L8 stays possible.
 
 **State:** noted (not started).
+
+## 234. The better vines everywhere: replace the old straight vines with 4.8's
+
+![234](shots/234_jardin_vines.webp)
+
+> "These vines look better than the old vines, replace the old vines with these better ones"
+
+**What's going on:**
+- **The better ones:** 4.8's vines are drawn with `look="vine"` (a4.py line 388: a knotted, twisted pale stem with tufts, from note 198; `peak_things.gd` builds it with `_vine_plan`).
+- **The old ones:** every other vine in a4 is `kind="vine"` with the plain default look, a straight orange pole with leaf tufts. That covers the well's root ropes (line 109), the lianas (160), the lift vines (179), rebote (206), and the ojo vines (432-442), the X in the picture.
+
+**Plan:**
+1. Give every `kind="vine"` rope `look="vine"`: all of a4, and any other area's vines (the vine ropes in other biomes, by grep), keeping the lift vines' gold spore ends (`gold_end`).
+2. Check that `_vine_plan`'s knots and tufts don't change the rope's physics (the look is drawing only) and that each vine's top still meets what it hangs from (the root knot at 4.4; note 230).
+3. Shoot every vine in game (the look varies with length).
+
+**State:** noted (not started).
