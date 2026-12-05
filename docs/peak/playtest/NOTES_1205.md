@@ -250,3 +250,20 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 3. The walls: re-cut the dome and the ceiling's edges as natural cave shapes (leaning planes, bulges, a few overhangs and notches, the root knots growing out of the rock), not `air_box` rectangles. Keep every held edge exact, then re-skin them (a maker for the dome's rock, in a4's language).
 
 **State:** noted (not started).
+
+## 236. Ropes: only one limb on a rope at a time
+
+> "ok for ropes, we need another change. This time, we will make it so only one limb can attach at once. So whichever limb touches first, it attaches. You can still use all your limbs, but until you unnatach the one that is attached, no limb can connect to a rope, other or the same rope you are on"
+
+**What's going on:** ropes are taken by touch (note 165). `PeakThings._tick_rope_grabs` (`stages/peak/peak_things.gd` about line 2203) runs every tick. For each free hand or foot (button up, holding nothing, or stuck to a mover), it finds the nearest rope piece within `ROPE_REACH` and attaches it. Each limb is judged on its own, so two, three or four limbs can be on ropes at once, on one rope or on several.
+
+**Plan:**
+1. In `_tick_rope_grabs`, first look whether any of the climber's limbs is attached to a rope piece (a limb whose `grab_other` is one of `ropes[*].segs`). If one is, no other limb takes a rope this tick: not the same rope, not another.
+2. Otherwise, as today, the first limb to touch takes it. If two touch in the same tick, the one nearest the rope wins, so it is always exactly one.
+3. Nothing else changes:
+   - the other limbs still move and grab rock, walls, movers and planks as before;
+   - letting go of the rope (its button, as today) frees the rule at once;
+   - a rope bridge's planks (`r.planks`) are a floor, not a rope, so they don't count.
+4. Check the tether (THE TETHER, below `_tick_rope_grabs`) still holds the one limb. Check the rope moves written as two-hand climbs (the reach checker's rope moves, a4's vines, a1's ropes) still work with one limb on. Run the peak battery's rope tests and a rope probe (one limb on; a second limb touching doesn't attach; release, then the other attaches).
+
+**State:** noted (not started).
