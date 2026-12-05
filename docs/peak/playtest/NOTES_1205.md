@@ -495,3 +495,17 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 3. Probe: roll it halfway and let go; after 8 s it starts home and arrives at -314.2. Touch it at 7 s and the 8 s starts over.
 
 **State:** noted (not started).
+
+## 249. 5.8/5.9 (about 460 m): remove the little stand with the disc by the torch
+
+![249](shots/249_templo_bed_end.webp)
+
+> "remove this thing"
+
+**What's going on:** the circled piece is a small carved stand (a pale arched tablet beside a jade disc on a plinth). It sits next to the torch at (-343.0, 455.2) at the east end of the serpent's stone bed (`templo_serpent_bed`, (-353.45, 457.6, z -1.75), 18.9 m wide, so its east end is at x -344), under the serpent's head ledge (HL, -344..-340 at 461.7). No deco of its own is placed there in a5.json, so it's most likely the bed model's east end: the serpent's drive or end bracket, built into `templo_serpent_bed`.
+
+**Plan:**
+1. Confirm the owner with a hide test in game (hide `templo_serpent_bed`). If it's the bed's end, remove that part from the model (its maker's script; one review round, re-land). If it turns out to be another piece, remove that deco.
+2. The bed's end then finishes cleanly against the wall, as the beam you see beyond it does.
+
+**State:** noted (not started).
