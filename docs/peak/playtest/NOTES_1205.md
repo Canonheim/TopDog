@@ -859,3 +859,25 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 4. **Keep clear** of the rings (541.6, 547.3) and the grille bar, and check it doesn't change the wall's collider (decoration only, unless Parker wants it as a hold).
 
 **State:** noted (not started).
+
+## 268. 6.7 Tiro de Chimenea (about 545 m): the flap into the play space, blown open by the gust
+
+![268](shots/268_forja_flap_playspace.webp)
+
+> "move this flap to the playspace and make it so it is so it opens when the wind blows it"
+
+**What's going on:** `forja_flap` (`tools/peak/areas/a6_dress.py` line 693) is a still decoration behind the play plane (z -0.70). It hangs slack at rot -23.5 from its pin at (-241.652, 545.926), in the baffle's hinge eyes on the far side of the window (the window: y 543 .. 546 in the baffle at x -241.5 .. -241.0). It doesn't move. The page's plan (line 234) wanted it "rattling 0.9 s before the gust, flung" open, but that was never wired. The gust: `A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust={"on": 1.5, "off": 3.5, "phase": 0.0, "warn": 0.9})` (a6.py line 243).
+
+**Plan:**
+1. **Into the play plane:** the flap at z 0, hung from the window's top edge on the baffle (its pin at about (-241.25, 546.1)), hanging down over the window: about 3 m long, the window's height.
+2. **A real swinging piece** (a mover on a hinge, like La Esclusa's flap or the a5 hinged pieces, driven by the same gust clock):
+   - **Lull:** it hangs shut, still.
+   - **Warning (0.9 s):** it rattles on its pin, small fast knocks.
+   - **Gust (1.5 s):** it swings open WEST, out of the window, to about 70-80 degrees, juddering in the wind, a bang as it hits open.
+   - **After:** it falls back shut with a clang and a small swing.
+3. **Solid:** a solid iron plate you can hit and stand against.
+   - Not grabbable by default (slick, like the baffle), so it doesn't become a way to ride the gust. Ask Parker if he'd rather you could hold it.
+   - Check it can't pin or crush a climber against the baffle or the window's edge (the crunch KO, CRUNCH_S / CRUNCH_APART), and that a climber caught in the gust still goes out of the window as now: it opens outward, ahead of them.
+4. **The art:** the flap's existing remake (788eddfa) moved forward, with the hinge eyes on the baffle's play-plane face so the pin isn't hanging on nothing. A probe and frames at shut, warning, open.
+
+**State:** noted (not started).
