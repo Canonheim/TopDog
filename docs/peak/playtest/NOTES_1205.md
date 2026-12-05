@@ -118,3 +118,20 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Check the battery's reset tests (`tests/battery.gd` uses reset_hold) and the controls guide / HUD for any mention of reset in the Peak.
 
 **State:** noted (not started).
+
+## 229. 4.4 (about 300 m): mushroom stalks into the ground, rocks tilted to the slope
+
+![229](shots/229_jardin_bells_boulders.webp)
+
+> "make these mushroom bottoms reach into the ground so they look like they are groweing from the ground, make the rocks here tilted to match the ground slope"
+
+**What's going on:** `tools/peak/areas/a4_dress.py`, section 4.4 Rebote Doble (about lines 486-490):
+- **The bells:** three bell mushrooms (`stand([...], (-4.5, -4.6, -4.4))`, the kit's `jardin_bell_mushroom` at 9 to 12.2 m) stand at `ramp(x)` with their stalk's foot exactly on that line. Seen at 4.5 m back on a 35 degree slope, the foot reads as stopping above the ground: there's no buried length and no root flare.
+- **The rocks:** four mossy boulders (`boulder(x, ramp(x), s, -5.4)`, `jardin_mossy_boulder`) sit level (rot 0) on the 35 degree slope, so they read as balanced on a corner.
+
+**Plan:**
+1. Sink each bell 0.6 to 1.0 m (its foot below `ramp(x)` at its own depth), so its stalk grows out of the ground; or, better, give the bell model a root flare and a buried length, a touch for the bell maker.
+2. Turn each boulder to the slope (rot about 35 degrees, as the game turns decos), seat it a little into the ground, and vary each by a few degrees so they don't read as a row.
+3. Check the same everywhere `boulder(x, ramp(x), ...)` and `stand` sit on a slope (4.4, and the ramp under 4.2 and 4.3), and run the FLOAT sweep.
+
+**State:** noted (not started).
