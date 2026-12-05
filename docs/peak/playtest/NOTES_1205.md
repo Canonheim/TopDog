@@ -456,3 +456,23 @@ This is a big job (twelve areas). It waits for his word to start, like the rest 
 6. **Checks:** the crunch rule still applies while they turn (note 49). Re-run the reach checker for 5.4's moves with the gears running, and a probe: pull, then the teeth are out and spinning; wait, then they sink and stop.
 
 **State:** noted (not started).
+
+## 247. Chains sound like ropes: give chains their own sound
+
+> "Chains currently sound like ropes, we need chains to have a different sound to them"
+
+**What's going on:** a rope of `kind="chain"` (the temple's banner chains, the gallery chain, a6's hall chains, a1's chains) is built and taken exactly like a rope. Every rope sound plays the same `rope_creak` (`stages/peak/peak_things.gd`):
+- the grab in `_tick_rope_grabs` (about line 2257);
+- the strain letting a limb go (about lines 1949 and 1956).
+
+The game already has `chain_rattle_01..03` in `audio/sfx/peak/`.
+
+**Plan:**
+1. Each rope knows its kind; where a rope sound plays, pick by kind:
+   - a chain plays `chain_rattle` (grab: a sharp clink and rattle; strain or let-go: a heavier clank);
+   - a rope or vine keeps `rope_creak`.
+2. Vines could get their own soft leafy creak too, if Parker wants (not asked).
+3. While a chain swings with someone on it, a low rattle every so often, by speed, as the ropes' swing sounds do if there are any.
+4. If `chain_rattle` reads too thin, make a small set (a clink, a clank, a slide) in the sound tool, after its fashion.
+
+**State:** noted (not started).
