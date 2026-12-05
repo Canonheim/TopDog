@@ -608,3 +608,26 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. Re-run the reach checker for 5.8 and 5.9, the FLOAT and ZFIGHT sweeps, and try the sneak with a probe: from below, through the gap, which should now be blocked.
 
 **State:** noted (not started).
+
+## 255. The drummer over the serpent's head: more frames in his drum beat, so it isn't a teleport
+
+![255](shots/255_templo_drummer.png)
+
+> "the drum guy looks great, but make his drum beat animation have a few more frames so it's not a teleport"
+
+**What's going on:** the drummer (`templo_drummer`, note 216) beats with `templo_mallet_arm`, a follower with how `"mallet"` (`tools/peak/areas/a5.py` line 655: period 5 s, a beat every `COUNT`, lift 1.0 rad). In `stages/peak/peak_things.gd` (about line 997) the arm's angle is `amp * up`, where `up` ramps from 0 to 1 over the last 0.45 s before each beat. At the beat `to_next` wraps round to a full count, so `up` drops from 1 to 0 in ONE frame. The strike has no frames at all: the mallet jumps from raised to the drum. That is the teleport.
+
+**Plan:**
+1. **A real beat curve** over each count:
+   - **Rest:** at the drum.
+   - **Lift:** about 0.35 s, easing out, a small anticipation dip first.
+   - **Hold:** a beat at the top (0.06 s).
+   - **Strike:** down in about 0.1 s, fast but over 5-6 frames at 60 fps, easing in.
+   - **Rebound:** a small bounce off the skin (up 15% and back over 0.15 s).
+   - **Settle:** back to rest.
+
+   It stays on the same clock, so the strike still lands exactly on the count (the blocks' bar, note 216), hardest on the first.
+2. Optionally his body nods with the strike (a small rotation of the drummer about his hips), and the drum skin dips on the hit. The sound and dust stay on the count.
+3. Check at 30 and 60 fps that the strike reads as a swing, not a snap.
+
+**State:** noted (not started).
