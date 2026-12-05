@@ -631,3 +631,22 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. Check at 30 and 60 fps that the strike reads as a swing, not a snap.
 
 **State:** noted (not started).
+
+## 256. The serpent room (5.8/5.9) knocks you out "randomly": find out why
+
+> "this room is randomly knocking me out, what could be causing that? We gotta look into that"
+
+**What's going on:** the only knock-out here is the crunch rule (`stages/peak/peak_things.gd` `_tick_crunch`, notes 49, 78, 208). The head, chest or hips pressed from opposite sides (contact normals 120 degrees or more apart, `CRUNCH_APART`), with at least one side a MOVING piece (0.15 m/s or more), for just 0.08 s (`CRUNCH_S`), knocks you out. The room has three ways to set it off:
+1. **The rattles (on purpose).** Three slick rattles hang from the roof at x -360, -354 and -348, their tips at 463.5, over vertebrae 2, 5 and 8 (`tools/peak/areas/a5.py` about lines 432-444). Each vertebra rises and falls 3 m on a 4 s beat; standing on one at its crest puts your head about 0.3 m from the tip. A5's design: "under one there is room only when the vertebra below is in its trough", so riding a vertebra up under a rattle crushes you. That's the intended trap, but nothing shows it: it reads as random.
+2. **The gaps between the vertebrae (almost certainly NOT on purpose).** The nine vertebrae are 1.9 m wide on 2.0 m spacing: 0.1 m gaps, with each one half a second behind the last, so neighbours move against each other. A body lying across a gap, or a hip or chest slipping into it, is pressed from both sides by two moving stones: a crunch. It happens only at some moments and some poses, which reads as random.
+3. **5.9's phantom blocks.** Five blocks slide 1.9 m in and out of the ramp in 0.3 s (about 6 m/s, `t_out` 0.3). A block coming out can catch a body against the next block's underside or the ramp: a crunch.
+
+**Plan:**
+1. **Read it, don't guess.** The game already records the last crunch: `last_crunch` = {part, by, at, t}. Show it on the dev readout (F2) and print it to the log on every knock-out, then play the room and see which it is.
+2. **Fix by cause:**
+   - **Gaps:** close them so a body can't wedge (vertebrae 1.95-2.0 wide, still clear of each other), or don't count two vertebrae pressing together as a crunch (they're one serpent: exclude pairs of the same mover family).
+   - **Rattles:** keep the trap, but make it readable. The rattle shakes and rattles (sound) as the vertebra under it rises, so you see the danger; maybe a little more room at the crest. Parker's call whether the crush stays at all.
+   - **Phantom blocks:** if they're the cause, slow `t_out` a little (0.3 to 0.45 s), or don't count a block sliding out against the stair as a crunch. That one's a push, not a squash.
+3. **A probe:** a climber lying across a vertebra gap through a full wave, and standing under each rattle, with the knock-outs counted, before and after the fix.
+
+**State:** noted (not started). The cause needs the log first.
