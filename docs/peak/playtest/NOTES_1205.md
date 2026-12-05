@@ -839,6 +839,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 2. **One hold, one bang:** touching any stick lights the heap: one fuse spark, then one blast from the heap's middle (same power 8, reach 2.4, lift, no KO). The whole heap comes back after 6 s.
 3. **The launches still work:** on top of the heap it throws you to the ring over the band; a step off, to the staging ring (as the 12-02 tuning). Check both in a probe, with the throw from the heap's height, not the floor's.
 4. **Collision:** the heap is a low solid you can stand on (its outline), the sticks not separately grabbable unless Parker wants it.
-5. **The art:** the same `forja_dynamite_stick` model, placed as a heap (or one heap model), with a scorch ring on the floor under it.
+5. **The art: a new heap model** (Parker: "ok you can make a new pile model"), `forja_dynamite_pile`: one maker, the a6 method, reviewer gate 8.5. It's built from the look of `forja_dynamite_stick` (fat red sticks, paper bands, curling fuses), the sticks crossed and askew in a loose heap. A scorch ring sits on the floor under it.
+   - Its parts are named so the fuse spark can run along one fuse and the heap can hide when it blows and show again on respawn.
 
 **State:** noted (not started).
