@@ -709,3 +709,24 @@ Both are drawn in the play space's depth with their front faces on one plane, so
 3. Look at the same seam lower down and at other a5 places where two wall skins meet (the look-around pass, note 245, will see more of them).
 
 **State:** noted (not started).
+
+## 260. 5.11 El Sacrificio (about 494 m): the two pug chain bosses solid and grabbable
+
+![260](shots/260_templo_chain_bosses.webp)
+
+> "these little statues should be grabable and solid"
+
+**What's going on:** the two pugs under the well's cap are the great chain bosses (`a5_dress.py` about lines 705-706: `boss(-303.0, 494.0, z=-0.243, s=1.429)` and `boss(-297.075, 494.0, ...)`). Each is the kit's chain boss at 1.29 m, a carved pug with a bronze ring in its mouth, its ring at the censer chain's pivot (y 493, z 0, note 221). They're decos only, drawing with no solid, so a hand reaching for one (as in the picture) catches nothing and a body passes through it.
+
+**Plan:**
+1. Give each boss a solid in the play plane from its outline: the head's round mass and its muzzle, about 1.29 m across, its top at the cap's plate (494) down to the ring (about 493). Make it grip, stone that a hand holds, as Parker asks.
+2. Keep each chain's pivot free: the ring in the mouth is where the censer chain hangs. The solid stops above the ring, so the chain still swings, and nothing collides with a rope anyway.
+3. Check what a new hold here does to 5.11:
+   - a new route? A hand on a boss could skip the censers' swing to the exit.
+   - the reach checker;
+   - the fall from the bosses into the well (the falls ride below).
+
+   If it opens a shortcut Parker doesn't want, ask; otherwise land it.
+4. The bosses' look stays (note 221 passed it).
+
+**State:** noted (not started).
