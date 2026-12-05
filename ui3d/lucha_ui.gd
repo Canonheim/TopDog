@@ -2205,37 +2205,19 @@ func _process(delta: float) -> void:
 		var half_w := virtual_half_w
 		_buckle.position = Vector3(half_w - 1.15, half_h - 1.05, 0)
 		_clock_text.position = _buckle.position + Vector3(0, 0, 0.075)
-		_info.position = Vector3(half_w - 0.95, -half_h + 0.45, 0)
 		# THE STEAM NAME, TOP RIGHT, OVER THE CLOCK (Parker 11-22: "steam name is drawn in the top left
 		# over the EXP stuff, move steam name to top right instead and have it be above the timer"):
 		# centred over the buckle (0.6 tall, its top 0.75 under the edge), a long name kept on screen.
 		var buckle_x: float = _buckle.position.x
 		var steam_half := _steam_text.length() * STEAM_CHAR_W * 0.5
 		_steam_tag.position = Vector3(minf(buckle_x, half_w - 0.3 - steam_half), half_h - 0.4, 0)
-		# The who's-climbing label repeats the banner's news, and its tail covers it:
-		# it waits too.
-		_info.visible = not (_banner != null and _banner.visible)
+		_info.visible = false
 		hud_bottom.tick(delta)
 		if _bell != null:
 			_bell.visible = false
-		# The who's-climbing line, as a small poster at the top left.
-		var info := ""
-		match g.phase:
-			"turn":
-				var climbing_name := str(g.player_name(g.turn_order[g.turn_i] if g.turn_i >= 0 else -1))
-				if climbing_name != _info_turn_src:
-					_info_turn_src = climbing_name
-					_info_turn = "%s CLIMBING" % climbing_name.split(" the ")[0].to_upper()
-				info = _info_turn
-			"round":
-				if g.round_n != _info_round_n:
-					_info_round_n = g.round_n
-					_info_round = "ROUND %d" % g.round_n
-				info = _info_round
-			"between":
-				info = "GET READY..."
-		if g.practice:
-			info = "" if g.peak_on else "PRACTICE"
+		# THE CORNER'S OLD LINE IS GONE (Parker 12-05: "remove the current round number display that is in the
+		# right corner as this enemy name will be there instead"): ROUND n is on the enemy's tag now, and its
+		# name says who is climbing (LuchaHudBottom); GET READY... and PRACTICE show there when no enemy has.
 		# The Steam name, top right, centred over the clock (online only).
 		if hud_bottom.steam_shown != _steam_src:
 			_steam_src = hud_bottom.steam_shown
@@ -2249,40 +2231,6 @@ func _process(delta: float) -> void:
 				var st := LuchaKit.poster_text(steam, 0.26, LuchaKit.GOLD, LuchaKit.INK, 0.05)
 				_steam_tag.add_child(st)
 				no_shadows(st)
-		if info != _info_text:
-			_info_text = info
-			for ch in _info.get_children():
-				ch.queue_free()
-			if info.begins_with("ROUND") or info == "PRACTICE":
-				# THE ROUND TAB (the UI pass, 1d): a cream tab, label-red words.
-				var tab := LuchaKit.kit_model("bind_col_tab")
-				if tab == null:
-					tab = LuchaKit._plate(1.22, 0.4, Color("#E6D8B4"))
-				else:
-					for mi in tab.find_children("*", "MeshInstance3D", true, false):
-						(mi as MeshInstance3D).set_instance_shader_parameter(&"tint", Color("#E6D8B4"))
-				_info.add_child(tab)
-				var tt := LuchaKit.fit_text(info, 1.0, 0.2, LuchaKit.RED, LuchaKit.CREAM)
-				tt.position = Vector3(0, 0, 0.08)
-				LuchaKit.center_digits(tt)
-				_info.add_child(tt)
-				no_shadows(_info)
-			elif info != "":
-				# The other match lines on a plate (the UI pass, 4c): the Controls row label,
-				# its right end against where the ROUND tab stands.
-				var plate := LuchaKit.kit_model("bind_label")
-				if plate == null:
-					plate = LuchaKit._plate(2.7, 0.46, Color("#1E2C5C"))
-				var hold := Node3D.new()
-				hold.position = Vector3(-1.8, 0, 0)
-				plate.scale = Vector3.ONE * 0.8
-				hold.add_child(plate)
-				var it := LuchaKit.fit_words(info, 1.5, 0.22, LuchaKit.CREAM, LuchaKit.INK)
-				it.position = Vector3(0, 0, 0.08)
-				LuchaKit.center_digits(it)
-				hold.add_child(it)
-				_info.add_child(hold)
-				no_shadows(hold)
 		var v := int(ceil(g.clock)) if show else -1
 		if v != _clock_val:
 			_clock_val = v
