@@ -670,3 +670,20 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 4. **Then frames** at 5.9's camera at every count of the bar, and the look-around (note 245).
 
 **State:** noted (not started).
+
+## 258. 5.10 El Altar: remove the ladder on the right wall; breakable tiles all the way to the wall
+
+![258](shots/258_templo_altar_floor.webp)
+
+> "remove this ladder on the right, and add one more breakable tiles here so the whole floor has breakable tiles"
+
+**What's going on:** in 5.10 (`tools/peak/areas/a5.py` about lines 473-535):
+- **The floor:** the beam under the turning cross is six cracked stone pieces, `templo_bridge_slab` (and `_b`, `_c`), 1.52 m each from x -323.5 to -314.4, each crumbling 3.5 s after you touch it (`BEAM_T`) and back in 8 s. Between the last piece (-315.92..-314.4) and the east wall (`templo_peg_wall`, from -312.5) is a 1.9 m stretch with no breakable piece: the circled plain stone end.
+- **The "ladder":** the east wall's holds at `WALL_X` -312.72: three stone knobs (`templo_peg`, y 469.4, 470.8, 472.2) then five cracked pegs (`templo_peg_cracked`, y 473.6 to 478.8, each crumbling in 1.15 s), up to the exit ledge (about 480). They are 5.10's way up to the altar.
+
+**Plan:**
+1. Add a seventh breakable piece from -314.4 to the wall (-312.5): 1.9 m, or re-cut all seven evenly (9.1 + 1.9 = 11.0 m, 1.57 m each), with its own slab variant and the same crumble, so the whole floor falls away.
+2. Remove the three knobs and five cracked pegs (and their skins and decos). 5.10 then needs another way up the 11 m to the exit ledge. The cross is the natural one: its arms brush the east wall between 473.4 and 475.4 ("go WITH it ... it leads you up the east wall"), so you ride an arm up and step off onto the exit ledge, or a short hand-off near its top. That means re-solving the cross's reach to the ledge (arm length, phase, the ledge's lip) and probing it. Parker might also want something else up the wall; ask if the cross ride doesn't work.
+3. Re-run the reach checker for 5.10, `tests/peak_a5_pegs_probe` (retire it or rework it), the crunch rule with the cross (note 49), and the frames.
+
+**State:** noted (not started).
