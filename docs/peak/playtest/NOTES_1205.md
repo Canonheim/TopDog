@@ -135,3 +135,18 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Check the same everywhere `boulder(x, ramp(x), ...)` and `stand` sit on a slope (4.4, and the ramp under 4.2 and 4.3), and run the FLOAT sweep.
 
 **State:** noted (not started).
+
+## 230. 4.4's vine: grab both sides of the root knot at its top
+
+![230](shots/230_jardin_root_knot.png)
+
+> "at the top of this rope, you cannot grab both sides of this little roots, make both sides grabable"
+
+**What's going on:** the vine `rebote` hangs from a short held beam, `A.beam((-221.5, 308.2), (-220.7, 308.2), t=0.3, kind="root", skin="jardin_root_knot")` (`tools/peak/areas/a4.py` line 205), 0.8 m long and 0.3 thick. It's skinned by `jardin_root_knot` (a4_dress line 499, the same box), and the vine hangs from x -221.0. The knot as drawn reads as two sides: the pale cut end on the west and the dark root collar it grows from on the east (`a4_dress` line 495: the root from the frog's garden, body-thick where it leaves the east wall). Only the 0.8 m beam is solid, so a hand that reaches for the collar side, or round to the far end, finds nothing to hold.
+
+**Plan:**
+1. Make the knot solid on both sides of the vine: lengthen the held beam east over the collar (to about x -220.0, where the root thickens), or add a second held piece for the collar, so a hand on either side of the vine catches wood.
+2. Re-land or re-place `jardin_root_knot` so the drawing matches the new solid (drawing = solid where held).
+3. Check the vine still hangs from the knot's middle, and that 4.4's throw (back over the vine's root to L4, clearing y 308 by 4 m) still clears the longer knot. Run the reach checker.
+
+**State:** noted (not started).
