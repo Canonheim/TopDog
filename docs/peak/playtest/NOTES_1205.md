@@ -751,3 +751,56 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 3. **Frames** at each, during a turn, to check nothing that should be bolted moves.
 
 **State:** noted (not started).
+
+## 262. 6.4 El Fuelle (about 510 m): the steam wheel's nozzle should spray a jet of steam
+
+![262](shots/262_forja_steam_nozzle.jpg)
+
+> "this little nozzle should be spraying a jet of steam"
+
+**What's going on:** the nozzle is the elbow at the top of `forja_feed_pipe` (`tools/peak/areas/a6_dress.py` line 577, x -290.9..-289.3, top 508.2), pointing east at the bottom of the steam wheel (`forja_steam_wheel`, hub -287.6, 509.0). The page's effects list (a6_dress lines 244-249) plans "a puff at the steam wheel's nozzle", but no effect was placed: a6.py's only steam effects are at 6.1 and 6.3 (lines 368-369). So the wheel turns with nothing driving it.
+
+**Plan:**
+1. A jet of steam out of the nozzle's mouth, east along the wheel's bottom: a narrow cone that widens and fades over about 1.2 m, matte white, not glowing.
+2. Time it to the drive (`DRIVE`, period 4.0 s, phase 3.62): a hard burst for the stroke that kicks the wheel round, then a thin trickle between, so the steam reads as what turns the wheel.
+3. A hiss with each burst, quiet (the hall's sound list).
+4. The same for the other wheels' nozzles the list names (the rake wheel's at 6.5, "a puff at each wheel's nozzle" at 6.6), if they're missing too.
+
+**State:** noted (not started).
+
+## 263. 6.4 El Fuelle (about 515 m): the great bellows only gets bigger and smaller: make it a real bellows
+
+![263](shots/263_forja_great_bellows.jpg)
+
+> "the bellows is not animated like a bellows at all, it is just getting bigger and smaller. Make it an actual bellows"
+
+**What's going on:** `bellows_great` (a6_dress line 570, `(-287.0, 513.2)`, follower how `pump`, line 583) is one mesh. On its first frame, `_frame_pump` (`stages/peak/peak_things.gd` about line 1150) gives it two blend shapes, the top board swung to the least and the most of its stroke. The leather between the bottom board and the top board turns by its share of the height. So the whole pleated wedge fans open and shut evenly like a picture being stretched: the pleats don't fold, nothing hinges, and it reads as swelling and shrinking.
+
+**Plan:**
+1. **A real bellows in parts:**
+   - the bottom board, still, on the shelf;
+   - the top board, hinged at the nozzle end (the head block), swinging as one rigid board;
+   - the leather as concertina folds between them: each fold a pair of panels meeting at a crease (with a rib or batten at each crease), the creases pulled in toward the middle as the board shuts and pushed out as it opens, the folds crowding together at the hinge end and spreading at the open end;
+   - the head block and nozzle, still.
+2. **Drive it from the same solve:** the board's angle (`_pump_delta`) sets each fold's crease from the board's position (a small bone or node per fold, not a blend). The crank rod keeps its lug on the board as now.
+3. **The blow:** a puff of air and soot from the nozzle as it shuts, on the gust (it already drives the gust east, 1.4 s on).
+4. **Model:** one maker on `bellows_great` in parts (the a6 method, reviewer 8.5), matching the hall's timber and leather.
+5. **Frames** at shut, half and open.
+
+**State:** noted (not started).
+
+## 264. 6.4 El Fuelle (about 511 m): the first stepping bellows' body is see-through: make it solid, not grabbable
+
+![264](shots/264_fuelle_body_intangible.jpg)
+
+> "this should be not grabbable, not intangible"
+
+**What's going on:** this is `fuelle1`, the stepping bellows by L3 (`tools/peak/areas/a6.py` lines 131-135, at (-270.0, 512.8)). Its mover carries two shapes: the plank top (`box_pts(0, -0.175, 2.2, 0.35)`) and a grease body only 1.2 m tall (`box_pts(0, -0.95, 1.8, 1.2)`, from 0.35 to 1.55 m under the top). The mover lifts the top 1.8 m, and the body rides up with it. But the model (`bellows_forja`) draws the leather all the way down to its bracket at every height. So when it's raised, the bottom metre or more of drawn leather has no collider, and the hand goes straight into it (the picture). The same is true of fuelle2 and fuelle3.
+
+**Plan:**
+1. **A body that fills the drawn leather at every height:** a still lower part from the bracket plate up to the shut height, plus the riding part, overlapping, so there's no gap through the stroke. Or one shape whose height follows the mover's offset each frame.
+2. **Not grabbable:** keep it `grease` (no grip), so the hands slide off and the plank top stays the only hold.
+3. **Mind the squeeze:** check the body doesn't crush or pin a climber under the top as it shuts, and that the KO crunch rule (CRUNCH_S, CRUNCH_APART) doesn't fire off it.
+4. **All three stepping bellows**, checked in a probe at shut, half and full.
+
+**State:** noted (not started).
