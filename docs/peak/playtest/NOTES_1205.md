@@ -347,3 +347,21 @@ The X is on the west one, `banner_chain_1`, by the wall.
 4. Check the beam's pug boss and ring at -303.0 (notes 212, 215): drop the ring, or leave an empty ring in the boss's teeth.
 
 **State:** noted (not started).
+
+## 241. The great falls: hitting the water should give your fall distance
+
+> "right now if you drop down the main waterfall, it does not give you a fall distance when you hit the water. Fix that"
+
+**What's going on:**
+- **The ride flag:** the great falls are a RIDE (`tools/peak/areas/st.py`, the falls' `A.ride`; the Second Director, 11-19, on note 147: "no card, no fall counted, no cry"). In `stages/peak/peak.gd` `_tick_fall` (about line 1504), being in a ride sets `_riding`, and a riding drop never counts and never emits `fell` (the fall card and its distance).
+- **Water doesn't end a fall:** a fall ends only when the climber touches something solid (`touches_solid()` or `support_extra`). Splashing into the Sump's water ends nothing, so even without the ride flag the distance would only come when you next touch the bottom or a wall.
+
+**Plan:**
+1. End a fall when the climber enters water (`zones.in_water(player)`) as well as on touching a solid: measure the drop from the high point to the water's surface.
+2. For the great falls' ride, give the fall distance on hitting the water. Show the card with the metres: it's the biggest drop on the mountain, so make it a moment.
+   - Parker's word is "give you a fall distance", so show the distance.
+   - Whether it also counts as a fall in the run's stats (`falls += 1`), and gets the cry, is his call; today rides are free. Default: show the distance, don't count it as a fall.
+3. Leave the other rides (the frog slide's own drop, a11's spring) as they are unless he says. The frog slide pours into these same falls, so its drop gets the card at the water too: check that reads right.
+4. Test with the drop probe: down the falls, the card shows about 1,000 m at the Sump's water.
+
+**State:** noted (not started).
