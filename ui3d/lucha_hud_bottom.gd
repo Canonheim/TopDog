@@ -18,8 +18,9 @@ extends Node3D
 ## tall; only when the two flags would meet do the letters shrink (_stretch, GAP_MIN).
 ##
 ## THE ENEMY: the other climber climbing now (in a round, the other fighter of the pair; in turns, the
-## one whose turn it is). On your own turn, or between, the last enemy stays; before there was one,
-## GET READY... (between) or PRACTICE (practice alone).
+## one whose turn it is; on your own turn, who climbs next). Between, the last enemy stays; before there
+## was one, GET READY... (between) or PRACTICE (practice alone). Not on the Peak: the solo climb has its
+## own HUD (PeakHud), and these tags never show there (Parker 12-05: "not for the solo mode of course").
 
 const HUD_HALF_H := 3.8
 const CORNER_MARGIN := 0.35
@@ -344,6 +345,14 @@ func tick(delta: float) -> void:
 			enemy = c
 	if enemy != null:
 		_enemy_last = enemy.display_name
+	elif turns and g.phase == "turn" and g.turn_i >= 0 and not g.turn_order.is_empty():
+		# (your own turn in Tower: the enemy is who climbs next)
+		var n: int = g.turn_order.size()
+		for k in range(1, n):
+			var pid: int = g.turn_order[(g.turn_i + k) % n]
+			if pid != int(g.turn_order[g.turn_i]) and g.alive.get(pid, true):
+				_enemy_last = str(g.player_name(pid))
+				break
 	var shown := _enemy_last
 	if shown == "":
 		shown = "PRACTICE" if g.practice else ("GET READY..." if g.phase == "between" else "")
