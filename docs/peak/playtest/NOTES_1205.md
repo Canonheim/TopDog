@@ -327,3 +327,23 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 3. Keep the pit's sling, the roots and 4.8's eyes in front of it. Check the dark (`A.dark` over 4.9) still reads with the new background.
 
 **State:** noted (not started).
+
+## 240. The temple's door over the well (about 369 m): remove the west banner chain
+
+![240](shots/240_templo_banner_chain.webp)
+
+> "remove this chain"
+
+**What's going on:** a4's last cap throws you at a5's entry door, where two banner chains hang from the banner beam over the well (`tools/peak/areas/a5.py` lines 81-89):
+- `banner_chain_1` at x -303.0, in front of the red-and-gold banner (`temple_banner` z -1.3);
+- `banner_chain_2` at x -301.5, over the falls, in front of the gold banner.
+
+The X is on the west one, `banner_chain_1`, by the wall.
+
+**Plan:**
+1. Remove `banner_chain_1`.
+2. Its banner (`temple_banner` at -303.0, 374, z -1.3): keep it hanging from the beam on its own (as a banner, not a chain), or take it out with the chain. A banner on the beam alone reads fine, so keep it unless Parker says.
+3. Check a4.10's throw (a4.py, 4.10 El Salto del Pozo II: the great cap's throw at the door). It was written to be caught on either chain, so it must still meet `banner_chain_2` or the sill. Re-run the a4 arcs and the reach checker; a4.py's comment about the two chains gets updated.
+4. Check the beam's pug boss and ring at -303.0 (notes 212, 215): drop the ring, or leave an empty ring in the boss's teeth.
+
+**State:** noted (not started).
