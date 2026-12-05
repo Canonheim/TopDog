@@ -299,10 +299,10 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 
 > "add some random eye balls in this area that you might hit, also do another art pass of the background in this whole area, since we will be doing an art pass on the walls anyway"
 
-**What's going on:** the circled stretch is the moss floor under 4.9 Los Ojos, west of the pit's root sling (`jardin_pit_sling`, a4.py about line 396), below the eye dome, about y 352-356 (x about -295 to -267). Nothing happens on it today: a few bell mushrooms and an open dark wall behind. The eyes are puffballs, `A.puff(x, y, 0.6, power, respawn=4.0)` with a light, each throwing you straight away from its middle (a4.py 4.9's `EYES`).
+**What's going on:** (corrected with note 239) the green "floor" in the picture is not a floor: it is `jardin_far_ledge`, a background ledge 42 m wide, 9 m behind the climb (a4_dress line 661). In front of it, under 4.9's dome and west of the pit's root sling (`jardin_pit_sling`), is open air over the west hall's 100 m drop, about y 350-358, x -295 to -267. The eyes are puffballs, `A.puff(x, y, 0.6, power, respawn=4.0)` with a light, each throwing you straight away from its middle (a4.py 4.9's `EYES`).
 
 **Plan:**
-1. **Eyes:** add 3 to 5 eye puffs over this floor at uneven heights and sizes (0.5 to 0.66, as 4.8's), low enough that walking, falling or flinging across can hit them: hazards that push you about, not part of the route.
+1. **Eyes:** add 3 to 5 eye puffs in that air, at uneven heights and sizes (0.5 to 0.66, as 4.8's), where a fall or a fling across can hit them: hazards that push you about, not part of the route.
    - Keep them off the landings and reaches the checker uses (4.8's way back from the pit, 4.9's way up), and out of the line a faller takes from the dome.
    - Each with its little light, at power 4-5.
    - Check none can throw you into a soft lock: an eye under the dome's roof could pin you. Test with the eye sweep.
@@ -310,5 +310,20 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
    - the back wall here is flat dark planes;
    - give it the garden's language: mossy rock masses, root curtains, bell clusters, a few eyes set into the rock far back, and mycelium threads.
    - One maker per model, reviewer to 8.5, then this area's scenes to 9 by the art-pass method (frames, scene review).
+
+**State:** noted (not started).
+
+## 239. Under 4.9: the green platform goes, for another background
+
+![239](shots/239_jardin_far_ledge.jpg)
+
+> "this green platform thing, it can be removed in favor of another background"
+
+**What's going on:** the green platform is `jardin_far_ledge`, `A.deco("jardin_far_ledge", -267.0, 350.5, z=-9.0, size=(42.0, 3.6, 2.0))` (a4_dress line 661): a background ledge 9 m back, with nothing solid in it. Removing it changes nothing in the climb.
+
+**Plan:**
+1. Take `jardin_far_ledge` out.
+2. In its place, the background of note 238's art pass. The west hall's depth reads better as falling away: deep mossy rock masses at 6 to 12 m back stepping down into the hall's dark, bell clusters, root curtains, and a few eyes set far back in the rock (not puffs).
+3. Keep the pit's sling, the roots and 4.8's eyes in front of it. Check the dark (`A.dark` over 4.9) still reads with the new background.
 
 **State:** noted (not started).
