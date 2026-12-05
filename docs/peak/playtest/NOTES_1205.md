@@ -580,14 +580,10 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 
 **What's going on:**
 - **The snake faces:** the three faces on the ceiling are `templo_serpent_head_down` decos, placed by a5_dress about line 628, over the vertebrae's run, one each side of the rattles.
-- **The drips:** the "stalactite things" are the serpent's rattles, `templo_fang` (note 214), three wet solids hanging from the roof at x -360, -354 and -348 (`tools/peak/areas/a5.py` about line 444). The game drips water from the underside of any slick (wet) solid that has open air under it. `stages/peak/peak.gd`, the "drops falling from wet ceilings" pass (about line 3166), finds them by kind and by the open underside, so the rattles drip. They're dry carved stone and bronze rings in a dry temple room, so the drops are wrong.
+- **The drips:** the "stalactite things" are the serpent's rattles, `templo_fang` (note 214), three slick solids hanging from the roof at x -360, -354 and -348. Their drips are placed on purpose: `A.effect("drips", (_fx - 0.15, 459.6, _fx + 0.15, 463.5), density=0.6)`, "a drip off each fang (5.8)" (`tools/peak/areas/a5.py` line 633). They're dry carved stone and bronze rings in a dry room, so the drops are wrong.
 
 **Plan:**
 1. Remove the three `templo_serpent_head_down` decos (and their line in a5_dress).
-2. Stop the drips from the rattles. Either:
-   - give the rattles' solids a non-dripping slick kind (a dry polished stone that doesn't hold: they are slick so you can't hold them, not wet);
-   - or tag their solids `no_drip` and have the drip pass skip tagged solids.
-
-   The tag is the smaller change and keeps their slickness exactly. Then check the temple's other wet solids for drops where it's dry (the temple has a few: `templo_hood`, the exit door's wet blocks), and keep drips only where water belongs.
+2. Remove those three drip effects (a5.py line 633). Keep the other drips in the temple where water or grease belongs: 5.4's grease off the lowest wheel (line 631) and the drip at (-313, 444..450) (line 627). Parker can say if those go too.
 
 **State:** noted (not started).
