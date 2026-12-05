@@ -604,6 +604,7 @@ def dress(A):
     A.deco("tele_pylon2_foot", -193.73, 653.0, z=TOWER_Z, size=(16.65, 14.49, 0.55), tone=STEEL)  # (12-04, a8 art pass 8805ebcd: pylon 2's legs carried down onto rock: a laced west arm to a pinned bracket on a7's tower face, a steep east arm to a saddle on the horn stalk's top)
     skin("tele_pylon2_leg", -194.15, -193.85, 670.0, 702.8, tone=SLICK, z_front=0.15, z_back=-0.15)
     skin("tele_pylon2_leg", -191.15, -190.85, 670.0, 702.8, tone=SLICK, z_front=0.15, z_back=-0.15)
+    A.deco("tele_pylon2_knee", -192.5, 662.98, z=-1.8, size=(3.37, 7.77, 1.4), tone=STEEL)  # (12-04, a8 art pass d0022772: pylon 2's near legs carried down onto tele_pylon2_foot's joints)
     # The landing (skin): open iron grating, rust orange and dry, 5.4 m; its west end's lip rolled and worn
     # bright, the palest thing on the pylon (the whole target, seen from the car); the grating carried back
     # 0.6 m behind the play space, where the oil can and the grease pot stand.
