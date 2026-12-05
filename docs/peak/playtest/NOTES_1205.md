@@ -476,3 +476,22 @@ The game already has `chain_rattle_01..03` in `audio/sfx/peak/`.
 4. If `chain_rattle` reads too thin, make a small set (a clink, a clank, a slide) in the sound tool, after its fashion.
 
 **State:** noted (not started).
+
+## 248. 5.7 El Engranaje: the rolling gear comes home after 8 s untouched
+
+![248](shots/248_templo_gear_home.webp)
+
+> "when you have not been connected to any part of the moving gear for 8 seconds, make it come back to the starting point"
+
+**What's going on:** 5.7's rolling gear (`tools/peak/areas/a5.py` about lines 396-403):
+- `A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), ..., speed=0.9, reset=12.0, home=1.5, ...)`, from x -314.2 west to -359.6 along the slot in the back wall.
+- Taking a tooth sets it rolling west. It goes home east at 1.5 m/s only `reset` (12) s after it has ARRIVED at the far end and been let go (`peaklib.roller`'s rule; note 213).
+
+So a gear left halfway, if you let go or fall off mid-roll, stays where it stopped: in the picture it's gone off west, leaving the empty slot. The next try finds it far from the start.
+
+**Plan:**
+1. Change the roller's home rule: once no hand or foot has touched any part of the gear (disc or teeth) for 8 s, wherever it is (moving, stopped mid-way, or at the far end), it rolls home east at its `home` speed (1.5 m/s), ridable on the way as today. Taking hold of it on its way home sets it off west again from there (note 213, unchanged).
+2. `reset` becomes "8 s since last touched" for this gear, so the roller needs a "since touched" timer instead of "since arrived". Keep the old meaning for any other roller unless Parker wants them all the same.
+3. Probe: roll it halfway and let go; after 8 s it starts home and arrives at -314.2. Touch it at 7 s and the 8 s starts over.
+
+**State:** noted (not started).
