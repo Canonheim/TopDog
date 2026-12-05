@@ -222,7 +222,7 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 
 **State:** noted (not started).
 
-## 235. 4.9 Los Ojos: only the circled vine stays; the walls natural, not rectangles
+## 235. 4.9 Los Ojos: the walls natural, not rectangles (the vines stay, for now)
 
 ![235](shots/235_jardin_ojos.webp)
 
@@ -238,9 +238,11 @@ The circled one is the west vine of the dome's pair, `ojo_ca1` (x -274.2, y 364.
 
 The walls round the dome and the ceiling's edges are cut from the hall's air as plain boxes (`air_box`), so they read as rectangles.
 
+**Parker, a minute later:** "actaully the change with removing ropes here, scratch that. Dont reomove those ropes yet". So the vines all STAY: steps 1 and 2 are struck, kept below only as a record.
+
 **Plan:**
-1. Remove `ojo_v0`, `ojo_ra`, `ojo_ca0`, `ojo_rb`, `ojo_cb0` and `ojo_cb1`. Keep `ojo_ca1`, and give it the better vine look (note 234).
-2. Re-solve 4.9 without the slide-down roots. Options:
+1. ~~Remove `ojo_v0`, `ojo_ra`, `ojo_ca0`, `ojo_rb`, `ojo_cb0` and `ojo_cb1`. Keep `ojo_ca1`, and give it the better vine look (note 234).~~ (Struck: all seven vines stay; they get the better look with note 234.)
+2. ~~Re-solve 4.9 without the slide-down roots.~~ (Struck, with step 1.) Options:
    - the eyes found from the knots directly (let your legs hang from a knot over each eye: the knots move to sit over A and B);
    - a root knot or hanging root (solid, as note 233) in place of each removed vine;
    - the eyes' powers retuned.
