@@ -804,3 +804,24 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 4. **All three stepping bellows**, checked in a probe at shut, half and full.
 
 **State:** noted (not started).
+
+## 265. 6.6 La Fragua (about 529 m): the great anvils are see-through at the bottom
+
+![265](shots/265_forja_anvil_bottom.webp)
+
+> "anvils are intangible on the bottom, fix that."
+
+**What's going on:** each of the three great anvils is two solids in `tools/peak/areas/a6.py` (lines 196-199, at `HX, HY`), with the model `anvil_great_forja` on top as the skin (`a6_dress.py` line 668: placed at `Y - 1.6`, 2.63 wide, 2.0 tall):
+- **the face:** `Y - 0.5 .. Y`, horn and heel, which matches;
+- **the waist:** a trapezoid from `Y - 0.5` (1.5 m wide) narrowing to `Y - 1.5` (only 0.7 m wide).
+
+The model doesn't narrow like that: below its waist it spreads into a wide iron bed and feet on the tread (about 2.6 m across at `Y - 1.6`). So the bed, the feet and the lower flanks of the waist are drawn with no collider behind them, and hands and feet go into them (the picture, the second anvil).
+
+**Plan:**
+1. **Trace the model's outline:** take `anvil_great_forja`'s silhouette in the z = 0 plane (as note 226 did for the caps) and replace the waist trapezoid with solids that follow the waist, the bed and the feet, down to the tread. Keep the face solid as it is.
+2. **Material:** decide whether the waist and bed should be grabbable. They're `slag` now. Ask Parker if it isn't clear; by default, solid and grabbable like the face's iron.
+3. **The hammers:** check that the die still lands on the face and that the crunch KO only fires under the die, not against the new bed.
+4. **All three anvils**, and the small anvils (`anvil_forja`, a6_dress lines 473 and 512) checked too if they're on the play plane.
+5. **A probe** at each anvil for no gap between the drawn iron and the collider.
+
+**State:** noted (not started).
