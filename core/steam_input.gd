@@ -61,6 +61,36 @@ func start() -> void:
 	print("[SteamInput] manifest %s, set %d, steer %d, digital %s" % [manifest_accepted, set_handle, steer_handle, digital_handles])
 
 
+## EVERY ACTION'S NUMBER IS ASKED AGAIN, twice a second, not only the ones still missing (Parker 12-05:
+## "the sticks work, but the A button does not", two pads). Our layout list can finish loading after
+## start(), and until it has, Steam answers from the shared dev app's OWN list (app 480): that one has no
+## arm_l, lock or menu_back, but it does have menu_up, menu_down, menu_left, menu_right and menu_select,
+## under other numbers. That day's log: every action 0 except those five, at 7 to 11. The zeros were asked
+## again and came right (the stick, the four limbs); the five were never asked again, so "menu select"
+## went on reading number 11, which in our list is the d-pad's down. A selected nothing in the menus.
+func _ask_handles() -> void:
+	var changed := false
+	var now_set := int(Steam.getActionSetHandle(ACTION_SET))
+	if now_set != 0 and now_set != set_handle:
+		set_handle = now_set
+		changed = true
+	var now_steer := int(Steam.getAnalogActionHandle("steer"))
+	if now_steer != 0 and now_steer != steer_handle:
+		steer_handle = now_steer
+		changed = true
+	var now_look := int(Steam.getAnalogActionHandle("look"))
+	if now_look != 0 and now_look != look_handle:
+		look_handle = now_look
+		changed = true
+	for action in DIGITAL:
+		var now_handle := int(Steam.getDigitalActionHandle(action))
+		if now_handle != 0 and now_handle != int(digital_handles.get(action, 0)):
+			digital_handles[action] = now_handle
+			changed = true
+	if changed:
+		Players.note("Steam's action numbers read: set %d, steer %d, look %d, %s" % [set_handle, steer_handle, look_handle, digital_handles])
+
+
 func shutdown() -> void:
 	if ok:
 		Steam.inputShutdown()
@@ -95,16 +125,7 @@ func _process(delta: float) -> void:
 	if _list_t <= 0.0:
 		_list_t = 0.5
 		_handles = Steam.getConnectedControllers()
-		# The manifest can finish loading after an invite or overlay handoff.
-		if set_handle == 0:
-			set_handle = int(Steam.getActionSetHandle(ACTION_SET))
-		if steer_handle == 0:
-			steer_handle = int(Steam.getAnalogActionHandle("steer"))
-		if look_handle == 0:
-			look_handle = int(Steam.getAnalogActionHandle("look"))
-		for action in DIGITAL:
-			if digital_handles.get(action, 0) == 0:
-				digital_handles[action] = int(Steam.getDigitalActionHandle(action))
+		_ask_handles()
 		for h in _handles:
 			var handle := int(h)
 			if handle == 0:

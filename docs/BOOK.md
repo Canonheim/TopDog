@@ -1433,3 +1433,10 @@ Parker, on the 12-02 grip: "Arms that hold players should not pass through them.
 - **Shared version 0.3.163.** Merged Dan's 0.3.162 (the Peak menu launch crash fix) and advanced once: the grip's network messages changed on 12-02 (`_rpc_pull`'s arguments, the new `_rpc_hold`), so a 0.3.162 build must not meet this one. Both machines pull this commit and build with tools/build_windows.ps1. Not built here.
 - **Dan's 0.3.162 commit did not load from source:** `Main._check_peak_menu_launch` came indented with spaces in a file indented with tabs, which Godot 4.7.2 refuses ("Used space character for indentation instead of tab"), so `game/main.gd` and everything that loads it failed lint. Those five lines are tabs now; nothing else of his is changed. Lint on the merged tree: 410/0.
 - **Not checked:** two real computers over Steam.
+
+## A did nothing in the menus: Steam's action numbers, read once (2026-12-05)
+
+Parker: "a controller is currently plugged in, the game is running, but the controller does not work. Weirdly, the sticks work, but the A button does not. I tried 2 different Xbox One controllers." The game's log said why: at start every action's number came back 0 except menu_up, menu_down, menu_left, menu_right and menu_select, at 7 to 11. Steam had not finished loading our layout list and answered from the shared dev app's own (app 480), which has those five names under other numbers and none of ours. `SteamInput` asked again only for the zeros, so the stick and the limbs came right and "menu select" kept reading 11: the d-pad's down in our list.
+
+- **Fix:** `SteamInput._ask_handles` asks for every number again twice a second and takes any new non-zero answer; a change is written to `input_log.txt` ("Steam's action numbers read").
+- **Checked:** lint 410/0; `--input --inputreconnect --devices` 0 fails. Those run without Steam, so the race itself is NOT reproduced or checked: the next launch under Steam is the test (the log line above shows what Steam answered).
