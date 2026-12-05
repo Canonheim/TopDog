@@ -650,3 +650,23 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. **A probe:** a climber lying across a vertebra gap through a full wave, and standing under each rattle, with the knock-outs counted, before and after the fix.
 
 **State:** noted (not started). The cause needs the log first.
+
+## 257. 5.9 Bloques Fantasma: an art pass on the blocks; they vanish into the wall when they go in
+
+![257](shots/257_templo_phantom_blocks.webp)
+
+> "do an art pass on these, you do not need to see them when they go in the wall"
+
+**What's going on:** 5.9's five phantom blocks (`temple_block_jade`, `tools/peak/areas/a5.py` about line 462) slide 1.9 m out of the slick stair ramp as steps (`templo_stair_ramp`, x -344..-323.5) and back in, on the drum. When one goes in, it doesn't vanish: the ramp shows a dark square slot where it went, and the block's end or edges show inside it (the black recesses in the picture). The blocks are plain cream boxes with a jade meander on the end.
+
+**Plan:**
+1. **Gone means gone:** a block that goes in disappears into the masonry with no hole. Either:
+   - the ramp's skin is solid stone over the slot, and the block, drawn only while out, slides out through the face (the face hides its back half; when fully in it's behind the face and unseen);
+   - or the block's mouth is a closing stone shutter that slides over it as it goes in.
+
+   The first is simpler and needs only the ramp's skin closed, the block's draw depth behind the face, and no slot in the model.
+2. **The blocks' art pass** in the temple's language (TEMPLO_LEDGE_RULES): held stepping stones, pale and worn on the tread with a grab line, the jade meander carved on the end face and worn, a pug boss on one, and chips. The five vary (three variants, like the other temple pieces).
+3. **Sound and dust:** the grind as each slides (already on the drum), a puff at the mouth as it comes out.
+4. **Then frames** at 5.9's camera at every count of the bar, and the look-around (note 245).
+
+**State:** noted (not started).
