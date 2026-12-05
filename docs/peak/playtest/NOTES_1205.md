@@ -150,3 +150,22 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Check the vine still hangs from the knot's middle, and that 4.4's throw (back over the vine's root to L4, clearing y 308 by 4 m) still clears the longer knot. Run the reach checker.
 
 **State:** noted (not started).
+
+## 231. The terrace west of the great cap (about 334 m): an angry bug who dances if you fart at him; achievement "Start the party"
+
+![231](shots/231_jardin_party_bug.webp)
+
+> "this is the area to the left of the large mushroom at the top of the snail wall. This area is unneeded to go to, so lets add another thing to fart at. Put an angry looking bug in the background that starts dancing happily if you fart at it. Make the achievement called "Start the party""
+
+**What's going on:** this is a4's mossy terrace (`TERRACE = 333.6` in a4_dress.py, the island's top under the great cap), an optional stretch west of the cap with bell mushrooms and boulders.
+- **The one fart target so far:** the altars. In `stages/peak/peak.gd`, `_tick_respects` (about line 1690) awards "Pay Your Respects" when you press fart within 2.5 m of an `altar` deco.
+- **How achievements work:** `ACHIEVEMENTS` is a table (id to title), `award(id)` earns one for good and tells the HUD, and the Peak's save keeps them.
+
+**Plan:**
+1. **The bug:** a new kit stem `jardin_party_bug`, a big beetle in the garden's colours, angry: brows down, mandibles bared, arms crossed. Stand him in the background on the terrace (about 1.5 to 3 m back, on a boulder or the moss), clear of the play space.
+2. **Its dance:** the model carries a dance as frames or parts: legs kicking, arms up, antennae bouncing, a happy face swapped in. The game plays it in a loop once he's been farted at. Spores puff and the little lamps around him blink (matte, no emissive).
+3. **The trigger:** generalise `_tick_respects` into a small table of fart targets (model, radius, achievement, answer), so the altar and the bug share one path. Pressing fart within about 3 m of the bug's middle awards `start_the_party` ("Start the Party") and starts the dance. It stays dancing for that visit, and on later visits if the achievement is already earned.
+4. **Achievements:** add `"start_the_party": "Start the Party"` to `ACHIEVEMENTS`. Steam picks it up when the game has its own app.
+5. **Tests:** extend the calls probe to fart by the bug and check the award and the dance flag.
+
+**State:** noted (not started).
