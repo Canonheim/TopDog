@@ -730,3 +730,24 @@ Both are drawn in the play space's depth with their front faces on one plane, so
 4. The bosses' look stays (note 221 passed it).
 
 **State:** noted (not started).
+
+## 261. 6.4's turning wheels: the arms that look bolted to the wall spin with them (and other spinning gears have the same fault)
+
+![261](shots/261_forja_wheel_arms.webp)
+
+> "ok these arms look like they are supposed to be bolted to the wall I think, they are spinning. Fix those arms, the rest of the spinning is looking good. But there is a lot of that issue with spinning gears and that"
+
+**What's going on:** on 12-02 (note 3 of the a6 solo test) the forge's wheels were set turning with the follower how `turn` (`stages/peak/peak_things.gd` `_frame_turn`; `tools/peak/areas/a6_dress.py` lines 582-673):
+- **Steam and cam wheels:** `forja_steam_wheel` and `forja_cam_wheel` turn only their wheel node (`node="forja_steam_wheel"` / `"forja_cam_wheel"`). Each model's other node, `*_bearing`, stays still. But the turning node carries the crank arms, and their ends are drawn as flat plates with bolts, like feet bolted to a wall. So the circled arms read as wall brackets going round.
+- **Lift and rake wheels:** `forja_lift_wheel` is one node (whatever is mounted on it spins), and `forja_rake_wheel` turns whole (wheel and cranks together), so any mount drawn on them spins too.
+
+Parker: "there is a lot of that issue with spinning gears", so it isn't only these.
+
+**Plan:**
+1. **Each turning model gets two parts:** what turns (the rim, spokes, hub and, if it has one, a crank with a round crank PIN, not a foot) and what stays (the bearing, the bracket arms and feet bolted to the wall, the axle stand). Re-make `forja_cam_wheel`, `forja_steam_wheel`, `forja_lift_wheel` and `forja_rake_wheel` with those two objects (their makers' scripts; one review round each), and point every `turn` at the turning object only.
+   - Where an arm really is a crank (it drives a rod), it keeps turning but reads as a crank: a bar with a round boss and a pin, no flat plate or bolts.
+   - Where it's a bracket, it moves to the still part.
+2. **Audit every spinning or turning piece on the mountain** for the same fault: the `turn`, `spin` and `roll` followers, the decos with a `spin` key, and the spin movers' models. Examples: a5's gears and wheel, a7's bull wheel and drum, a8's wheels, sheaves and wind engines, a1's winding wheel and the station's wheels. List each one with a mount that spins, and fix it the same way. Most need only their bracket split off.
+3. **Frames** at each, during a turn, to check nothing that should be bolted moves.
+
+**State:** noted (not started).
