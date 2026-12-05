@@ -876,7 +876,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
    - **Gust (1.5 s):** it swings open WEST, out of the window, to about 70-80 degrees, juddering in the wind, a bang as it hits open.
    - **After:** it falls back shut with a clang and a small swing.
 3. **Solid:** a solid iron plate you can hit and stand against.
-   - Not grabbable by default (slick, like the baffle), so it doesn't become a way to ride the gust. Ask Parker if he'd rather you could hold it.
+   - **Not grabbable** (Parker: "and no grabbing the flap"): slick, like the baffle, so it doesn't become a way to ride the gust.
    - Check it can't pin or crush a climber against the baffle or the window's edge (the crunch KO, CRUNCH_S / CRUNCH_APART), and that a climber caught in the gust still goes out of the window as now: it opens outward, ahead of them.
 4. **The art:** the flap's existing remake (788eddfa) moved forward, with the hinge eyes on the baffle's play-plane face so the pin isn't hanging on nothing. A probe and frames at shut, warning, open.
 
