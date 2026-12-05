@@ -365,3 +365,20 @@ The X is on the west one, `banner_chain_1`, by the wall.
 4. Test with the drop probe: down the falls, the card shows about 1,000 m at the Sump's water.
 
 **State:** noted (not started).
+
+## 242. a5's lower hall (about 367 m): the sliding slab slams into the block on its right, with the noise and dust
+
+![242](shots/242_templo_losa_slam.webp)
+
+> "when the platform hits here, make it slam with the noise and dust"
+
+**What's going on:** this is `barredora_e` (`tools/peak/areas/a5.py` line 152): a slab on a back-and-forth road from (-344.0, 365.6) to (-379.0, 367.6) at 10 m/s, stopping hard at each end.
+- **The far end:** it carries `clack=(-2.0, 0.0)` and `clack_pitch=0.8`. At its FAR end (west, where it meets `barredora_w`) it strikes with a knock, its pitched stone clap and a puff of dust (`PeakThings`, the `clack` path about line 2870, only on `far_now`).
+- **The home end:** at its HOME end (east, x -344), it stops against the big block on its right with no sound and no dust. That is the circled spot.
+
+**Plan:**
+1. Give the slab moves a slam at the home end too: a `clack_home` (the strike point from its middle, here its east edge, about (+2.0, 0.0)), played when it arrives home just as `clack` plays at the far end. The same knock, a pitched clap (its own note, after note 201) and the dust puff where it meets the block.
+2. Check the other slabs that stop against a wall or block at either end (`barredora_w` at -418, `tope_w` and `tope_e`, `via_corta`, `embolo`) and give each the slam where it meets stone. One with nothing to hit gets none.
+3. A short camera jolt at the slam, as the cart's hop does, if Parker likes it. A small one, only when the climber is near.
+
+**State:** noted (not started).
