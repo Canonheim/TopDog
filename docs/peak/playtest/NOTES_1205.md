@@ -527,3 +527,20 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 3. Re-run the reach checker for 5.8's first moves, and check the fall from 5.7's gear still lands right.
 
 **State:** noted (not started).
+
+## 251. 5.8 La Serpiente: remove the tail ledge too
+
+![251](shots/251_templo_tail_ledge.jpg)
+
+> "remove the platform here too"
+
+**What's going on:** the circled platform is SL, the tail ledge: `A.ledge(-366.0, -364.0, 460.2, "stone", t=0.6, skin="templo_tail_ledge")` (`tools/peak/areas/a5.py` line 430), with the `serpent_tail` chain (note 250) hanging from the pug boss beside it.
+- **Today's route:** from the gear's exit ledge below (the white ledge, about 455), up the chain to SL, then onto the first vertebra.
+- **The vertebrae:** they rise and fall 3 m on a 4 s beat from y 459.6, so vertebra 1's top at its lowest is about 460.2, 5 m over the exit ledge.
+
+**Plan (notes 249, 250 and 251 together):**
+1. Remove SL and its skin, the chain (250), its pug boss, and the stand at the bed's west end (249).
+2. A new way from the exit ledge onto the serpent. The cleanest is the serpent's real tail: a solid curl of stone vertebrae (held, pale and worn on top) rising from the bed's west end, where the stand was, to just under vertebra 1's trough, a new kit stem `templo_serpent_tail`. You climb the tail and step onto vertebra 1 as it comes down; the wave then carries on as today.
+3. Re-run the reach checker for 5.8 from the exit ledge, check a miss still falls to the champions' west balcony (B), and re-shoot 5.8's camera.
+
+**State:** noted (not started).
