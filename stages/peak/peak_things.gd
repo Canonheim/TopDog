@@ -2200,11 +2200,23 @@ func _frame_glyphs() -> void:
 ## button was down); that is gone. What stops the bouncing is THE TETHER below, not the grab.
 ## A ROPE BESIDE A MOVING THING WINS (note 151: "when it comes to a moving object and a rope, the
 ## rope should be prioritized"): a free hand or foot stuck to a mover lets it go for a rope it touches.
+## ONE LIMB ON A ROPE AT A TIME (playtest note 236, Parker 12-05: "only one limb can attach at once. So
+## whichever limb touches first, it attaches. You can still use all your limbs, but until you unnatach
+## the one that is attached, no limb can connect to a rope, other or the same rope you are on"). While
+## any hand or foot holds a rope piece, no other takes a rope; with none on, the one nearest a rope this
+## tick takes it, and only that one. Rock, walls, movers and a bridge's planks are as they were.
 func _tick_rope_grabs() -> void:
 	var c := peak.player
 	if c == null or c.state != Climber.State.LIVE or c.knockout_left > 0.0 or c.sinking:
 		return
+	for l: Dictionary in c.limbs:
+		if _is_rope_piece(l.grab_other):
+			return
 	var com := peak.local_of(c.centre_of_mass())
+	var take_limb := -1
+	var take_seg: RigidBody3D = null
+	var take_d := ROPE_REACH
+	var take_at := Vector2.ZERO
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
 		if bool(l.held) or float(l.regrip) > 0.0:
@@ -2233,11 +2245,26 @@ func _tick_rope_grabs() -> void:
 				if d < best_d:
 					best_d = d
 					best = seg
-		if best != null:
-			if l.grab_other != null:
-				c.release(i)  # (the mover, for the rope)
-			c.attach(i, best)
-			peak.audio.play("rope_creak", peak.local_of(p), -4.0)
+		if best != null and (take_limb < 0 or best_d < take_d):
+			take_limb = i
+			take_seg = best
+			take_d = best_d
+			take_at = p
+	if take_limb >= 0:
+		if c.limbs[take_limb].grab_other != null:
+			c.release(take_limb)  # (the mover, for the rope)
+		c.attach(take_limb, take_seg)
+		peak.audio.play("rope_creak", peak.local_of(take_at), -4.0)
+
+
+## A piece of a rope a climber can hang on (not a rope bridge's plank: that is a floor).
+func _is_rope_piece(o: Object) -> bool:
+	if o == null or not is_instance_valid(o):
+		return false
+	for r in ropes:
+		if not bool(r.planks) and (r.segs as Array).has(o):
+			return true
+	return false
 
 
 ## A mover's own body (a platform, a cart, a gear, a counterweight): what a rope beside it beats.

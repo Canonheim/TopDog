@@ -4168,6 +4168,23 @@ func _run_peak() -> void:
 		swing = maxf(swing, absf(c.centre_of_mass().x - x0))
 	t("peak rope: pumping swings it", swing > 0.8, "%.2f m" % swing)
 	d.clear()
+	# ---- one limb on a rope at a time (playtest note 236, Parker 12-05)
+	await psec(pk, 0.5)
+	var seg2: RigidBody3D = rope.segs[rope.segs.size() - 4]
+	_put_hand(c, 1, Vector2(seg2.global_position.x, seg2.global_position.y))
+	c.limbs[1].regrip = 0.0
+	await pticks(pk, 4)
+	t("peak rope: with one hand on a rope, a second hand touching it does not take it", c.limbs[0].grab_other == seg and not pk.things._is_rope_piece(c.limbs[1].grab_other), [c.limbs[0].grab_other, c.limbs[1].grab_other])
+	c.release(0)
+	c.limbs[0].regrip = 2.0  # (let go for good: its button pressed)
+	_put_hand(c, 1, Vector2(seg2.global_position.x, seg2.global_position.y))
+	c.limbs[1].regrip = 0.0
+	await pticks(pk, 4)
+	var on_rope := 0
+	for rl: Dictionary in c.limbs:
+		if pk.things._is_rope_piece(rl.grab_other):
+			on_rope += 1
+	t("peak rope: once it lets go, the other hand takes the rope, and only one limb is on it", pk.things._is_rope_piece(c.limbs[1].grab_other) and on_rope == 1, on_rope)
 	c.remove()
 	await pticks(pk, 2)
 	# ---- water: float, drift, swim

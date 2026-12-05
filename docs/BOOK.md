@@ -1440,3 +1440,7 @@ Parker: "a controller is currently plugged in, the game is running, but the cont
 
 - **Fix:** `SteamInput._ask_handles` asks for every number again twice a second and takes any new non-zero answer; a change is written to `input_log.txt` ("Steam's action numbers read").
 - **Checked:** lint 410/0; `--input --inputreconnect --devices` 0 fails. Those run without Steam, so the race itself is NOT reproduced or checked: the next launch under Steam is the test (the log line above shows what Steam answered).
+
+## Ropes: one limb at a time (2026-12-05, playtest note 236)
+
+Parker: "only one limb can attach at once. So whichever limb touches first, it attaches. You can still use all your limbs, but until you unnatach the one that is attached, no limb can connect to a rope, other or the same rope you are on." `PeakThings._tick_rope_grabs`: while any hand or foot holds a rope piece, none takes a rope; with none on, the limb nearest a rope that tick takes it, and only that one. Rock, walls, movers and a rope bridge's planks are untouched (`_is_rope_piece` leaves planks out), and the tether is unchanged. Checked: `--peak --peakrope --peakrules --peakride` 0 fails with two new checks (a second hand touching does not take the rope; once the first lets go, the other takes it and one limb is on); lint 410/0. Not checked: the written two-hand rope climbs (a1's ropes, a4's vines) played by hand with one limb on.
