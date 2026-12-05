@@ -21,3 +21,66 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Check the other "sit" statues on the climb with the new pose.
 
 **State:** noted (not started).
+
+## 223. The crystal cave's column (3.9): remove the crystal rods; the spike discs are all it needs
+
+![223](shots/223_gruta_handoff_nubs.jpg)
+
+> "remove these, the disks with their spikes are all we need in this area"
+
+**What's going on:** the circled pieces are 3.9 La Columna's three hand-off holds: thin crystal rods grown out of the column with a pale tip (`HANDOFF`, `tools/peak/areas/a3.py` about line 548: holds with skin `gruta_nub`; the dress's `gruta_nub_reach`). The route today is R8, then hand-off 1, then disc 1's spikes, then hand-off 2, then disc 2, then hand-off 3, then disc 3, then the west horn. The discs (`A.spike_disc`, collars 1 to 3) turn, and their spikes cross the play plane about 10 s of every 50.8 s turn.
+
+**Plan:**
+1. Take out the three `HANDOFF` holds and their rod decos.
+2. Re-place and re-time the discs so they carry the whole climb: from R8 to a spike of disc 1 as it comes round, and from each disc's spike to the next disc's. The collars are 4.8 m apart at a 20 degree slant, so this means one of: moving them closer, phasing them so the next spike is in reach while you ride, or lengthening the crossing window.
+3. Run the reach checker and a 3.9 probe so the climb stays possible.
+
+**State:** noted (not started).
+
+## 224. The west horn (3.9 to 3.10): slide in and out of the block on its right
+
+![224](shots/224_gruta_west_horn.png)
+
+> "have this spike move in and out of the brick to it's right"
+
+**What's going on:** the long spike is `gruta_west_horn`: a level beam 7.7 m long from R9's slab (x -324.3) west over the column to a point at -332 (a3.py about line 555). It is static; you reach it from disc 3's spikes and climb on to R9.
+
+**Plan:**
+1. Make the horn a mover: a timed path from out (today's place) to in (slid east into R9's slab, its tip at about x -324), a piston out of the block.
+2. Time it with the discs' 50.8 s turn, so the window from disc 3 is fair.
+3. Its skin moves with it, and R9's slab gets a socket mouth (a touch for `gruta_shelf_r9`).
+4. Re-check 3.9's last reaches with the checker.
+
+**State:** noted (not started).
+
+## 225. By R9's sill and the door (about 268 m): a crystal garden with crystal mushrooms
+
+![225](shots/225_gruta_crystal_garden.jpg)
+
+> "make this area pretty, make it a crystal garden with crystal mushrooms"
+
+**What's going on:** the circled area is the step down from R9 to the door's sill (`gruta_door_sill`, a3.py about line 571: x -314..-306, y 262..264.25), under the great horn (3.10), beside the dark slot and the great falls' shaft. Its walls are plain dark blocks today.
+
+**Plan:**
+1. A small crystal garden on the step and the walls round it, in a3's crystal language (GRUTA_ROCK_RULES): crystal mushrooms (faceted caps on crystal stalks, pale lilac and teal, some in clusters of three, some tiny), short crystal grass, and a mossy crystal ledge.
+2. Keep it matte, with no glow, and out of the play space except along the floor's back edge.
+3. New kit stems `gruta_crystal_mushroom` (three or four sizes) and `gruta_crystal_grass`, one maker per model with the reviewer; then dress them in a3_dress.
+
+**State:** noted (not started).
+
+## 226. The mushroom garden (a4): the caps' collision should match their shape
+
+![226](shots/226_jardin_mushroom_collision.jpg)
+
+> "fix the collisoin on the mushrooms so they more closely match the actual geometry"
+
+**What's going on:** every springy cap is made by `cap()` in `tools/peak/areas/a4.py` (about line 53): ONE box as wide as the cap and 0.7 m thick under its top face (turned by its lean), plus a bounce line on the top. The cap models are domes with a thin rim and a curved underside, so near the rim and under the cap the box is solid where the model is air (and the reverse at the dome's crown). In the picture the climber's hands hang on the box's underside, well below the cap's thin rim.
+
+**Plan:**
+1. Replace each cap's box with a polygon traced from its model's side profile: the domed top, the thin rim at each end, the underside rising to the stalk. Read it from the cap glb, by its cross-section at z 0.
+2. Keep the bounce line on the top face (follow the dome, or keep it level over the middle), so the throws don't change.
+3. Check the stalks too: solid or not, and whether they match.
+4. Do the great cap (a4.py about line 512) the same way.
+5. Re-run the a4 arcs (`ARCS`) and the reach checker.
+
+**State:** noted (not started).
