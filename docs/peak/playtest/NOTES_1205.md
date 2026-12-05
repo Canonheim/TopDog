@@ -169,3 +169,22 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 5. **Tests:** extend the calls probe to fart by the bug and check the award and the dance flag.
 
 **State:** noted (not started).
+
+## 232. The pit's climbing root (about 361 m, L7's west lip): collision to match it; you go through it
+
+![232](shots/232_jardin_pit_root.webp)
+
+> "fix the collision on this root thing to match its geometry better, you go through it right now"
+
+**What's going on:** the root that climbs L7's west wall and hooks out over its lip is `jardin_pit_climb_root` (a4_dress line 675: a skin 2.17 x 7.82 x 1.86 at (-249.3, 354)). The course gives it only four small round holds, r 0.22 each:
+- the knob on L7's west lip, `A.hold(-249.7, 361.1, ...)` (a4.py line 393);
+- three holds down the root (a4.py about line 402, at y 355.9, 357.6, 359.3).
+
+They are the pale knobs. The trunk, the hook that curls over the lip, and the root's foot are drawing only, so a body or a hand passes straight through them (as in the picture, where the climber is inside the hook).
+
+**Plan:**
+1. Trace the root's real outline from its model (the trunk up the wall, the hook's curl over L7's lip, the foot) and add it as root solids, so you can't pass through. Make it grip, so a hand on any part of the root holds, keeping the four knobs as the best holds.
+2. Keep the hook out of the way of the reach from the lip to the first root and of L7's landing (the reach checker), or make the hook's top the lip's handhold.
+3. Check `jardin_pit_climb_root`'s drawing matches the new solids (drawing = solid where held), and run the SKIN and FLOAT sweeps.
+
+**State:** noted (not started).
