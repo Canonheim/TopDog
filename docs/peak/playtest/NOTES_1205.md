@@ -587,3 +587,24 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 2. Remove those three drip effects (a5.py line 633). Keep the other drips in the temple where water or grease belongs: 5.4's grease off the lowest wheel (line 631) and the drip at (-313, 444..450) (line 627). Parker can say if those go too.
 
 **State:** noted (not started).
+
+## 254. 5.8 La Serpiente's east end: lower the serpent's head and its ledge; close the gap you sneak up through
+
+![254](shots/254_templo_serpent_head.webp)
+
+> "lower this head and platform to about this line. Also you can sneak into this area from the bottom, make the platform on the right a little longer so you cannot fit through the snake boddy and the platform from the bottom"
+
+**What's going on:** at 5.8's east end:
+- **The ledge:** the serpent's head sits on HL, `A.ledge(-344.0, -340.0, 461.7, "stone", t=0.6, skin="templo_head_ledge")` (`tools/peak/areas/a5.py` line 109).
+- **The head:** the deco `serpent_head` at (-342.8, 461.7, z -2.125), on top of the stair block's west end (`templo_stair_ramp`, a wet solid x -344..-323.5, y 457.5..467.7).
+- **The gap:** the last vertebra (`vertebra9`, centred x -346, 1.9 wide, its east edge -345.05) rises and falls 3 m beside the block, leaving a gap of about 1.05 m between them. A climber can squeeze up through it from below into the serpent's run and HL, skipping 5.8.
+
+**Plan:**
+1. **Lower the head and HL** to Parker's line, about 1.5-1.6 m: HL's top from 461.7 to about 460.1, the `serpent_head` deco with it (and its skin `templo_head_ledge`). The stair block's west end under HL steps down to meet it, or HL becomes a notch cut into the block's west face. Then check:
+   - the reach from vertebra 9 onto HL at the wave's crest and trough (it's lower now, so easier from the trough);
+   - 5.9's first moves from HL (`Bloques Fantasma`, its start (-342.0, 461.7) moves down with it);
+   - 5.8's and 5.9's cameras.
+2. **Close the gap:** lengthen the block on the right westward: the stair block's west face from x -344.0 to about -344.7, leaving 0.35 m to vertebra 9's edge (too narrow for a body) while never touching the vertebra as it moves. Or add a slick lip on the block's west face below HL that reaches to -344.7. Check the vertebra's box never meets it (a crunch would be wrong here), and that the gap is closed at every height of the wave.
+3. Re-run the reach checker for 5.8 and 5.9, the FLOAT and ZFIGHT sweeps, and try the sneak with a probe: from below, through the gap, which should now be blocked.
+
+**State:** noted (not started).
