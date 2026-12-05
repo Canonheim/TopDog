@@ -221,3 +221,30 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 3. Shoot every vine in game (the look varies with length).
 
 **State:** noted (not started).
+
+## 235. 4.9 Los Ojos: only the circled vine stays; the walls natural, not rectangles
+
+![235](shots/235_jardin_ojos.webp)
+
+> "remove all ropes but the circled one from this area. Make the wall geometry in this area more natural and less just rectangles"
+
+**What's going on:** 4.9 (`tools/peak/areas/a4.py` about lines 432-442) has seven vines:
+- `ojo_v0`, the way up off L8;
+- `ojo_ra` and `ojo_rb`, the roots you slide down onto eye A and eye B;
+- `ojo_ca0` and `ojo_ca1`, the catch in the dome;
+- `ojo_cb0` and `ojo_cb1`, over the exit sill's end.
+
+The circled one is the west vine of the dome's pair, `ojo_ca1` (x -274.2, y 364.5..372). The route today is the knots, then slide down `ojo_ra` onto eye A, which throws you up through the dome's two vines; then the knots, then slide down `ojo_rb` onto eye B, which throws you over the sill's end.
+
+The walls round the dome and the ceiling's edges are cut from the hall's air as plain boxes (`air_box`), so they read as rectangles.
+
+**Plan:**
+1. Remove `ojo_v0`, `ojo_ra`, `ojo_ca0`, `ojo_rb`, `ojo_cb0` and `ojo_cb1`. Keep `ojo_ca1`, and give it the better vine look (note 234).
+2. Re-solve 4.9 without the slide-down roots. Options:
+   - the eyes found from the knots directly (let your legs hang from a knot over each eye: the knots move to sit over A and B);
+   - a root knot or hanging root (solid, as note 233) in place of each removed vine;
+   - the eyes' powers retuned.
+   The single dome vine is the catch after eye A. After eye B, the landing on the sill must work without the two vines (it tops out at 368 under the diving board today, with 1.8 m to spare). Run the reach checker and the eye sweep probe.
+3. The walls: re-cut the dome and the ceiling's edges as natural cave shapes (leaning planes, bulges, a few overhangs and notches, the root knots growing out of the rock), not `air_box` rectangles. Keep every held edge exact, then re-skin them (a maker for the dome's rock, in a4's language).
+
+**State:** noted (not started).
