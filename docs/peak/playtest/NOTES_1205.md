@@ -382,3 +382,18 @@ The X is on the west one, `banner_chain_1`, by the wall.
 3. A short camera jolt at the slam, as the cart's hop does, if Parker likes it. A small one, only when the climber is near.
 
 **State:** noted (not started).
+
+## 243. a5's sliding slabs: getting crushed by them knocks you out
+
+> "also if you get crushed here or by the other platforms, make it knock you out"
+
+**What's going on:** a crunch already knocks you out (notes 49, 78 and 208; `stages/peak/peak_things.gd` `_tick_crunch`, the rule about line 1993). If the head, chest or hips are pressed from opposite sides by two things, at least one a MOVING piece, for `CRUNCH_S`, you're knocked out, with stars and the sound. (A pinched hand or foot slips free, which the `--peakrules` battery checks.) The slabs (`losa()` in a5.py: the Barredoras, the Topes, the Gemelos, the Via Corta and the Embolo) slip through it because of their HARD stops. A slab slams into its partner or its block and stops dead to wait (1.5-2 s). `_crunch_side` then reads it as "still" (`_mover_moving` is false while it waits), so a climber squeezed in the slam is caught between two still things and never counts.
+
+**Plan:**
+1. Count a slab that has just slammed as moving for a short beat after it arrives (about 0.25 s, at least `CRUNCH_S`). A body caught in the slam, between the slab and its partner or block, is then a crunch and is knocked out.
+2. Or, more directly, a slab arriving at an end checks the gap it closes: whoever's head or body is in that gap at the slam is knocked out (the same stars and sound), however short the contact.
+3. Apply it to every `losa()` slab, and the slam of note 242 at its home end.
+4. A climber standing on top of a slab, or hanging from its edge, is never crushed by it. The rule needs the opposite side.
+5. Battery: add a case to `--peakrules` (a body in a Barredora's slam is knocked out; a hand isn't). Re-run `--peakrules` and the calls probe.
+
+**State:** noted (not started).
