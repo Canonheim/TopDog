@@ -397,3 +397,18 @@ The X is on the west one, `banner_chain_1`, by the wall.
 5. Battery: add a case to `--peakrules` (a body in a Barredora's slam is knocked out; a hand isn't). Re-run `--peakrules` and the calls probe.
 
 **State:** noted (not started).
+
+## 244. 5.3 Los Pistones: remove the two stray rings on the pug faces
+
+![244](shots/244_templo_piston_rings.webp)
+
+> "remove these 2 random ring circle things from these faces"
+
+**What's going on:** in the piston shaft (5.3, `tools/peak/areas/a5.py` about lines 199-235), nine pistons slide out of the mouths of carved pug heads built into the walls (`templo_shaft_wall_low` on the west, `templo_pier` on the east, landed 11-29). The pistons come in three variants up the shaft (`temple_piston_jade`, `_b`, `_c`). The two circled rings sit at a mouth's lower corner, over a piston's end: one on a west head, one on an east head. They're either carved on those two heads (part of the wall or pier models) or carried on one piston variant's end.
+
+**Plan:**
+1. Find which model carries them: the two heads (`templo_shaft_wall_low`, `templo_pier`) or the piston variant at those two places (the pistons at those heights; `_pi % 3`).
+2. Remove the ring from that model in the kit (its maker's script; one reviewer round, re-land). If it's the piston variant, its other placements lose the ring too; check none needs it.
+3. If a ring is a leftover deco instead, take it out of a5_dress.
+
+**State:** noted (not started).
