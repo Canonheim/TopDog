@@ -843,3 +843,19 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
    - Its parts are named so the fuse spark can run along one fuse and the heap can hide when it blows and show again on respawn.
 
 **State:** noted (not started).
+
+## 267. 6.7 Tiro de Chimenea (about 544 m): a vent in the east wall for the cross-gust, not a pipe in the background
+
+![267](shots/267_forja_gust_vent.webp)
+
+> "add a vent on this wall, not a pipe in the background"
+
+**What's going on:** on 12-03 (Parker: "Keep it and make sure there is a vent or something that the wind is coming from") I gave the cross-gust a source: the kit's `vent_pipe` at 0.16 scale, laid on its side, its bell mouth 0.5 m out of the east wall (`tools/peak/areas/a6_dress.py` line 699, at (-233.05, 544.5), z -1.0). At that size (0.29 m across), and with most of it buried, it reads as a small pipe stub behind the wall (the arrow), not as where a 6 m/s gust comes from. The gust is `A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), ...)` (a6.py line 243): 1.5 s on, 3.5 s off, warning 0.9 s.
+
+**Plan:**
+1. **Remove** the vent_pipe at line 699.
+2. **A vent set in the wall's face:** a new model, `forja_gust_vent`, one maker, the a6 method, reviewer 8.5. It's an iron frame let into the east wall's rock, about the band's height (around 2.5 to 3 m tall, centred about 544.5), with louvre slats or a heavy grille, bolted at the corners, soot streaks blown out across the rock from it. It sits flush on the wall at the play plane (the wall's face), not behind it.
+3. **Make it the source:** in the warning (0.9 s) the slats rattle, and through the gust they swing open and air and soot stream out of it west into the window. They fall shut after.
+4. **Keep clear** of the rings (541.6, 547.3) and the grille bar, and check it doesn't change the wall's collider (decoration only, unless Parker wants it as a hold).
+
+**State:** noted (not started).
