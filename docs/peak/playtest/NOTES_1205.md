@@ -84,3 +84,37 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 5. Re-run the a4 arcs (`ARCS`) and the reach checker.
 
 **State:** noted (not started).
+
+## 227. The spore lift (4.3): a soft lock; make it a mushroom button that turns the wind on for 10 s
+
+![227](shots/227_jardin_spore_lift.webp)
+
+> "you get soft locked here if you dont make the jump sometimes. Make it so there is a little mushroom button on the launch platform that you press and it turns on the animations, spores, and wind. The wind lasts for 10 seconds before it turns off again and you have to press the button again to start it up again."
+
+**What's going on:** 4.3 El Ascensor de Esporas is two always-on wind boxes over the column east of L2 (`tools/peak/areas/a4.py` lines 176-177). The lower one, y 277.3..285, lifts at 3.70 against gravity's 2.79; the upper one, 285..292.5, at 2.00. Miss the vines (their ends at 291.5) and you sink and bob about y 285 forever: too high to fall out to the ramp, too low to reach L3. That's the soft lock.
+
+**Plan:**
+1. A small mushroom button on L2, the launch saucer (x -244.5..-240.5 at 277.5), as a new kit stem `jardin_spore_button`: a squat cap that squashes when you press it.
+2. Pressing it (a hand or foot on it, as the levers and grab triggers work) turns on, for 10 s:
+   - both wind boxes;
+   - the spores' look;
+   - the column's animations (the lift vines' gold ends swaying, the puffs).
+   After 10 s it all turns off and the button rises again. Pressing it again restarts the 10 s.
+3. With the wind off, a climber stuck in the column falls out to the ramp. No more soft lock.
+4. Engine: give wind zones an `on` switch driven by a timer that a button sets. The course already has `levers` and timed `gust` winds, so this is a gust started by a press rather than by the clock. A short warning (the spores thinning, a hiss) in the last second.
+5. Re-run the reach checker for 4.3: the float is unchanged while it's on, so 10 s is plenty.
+
+**State:** noted (not started).
+
+## 228. Solo mode: remove the reset
+
+> "Also get rid of the ability to use the reset in this solo mode, it is super broken"
+
+**What's going on:** the reset is a hold-to-reset (`core/reset_hold.gd`, its ring `ui/reset_overlay.gd`), available in the Peak.
+
+**Plan:**
+1. Turn the reset off in the Peak (solo mode): no hold, no ring, no input.
+2. Leave the other modes as they are, unless Parker says.
+3. Check the battery's reset tests (`tests/battery.gd` uses reset_hold) and the controls guide / HUD for any mention of reset in the Peak.
+
+**State:** noted (not started).
