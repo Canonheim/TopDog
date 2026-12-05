@@ -438,3 +438,21 @@ So every area shows things no review has looked at: card edges and backs, unskin
 This is a big job (twelve areas). It waits for his word to start, like the rest of the notes.
 
 **State:** noted (not started).
+
+## 246. 5.4 Engranajes, reworked: the gears asleep until an ancient lever wakes them (a time trial room)
+
+![246](shots/246_templo_gear_room.webp)
+
+> "remove this thing in the background. We are going to rework this room. In the second circled area, add an ancient lever. When pulled, it makes the gears start spinning. Before they spin, the teeth of the gears are not out, they come out when the lever is pulled, like the other gear higher up that moves with gears coming out, where the inside is not grabbable. So it becomes a time trial room"
+
+**What's going on:** 5.4 is four meshing gears zigzagging up the gear room (`tools/peak/areas/a5.py` about lines 240-268, `gear()`): a greased disc (the inside, not holdable) with twelve stone teeth. They turn all the time at 5 rpm; you ride a tooth and change gears before the mesh. The first circle (the background thing) is the grease shelf in the west niche: `templo_grease_trough` (-372.1, 413.4, z -2.5) and `templo_offering_niche` beside it (-373.6, 413.4), from a5_dress's "grease shelf low in the west corner". The second circle is the east end of the ledge you start on (R3, about x -360 .. -356 at 412). "The other gear higher up" is 5.7 El Engranaje, the rolling gear whose teeth sink in and come out (`roller()` with `teeth` and `tooth_model`, `_tick_teeth`).
+
+**Plan:**
+1. **The background:** remove the grease trough and the offering niche from the west niche. The room is being reworked, so leave the niche plain stone for now, or fill it in as part of the rework.
+2. **The lever:** an ancient lever at the east end of R3 (the second circle). Use the course's lever (`A.lever`: a hand takes it and draws it over; the station's cart lever works this way), with a new kit stem in the temple's language: a stone and bronze lever with a pug-head knob, `templo_lever`.
+3. **Asleep:** before the pull, the four gears stand still with their teeth sunk into the discs: only the greased discs show, and nothing on them holds. 5.7's teeth already sink and rise (`teeth`, `_tick_teeth`), so the four gears use the same.
+4. **The pull:** the teeth come out (with a grind and dust), and the gears start turning, at today's 5 rpm or a bit faster.
+5. **The time trial:** they run for a set time (about 30-45 s, timed to the climb up the four gears with a little spare), then slow, the teeth sink, and they stop. The lever springs back, to be pulled again. The HUD shows the time left (a ticking clock, a stone dial on the wall, or both). A miss drops you into the piston shaft (B) as today.
+6. **Checks:** the crunch rule still applies while they turn (note 49). Re-run the reach checker for 5.4's moves with the gears running, and a probe: pull, then the teeth are out and spinning; wait, then they sink and stop.
+
+**State:** noted (not started).
