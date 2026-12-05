@@ -825,3 +825,20 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 5. **A probe** at each anvil for no gap between the drawn iron and the collider.
 
 **State:** noted (not started).
+
+## 266. 6.7 (about 536 m, L6 under the east rings): the dynamite is a line, make it a pile
+
+![266](shots/266_forja_dynamite_pile.png)
+
+> "this is not a pile of dynamite, this is a line. make it a pile"
+
+**What's going on:** on 12-02 (solo test) the updraft here became "a bunch of dynamite on the ground that you blow up". It went in as three single sticks laid flat in a row on L6, 1.2 m apart (`tools/peak/areas/a6.py` lines 240-242, x -239.9, -238.7, -237.5, y 535.71). Each is its own hold (`type "dynamite"`, fuse 1.5 s, respawn 6 s, power 8, reach 2.4, lift, no KO; `stages/peak/peak_things.gd` about line 1770). So it reads as a neat line, not a bunch.
+
+**Plan:**
+1. **One heap:** about six sticks stacked loosely, three on the floor, two on them, one on top, a little crossed and askew, fuses curling out every way, in the middle of the three spots (about x -238.7).
+2. **One hold, one bang:** touching any stick lights the heap: one fuse spark, then one blast from the heap's middle (same power 8, reach 2.4, lift, no KO). The whole heap comes back after 6 s.
+3. **The launches still work:** on top of the heap it throws you to the ring over the band; a step off, to the staging ring (as the 12-02 tuning). Check both in a probe, with the throw from the heap's height, not the floor's.
+4. **Collision:** the heap is a low solid you can stand on (its outline), the sticks not separately grabbable unless Parker wants it.
+5. **The art:** the same `forja_dynamite_stick` model, placed as a heap (or one heap model), with a scorch ring on the floor under it.
+
+**State:** noted (not started).
