@@ -502,11 +502,11 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 
 > "remove this thing"
 
-**What's going on:** (placed with note 250) this is 5.8's start. The white ledge on the left is the tail ledge SL (`templo_tail_ledge`, x -366..-364 at 460.2), the red chain is `serpent_tail`, and the bones to the right are the vertebrae (from x -362). The circled piece is a small carved stand (a pale arched tablet beside a jade disc on a plinth) under the first vertebra. It's at the serpent's stone bed's WEST end: `templo_serpent_bed` at (-353.45, 457.6, z -1.75), 18.9 m wide, so it runs x -362.9..-344. No deco of its own is placed there in a5.json, so it's most likely built into the bed model's west end (the serpent's drive or end bracket).
+**What's going on:** (placed with notes 250 and 252) the circled stand is `templo_axle_cheeks`, at (-363.25, 457.3, z -1.75), 1.4 x 1.4: the pale arched cheek and the jade disc where 5.7's rolling gear's axle slot (`templo_engranaje_riel`) ends at the west. It stands by the torch at (-364.8, 457.0), under the old tail ledge.
 
 **Plan:**
-1. Confirm the owner with a hide test in game (hide `templo_serpent_bed`). If it's the bed's end, remove that part from the model (its maker's script; one review round, re-land). If it turns out to be another piece, remove that deco.
-2. The bed's west end then finishes cleanly under the tail ledge.
+1. Remove `templo_axle_cheeks` (its line in `tools/peak/areas/a5_dress.py`).
+2. Check the gear's rail then ends cleanly: the rail (`templo_engranaje_riel`) runs to the doorway's west jamb, so its west end may want a plain stone stop in place of the cheeks. And check the gear itself never rolls past where the cheeks were (`GEAR_TO` -359.6, well east of it).
 
 **State:** noted (not started).
 
@@ -542,5 +542,32 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 1. Remove SL and its skin, the chain (250), its pug boss, and the stand at the bed's west end (249).
 2. A new way from the exit ledge onto the serpent. The cleanest is the serpent's real tail: a solid curl of stone vertebrae (held, pale and worn on top) rising from the bed's west end, where the stand was, to just under vertebra 1's trough, a new kit stem `templo_serpent_tail`. You climb the tail and step onto vertebra 1 as it comes down; the wave then carries on as today.
 3. Re-run the reach checker for 5.8 from the exit ledge, check a miss still falls to the champions' west balcony (B), and re-shoot 5.8's camera.
+
+**State:** noted (not started).
+
+## 252. The frog's little shrine nook (5.8's foot, about 455 m): an art pass
+
+![252](shots/252_templo_frog_nook.png)
+
+> "do an art pass on frogs little area"
+
+**What's going on:** the nook in the temple's west wall beside the gear's exit ledge (`templo_exit_ledge`, -366..-362.3 at 455) holds (`a5_dress.py`; a5.json):
+- `templo_frog_shrine` (-367.4, 455.0, z -1.825; 2.8 x 2.8): the box niche;
+- `templo_offering_table` (-367.9, 455.0) with the frog `frog_sit` on it;
+- `templo_offering_niche` behind it;
+- two `templo_lamp_small`;
+- `templo_pug_shelves` (-366.75, 456.2): two plain shelves of little pug figures.
+
+It reads boxy: the niche is a plain square cut with a flat back, the shelves are two bare boards, and the table and frame are plain cream blocks. The frog is tiny in it.
+
+**Plan:**
+1. **The shrine:** a real little shrine cut in the stone, in the temple's language (TEMPLO_MASONRY_RULES): an arched or stepped niche with a carved pug lintel, worn steps up to it, and its back wall with a faded painted offering scene or carved relief.
+2. **The things in it:**
+   - the offering table as a carved altar with a cloth, marigold heads and jade beads;
+   - the shelves as carved stone ledges with little clay pug figures of different sizes, some knocked over, wax drips;
+   - the two lamps lit as the cel shader allows (a lamp's own circle light);
+   - the frog a touch bigger, or on a raised cushion, so he reads at the game camera.
+3. **The nook's surround:** the west wall's niche cut (`templo_west_wall`'s solids at -371.8..-366) given worn edges, not a sharp box.
+4. **Method:** makers per piece (`templo_frog_shrine`, `templo_offering_table`, `templo_pug_shelves`) to TEMPLO rules with the reviewer to 8.5, then frames of the nook at the game camera and the look-around (note 245).
 
 **State:** noted (not started).
