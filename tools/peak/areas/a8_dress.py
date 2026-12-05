@@ -601,6 +601,7 @@ def dress(A):
     # frame to 719.4 under the roof's ridge. Its two near legs (skins): black greased steel, glossy, 0.3 m, the
     # only steel in the play space that cannot be held.
     bays(-192.5, 14, top=719.4)
+    A.deco("tele_pylon2_foot", -193.73, 653.0, z=TOWER_Z, size=(16.65, 14.49, 0.55), tone=STEEL)  # (12-04, a8 art pass 8805ebcd: pylon 2's legs carried down onto rock: a laced west arm to a pinned bracket on a7's tower face, a steep east arm to a saddle on the horn stalk's top)
     skin("tele_pylon2_leg", -194.15, -193.85, 670.0, 702.8, tone=SLICK, z_front=0.15, z_back=-0.15)
     skin("tele_pylon2_leg", -191.15, -190.85, 670.0, 702.8, tone=SLICK, z_front=0.15, z_back=-0.15)
     # The landing (skin): open iron grating, rust orange and dry, 5.4 m; its west end's lip rolled and worn
