@@ -267,3 +267,28 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 4. Check the tether (THE TETHER, below `_tick_rope_grabs`) still holds the one limb. Check the rope moves written as two-hand climbs (the reach checker's rope moves, a4's vines, a1's ropes) still work with one limb on. Run the peak battery's rope tests and a rope probe (one limb on; a second limb touching doesn't attach; release, then the other attaches).
 
 **State:** SENT to Top Dog (12-05, Parker: "tell top dog to fix the ropes while we keep doing notes").
+
+## 237. The bouncy caps: three bounces in a row, then they turn green, stop bouncing and can be held; orange again after 5 s untouched
+
+![237](shots/237_jardin_caps_tire.webp)
+
+> "make it so you can only bounce on any one mushroom top 3 times in a row before it turns the greenish of the mushroom to the right and becomes non bouncy and grabbable instead. It doesn't turn orange again until you dont touch it for 5 seconds"
+
+**What's going on:** each orange springy cap in a4 is made by `cap()` (`tools/peak/areas/a4.py` about line 53):
+- a solid box of kind `cap`, tagged `a4_capN`;
+- a bounce zone along its top face, with `squash` naming that tag.
+
+`PeakZones._tick_bounce` (`stages/peak/peak_zones.gd` about line 1074) throws whoever touches the line, and `_bounce_squash` squashes the cap when it throws. The green saucer on the right (the great saucer, `jardin_saucer_*`, a `gill` ledge) is grip: you hold it, it doesn't bounce.
+
+**Plan:**
+1. **A count per cap**, kept on its bounce zone's row: each throw adds one. It resets when the climber hasn't touched that cap for 5 s, and when another cap throws them, since "in a row" means on this cap.
+2. **On the 3rd throw** the cap TIRES:
+   - its bounce turns off (the zone skips it);
+   - its solid becomes grip (as `gill`), so a hand or foot holds it;
+   - its look turns the saucer's green: the same cap model with an instance tint, or a green twin of each cap model so it stays matte. Add a soft squelch.
+3. **Tired, and untouched for 5 s straight:** it turns orange again, bouncy again, the count back to 0. Any touch, grip or stand, restarts the 5 s.
+4. **Every cap the same:** all of `cap()`'s, the great cap, and the wall cap.
+5. **Check the arcs** that use one cap twice (`ARCS`) and the reach checker. A climb that needs a 4th bounce in a row on one cap would break; I'll list any I find.
+6. **A probe:** three bounces, then it's green and grabbable; leave it 5 s, then it's orange again.
+
+**State:** noted (not started).
