@@ -139,3 +139,24 @@ Left:
 5. **The rock bodies** at 7.5, 7.6 and zone 4 are a level of detail short.
 6. **Zone 8:** a8's far-line masts show through the scaffold bays.
 7. **R2's whitewash** sits away from its nest (face_slab).
+
+## 12-05: where it stands (w7, `W7_SHEET.jpg`)
+
+**At 9:** 7.1, 7.3, 7.4, 7.7 and the way in.
+
+**At 8.5:** 7.2, 7.8, 7.9, 7.10, zone 3, zone 6, zone 8, the way out and all three wides.
+
+**At 8:** 7.5, 7.6 and zone 4.
+
+Done since w6:
+- **Shoulder:** its plain fields are broken up (73d9131b).
+- **Dry planks:** the straps are dark iron (0d0a6b0c).
+- **a8's pylon 2:** now stands on rock through `tele_pylon2_foot` and `tele_pylon2_knee` (the reviewer: a structure on rock, not clutter).
+
+Left:
+1. **The rock bodies** are still big plain planes: tower_body_high, cornice_body, arch_body, horn_stalk. Each wants a fractured mass and a crease.
+2. **bull_76's cream crossarm** clips at 7.10.
+3. **a8's pale far-line masts** stand in a7's scaffold bays.
+4. **Owners still to name** with an owner mask: the dark pole at the wides' right edge, and an ochre bar on the stage.
+5. **The shoulder's ledges** went warm tan; they want a step of blue.
+6. **Reshoot the way out** without a7's title card.

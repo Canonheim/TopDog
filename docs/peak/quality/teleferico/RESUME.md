@@ -70,3 +70,40 @@ w1 was 4 to 6.
    - the high deck's game-drawn ice and planks;
    - two black blobs in the sky by 8.1's hanger.
 5. **a9's** (for its pass): icicle rows float at 790.5; `glaciar_tunnel_back_wall` runs 3 m into the high house.
+
+## 12-05: where it stands (w4, `W4_SHEET.jpg`)
+
+| Scene | Score |
+|---|---|
+| 8.1 | 8.5 |
+| 8.2 | 8 |
+| 8.3 | 8 |
+| 8.4 | 8 |
+| 8.5 | 8.5 |
+| 8.6 | 8 |
+| 8.7 | 8 |
+| 8.8 | 8 |
+| 8.9 | 8 |
+| 8.10 | 8 |
+| 8.11 | 7 |
+| zone 3 | 8.5 |
+| way in | 8.5 |
+| way out | 7 |
+| wides (lower, middle, upper) | 6.5, 7, 7 |
+| fang house | 8.5 |
+
+Landed since w3, all 8.5:
+- pylon 2's foot and knees;
+- the landing and grate;
+- the parked gondola and perch;
+- the dead gondola (its head tilts with the swinging body: hold the `*_head` child level in code, or make it a static deco);
+- the fang anchor (its post is set back; the zip cable ends on its beam);
+- the chairs.
+
+Next, worst first:
+1. **The wides' lattice forest:** look at the tower count with fresh eyes. `bays()` already picks a variant per bay, so check what the game draws.
+2. **The high deck's game-drawn kinds:** the ice is cyan with ruled ticks, the black ice a blue bar, the planks saturated honey. Skin them or re-tone those kinds (8.11, way out).
+3. **`tele_platform_post`:** a plain orange bar (way out). Not started.
+4. **`tele_face_c` / `_d`:** still strata (upper wide). Not started.
+5. **`tele_level_plate`:** hangs off its leg into the air (a8_dress about line 733). It wants a narrower plate on the leg, or a bracket.
+6. **The counterweight columns' cable ends** hang at 721 and 728. Pylon 1's engine mast sits 0.55 m behind its frame.
