@@ -687,3 +687,25 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. Re-run the reach checker for 5.10, `tests/peak_a5_pegs_probe` (retire it or rework it), the crunch rule with the cross (note 49), and the frames.
 
 **State:** noted (not started).
+
+## 259. 5.10/5.11 (about 481 m): z-fighting flicker on the wall right of the altar
+
+![259](shots/259_templo_zfight_wall.webp)
+
+> "there is z fighting flicker on this wall"
+
+**What's going on:** the circled wall, right of the altar's shrine above its ledge, is where two skinned wall solids meet:
+- `templo_peg_wall` (x -312.5..-309, y 457..479.3; the wall that carried 5.10's pegs, note 258);
+- `templo_east_wall` (x -309..-306, y 382..479).
+
+Both are drawn in the play space's depth with their front faces on one plane, so where one skin's model runs past x -309 over the other, two faces share a plane and flicker. A6's sweeps catch deco-against-deco z-fights. A skin made in place that overhangs its solid onto a neighbouring skin can slip through. The back wall behind (`templo_altar_back_wall`, z -3.7) is another candidate if a piece in front sits flush on it.
+
+**Plan:**
+1. Find the two faces: run `tools/peak/sweeps.py a5` for ZFIGHT with the skins' real model faces, and check the two skins' bounds at x -309. Or hide one in game: if the flicker goes when `templo_peg_wall` is hidden, it's the seam.
+2. Fix:
+   - trim one skin so it stops at x -309, or pull one front face back 1-2 cm;
+   - or, once note 258 removes the pegs, re-make the two walls as one skin;
+   - then re-run the zfight check (both the per-piece `zfight_check.py` and the sweep).
+3. Look at the same seam lower down and at other a5 places where two wall skins meet (the look-around pass, note 245, will see more of them).
+
+**State:** noted (not started).
