@@ -412,3 +412,29 @@ The X is on the west one, `banner_chain_1`, by the wall.
 3. If a ring is a leftover deco instead, take it out of a5_dress.
 
 **State:** noted (not started).
+
+## 245. An art pass on every area for the zoomed-out camera and the stick look-around
+
+> "ok we do need to to an art pass on all areas based on the zoomed out camera and the left and right stick movement of the camera"
+
+**What's going on:** every art pass so far (the mine to the cableway) judged each scene at its fixed game camera only. The second Director's own note says so: the reviews judge fixed cameras, not the look-around. But the player can see more (`game/main.gd` about lines 819-1000):
+- **Hold to zoom out** (L trigger, or Shift): the camera pulls back to the frame the spot's author drew (the launch, the landing and the fall below), or to TWICE the view where none was drawn.
+- **The close camera** is capped at 5.5 m half-height (`PEAK_CAM_HALF_MAX`), but falling or flying steps it back up to 6 m more.
+- **The stick look** (right stick, or mouse): pans up to 85% of the way to the screen's edge (`PEAK_LOOK_REACH`), so another half a screen in every direction.
+
+So every area shows things no review has looked at: card edges and backs, unskinned solids, the backs of walls, stand-ins, gaps between areas, the far layers' feet, voids.
+
+**Plan:**
+1. **New review cameras for every area,** shot by the frames agent, a0 to a11 plus st and the lab:
+   - at each challenge, the zoomed-out frame (its author's frame, or 2x);
+   - four look-around frames at the stick's full reach (up, down, left and right of the close camera);
+   - a zoomed-out look in each direction where it matters.
+   This adds about 6 to 9 frames a challenge, so it gets shot area by area.
+2. **A scene review per area** on those frames, by the same scale and rules, naming the holders by owner. Most will be course-side (cards, backs, gaps, stand-ins) or a model's unseen side.
+3. **Makers and course fixes** by the art-pass method, until each area's wide and look frames reach 9 as its fixed cameras did.
+4. **Order:** the areas Parker plays most first. Probably a0 to a3, then a4 to a8, then a9 to a11; his call.
+5. **Before it starts:** a sweep that lists, per area, what lies just outside each camera's fixed frame inside the look-around reach (cards' edges, the stand-ins, solids with no skin). Cheap, and it ranks the work.
+
+This is a big job (twelve areas). It waits for his word to start, like the rest of the notes.
+
+**State:** noted (not started).
