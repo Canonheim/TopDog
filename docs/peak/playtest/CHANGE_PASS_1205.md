@@ -1,17 +1,17 @@
-# The change pass for playtest four (notes 222 to 268, and the things never built)
+# The change pass for playtest four (notes 222 to 269, and the things never built)
 
 Parker, 12-05: "ok create the plan to implement all notes and things that haven't been built yet, I will tell you when
 to start". The notes are in `NOTES_1205.md` (this folder): each has his words, his picture (`shots/`, named by note
 number), the cause read from the code, and a plan. This page is how the pass runs. **It starts only on Parker's word.**
 
 **State (12-05):**
-- **47 notes:**
+- **48 notes:**
   - **1 done:** 236, one limb on a rope at a time (Top Dog, fde4bc39). It's pushed in 0.3.167 (02b85c6d) but Parker hasn't played it yet.
-  - **46 to do.**
+  - **47 to do.**
 - **The never-built list:**
   - a6's is below ("Never built");
   - a0 to a5 and a7 to a11 are not checked yet: that's step 0.
-- **Main:** local main = origin/main = 02b85c6d (Shared 0.3.167). The next shared build is 0.3.168, bumped only when preparing a push on Parker's word.
+- **Main:** local main = origin/main = 02b85c6d (Shared 0.3.167). Since then Top Dog pushed 0.3.168 (7d73e4bf, 12-05), so the pass's build is 0.3.169, bumped only when preparing a push on Parker's word.
 - **Weekly usage was 90% when this was written** (it resets 12-09). The pass is big: it runs at a pace that fits what's left, or after the reset, on Parker's call.
 
 ## The rules for the run
@@ -44,7 +44,7 @@ In short:
    - Check every item against the course (`A.follow`, `A.effect`, `strike=`, movers, lights) and the engine (`stages/peak/*.gd`). Mark it built, partly built or never built, with `file:line`.
    - Skip anything Parker's notes since removed.
    - Read-only agents, one per three areas, can do this in parallel.
-   - The result goes on the notes page as new notes, 269 onward (one per area), with a plan for each item.
+   - The result goes on the notes page as new notes after the last one (one per area), with a plan for each item.
    - **Then Parker picks** which of them to build. Some were wishes for later, and some may no longer suit the area.
 2. **The floating sweep** (`tools/peak/sweeps.py` `sweep_float`) and **the z-fight sweep** over every area. The lists go into `docs/peak/quality/SWEEPS.md`. They're the base line the art passes are checked against (notes 245, 259).
 
@@ -78,6 +78,7 @@ In short:
 | COURSE-a4 | `a4.py`, `a4_dress.py` | 226 (the caps' collision to their shape), 227 (the button's placing, the wind 10 s), 229 (stalks into the ground, boulders tilted), 230 (both sides of the root knot held), 231 (the bug on the terrace, "Start the party"), 232 (the pit root solid), 233 (the 4.8 roots solid not grabbable, the outer two vines only), 235 (4.9's walls natural; the vines stay), 237 (which caps tire), 238 (eyes to hit under 4.9's dome, its background's art pass), 239 (`jardin_far_ledge` out, a4_dress line 661) |
 | COURSE-a5 | `a5.py`, `a5_dress.py` | 240 (`banner_chain_1` out, line 86), 242 and 243 (the slabs' placing), 244 (5.3's stray rings off the pug faces), 246 (the lever; `templo_grease_trough`, `templo_offering_niche` out), 248, 249 (`templo_axle_cheeks` out), 250 (the tail chain out), 251 (the tail ledge out; the serpent's tail solid), 252 (the frog's nook art pass), 253 (the snake faces out ×3; the fang drips out, line 633), 254 (the head and its ledge lower; the 1.05 m gap closed), 256 (whatever the probe finds in the course), 257 (the phantom blocks' art pass), 258 (5.10's knobs and cracked pegs out; a 7th breakable slab, -314.4 to -312.5), 259 (the z-fight at about x -309), 260 (the great chain bosses solid and grabbable, a5_dress lines 705-706) |
 | COURSE-a6 | `a6.py`, `a6_dress.py` | 261 (the wheels' bolted arms still), 262 (the nozzle's jet), 263 (the bellows wired), 264 (the stepping bellows' bodies), 265 (the great anvils' bed and feet solid), 266 (the dynamite heap), 267 (the vent in the east wall), 268 (the flap in the play plane), and a6's never-built list (below) |
+| COURSE-a7 | `a7.py`, `a7_dress.py` | 269 (the remake of a7's shapes: a design sheet for Parker's OK first, then natural outlines with the route kept, then the rock models rebuilt over them); the same silhouette check on a8's rock and a9 to a11 |
 | COURSE-all | `aN.py` with vines | 234 (every old straight vine to the new look), after CODE-THINGS lands it |
 
 Each area: run it, lint, the sweeps, the area's battery parts, then frames for the reviewer at the cameras the notes name.
@@ -94,6 +95,7 @@ Each area: run it, lint, the sweeps, the area's battery parts, then frames for t
 | `forja_dynamite_pile` | 266 |
 | `forja_gust_vent` (louvres that swing) | 267 |
 | `bellows_great` in parts (boards, folds, head) | 263 |
+| a7's rock stems rebuilt over the new natural outlines (after the design sheet is approved) | 269 |
 | the spinners split into turning and still parts: `forja_cam_wheel`, `forja_steam_wheel`, `forja_lift_wheel`, `forja_rake_wheel`, then every spinner the audit finds | 261 |
 
 Models land before their area thread wires them; until then, the thread leaves a clear placeholder slot.
@@ -151,3 +153,4 @@ Models land before their area thread wires them; until then, the thread leaves a
 - **251:** the serpent's solid tail: the shape, once the tail ledge is gone (a design picture first).
 - **245:** whether the look-around art pass covers every area now, or only the areas he's played (a0 to a6).
 - **The never-built lists:** which items to build (after step 0).
+- **269:** the a7 design sheet (the new natural outlines over today's) before any a7 building.

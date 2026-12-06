@@ -881,3 +881,31 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 4. **The art:** the flap's existing remake (788eddfa) moved forward, with the hinge eyes on the baffle's play-plane face so the pin isn't hanging on nothing. A probe and frames at shut, warning, open.
 
 **State:** noted (not started).
+
+## 269. Los Riscos del Viento (a7): blocky, a block-out, not up to the other areas: natural climbing geometry
+
+Pictures: `docs/peak/quality/riscos/W1_SHEET.jpg` (before the art pass) and `W7_SHEET.jpg` (the latest), shown to Parker 12-06.
+
+> "everything is incredibly blocky and not up to the standard of the rest of our made areas. This looks like placeholder, climbing geometry is way too straight when it should be more natural. This looks like a block out in a ton of ways"
+
+**What's going on:** the art pass (12-03 to 12-05, scenes scored 8 to 9) re-made the models, but it never changed the shapes they sit on. a7's climbing geometry in `tools/peak/areas/a7.py` is still the 11-13 block-out:
+- **La Torre** is one 6 x 96 m box (`sbox(TW, 578.0, TE, 674.0)`, line 92) with box-shaped alcoves and windows cut out of it (`sbox` holes, lines 93-100). Its east face is one dead-straight drop.
+- **The east face** (`FACE`, lines 69-80) is a dozen straight segments, most of them vertical (x -230 from 578 to 590; -243 from 600 to 604.6; -249.5 from 647.6 to 653).
+- **El Balcon** (line 59) is a five-point slab with a flat top and square ends.
+- **The ledges** are flat `A.ledge` bars with square ends (22 of them), and the solids are mostly few-point polygons with long horizontal and vertical edges.
+
+The rock models are fitted to those outlines, so however much detail goes into their faces, the silhouettes stay rectangles: towers, steps and windows read as boxes. The reviewer judged the faces at fixed cameras; the silhouette was never the bar. a4's and a5's outlines, by contrast, were drawn as natural shapes from the start.
+
+**Plan (a remake of a7's shapes, then its art):**
+1. **A design sheet first, for Parker's OK.** Every a7 camera with the new natural outline drawn over today's, before anything is built:
+   - La Torre as a real sea-stack style rock tower: leaning, tapering, fractured into stacked blocks with bulges, notches and overhangs, its alcoves and windows as ragged caves, the shaft and chimney as a natural crack;
+   - the east face as broken rock with corners, buttresses and cracks;
+   - El Balcon as a shelf with a broken, sagging lip;
+   - the shoulders, arch, needles, horn, cornice and gully the same way.
+2. **The route stays.** Every rest ledge, reach and challenge move keeps its distances (the `A.challenge` moves and the reach tiers), so the climb plays the same and only looks natural. Where a ledge is stood on, its top stays walkable but uneven, with ragged ends, not a square bar.
+3. **The rule for the outlines:** no straight edge longer than about 1.5 m on rock, no right angles, no axis-aligned box holes. Built things can stay straight: the cableway's station, the scaffold, the deck and the fence.
+4. **Rebuild the models over the new outlines:** the rock stems (`riscos_tower_*`, `riscos_face_*`, `riscos_balcon*`, `riscos_shoulder_*`, `riscos_arch_body`, `riscos_cornice*`, `riscos_horn*`, the needles, the gully), one maker per model, the reviewer at 8.5. The scenes go to 9 judged against a4 and a5, from the fixed cameras and the look-around (note 245).
+5. **Checks:** the route's moves (lint, `--peakrules`, the challenge probes), the floating and z-fight sweeps, frames.
+6. **The areas after it:** a8's rock (its stations and towers are built things and can stay straight) and a9 to a11 (the same 11-13 block-out method) get the same silhouette check before Parker plays them. They're likely to have the same fault.
+
+**State:** noted (not started).
