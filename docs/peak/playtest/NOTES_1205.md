@@ -909,3 +909,28 @@ The rock models are fitted to those outlines, so however much detail goes into t
 6. **The areas after it:** a8's rock (its stations and towers are built things and can stay straight) and a9 to a11 (the same 11-13 block-out method) get the same silhouette check before Parker plays them. They're likely to have the same fault.
 
 **State:** noted (not started).
+
+## 270. a7 (and a8, a9): floating flags above the prop flags
+
+Seen on the a7 sheets (`docs/peak/quality/riscos/W7_SHEET.jpg`), 12-06.
+
+> "Theres also like floating flags above prop flags? this is not finished"
+
+**What's going on:** two streamers fly from every flag pole, and one of them floats.
+- **The prop's own:** a7's `flag()` helper (`tools/peak/areas/a7_dress.py` line 290) places the kit's `streamer_pole`, made 4 m tall with its own streamer at the top, scaled down to the flag's height (`scale=h/4`: 0.4 to 0.75), but it keeps `size=(0.2, 4.0, 0.2)`.
+- **The engine's:** note 89's wind streamers (`stages/peak/peak_zones.gd` `_streamers_in`, about line 2535) add a second streamer to every pole standing in a wind, at `at.y + size.y * 0.96`. That reads the unscaled 4.0 m size and ignores `scale`, so it flies at 3.84 m over the pole's foot while the pole is only 1.6 to 3.0 m tall: **0.8 to 2.2 m of empty air** between the pole's top and the engine's streamer.
+
+Every scaled pole has it:
+- **a7:** six `streamer_pole`s;
+- **a8:** three;
+- **a9:** seven (scale 0.75, about 0.8 m up).
+
+The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine streamer on top of their own sock as well.
+
+**Plan:**
+1. **The engine reads the real height:** `size.y * scale` (`peak_zones.gd` `_streamers_in`), so its streamer starts at the pole's top.
+2. **One streamer per pole:** where the engine flies a streamer, the model's own streamer object is hidden (the pole's mesh keeps only the pole), so the one that moves with the wind is the only one. Socks keep their own sock and get no extra streamer: the sock itself turns with the wind.
+3. **A lint rule:** a pole deco with a scale must have the engine's top within 5 cm of the model's top.
+4. **Frames** at each a7 flag in a gust and in the lull. Part of note 269's "not finished": a7's whole pass is judged again after the remake.
+
+**State:** noted (not started).

@@ -1,13 +1,13 @@
-# The change pass for playtest four (notes 222 to 269, and the things never built)
+# The change pass for playtest four (notes 222 to 270, and the things never built)
 
 Parker, 12-05: "ok create the plan to implement all notes and things that haven't been built yet, I will tell you when
 to start". The notes are in `NOTES_1205.md` (this folder): each has his words, his picture (`shots/`, named by note
 number), the cause read from the code, and a plan. This page is how the pass runs. **It starts only on Parker's word.**
 
 **State (12-05):**
-- **48 notes:**
+- **49 notes:**
   - **1 done:** 236, one limb on a rope at a time (Top Dog, fde4bc39). It's pushed in 0.3.167 (02b85c6d) but Parker hasn't played it yet.
-  - **47 to do.**
+  - **48 to do.**
 - **The never-built list:**
   - a6's is below ("Never built");
   - a0 to a5 and a7 to a11 are not checked yet: that's step 0.
@@ -53,7 +53,7 @@ In short:
 | Thread | Files | Notes |
 |---|---|---|
 | CODE-THINGS | `stages/peak/peak_things.gd`, `stages/peak/peak_audio.gd`, `tools/peak/peaklib.py` | 227 (the mushroom button: a pressable hold that switches a wind zone, its spores and its animations on for 10 s); 231 (the bug's fart reaction: angry idle, a happy dance, the achievement hook); 234 (the better vine look as the default for vines); 242 (the slab's slam at its home end: `clack_home` dust and sound); 243 (crushed by a slab: a KO, through the crunch rule); 246 (gears asleep until a lever: teeth hidden and the spin stopped, then woken; the time trial's clock); 247 (chain sounds: `chain_rattle_01..03` for chains instead of `rope_creak`); 248 (the rolling gear comes home after 8 s untouched); 255 (the drummer's strike frames, peak_things about line 997: an ease in and out, not a snap from 1 to 0); 257 (phantom blocks hidden when they're in the wall); 263 (the great bellows in parts: the board's angle drives each fold, not two blend shapes in `_frame_pump`); 264 (a mover body whose height follows its offset, for the stepping bellows); 266 (one hold for the dynamite heap: one fuse, one blast, the heap hidden and back); 268 (a hinged mover on a gust's clock: rattle in the warning, open in the gust, shut after); 262 (an effect timed to a follower's drive: a burst on the stroke) |
-| CODE-ZONES | `stages/peak/peak_zones.gd`, `climber/climber.gd` (with Top Dog), `core/reset_hold.gd`, `game/main.gd` (own hunks only) | 228 (no reset in solo); 237 (the bouncy caps tire: three bounces in a row, then green, not bouncy and holdable; orange again after 5 s untouched); 241 (a fall into the great falls' water gives its distance: `_tick_fall` with `_riding`; water doesn't end the count); 256 (the serpent room's random KOs: read `last_crunch` in a probe, then fix the cause: rattles, the vertebrae's 0.1 m gaps, phantom blocks) |
+| CODE-ZONES | `stages/peak/peak_zones.gd`, `climber/climber.gd` (with Top Dog), `core/reset_hold.gd`, `game/main.gd` (own hunks only) | 228 (no reset in solo); 237 (the bouncy caps tire: three bounces in a row, then green, not bouncy and holdable; orange again after 5 s untouched); 241 (a fall into the great falls' water gives its distance: `_tick_fall` with `_riding`; water doesn't end the count); 270 (the wind streamers read the pole's scale, one streamer per pole, socks get none); 256 (the serpent room's random KOs: read `last_crunch` in a probe, then fix the cause: rattles, the vertebrae's 0.1 m gaps, phantom blocks) |
 
 **Checks:**
 - After each file: the lint, and the battery parts it touches (`--peak --peakrules --peakride --peakrope`).
