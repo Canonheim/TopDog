@@ -1329,3 +1329,12 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 3. **The probe** (as 11-19's): twenty limp riders dropped down the shaft from different sides all leave the throat in the clear band, none rests on a censer, chain or beam, and none is ever taken by a pipe. The ride stays one unbroken fall (note 241's fall distance at the water is unchanged: it's a ride).
 
 **State:** noted (not started).
+
+**Parker's call (12-07):** "make it so the censers don't swing fully into the middle and yea make the funnel just spit you straight down the center, so you would miss the censers no matter what. No teleport."
+
+**So the plan, firmly:**
+4. **A clear centre line through 5.11:** the two censers (`great_censer` in `tools/peak/areas/a5.py` line 571) hang from x -303.0 and -297.075, on 9.8 m chains, swinging 12.8 degrees. Their bowls and tassels sweep right across the middle of the well, where 5.11's crossing has the two tassels meet (the route's tassel-to-tassel reach at -300.39 .. -299.69). Each censer's swing is cut so its bowl, chain and tassel stop about 0.6 m short of the centre line on its side (an amplitude worked out from the bowl's real outline, `GREAT_BOWL`). That leaves a clear band about 1.2 m wide that nothing ever enters.
+   - The crossing stays possible: the tassels come within about 1.2 to 1.4 m of each other at the meet, a reach under the 1.9 m limit. The lint re-measures it.
+5. **The funnel spits you straight down that line:** the throat's funnel (point 1) sets x to the band's middle and falling straight down at 16 m/s, never stopping you, no pipe and no teleport. The band's middle is the line halfway between the censers' pins (about x -300.0). The throat's exit (now centred on -298.8, between its walls at -299.8 and -297.8) moves to sit over it, so the funnel only straightens you, it never carries you sideways.
+6. **The censers' pass-through** (`through`) can stay as a backstop, but nothing should ever reach them now.
+7. **The probe:** twenty riders from every side of the shaft pass the censers' level inside the clear band, with no contact at any phase of the swings. A slow body (5.11's own climber) still meets the censers as ever.
