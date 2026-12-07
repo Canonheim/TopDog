@@ -1236,3 +1236,24 @@ The route crosses the bay hand over hand along it.
 4. **The two weight blocks on the floor** (x -366.5, -364.5, the orange crates) stay as the low obstacles they are, unless Parker says otherwise.
 
 **State:** noted (not started).
+
+## 286. Holding a heavy bag (or anything hanging) lets you fly: steer through the air with no swing
+
+![286](shots/286_bag_flying.png)
+
+> "right now, if I hold a pumching bag, I can just fly. Like I can control where I go magically, just pulling one way, no momentum needed no swing needed. Lets see if we can fix that. It would apply to any hanging thing too"
+
+**What's going on:** the climber's limb pull (`climber/climber.gd` `_tick_joints`, about line 2199) has two rules.
+- **On rock:** the steered limb pulls with the full `drag_strength` (several body-weights). When the hold is something loose (`_loose_holds`), the same force is put back on that loose thing the other way.
+- **On ropes (all holds `peak_rope`):** the pull drops to `rope_pull` (a little more than the body's weight) and is paid by the climber's own gripping hands along the rope (note 11-12: "it moves the body on the rope and never the body through the air").
+
+The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` line 662), but a rope's **bob** doesn't (the heavy bag, line 683: it gets only `peak_swing`). So holding a bag isn't "on ropes": the limb pulls with the full rock-strength force, and its reaction goes into the bag, which is pinned to its anchor by the chain. The anchor soaks it up, and the climber is pushed wherever they aim, with no swing needed. The same goes for any hanging loose thing that isn't a rope segment: bobs (the bell rope's handle, the bags), and possibly hanging bodies and pendulums.
+
+**Plan:**
+1. **Everything that hangs follows the rope rule:** a rope's bob gets `peak_rope` like its segments (and keeps its `peak_swing` head), so holding it means the rope's pull: `rope_pull`, paid by your own hands along the line to the anchor, lifting only from above (`rope_lift`).
+2. **The audit:** every held thing that swings or hangs free, checked the same way: rope and chain bobs, `A.body` pieces on hinges, pendulum bobs, the cable trolleys (`trigger: grab`, which move on their own), the bell's cord, the summit's bags. Anything free to swing that isn't a rope segment gets the rule.
+3. **What you can still do:** pump. Swing your body by moving your limbs (the force stays inside the body), build momentum and let go at the right moment, as on a rope. You can't steer through the air on it.
+4. **`climber/climber.gd` is in Top Dog's lane** (the rope work, notes 236 and grapple): the change is made with Top Dog, or by Top Dog.
+5. **A probe:** a climber holding a still bag with one hand, the stick held hard to one side for 3 s: the body's centre moves less than about 0.3 m. From a pump, the swing still grows.
+
+**State:** noted (not started).
