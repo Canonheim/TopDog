@@ -259,7 +259,7 @@ func dark_at(p: Vector2) -> float:
 		var r: Array = z.rect
 		var out := Vector2(maxf(maxf(float(r[0]) - p.x, p.x - float(r[2])), 0.0), maxf(maxf(float(r[1]) - p.y, p.y - float(r[3])), 0.0)).length()
 		var near := clampf(1.0 - out / DARK_FADE_M, 0.0, 1.0)
-		if near <= 0.0:
+		if near <= 0.0 or not _zone_on(z):
 			continue
 		var level := minf(float(z.level), DARK_MAX) * near * near * (3.0 - 2.0 * near)
 		if z.has("flash"):
@@ -699,6 +699,16 @@ func pipe_busy() -> bool:
 	return not _pipe_run.is_empty()
 
 
+## A ZONE THAT WAITS ON A MOVER (the summit's machine room, Parker 11-28: its dark, and the spit out of the door when
+## the light dies): `"while": {"mover": id, "home": true}` is on only while that mover is at home (`false`: only while
+## it is away). Every zone without "while" is always on.
+func _zone_on(z: Dictionary) -> bool:
+	if not z.has("while"):
+		return true
+	var w: Dictionary = z["while"]
+	return peak.things.mover_home(str(w.get("mover", ""))) == bool(w.get("home", true))
+
+
 func _tick_pipes(c: Climber) -> void:
 	if not _pipe_run.is_empty():
 		_tick_pipe_run(c)
@@ -706,7 +716,7 @@ func _tick_pipes(c: Climber) -> void:
 	var com := peak.local_of(c.centre_of_mass())
 	for row in pipes:
 		var z: Dictionary = row.def
-		if peak.clock < float(row.next) or not Peak.rect_has(z.rect, com):
+		if peak.clock < float(row.next) or not Peak.rect_has(z.rect, com) or not _zone_on(z):
 			continue
 		var look := "void" if str(z.get("look", "")) == "void" else ""
 		var rect: Array = z.rect

@@ -2854,7 +2854,16 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 						# Home again once nobody is near (or the wait is long over).
 						var away := peak.player == null or peak.player_at().distance_to((m.home as Vector2) + (m.offset as Vector2)) > 22.0
 						var reset := float(mo.get("reset", 10.0))
-						if mo.has("home") and not m.has("fly"):
+						if bool(mo.get("timer", false)):
+							# A TIMED DOOR (the summit's machine room, Parker 11-28): it stays open `reset` s from the
+							# moment it got there, whoever is near, then drops home (zones with "while" read it: mover_home).
+							if t - float(m.arrived) > reset:
+								m.dist = 0.0
+								m.arrived = -1.0
+								m.board_t = 0.0
+								jumped = true
+								peak.audio.play("gondola_clunk", _mover_at(m))
+						elif mo.has("home") and not m.has("fly"):
 							_roll_home(m, mo, trig, reset, delta)
 						elif (t - float(m.arrived) > reset and away) or (t - float(m.arrived) > reset * 3.0 and not _player_limbs_on(m.nodes) and not _player_aboard(m)):
 							m.dist = 0.0
@@ -3893,6 +3902,15 @@ func _cart_sound(m: Dictionary) -> void:
 			peak.audio.play("cart_clack", _mover_at(m), 0.0)
 	else:
 		m.clack_at = m.dist
+
+
+## True while the mover `id` stands at its home, not started (a zone's "while": peak_zones._zone_on). An unknown id
+## counts as home.
+func mover_home(id: String) -> bool:
+	var m: Dictionary = movers.get(id, {})
+	if m.is_empty():
+		return true
+	return not bool(m.run) and float(m.arrived) < 0.0 and float(m.dist) <= 0.0
 
 
 func _mover_at(m: Dictionary) -> Vector2:
