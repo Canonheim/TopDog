@@ -1037,3 +1037,30 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 5. **With the art (later):** the eyes in the back wall's cracks, seen only while lit (the 11-28 drawing).
 
 **State:** noted (not started).
+
+## 277. Wheels: solid circles, no pockets to get stuck in (the summit's gears, and every wheel on the mountain)
+
+![277](shots/277_wheels_pockets.png)
+
+> "When squished between gears, I ended up stuck INSIDE this wheel, not squished thourgh and knocked out into the void. Make sure you cannot end up inside the wheels, like they should be solid circles. This applies anywhere there is a wheel. Collision should match geometry but not when there is wheels like this you can get stuck in, we don't want pockets that you can clip into"
+
+**What's going on:** `A.wheel` (`tools/peak/peaklib.py` line 543) builds a wheel's collision from its drawn parts: a hub, its spokes, and (with `rim > 0`) twelve chords for the rim. So a rimmed wheel is a hollow ring with open wedges between the spokes. Squeezed hard between two meshing gears, a body is pushed through the rim's chords into a wedge and stays there, turning with the wheel, instead of being crushed and thrown into the void (the picture: the summit's third gear, `engranaje_3`).
+
+The rimmed wheels with these pockets:
+- **a11:** `rueda_toro` (the bull wheel) and `engranaje_1..3` (block-out, 5d6e59a9);
+- **a1:** `polea_grande` (r 3.0, the winding wheel);
+- **a7:** `bullwheel` (r 3.8);
+- **a8:** `sheave1`, `sheave2` (r 1.0).
+
+Open wheels without a rim (the turnstiles, a2's mill wheel, a10's vane) have no closed pockets. a5's rolling gear is `A.roller`, to be checked the same way.
+
+**Plan:**
+1. **Rimmed wheels collide as solid discs:** `A.wheel` with `rim > 0` makes one solid disc shape (a 24-gon at the rim's outer radius, the gears' teeth as small blocks on it where a wheel has them). The hub, spokes and rim are drawn only, as now by the model or the drawn pieces. So what you touch is the circle you see, and there's nothing to clip into.
+2. **The squeeze still kills:** two meshing discs pinching a climber is a crush. The crunch rule (CRUNCH_S, CRUNCH_APART) knocks them out and they drop into the void, as Parker expects.
+3. **The routes over them still work:**
+   - the summit's machine route rides the rims (over, under, over: lint and the summit probe);
+   - a1's winding wheel and a7's bull wheel are checked for any route that used a spoke as a hold, and a hold moves to the rim if so.
+4. **The audit, everywhere there's a wheel:** every `A.wheel`, every `roller`, the spin movers' own shapes (a5's gears, any cog or drum built by hand), against the rule "no closed pocket a body can be pushed into". This goes with note 261's spinner audit.
+5. **A probe:** a body pressed between two meshing summit gears ends knocked out and outside both wheels, never inside a rim.
+
+**State:** noted (not started).
