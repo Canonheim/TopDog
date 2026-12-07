@@ -1010,3 +1010,13 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 9. **The probe:** shut, the doorway blocks and the leaves are across it; pulled, the collider is gone and the leaves stand at 90 degrees, front one at z about +1.2; time up, all back.
 
 **State:** noted (not started).
+
+## 275. The summit's machine room: 60 seconds of light, not 40
+
+> "Make the time to be in the room 60 seconds, not 40"
+
+**What's going on:** the light holds `LIGHT_S = 40.0` seconds (`tools/peak/areas/a11.py`, the constants at the top): the door's `"reset"` with `"timer": True`, counted from the moment the door is fully open.
+
+**Plan:** `LIGHT_S = 60.0`. The probe reads the door's own `reset`, so it follows.
+
+**State:** noted (not started).
