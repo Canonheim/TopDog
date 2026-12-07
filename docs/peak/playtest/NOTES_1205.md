@@ -1094,3 +1094,32 @@ At the top of each meeting point both rims turn into the nip (gear 2 turns clock
 4. **A probe:** a limp body set in each top V is carried into the nip, out underneath, knocked out, and taken by the void. It never rests in the V or ends inside a gear (note 277).
 
 **State:** noted (not started).
+
+## 279. The summit's machine room way out: a fast trolley that throws you onto a slick stretch, and an exit door that slams behind you
+
+![279](shots/279_summit_exit_slide.png)
+
+> "make the zipline go faster and launch you into this hallways like the minecart does in area one. Make this circled part slippery and not grabbable, and make there be a door here that is open when the lights are on. If you are in this part of the hallway when the lights would go out, they do not and the door stay open until you go out it and then it shuts behind you. If you still have time when you make it past the door, it still slams behind you. So basically the zipline will zip you to the slippery and you will slide out of the room, with the door slamming behind you"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py` 11.2):
+- **The trolley** (`carrito`) runs east along the roof's rail at 4.5 m/s from the gallery (x -404.35) and stops at -366.2. You let go and reach for the hallway's floor (x -364, 980.3).
+- **The hallway floor** is a plain held stone ledge from x -364 to -347.8. The circled part is its first stretch, from the room's east wall to Parker's red line.
+- **No exit door:** the room ends at x -364 for the spit-out (the room's pipe), and nothing marks the way out.
+
+**Plan:**
+1. **A faster trolley that throws you:** its speed up from 4.5 to about 8 m/s, with the mine cart's throw at the end of its rail (a0's cart: `"slam": {"v": 0.65, "up": 3.0, "kick": 0.2, "cap": 10.0}` on the once-mover, `peak_things.gd` `_slam`). Whoever is on its handle is flung east, low, through the room's east edge onto the hallway's slick stretch. It still rolls home after (`rolls_home`).
+2. **The slick stretch:** the hallway's first stretch, from the room's east wall (x -364) to the new door at Parker's red line (about 3 m in, x about -361; set from his picture), is `wet`: slippery, not held, sloping a hair east so a thrown body slides out of the room, not back in. The rest of the hallway stays held stone.
+3. **The exit door at the red line:** a slab across the hallway (block-out: plain iron; with the art, a door to match note 274's). It's open while the light is on and shut while the room is dark. Its collider is there only while it's shut, as note 274's door.
+4. **The light waits for you on the slick stretch:** if the room's light would run out while you're on the slick stretch (between the room and the exit door), it doesn't. The room stays lit and the exit door stays open until you're past it.
+5. **Past the door, it slams:** the moment you're through (a line just east of the exit door), the exit door slams shut behind you with a bang and dust, whatever time was left. The room goes dark: the station door shuts and the breaker comes back up, as when the time runs out. The room is reset for next time (note 272's reset).
+6. **Engine** (beside note 272's `"resets"` and the zones' `"while"`):
+   - a `"hold"` zone: while the climber is in it, a named timed mover's timer doesn't run out (the light's `"timer"`);
+   - a `"cross"` zone: entering it sends named movers home (the exit door, the station door, the trolley), with the slam's sound and dust.
+7. **Note 276's black veil** covers the room only, west of the exit door, so the hallway beyond is never blacked out.
+8. **The probe:**
+   - the trolley's throw lands a limp body on the slick stretch, and it slides to the exit door;
+   - time runs out with a body on the slick stretch: the light holds and the door stays open;
+   - cross the line: the door slams and the room goes black and resets;
+   - cross with time left: the same.
+
+**State:** noted (not started).
