@@ -237,6 +237,8 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var vis: Node3D = Peak.kit(str(def.model)) if def.has("model") else null
 	if vis == null:
 		vis = _shapes_mesh(a, def.shapes, str(def.get("look", "")) == "matte")
+		if bool(def.get("hidden", false)):
+			vis.visible = false  # (felt, not seen: the summit door's collider, note 274: its leaves are drawn apart)
 	elif def.has("model_scale"):
 		vis.scale = Vector3.ONE * float(def.model_scale)
 	elif bool(def.get("model_flip", false)):
@@ -691,6 +693,9 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		bob.angular_damp = 1.0
 		bob.gravity_scale = Feel.climber_gravity(true)
 		bob.set_meta("peak_swing", [segs[0], seg_len * 0.5])
+		# (note 286, Parker 12-07: holding a heavy bag let you "just fly": a bob was not on the rope rule, so the limb
+		# pulled with its full rock strength against the anchor. Whatever hangs on a rope is held as the rope is.)
+		bob.set_meta("peak_rope", true)
 		bob.can_sleep = false
 		var cs := CollisionShape3D.new()
 		var bx := BoxShape3D.new()
@@ -1016,6 +1021,12 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 		if str(how.how) == "pump":
 			_frame_pump(n, how)
 			continue
+		if str(how.how) == "hinge":
+			_frame_hinge(n, how)
+			continue
+		if str(how.how) == "veil":
+			_frame_veil(n, how)
+			continue
 		var m: Dictionary = movers.get(str(how.mover), {})
 		if m.is_empty():
 			continue
@@ -1082,6 +1093,42 @@ func _pin_at(how: Dictionary, k: String) -> Vector2:
 	if float(how.get(k + "lug", 0.0)) > 0.0:
 		return _pump_lug(how)
 	return p
+
+
+## How far a path mover is along its road, 0 home .. 1 its far end.
+func mover_share(id: String) -> float:
+	var m: Dictionary = movers.get(id, {})
+	if m.is_empty() or not m.has("cum") or (m.cum as PackedFloat32Array).size() == 0:
+		return 0.0
+	var total: float = (m.cum as PackedFloat32Array)[(m.cum as PackedFloat32Array).size() - 1]
+	return clampf(float(m.dist) / maxf(0.001, total), 0.0, 1.0)
+
+
+## A DOOR LEAF ON AN UPRIGHT PIN (how "hinge", note 274: the summit's swinging double door): the deco is placed OPEN
+## and turns about the upright line through (hx, *, hz) by `deg` degrees as its mover comes home (none at its far
+## end), so it swings open as the door's (hidden) collider leaves the doorway and shut as it comes back.
+func _frame_hinge(n: Node3D, how: Dictionary) -> void:
+	if not how.has("_p0"):
+		how["_p0"] = n.position
+		how["_r0"] = n.rotation.y
+	var ang := deg_to_rad(float(how.get("deg", 90.0))) * (1.0 - mover_share(str(how.mover)))  # (placed open)
+	var h := Vector3(float(how.get("hx", 0.0)), 0.0, float(how.get("hz", 0.0)))
+	var p0: Vector3 = how["_p0"]
+	var off := Vector3(p0.x - h.x, 0.0, p0.z - h.z).rotated(Vector3.UP, ang)
+	n.position = Vector3(h.x + off.x, p0.y, h.z + off.z)
+	n.rotation.y = float(how["_r0"]) + ang
+
+
+## A BLACK VEIL OVER A ROOM (how "veil", note 276: the summit's machine room): shown while its mover is home (the
+## room dark); as the mover sets off it blinks out like lamps catching, and it is back at once when the mover is home.
+func _frame_veil(n: Node3D, how: Dictionary) -> void:
+	var share := mover_share(str(how.mover))
+	if share <= 0.0:
+		n.visible = true
+	elif share < 0.6:
+		n.visible = int(share * 12.0) % 2 == 0  # (two or three blinks as it opens)
+	else:
+		n.visible = false
 
 
 func _frame_turn(n: Node3D, how: Dictionary) -> void:
@@ -2695,6 +2742,8 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 	var mo: Dictionary = m.mo
 	var t := peak.clock
 	var jumped := false
+	if (m.def as Dictionary).has("toll"):
+		_tick_toll(m)
 	if m.get("loose") != null:
 		_tick_loose(m)
 		return
@@ -2709,6 +2758,13 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 			match mode:
 				"loop":
 					d = fposmod(tt * speed, total)
+				"mirror":
+					# IT MOVES AS ANOTHER DOES (the summit's exit door, note 279): at the same share of its own road as the
+					# mover `of` is along its road (0 home .. 1 far end).
+					var o: Dictionary = movers.get(str(mo.get("of", "")), {})
+					if not o.is_empty() and o.has("cum") and (o.cum as PackedFloat32Array).size() > 0:
+						var o_total: float = (o.cum as PackedFloat32Array)[(o.cum as PackedFloat32Array).size() - 1]
+						d = clampf(float(o.dist) / maxf(0.001, o_total), 0.0, 1.0) * total
 				"wrap":
 					var was: float = m.dist
 					d = fposmod(tt * speed, total + wait * speed)
@@ -2857,7 +2913,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 						if bool(mo.get("timer", false)):
 							# A TIMED DOOR (the summit's machine room, Parker 11-28): it stays open `reset` s from the
 							# moment it got there, whoever is near, then drops home (zones with "while" read it: mover_home).
-							if t - float(m.arrived) > reset:
+							if t - float(m.arrived) > reset and not peak.zones.holding(str(m.id)):
 								m.dist = 0.0
 								m.arrived = -1.0
 								m.board_t = 0.0
@@ -3904,8 +3960,43 @@ func _cart_sound(m: Dictionary) -> void:
 		m.clack_at = m.dist
 
 
+## A BELL RUNG BY HAND (note 289: the announcer's bell, no cord): a mover with "toll" tolls when a limb takes hold of
+## it or a body strikes it, and rocks to rest; its clapper hangs in it, short of its lip.
+func _tick_toll(m: Dictionary) -> void:
+	var vis: Node3D = m.vis
+	if vis != null and not m.has("toll_clap"):
+		var clap: Node3D = Peak.kit("cumbre_bell_clapper")
+		if clap != null:
+			clap.scale = Vector3(1.0, float((m.def.toll as Dictionary).get("clapper", 0.8)), 1.0)
+			vis.add_child(clap)
+		m["toll_clap"] = clap
+	var on := _player_limbs_on(m.nodes)
+	if on and not bool(m.get("toll_on", false)):
+		peak.audio.play("summit_bell", _mover_at(m))
+		m["toll_t"] = peak.clock
+	m["toll_on"] = on
+	if vis != null:
+		var e := peak.clock - float(m.get("toll_t", -99.0))
+		vis.rotation.z = 0.22 * exp(-e * 1.2) * sin(e * 5.5) if e < 8.0 else 0.0
+
+
 ## True while the mover `id` stands at its home, not started (a zone's "while": peak_zones._zone_on). An unknown id
 ## counts as home.
+## Sends the mover `id` straight home, as if it had never set off (note 272: the void's spit-out resets the
+## machine room). Its lever, if any, re-arms by itself once it is home.
+func mover_reset(id: String) -> void:
+	var m: Dictionary = movers.get(id, {})
+	if m.is_empty() or (not bool(m.run) and float(m.arrived) < 0.0 and float(m.dist) <= 0.0):
+		return
+	m.run = false
+	m.dist = 0.0
+	m.v = 0.0
+	m.arrived = -1.0
+	m.board_t = 0.0
+	m["pulled"] = false
+	peak.audio.play("gondola_clunk", _mover_at(m))
+
+
 func mover_home(id: String) -> bool:
 	var m: Dictionary = movers.get(id, {})
 	if m.is_empty():

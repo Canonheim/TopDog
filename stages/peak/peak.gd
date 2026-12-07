@@ -1345,7 +1345,7 @@ func _standin(model: String, size: Vector3, c: Color) -> Node3D:
 		n.add_child(LuchaKit.box(Vector3(size.x, size.x * 0.7, 0.08), Color("#E9DCC0"), Vector3(0, size.y - size.x * 0.35, 0.06)))
 		n.add_child(LuchaKit.box(Vector3(size.x * 0.4, size.x * 0.34, 0.03), Color("#3A2A20") if model.contains("skull") else Color("#D8262E"), Vector3(0, size.y - size.x * 0.35, 0.12)))
 		return n
-	var quiet := c.lerp(Color(0.5, 0.47, 0.43), 0.45)
+	var quiet := c if model.ends_with("_veil") else c.lerp(Color(0.5, 0.47, 0.43), 0.45)  # (a veil stays its own black: note 276)
 	var card := LuchaKit.box(Vector3(size.x, size.y, minf(size.z, 0.12)), quiet, Vector3(0, size.y * 0.5, 0))
 	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(card)

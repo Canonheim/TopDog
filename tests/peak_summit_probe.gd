@@ -70,6 +70,17 @@ func _door() -> void:
 	while float(m.arrived) < 0.0 and n < int(hz * 5.0):
 		await step(1)
 		n += 1
+	var exit_share := pk.things.mover_share("salida")
+	verdict("open: the exit door has sunk with it (mirror)", exit_share > 0.95, "salida share %.2f" % exit_share)
+	var leaves_open := true
+	var veil_hidden := true
+	for f in pk.things.followers:
+		var how: Dictionary = f[1]
+		if str(how.get("how", "")) == "hinge" and absf((f[0] as Node3D).rotation.y - float(f[3] if false else 0.0)) > 0.05:
+			leaves_open = false
+		if str(how.get("how", "")) == "veil" and (f[0] as Node3D).visible:
+			veil_hidden = false
+	verdict("open: leaves swung open, veil gone", leaves_open and veil_hidden)
 	var dark1 := pk.zones.dark_at(ROOM_MID)
 	var pipes1 := _room_pipes_on()
 	verdict("open: up, lit, room pipes off, void on", not pk.things.mover_home("puerta") and dark1 < 0.3 and pipes1 == [false, false, true],
@@ -78,5 +89,13 @@ func _door() -> void:
 	await step(5)
 	var dark2 := pk.zones.dark_at(ROOM_MID)
 	var pipes2 := _room_pipes_on()
+	var shut_ok := true
+	for f in pk.things.followers:
+		var how: Dictionary = f[1]
+		if str(how.get("how", "")) == "hinge" and absf(absf((f[0] as Node3D).rotation.y) - PI * 0.5) > 0.05:
+			shut_ok = false
+		if str(how.get("how", "")) == "veil" and not (f[0] as Node3D).visible:
+			shut_ok = false
+	verdict("time up: leaves shut across the doorway, veil back", shut_ok)
 	verdict("time up: home, black, pipes on", pk.things.mover_home("puerta") and dark2 > 0.5 and pipes2 == [true, true, true],
 			"dark %.2f pipes %s" % [dark2, str(pipes2)])

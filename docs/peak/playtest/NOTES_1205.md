@@ -949,7 +949,7 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 1. The doorway pipe covers only the room's side of the door: `rect [-364.0, 963.5, -362.5, 967.2]`. The room's own pipe (x -407 .. -364) stays.
 2. A probe line: a body standing at x -361.0 in front of the shut door is not taken; one at x -363.0 behind it is.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the doorway's spit-out covers only the room's side of the door (x -364 .. -360.8).
 
 ## 272. The summit's machine room: falling into the void resets the room (door shut, lever up), and the void takes you deeper
 
@@ -971,7 +971,7 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
    - door up and trolley moved, then a body dropped into the void: it isn't taken until under 958, comes out on the platform, and the door is home, the breaker up and the trolley home;
    - note 271's line.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the void's pipe is 7 m down (top 957); every spit-out pipe has `"resets"` (the station door, the exit door, the trolley) through `PeakThings.mover_reset`; the breaker re-arms when its door is home.
 
 ## 273. The summit's breaker (11.2): left is open, right is closed
 
@@ -986,7 +986,7 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 2. Check the hand still takes the grip at its top from the platform side.
 3. Note 272's reset springs it back to the right (closed).
 
-**State:** noted (not started).
+**State:** DONE 12-07: the breaker rests leaning right (closed) and opens drawn left (rest -12, pull 12), moved to x -357.4.
 
 ## 274. The summit's machine room door (11.2): a double door that swings open towards you, with windows
 
@@ -1009,7 +1009,7 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 8. **Note 271's doorway pipe** covers only the room's side of the leaves (x -364 .. -360.2).
 9. **The probe:** shut, the doorway blocks and the leaves are across it; pulled, the collider is gone and the leaves stand at 90 degrees, front one at z about +1.2; time up, all back.
 
-**State:** noted (not started).
+**State:** DONE 12-07 (block-out): a hidden collider slab blocks the doorway and runs up into the rock; two leaves (stand-in frames round an open window, model `cumbre_door_leaf` to come with the art) swing 90 degrees on upright pins (follower how `hinge`), one to the front, one to the back. The window glass and kick plate come with the art.
 
 ## 275. The summit's machine room: 60 seconds of light, not 40
 
@@ -1019,7 +1019,7 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 
 **Plan:** `LIGHT_S = 60.0`. The probe reads the door's own `reset`, so it follows.
 
-**State:** noted (not started).
+**State:** DONE 12-07: `LIGHT_S = 60.0`.
 
 ## 276. The summit's machine room: black while the door is shut (now, not with the art)
 
@@ -1036,7 +1036,7 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 4. **Inside:** the climber-centred dark stays as the second layer: 0.15 while lit. The spit-out's own void look already closes the screen to black when you're taken.
 5. **With the art (later):** the eyes in the back wall's cracks, seen only while lit (the 11-28 drawing).
 
-**State:** noted (not started).
+**State:** DONE 12-07: a black veil (`cumbre_room_veil`, follower how `veil`) covers the room while the door is shut, blinks out as it opens, back at once when it shuts.
 
 ## 277. Wheels: solid circles, no pockets to get stuck in (the summit's gears, and every wheel on the mountain)
 
@@ -1073,7 +1073,7 @@ So the rule is wider than wheels: **no place on the mountain where a climber can
 6. **A pocket sweep** (`tools/peak/sweeps.py`, a new `POCKET` row beside ZFIGHT and FLOAT): every closed space inside a solid's or a mover's shapes (between spokes, inside a rim, in a cage, behind bars, in a slot between two pieces) big enough to hold a climber's piece (about 0.25 m) but with no way out wider than a body (about 0.6 m) is a hit. Run over every area. Each hit is closed off (filled solid, like the wheels) or opened up.
 7. **The game's own safety net:** if a climber is held inside a moving piece's outline (inside a wheel's circle, or pinned by the same mover) for more than about 2 s, they're knocked out and dropped clear, the way a crush is. So any pocket the sweep misses can't trap anyone for good.
 
-**State:** noted (not started).
+**State:** PART DONE 12-07: the summit's bull wheel and gears are solid discs (`A.wheel(..., solid=True)`). Still to do in the change pass: a1's, a7's and a8's rimmed wheels, the pocket sweep and the game's stuck safety net.
 
 ## 278. The summit's gear train: the nip between two gears squeezes you through into the void
 
@@ -1093,7 +1093,7 @@ At the top of each meeting point both rims turn into the nip (gear 2 turns clock
 3. **The route keeps its flings:** the moves over, under and over are re-measured after the gears move (lint).
 4. **A probe:** a limp body set in each top V is carried into the nip, out underneath, knocked out, and taken by the void. It never rests in the V or ends inside a gear (note 277).
 
-**State:** noted (not started).
+**State:** DONE 12-07: the gears spaced for a 0.35 m nip between each pair of discs.
 
 ## 279. The summit's machine room way out: a fast trolley that throws you onto a slick stretch, and an exit door that slams behind you
 
@@ -1122,7 +1122,7 @@ At the top of each meeting point both rims turn into the nip (gear 2 turns clock
    - cross the line: the door slams and the room goes black and resets;
    - cross with time left: the same.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the trolley at 8 m/s with the cart's throw (`slam`); a slick stretch from x -364 to -361; the exit door `salida` moves with the station door (path mode `mirror`); a `hold` zone on the stretch keeps the light on; a `cross` zone past the exit door slams everything home with dust.
 
 ## 280. The gym's floor 1 (11.5, about 1012 m): all of the east floor breakable
 
@@ -1142,7 +1142,7 @@ Out of the door, the ticket booth's landing (x -344.5 .. -335.2, `plank`) is hel
 3. **Whether the landing breaks too:** the circle runs out past the wall onto it, so it's in by default. If Parker would rather the landing by the booth stay a safe place to stand, it stays held. A question at the fix pass.
 4. **Lint:** the route's reaches along floor 1 are unchanged. A probe: each board drops 3 s after a body lands and comes back.
 
-**State:** noted (not started).
+**State:** DONE 12-07: floor 1 from the bay to the door is six breakable boards, and the landing three more. The booth's own end (x -339.4 .. -335.2) stays held (Parker's question still open).
 
 ## 281. The gym's floor 2 (11.5, about 1017 m): the east floor and the ladder's foot gone from the play space
 
@@ -1163,7 +1163,7 @@ The ladder up to floor 3 stands on it at x -346.2, rungs from 1017.6 to 1022.1 (
    - the ladder's broken-off rails.
 3. **The new move:** from the last heavy bag (x -351), fling east to the ladder's hanging foot (x -346.2, about 1020.6). A miss drops onto floor 1's breakable boards (note 280). The lint re-measures the fling.
 
-**State:** noted (not started).
+**State:** DONE 12-07: floor 2's east part out; the ladder keeps its top three rungs; a broken stub drawn behind.
 
 ## 282. The gym's floor 2 (11.5): the west walkway gone too, so floor 2 is only the bags
 
@@ -1179,7 +1179,7 @@ The ladder up to floor 3 stands on it at x -346.2, rungs from 1017.6 to 1022.1 (
 3. **The new move:** up the climbing rope to near its beam, swing, and fling east to the first bag. Then bag to bag, and from the last bag to the ladder's hanging foot (note 281). A miss anywhere drops to floor 1's breakable boards (note 280) or through the bay onto the face.
 4. **The rope's beam** (the short ledge by the west wall) stays as what the rope hangs from. Not a floor to stand on: lined slick on top, or held only as the rope's anchor. Lint re-measures the rope-to-bag fling.
 
-**State:** noted (not started).
+**State:** DONE 12-07: floor 2's west walkway out; the rope's beam is slick; off the rope straight to the first bag.
 
 ## 283. The gym (11.5): the undersides of floor 3 and the roof can't be held
 
@@ -1199,7 +1199,7 @@ Every face of a held solid grips, so a climber can hang from their undersides an
 3. **The other gym floors:** floor 1's breakable boards (note 280) have nothing under them but the stilts; their undersides follow the same rule.
 4. **The probe:** a hand reaching up to each underside finds no grip; a hand at each floor's lip still holds.
 
-**State:** noted (not started).
+**State:** DONE 12-07: floor 3 and the roof inside the hall are a thin held top over a slick belly (`floor()`).
 
 ## 284. The gym's hanging ladder (11.5, about 1031 m): its top rung blocks the hatch
 
@@ -1214,7 +1214,7 @@ Every face of a held solid grips, so a climber can hang from their undersides an
 2. Check the hatch is wide enough for the body to pass with a hand on the roof's lip (widen it to about 2.0 m if the probe says not).
 3. The lint re-measures the last rung to the stadium's floor (1030.6 to 1032: a reach of about 1.6 m); the probe climbs a body through.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the hanging ladder ends at 1030.6.
 
 ## 285. The gym's floor 1 (11.5): the big barbell over the bay goes; weights in the background instead
 
@@ -1235,7 +1235,7 @@ The route crosses the bay hand over hand along it.
 3. **The background:** a rack of dumbbells and a couple of barbells on the back wall (x about -368 .. -364 and -352 .. -348), a bench, a plate tree. Drawn only (`ghost` / decos behind the climb), never held. Block-out shapes now, kit models with the art.
 4. **The two weight blocks on the floor** (x -366.5, -364.5, the orange crates) stay as the low obstacles they are, unless Parker says otherwise.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the barbell is gone; dumbbells, two barbells and a bench drawn behind; the bay crossed by a fling over the rotten boards.
 
 ## 286. Holding a heavy bag (or anything hanging) lets you fly: steer through the air with no swing
 
@@ -1256,7 +1256,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 4. **`climber/climber.gd` is in Top Dog's lane** (the rope work, notes 236 and grapple): the change is made with Top Dog, or by Top Dog.
 5. **A probe:** a climber holding a still bag with one hand, the stick held hard to one side for 3 s: the body's centre moves less than about 0.3 m. From a pump, the swing still grows.
 
-**State:** noted (not started).
+**State:** PART DONE 12-07: a rope's bob carries `peak_rope`, so a held bag is on the rope rule (`peak_things.gd`). Still to do: the audit of other hanging things, with Top Dog.
 
 ## 287. The summit's saddle meets the gym's west wall (about 1011 m): stuck there for good
 
@@ -1272,7 +1272,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 3. **No other V on the saddle:** the tower's base on its slope (x -411 .. -401) gets the same check. A body sliding off the tower's east side must carry on east, not rest against the base. Note 277's pocket sweep catches any like it.
 4. **A probe:** limp bodies dropped onto the saddle at five points between the tower and the gym all end on a10's balloon side, none at rest on the summit.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the face's top corner is at 1008.5, 2.5 m under the gym's west end.
 
 ## 288. The trophy tower (11.8): the trophies don't fall: two of the three fall lines land on the case-top holds
 
@@ -1292,7 +1292,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 4. **Lint and the probe:** the route's reaches re-measured with the new hold places; a probe runs a minute of the rhythm and checks every fall reaches the shaft's floor, and nothing stands in a lane.
 5. **The art later:** cups, medals and belts instead of rocks (the spawner's own kinds, as the library's books were).
 
-**State:** noted (not started).
+**State:** DONE 12-07: three clear lanes (x -407.8, -406.0, -404.2); the case-top holds only in the gaps between them (x -406.9, -405.1). The break-up of falls that come to rest isn't done.
 
 ## 289. The announcer's bell (11.9, about 1063 m): no cord, and a shorter clapper
 
@@ -1311,7 +1311,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 3. **A shorter clapper:** the clapper scaled with its bell (0.75), and shortened so its ball hangs just inside the lip, about a hand's breadth higher than now.
 4. **The probe:** a hand on the rim tolls it once; the clapper's lowest point stays above the bell's lip.
 
-**State:** noted (not started).
+**State:** DONE 12-07: the cord is gone; the bell tolls and rocks when a limb takes hold of it (`toll`, `_tick_toll`); its clapper hangs in it at 0.75 of its length.
 
 ## 290. The great falls (the well's cap, about 495 m): the ride jumps for a moment on the way down
 

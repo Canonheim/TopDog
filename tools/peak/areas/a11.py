@@ -28,7 +28,7 @@ Bottom to top:
   11.6 El Estadio: out of the fighters' tunnel, over the ring, out of the west gate
   11.7 El Puente Roto: along the bridge's stub, fling 20 m west and 2.7 m down to the half hanging from the tower's door
   11.8 La Torre de los Trofeos: up the shaft niche to niche while trophies fall down its middle
-  11.9 El Palco del Anunciador: the ring bell (pull its cord); the balcony; the ladder to the roof
+  11.9 El Palco del Anunciador: the ring bell (ring it by hand); the balcony; the ladder to the roof
   11.10 Top Dog: the winners' stand on the tower's roof, the belt on first place
   After the belt: the cable from the stand's west rail down into the frogs' hot spring and their slide (st.py carries
   it down: FROG_SLIDE). A ride, not a fall.
@@ -42,7 +42,7 @@ A = Area("a11", "summit")
 STEP = {"type": "crumble", "t": 3.0, "respawn": 12.0}  # the rotten boards (v1's convention)
 GHOST_BACK = (-1.15, -0.75)  # a drawn-only piece standing behind the climber (a stilt, a chain, a bracket)
 GHOST_FAR = (-1.6, -1.3)     # further back (the lift, the cabins, the stands' masts)
-LIGHT_S = 40.0               # how long the machine room's light holds after the breaker (to be tuned in play)
+LIGHT_S = 60.0               # how long the machine room's light holds after the breaker (note 275: 60 s)
 
 
 def rot(pts, cx, cy, deg):
@@ -58,8 +58,21 @@ def ghost_line(p0, p1, t=0.12, kind="iron", z=GHOST_BACK):
     A.beam(p0, p1, t=t, kind=kind, ghost=True, z=z)
 
 
+def floor(x0, x1, y, t=0.5, kind="wood"):
+    """A floor whose underside can't be held (note 283): a thin held top over a slick belly."""
+    A.ledge(x0, x1, y, kind, t=0.15)
+    A.solid(box_pts((x0 + x1) / 2, y - 0.15 - (t - 0.15) / 2, x1 - x0, t - 0.15), "wet")
+
+
+def boards(x0, x1, y, n):
+    """A run of breakable boards (note 280): each goes 3 s after something lands on it, back in 12 s."""
+    for k in range(n):
+        A.ledge(round(x0 + (x1 - x0) * k / n, 2), round(x0 + (x1 - x0) * (k + 1) / n, 2), y, "plank", t=0.35, hold=STEP)
+
+
 # ================================================================ the mountain: one slick skin (the slim one)
-FACE = [(-330.0, 968.6), (-338.0, 974.5), (-346.0, 981.0), (-354.0, 988.5), (-361.0, 996.5), (-367.0, 1005.0), (-372.0, 1011.0)]
+FACE = [(-330.0, 968.6), (-338.0, 974.5), (-346.0, 981.0), (-354.0, 988.5), (-361.0, 996.5), (-367.0, 1005.0), (-372.0, 1008.5)]
+# (note 287: the face's top corner 2.5 m under the gym's west end, so a slider off the saddle goes on under the hall)
 TOP = [(-386.0, 1015.5), (-400.8, 1021.4), (-411.2, 1021.6),   # the saddle up to the tower's foot
        (-421.7, 1019.2), (-424.3, 1019.2),                     # the frogs' hole between its lips
        (-434.0, 1023.0), (-444.0, 1010.0), (-454.0, 986.0),    # the west crown and flank
@@ -109,7 +122,6 @@ FLOOR = 964.0
 air_box(-340.0, 961.5, -328.0, 968.2)   # the alcove: the prow's underside at 968.2
 air_box(-360.0, 963.0, -339.5, 971.0)   # the passengers' hall
 air_box(-364.0, 963.0, -360.0, 967.2)   # the doorway through the wall
-air_box(-362.5, 967.2, -361.5, 970.6)   # the door's slot, up into the rock
 A.ledge(-367.5, -340.0, FLOOR, "stone", t=1.0)  # the platform, one floor with a10's ledge (a ledge of it inside the door)
 ghost(box_pts(-341.2, 967.0, 0.5, 6.0), "stone")       # the gate's jamb
 ghost(box_pts(-338.0, 967.9, 6.0, 0.6), "stone")       # and its lintel under the prow
@@ -121,12 +133,20 @@ ghost(rot(box_pts(-321.0, 962.4, 2.8, 2.3), -321.0, 963.6, 14.0), "paint", z=GHO
 ghost_line((-312.0, 961.6), (-328.0, 967.2), t=0.08, z=GHOST_FAR)   # the dead haul cable, in at the gate
 ghost_line((-328.0, 967.2), (-360.4, 970.25), t=0.08, z=GHOST_FAR)
 ghost(rot(box_pts(-342.4, 966.35, 4.7, 4.5), -342.4, 966.35, 5.0), "wood", z=(-2.0, -1.7))  # the lift's car, crooked in its shaft
-# THE BREAKER and THE DOOR: pull the breaker over and the door runs up; it drops again LIGHT_S s after it got there
-# (the motion's "timer": peak_things), and the breaker comes back up for the next pull.
-A.mover("puerta", (-362.0, 965.6), [(box_pts(0.0, 0.0, 1.0, 3.2), "iron")],
-        {"type": "path", "pts": [[-362.0, 965.6], [-362.0, 968.9]], "speed": 3.0, "mode": "once", "trigger": "lever",
-         "reset": LIGHT_S, "timer": True})
-A.lever("breaker", (-359.1, FLOOR), "puerta", length=1.3, rest=12.0, pull=-12.0, grip=0.4, z=-0.45)
+# THE BREAKER and THE DOOR (notes 273, 274): draw the breaker over to the LEFT and the double door swings open towards
+# you, one leaf to the front of the play space, one to the back; LIGHT_S s after it got there (the motion's "timer":
+# peak_things) it bangs shut, and the breaker springs back to the right. What blocks the doorway is a hidden slab that
+# runs up into the rock as the leaves open; the leaves are drawn only (how "hinge"), so they never hit anyone.
+m_door = A.mover("puerta", (-360.5, 965.6), [(box_pts(0.0, 0.0, 0.5, 3.2), "iron")],
+                 {"type": "path", "pts": [[-360.5, 965.6], [-360.5, 968.9]], "speed": 4.0, "mode": "once", "trigger": "lever",
+                  "reset": LIGHT_S, "timer": True})
+m_door["hidden"] = True
+for side in (1, -1):  # the leaves, placed OPEN (standing face-on over the platform), each a frame round its window
+    lz = round(1.17 * side, 2)
+    for cx, cy, w, h in ((-359.4, 964.95, 1.2, 1.9), (-359.4, 967.0, 1.2, 0.4), (-359.85, 966.35, 0.3, 0.9), (-358.95, 966.35, 0.3, 0.9)):
+        A.deco("cumbre_door_leaf", cx, round(cy - h / 2, 3), z=lz, size=(w, h, 0.06), tone="#C9CED6")   # (a stand-in's zero is its foot)
+        A.decos[-1]["follow"] = {"mover": "puerta", "how": "hinge", "r": 0.5, "hx": -360.0, "hz": round(1.2 * side, 2), "deg": 90.0 * side}
+A.lever("breaker", (-357.4, FLOOR), "puerta", length=1.3, rest=-12.0, pull=12.0, grip=0.4, z=-0.45)
 A.light(-350.0, 968.5, color="#FFC070", rng=8.0, energy=1.2, z=0.8, flicker=True)
 A.dark((-360.0, 963.0, -340.5, 971.0), level=0.3)
 A.challenge("11.1", "La Estación de la Cumbre", (-351.5, FLOOR), 1, "X", moves=[
@@ -140,30 +160,36 @@ A.cam((-364.0, 962.0, -342.0, 971.0), half_h=5.5, bias=(-2.0, 0.8))   # the plat
 # in it is spat out of the door (the pipe, "while" the door is home); falling into the void spits you out the same.
 ROOM = (-407.0, 964.0, -364.0, 982.4)
 air_box(-407.0, 961.0, -364.0, 982.4)    # the room, open below into the void (the mass ends at 962)
-TO = [-357.5, 965.4]                     # where the dark spits you: on the platform in front of the door
+TO = [-355.6, 965.4]                     # where the dark spits you: on the platform past the breaker
+RESETS = ["puerta", "salida", "carrito"]  # (note 272: whoever is spat out leaves the room as they found it)
 A.zones.append({"type": "pipe", "rect": [ROOM[0], ROOM[1], ROOM[2], ROOM[3]], "to": TO, "vel": [2.8, 1.6], "look": "void",
-                "jaw": False, "while": {"mover": "puerta", "home": True}})
-A.zones.append({"type": "pipe", "rect": [-364.0, 963.5, -360.0, 967.2], "to": TO, "vel": [2.8, 1.6], "look": "void",
-                "jaw": False, "while": {"mover": "puerta", "home": True}})   # (in the doorway when it drops)
-A.zones.append({"type": "pipe", "rect": [-407.0, 950.0, -367.5, 963.4], "to": TO, "vel": [2.8, 1.6], "look": "void",
-                "jaw": False})                                                # THE VOID: always
+                "jaw": False, "while": {"mover": "puerta", "home": True}, "resets": RESETS})
+A.zones.append({"type": "pipe", "rect": [-364.0, 963.5, -360.8, 967.2], "to": TO, "vel": [2.8, 1.6], "look": "void",
+                "jaw": False, "while": {"mover": "puerta", "home": True}, "resets": RESETS})   # (behind the door only: note 271)
+A.zones.append({"type": "pipe", "rect": [-407.0, 940.0, -367.5, 957.0], "to": TO, "vel": [2.8, 1.6], "look": "void",
+                "jaw": False, "resets": RESETS})                              # THE VOID: always, 7 m down (note 272)
 A.dark((ROOM[0], ROOM[1], ROOM[2], ROOM[3]), level=0.92)
 A.zones[-1]["while"] = {"mover": "puerta", "home": True}                      # black while the door is down
 A.dark((ROOM[0], ROOM[1], ROOM[2], ROOM[3]), level=0.15)                      # and dimly lit while it is up
-A.dark((-407.0, 950.0, -367.5, 964.0), level=0.9)                             # the void, always black
-A.ride((-408.0, 948.0, -366.0, 964.0))                                        # (the void is not a fall: it spits you out)
-A.card([(-407.0, 949.0), (-367.5, 949.0), (-367.5, 962.1), (-407.0, 962.1)], z=-2.6, tone="#07050A", edge=False)
+A.dark((-407.0, 940.0, -367.5, 964.0), level=0.9)                             # the void, always black
+A.ride((-408.0, 938.0, -366.0, 964.0))                                        # (the void is not a fall: it spits you out)
+A.card([(-407.0, 940.0), (-367.5, 940.0), (-367.5, 962.1), (-407.0, 962.1)], z=-2.6, tone="#07050A", edge=False)
+# THE BLACK VEIL (note 276): the room is black from outside while the door is shut; it blinks out as the door opens
+A.deco("cumbre_room_veil", -385.5, 961.0, z=1.15, size=(43.0, 21.4, 0.04), tone="#050307")   # (its foot at 961)
+A.decos[-1]["follow"] = {"mover": "puerta", "how": "veil", "r": 0.5}
 for lx in (-400.5, -389.5, -378.5, -368.5):  # the lamps under the roof
     A.light(lx, 979.5, color="#FFE9A8", rng=9.0, energy=1.3, z=0.6, flicker=True)
     ghost(box_pts(lx, 981.6, 1.2, 0.5), "iron", z=GHOST_FAR)
 # the bull wheel on its pier up out of the void
 HUB = (-372.5, 969.7)
-A.wheel("rueda_toro", HUB, 4.0, 3.0, spokes=6, kind="iron", rim=0.32, spoke_t=0.32, hub=0.7)
+A.wheel("rueda_toro", HUB, 4.0, 3.0, spokes=6, kind="iron", rim=0.32, spoke_t=0.32, hub=0.7, solid=True)  # (note 277: a solid disc)
 ghost([(HUB[0] - 1.5, 962.2), (HUB[0] + 1.5, 962.2), (HUB[0] + 0.3, HUB[1]), (HUB[0] - 0.3, HUB[1])], "iron", z=GHOST_FAR)
 # the gear train: three wheels in mesh, each turning against the last (rims for the block-out; teeth with the art)
-GEARS = [((-381.4, 969.6), 2.2, 6.0), ((-385.3, 970.5), 1.8, -7.33), ((-389.4, 971.4), 2.4, 5.5)]
+# (note 278: a 0.35 m nip between each pair of rims, narrower than a body, so whoever is carried into it is squeezed
+# through, knocked out and dropped into the void; note 277: each a solid disc)
+GEARS = [((-381.4, 969.6), 2.2, 6.0), ((-385.93, 970.65), 1.8, -7.33), ((-390.67, 971.69), 2.4, 5.5)]
 for k, (c, r, rpm) in enumerate(GEARS):
-    A.wheel("engranaje_%d" % (k + 1), c, r, rpm, spokes=5, kind="iron", rim=0.3, spoke_t=0.28, hub=0.45)
+    A.wheel("engranaje_%d" % (k + 1), c, r, rpm, spokes=5, kind="iron", rim=0.3, spoke_t=0.28, hub=0.45, solid=True)
     ghost([(c[0] - 0.5, c[1]), (c[0] + 0.5, c[1]), (c[0] + 1.1, 981.9), (c[0] - 1.1, 981.9)], "iron", z=GHOST_FAR)  # its bracket
 # the two counterweights in their pit, one coming down as the other goes up
 for k, (x, y, d) in enumerate(((-395.2, 974.6, -1.0), (-400.4, 967.0, 1.0))):
@@ -177,12 +203,21 @@ ghost_line((-406.6, 981.95), (-362.6, 981.95), t=0.14, z=GHOST_FAR)
 TROLLEY = (-404.35, 981.35)
 A.mover("carrito", TROLLEY, [(box_pts(0.0, -1.15, 0.9, 0.12), "iron"), (box_pts(0.0, -0.6, 0.1, 1.1), "iron"),
                              (box_pts(0.0, 0.0, 1.3, 0.5), "paint")],
-        {"type": "path", "pts": [list(TROLLEY), [-366.2, TROLLEY[1]]], "speed": 4.5, "mode": "once", "trigger": "grab",
-         "reset": 6.0})
+        {"type": "path", "pts": [list(TROLLEY), [-366.2, TROLLEY[1]]], "speed": 8.0, "mode": "once", "trigger": "grab",
+         "reset": 6.0, "slam": {"v": 0.75, "up": 1.2, "kick": 0.3, "cap": 10.0}})   # (note 279: fast, and it throws you east)
 A.rolls_home("carrito", speed=3.0)
-# THE WAY OUT and THE MAINTENANCE HALLWAY, to the passengers' door: safe past the room's east wall (x -364)
+# THE WAY OUT (note 279): the trolley throws you onto a SLICK stretch that slides you out of the room, through the exit
+# door (open while the light is on); past the door it slams behind you and the room goes dark and resets. While you
+# are on the slick stretch the light waits for you (a "hold" zone on the door's timer).
 air_box(-364.0, 979.7, -347.8, 982.4)
-A.ledge(-364.0, -347.8, 980.3, "stone", t=0.6)
+EXIT_X = -361.0
+A.solid([(-364.0, 979.7), (EXIT_X, 979.65), (EXIT_X, 980.25), (-364.0, 980.35)], "wet", z=(-1.1, 1.1))   # the slick stretch (a hair downhill east)
+A.ledge(EXIT_X, -347.8, 980.3, "stone", t=0.6)                                      # the hallway, held, past the exit door
+A.mover("salida", (EXIT_X + 0.25, 981.35), [(box_pts(0.0, 0.0, 0.4, 2.1), "iron")],
+        {"type": "path", "pts": [[EXIT_X + 0.25, 981.35], [EXIT_X + 0.25, 979.1]], "speed": 4.0, "mode": "mirror", "of": "puerta"})
+# (it stands across the hallway while the room is dark, and sinks into the floor as the station door opens)
+A.zones.append({"type": "hold", "rect": [-364.0, 979.6, EXIT_X + 0.6, 982.4], "mover": "puerta"})
+A.zones.append({"type": "cross", "rect": [EXIT_X + 0.7, 979.6, EXIT_X + 3.0, 982.4], "resets": RESETS, "at": [EXIT_X + 0.25, 980.6]})
 for vx in (-360.6, -353.4):
     ghost(ngon(vx, 981.8, 0.33, 10), "paint", z=(-1.55, -1.25))           # a valve wheel on its pipes
 ghost_line((-364.0, 982.0), (-349.2, 982.0), t=0.18, kind="iron", z=GHOST_FAR)
@@ -200,8 +235,8 @@ A.challenge("11.2", "La Sala de Máquinas", (-359.5, FLOOR), 4, "X", moves=[
     ["fling", [-395.2, 976.1], [-400.4, 975.6], "F3"],                               # the second, up
     ["fling", [-400.4, 975.6], [-403.6, 978.6], "F2"],                               # the gallery
     ["reach", [-403.6, 978.6], [TROLLEY[0], TROLLEY[1] - 1.15]],                     # the trolley's handle: it runs east
-    ["reach", [-366.2, TROLLEY[1] - 1.15], [-364.4, 980.3]],
-] + [["reach", [-364.4 + 1.8 * k, 980.3], [-362.6 + 1.8 * k, 980.3]] for k in range(8)])
+    ["fling", [-366.2, TROLLEY[1] - 1.15], [-362.6, 980.3], "F2"],                   # thrown onto the slick stretch
+] + [["reach", [-362.6 + 1.8 * k, 980.3], [-360.8 + 1.8 * k, 980.3]] for k in range(8)])
 A.cam((-407.0, 962.0, -385.0, 983.0), half_h=10.5, bias=(0.0, 0.0))   # the west half: the gears, the weights, the gallery
 A.cam((-385.0, 962.0, -364.0, 983.0), half_h=10.5, bias=(0.0, 0.0))   # the east half: the door, the bull wheel
 A.cam((-364.0, 979.0, -347.8, 983.0), half_h=5.5, bias=(0.0, 0.5))    # the maintenance hallway
@@ -266,7 +301,8 @@ for (x0, y0), (x1, y1) in ((SLABS[2][0], (-339.4, LANDING - 0.4)), (SLABS[2][1],
                            (SLABS[0][0], (SLABS[2][0][0] + 0.4, SLABS[2][0][1])), (SLABS[0][1], (SLABS[2][1][0] - 0.3, SLABS[2][1][1]))):
     ghost_line((x0, y0), (x1, y1), t=0.07, z=(-0.4, -0.25))                     # the chains they hang on
 # LA TAQUILLA: the ticket booth on what is left of the landing; the frog who sold the tickets; the hanging ladder
-A.ledge(-344.5, -335.2, LANDING, "plank", t=0.4)
+boards(-344.5, -339.4, LANDING, 3)                                 # (note 280: breakable, all but the booth's own end)
+A.ledge(-339.4, -335.2, LANDING, "plank", t=0.4)
 A.box(-337.7, LANDING + 1.35, 3.0, 2.7, "paint")
 A.deco("frog_sit", -337.7, LANDING + 1.4, z=-0.4, scale=1.6, size=(0.42, 0.42, 0.43), tone="accent")
 RUNGS_T = [1007.6, 1008.4, 1009.2, 1010.0, 1010.8]
@@ -292,12 +328,18 @@ F1, F2, F3 = 1012.0, 1017.0, 1022.0
 ROOF = 1032.0
 A.solid([(GX0 - 1.2, 1011.2), (GX0, 1011.2), (GX0, ROOF - 0.6), (GX0 - 1.2, ROOF - 0.6)], "wet")       # the west wall
 A.solid([(GX1, 1014.6), (GX1 + 1.2, 1014.6), (GX1 + 1.2, ROOF - 0.6), (GX1, ROOF - 0.6)], "wet")       # the east wall, over its door
-for y, w0 in ((F1, GX0), (F2, -368.2), (F3, GX0)):
-    e1 = GX1 if y != F3 else -347.0                       # (floor 3 stops short of the east wall: the ladder comes up there)
-    A.ledge(w0, PIT[0] - 2.0, y, "wood", t=0.5)
-    A.ledge(PIT[1] + 2.0, e1, y, "wood", t=0.5)
-    A.ledge(PIT[0] - 2.0, PIT[0], y, "plank", t=0.35, hold=STEP)   # the rotten boards beside the bay
-    A.ledge(PIT[1], PIT[1] + 2.0, y, "plank", t=0.35, hold=STEP)
+# floor 1: held west of the bay, breakable from the bay east to the door and out across the landing (note 280)
+A.ledge(GX0, PIT[0] - 2.0, F1, "wood", t=0.5)
+A.ledge(PIT[0] - 2.0, PIT[0], F1, "plank", t=0.35, hold=STEP)
+boards(PIT[1], GX1, F1, 6)
+# floor 2 is gone from the play space (notes 281, 282): only its snapped ends in the walls, drawn behind
+for x0, x1 in ((GX0, GX0 + 1.6), (GX1 - 1.4, GX1)):
+    ghost([(x0, F2 - 0.4), (x1, F2 - 0.4), (x1 + (0.4 if x0 == GX0 else -0.4), F2 - 0.2), (x1, F2), (x0, F2)], "wood", z=GHOST_FAR)
+# floor 3 (both halves short of the east wall: the ladder comes up there), its underside slick
+floor(GX0, PIT[0] - 2.0, F3)
+floor(PIT[1] + 2.0, -347.0, F3)
+A.ledge(PIT[0] - 2.0, PIT[0], F3, "plank", t=0.35, hold=STEP)   # the rotten boards beside the bay
+A.ledge(PIT[1], PIT[1] + 2.0, F3, "plank", t=0.35, hold=STEP)
 # the stilts down to the face (none under the broken bay), drawn behind so a slider passes
 for x in (-369.5, -362.0, -353.5, -348.0):
     ghost(box_pts(x, (face_y(x) - 0.6 + UNDER_GYM) / 2, 0.6, UNDER_GYM - face_y(x) + 0.6), "wood", z=GHOST_FAR)
@@ -308,18 +350,25 @@ ghost_line((-353.5, 994.0), (-356.4, face_y(-356.4) + 0.2), t=0.25, kind="wood",
 # climbing rope by the west wall.
 for x in (-366.5, -364.5):
     A.box(x, F1 + 0.45, 1.2, 0.9, "iron")                 # the weights on the floor
-BAR = 1013.8
-A.beam((-362.0, BAR), (-354.0, BAR), t=0.14, kind="iron")   # the barbell across the bay
-for x in (-362.0, -354.0):
-    A.hold(x, BAR, r=0.7, kind="iron", n=12)           # its plates
-    ghost(box_pts(x, (F1 + BAR) / 2, 0.2, BAR - F1), "iron")   # its rack's uprights
-A.rope("cuerda_trepa", (-369.0, F2 + 1.4), 6.6, kind="rope", seg=0.5)   # the climbing rope, from a beam over floor 2
-A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wood")   # its beam
+# (note 285: the big barbell is gone; the bay is a run over the breaking boards and a fling. Weights in the background:
+# a rack of dumbbells, two barbells on their stands, a bench, never held.)
+for x0 in (-368.4, -352.6):
+    ghost(box_pts(x0 + 1.4, F1 + 0.9, 2.8, 0.12), "iron", z=GHOST_FAR)               # a rack's shelf
+    for k in range(4):
+        ghost(ngon(x0 + 0.35 + 0.7 * k, F1 + 1.15, 0.2, 8), "iron", z=(-1.55, -1.25))  # its dumbbells
+for bx in (-366.0, -350.0):
+    ghost(box_pts(bx, F1 + 1.6, 2.6, 0.08), "iron", z=GHOST_FAR)                    # a barbell on its stand
+    for dx in (-1.1, 1.1):
+        ghost(ngon(bx + dx, F1 + 1.6, 0.45, 12), "iron", z=(-1.55, -1.25))
+ghost(box_pts(-361.6, F1 + 0.45, 1.8, 0.25), "wood", z=GHOST_FAR)                  # the bench
+A.rope("cuerda_trepa", (-369.0, F2 + 1.4), 6.6, kind="rope", seg=0.5)   # the climbing rope, from its beam by the west wall
+A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wet")   # its beam (an anchor, not a floor: slick)
 # floor 2: LOS COSTALES. Three heavy bags on chains over the bay: swing east, bag to bag.
 for k, x in enumerate((-365.0, -358.0, -351.0)):
     A.rope("costal_%d" % (k + 1), (x, F3 - (0.32 if k == 1 else 0.5)), 1.9, kind="chain", seg=0.4,
            bob={"w": 0.9, "h": 1.9, "mass": 30.0, "kind": "gill"})
-A.ladder(-346.2, [round(F2 + 0.6 + 0.75 * i, 2) for i in range(7)], w=0.8, kind="wood")   # up to floor 3
+A.ladder(-346.2, [round(F2 + 0.6 + 0.75 * i, 2) for i in range(4, 7)], w=0.8, kind="wood")   # its top hangs from floor 3 (note 281)
+ghost(box_pts(-346.2, F2 + 1.6, 0.6, 2.4), "wood", z=GHOST_FAR)   # its broken-off foot, drawn behind
 # floor 3: over the bay on the one joist left to the PRACTICE RING on the west: its canvas launches you 6 m up to the
 # first of the fixed iron rings (not on ropes: Parker 11-28), ring to ring east to the hanging ladder.
 A.beam((PIT[0] - 1.9, F3 - 0.2), (PIT[1] + 1.9, F3 - 0.2), t=0.22, kind="wood", z=(-0.6, 0.6))   # the joist across the bay
@@ -335,7 +384,7 @@ for x in RINGS:
 A.card(box_pts((GX0 + GX1) / 2, 1026.75, GX1 - GX0, 0.5), z=-2.0, tone="#5A4030", edge=False)
 ghost([(GX0, 1027.0), (GX0 + 2.6, 1027.0), (GX0 + 3.1, 1026.75), (GX0 + 2.4, 1026.5), (GX0, 1026.5)], "wood")
 HANG_X = -346.4
-RUNGS_G = [1027.4, 1028.2, 1029.0, 1029.8, 1030.6, 1031.4]
+RUNGS_G = [1027.4, 1028.2, 1029.0, 1029.8, 1030.6]   # (note 284: no rung in the hatch)
 A.ladder(HANG_X, RUNGS_G, w=0.7, kind="wood")
 A.card([(GX0, F1), (GX1, F1), (GX1, ROOF), (GX0, ROOF)], z=-2.2, tone="#4A3A2C", edge=False)   # the hall's back wall
 for x, y in ((-358.0, 1014.5), (-358.0, 1019.5), (-358.0, 1027.0), (-350.0, 1014.5)):
@@ -345,19 +394,16 @@ x = -343.6
 while x > -352.0:
     GYM_MOVES.append(["reach", [x, F1], [x - 1.8, F1]])
     x -= 1.8
-GYM_MOVES += [["reach", [x, F1], [-353.2, F1]], ["reach", [-353.2, F1], [-353.6, BAR]]]
-for a, b in ((-353.6, -355.4), (-355.4, -357.2), (-357.2, -359.0), (-359.0, -360.8), (-360.8, -362.6)):
-    GYM_MOVES.append(["reach", [a, BAR], [b, BAR]])
-GYM_MOVES += [["reach", [-362.6, BAR], [-363.0, F1]], ["reach", [-363.0, F1], [-364.5, F1 + 0.9]],
+GYM_MOVES += [["reach", [x, F1], [-354.4, F1]], ["reach", [-354.4, F1], [-356.2, F1]],
+              ["fling", [-356.2, F1], [-360.4, F1], "F2"], ["reach", [-360.4, F1], [-362.0, F1]],   # over the bay
+              ["reach", [-362.0, F1], [-363.0, F1]], ["reach", [-363.0, F1], [-364.5, F1 + 0.9]],
               ["reach", [-364.5, F1 + 0.9], [-366.3, F1 + 0.9]], ["reach", [-366.3, F1 + 0.9], [-367.8, F1]],
               ["reach", [-367.8, F1], [-369.0, F1 + 1.4]]]
 GYM_MOVES += [["reach", [-369.0, F1 + 1.4 + 1.8 * k], [-369.0, F1 + 3.2 + 1.8 * k]] for k in range(2)]
-GYM_MOVES += [["reach", [-369.0, F1 + 4.8], [-368.0, F2]]]
-GYM_MOVES += [["reach", [-368.0, F2], [-366.2, F2]], ["fling", [-366.2, F2], [-365.0, F2 + 2.4], "F2"],
+GYM_MOVES += [["fling", [-369.0, F1 + 4.8], [-365.0, F2 + 2.4], "F2"],              # off the rope to the first bag
               ["fling", [-365.0, F2 + 2.4], [-358.0, F2 + 2.4], "F2"], ["fling", [-358.0, F2 + 2.4], [-351.0, F2 + 2.4], "F2"],
-              ["fling", [-351.0, F2 + 2.4], [-348.0, F2], "F2"], ["reach", [-348.0, F2], [-346.2, F2 + 0.6]]]
-GYM_MOVES += [["reach", [-346.2, F2 + 0.6 + 1.5 * k], [-346.2, F2 + 2.1 + 1.5 * k]] for k in range(3)]
-GYM_MOVES += [["reach", [-346.2, F2 + 5.1], [-347.6, F3]]]
+              ["fling", [-351.0, F2 + 2.4], [-346.2, F2 + 3.6], "F2"]]             # the last bag to the ladder's hanging foot
+GYM_MOVES += [["reach", [-346.2, F2 + 3.6], [-346.2, F2 + 5.1]], ["reach", [-346.2, F2 + 5.1], [-347.6, F3]]]
 x = -347.6
 while x > -362.0:
     GYM_MOVES.append(["reach", [x, F3], [x - 1.8, F3]])
@@ -375,8 +421,8 @@ A.cam((-371.0, 1022.0, -343.0, 1032.0), half_h=8.5, bias=(0.0, 1.5))   # floor 3
 # The hall's walls carry on up into an open-air arena on its roof: the ring in the middle, four rows of stands each
 # side, the fighters' tunnel under the east stands (up the ladder through the hatch into it), the west tunnel under the
 # west stands out of the west gate onto the bridge.
-A.ledge(GX0 - 1.2, -347.2, ROOF, "stone", t=0.6)                  # the arena floor (the hall's roof)
-A.ledge(-345.6, GX1 + 1.2, ROOF, "stone", t=0.6)                  # (the hatch between, over the hanging ladder)
+floor(GX0 - 1.2, -347.2, ROOF, t=0.6, kind="stone")                # the arena floor (the hall's roof), its underside slick
+floor(-345.6, GX1 + 1.2, ROOF, t=0.6, kind="stone")                # (the hatch between, over the hanging ladder)
 RX0, RX1 = -362.75, -352.75
 CANVAS = ROOF + 0.9
 A.solid(box_pts((RX0 + RX1) / 2, ROOF + 0.25, RX1 - RX0 + 1.2, 0.5), "paint")   # the ring's apron
@@ -462,20 +508,20 @@ for y, side in NICHES:
         A.solid(box_pts((x0 + x1) / 2, y + 2.15, x1 - x0, 0.3), "stone")    # and its roof: nothing falls in one
     sx = TX0 + 1.6 if side == "W" else TX1 - 1.6
     pts = [prev]
-    for k in (1, 2):  # two case-top holds on the way across
-        hx = round(prev[0] + (sx - prev[0]) * k / 3.0, 2)
+    gaps = (-405.1, -406.9) if side == "W" else (-406.9, -405.1)   # (note 288: the holds only in the two gaps between the lanes)
+    for k, hx in zip((1, 2), gaps):  # two case-top holds on the way across
         hy = round(prev[1] + (y + 0.3 - prev[1]) * k / 3.0, 2)
-        A.ledge(hx - 0.45, hx + 0.45, hy, "wood", t=0.18)
+        A.ledge(hx - 0.3, hx + 0.3, hy, "wood", t=0.18)
         pts.append((hx, hy))
     pts.append((sx, y))
     for a, b in zip(pts, pts[1:]):
-        TOWER_MOVES.append(["fling" if math.dist(a, b) > 2.2 else "reach", list(a), list(b)] + (["F1"] if math.dist(a, b) > 2.2 else []))
+        TOWER_MOVES.append(["fling" if math.dist(a, b) > 1.85 else "reach", list(a), list(b)] + (["F1"] if math.dist(a, b) > 1.85 else []))
     prev = (sx, y + 0.5)
 ghost(box_pts((TX0 + TX1) / 2, 1059.85, 8.0, 0.5), "wood")              # the broken top cases
 A.ledge(-409.5, -408.5, 1059.8, "wood", t=0.25)                         # one case-top still held, under the hatch
 TOWER_MOVES += [["reach", [-409.4, 1058.0], [-409.0, 1059.8]], ["reach", [-409.0, 1059.8], [-408.6, 1061.6]]]
 times, loop = A.rhythm([0.8, 0.8, 3.4, 0.7, 0.7, 3.6, 0.6, 0.01, 1.2, 3.8], "ABCCBABACB")
-for who, x in (("A", -407.5), ("B", -406.0), ("C", -404.5)):
+for who, x in (("A", -407.8), ("B", -406.0), ("C", -404.2)):   # (note 288: three clear lanes, nothing stands in them)
     A.spawner("rock", (x, 1059.2), r=0.3, life=7.0, warn=1.2, mass=3.0, times=times[who], loop=loop)
 A.card([(TX0 + 1.0, SH0), (TX1 - 1.0, SH0), (TX1 - 1.0, SH1), (TX0 + 1.0, SH1)], z=-1.2, tone="#3A2A22", edge=False)  # the shaft's back
 for y in (1036.0, 1044.0, 1052.0, 1058.5):
@@ -486,7 +532,7 @@ A.cam((-412.0, 1046.0, -399.0, 1062.0), half_h=8.5, bias=(0.0, 1.5))
 
 # ================================================================ 11.9 El Palco del Anunciador / 11.10 Top Dog
 # The announcer's perch at the tower's top, its balcony out over the east wall looking down on the stadium. The ring
-# bell is his: pull its cord (ding ding). Up the ladder from the balcony to the winners' stand on the roof: the podium,
+# bell is his: take hold of it or hit it (ding ding: note 289, no cord). Up the ladder from the balcony to the winners' stand on the roof: the podium,
 # 2 1 3, the belt on first place.
 PERCH = 1061.6
 A.ledge(TX0 - 0.6, -410.0, PERCH, "wood", t=0.6)                       # the perch's floor (the hatch between, over the shaft)
@@ -498,13 +544,10 @@ for bx in (TX1 + 1.5, TX1 + 2.5, TX1 + 4.1):
 ghost_line((TX1 + 0.6, PERCH + 1.2), (TX1 + 4.2, PERCH + 1.2), t=0.1)
 A.solid(box_pts(TX0 - 0.35, PERCH + 2.1, 0.5, 4.2), "wet")             # the perch's west wall
 BELL_PIN = (-406.5, 1065.2)
-A.mover("campana", BELL_PIN, [([(-0.41, -0.26), (0.41, -0.26), (0.83, -2.2), (-0.83, -2.2)], "gold")],
-        {"type": "still"}, model="cumbre_bell", model_scale=0.75)
+m_bell = A.mover("campana", BELL_PIN, [([(-0.41, -0.26), (0.41, -0.26), (0.83, -2.2), (-0.83, -2.2)], "gold")],
+                 {"type": "still"}, model="cumbre_bell", model_scale=0.75)
+m_bell["toll"] = {"clapper": 0.75}   # (note 289: rung by hand or a hit, no cord; its clapper short of the lip)
 ghost(box_pts(BELL_PIN[0], 1065.4, 0.25, 0.8), "iron")                 # its bracket under the roof
-cord = A.rope("bell_cord", (BELL_PIN[0], BELL_PIN[1] - 2.2), 1.0, kind="rope", seg=0.25,
-              bob={"w": 0.3, "h": 0.25, "mass": 1.5, "kind": "wood", "model": "cumbre_toll_handle"})
-cord["bell"] = "cumbre_bell"
-cord["bell_mover"] = "campana"
 DECK = 1066.3
 A.ledge(TX0 - 1.4, TX1 + 0.2, DECK, "plank", t=0.5)                    # the winners' stand (the tower's roof)
 RUNGS_B = [1062.3, 1063.1, 1063.9, 1064.7, 1065.5]

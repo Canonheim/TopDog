@@ -32,7 +32,7 @@ FRAME = {
     "a8": ("El Teleférico", (-285, 684, -140, 790), (-244, 688), (-272, 786)),
     "a9": ("El Glaciar", (-335, 784, -250, 888), (-274, 788), (-306, 886)),
     "a10": ("La Cresta de la Tormenta", (-360, 884, -285, 966), (-306, 888), (-336, 964)),
-    "a11": ("La Cumbre", (-500, 962, -317, 1072), (-336, 966), (-440.45, 1069.2)),  # (the summit v2, note 148: the monastery, x -330 .. -496, to the belt at 1069)
+    "a11": ("La Cumbre", (-500, 962, -317, 1072), (-336, 966), (-406.0, 1067.9)),  # (v3, the slim summit 12-07: the belt on the winners' stand)  # (the summit v2, note 148: the monastery, x -330 .. -496, to the belt at 1069)
     "st": ("The mountain's structure", (-720, -40, 40, 1020), (0, 0), (0, 0)),
     "lab": ("The lab (tests only)", (-80, -10, 80, 60), (0, 0), (0, 0)),
 }
@@ -540,8 +540,12 @@ class Area:
         m["winch"] = {"at": _pt(winch_at), "r": _f(r), "per_turn": _f(per_turn), "fall": _f(fall)}
         return m
 
-    def wheel(self, mid, at, r, rpm, spokes=6, kind="wood", rim=0.0, spoke_t=0.28, hub=0.5, phase=0.0, **kw):
-        """A turning wheel of spokes (and a rim of `rim` thickness if > 0, as 12 chords)."""
+    def wheel(self, mid, at, r, rpm, spokes=6, kind="wood", rim=0.0, spoke_t=0.28, hub=0.5, phase=0.0, solid=False, **kw):
+        """A turning wheel of spokes (and a rim of `rim` thickness if > 0, as 12 chords).
+        solid=True (note 277, Parker 12-07: "they should be solid circles ... we don't want pockets that you can clip
+        into"): one solid disc to the rim's outside, nothing to be pushed in between the spokes."""
+        if solid:
+            return self.mover(mid, at, [(ngon(0, 0, r + rim / 2.0, 24), kind)], {"type": "spin", "rpm": _f(rpm), "phase": _f(phase)}, **kw)
         shapes = [(ngon(0, 0, hub, 8), kind)]
         for i in range(spokes):
             a = i * 360.0 / spokes

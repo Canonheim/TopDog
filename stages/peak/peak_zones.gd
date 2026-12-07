@@ -20,6 +20,8 @@ var puffs: Array = []
 var strikes: Array = []
 var darks: Array = []
 var finishes: Array = []
+var hold_zones: Array = []   # while the climber is in one, a named timed mover's timer waits (note 279)
+var cross_zones: Array = []  # entering one sends named movers home, with a slam (note 279)
 var rides: Array = []  # (a drop through one of these is a ride, not a fall: peak.gd _tick_fall)
 var drip_lines: Array = []  # {def, area, nodes}: fat drips running down a line (La Cortina)
 var flash := 0.0  # lightning's light, 0..1, read by the look
@@ -136,6 +138,11 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				strikes.append(row)
 			"dark":
 				darks.append(row)
+			"hold":
+				hold_zones.append(row)
+			"cross":
+				row["in"] = false
+				cross_zones.append(row)
 			"finish":
 				finishes.append(row)
 			"ride":
@@ -291,6 +298,7 @@ func tick(delta: float) -> void:
 	var crunch_t = peak.things.get("_crunch_t")  # (the crunch timing a squeeze has first claim: CODE-THINGS's)
 	c.torn_hold = crunch_t != null and float(crunch_t) > 0.0
 	_tick_pipes(c)
+	_tick_cross(c)
 	if c.carried:
 		return  # (a pipe has it: nothing else of the water, the wind or a bounce takes it on the way)
 	_tick_ride_through(c)
@@ -709,6 +717,36 @@ func _zone_on(z: Dictionary) -> bool:
 	return peak.things.mover_home(str(w.get("mover", ""))) == bool(w.get("home", true))
 
 
+## THE SUMMIT'S WAY OUT (note 279): a "hold" zone keeps the timed mover `mover` from running out while the climber
+## is in it; a "cross" zone, entered, sends every mover in `resets` home at once with a slam and dust at `at`.
+func holding(mover_id: String) -> bool:
+	var c := peak.player
+	if c == null or c.state != Climber.State.LIVE:
+		return false
+	var com := peak.local_of(c.centre_of_mass())
+	for row in hold_zones:
+		if str(row.def.get("mover", "")) == mover_id and Peak.rect_has(row.def.rect, com):
+			return true
+	return false
+
+
+func _tick_cross(c: Climber) -> void:
+	var com := peak.local_of(c.centre_of_mass())
+	for row in cross_zones:
+		var inside := Peak.rect_has(row.def.rect, com)
+		if inside and not bool(row["in"]):
+			var any := false
+			for id in row.def.get("resets", []):
+				if not peak.things.mover_home(str(id)):
+					any = true
+				peak.things.mover_reset(str(id))
+			if any:
+				var at := Peak.v2(row.def.at) if row.def.has("at") else com
+				burst(at, "dust", 1.4, Vector2.LEFT)
+				peak.audio.play("cart_crash", at, -2.0, 0.8)
+		row["in"] = inside
+
+
 func _tick_pipes(c: Climber) -> void:
 	if not _pipe_run.is_empty():
 		_tick_pipe_run(c)
@@ -730,6 +768,8 @@ func _tick_pipes(c: Climber) -> void:
 			splash_at(com, 1.0)
 			peak.audio.play("water_paddle", com, 0.0, 0.6)
 		c.carry_begin()
+		for id in z.get("resets", []):  # (note 272: the void's spit-out leaves the machine room as you found it)
+			peak.things.mover_reset(str(id))
 		var off := com - eye
 		var sp := float(z.get("spin", 1.0))
 		_pipe_run = {"row": row, "c": c, "t": 0.0, "look": look, "from": com, "eye": eye,
