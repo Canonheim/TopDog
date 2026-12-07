@@ -950,3 +950,25 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 2. A probe line: a body standing at x -361.0 in front of the shut door is not taken; one at x -363.0 behind it is.
 
 **State:** noted (not started).
+
+## 272. The summit's machine room: falling into the void resets the room (door shut, lever up), and the void takes you deeper
+
+> "The door should also shut and the room reset and the lever close when you get kicked out falling in the void. The void also needs to not teleport you until you fall deeper in, the teleport barrier is too clsoe right now"
+
+**What's going on:** in the block-out (5d6e59a9, `tools/peak/areas/a11.py` section 11.2):
+- **No reset:** the void's pipe (`rect [-407.0, 950.0, -367.5, 963.4]`, always on) spits you onto the platform but leaves the room as it was. The door stays up until its 40 s timer (`"timer"` in `peak_things.gd`) runs out, and the breaker stays down until then. Whatever else moved (the service trolley) stays where it was.
+- **Too shallow:** the pipe's top is at 963.4, only 0.6 m under the platform's level (964) and about 2 m under the bull wheel's rim. A slip off the first machine is taken almost at once, before you see yourself fall into the dark.
+
+**Plan:**
+1. **A pipe that resets things:** a new pipe key, `"resets": ["puerta", "carrito"]` (`peak_zones.gd` `_tick_pipes`, at the moment it takes you). Each named mover goes straight home through a new `PeakThings.mover_reset(id)`:
+   - the door drops shut with its clunk;
+   - the breaker springs back up (it already re-arms once its door is home: `_tick_levers`);
+   - the trolley goes back to the gallery's end.
+   - The room's own pipe (being inside when the light dies) gets the same key, so both ways out leave the room as you first found it.
+2. **Deeper:** the void's pipe top goes down to about 957, about 7 m under the platform, so you drop well into the black first. Its dark zone and the black card go down with it.
+   - a11's region floor is 962 (`FRAME` in `tools/peak/peaklib.py`). If the game stops an area's zones once you're below its region, lower the floor to about 948 so the pipe still sees you.
+3. **The probe** (`tests/peak_summit_probe.gd`):
+   - door up and trolley moved, then a body dropped into the void: it isn't taken until under 958, comes out on the platform, and the door is home, the breaker up and the trolley home;
+   - note 271's line.
+
+**State:** noted (not started).
