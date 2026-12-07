@@ -1074,3 +1074,23 @@ So the rule is wider than wheels: **no place on the mountain where a climber can
 7. **The game's own safety net:** if a climber is held inside a moving piece's outline (inside a wheel's circle, or pinned by the same mover) for more than about 2 s, they're knocked out and dropped clear, the way a crush is. So any pocket the sweep misses can't trap anyone for good.
 
 **State:** noted (not started).
+
+## 278. The summit's gear train: the nip between two gears squeezes you through into the void
+
+![278](shots/278_gears_nip.png)
+
+> "right here should squeeze me out into the void, might need a little less overlap between the wheels here so that happens"
+
+**What's going on:** the block-out's three gears (`tools/peak/areas/a11.py` 11.2, `GEARS`) are placed with their rims exactly touching:
+- **gear 1 and gear 2:** hubs (-381.4, 969.6) and (-385.3, 970.5), 4.00 m apart, radii 2.2 + 1.8 = 4.0;
+- **gear 2 and gear 3:** hubs 4.20 m apart, radii 1.8 + 2.4 = 4.2.
+
+At the top of each meeting point both rims turn into the nip (gear 2 turns clockwise, gears 1 and 3 counter-clockwise), so a climber resting there is carried into the V between them. But the rims meet with no gap, so there's nothing to be pulled through: the climber sits in the V on top (the picture). Once note 277 makes the wheels solid discs, the V is closed for good.
+
+**Plan:**
+1. **A gap at each nip:** move the gears apart so their rims (the collision discs, at the teeth's roots) leave about 0.35 m between them at the closest point. That's narrower than a climber's body, so the nip still grips and crushes, but a body carried in is pulled down through it and drops out underneath. Each gear's turn is kept, and the drawn teeth still overlap, so they read as meshing.
+2. **What happens in the nip:** the crush rule (`CRUNCH_S`, `CRUNCH_APART`, the moving-pieces KO) knocks you out as you're squeezed, and you fall into the void below: note 272's deeper void takes you and resets the room.
+3. **The route keeps its flings:** the moves over, under and over are re-measured after the gears move (lint).
+4. **A probe:** a limp body set in each top V is carried into the nip, out underneath, knocked out, and taken by the void. It never rests in the V or ends inside a gear (note 277).
+
+**State:** noted (not started).
