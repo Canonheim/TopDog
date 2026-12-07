@@ -1063,4 +1063,14 @@ Open wheels without a rim (the turnstiles, a2's mill wheel, a10's vane) have no 
 4. **The audit, everywhere there's a wheel:** every `A.wheel`, every `roller`, the spin movers' own shapes (a5's gears, any cog or drum built by hand), against the rule "no closed pocket a body can be pushed into". This goes with note 261's spinner audit.
 5. **A probe:** a body pressed between two meshing summit gears ends knocked out and outside both wheels, never inside a rim.
 
+**Parker, with a second picture (stuck inside the second gear, turning with it):**
+
+![277 b](shots/277_wheels_pockets_2.webp)
+
+> "yea see this? this can't happen. We dont want any place you can get infinitely stuck like this"
+
+So the rule is wider than wheels: **no place on the mountain where a climber can end up stuck for good.**
+6. **A pocket sweep** (`tools/peak/sweeps.py`, a new `POCKET` row beside ZFIGHT and FLOAT): every closed space inside a solid's or a mover's shapes (between spokes, inside a rim, in a cage, behind bars, in a slot between two pieces) big enough to hold a climber's piece (about 0.25 m) but with no way out wider than a body (about 0.6 m) is a hit. Run over every area. Each hit is closed off (filled solid, like the wheels) or opened up.
+7. **The game's own safety net:** if a climber is held inside a moving piece's outline (inside a wheel's circle, or pinned by the same mover) for more than about 2 s, they're knocked out and dropped clear, the way a crush is. So any pocket the sweep misses can't trap anyone for good.
+
 **State:** noted (not started).
