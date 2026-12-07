@@ -1273,3 +1273,23 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 4. **A probe:** limp bodies dropped onto the saddle at five points between the tower and the gym all end on a10's balloon side, none at rest on the summit.
 
 **State:** noted (not started).
+
+## 288. The trophy tower (11.8): the trophies don't fall: two of the three fall lines land on the case-top holds
+
+![288](shots/288_tower_falls_caught.png)
+
+> "the falling trophies are not falling, 2 of the fall chanels are being caught right here"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py` 11.8), the falls drop from three columns at x -407.5, -406.0 and -404.5 (`A.spawner("rock", ...)` on the written rhythm). The case-top holds between the alcoves are placed by interpolating a line from one alcove to the next: two holds per crossing, each 0.9 m wide. That puts them all over the shaft's middle, including right under the falls. The first crossing's top holds sit under the west and east fall lines (the circled ones), so those falls land on a hold and stop there, and nothing comes down below them. Only the middle line falls clear.
+
+**Plan:**
+1. **Three clear fall lanes:** the shaft (x -410 .. -402) gets three lanes about 0.8 m wide that nothing stands in, top to bottom: no hold, no roof, no case:
+   - west at x about -407.8;
+   - middle at -406.0;
+   - east at -404.2.
+2. **The holds between the lanes, not in them:** the case-top holds placed in the two gaps between lanes (about x -406.9 and -405.1, 0.6 m wide), at the heights each crossing needs. The alcoves stay against the walls, outside the lanes. Crossing still means stepping through a lane between waves (the point of the room).
+3. **Falls that land on something still leave:** a fall that comes to rest anywhere but the floor's heap breaks up into a few pieces and is gone within about 1 s (no pile-ups on a hold).
+4. **Lint and the probe:** the route's reaches re-measured with the new hold places; a probe runs a minute of the rhythm and checks every fall reaches the shaft's floor, and nothing stands in a lane.
+5. **The art later:** cups, medals and belts instead of rocks (the spawner's own kinds, as the library's books were).
+
+**State:** noted (not started).
