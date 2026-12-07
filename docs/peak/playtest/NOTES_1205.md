@@ -1164,3 +1164,19 @@ The ladder up to floor 3 stands on it at x -346.2, rungs from 1017.6 to 1022.1 (
 3. **The new move:** from the last heavy bag (x -351), fling east to the ladder's hanging foot (x -346.2, about 1020.6). A miss drops onto floor 1's breakable boards (note 280). The lint re-measures the fling.
 
 **State:** noted (not started).
+
+## 282. The gym's floor 2 (11.5): the west walkway gone too, so floor 2 is only the bags
+
+![282](shots/282_gym_floor2_west_gone.webp)
+
+> "remove this walkway too"
+
+**What's going on:** floor 2's west walkway (`tools/peak/areas/a11.py` 11.5) runs from x -368.2 to the rotten board at the bay (-362 .. -360), at 1017. The route comes up the climbing rope by the west wall (x -369.0, from its beam at about 1018.5), steps onto the walkway, and swings off it to the first heavy bag (x -365).
+
+**Plan:**
+1. **Out of the play space:** the west walkway and its rotten board. With note 281, floor 2 is gone from the play space entirely: the three heavy bags hang over the open room between floor 1 and floor 3.
+2. **In the background only:** its snapped joist ends in the west wall and a hanging board or two, never held.
+3. **The new move:** up the climbing rope to near its beam, swing, and fling east to the first bag. Then bag to bag, and from the last bag to the ladder's hanging foot (note 281). A miss anywhere drops to floor 1's breakable boards (note 280) or through the bay onto the face.
+4. **The rope's beam** (the short ledge by the west wall) stays as what the rope hangs from. Not a floor to stand on: lined slick on top, or held only as the rope's anchor. Lint re-measures the rope-to-bag fling.
+
+**State:** noted (not started).
