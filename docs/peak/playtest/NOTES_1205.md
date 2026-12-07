@@ -972,3 +972,18 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
    - note 271's line.
 
 **State:** noted (not started).
+
+## 273. The summit's breaker (11.2): left is open, right is closed
+
+![273](shots/273_summit_breaker_sides.png)
+
+> "make it so the lever left is open, and right is closed"
+
+**What's going on:** the breaker is `A.lever("breaker", (-359.1, FLOOR), "puerta", length=1.3, rest=12.0, pull=-12.0, ...)` (`tools/peak/areas/a11.py`, 11.2). A lever's angles count counter-clockwise from upright, so + leans west (left). It rests leaning left (12 degrees), the door shut, and is drawn over to the right (-12) to open the door. That's backwards from what Parker wants.
+
+**Plan:**
+1. Swap the sides: `rest=-12.0` (leaning right: closed, the door down) and `pull=12.0` (drawn over to the left: open, the door runs up).
+2. Check the hand still takes the grip at its top from the platform side.
+3. Note 272's reset springs it back to the right (closed).
+
+**State:** noted (not started).
