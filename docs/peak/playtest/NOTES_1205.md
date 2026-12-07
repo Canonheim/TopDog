@@ -1312,3 +1312,20 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 4. **The probe:** a hand on the rim tolls it once; the clapper's lowest point stays above the bell's lip.
 
 **State:** noted (not started).
+
+## 290. The great falls (the well's cap, about 495 m): the ride jumps for a moment on the way down
+
+> "Falling down the main waterfal, there is some weird part that you teleport for a sec, i see why, it is to avoid the swinging things right?"
+
+**What's going on:** yes, mostly. At the foot of the falls' shaft, where the column comes through the well's cap (y 494 .. 498) into 5.11's room, a pipe zone straightens every rider (`tools/peak/areas/st.py` line 210: `{"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-298.8, 492.6], "vel": [0.0, -16.0]}`).
+- **Why it's there** (the drop probes and the watch, 11-19): riders bounced off the slick throat's sides and left it sideways, landing on censer 2's chain or the banner beam over the well. The pipe puts every rider in the middle of the clear band, falling straight down at 16 m/s, past 5.11's two swinging censers. Those also let a fast rider pass straight through them (the `through` ride zone, st.py line 119).
+- **Why it looks like a teleport:** since notes 159 and 202 (11-28), every pipe takes about a second with an animation (`stages/peak/peak_zones.gd` `PIPE_TIMES`: the waterworks' swirl round the eye, drawn down, a beat gone, then out). That was made for the waterworks' whirlpool. Here it means a fast rider stops dead in the throat, swirls, vanishes for a beat and pops out 4 m lower.
+
+**Plan:**
+1. **No pipe in the falls:** replace it with a funnel that never stops you, a ride zone key (`"funnel": {"x": -298.8, "v": -16.0}`) in the throat's last 3 m:
+   - it eases a rider's sideways speed to nothing and their x to the column's middle over those 3 m;
+   - it sets them falling at 16 m/s, all while they keep moving, seen the whole way.
+2. **The censers' pass-through stays,** so a rider coming down the middle can't land on a bowl or a chain.
+3. **The probe** (as 11-19's): twenty limp riders dropped down the shaft from different sides all leave the throat in the clear band, none rests on a censer, chain or beam, and none is ever taken by a pipe. The ride stays one unbroken fall (note 241's fall distance at the water is unchanged: it's a ride).
+
+**State:** noted (not started).
