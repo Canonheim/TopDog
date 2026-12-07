@@ -1180,3 +1180,23 @@ The ladder up to floor 3 stands on it at x -346.2, rungs from 1017.6 to 1022.1 (
 4. **The rope's beam** (the short ledge by the west wall) stays as what the rope hangs from. Not a floor to stand on: lined slick on top, or held only as the rope's anchor. Lint re-measures the rope-to-bag fling.
 
 **State:** noted (not started).
+
+## 283. The gym (11.5): the undersides of floor 3 and the roof can't be held
+
+![283](shots/283_gym_undersides.webp)
+
+> "make the undersides of these walkways not grabable"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py`):
+- **Floor 3** (1022) is held `wood` ledges, 0.5 m thick.
+- **The gym's roof**, the stadium's floor (1032), is held `stone`, 0.6 m thick.
+
+Every face of a held solid grips, so a climber can hang from their undersides and go hand over hand along the ceiling: past the heavy bags under floor 3 and past the fixed rings under the roof (the boxed strips in the picture). That skips the bags and the rings.
+
+**Plan:**
+1. **Each of those floors in two layers:** a thin held top (about 0.15 m: the walking surface and the lip a hand can still catch at the edge, as the pits' rule, note 52) over a slick body (`wet`) making up the rest, so the underside and the lower part of each end can't be held. Done through a small helper in a11.py (a floor with a slick belly), used for floor 3 (both halves; the joist over the bay keeps its grip, it's a hold of the route), and for the roof's underside inside the hall (x -371 .. -344.5).
+2. **The rings and the ladder stay held:** the rings' brackets and the hanging ladder are their own pieces.
+3. **The other gym floors:** floor 1's breakable boards (note 280) have nothing under them but the stilts; their undersides follow the same rule.
+4. **The probe:** a hand reaching up to each underside finds no grip; a hand at each floor's lip still holds.
+
+**State:** noted (not started).
