@@ -78,7 +78,7 @@ In short:
 | COURSE-a4 | `a4.py`, `a4_dress.py` | 226 (the caps' collision to their shape), 227 (the button's placing, the wind 10 s), 229 (stalks into the ground, boulders tilted), 230 (both sides of the root knot held), 231 (the bug on the terrace, "Start the party"), 232 (the pit root solid), 233 (the 4.8 roots solid not grabbable, the outer two vines only), 235 (4.9's walls natural; the vines stay), 237 (which caps tire), 238 (eyes to hit under 4.9's dome, its background's art pass), 239 (`jardin_far_ledge` out, a4_dress line 661) |
 | COURSE-a5 | `a5.py`, `a5_dress.py` | 240 (`banner_chain_1` out, line 86), 242 and 243 (the slabs' placing), 244 (5.3's stray rings off the pug faces), 246 (the lever; `templo_grease_trough`, `templo_offering_niche` out), 248, 249 (`templo_axle_cheeks` out), 250 (the tail chain out), 251 (the tail ledge out; the serpent's tail solid), 252 (the frog's nook art pass), 253 (the snake faces out ×3; the fang drips out, line 633), 254 (the head and its ledge lower; the 1.05 m gap closed), 256 (whatever the probe finds in the course), 257 (the phantom blocks' art pass), 258 (5.10's knobs and cracked pegs out; a 7th breakable slab, -314.4 to -312.5), 259 (the z-fight at about x -309), 260 (the great chain bosses solid and grabbable, a5_dress lines 705-706) |
 | COURSE-a6 | `a6.py`, `a6_dress.py` | 261 (the wheels' bolted arms still), 262 (the nozzle's jet), 263 (the bellows wired), 264 (the stepping bellows' bodies), 265 (the great anvils' bed and feet solid), 266 (the dynamite heap), 267 (the vent in the east wall), 268 (the flap in the play plane), and a6's never-built list (below) |
-| COURSE-a7 | `a7.py`, `a7_dress.py` | 269 (the remake of a7's shapes: a design sheet for Parker's OK first, then natural outlines with the route kept, then the rock models rebuilt over them); the same silhouette check on a8's rock and a9 to a11 |
+| COURSE-a7 | `a7.py`, `a7_dress.py` | 269 and 270: **the a7 remake** (step 4b below): new geometry and a new look, keeping only the area's general ideas; the same silhouette check on a8's rock and a9 to a11 |
 | COURSE-all | `aN.py` with vines | 234 (every old straight vine to the new look), after CODE-THINGS lands it |
 
 Each area: run it, lint, the sweeps, the area's battery parts, then frames for the reviewer at the cameras the notes name.
@@ -95,7 +95,7 @@ Each area: run it, lint, the sweeps, the area's battery parts, then frames for t
 | `forja_dynamite_pile` | 266 |
 | `forja_gust_vent` (louvres that swing) | 267 |
 | `bellows_great` in parts (boards, folds, head) | 263 |
-| a7's rock stems rebuilt over the new natural outlines (after the design sheet is approved) | 269 |
+| a7's whole set, new: the rock bodies, ledges, caves, plants, nests and props of the remake (step 4b), one maker per model | 269 |
 | the spinners split into turning and still parts: `forja_cam_wheel`, `forja_steam_wheel`, `forja_lift_wheel`, `forja_rake_wheel`, then every spinner the audit finds | 261 |
 
 Models land before their area thread wires them; until then, the thread leaves a clear placeholder slot.
@@ -105,6 +105,47 @@ Models land before their area thread wires them; until then, the thread leaves a
 - **245, the big one:** every area judged again with the zoomed-out camera and the stick look-around, not only the fixed cameras. Area by area, after its course thread; the frames come from the look-around's limits, left, right, up, down and zoomed out.
 - **The rest:** 238 (4.9's background), 252 (the frog's nook), 257 (the phantom blocks), 225 (the crystal garden).
 
+### 4b. The a7 remake: Los Riscos del Viento made beautiful (notes 269, 270)
+
+Parker, 12-06: "remember that art can change geometry, that is totally fine and expected and should happen. General
+game shape will stay the same anyway. Also the art can completely rework this area's look, only the general ideas need
+to stay. We have gotten way better at art since the time we did the test in this area, so disregard it and do what we
+can to make this place beautiful."
+
+**The brief:**
+- **Disregard the old pass:** the 12-03 to 12-05 pass (W1 to W7, the RISCOS rules' fits and scores) and the 11-13 block-out it sat on are not the base. Start from a design sheet, the way the later areas were made (`islands-from-scratch-rule`: design sheet first).
+- **What stays:**
+  - the general game shape: the climb's beats in order and roughly where they are;
+  - the general ideas:
+    - wind-scoured chalk and flint sea-cliff towers over the void;
+    - El Balcon's catch from the chimney;
+    - the east face;
+    - La Torre with its alcoves, window, stair tunnel and chimney;
+    - La Cornisa's gust with its flags and socks;
+    - the arch and the gully;
+    - the needles and the horn;
+    - the vultures, nests and dead wood;
+    - the cableway's station and bull wheel at the top, handing over to a8.
+- **What changes, freely:**
+  - every outline and every solid (`A.solid`, `A.wall`, `A.ledge`, the tower's `sbox` holes);
+  - every model;
+  - the palette within the house look;
+  - the dressing.
+  - Geometry follows the art. The reach and move distances are kept close enough that the route still plays as the same climb.
+- **The bar:** as good as the best of a4 and a5, and better where we can now.
+  - Natural rock: no straight rock edge longer than about 1.5 m, no right angles, no box holes. Silhouettes of leaning, tapering, fractured towers, buttresses, cracks, overhangs, ragged caves and broken lips.
+  - Built things (station, scaffold, deck, fence) can stay straight.
+  - Judged from the fixed cameras **and** the zoomed-out view and the look-around (note 245).
+
+**The steps:**
+1. **The design sheet** (the Director): every a7 camera and the three wides drawn new, with the route's holds marked. The reviewer checks it against a4 and a5 before any building.
+2. **The geometry** (COURSE-a7): a7.py's outlines redrawn to the sheet, the route's moves re-checked (lint, `--peakrules`, the challenge probes, the reach tiers). Note 270's streamers come with CODE-ZONES' fix.
+3. **The models** (makers, one per model, the reviewer at 8.5): the whole set over the new outlines. The old `riscos_*` stems are replaced, not patched; any worth keeping (the dead tree, the bull wheel) stay only if the reviewer passes them against the new sheet.
+4. **The dressing** (a7_dress.py): placed new to the sheet; nothing floats; the flags fixed (note 270).
+5. **The scenes to 9:** frames rounds at every camera, the wides and the look-around, until every scene is at 9 or better.
+
+**The areas after it:** a8's rock and a9 to a11 get the same silhouette check during step 0. What it finds becomes notes, for Parker to pick the same way.
+
 ### 5. Last: checks, then the build on Parker's word
 
 - The full lint.
@@ -112,7 +153,7 @@ Models land before their area thread wires them; until then, the thread leaves a
 - All the probes above.
 - The two sweeps at 0 new.
 - A frames sheet of every note's spot for Parker.
-- Then 0.3.168, on his word, pushed with Top Dog.
+- Then 0.3.169, on his word, pushed with Top Dog.
 
 ## Never built: a6 (from `a6_dress.py` lines 229-252, checked 12-05)
 
@@ -153,4 +194,3 @@ Models land before their area thread wires them; until then, the thread leaves a
 - **251:** the serpent's solid tail: the shape, once the tail ledge is gone (a design picture first).
 - **245:** whether the look-around art pass covers every area now, or only the areas he's played (a0 to a6).
 - **The never-built lists:** which items to build (after step 0).
-- **269:** the a7 design sheet (the new natural outlines over today's) before any a7 building.

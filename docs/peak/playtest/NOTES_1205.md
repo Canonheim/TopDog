@@ -897,7 +897,9 @@ Pictures: `docs/peak/quality/riscos/W1_SHEET.jpg` (before the art pass) and `W7_
 The rock models are fitted to those outlines, so however much detail goes into their faces, the silhouettes stay rectangles: towers, steps and windows read as boxes. The reviewer judged the faces at fixed cameras; the silhouette was never the bar. a4's and a5's outlines, by contrast, were drawn as natural shapes from the start.
 
 **Plan (a remake of a7's shapes, then its art):**
-1. **A design sheet first, for Parker's OK.** Every a7 camera with the new natural outline drawn over today's, before anything is built:
+**Parker's direction (12-06):** "remember that art can change geometry, that is totally fine and expected and should happen. General game shape will stay the same anyway. Also the art can completely rework this area's look, only the general ideas need to stay. We have gotten way better at art since the time we did the test in this area, so disregard it and do what we can to make this place beautiful." So the plan below is now a full remake, run as step 4b of `CHANGE_PASS_1205.md`. The design sheet is checked by the reviewer, not held for Parker.
+
+1. **A design sheet first.** Every a7 camera with the new natural outline drawn over today's, before anything is built:
    - La Torre as a real sea-stack style rock tower: leaning, tapering, fractured into stacked blocks with bulges, notches and overhangs, its alcoves and windows as ragged caves, the shaft and chimney as a natural crack;
    - the east face as broken rock with corners, buttresses and cracks;
    - El Balcon as a shelf with a broken, sagging lip;
