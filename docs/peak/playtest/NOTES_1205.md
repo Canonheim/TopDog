@@ -987,3 +987,26 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 3. Note 272's reset springs it back to the right (closed).
 
 **State:** noted (not started).
+
+## 274. The summit's machine room door (11.2): a double door that swings open towards you, with windows
+
+![274](shots/274_summit_door.png)
+
+Parker's reference (a swinging double door: two leaves, a window high in each, metal kick plates below): ![274 reference](shots/274_summit_door_reference.png)
+
+> "I want this door to be a double door that opens by swinging out towards you. It does not hit you or anything. But I want it to swing open, one door going to the back of the play space, one to the front, so you can then go through. The door would obstruct the vision of you a little, that is fine, it should have a window on it that you can see yourself through like the one pictured, though window a little bigger"
+
+**What's going on:** the block-out's door (`tools/peak/areas/a11.py` 11.2, mover `puerta`) is one iron slab, 1.0 x 3.2 m, at x -362 in the middle of the wall. The breaker's path motion slides it straight up 3.3 m into a slot in the rock (`"pts": [[-362.0, 965.6], [-362.0, 968.9]]`), and 40 s later it drops back (the `"timer"`). It reads as a portcullis, not a door.
+
+**Plan:**
+1. **Two leaves across the doorway's depth:** hinged on upright pins at the doorway's platform-side face (x -360): one at the front edge of the play space (z +1.2), one at the back (z -1.2), each 1.2 m wide and about 3.2 m tall. Shut, they meet in the middle (z 0) and fill the doorway; from the camera that reads as the door seen edge-on in its frame.
+2. **They swing out towards you:** pull the breaker and both turn 90 degrees about their pins, east, over about 0.8 s. The front leaf ends up standing face-on in front of the play space, the back leaf face-on behind it, the doorway clear between them. When the light's time is up (and on note 272's reset) they swing back shut, with a bang.
+3. **They never hit you:** the leaves are drawn only. What blocks the doorway while shut is one plain collider in the doorway, there only while the door is shut (the mover's own shape, put home or away as now; it no longer has to be seen sliding up). Swinging leaves don't push or knock anyone.
+4. **Windows you can see yourself through:** each leaf has a window high up, bigger than the reference's (about 0.6 x 0.9 m on a 1.2 m leaf), glazed with a see-through pane, a dark rubber frame, and a scuffed metal kick plate below. The front leaf hides you a little as you pass behind it; through its window you see yourself.
+5. **Room for them:** opened, the leaves stand over the platform from x -360 to -358.8, where the breaker is now (-359.1). The breaker moves east, to about -357.4, clear of the front leaf.
+6. **Engine:** a follower how that turns a deco about its upright pin by the door mover's progress (0 shut .. 1 open), so the leaves follow the breaker, the timer and the reset (`peak_things.gd`'s followers, beside `turn` and `pump`).
+7. **Model:** `cumbre_station_door_leaf`, one maker, the reviewer at 8.5 (a block-out stand-in until then: a pale panel with the window cut through and a dark frame).
+8. **Note 271's doorway pipe** covers only the room's side of the leaves (x -364 .. -360.2).
+9. **The probe:** shut, the doorway blocks and the leaves are across it; pulled, the collider is gone and the leaves stand at 90 degrees, front one at z about +1.2; time up, all back.
+
+**State:** noted (not started).
