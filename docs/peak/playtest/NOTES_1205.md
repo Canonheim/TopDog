@@ -936,3 +936,17 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 4. **Frames** at each a7 flag in a gust and in the lull. Part of note 269's "not finished": a7's whole pass is judged again after the remake.
 
 **State:** noted (not started).
+
+## 271. The summit's machine room door (11.2, about 965 m): the spot in front of the door spits you out; only behind the door should
+
+![271](shots/271_summit_door_spit.png)
+
+> "ok notes mode. For some reason right here is teleporting me back out of the room. Make it so that only behind the door is what teleports you out"
+
+**What's going on:** the block-out (5d6e59a9, `tools/peak/areas/a11.py`, section 11.2) has three void pipes that spit you onto the platform. One of them covers the doorway through the wall: `rect [-364.0, 963.5, -360.0, 967.2]`, on while the door is down (`"while": {"mover": "puerta", "home": True}`). It was meant to catch someone standing in the doorway when the door drops, but it covers the whole wall's thickness, x -364 to -360. The steel door stands in the middle of that, at x -362.5 .. -361.5, so the 1.5 m on the platform's side of the door (x -361.5 .. -360, where the arrow points, between the door and the breaker) is inside it too. Walk up to the shut door and it takes you and spits you back out.
+
+**Plan:**
+1. The doorway pipe covers only the room's side of the door: `rect [-364.0, 963.5, -362.5, 967.2]`. The room's own pipe (x -407 .. -364) stays.
+2. A probe line: a body standing at x -361.0 in front of the shut door is not taken; one at x -363.0 behind it is.
+
+**State:** noted (not started).
