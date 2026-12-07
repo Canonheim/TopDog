@@ -1143,3 +1143,24 @@ Out of the door, the ticket booth's landing (x -344.5 .. -335.2, `plank`) is hel
 4. **Lint:** the route's reaches along floor 1 are unchanged. A probe: each board drops 3 s after a body lands and comes back.
 
 **State:** noted (not started).
+
+## 281. The gym's floor 2 (11.5, about 1017 m): the east floor and the ladder's foot gone from the play space
+
+![281](shots/281_gym_floor2_east_gone.webp)
+
+> "remove this floor and this much of the ladder, it can be broken off in the background, but remove the play space part here"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py` 11.5), floor 2 east of the bay is:
+- a rotten board (x -356 .. -354);
+- the held floor from -354 to the east wall (-344.5), at 1017.
+
+The ladder up to floor 3 stands on it at x -346.2, rungs from 1017.6 to 1022.1 (`F2 + 0.6 + 0.75 i`, seven rungs). The route swings the three heavy bags east and drops onto that floor to reach the ladder.
+
+**Plan:**
+1. **Out of the play space:** floor 2's east floor and its rotten board, and the ladder's lower half: the rungs under about 1019.8 (the boxed part in the picture), leaving the top three (about 1020.6, 1021.35, 1022.1) hanging from floor 3.
+2. **In the background only:** what's left is drawn behind the climb, never held:
+   - the floor's snapped joist ends in the east wall, a few boards hanging;
+   - the ladder's broken-off rails.
+3. **The new move:** from the last heavy bag (x -351), fling east to the ladder's hanging foot (x -346.2, about 1020.6). A miss drops onto floor 1's breakable boards (note 280). The lint re-measures the fling.
+
+**State:** noted (not started).
