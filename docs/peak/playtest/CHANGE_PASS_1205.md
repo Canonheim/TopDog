@@ -48,6 +48,40 @@ In short:
    - **Then Parker picks** which of them to build. Some were wishes for later, and some may no longer suit the area.
 2. **The floating sweep** (`tools/peak/sweeps.py` `sweep_float`) and **the z-fight sweep** over every area. The lists go into `docs/peak/quality/SWEEPS.md`. They're the base line the art passes are checked against (notes 245, 259).
 
+### 0b. The summit block-out, early, for Parker to test (COURSE-a11)
+
+Parker, 12-07: "Have we added the basic testing geometry of the rework to the summit? I need to test it out before we do
+the art pass." It hasn't been built. The summit redesign was agreed on 11-28 and waited for his word. The drawing is
+`docs/peak/playtest/design/summit_gym/SUMMIT_SLIM.png`, made by `tools/peak/make_summit_gym_layout.py slim` and
+`tools/peak/summit_slim.py`.
+
+**The block-out, in `a11.py`:** plain playable shapes in the house's block-out tones, no new models. Laid out to the drawing:
+1. the gondola station in place of the tea house (passengers' hall, dead gondolas, the dead cable down to a8);
+2. the machine room over the void:
+   - a breaker on the platform opens a steel door, and the light holds for a tuned time;
+   - the route: bull wheel, gear train (over, under, over), two counterweights, gallery, service trolley, maintenance hallway;
+   - falling in, or being inside when the light dies, spits you out of the door;
+3. the broken lift (background) and its middle landing at the passengers' door (east face, 980 m);
+4. the fallen sign's letters as the flings, then the 14 m fling;
+5. the three turnstiles in the wrecked entrance ramp and the ticket booth;
+6. El Gimnasio de los Campeones on stilts over the east face:
+   - weights and heavy bags;
+   - the practice ring as a launch pad on floor 3's west;
+   - fixed iron rings, a hanging ladder;
+   - the broken bay through every floor onto the open face;
+7. the stadium on top: ring, stands, tunnel, west gate;
+8. the broken rope bridge's 20 m fling;
+9. the trophy tower: falling cups and medals down the shaft, seven safe alcoves;
+10. the announcer's perch and bell;
+11. the winners' stand (podium, belt on first);
+12. then the cable to the frogs' oasis and their slide, all 34 m east (the peak 132 m wide at its foot).
+
+**Checks:** lint (fling tiers by speed), `--peakrules`, the challenge probes, a route probe from the gate to the belt,
+and frames of each beat. Then a build for Parker to play.
+
+**Order:** this runs first, alongside step 0, so the summit is in Parker's hands while the rest of the pass goes on. **The
+summit's art pass waits for his test notes.** Those notes come back through notes mode and join this pass.
+
 ### 1. The code threads (engine, files by owner)
 
 | Thread | Files | Notes |
@@ -78,6 +112,7 @@ In short:
 | COURSE-a4 | `a4.py`, `a4_dress.py` | 226 (the caps' collision to their shape), 227 (the button's placing, the wind 10 s), 229 (stalks into the ground, boulders tilted), 230 (both sides of the root knot held), 231 (the bug on the terrace, "Start the party"), 232 (the pit root solid), 233 (the 4.8 roots solid not grabbable, the outer two vines only), 235 (4.9's walls natural; the vines stay), 237 (which caps tire), 238 (eyes to hit under 4.9's dome, its background's art pass), 239 (`jardin_far_ledge` out, a4_dress line 661) |
 | COURSE-a5 | `a5.py`, `a5_dress.py` | 240 (`banner_chain_1` out, line 86), 242 and 243 (the slabs' placing), 244 (5.3's stray rings off the pug faces), 246 (the lever; `templo_grease_trough`, `templo_offering_niche` out), 248, 249 (`templo_axle_cheeks` out), 250 (the tail chain out), 251 (the tail ledge out; the serpent's tail solid), 252 (the frog's nook art pass), 253 (the snake faces out ×3; the fang drips out, line 633), 254 (the head and its ledge lower; the 1.05 m gap closed), 256 (whatever the probe finds in the course), 257 (the phantom blocks' art pass), 258 (5.10's knobs and cracked pegs out; a 7th breakable slab, -314.4 to -312.5), 259 (the z-fight at about x -309), 260 (the great chain bosses solid and grabbable, a5_dress lines 705-706) |
 | COURSE-a6 | `a6.py`, `a6_dress.py` | 261 (the wheels' bolted arms still), 262 (the nozzle's jet), 263 (the bellows wired), 264 (the stepping bellows' bodies), 265 (the great anvils' bed and feet solid), 266 (the dynamite heap), 267 (the vent in the east wall), 268 (the flap in the play plane), and a6's never-built list (below) |
+| COURSE-a11 | `a11.py`, `a11_dress.py` | the summit block-out (step 0b), then its art pass after Parker's test |
 | COURSE-a7 | `a7.py`, `a7_dress.py` | 269 and 270: **the a7 remake** (step 4b below): new geometry and a new look, keeping only the area's general ideas; the same silhouette check on a8's rock and a9 to a11 |
 | COURSE-all | `aN.py` with vines | 234 (every old straight vine to the new look), after CODE-THINGS lands it |
 
@@ -194,3 +229,4 @@ can to make this place beautiful."
 - **251:** the serpent's solid tail: the shape, once the tail ledge is gone (a design picture first).
 - **245:** whether the look-around art pass covers every area now, or only the areas he's played (a0 to a6).
 - **The never-built lists:** which items to build (after step 0).
+- **The summit:** his test of the block-out (step 0b) before its art pass; how long the machine room's light holds is tuned in his play.
