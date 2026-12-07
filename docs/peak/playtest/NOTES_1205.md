@@ -1257,3 +1257,19 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 5. **A probe:** a climber holding a still bag with one hand, the stick held hard to one side for 3 s: the body's centre moves less than about 0.3 m. From a pump, the swing still grows.
 
 **State:** noted (not started).
+
+## 287. The summit's saddle meets the gym's west wall (about 1011 m): stuck there for good
+
+![287](shots/287_saddle_gym_corner.webp)
+
+> "you get stuck forever here"
+
+**What's going on:** the slim mountain's saddle (`tools/peak/areas/a11.py`, `FACE` and `TOP`) comes down from the tower's foot (-386, 1015.5) to the face's top corner at (-372, 1011.0), and the east face falls away from there. The gym's west wall (x -372.2 .. -371) starts at 1011.2, right on that corner. So the slick slope runs down into the foot of a wall with no gap under it: a V where the slope meets the wall. A climber sliding down the saddle (a miss off the bridge, or anyone sent this way) comes to rest in the V and can't get out. The 11-28 drawing has the falls slide on under the gym and down the open face.
+
+**Plan:**
+1. **A gap under the gym:** the face's top corner comes down from 1011.0 to about 1008.5 (the saddle a little steeper from the tower's foot, about 27 degrees). The gym's west wall and floor 1 then stand 2.5 m or more over the rock at their west end. A slider goes on under the hall, between its stilts, and down the open east face to the balloon (a10), as every miss outside does.
+2. **The stilts** lengthen to the new face (`face_y`). None stand where a slider passes at the west end, or their feet are drawn behind (ghost) as now.
+3. **No other V on the saddle:** the tower's base on its slope (x -411 .. -401) gets the same check. A body sliding off the tower's east side must carry on east, not rest against the base. Note 277's pocket sweep catches any like it.
+4. **A probe:** limp bodies dropped onto the saddle at five points between the tower and the gym all end on a10's balloon side, none at rest on the summit.
+
+**State:** noted (not started).
