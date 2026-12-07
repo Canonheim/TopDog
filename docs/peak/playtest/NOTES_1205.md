@@ -1200,3 +1200,18 @@ Every face of a held solid grips, so a climber can hang from their undersides an
 4. **The probe:** a hand reaching up to each underside finds no grip; a hand at each floor's lip still holds.
 
 **State:** noted (not started).
+
+## 284. The gym's hanging ladder (11.5, about 1031 m): its top rung blocks the hatch
+
+![284](shots/284_gym_hatch_rung.webp)
+
+> "remove the top rung of this ladder as it is impassable right now"
+
+**What's going on:** the ladder hanging from the hatch (`tools/peak/areas/a11.py` 11.5, `HANG_X = -346.4`, `RUNGS_G = [1027.4 .. 1031.4]`) has its top rung at 1031.4. That's level with the underside of the roof (the stadium's floor, 1031.4 .. 1032), right in the hatch: a 1.6 m gap, x -347.2 .. -345.6. The rung is a solid bar across the opening, so nobody can climb up through it.
+
+**Plan:**
+1. Drop the top rung: `RUNGS_G` ends at 1030.6. The ladder's rails stop at the roof's underside, so nothing stands across the hatch.
+2. Check the hatch is wide enough for the body to pass with a hand on the roof's lip (widen it to about 2.0 m if the probe says not).
+3. The lint re-measures the last rung to the stadium's floor (1030.6 to 1032: a reach of about 1.6 m); the probe climbs a body through.
+
+**State:** noted (not started).
