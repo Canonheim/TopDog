@@ -1123,3 +1123,23 @@ At the top of each meeting point both rims turn into the nip (gear 2 turns clock
    - cross with time left: the same.
 
 **State:** noted (not started).
+
+## 280. The gym's floor 1 (11.5, about 1012 m): all of the east floor breakable
+
+![280](shots/280_gym_floor_breakable.webp)
+
+> "make all this floor breakable"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py` 11.5), floor 1 east of the broken bay is two pieces:
+- a 2 m rotten board beside the bay (x -356 .. -354, `plank` with `hold=STEP`: it goes 3 s after you land, back in 12 s);
+- the held floor from -354 to the east wall (x -344.5, `wood`, solid for good).
+
+Out of the door, the ticket booth's landing (x -344.5 .. -335.2, `plank`) is held too. The circle takes in all of it: floor 1 east of the bay and on out under the door onto the landing.
+
+**Plan:**
+1. **Breakable boards:** floor 1 from the bay (x -356) to the east wall, and on out across the landing, laid as boards about 1.8 m long. Each board breaks on its own 3 s after something lands on it (the rotten boards' `STEP`, `crumble`, back in 12 s), dropping its pieces down through the stilts onto the face, as a5's breakable tiles do (with their own break piece, not a box: `peak_things.gd` `CHUNK_BY_SKIN`).
+2. **What it means for the route:** you come up the booth's ladder onto the landing, then in at the door and west along floor 1 to the bar over the bay. With every board breakable, it's a run: stop on a board for 3 s and you're through it, onto the open face and down to the balloon (a10). The ladder's top keeps its hand holds, so you can wait on the ladder.
+3. **Whether the landing breaks too:** the circle runs out past the wall onto it, so it's in by default. If Parker would rather the landing by the booth stay a safe place to stand, it stays held. A question at the fix pass.
+4. **Lint:** the route's reaches along floor 1 are unchanged. A probe: each board drops 3 s after a body lands and comes back.
+
+**State:** noted (not started).
