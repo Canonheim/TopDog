@@ -1215,3 +1215,24 @@ Every face of a held solid grips, so a climber can hang from their undersides an
 3. The lint re-measures the last rung to the stadium's floor (1030.6 to 1032: a reach of about 1.6 m); the probe climbs a body through.
 
 **State:** noted (not started).
+
+## 285. The gym's floor 1 (11.5): the big barbell over the bay goes; weights in the background instead
+
+![285](shots/285_gym_barbell_gone.webp)
+
+> "remove this thing entirely, we can have some like dumbels and barbells in the background but remove this big ol thing"
+
+**What's going on:** the block-out's barbell (`tools/peak/areas/a11.py` 11.5) spans the broken bay at `BAR = 1013.8`, x -362 .. -354:
+- the bar (`A.beam`, iron, held);
+- two plates (`A.hold`, r 0.7);
+- their rack's uprights (ghost).
+
+The route crosses the bay hand over hand along it.
+
+**Plan:**
+1. **Out entirely:** the bar, its plates and its uprights.
+2. **The bay's crossing without it:** the bay is 4 m (x -360 .. -356) with a 2 m rotten board each side, and floor 1 east of it all breakable (note 280). It becomes a run and a fling: across the breaking boards and over the gap to the west floor (about 5 to 6 m, F2), with the lint re-measuring it. If it's too much, a plain beam end or a broken joist stub at the bay's edge gives a hold. A question for after the next play.
+3. **The background:** a rack of dumbbells and a couple of barbells on the back wall (x about -368 .. -364 and -352 .. -348), a bench, a plate tree. Drawn only (`ghost` / decos behind the climb), never held. Block-out shapes now, kit models with the art.
+4. **The two weight blocks on the floor** (x -366.5, -364.5, the orange crates) stay as the low obstacles they are, unless Parker says otherwise.
+
+**State:** noted (not started).
