@@ -1293,3 +1293,22 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 5. **The art later:** cups, medals and belts instead of rocks (the spawner's own kinds, as the library's books were).
 
 **State:** noted (not started).
+
+## 289. The announcer's bell (11.9, about 1063 m): no cord, and a shorter clapper
+
+![289](shots/289_bell_cord.png)
+
+> "remove the rope on the bell and make the dongle on the bell a little shorter"
+
+**What's going on:** in the block-out (`tools/peak/areas/a11.py` 11.9):
+- **The bell** is the old summit bell (`cumbre_bell`) on a still mover, `campana`, drawn at 0.75 scale.
+- **The cord:** a short rope, `bell_cord`, hangs from its mouth with the old toll handle. Its def names the bell (`"bell": "cumbre_bell"`), and that's what makes the engine swing the bell and hang a clapper in it (`stages/peak/peak_things.gd` about line 2461: the bell follows the rope's swing, the clapper strikes and it tolls).
+- **The clapper** (`cumbre_bell_clapper`) is hung from the bell's pin and isn't scaled with the bell (made for the full-size bell), so at 0.75 it hangs well below the lip, nearly to the floor (the arrow).
+
+**Plan:**
+1. **No cord:** `bell_cord` out.
+2. **The bell rings from being hit or held:** the bell's swing and toll move from "a rope that names it" to the bell itself. A hand that takes hold of the bell's rim, or a body that hits it, tips it and it tolls (louder the harder), rocking to rest on its spring, the clapper striking at each turn. The same code as now (`BELL_FOLLOW`, `BELL_K`, the clapper's own spring), driven by the bell's own tip, set by the hit. The old summit's rope bell keeps its rope way if it's ever used again.
+3. **A shorter clapper:** the clapper scaled with its bell (0.75), and shortened so its ball hangs just inside the lip, about a hand's breadth higher than now.
+4. **The probe:** a hand on the rim tolls it once; the clapper's lowest point stays above the bell's lip.
+
+**State:** noted (not started).
