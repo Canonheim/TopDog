@@ -1020,3 +1020,20 @@ Parker's reference (a swinging double door: two leaves, a window high in each, m
 **Plan:** `LIGHT_S = 60.0`. The probe reads the door's own `reset`, so it follows.
 
 **State:** noted (not started).
+
+## 276. The summit's machine room: black while the door is shut (now, not with the art)
+
+![276](shots/276_summit_room_not_black.webp)
+
+> "Im guessing the plan is to black out the room during the art pass?"
+
+**What's going on:** the room was meant to be black already. It isn't, because of how the course's dark zones work. A dark zone (`A.dark`) doesn't paint the room: it darkens the whole screen by how dark it is where the CLIMBER stands (`stages/peak/peak_zones.gd` `darkness()`, eased, capped at `DARK_MAX` 0.55). The block-out's room dark (0.92 while the door is down, 0.15 while it's up) only darkens your screen once you're inside. Standing on the platform outside the shut door, you see straight in at full light: the bull wheel and the gears (the picture). And even inside, the cap holds it to 0.55.
+
+**Plan (part of the block-out, not the art):**
+1. **A black veil over the room:** one card covering the room's whole opening (x -407 .. -364, y 961 .. 982.4), in front of the machines, at full black while the door is shut. Nothing of the room shows from the platform: only the dark, and later the eyes.
+2. **The lights come on with the door:** when the breaker opens the door, the veil fades out over about 1 s with a flicker (two or three quick blinks, like lamps catching). When the light's time is up (or note 272's reset), it snaps back to black at once, with the thump.
+3. **Engine:** a card or deco that fades by a mover's state, the same "while" the zones use (`_zone_on`). For example, a deco follower how `fade` that sets its alpha from `mover_home(id)`, with the flicker on the way out.
+4. **Inside:** the climber-centred dark stays as the second layer: 0.15 while lit. The spit-out's own void look already closes the screen to black when you're taken.
+5. **With the art (later):** the eyes in the back wall's cracks, seen only while lit (the 11-28 drawing).
+
+**State:** noted (not started).
