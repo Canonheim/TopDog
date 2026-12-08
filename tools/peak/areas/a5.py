@@ -78,12 +78,14 @@ A.solids[:] = [_s for _s in A.solids if sorted((round(p[0], 2), round(p[1], 2)) 
 A.opening(-309, 362, -305, 382)   # ENTRY, from the Pozo (a4's mushroom throws you at it)
 A.opening(-309, 474, -305, 488)   # EXIT, the well's mouth
 
-# ---- the entry door: sill, beam, the two banner chains a4's throw is caught on
+# ---- the entry door: sill, beam, the banner chain a4's throw is caught on
 A.solid([(-309.1, 362), (-304, 362), (-304, 366), (-309.1, 366)], "stone", skin="templo_door_sill")      # the grip sill, top y 366
 A.solid([(-310, 379.7), (-300.9, 379.7), (-300.9, 380.3), (-310, 380.3)], "stone", skin="templo_banner_beam")  # the banner beam, out into the well (2.6 m longer: both chains hang from it; page 4.10)
 A.solid([(-310, 380.3), (-309, 380.3), (-309, 384.2), (-310, 384.2)], "stone", skin="templo_banner_beam")  # its corbel, up into the hood
 # (Each hangs from the ring in its pug boss's teeth under the beam, the ring on the play plane: notes 212, 215.)
-A.rope("banner_chain_1", (-303.0, 379.0), 11.3, kind="chain")
+# (The west chain, banner_chain_1 at x -303.0 by the wall, is gone: note 240, Parker 12-05, "remove this chain". Its red
+# banner still hangs from the beam behind the climb, and its pug boss keeps its empty ring. a4's 4.10 throw comes down
+# through the east chain at y 375.9 before it reaches x -303, so the one chain still catches it, or the sill does.)
 A.rope("banner_chain_2", (-301.5, 379.0), 11.3, kind="chain")
 A.deco("temple_banner", -303.0, 374.0, z=-1.3, size=(1.1, 11.0, 0.05), tone="accent")  # (just behind the play space: page 4.10)
 A.deco("temple_banner", -301.5, 374.0, z=-1.5, size=(1.1, 11.0, 0.05), tone="gold")
