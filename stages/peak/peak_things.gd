@@ -62,8 +62,8 @@ const POSES := {
 	"bridge": {"shoulder_l": -88, "shoulder_r": 88, "hip_l": 0, "hip_r": 0},
 	# (note 222, Parker 12-05: the mine's sitting skeleton "fix his pose": slumped against the wall, knees drawn up,
 	# head hung, one arm across the knees, the other loose at his side)
-	"slump": {"shoulder_l": 25, "elbow_l": -95, "shoulder_r": 70, "elbow_r": -15, "hip_l": 110, "hip_r": 100,
-		"knee_l": -140, "knee_r": -125, "neck": -40},
+	"slump": {"shoulder_l": 75, "elbow_l": 20, "shoulder_r": -75, "elbow_r": 85, "hip_l": 150, "hip_r": 145,
+		"knee_l": -150, "knee_r": -150, "neck": -35},
 }
 
 var peak: Peak
