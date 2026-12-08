@@ -506,10 +506,8 @@ def dress(A):
     # Three bronze jaws: a dark bronze plate cast as a pug's open jaws behind each mesh.
     for y in _MESH:
         A.deco("templo_bronze_jaws", -366.58, round(y - 0.9, 2), z=-1.5, size=(2.8, 1.8, 0.4), tone=BRONZE)
-    # The grease shelf low in the west corner: an offering niche, and a stone trough of black grease
-    # with a long ladle on a stone shelf (origin: the middle of its foot line on the wall).
-    niche(-373.6, 413.4, GEAR_FACE)
-    A.deco("templo_grease_trough", -372.1, 413.4, z=-2.5, size=(1.6, 1.2, 0.6), tone="back")
+    # (The grease shelf low in the west corner, its offering niche and its trough of black grease, is gone: note 246, Parker
+    # 12-05, "remove this thing in the background. We are going to rework this room". The wall is plain there.)
     for x, y in ((-373.5, 423.9), (-361.0, 419.9), (-362.5, 431.2)):
         torch(x, y, GEAR_FACE)
     sprig(-373.2, 419.0, GEAR_FACE)

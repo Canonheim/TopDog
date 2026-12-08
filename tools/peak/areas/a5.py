@@ -20,7 +20,7 @@ Clock notes (what this file assumes of the engine; AUTHORING.md's table):
 """
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from peaklib import Area, box_pts, ngon
+from peaklib import Area, box_pts, ngon, ccw
 import a5_dress  # the temple's scenery (the modelling run's): decos only
 
 A = Area("a5", "temple")
@@ -257,14 +257,36 @@ A.challenge("5.3", "Los Pistones", (-370.0, 399.6), 4, "A", moves=m53)   # (from
 # hold. G1 turns counter-clockwise (its east side rises), G2 clockwise, and so on: ride a
 # tooth three-quarters round, and change gears BEFORE the mesh, where the teeth close.
 # G4's top carries you east onto the hall's balcony. Under G2 and G4 is the piston shaft (B).
+# A TIME TRIAL (note 246, Parker 12-05: "add an ancient lever. When pulled, it makes the gears start spinning. Before they
+# spin, the teeth of the gears are not out, they come out when the lever is pulled ... So it becomes a time trial room"):
+# the gears sleep, still, their teeth sunk into the greased discs (nothing on them holds), until the lever at R3's east
+# end is drawn over. Then the teeth come out all round and the four turn (easing up over 0.8 s, the engine's WAKE_S) for
+# TRIAL_S, the climb up the four with a little spare; then they ease to a stop, the teeth sink, and the lever springs
+# back to be pulled again. The clock is a hidden once-mover inside the pier (`templo_reloj`): the lever starts it, it
+# is away from home for TRIAL_S (its `timer`), and the gears' spins `wake` on it.
+# THE GEARS' LOOK WAITS ON TWO MODELS: temple_gear_jade(_b) are modelled with their cogs on, so they'd show teeth that
+# aren't there while the room sleeps. Until a disc-only pair and one cog (GEAR_DISC_MODELS, GEAR_COG_MODEL) land, the
+# discs and their teeth are drawn plain from their shapes (the teeth sink into the disc's own prism).
+TRIAL_S = 40.0
+GEAR_DISC_MODELS = None   # e.g. ("temple_gear_jade_disc", "temple_gear_jade_disc_b") once they land
+GEAR_COG_MODEL = None     # e.g. "temple_gear_cog" (origin the cog's middle, +y out from the hub, as templo_engranaje_diente)
+A.mover("templo_reloj", (-358.7, 420.0), [(box_pts(0, 0, 0.2, 0.2), "wet")],
+        {"type": "path", "pts": [[-358.7, 420.0], [-358.7, 420.1]], "speed": 1.0, "mode": "once", "trigger": "lever",
+         "reset": TRIAL_S, "timer": True})["hidden"] = True                       # (inside the pier: never met)
+A.lever("palanca_templo", (-360.9, 412.0), "templo_reloj", base="templo_lever_base", arm="templo_lever_arm")
 
 
-def gear(gid, cx, cy, rpm, phase, model="temple_gear_jade"):
-    shapes = [(ngon(0, 0, 2.3, 14), "grease")]
+def gear(gid, cx, cy, rpm, phase, variant=0):
+    m = A.mover(gid, (cx, cy), [(ngon(0, 0, 2.3, 14), "grease")], {"type": "spin", "rpm": rpm, "phase": phase, "wake": "templo_reloj"},
+                **({"model": GEAR_DISC_MODELS[variant]} if GEAR_DISC_MODELS else {}))
+    m["teeth"] = []
     for k in range(12):
         a = k * 30.0
-        shapes.append((box_pts(math.cos(math.radians(a)) * 2.65, math.sin(math.radians(a)) * 2.65, 0.9, 0.55, a), "stone"))
-    A.mover(gid, (cx, cy), shapes, {"type": "spin", "rpm": rpm, "phase": phase}, model=model)
+        pts = box_pts(math.cos(math.radians(a)) * 2.65, math.sin(math.radians(a)) * 2.65, 0.9, 0.55, a)
+        m["teeth"].append({"pts": [[round(x, 4), round(y, 4)] for x, y in ccw(pts)], "kind": "stone", "a": a, "h": 0.8})   # (sunk 0.8: wholly inside the disc)
+    m["teeth_all"] = True
+    if GEAR_COG_MODEL:
+        m["tooth_model"] = GEAR_COG_MODEL
 
 
 # (Note 49, Parker 11-13: "Make them knock you out if you get crunched by them and also move 2x
@@ -272,10 +294,11 @@ def gear(gid, cx, cy, rpm, phase, model="temple_gear_jade"):
 # (Notes 206/208's frames: the teeth seemed to pass through each other at the meshes. Measured on the models' own outlines over a
 # full turn, they never touched, but cleared by only 9.1 cm, and with the teeth 1 m deep the camera drew them crossing. The
 # east pair 0.15 m further east and the west pair 0.15 m further west (centres 5.82 m apart, not 5.60) and the phases re-found
-# for the new mesh angle: 15.5 cm clear at every mesh all the way round, no overlap. COURSE-a5, 11-29.)
+# for the new mesh angle: 15.5 cm clear at every mesh all the way round, no overlap. COURSE-a5, 11-29.) (Asleep and awake
+# the four keep the same turn on one another: each turns only by its own clock, eased the same.)
 GEAR_E, GEAR_W = -364.45, -368.71
-GEARS = [("gear1", GEAR_E, 416.4, 5.0, 0.0), ("gear2", GEAR_W, 420.36, -5.0, 19.0, "temple_gear_jade_b"),
-         ("gear3", GEAR_E, 424.32, 5.0, 22.0), ("gear4", GEAR_W, 428.28, -5.0, 27.0, "temple_gear_jade_b")]   # (two variants, 11-27)
+GEARS = [("gear1", GEAR_E, 416.4, 5.0, 0.0), ("gear2", GEAR_W, 420.36, -5.0, 19.0, 1),
+         ("gear3", GEAR_E, 424.32, 5.0, 22.0), ("gear4", GEAR_W, 428.28, -5.0, 27.0, 1)]   # (two variants, 11-27)
 for g in GEARS:
     gear(*g)
 A.challenge("5.4", "Engranajes", (-360.9, 412.0), 3, "B", moves=[
@@ -412,8 +435,11 @@ A.rope("gallery_chain", (-311.0, 456.25), 11.65, kind="chain")   # (from the rin
 # hold of it as it goes and it sets off west again from there.)
 GEAR_Y = 452.4               # its axle (its teeth's tips 454.9 at the top; the censer's pivot at 449.8 under it)
 GEAR_FROM, GEAR_TO = -314.2, -359.6
-A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9,
-         reset=12.0, home=1.5, kind="stone", disc_kind="wet", model="templo_engranaje", tooth_model="templo_engranaje_diente")
+_eng = A.roller("engranaje", (GEAR_FROM, GEAR_Y), (GEAR_TO, GEAR_Y), r=2.0, teeth=14, tooth=(0.42, 0.55), speed=0.9,
+                reset=12.0, home=1.5, kind="stone", disc_kind="wet", model="templo_engranaje", tooth_model="templo_engranaje_diente")
+# (Note 248, Parker 12-05: "when you have not been connected to any part of the moving gear for 8 seconds, make it come back to
+# the starting point": 8 s untouched, wherever it is, it rolls home east at its `home` pace.)
+_eng["motion"]["idle"] = 8.0
 A.solid([(-362.4, GEAR_Y - 0.22), (-312.8, GEAR_Y - 0.22), (-312.8, GEAR_Y + 0.22), (-362.4, GEAR_Y + 0.22)], "iron",
         ghost=True, z=(-1.6, -1.3), skin="templo_engranaje_riel")                       # the axle's slot in the back wall (to the doorway's west jamb: the reviewer, r1)
 A.solid([(-320.6, 449.4), (-319.4, 449.4), (-319.4, 450.15), (-320.6, 450.15)], "iron", ghost=True,
@@ -496,7 +522,7 @@ for k in range(1, 6):
     top = 461.7 + 1.2 * k
     A.mover("phantom%d" % k, (left + 1.1 + 1.9, top - 0.6), [(box_pts(0, 0, 2.2, 1.2), "stone")],
             {"type": "cycle", "to": [-1.9, 0], "t_out": 0.3, "hold_out": 3.45, "t_in": 0.3, "hold_in": 0.95,
-             "phase": (COUNT * (k - 1)) % 5.0}, model="temple_block_jade")
+             "phase": (COUNT * (k - 1)) % 5.0}, model="temple_block_jade")["hide_in"] = True   # (note 257: drawn only while out)
 m59 = [["reach", [-340.0, 461.7], [-340.0, 462.9]]]
 for k in range(1, 5):
     xk = -340.0 + 1.7 * k
