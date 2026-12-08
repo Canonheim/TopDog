@@ -1178,8 +1178,15 @@ func _frame_turn(n: Node3D, how: Dictionary) -> void:
 		part = n
 		if str(how.get("node", "")) != "":
 			var c := n.find_child(str(how.node), true, false) as Node3D
+			if c == null or c == n:
+				# (note 261: Godot's import keeps the file's name for the scene's root and renames a child of the same
+				# name "<name>2", so a wheel named after its own file was never found and the whole model turned,
+				# its wall brackets with it)
+				c = n.find_child(str(how.node) + "2", true, false) as Node3D
 			if c != null:
 				part = c
+			else:
+				push_warning("turn: no node %s in %s; the whole model turns" % [str(how.node), n.name])
 		how["_n"] = part
 		how["_r0"] = part.rotation.z
 	part.rotation.z = float(how._r0) + _wheel_angle(how, "")
