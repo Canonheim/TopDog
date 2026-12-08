@@ -722,13 +722,15 @@ def dress(A):
     skin("forja_baffle", -241.5, -241.0, 540.0, 548.4, tone="slick")
     # (The flap is a6.py's mover `flap67` now, in the play plane on the gust's clock: note 268. It hung here behind the
     # window, slack at rot -23.5 from a pin at (-241.652, 545.926), z -0.70.)
-    # THE GUST'S VENT: A PLACEHOLDER, NOTHING PLACED (note 267, Parker 12-05: "add a vent on this wall, not a pipe in the
-    # background"). The kit's vent_pipe stub that stood here (12-03, at (-233.05, 544.5), z -1.0, 0.16 scale) read as a
-    # small pipe behind the wall, and is gone. Its place is for `forja_gust_vent`, a model still to be made: an iron frame
-    # with louvres let into the east wall's face at the play plane (the wall's face x -236.0), about 2.5 to 3 m tall,
-    # centred about y 544.5 in the gust's band (542.9 .. 546.1), soot blown west across the rock from it; its slats rattle
-    # in the gust's 0.9 s warning and swing open through the 1.5 s gust (a6.py's A.wind at the band). Decoration only, the
-    # wall's collider unchanged; clear of the rings (541.6, 547.3) and the grille bar.
+    # THE GUST'S VENT (note 267, Parker 12-05: "add a vent on this wall, not a pipe in the background"): forja_gust_vent,
+    # an iron frame let into the east wall's face (x -236.0) in the gust's band, y 542.72 .. 546.28, its six louvres
+    # (slat_1 .. slat_6) knocking in the 0.9 s warning and fanning open through the 1.5 s gust, each a beat behind the
+    # one above, falling shut after (peak_things how "slats", on GUST67). Decoration only: the wall's collider is
+    # unchanged; clear of the rings (541.6, 547.3) and the grille bar. (The kit's vent_pipe stub that stood here, 12-03,
+    # read as a small pipe behind the wall, and is gone.)
+    A.deco("forja_gust_vent", -236.45, 544.5, z=0.49, size=(1.79, 3.56, 1.22), tone=IRON)
+    A.decos[-1]["follow"] = {"mover": "", "how": "slats", "r": 0.5, "gust": dict(GUST67), "axis": [0.5299, 0.0, 0.8480],
+                             "open": [-67.6, -57.0, -47.0, -37.0, -28.0, -19.6]}
     # Two chain stubs on the far wall, both hanging from their pins (12-01, a1c6f469: a chain hangs).
     stub(-240.2, 541.15)
     stub(-239.2, 545.0)
