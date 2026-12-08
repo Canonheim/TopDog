@@ -1338,3 +1338,30 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 5. **The funnel spits you straight down that line:** the throat's funnel (point 1) sets x to the band's middle and falling straight down at 16 m/s, never stopping you, no pipe and no teleport. The band's middle is the line halfway between the censers' pins (about x -300.0). The throat's exit (now centred on -298.8, between its walls at -299.8 and -297.8) moves to sit over it, so the funnel only straightens you, it never carries you sideways.
 6. **The censers' pass-through** (`through`) can stay as a backstop, but nothing should ever reach them now.
 7. **The probe:** twenty riders from every side of the shaft pass the censers' level inside the clear band, with no contact at any phase of the swings. A slow body (5.11's own climber) still meets the censers as ever.
+
+## 291. The never-built lists, every area (the change pass's step 0)
+
+Each area's dress file lists, at its head, the things that would move and the effects the page planned. Not all were built. a6's list is in `CHANGE_PASS_1205.md` ("Never built: a6"); the rest are in **`NEVER_BUILT_1208.md`** (this folder), area by area, with what is built and what is partly built (file:line evidence).
+
+| Area | Never built |
+|---|---|
+| a0 | 4 |
+| a1 | 0 |
+| a2 | 0 |
+| a3 | 5 |
+| a4 | 10 |
+| a5 | 17 |
+| a6 | about 25 (the plan's list) |
+| a7 | 18 |
+| a8 | 19 |
+| a9 | 15 |
+| a10 | 21 |
+
+Some were wishes for later and some no longer suit the area (items tied to removed parts are listed as dropped, not counted). A few worth knowing:
+- **a8:** the pennants and socks don't stream because a8 has no wind zone.
+- **a7:** the haul cable doesn't run; the warning sign doesn't swing.
+- **a0:** no mist, drips or cold light at the gap.
+
+**Plan:** Parker picks which to build, area by area or "all". Picked items join the change pass's engine and course waves. The checker's line numbers for a8 to a10's engine side may be off by about 20 lines (the engine was being edited while it read).
+
+**State:** waiting for Parker's pick.

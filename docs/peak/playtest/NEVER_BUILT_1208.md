@@ -1,0 +1,307 @@
+# Never built: every area's dress plan (checked 12-08; a6 done in CHANGE_PASS_1205.md, a11 skipped)
+
+## a0 La Estacion, the ride (from `a0_dress.py` lines 34-72, item 8, checked 12-08)
+
+**Moving parts:** the cart, its hop over the torn rail, the landing dust and shake, the buffer slam and the flickering lanterns are built. The four effects the plan names for the tunnel (cold light, mist, drips, door-sill water) were never built: `a0.py` has no `A.effect`, `A.drips` or cold `A.light` at all.
+
+| Spot | Never built |
+|---|---|
+| 0.3c, the gap (x -124 .. -132) | cold light at the gap; mist at the gap (the cavern card `dsc_cavern_far` only paints mist at the fall's foot, a0_dress.py:317) |
+| 0.3 wet wall (0.3c) | drips past the wet wall |
+| join, the door (x -211) | water over the door's sill, running from the trough's spout towards the mud pit (a0_dress.py:274-276 says "the water is the area file's effect"; the door's sill itself was taken out, a0.py:~178 comment) |
+
+**Built:**
+- the cart's hop over the torn rail: `"hop": {"x": -90.0, "g": 8.9}` (a0.py:~68), engine `_start_hop` (stages/peak/peak_things.gd:3114, trigger 2887);
+- the hop's landing dust off the wheels, bang and camera jolt (peak_things.gd:3163-3166);
+- the buffer slam: dust off nose and wheels, small camera shake, rider thrown (a0.py `"slam"`, peak_things.gd:2456-2470);
+- the cart's ride itself, gravity along the road (a0.py:58-70);
+- the lever that starts the cart (a0.py:~84 `A.lever("palanca"...)`);
+- the seven lantern lights, flickering (a0.py:276).
+
+**Partly:** none.
+
+Other motion/effect hints in a0 docstring/comments: only the above (the station's bunting, frog_asleep and the donkey are decos by design; no "should move" text found in a0_dress.py or a0_station.py).
+
+Never-built count: 4
+
+## a1 La Mina Vieja (from `a1_dress.py` lines 1-90, item 9 and item 7, checked 12-08)
+
+**Moving parts:** everything the plan lists as movers is built; no effect is planned in the docstring (the waterfall is a1.py's own effect, a1_dress.py:21).
+
+| Spot | Never built |
+|---|---|
+| (none) | (none) |
+
+**Built:**
+- the water wheel behind La Polea Grande turns with the winding wheel (1.9): `A.follow("water_wheel", ..., "polea_grande", "spin")` (a1.py:663);
+- the pulley over the hoistway turns, stops and turns back (1.5): `A.follow("mina_hoist_sheave", ..., "cubo_peso", "roll", r=1.25)` (a1.py:666), so it follows the counterweight both ways;
+- its two lines hang and ride with the weights (a1.py:667-670);
+- the chock under the cart's west wheel that jumps out when the cart starts (item 7): `"chock": [-1.42, -0.45]` (a1.py:390), engine `_build_chock` / `_kick_chock` (peak_things.gd:308, 2857);
+- the 21 lantern lights, flickering (a1.py:671-672);
+- the waterfall (a1.py:950, 968) and rest-spot drips (a1.py:649-654), dust (a1.py:506), the falling-rock spawners (a1.py:493-494).
+
+**Partly:** none.
+
+Never-built count: 0
+
+## a2 La Aguas / the waterworks (from `a2_dress.py` lines 1-158, item 8 and the intro, checked 12-08)
+
+**Moving parts:** both planned movers are built. The water, spray, mist, drips and steam were meant to be "the game's own drawing" and nothing placed (a2_dress.py:17-18); the pipe hall's steam and two mists over La Esclusa were then taken out on purpose.
+
+| Spot | Never built |
+|---|---|
+| (none) | (none) |
+
+**Built:**
+- the second water wheel (`aguas_mill_wheel_grey`) turns with "rueda": `A.follow("aguas_mill_wheel_grey", WHEEL, "rueda", "spin")` (a2.py:583);
+- each gate leaf rises and slams with its ram: `A.follow("aguas_gate_leaf", ..., "compuerta%d", "ride")` (a2.py:584-585);
+- the waterfalls (a2.py:486-496) and drips (a2.py:499-500);
+- the lights, steady by plan (note 17: nothing here pulses) (a2.py:587-589, `flicker=False`).
+
+**Dropped:**
+- the pipe hall's steam: out, its balls floated along the pipe at 2.9's top (a2.py:501);
+- two mists over La Esclusa (x -292 .. -280 and -250 .. -234): out (a2.py:497);
+- mist balls and spatter at the falls' feet: `mist=False` on every fall (a2.py:487-496).
+
+**Partly:** none.
+
+Never-built count: 0
+
+## a3 La Gruta de Cristal (from `a3_dress.py` lines 154-164, item 8 Effects, checked 12-08)
+
+**Moving parts:** the docstring has no "things that would move" list. The only follow-up change to a mover is the geode's faster turn (6c), which is built (`a3.py:349`, rpm 3.0). Item 8 is all effects: the drips, dust, mist and spores are built; the cave's breath, the rainbow fan, the nest's water, the chandelier drops and the crack's drip are not.
+
+| Spot | Never built |
+|---|---|
+| area | the cave's breath: glitter drifting east in slow pushes, three seconds on and three off, out of the door, swinging the pendulum (only a still glitter haze exists) |
+| 3.1 | a drip from the crack onto the floor now and then (WORK_LOG 2267: "its place is not in the list") |
+| 3.3 | a drop down each chandelier's thread about every ten seconds |
+| 3.4 | the run of water down the nest's west side behind the geode's rim, white on the rind's ribs |
+| 3.6 | the rainbow fan on the wall behind the leaves (red lowest, violet highest, from (-376.4, 220.4) up to the leaves; `a3_dress.py:545` says it is "a3.py's effect" and a3.py has none) |
+
+**Built:**
+- the drip from the nest's bottom lip (3.4) (`a3.py:631`);
+- motes of glitter in the frog's room (3.0) (`a3.py:630`);
+- green spores drifting west across the well (`a3.py:629`);
+- mist lit violet on the west side and green on the east (3.10) (`a3.py:627-628`).
+
+**Partly:**
+- glitter through the whole hall: a still, even haze exists (`a3.py:623`); the east drift, the on/off pushes and the push on the pendulum are missing (counted as the one "breath" item above);
+- drips on the rests: three drips exist at R2, R5 and R6 (`a3.py:624-626`), but they are not at the crack (3.1) or under the chandeliers (3.3).
+
+**Dropped:**
+- "sends the raft home": the raft is gone (note 184, `a3.py:405-412`).
+
+Never-built count: 5
+
+## a4 El Jardin de Hongos (from `a4_dress.py` lines 182-198, item 9 Effects, checked 12-08)
+
+**Moving parts:** the docstring has no "things that would move" list. The cap puffs, the pod bed's swelling and puffing, the puffballs' burst and the lift's gold column are built, and the area's drips, mist, spores and the chimney's thread of smoke are in `a4.py`; the leaves, the rushing sound, the snail-foot drips, the giant's sheen, the web's pulsing knots, the pore turning, the lit spores, the croak and the well's lit drips are not. The bridge's gusts are gone with the bridge.
+
+| Spot | Never built |
+|---|---|
+| 4.0 | the frog's croak now and then (no critter or sound in `a4.py`, `peak_audio.gd`) |
+| 4.2 | a few leaves let go by the creeper, turning as they fall |
+| 4.3 | small leaves going round and up in the lift's column; a soft rushing sound in the column |
+| 4.5 | drips off each snail's foot |
+| 4.6 | a wet sheen moving a little on the giant's cap |
+| 4.7 | the web's three knots pulsing slowly from the bottom up |
+| 4.9 | each puffball's pore turning slowly to face you; a few spores lit as they pass a puffball |
+| 4.10 | drips down the well lit as they pass each door |
+
+**Built:**
+- a puff of spores from under a cap's rim each time it throws (`stages/peak/peak_zones.gd:1197-1200`, for every bounce with the default "cap" look, so all the caps in `a4.py`);
+- the lift's column pale gold, dense and fast below 285, thin and slow above, soft-edged (`a4.py:559-571`, `a4.py:176-177`);
+- each of the pod bed's five pods swelling, then puffing, in turn (`a4_dress.py:470` `A.breathe`, `stages/peak/peak_things.gd:1290-1355`, `gold_puff` at `peak_zones.gd:2528`);
+- slow drips of slime from the island's belly between the vines (`a4.py:576`);
+- drips down the snail wall (`a4.py:577`);
+- slime off the giant's rim (`a4.py:578`);
+- each puffball's burst, a cloud of pale spores (`peak_zones.gd:1240-1286`, `eye_spores` / `puff_spores`; note 197);
+- a thin thread of smoke from the hut's chimney (`a4.py:581`, at (-204.3, 322.8) not the plan's (-203.9, 322.75));
+- drifting spores close to the camera (`a4.py:583`).
+
+**Partly:**
+- the great cap's puff the biggest (4.10): all caps puff, scaled by throw speed (`peak_zones.gd:1200`), but the great cap's is not distinct (WORK_LOG 2335);
+- spores drifting out of the west door over the well and stopping half way (4.10): the drift is built (`a4.py:582`); the stopping half way is not (not counted above).
+
+**Dropped:**
+- the bridge's two gusts as bursts from the pod nest, the puff 0.8 s before each, the curtain bellying and the treads lifting (4.8): "The rope bridge and its two gusts are gone" (`a4.py:350`).
+
+Never-built count: 10
+
+## a5 El Templo del Primer Perro (from `a5_dress.py` lines 205-229, checked 12-08)
+
+**Moving parts:** the drum's mallet is built; the scale's beam, the pan hangers and the gullet's counterweight were dropped with the redesign. Most planned effects are not built: only a handful of dust, drip, spore and ember zones, the lamps, the piston socket puffs and the beam-piece shudder exist.
+
+| Spot | Never built |
+|---|---|
+| 5.0 | the frog's croak when you are within a screen of it (note 60) |
+| 5.2 | a slow drip from the upper teeth into the gullet; the jade eyes dimming and brightening slowly (they follow you, but the light is steady); dust from the jaw's slots before it starts up (dust only at the mouth) |
+| 5.3 | dust from a track's stop when its piston hits it |
+| 5.4 | a clank and a few sparks each time two bronze faces close at the three meshes; dust onto the bronze jaws |
+| 5.5 | two thin bars of gold torchlight through the gallery's slots onto the far wall; grit from the second champion's shoulders |
+| 5.6 | the censer's smoke trail hanging so its swing is drawn in the air |
+| 5.8 | a grind from the bed as each ram starts; dust from a slot when its ram tops out |
+| 5.9 | the drum skin throwing dust on each stroke; a puff from each socket as its block goes in |
+| 5.10 | a rush of air as an arm goes by |
+| 5.11 | both great censers' smoke trails; red light from below on the east lip (torch gold on the west sill is there) |
+
+**Built:**
+- the drum's mallet follows the bar (`A.follow(... "mallet" ...)` a5.py:655; engine `_frame_followers` peak_things.gd:1003-1027);
+- the garden's spores drifting in at the door (5.1) (a5.py:629);
+- a grind and a puff at a socket half a second before its piston goes back (5.3, note 48) (a5.py:229 `socket`; peak_things.gd:3517-3549);
+- grit trickling down the throat (5.3) (a5.py:630);
+- a drip of grease from the lowest wheel (5.4) (a5.py:631);
+- a drip in the chain's shaft (5.6) (a5.py:627);
+- a drip off each fang (5.8) (a5.py:633);
+- the frog's two lamps flickering (5.0) (a5.py:651-652);
+- the altar's bowl puffing when respects are paid (5.10) (peak.gd:1704);
+- each beam slab shuddering and shedding grit for its 3.5 s (5.10) (a5.py:497 `crumble` t 3.5; peak_things.gd:4757-4762);
+- the jade eyes (a5.py:615-618, 647); slabs' dust puffs where two meet (5.1/5.2) (a5.py:152, 165; peak_things.gd:2964).
+
+**Partly:**
+- embers at each end of the censer's swing (5.6): two static ember zones, one over the pan (a5.py:625), not tied to the swing ends;
+- embers drifting east (5.11): a static ember zone over the well (a5.py:626), no east drift set;
+- dust from a socket/slot before things start (5.2): the jaw puffs dust at the mouth as it opens (peak_zones.gd:881-883), not from slots, not before.
+
+**Dropped (the design changed; not counted):**
+- 5.1 a false tier shaking and dropping dust: 5.1 is now La Rueda's slabs, no tiers in a5.py;
+- 5.1 a puff of dust on the worn dish when anything lands from the drain: the drain's ramp was removed (a5.py:97-105);
+- 5.5 a scrape and a long hiss down the ramp: the same ramp is gone;
+- 5.7 the beam groaning and dust from its axle, light up through the slots, the first pan shaking: 5.7 is now the rolling gear; "the scale and its pans went with the counterweight" (a5.py:652-654);
+- things that would move: the two pan hangers riding the pans, the scale's beam, the gullet's counterweight (the gullet is gone, a5_dress.py:431).
+
+Never-built count: 17
+
+## a7 Los Riscos del Viento (from `a7_dress.py` lines 193-209, checked 12-08)
+
+**Moving parts:** the wheel's drum is built, and the engine streams every flag and sock that stands in a wind box. The haul cable, the warning sign, the frayed rope ends and the deck sock stay still. Almost all the planned effects are never built; a7.py has only a gully dust zone and the winds.
+
+| Spot | Never built |
+|---|---|
+| 7.1 | white dust out of the door behind you; the back wall's tufts leaning west in the gust |
+| 7.2 | a vulture's shadow across the slab before the bird crosses the ledge; a feather turning in the still air |
+| 7.4 | the frayed rope ends swaying, never streaming |
+| 7.5 | chalk dust and one dead leaf out and down with each crosswind; the warning sign swinging and creaking in the crosswind (note 67) |
+| 7.6 | the pile shaking and a puff before each wave |
+| 7.0 | steam from the pot; the brazier's thread of smoke up the crack and out on the top tread between two knobs (7.0, 7.7) |
+| 7.7 | a burro flicking an ear and stamping within 3 m; the kick's puff of dust and straw |
+| 7.8 | feathers and chalk dust carried west in the tail gust |
+| 7.9 | a thin run of water; a drip from each band |
+| 7.10 | the scaffold's creaks; the haul cable running |
+| 7 to 8 | the station's sock and the pennants pointing east without a break, no wavy lines (the deck sock at a7_dress.py:776 stands in no wind box) |
+
+**Built:**
+- the drum turns with the wheel (a7.py:486 `A.follow("riscos_wheel_drum", ... "spin")`);
+- flags and socks fill, stream with each gust and hang slack between (engine, peak_zones.gd:2597-2645, for every `streamer_pole` / `wind_sock` deco whose top is in a wind box: boxes at a7.py:128, 247, 366; porch sock a7_dress.py:693);
+- a branch's creak as it goes (peak_things.gd:4732, `plank_creak` for a7) and the shudder before (4759), a puff of grey dust as it goes (peak_things.gd:4780; branches are `crumble`, peaklib.py:129);
+- the dust zone over the gully (a7.py:307, kept from before);
+- the tea cave's two lights flickering (a7.py:483-484).
+
+**Partly:**
+- the flags: by my reading of the numbers, the flag at (-209.5, 590) tops out above its wind box (y 592) and the one at (-204.6, 624) is just west of the crosswind box (x -204), so they may hang slack; the others are inside boxes;
+- the boulder wave (7.6): a dust-trickle sound and the coming piece warn 1.2 s ahead (peak_things.gd:5171-5173, 5180), but no pile shaking and no puff;
+- a branch's dip (7.3): only the shudder exists.
+
+**Dropped:** none found.
+
+Never-built count: 18
+
+## a8 El Teleferico (from `a8_dress.py` lines 210-243, checked 12-08)
+
+**Moving parts:** all the planned turning parts are built (every follow in the "things that turn" list). The pennants and socks that should stream are still static models. Of the item 9 effects only the gold dust is built; the rest are never built (a few have a generic engine cousin, noted under Partly).
+
+| Spot | Never built |
+|---|---|
+| area (8.0 to 8.10) | pennants and wind socks streaming east (they are static decos; a8 has no wind zone, and the engine only flies streamers inside a wind box) |
+| 8.0 | the frog blinking and turning its head to each car; the grating humming as a car turns under it |
+| 8.1 | a car's long shadow sliding over the low roof; a creak from the step as it takes your weight; a dull boom from the tin underfoot |
+| 8.3 | the two frayed ends stirring slowly, stiff (`tele_cable_snapped` decos are static, no follow) |
+| 8.4 | flakes of red paint off the lower sheave's rim when it is taken; a dry squeal from the upper sheave once a turn |
+| 8.5 | each seat creaking at the end of its swing (the pendulum chairs make no sound) |
+| 8.6 | chalk dust from a hold as a hand takes it |
+| 8.8 | a soft clunk as a block reaches a level plate (the pingpong movers make no sound at their ends) |
+| 8.9 | the dead car groaning; its door swinging a beat behind (the door is part of the one static model); paint and rust flakes from the carriage |
+| 8.10 | a rising hum on a cable before its car comes into frame; a clack at the middle tower's saddle |
+| 8.11 | frost falling from the high bull wheel each time it turns back; the deck in blue shadow while the towers behind stay gold (no `A.dark` in a8; a9 has one at a9.py:490 but its box stops at x -284.5) |
+
+**Built:**
+- gold dust drifting east between the towers and through the gaps, 8.1 to 8.5 (a8.py:425, tone gold);
+- all the things that turn (a8.py:469-485): the two grey bull wheels, the eight line guide wheels, the four express arm wheels and four saddles, the winding drum, the frosted bull wheel, the counterweight top wheel, the wind engines (roll with g1a, spin with sheave1 twice) and the shaft pulley (spin with sheave1); engine side `_frame_followers` peak_things.gd:991 (spin/roll cases);
+- the frog's flickering lamp, the item 2 light (a8.py:467).
+
+**Partly:**
+- trolley's wheels singing up and down the scale (8.7): the engine plays `zip_whirr` once when the trolley sets off and again going home (peak_things.gd:2880, 3097), fixed pitch, no rising and falling; missing the sweep;
+- the buffer's spring giving 0.3 m with a clank (8.7): `gondola_clunk` plays when the trolley arrives (peak_things.gd:2923, id `zip` is not a cart); missing the 0.3 m give of the buffer itself;
+- the ice's shiver (8.11): the hand mark on a timed ice hold shivers, harder as the seconds run out (peak_things.gd:2211-2250); the ice's own shiver/frost tell is written but off (`TELL_COLD := false`, peak_things.gd:4933); missing anything on the deck itself.
+
+Never-built count: 19
+
+---
+
+## a9 El Glaciar (from `a9_dress.py` lines 225-240 for effects; movers' looks lines 196-224; checked 12-08)
+
+**Moving parts:** the plan has no "things that would move" follow list. Item 8's movers' looks are all built (serac, falling icicles, snow slabs, kicker, shards, bridges and icicles that go and come back). The plan's item 9 Effects list is mostly never built; the wind and flags are built.
+
+| Spot | Never built |
+|---|---|
+| 9.0 | steam rising straight from the frog's kettle; a few flakes the whole height of the cave |
+| 9.1, 9.3 | snow sifting from the bridges all the time, more from the one you are on (the a9 snow effect at a9.py:492 sits at y 830-888, nowhere near the bridges at y 804) |
+| 9.2 | frost dust falling through the lit gap; a new big icicle growing from its collar (the icicle hold only comes back after 9 s, no growth) |
+| 9.4 | a cold draught west along the balcony (no `A.wind` at y 812) |
+| 9.5 | snow sliding off the serac's cap as it tips; a white crack opening along its foot; the bent layers creeping as the next one grows |
+| 9.6 | snow smoking east off the kicker's lip; frost off the rope |
+| 9.7 | snow smoking off the brow and the niche's edge the way the wind goes |
+| 9.8 | after each burst, snow dust pouring down the roofed chute past you and out of its mouth |
+| 9.9 | frost falling from a nub as it lets go (the cold hold tell is written but off); fine snow off the cornice's lip |
+
+**Built:**
+- item 8, every mover look: the serac's bare growing tower and stump (a9.py:307 `bare`/`stump`; engine peak_things.gd:3216-3260), the falling icicle look (peak_things.gd:5437), the snow slab look and its dark mouth (peak_things.gd:5456, `glaciar_slab_mouth` placed at a9_dress.py:787), the kicker board `glaciar_kicker_chute` (a9.py:429), every shatter into `glaciar_ice_shard` (peak_things.gd:3342 `CHUNK_BY_AREA`);
+- snow bridges and the five big icicles go and come back with their skins (a9.py:241 each piece has a skin; a9.py:216-217 icicles take `ICI_STEM`; icicle hold crumbles and respawns in 9 s, peaklib.py:128);
+- the six ice floes on the pool (a9.py:152, the kit's `ice_block`);
+- each lantern's flicker and its amber by the climbers, incl. the last climber's cane (a9.py:487-489, `LANTERN_LIGHTS`);
+- the draught's wavy lines across the bowl (a9.py:341);
+- the canes' flags dropping slack and lifting the new way before each gust (9.7): two opposing gust winds with `warn` 0.8 (a9.py:359-360) over the `streamer_pole` canes at (-280.9, 838.3) and (-280.6, 843.2) (a9_dress.py:736-737); the engine flies a streamer from each (peak_zones.gd:2661-2720; one per wind, so two per cane);
+- the last cane's flag streaming west at 9.10 (static deco, a9_dress.py:826, flip=west). The prayer pole's paper is a10's.
+
+**Partly:**
+- one slow drip from the fringe onto each patch of ice on the deck (8 to 9): drips over the deck (a9.py:498, x -290..-272, y 786-791) and over the falls (a9.py:495); missing one drip per patch;
+- a big icicle creaking and snapping clean at its collar (9.2): the generic crumble gives an ice_tick on take and `ice_shatter` on break for a8 and a9 (peak_things.gd:4743, 4798); missing the new one growing, counted in the table;
+- ice dust out of the pit (9.5): the serac's shatter bursts glitter and frost 3 m east and 1 m below (peak_things.gd:3441); not tied to the pit mouth.
+
+Never-built count: 15
+
+---
+
+## a10 La Tormenta (from `a10_dress.py` lines 209-238, plus item 7 f/g at about 190-205; checked 12-08)
+
+**Moving parts:** the planned followers are built (the dial's hand, the three kite reels, the balloon's cable). Two follow-ups from item 7 are not: the sock's own slack/lift and a cable that stretches to the ring. Nearly all of item 9 is never built; the wind bands, rain, mist and lights are built.
+
+| Spot | Never built |
+|---|---|
+| 9 to 10, 10.0 (porch and cabin) | the cabin's smoke streaming east from the cowl in a gust and standing straight between gusts; the kettle's steam; the frog's cup's steam; the lamp swinging a little in each gust; the frog's croak when you land |
+| 10.1 (El Alero) | rain falling off the brink in a thin broken line 2 m east of the porch's end, dry under the prow |
+| 9 to 10 / glacier | snow blowing off the glacier's top |
+| area | the rain leaning with each wind band, straight where two winds meet (marked "proposed"); the papers snapping and lifting 0.8 s before a gust (the engine does not move ropes in wind) |
+| 10.7 (La Nube) | rain running round each knob and leaving it dry; the far cloud flickering pale now and then |
+| 10.3 (strike) | a wisp of smoke from the tip after each strike; a wisp from the burnt star; the frozen climber's mask lit white |
+| 10.4 (vane) | rain thrown off each cup as it comes over the top |
+| 10.5 (kites) | the kites' paper rattling |
+| 10.5 to 10.6 (socks, item 7f) | the sock itself hanging slack between gusts and lifting before one (the model is static and now carries a second game-drawn streamer) |
+| 10.8 | the balloon's skin steaming in the sun; the drum's pawl clicking as the cable goes tight and slack (the engine's pawl click is the winch mover's, peak_things.gd:1700s; a10 has none) ; the cable stretching to the ring (item 7g: it only rides at half the bob, `ride` scale 0.5, so its top is 1 m off the ring at the top of the bob) |
+| 10.9 (above 953 m) | water running down the face in thin bright lines |
+
+**Built:**
+- item 8 FOLLOWS (a10_dress.py:300-304, run at a10.py:360): the dial's hand spins with `veleta` (a10.py:168), each kite's reel rolls with `papalote1..3` (r 1.0), the cable rides the balloon `globo` at half its bob;
+- the wind bands W1 to W9 with gusts and warns (a10.py:63-72) and their wavy lines (peak_zones.gd:2630);
+- socks fly a game streamer: `tormenta_wind_sock` is in `STREAMER_POLES` (peak_zones.gd:2661; item 6f), streaming the wind's way while it blows and slack between gusts (`_frame_streamers`, peak_zones.gd:2687);
+- rain over the ridge, none above 953 m (a10.py:329, rect top y 952); gold light from above (a10.py:328);
+- wisps of mist over La Nube (a10.py:333);
+- the cabin's lights flicker (a10.py:325), the mast's white flash light flickers (a10.py:326).
+
+**Partly:**
+- the whole picture pale for an instant with hard black shadows after each strike (10.3): `flash` lifts sun, ambient and sky (peak_zones.gd:1415, peak.gd:1644-1646) and the metal is lit; missing the hard black shadows;
+- rust flakes off the two bad rungs, flying east (10.9): the rusty hold breaks with dust and sparks, and a puff of dust when the rung is knocked back (peak_things.gd:4798 region); missing flakes flying east;
+- rain generally: one leaning rain effect over the whole ridge (a10.py:329); missing per-band lean and the brink line (counted in the table).
+
+Never-built count: 21
