@@ -272,9 +272,9 @@ def dress(A):
         for (x, y, h), z in zip(bells, zs):
             bell(x, y, h, z)
 
-    def boulder(x, y, s, z):
-        """A rounded mossy boulder (made 2.0 across, 1.5 tall)."""
-        A.deco("jardin_mossy_boulder", x, y, z=z, scale=s, size=(2.0, 1.5, 1.8), tone="back2")
+    def boulder(x, y, s, z, rot=0.0):
+        """A rounded mossy boulder (made 2.0 across, 1.5 tall). rot: its base along a slope (note 229)."""
+        A.deco("jardin_mossy_boulder", x, y, z=z, rot=rot, scale=s, size=(2.0, 1.5, 1.8), tone="back2")
 
     def snail(x, y, s, z, rot=0.0, flip=False):
         """A giant snail asleep, drawn into its shell (made with a shell 1.8 across)."""
@@ -426,7 +426,7 @@ def dress(A):
     # Two stands of bell mushrooms far back, one on the floor and one on the back of the ramp, their
     # tops below the vines' ends (278.5).
     stand([(-261.6, FLOOR, 9.0), (-260.5, FLOOR, 12.0), (-259.6, FLOOR, 7.0)], (-7.0, -9.2, -8.2))
-    stand([(-251.3, ramp(-251.3), 8.5), (-250.2, ramp(-250.2), 9.6), (-249.2, ramp(-249.2), 6.5)], (-7.6, -9.4, -8.0))
+    stand([(-251.3, ramp(-251.3) - 0.8, 8.5), (-250.2, ramp(-250.2) - 0.95, 9.6), (-249.2, ramp(-249.2) - 0.7, 6.5)], (-7.6, -9.4, -8.0))  # (note 229: feet sunk into the slope, as 4.4's)
     # The rest of the creeper, one thick dim mass hanging from the belly's far part, 5 m back: far
     # enough and solid enough that nobody takes it for a fifth vine (origin: its top).
     A.deco("jardin_creeper_mass", -256.0, 288.0, z=-5.0, size=(20.0, 2.4, 2.0), tone="back3")
@@ -459,7 +459,7 @@ def dress(A):
     outcrop(-243.0, 289.5, -6.5)
     outcrop(-232.6, 285.2, -6.5)
     # One stand of three bell mushrooms on the back of the ramp, well west of the column.
-    stand([(-247.9, ramp(-247.9), 11.5), (-246.9, ramp(-246.9), 14.0), (-246.0, ramp(-246.0), 9.0)], (-8.0, -9.4, -7.4))
+    stand([(-247.9, ramp(-247.9) - 0.9, 11.5), (-246.9, ramp(-246.9) - 1.0, 14.0), (-246.0, ramp(-246.0) - 0.75, 9.0)], (-8.0, -9.4, -7.4))  # (note 229: feet sunk into the slope, as 4.4's)
     # The pod bed: five barrel-fat spore pods in a row in a hollow of the ramp just behind where you
     # step in, under the whole width of the column; they puff in turn (made in place on the ramp's
     # 35 degrees; origin: the middle of its x span at the ramp's height at its west end).
@@ -485,9 +485,14 @@ def dress(A):
     # Three bell mushrooms on the back of the ramp in front of the pocket's back wall (it closes the
     # pocket 6 m back), to one side of the vine and stopping below its end; mossy boulders where the
     # wall meets the ramp.
-    stand([(-225.6, ramp(-225.6), 11.5), (-224.4, ramp(-224.4), 12.2), (-223.4, ramp(-223.4), 9.0)], (-4.5, -4.6, -4.4))
-    for x, s in ((-226.6, 1.0), (-222.0, 0.9), (-219.4, 1.1), (-216.6, 0.95)):
-        boulder(x, ramp(x), s, -5.4)
+    # (Note 229, Parker 12-05: "make these mushroom bottoms reach into the ground so they look like they are groweing
+    # from the ground, make the rocks here tilted to match the ground slope". Each bell's foot goes 0.7 to 1.0 m under
+    # the ramp's line, so on the 35 degree slope even the downhill side of its stalk (0.44 m of it at 1.15) is buried;
+    # a bell's height is still its height over its foot. Each boulder lies along the slope (rot 35, a few
+    # degrees either way so they don't read as a row) and sits a little down into the ground.)
+    stand([(-225.6, ramp(-225.6) - 0.85, 11.5), (-224.4, ramp(-224.4) - 1.0, 12.2), (-223.4, ramp(-223.4) - 0.7, 9.0)], (-4.5, -4.6, -4.4))
+    for x, s, tilt in ((-226.6, 1.0, 32.0), (-222.0, 0.9, 38.0), (-219.4, 1.1, 34.0), (-216.6, 0.95, 37.0)):
+        boulder(x, ramp(x) - 0.14 * s, s, -5.4, rot=tilt)
     # The first cap's stalk: the tall one from the ramp, its skirt near the top. (Note 189: the 15 m stalk,
     # flipped and leaning, so its ring meets the cap; the lantern pod moves onto it.)
     stalk("jardin_stalk_15", -229.77, 281.731, -1.447, 0.665, flip=True, rot=-5.8)
@@ -653,14 +658,10 @@ def dress(A):
     # (The rope bridge, its gusts and the pod nest the gusts came from are gone: the room is the eyes' school, four eyes
     # under four roots, and a mossy pit under them with a way back up the spur. a4.py places the eyes, the roots, the
     # pit and its holds; until the pit's own model lands it wears the fitted kit's moss.)
-    # The far ledge, on the far wall under the eyes and the low roof (also 4.9's): one long shelf of
-    # mossy rock, its east part 8 m under the ledges, stepping up 2 m to the west; young bell stands
-    # on it, seen from above (it tells you how high you are). Under it the wall drops away.
-    # (11-29: lowered 1 m for the maker's flag, it showed under the sling as a flat green bar in the game's frame
-    # (n198_pit): back at its own height, its moss top in line with the sling's, the same ground running back.)
-    A.deco("jardin_far_ledge", -267.0, 350.5, z=-9.0, size=(42.0, 3.6, 2.0), tone="back3")
-    stand([(-263.6, 351.6, 3.4), (-262.5, 351.8, 4.6), (-261.5, 351.8, 2.9), (-252.7, 351.9, 4.0), (-251.6, 351.9, 4.8), (-250.6, 351.8, 3.2)],
-          (-8.9, -9.2, -8.8, -9.0, -9.3, -8.8))
+    # (THE FAR LEDGE IS GONE, note 239, Parker 12-05: "this green platform thing, it can be removed in favor of another
+    # background". `jardin_far_ledge`, a 42 m shelf of moss 9 m back under 4.8 and 4.9, read as a green floor under the
+    # sling; nothing solid was in it. Its two young bell stands (4.8's six, 4.9's nine) stood on it and go with it, or
+    # they would float. Behind, the far wall shows; the new background, note 238's art pass, waits for its models.)
     # The curtain: a net of mycelium with holes a hand wide, hanging from the roof's stalactites,
     # leaning back (3 m behind you at the top), dim grey-green, plainly a sheet: the four eyes grow out of
     # it on their necks. The four short mossy stalactites it is draped from, one over each of the school's
@@ -685,10 +686,7 @@ def dress(A):
         skin(_sk, round(_kx - 0.23, 2), round(_kx + 0.23, 2), 364.59, 365.11, tone="root")
 
     # ============================================================ 4.9 Los Ojos
-    # (The far ledge and its west stands: the ledge is 4.8's.)
-    stand([(-286.6, 353.6, 3.8), (-285.5, 353.7, 5.0), (-284.5, 353.8, 3.0), (-280.0, 353.9, 1.9), (-279.0, 353.8, 2.3),
-           (-278.0, 353.6, 1.7), (-268.6, 354.0, 2.1), (-267.6, 353.9, 1.6), (-266.7, 353.8, 2.4)],
-          (-8.8, -9.2, -8.9, -9.1, -8.8, -9.3, -9.0, -8.8, -9.2))
+    # (The far ledge and its west stands are gone: note 239, in 4.8 above.)
     # The brow: the back wall under the low roof, rounded dark rock hanging down to about 357 with a
     # ragged lower edge, carrying on up into the dome; the low roof's underside runs forward from it
     # to -1.25. In its face seven round hollows 1.9 across, one behind each puffball (_EYES), each
