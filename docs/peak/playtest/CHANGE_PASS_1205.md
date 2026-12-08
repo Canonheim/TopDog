@@ -1,4 +1,4 @@
-# The change pass for playtest four (notes 222 to 270, and the things never built)
+# The change pass for playtest four (notes 222 to 290, and the things never built)
 
 Parker, 12-05: "ok create the plan to implement all notes and things that haven't been built yet, I will tell you when
 to start". The notes are in `NOTES_1205.md` (this folder): each has his words, his picture (`shots/`, named by note
@@ -13,6 +13,29 @@ number), the cause read from the code, and a plan. This page is how the pass run
   - a0 to a5 and a7 to a11 are not checked yet: that's step 0.
 - **Main:** local main = origin/main = 02b85c6d (Shared 0.3.167). Since then Top Dog pushed 0.3.168 (7d73e4bf, 12-05), so the pass's build is 0.3.169, bumped only when preparing a push on Parker's word.
 - **Weekly usage was 90% when this was written** (it resets 12-09). The pass is big: it runs at a pace that fits what's left, or after the reset, on Parker's call.
+
+## THE RUN, STARTED 12-08 (Parker: "ok get to work, it is ok if we hit the limit cap, as we can resume in a few hours. Get your plan in place to fix everything on the docket, then get started on it")
+
+**Where it stands (12-08):**
+- **Done:** 236 (Top Dog); the summit block-out (5d6e59a9) and its notes 271-289 (728a376d). Parts of 277 and 286 are still open: see their states.
+- **Open:** 222-235, 237-270, 277's and 286's rest, 288's break-up, 290, the never-built check (step 0), the a7 remake (4b), 245's look-around pass.
+
+**How it runs now** (each thread owns its files; the Director, this session, owns the engine and the notes page):
+
+| Wave | Thread | Owns | Notes |
+|---|---|---|---|
+| 1 | **CHECK** (read-only agent) | nothing; writes `scratchpad/never_built.md` | step 0: every area's never-built list. The Director writes it up as notes for Parker to pick from. |
+| 1 | **COURSE-a1a3** (agent) | `a1.py`, `a1_dress.py`, `a3.py`, `a3_dress.py` | 222, 223, 224 (225's garden waits for its models) |
+| 1 | **COURSE-a4** (agent) | `a4.py`, `a4_dress.py` | 226, 229, 230, 232, 233, 235, 239, 238's eyes and background (227, 231, 237 wait for the engine) |
+| 1 | **COURSE-a5** (agent) | `a5.py`, `a5_dress.py`, `st.py` | 240, 244, 249, 250, 251, 253, 254, 258, 259, 260, 290's censers (242, 243, 246, 248, 255, 256, 257 wait for the engine) |
+| 1 | **COURSE-a6** (agent) | `a6.py`, `a6_dress.py` | 265 (264, 266, 268, 262 wait for the engine; 261, 263, 266, 267 for models) |
+| 1 | **ENGINE** (the Director) | `peak_things.gd`, `peak_zones.gd`, `peak_audio.gd`, `peak.gd`, `peaklib.py`, `climber/climber.gd` with Top Dog | 290's funnel, 227, 237, 242, 243, 246, 247, 248, 255, 256, 257, 262, 264, 266, 268, 277's safety net and pocket sweep, 286's audit, 288's break-up, 234's vine look, 228 |
+| 2 | the course threads again | as above | the engine-waiting notes, once their engine part lands |
+| 2 | **MAKERS** (one per model) | `Top Dog Kit` stems | the models list (step 3) |
+| 3 | **ART** | as step 4 and 4b | the a7 remake, 245's look-around pass, 238, 252, 257, 225 |
+| last | the checks and the build | | step 5, on Parker's word |
+
+The usage cap may stop the run mid-wave: each thread commits as it goes, and this table is where to resume.
 
 ## The rules for the run
 
