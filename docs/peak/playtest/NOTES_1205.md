@@ -346,7 +346,7 @@ The X is on the west one, `banner_chain_1`, by the wall.
 3. Check a4.10's throw (a4.py, 4.10 El Salto del Pozo II: the great cap's throw at the door). It was written to be caught on either chain, so it must still meet `banner_chain_2` or the sill. Re-run the a4 arcs and the reach checker; a4.py's comment about the two chains gets updated.
 4. Check the beam's pug boss and ring at -303.0 (notes 212, 215): drop the ring, or leave an empty ring in the boss's teeth.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a5, 42e4ffd3): the west banner chain is gone; its banner and pug boss stay.
 
 ## 241. The great falls: hitting the water should give your fall distance
 
@@ -381,7 +381,7 @@ The X is on the west one, `banner_chain_1`, by the wall.
 2. Check the other slabs that stop against a wall or block at either end (`barredora_w` at -418, `tope_w` and `tope_e`, `via_corta`, `embolo`) and give each the slam where it meets stone. One with nothing to hit gets none.
 3. A short camera jolt at the slam, as the cart's hop does, if Parker likes it. A small one, only when the climber is near.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 24f8fc84; COURSE-a5 3d4e6380): the east Barredora slams with dust and a clap at home against the dock, the west Tope at home against La Isla. The others hit nothing at home.
 
 ## 243. a5's sliding slabs: getting crushed by them knocks you out
 
@@ -396,7 +396,7 @@ The X is on the west one, `banner_chain_1`, by the wall.
 4. A climber standing on top of a slab, or hanging from its edge, is never crushed by it. The rule needs the opposite side.
 5. Battery: add a case to `--peakrules` (a body in a Barredora's slam is knocked out; a hand isn't). Re-run `--peakrules` and the calls probe.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 24f8fc84): a slab arriving at either end counts as moving for 0.25 s, so whoever is caught in the slam is crushed. Every slab that should crush has something to crush against.
 
 ## 244. 5.3 Los Pistones: remove the two stray rings on the pug faces
 
@@ -411,7 +411,7 @@ The X is on the west one, `banner_chain_1`, by the wall.
 2. Remove the ring from that model in the kit (its maker's script; one reviewer round, re-land). If it's the piston variant, its other placements lose the ring too; check none needs it.
 3. If a ring is a leftover deco instead, take it out of a5_dress.
 
-**State:** noted (not started).
+**State:** WAITING on a model: the two rings are carved into `templo_piston_pug` heads (`ring=True` on SPECS_W[3] and SPECS_E[2]); re-land `templo_shaft_wall_low` and `templo_pier` without them.
 
 ## 245. An art pass on every area for the zoomed-out camera and the stick look-around
 
@@ -508,7 +508,7 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 1. Remove `templo_axle_cheeks` (its line in `tools/peak/areas/a5_dress.py`).
 2. Check the gear's rail then ends cleanly: the rail (`templo_engranaje_riel`) runs to the doorway's west jamb, so its west end may want a plain stone stop in place of the cheeks. And check the gear itself never rolls past where the cheeks were (`GEAR_TO` -359.6, well east of it).
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a5, 8ba56f64).
 
 ## 250. 5.8 La Serpiente: remove the serpent's tail chain too
 
@@ -526,7 +526,7 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
    My pick is the tail as solid stone vertebrae curling up, which fits "La Serpiente" and replaces the chain with the serpent itself. Its make is a new kit stem.
 3. Re-run the reach checker for 5.8's first moves, and check the fall from 5.7's gear still lands right.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a5, 8ba56f64): the tail chain and its boss are gone.
 
 ## 251. 5.8 La Serpiente: remove the tail ledge too
 
@@ -543,7 +543,7 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 2. A new way from the exit ledge onto the serpent. The cleanest is the serpent's real tail: a solid curl of stone vertebrae (held, pale and worn on top) rising from the bed's west end, where the stand was, to just under vertebra 1's trough, a new kit stem `templo_serpent_tail`. You climb the tail and step onto vertebra 1 as it comes down; the wave then carries on as today.
 3. Re-run the reach checker for 5.8 from the exit ledge, check a miss still falls to the champions' west balcony (B), and re-shoot 5.8's camera.
 
-**State:** noted (not started).
+**State:** PART DONE 12-08 (COURSE-a5, 8ba56f64): the tail ledge is gone; a solid stone tail stands on the exit ledge's east end (climb it to vertebra 1), drawn as a pale stone column until the model `templo_serpent_tail` is made.
 
 ## 252. The frog's little shrine nook (5.8's foot, about 455 m): an art pass
 
@@ -586,7 +586,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 1. Remove the three `templo_serpent_head_down` decos (and their line in a5_dress).
 2. Remove those three drip effects (a5.py line 633). Keep the other drips in the temple where water or grease belongs: 5.4's grease off the lowest wheel (line 631) and the drip at (-313, 444..450) (line 627). Parker can say if those go too.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a5, 8ba56f64): the three snake faces and the rattles' drips are gone.
 
 ## 254. 5.8 La Serpiente's east end: lower the serpent's head and its ledge; close the gap you sneak up through
 
@@ -607,7 +607,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 2. **Close the gap:** lengthen the block on the right westward: the stair block's west face from x -344.0 to about -344.7, leaving 0.35 m to vertebra 9's edge (too narrow for a body) while never touching the vertebra as it moves. Or add a slick lip on the block's west face below HL that reaches to -344.7. Check the vertebra's box never meets it (a crunch would be wrong here), and that the gap is closed at every height of the wave.
 3. Re-run the reach checker for 5.8 and 5.9, the FLOAT and ZFIGHT sweeps, and try the sneak with a probe: from below, through the gap, which should now be blocked.
 
-**State:** noted (not started).
+**State:** PART DONE 12-08 (COURSE-a5, 8ba56f64): the sneak gap is closed (the whole serpent moved 0.9 m east; the last vertebra 0.15 m from the block). The head and its ledge aren't lowered yet: the stair block's skin is drawn to the old outline, so it needs a re-made `templo_stair_ramp` first.
 
 ## 255. The drummer over the serpent's head: more frames in his drum beat, so it isn't a teleport
 
@@ -686,7 +686,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 2. Remove the three knobs and five cracked pegs (and their skins and decos). 5.10 then needs another way up the 11 m to the exit ledge. The cross is the natural one: its arms brush the east wall between 473.4 and 475.4 ("go WITH it ... it leads you up the east wall"), so you ride an arm up and step off onto the exit ledge, or a short hand-off near its top. That means re-solving the cross's reach to the ledge (arm length, phase, the ledge's lip) and probing it. Parker might also want something else up the wall; ask if the cross ride doesn't work.
 3. Re-run the reach checker for 5.10, `tests/peak_a5_pegs_probe` (retire it or rework it), the crunch rule with the cross (note 49), and the frames.
 
-**State:** noted (not started).
+**State:** DONE 12-08, NEEDS A PLAY CHECK (COURSE-a5, 3c9cce42): seven breakable pieces wall to wall, the knobs and cracked pegs gone. With the ladder gone there was no way up, so one carved knob stays at y 478.4: ride an arm of the cross up past the east wall, let go onto the knob, reach the sill. That ride is untested, and the single knob is Parker's call.
 
 ## 259. 5.10/5.11 (about 481 m): z-fighting flicker on the wall right of the altar
 
@@ -708,7 +708,7 @@ Both are drawn in the play space's depth with their front faces on one plane, so
    - then re-run the zfight check (both the per-piece `zfight_check.py` and the sweep).
 3. Look at the same seam lower down and at other a5 places where two wall skins meet (the look-around pass, note 245, will see more of them).
 
-**State:** noted (not started).
+**State:** NOT FOUND 12-08 (COURSE-a5): no two faces share a plane in that doorway and four frames there showed no flicker. Suspects: `templo_exit_door` in front of `templo_east_wall` (2 to 8 cm apart) under the sill, and a 1.5 cm strip where the exit door's skin overlaps the peg wall's. A short clip of the flicker would help.
 
 ## 260. 5.11 El Sacrificio (about 494 m): the two pug chain bosses solid and grabbable
 
@@ -729,7 +729,7 @@ Both are drawn in the play space's depth with their front faces on one plane, so
    If it opens a shortcut Parker doesn't want, ask; otherwise land it.
 4. The bosses' look stays (note 221 passed it).
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a5, fc23870b): both great chain bosses solid and holdable stone, down to just above the ring; the censer chains still hang free; no shortcut.
 
 ## 261. 6.4's turning wheels: the arms that look bolted to the wall spin with them (and other spinning gears have the same fault)
 
@@ -1328,7 +1328,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 2. **The censers' pass-through stays,** so a rider coming down the middle can't land on a bowl or a chain.
 3. **The probe** (as 11-19's): twenty limp riders dropped down the shaft from different sides all leave the throat in the clear band, none rests on a censer, chain or beam, and none is ever taken by a pipe. The ride stays one unbroken fall (note 241's fall distance at the water is unchanged: it's a ride).
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a5 fc23870b): the censers swing 9.6 degrees, stopping 0.6 m short of the centre line (x -300.04): a clear band 1.2 m wide. The throat is centred over it, its pipe replaced by a ride zone with `"funnel": {"x": -300.038, "v": -16.0}`. At 5.11's meet the tassels are 1.9 m apart, so the crossing goes bowl to bowl (every reach under 1.9). Still to probe: no limp rider clips the banner beam's end (the column runs 0.86 m east of it at 380 m).
 
 **Parker's call (12-07):** "make it so the censers don't swing fully into the middle and yea make the funnel just spit you straight down the center, so you would miss the censers no matter what. No teleport."
 
