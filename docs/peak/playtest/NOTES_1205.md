@@ -35,7 +35,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Re-place and re-time the discs so they carry the whole climb: from R8 to a spike of disc 1 as it comes round, and from each disc's spike to the next disc's. The collars are 4.8 m apart at a 20 degree slant, so this means one of: moving them closer, phasing them so the next spike is in reach while you ride, or lengthening the crossing window.
 3. Run the reach checker and a 3.9 probe so the climb stays possible.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a1a3, 7f104b44): the rods and nubs are out. No two discs' spikes ever come within a reach with the landed models, so each hand-off is a short F2 fling (about 2.8 m up) onto the next disc's spike: the discs turn slower (a turn in 72 s), collars 2 and 3 a little lower, each 11.5 s behind the one below; R8 is 0.5 m higher so the first spike is a reach. **3.9 is now D5** (a fling onto a moving thing). Longer spike heads (a model change) would make the hand-offs plain reaches again, if it plays too hard.
 
 ## 224. The west horn (3.9 to 3.10): slide in and out of the block on its right
 
@@ -51,7 +51,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Its skin moves with it, and R9's slab gets a socket mouth (a touch for `gruta_shelf_r9`).
 4. Re-check 3.9's last reaches with the checker.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a1a3, 7f104b44): the west horn slides 8 m into R9's slab and back on the discs' 18 s pair clock, fully out around disc 3's high spike, then home over 3 s carrying a rider to R9's face. A socket mouth in R9's skin (`gruta_shelf_r9`) is a model request.
 
 ## 225. By R9's sill and the door (about 268 m): a crystal garden with crystal mushrooms
 
