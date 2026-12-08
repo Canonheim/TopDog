@@ -393,9 +393,11 @@ def dress(A):
     A.deco("camp_bedroll", -169.15, -12.1, z=-2.1, size=(1.6, 0.25, 0.6), tone="wood2")
     hang(-169.5, -10.85, -2.5, lit=False)
     # His things against the wall beside him, back off the floor you walk on.
-    A.deco("cold_lantern", -166.2, GAL_Y, z=-1.39, size=(0.28, 0.48, 0.28), tone="iron")
-    A.deco("rope_coil", -166.65, GAL_Y, z=-1.42, scale=0.6, size=(0.5, 0.2, 0.5), tone="wood2")
-    A.deco("pickaxe", -167.45, GAL_Y, z=-1.36, rot=68.0, size=(0.9, 0.6, 0.2), tone="iron")  # leaning on the post
+    # (Note 222: he sits among them now, a1.py's statue at x -166.7, z -1.4, over -167.4 .. -166.3: the lantern and the
+    # coil moved east of him, the pickaxe to the post's west side.)
+    A.deco("cold_lantern", -166.05, GAL_Y, z=-1.39, size=(0.28, 0.48, 0.28), tone="iron")
+    A.deco("rope_coil", -165.6, GAL_Y, z=-1.42, scale=0.6, size=(0.5, 0.2, 0.5), tone="wood2")
+    A.deco("pickaxe", -168.05, GAL_Y, z=-1.36, rot=68.0, flip=True, size=(0.9, 0.6, 0.2), tone="iron")  # leaning on the post
     # The miners' bunting, shortened to 3.5 m so no line crosses behind the ladder's rungs.
     # Fixed at both ends (origin: its west hook).
     A.deco("mine_bunting_torn", -175.8, -8.1, z=-1.45, size=(3.5, 0.8, 0.1), tone="accent")

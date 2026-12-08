@@ -231,7 +231,11 @@ RUNGS = [-11.6, -10.85, -10.1, -9.35, -7.85, -7.1, -6.35, -5.6, -3.72, -2.97, -2
 # A real ladder (Parker 11-12): rails drawn, only the rungs solid, rungs missing in three stretches.
 A.ladder(-171.55, RUNGS, w=0.9, kind="iron", crooked={2: -8.0, 6: 7.0, 9: -10.0, 13: 6.0}, skin="mina_iron_ladder_1_2")  # rusted iron, bracket rungs, some sagging (its run model once landed: MINE_PASS C6)
 A.ledge(-176.0, -172.0, 6.0, "rock", t=0.5)  # the ladder's head: a rest, and the catwalk's east end
-A.statue(-167.0, -12.28, "sit", flip=True)  # the one who kept count, by his cold lantern
+# (Note 222, Parker 12-05: "put the skeleton into the background here instead of the play space and fix his pose".
+# Scenery now, never solid: set back by the gallery's lining among his things, slumped against the wall.)
+# (his pelvis 0.11 m over the gallery floor, -12.6: in "slump" his seat, both feet and his loose hand touch it; rot 6
+# leans him over his knees, which face west; his loose hand is on the floor beside the lantern, a1_dress)
+A.statue(-166.7, -12.49, "slump", rot=6.0, flip=True, z=-1.4)  # the one who kept count, by his cold lantern
 # (his camp's things are a1_dress's, out of the play space)
 A.challenge("1.2", "Escalera Rota", (-170.6, -12.6), 1, "S", moves=[
     ["reach", [-171.2, -9.35], [-171.2, -7.85]], ["reach", [-171.2, -5.6], [-171.2, -3.72]],
