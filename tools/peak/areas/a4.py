@@ -471,6 +471,17 @@ EYES = [(-267.9, 359.5, 7.2), (-278.8, 359.5, 7.0),  # A and B: the two you need
 for ex, ey, ep in EYES:
     A.puff(ex, ey, 0.6, ep, respawn=4.0)
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
+# STRAY EYES UNDER THE DOME (note 238, Parker 12-05: "add some random eye balls in this area that you might hit"): four
+# more, low on the brow's face (its ragged foot is at about 356.5; each eye's neck goes back into its rock, 1.6 m at the
+# kit's size), each its own size and height, under the knots and the slide-down roots: a body that falls from the knots or
+# off a root, or comes down short of the sill, may meet one and be thrown about. Not part of the route: all under 358.6,
+# below the line the route's throws take from eyes A and B (their bodies' feet meet A and B at 359.5 and up, and are
+# thrown up), and west of the pit's lip (x -267), so the way back from the pit never meets one. Open air under each:
+# nothing can pin you; a throw straight up from one tops out at 363.3, under the knots and the low ceiling (365).
+STRAY_EYES = [(-281.3, 357.6, 0.55, 4.5), (-275.4, 358.2, 0.62, 4.8), (-272.6, 357.3, 0.5, 4.2), (-269.3, 357.8, 0.58, 4.6)]
+for ex, ey, er, ep in STRAY_EYES:
+    A.puff(ex, ey, er, ep, respawn=4.0)
+    A.light(ex, ey, color="#D8FF7A", rng=3.0, energy=0.8, z=0.9)
 A.challenge("4.9", "Los Ojos", (-264.5, 361.0), 4, "A",
             moves=[["reach", [-266.5, 364.6], list(KNOTS[0])], ["reach", list(KNOTS[0]), [-268.5, 364.5]],
                    ["reach", [-274.2, 364.7], list(KNOTS[1])], ["reach", list(KNOTS[1]), list(KNOTS[2])],
