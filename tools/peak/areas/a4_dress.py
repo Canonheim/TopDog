@@ -501,7 +501,7 @@ def dress(A):
     # lip, arching 6 m out over the pit a little behind you, its tip turning forward into the knot
     # (the knot's skin). Its lantern pod above the knot.
     A.deco("jardin_root_arch", -218.28, 308.35, z=-1.86, size=(6.46, 5.40, 2.56), tone=ROOT_TONE)
-    skin("jardin_root_knot", -221.5, -220.7, 308.05, 308.35, tone="root")
+    skin("jardin_root_knot", -221.5, -220.7, 308.05, 308.35, tone="root")  # (note 230: a4.py's knot solid is this model's outline from here, the collar too)
     pod_lamp(-219.6, 311.9)
     # The wall cap's stalk is its elbow (skin): short and thick, out of the wall below the cap and bending up into
     # it. (Note 189: the landed elbow is the stalk now; the separate bent stalk that stood behind it is gone.)

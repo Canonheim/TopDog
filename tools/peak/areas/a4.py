@@ -202,7 +202,16 @@ A.cam((-246, 270, -228, 304), half_h=11.0, bias=(0.0, 4.0))
 V44 = (0.0, -3.7)
 l1, p1, _v = throw(V44, 8.0, 8.8, 2.7)
 cap(-229.0, 292.3, 3.0, l1, p1, name="4.4 cap", v_in=V44)
-A.beam((-221.5, 308.2), (-220.7, 308.2), t=0.3, kind="root", skin="jardin_root_knot")  # the vine's root: a knot of wood in the air
+# The vine's root: a knot of wood in the air. BOTH SIDES OF IT HOLD (note 230, Parker 12-05: "at the top of this rope, you
+# cannot grab both sides of this little roots, make both sides grabable"): it was a 0.8 x 0.3 beam, the knot's pale west
+# end only; the dark collar on its east end, where the arch comes down into it (up to 308.8), was drawing. Now the
+# solid is the knot's own outline, traced from `jardin_root_knot` (its skin, drawn at its made size from (-221.1, 308.05)):
+# the pale end west of the vine and the collar east of it, all held. (It tops out at 308.8: the wall cap's throw back to
+# L4 clears it by 3 m.)
+A.solid([(-221.508, 308.205), (-221.484, 308.268), (-221.379, 308.33), (-221.039, 308.385), (-220.958, 308.75),
+         (-220.879, 308.795), (-220.786, 308.793), (-220.701, 308.741), (-220.67, 308.665), (-220.681, 308.522),
+         (-220.736, 308.244), (-220.719, 308.136), (-220.755, 308.089), (-220.93, 308.024), (-221.129, 308.033),
+         (-221.321, 307.998), (-221.459, 308.068)], "root", skin="jardin_root_knot")
 A.rope("rebote", (-221.0, 308.05), 10.0, kind="vine")  # y 298 .. 308
 VW = (0.0, -3.5)
 lw, pw, _v = throw(VW, -11.4, 11.8, 4.9)
@@ -400,6 +409,19 @@ A.solid([(-267.0, 355.6), (-266.2, 355.6), (-265.0, 354.4), (-252.0, 354.0), (-2
 PIT_CLIMB = [(-249.3, 355.9), (-249.3, 357.6), (-249.3, 359.3)]  # root holds up the spur's west face: the way back to L7
 for hx, hy in PIT_CLIMB:
     A.hold(hx, hy, r=0.22, kind="root", skin="jardin_pit_climb_root")  # (grabs on the maker's climb root)
+# THE CLIMB ROOT IS SOLID TO ITS DRAWING (note 232, Parker 12-05: "fix the collision on this root thing to match its
+# geometry better, you go through it right now"): it was the four knobs only, the trunk, the hook over L7's lip and the
+# foot drawing. Now the root's own outline, traced from `jardin_pit_climb_root` where it stands (a4_dress: (-249.3, 354),
+# its made size), cut at the spur's face (x -248.98: its little side roots go into the spur's slime) and at the sling's
+# moss (353.95): the foot flaring over the moss, the trunk up the face with its knobs, the hook curling over the lip. The
+# hook's eye (a slot 0.35 m wide closed by the spur's corner, where the picture's climber was stuck) is filled: no pocket
+# (note 277). Grip all over, the knobs still the best holds; the hook's top (361.34) is the lip's handhold, as the knob is.
+A.solid([(-250.37, 354.11), (-249.52, 354.39), (-249.4, 354.62), (-249.21, 354.72), (-249.2, 355.62), (-249.41, 355.69),
+         (-249.51, 355.87), (-249.46, 356.06), (-249.23, 356.19), (-249.29, 357.32), (-249.46, 357.44), (-249.51, 357.57),
+         (-249.46, 357.76), (-249.28, 357.89), (-249.34, 359.02), (-249.51, 359.26), (-249.49, 359.4), (-249.37, 359.54),
+         (-249.38, 359.72), (-249.84, 360.29), (-250.03, 360.84), (-249.98, 361.1), (-249.88, 361.24), (-249.74, 361.33),
+         (-249.46, 361.34), (-248.98, 361.14), (-248.98, 354.01), (-249.08, 353.95), (-249.42, 353.95), (-249.46, 354.02),
+         (-249.93, 353.95), (-249.99, 354.08), (-250.32, 354.01)], "root", skin="jardin_pit_climb_root")
 A.ledge(-266.0, -263.0, 361.0, "root", t=0.6, skin="jardin_ledge_l8")  # L8
 A.challenge("4.8", "La Escuela de los Ojos", (-246.0, 361.0), 2, "A",
             moves=[["reach", [-249.0, 361.0], [-249.7, 361.1]], ["reach", [-249.7, 361.1], [ESC_ROOTS[0], 361.5]],
