@@ -1058,6 +1058,9 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 		if str(how.how) == "veil":
 			_frame_veil(n, how)
 			continue
+		if str(how.how) == "slats":
+			_frame_slats(n, how)
+			continue
 		if str(how.how) == "dance":
 			# THE PARTY BUG (note 231): angry until farted at (it trembles, a little cross shake), then it dances for good:
 			# a bob and a sway on the beat. The deco's own def carries "dancing" (peak._tick_respects sets it).
@@ -1158,6 +1161,43 @@ func _frame_hinge(n: Node3D, how: Dictionary) -> void:
 	var off := Vector3(p0.x - h.x, 0.0, p0.z - h.z).rotated(Vector3.UP, ang)
 	n.position = Vector3(h.x + off.x, p0.y, h.z + off.z)
 	n.rotation.y = float(how["_r0"]) + ang
+
+
+## A VENT'S LOUVRES IN THE GUST (how "slats", note 267: `forja_gust_vent`): its child nodes `slat_1`.. turn about `axis`
+## (the model's own frame) on the gust's clock (`gust`: on, off, phase, warn, as the wind's). In the warning they knock
+## (a few degrees), in the gust they fan open, slat k to `open[k]` degrees (negative: the tip out), each a beat behind
+## the one above and fluttering on its own phase, and after it they fall shut.
+func _frame_slats(n: Node3D, how: Dictionary) -> void:
+	if not how.has("_s"):
+		var list: Array = []
+		var k := 1
+		while true:
+			var c := n.find_child("slat_%d" % k, true, false) as Node3D
+			if c == null:
+				break
+			list.append([c, c.transform.basis])
+			k += 1
+		how["_s"] = list
+	var gu: Dictionary = how.get("gust", {})
+	var g_on := float(gu.get("on", 1.5))
+	var g_off := float(gu.get("off", 3.5))
+	var t := peak.clock
+	var cyc := fposmod(t + float(gu.get("phase", 0.0)), g_on + g_off)
+	var axa: Array = how.get("axis", [0.0, 0.0, 1.0])
+	var ax := Vector3(float(axa[0]), float(axa[1]), float(axa[2])).normalized()
+	var opens: Array = how.get("open", [])
+	var i := 0
+	for row: Array in how["_s"]:
+		var lag := 0.08 * i
+		var c2 := cyc - lag
+		var deg := 0.0
+		if c2 >= 0.0 and c2 < g_on:
+			var k2 := clampf(minf(c2 / 0.3, (g_on - c2) / 0.35), 0.0, 1.0)
+			deg = float(opens[i] if i < opens.size() else -40.0) * k2 + 4.0 * sin(t * 23.0 + i * 1.7) * k2
+		elif cyc > g_on + g_off - float(gu.get("warn", 0.9)):
+			deg = 3.0 * absf(sin(t * 30.0 + i * 2.1))
+		(row[0] as Node3D).transform.basis = (row[1] as Basis).rotated(ax, deg_to_rad(deg))
+		i += 1
 
 
 ## A BLACK VEIL OVER A ROOM (how "veil", note 276: the summit's machine room): shown while its mover is home (the
