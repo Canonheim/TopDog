@@ -29,7 +29,7 @@ func _process(dt: float) -> void:
   if ids.get(pid,c.climber_id)!=c.climber_id:state.elapsed=0.0
   ids[pid]=c.climber_id
   var held:=Players.reset_held(c.local_slot)
-  var eligible: bool=main.screen=="hud" and not get_tree().paused and game.phase in ["turn","round"] and c.state==Climber.State.LIVE and not c.growing()
+  var eligible: bool=main.screen=="hud" and not get_tree().paused and game.phase in ["turn","round"] and c.state==Climber.State.LIVE and not c.growing() and not game.peak_on  # (no reset in the Peak, solo: note 228)
   var finished: bool=state.tick(held,eligible,dt/maxf(.001,Engine.time_scale))
   var was_charge: float=c.reset_charge
   c.reset_charge=state.elapsed/3.0

@@ -302,6 +302,7 @@ func tick(delta: float) -> void:
 	if c.carried:
 		return  # (a pipe has it: nothing else of the water, the wind or a bounce takes it on the way)
 	_tick_ride_through(c)
+	_tick_funnel(c)
 	_tick_water(c, delta)
 	_tick_wind(c)
 	_tick_geysers(c)
@@ -654,6 +655,27 @@ func _tick_ride_through(c: Climber) -> void:
 			if n is PhysicsBody3D and is_instance_valid(n):
 				b.add_collision_exception_with(n)
 				_through.append([b, n])
+
+
+## THE FALLS' FUNNEL (note 290, Parker 12-07: "make the funnel just spit you straight down the center, so you would
+## miss the censers no matter what. No teleport"): a ride zone with `"funnel": {"x": x, "v": v}` steers whoever is in
+## it to the line x and sets them falling at v (m/s, down), all while they keep moving and are seen the whole way.
+const FUNNEL_STEER := 9.0  # 1/s: how hard it pulls the body's middle onto the line
+
+
+func _tick_funnel(c: Climber) -> void:
+	var com := peak.local_of(c.centre_of_mass())
+	for row in rides:
+		var z: Dictionary = row.def
+		if not z.has("funnel") or not Peak.rect_has(z.rect, com):
+			continue
+		var fn: Dictionary = z.funnel
+		var vx := clampf((float(fn.get("x", com.x)) - com.x) * FUNNEL_STEER, -8.0, 8.0)
+		var vy := float(fn.get("v", -16.0))
+		for b: RigidBody3D in c.bodies.values():
+			b.linear_velocity = Vector3(vx, minf(vy, b.linear_velocity.y) if vy < 0.0 else vy, 0.0)
+			b.angular_velocity = b.angular_velocity * 0.5
+		return
 
 
 func _clear_through() -> void:
@@ -1035,6 +1057,8 @@ func _tick_water(c: Climber, _delta: float) -> void:
 
 
 func _gust(z: Dictionary) -> float:
+	if not _zone_on(z):
+		return 0.0  # (a wind that waits on a mover: a4's spore lift blows only while its mushroom button is pressed, note 227)
 	if not z.has("gust"):
 		return 1.0
 	var gu: Dictionary = z.gust
@@ -1121,7 +1145,59 @@ func _tick_geysers(c: Climber) -> void:
 
 
 ## A springy line: the whole climber is thrown off along its normal, as the ring ropes throw.
+## THE CAPS TIRE (note 237, Parker 12-05: "you can only bounce on any one mushroom top 3 times in a row before it turns
+## the greenish of the mushroom to the right and becomes non bouncy and grabbable instead. It doesn't turn orange again
+## until you dont touch it for 5 seconds"): a bounce zone with `"tire": {"after": 3, "rest": 5.0, "tint": "#..."}`.
+## Bouncing on another zone starts the count again. Tired, it throws no one; its tagged solid (`squash_tag`) can be
+## held (its no-weld mark lifted) and its drawn cap is tinted; untouched for `rest` s it springs back.
+var _last_bounce_row = null
+
+
+func _tick_tire(c: Climber) -> void:
+	for row in bounces:
+		var z: Dictionary = row.def
+		if not z.has("tire") or not bool(row.get("tired", false)):
+			continue
+		var a := Peak.v2(z.a)
+		var b2 := Peak.v2(z.b)
+		var near := false
+		for body: RigidBody3D in c.bodies.values():
+			var p := peak.local_of(Climber.pos2(body))
+			var along := (b2 - a).normalized()
+			var s2 := (p - a).dot(along)
+			var d := absf((p - a).dot(Vector2(-along.y, along.x)))
+			if s2 >= -0.3 and s2 <= a.distance_to(b2) + 0.3 and d < 0.8:
+				near = true
+				break
+		if near:
+			row["touch_t"] = peak.clock
+		elif peak.clock - float(row.get("touch_t", 0.0)) > float((z.tire as Dictionary).get("rest", 5.0)):
+			_set_tired(row, false)
+
+
+func _set_tired(row: Dictionary, on: bool) -> void:
+	var z: Dictionary = row.def
+	row["tired"] = on
+	row["count"] = 0
+	row["touch_t"] = peak.clock
+	for body in _tags.get(str(z.get("squash_tag", "")), []):
+		if not is_instance_valid(body):
+			continue
+		if on:
+			row["had_no_weld"] = (body as Node).has_meta("no_weld")
+			(body as Node).remove_meta("no_weld")
+		elif bool(row.get("had_no_weld", false)):
+			(body as Node).set_meta("no_weld", true)
+	var vis: Node3D = row.get("vis")
+	if vis != null and is_instance_valid(vis):
+		var tc := Color(str((z.tire as Dictionary).get("tint", "#9DBA5A"))) if on else Color(1, 1, 1)
+		for g in vis.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", tc)
+	peak.audio.play("mushroom_boing", Peak.v2(z.a).lerp(Peak.v2(z.b), 0.5), -6.0, 0.6 if on else 1.3)
+
+
 func _tick_bounce(c: Climber) -> void:
+	_tick_tire(c)
 	if _bounce_wait > 0.0:
 		return
 	var com_v := Vector2.ZERO
@@ -1131,6 +1207,8 @@ func _tick_bounce(c: Climber) -> void:
 	var com := peak.local_of(c.centre_of_mass())
 	for row in bounces:
 		var z: Dictionary = row.def
+		if bool(row.get("tired", false)):
+			continue  # (tired: no throw, it can be held: note 237)
 		var a := Peak.v2(z.a)
 		var b2 := Peak.v2(z.b)
 		if com.distance_to((a + b2) * 0.5) > a.distance_to(b2) * 0.5 + 3.0:
@@ -1166,6 +1244,11 @@ func _tick_bounce(c: Climber) -> void:
 			want = Peak.v2(z.throw)  # (a pad that puts you somewhere: the same throw however you arrive)
 			out = want.length()
 		row["squash_t"] = 0.0
+		if z.has("tire"):
+			row["count"] = (int(row.get("count", 0)) + 1) if _last_bounce_row == row else 1
+			if int(row["count"]) >= int((z.tire as Dictionary).get("after", 3)):
+				_set_tired(row, true)
+		_last_bounce_row = row
 		c.release_all()
 		for l in c.limbs:
 			l.regrip = 0.25

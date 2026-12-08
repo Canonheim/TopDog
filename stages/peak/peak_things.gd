@@ -662,6 +662,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		# The segment's long axis is its own y: hang it along the rope.
 		rb.transform = Transform3D(Basis(Vector3.BACK, dir.angle() + PI * 0.5), Vector3(c.x, c.y, 0))
 		rb.set_meta("peak_rope", true)
+		rb.set_meta("rope_kind", kind)  # (note 247: a chain sounds like a chain)
 		if not both:
 			rb.set_meta("peak_swing", [segs[0] if i > 0 else rb, seg_len * 0.5])
 		root.add_child(rb)
@@ -696,6 +697,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		# (note 286, Parker 12-07: holding a heavy bag let you "just fly": a bob was not on the rope rule, so the limb
 		# pulled with its full rock strength against the anchor. Whatever hangs on a rope is held as the rope is.)
 		bob.set_meta("peak_rope", true)
+		bob.set_meta("rope_kind", kind)
 		bob.can_sleep = false
 		var cs := CollisionShape3D.new()
 		var bx := BoxShape3D.new()
@@ -985,6 +987,7 @@ func _frame_strings() -> void:
 ## with the wheels you ride, the pulley with the lift, each gate's leaf with its ram):
 ## [node, {mover, how, r}, its own position, its own turn].
 var followers: Array = []
+const MALLET_STRIKE_S := 0.09  # s: the drummer's mallet comes down over this, not in one frame (note 255)
 
 
 func _frame_followers(delta := 1.0 / 60.0) -> void:
@@ -1008,9 +1011,21 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 			var k := int(t / cnt)
 			var to_next := cnt - fmod(t, cnt)
 			var next_k := (k + 1) % int(round(per / cnt))
-			var amp := float(how.get("lift", 0.8)) * (1.0 if next_k == 0 else 0.5)
-			var up := clampf((0.45 - to_next) / 0.45, 0.0, 1.0) if to_next < 0.45 else 0.0
-			n.rotation.z = float(f[3]) + amp * up
+			var lift := float(how.get("lift", 0.8))
+			var amp := lift * (1.0 if next_k == 0 else 0.5)
+			# (note 255, Parker 12-05: "make his drum beat animation have a few more frames so it's not a teleport": an
+			# eased wind-up over the last 0.45 s, the stroke down over STRIKE_S instead of in one frame, a small rebound)
+			var since := fmod(t, cnt)
+			var amp_was := lift * (1.0 if k == 0 else 0.5)
+			var ang := 0.0
+			if since < MALLET_STRIKE_S:
+				var d := since / MALLET_STRIKE_S
+				ang = amp_was * (1.0 - d * d)
+			elif since < MALLET_STRIKE_S + 0.16:
+				ang = amp_was * 0.12 * sin(PI * (since - MALLET_STRIKE_S) / 0.16)
+			if to_next < 0.45:
+				ang = maxf(ang, amp * smoothstep(0.0, 1.0, (0.45 - to_next) / 0.45))
+			n.rotation.z = float(f[3]) + ang
 			continue
 		if str(how.how) == "turn":
 			_frame_turn(n, how)
@@ -1993,14 +2008,15 @@ func _tick_strain(delta: float) -> void:
 			c.release(i)
 			c.limbs[i].regrip = 0.5
 		Sound.play_at("grip", Vector3(c.limb_end(first).x, c.limb_end(first).y, 0), -2.0)
-		peak.audio.play("rope_creak", at0, -6.0)
+		peak.audio.play(_rope_sound(c.limbs[first].grab_other), at0, -6.0)
 		return
 	var at := peak.local_of(c.limb_end(slowest))
+	var sound := _rope_sound(c.limbs[slowest].grab_other)
 	last_strain = ["slowest", [slowest], things.values().map(func(th): return [th.limbs, snappedf(float(th.v), 0.01), snappedf(float(th.y), 0.01)])]
 	c.release(slowest)
 	c.limbs[slowest].regrip = 0.5
 	Sound.play_at("grip", Vector3(c.limb_end(slowest).x, c.limb_end(slowest).y, 0), -2.0)
-	peak.audio.play("rope_creak", at, -6.0)
+	peak.audio.play(sound, at, -6.0)
 
 
 const STRAIN_MOVING := 0.4  # m/s: a held thing moving at least this fast counts as moving
@@ -2301,7 +2317,15 @@ func _tick_rope_grabs() -> void:
 		if c.limbs[take_limb].grab_other != null:
 			c.release(take_limb)  # (the mover, for the rope)
 		c.attach(take_limb, take_seg)
-		peak.audio.play("rope_creak", peak.local_of(take_at), -4.0)
+		peak.audio.play(_rope_sound(take_seg), peak.local_of(take_at), -4.0)
+
+
+## CHAINS SOUND LIKE CHAINS (note 247, Parker 12-05: "Chains currently sound like ropes"): the sound a rope piece
+## makes when taken or let go, by its rope's kind.
+func _rope_sound(o) -> String:
+	if o != null and is_instance_valid(o) and (o as Node).get_meta("rope_kind", "") == "chain":
+		return "chain_rattle"
+	return "rope_creak"
 
 
 ## A piece of a rope a climber can hang on (not a rope bridge's plank: that is a floor).
