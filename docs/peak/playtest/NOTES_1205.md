@@ -803,7 +803,7 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 3. **Mind the squeeze:** check the body doesn't crush or pin a climber under the top as it shuts, and that the KO crunch rule (CRUNCH_S, CRUNCH_APART) doesn't fire off it.
 4. **All three stepping bellows**, checked in a probe at shut, half and full.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a6, 4c7cb383): three overlapping slick bodies per bellows (the board's, a hidden middle one riding half the stroke, a still one over the sole), so the drawn leather is solid at every height; nothing reaches under the sole to pin anyone.
 
 ## 265. 6.6 La Fragua (about 529 m): the great anvils are see-through at the bottom
 
@@ -824,7 +824,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 4. **All three anvils**, and the small anvils (`anvil_forja`, a6_dress lines 473 and 512) checked too if they're on the play plane.
 5. **A probe** at each anvil for no gap between the drawn iron and the collider.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a6, 1d6065dd): one solid traced from the model's outline (waist, neck, bed lip 1.64 m, foot 1.5 m) down to the tread, kept slick (dark polished iron; a held bed would skip the hammer's chain). The 2.6 m in the note was a footing plate drawn far back, out of the play plane.
 
 ## 266. 6.7 (about 536 m, L6 under the east rings): the dynamite is a line, make it a pile
 
@@ -858,7 +858,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 3. **Make it the source:** in the warning (0.9 s) the slats rattle, and through the gust they swing open and air and soot stream out of it west into the window. They fall shut after.
 4. **Keep clear** of the rings (541.6, 547.3) and the grille bar, and check it doesn't change the wall's collider (decoration only, unless Parker wants it as a hold).
 
-**State:** noted (not started).
+**State:** PART DONE 12-08 (COURSE-a6, 94f4b8d5): the pipe stub is gone, with a placeholder for the vent. The model `forja_gust_vent` is being made.
 
 ## 268. 6.7 Tiro de Chimenea (about 545 m): the flap into the play space, blown open by the gust
 
