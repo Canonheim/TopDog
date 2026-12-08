@@ -436,14 +436,29 @@ A.challenge("5.7", "El Engranaje", (-311.2, 454.8), 4, "A", moves=[
 A.cam((-362.5, 449.0, -312.8, 458.0), half_h=6.0, bias=(-2.5, 0.0))       # on the gear: the way west ahead of you
 
 # ================================================================ 5.8 La Serpiente
-# Up the serpent's tail (a chain) to its tail ledge, then 20 m along its back: nine
+# Up the serpent's tail from the exit ledge, then 20 m along its back: nine
 # vertebrae, each rising and falling 3 m on a 4 s beat, half a second behind the one
 # before, so a wave runs along it. Three slick rattles hang from the roof: under one
 # there is room only when the vertebra below is in its trough. Below is the gear's line and the great
 # hall: a fall lands on the champions' west balcony (B).
-A.ledge(-366.0, -364.0, 460.2, "stone", t=0.6, skin="templo_tail_ledge")               # SL: the tail ledge
-A.rope("serpent_tail", (-363.5, 459.9), 4.5, kind="chain")
-SERP = [-362.0 + 2.0 * i for i in range(9)]
+# THE TAIL (notes 249, 250, 251, Parker 12-05: "remove this thing", "remove the chain here too", "remove the platform here
+# too"): the tail ledge, the chain up to it, the chain's boss and the axle cheeks at the bed's west end are gone. In their
+# place the serpent's own tail: a solid curl of stone standing on the exit ledge's east end (where the gear leaves you),
+# leaning west as it rises and curling back east at its tip, 5 m up, just west of the first vertebra's trough. Climb it
+# (stone, held) and step onto vertebra 1 as it comes down. Its east face stays 0.35 m clear of vertebra 1 wherever the
+# vertebra goes (nothing closes on you), the gear's teeth never reach it, and the ledge west of it still leads into the
+# frog's room (climb the tail back out). ITS MODEL IS STILL TO MAKE: `templo_serpent_tail`, carved stone vertebrae
+# getting smaller to the tip, pale and worn where held; until then the fitted kit draws the solid.
+SERPENT_TAIL = [(-364.2, 455.0), (-362.3, 455.0), (-362.2, 455.7), (-362.25, 456.5), (-362.45, 457.3), (-362.5, 458.1),
+                (-362.4, 458.8), (-362.4, 459.4), (-362.6, 459.8), (-362.95, 460.0), (-363.4, 459.95), (-363.75, 459.7),
+                (-363.95, 459.2), (-364.0, 458.4), (-364.15, 457.6), (-364.4, 456.8), (-364.5, 456.0), (-364.4, 455.4)]
+A.solid(SERPENT_TAIL, "stone")
+# THE SERPENT 0.9 m FURTHER EAST (note 254, Parker 12-05: "you can sneak into this area from the bottom ... so you cannot fit
+# through the snake boddy and the platform from the bottom"): the last vertebra's east edge was 1.05 m from the stair block,
+# a slot a body climbed up through from the gear's line. Now 0.15 m (no head, chest or hips fits; the vertebra never
+# touches the block). The rattles moved with their vertebrae (a5_dress's slots too).
+SERP_DX = 0.9
+SERP = [-362.0 + SERP_DX + 2.0 * i for i in range(9)]
 for i, cx in enumerate(SERP):
     A.mover("vertebra%d" % (i + 1), (cx, 459.6), [(box_pts(0, 0, 1.9, 1.2), "stone")],
             {"type": "cycle", "to": [0, 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i},
@@ -454,11 +469,16 @@ for i, cx in enumerate(SERP):
 RATTLE = [(0.0, 0.0), (0.21, 0.05), (0.3, 0.2), (0.41, 1.3), (0.35, 1.95), (0.46, 2.35), (0.44, 2.7), (0.58, 2.75), (0.58, 2.85),
           (0.48, 3.0), (0.64, 3.05), (0.64, 3.1), (-1.11, 3.1), (-1.11, 3.05), (-0.91, 3.0), (-0.96, 2.85), (-1.07, 2.8),
           (-1.07, 2.7), (-0.62, 2.65), (-0.42, 2.25), (-0.35, 1.95), (-0.41, 1.3), (-0.3, 0.2), (-0.21, 0.05)]
-for fx in (-360.0, -354.0, -348.0):
+FANGS = [round(fx + SERP_DX, 3) for fx in (-360.0, -354.0, -348.0)]   # (over vertebrae 2, 5 and 8)
+for fx in FANGS:
     A.solid([(round(fx + x, 3), round(463.5 + y, 3)) for x, y in RATTLE], "wet", skin="templo_fang")   # a rattle
-A.challenge("5.8", "La Serpiente", (-365.0, 460.2), 3, "B", moves=[
-    ["reach", [-364.0, 460.2], [-362.95, 460.2]],
-    ["reach", [-345.05, 461.7], [-344.0, 461.7]]])
+A.challenge("5.8", "La Serpiente", (-365.0, 455.0), 3, "B", moves=[
+    ["reach", [-364.2, 455.0], [-364.45, 456.6]],          # up the tail from the exit ledge
+    ["reach", [-364.45, 456.6], [-364.1, 458.0]],
+    ["reach", [-364.1, 458.0], [-363.95, 459.2]],
+    ["reach", [-363.95, 459.2], [-362.95, 460.0]],         # over its curled tip
+    ["reach", [-362.95, 460.0], [SERP[0] - 0.95, 460.2]],  # onto vertebra 1 in its trough
+    ["reach", [SERP[-1] + 0.95, 461.7], [-344.0, 461.7]]])
 A.cam((-366, 452, -340, 467), half_h=8.0, bias=(0.0, -2.0))
 
 # ================================================================ 5.9 Bloques Fantasma
@@ -643,8 +663,7 @@ A.effect("drips", (-313, 444, -311.8, 450), density=0.4)
 A.effect("spores", (-312.0, 366.0, -305.0, 372.0), density=0.4, speed=0.5, tone="#E6EFC4")  # the garden's spores drifting in at the door (5.1)
 A.effect("dust", (-372.0, 399.6, -366.5, 412.0), density=0.3, speed=0.5)                  # grit trickling down the throat (5.3)
 A.effect("drips", (-365.0, 412.5, -364.2, 414.0), density=0.8, tone="#2A2420")            # grease off the lowest wheel (5.4)
-for _fx in (-360.0, -354.0, -348.0):
-    A.effect("drips", (_fx - 0.15, 459.6, _fx + 0.15, 463.5), density=0.6)                # a drip off each fang (5.8)
+# (The drip off each rattle (5.8) is gone: note 253, Parker 12-05, "make them not drip": dry carved stone in a dry room.)
 # ---- cameras for the rest (the flings have their own above)
 A.cam((-374.5, 396, -366.5, 412), half_h=6.5)                # the pistons
 A.cam((-374.5, 412, -360, 434), half_h=7.5)                  # the gears

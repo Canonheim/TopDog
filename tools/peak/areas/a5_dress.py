@@ -313,8 +313,9 @@ _PE = [402.4, 404.8, 407.2, 409.6]
 # 5.4: the heights of the three meshes (all at x -366.58).
 _MESH = [418.38, 422.34, 426.3]
 # 5.8: the vertebrae's middles and the fangs.
-_SERP = [-362.0 + 2.0 * i for i in range(9)]
-_FANGS = [-360.0, -354.0, -348.0]
+# (the serpent 0.9 m further east, note 254: a5.py's SERP_DX)
+_SERP = [-362.0 + 0.9 + 2.0 * i for i in range(9)]
+_FANGS = [-359.1, -353.1, -347.1]
 # 5.10: the joints of the bridge's six pieces.
 _BX = [-323.5 + (9.1 / 6.0) * k for k in range(7)]
 
@@ -613,30 +614,22 @@ def dress(A):
 
     # ============================================================ 5.8 La Serpiente
     # The serpent's bed: a carved beam 19 m long fixed to the back wall under the spine, scales on its
-    # face and a belt of small pug faces along its top edge; at its west end the roller's axle in its
-    # cheeks (what works the rams).
+    # face and a belt of small pug faces along its top edge. (The roller's axle in its cheeks at its west end is gone: note
+    # 249, Parker 12-05, "remove this thing". The serpent's tail, a5.py's, rises there now.)
     A.deco("templo_serpent_bed", -353.45, 457.6, z=-1.75, size=(18.9, 1.2, 0.9), tone=STONE)
-    cheeks(-363.25, 457.3, -1.75)
     # Nine ram slots up the back wall behind the vertebrae, bronze-lined, each as tall as its rise.
     for _ri, cx in enumerate(_SERP):   # (three heads dealt A C B A B C B A C west to east, 11-28)
         A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
-    # Three small serpent heads looking down out of the wall under the roof, mouths open, in the gaps between the
-    # rattles (note 214: they stood behind them, hidden); the rattles are skins.
-    # (Not a ruled row, the scene review r1, r2: uneven gaps, each its own height, size and tip, the middle one turned the
-    # other way. Their backs stay on the wall, their fronts behind the climb.)
-    for hx, hy, fl, rt, sc in ((-363.3, 465.05, False, 2.5, 0.94), (-356.8, 464.72, True, -5.0, 1.0), (-350.8, 464.95, False, 3.5, 1.07)):
-        A.deco("templo_serpent_head_down", hx, hy, z=round(-2.6 + 0.65 * sc + 0.01, 3), rot=rt, flip=fl, scale=sc,
-               size=(2.6, 1.6, 1.3), tone=STONE)
+    # (The three small serpent heads looking down out of the wall under the roof are gone: note 253, Parker 12-05, "remove
+    # these snake faces".) The rattles are skins.
     for fx in _FANGS:
         skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
     # looking back down its spine with jade eyes (the kit's at 1.1, its top under the drum's shelf).
     A.deco("serpent_head", -342.8, 461.7, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
     skin("templo_head_ledge", -344.0, -340.0, 461.1, 461.7)
-    # The tail's boss at the spine's west end, the tail chain hanging from the ring in its bone (the long one, its
-    # back in the upper back wall: note 215); the tail ledge.
-    boss_long(-363.5, 459.9)
-    skin("templo_tail_ledge", -366.0, -364.0, 459.6, 460.2)
+    # (The tail's boss, its chain and the tail ledge are gone: notes 250, 251. The tail is a5.py's solid now; its model,
+    # `templo_serpent_tail`, is still to make.)
     # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
     for x, y in ((-357.3, 463.1), (-345.4, 464.5)):
         torch(x, y, UPPER_FACE)
