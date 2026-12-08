@@ -316,8 +316,8 @@ _MESH = [418.38, 422.34, 426.3]
 # (the serpent 0.9 m further east, note 254: a5.py's SERP_DX)
 _SERP = [-362.0 + 0.9 + 2.0 * i for i in range(9)]
 _FANGS = [-359.1, -353.1, -347.1]
-# 5.10: the joints of the bridge's six pieces.
-_BX = [-323.5 + (9.1 / 6.0) * k for k in range(7)]
+# 5.10: the joints of the bridge's seven pieces (wall to wall since note 258: a5.py's _bx).
+_BX = [-323.5 + (11.0 / 7.0) * k for k in range(8)]
 
 
 def dress(A):
@@ -668,13 +668,14 @@ def dress(A):
     A.deco("altar", -327.5, THRESHOLD, z=-2.05, size=(3.0, 1.5, 1.5), tone=STONE)
     for x in (-331.0, -324.2):
         column(x, THRESHOLD, -1.95, s=0.91)
-    # Seven stepped brackets under the bridge's joints; the slabs lie on them (item 8).
-    for bx in _BX:
+    # Seven stepped brackets under the bridge's joints; the slabs lie on them (item 8). (None at the east wall: the last
+    # piece's end lies on the wall itself, note 258.)
+    for bx in _BX[:-1]:
         A.deco("templo_bracket", round(bx, 3), 467.9, z=-1.85, size=(0.5, 0.5, 1.1), tone=STONE)
-    # The peg wall (skin): polished black between the pegs; the three sound pegs (skins: a carved
-    # pug's nose on a stone stem); the five cracked are item 8's.
+    # The peg wall (skin): polished black; the one knob left high on it (note 258: the ladder of knobs and cracked pegs is
+    # gone), a carved pug's nose on a stone stem (a5.py's TOP_KNOB).
     skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick")
-    for y in (469.4, 470.8, 472.2):
+    for y in (478.4,):
         skin("templo_peg", -312.94, -312.5, y - 0.25, y + 0.25)
     # One banner, whole and bright, high in the west corner, far from the pegs.
     banner(-322.4, 483.6, ALTAR_FACE)
