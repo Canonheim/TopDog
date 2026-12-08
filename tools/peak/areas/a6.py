@@ -128,11 +128,32 @@ A.cam((-272, 494, -256, 516), half_h=11.0, bias=(0.0, -2.0))
 # Three bellows going west from L3, each a step that swells 1.8 m and folds (cycle 4.2 s:
 # 1.6 up, 0.8 full, 1.0 down, 0.8 flat; each 1.4 s behind the last). The great bellows on
 # the west wall blows EAST through them, back the way you came: 1.4 s on, 2.6 s off.
-for i, (bx, by) in enumerate(((-270.0, 512.8), (-273.4, 514.8), (-276.8, 516.8))):
+# THE LEATHER IS SOLID AT EVERY HEIGHT (note 264, Parker 12-05: "this should be not grabbable, not intangible"). The
+# model draws its pleats from the board's underside (-0.35) down to the sole (-1.36 .. -1.55), which stays on its bracket
+# (peak_things _frame_bellows); the body that rode with the board was 1.2 m tall, so at the top of the stroke the lower
+# 1.8 m of drawn leather had nothing behind it. Now three grease bodies, one box between them from the sole's foot to the
+# board at every height, each overlapping the next, no ledge left showing:
+#   the board's own body, 1.1 m under it (it rides the whole 1.8);
+#   a middle body, 1.0 m, on its own mover riding half the stroke (to 0.9, the same clock and ease, so exactly half);
+#   a still body, the sole and the leather's shut height (-1.55 .. -0.35), on a mover that never moves.
+# The two helpers are hidden (the model is the look). All slick, nothing to hold but the plank top; the bodies only
+# grow upward out of the still one, so nothing can be under them to pinch, and their sides are one flat wall.
+FUELLES = ((-270.0, 512.8), (-273.4, 514.8), (-276.8, 516.8))
+
+
+def _stroke(i, to=1.8):
+    return {"type": "cycle", "to": [0.0, to], "t_out": 1.6, "hold_out": 0.8, "t_in": 1.0, "hold_in": 0.8, "phase": 1.4 * i}
+
+
+for i, (bx, by) in enumerate(FUELLES):
     A.mover("fuelle%d" % (i + 1), (bx, by),
-            [(box_pts(0, -0.175, 2.2, 0.35), "plank"), (box_pts(0, -0.95, 1.8, 1.2), "grease")],
-            {"type": "cycle", "to": [0.0, 1.8], "t_out": 1.6, "hold_out": 0.8, "t_in": 1.0, "hold_in": 0.8,
-             "phase": 1.4 * i}, model="bellows_forja")
+            [(box_pts(0, -0.175, 2.2, 0.35), "plank"), (box_pts(0, -0.9, 1.8, 1.1), "grease")],
+            _stroke(i), model="bellows_forja")
+for i, (bx, by) in enumerate(FUELLES):  # (the helpers after the three, so the movers before them keep their order)
+    A.mover("fuelle%d_pleats" % (i + 1), (bx, by), [(box_pts(0, -0.85, 1.8, 1.0), "grease")],
+            _stroke(i, 0.9))["hidden"] = True
+    A.mover("fuelle%d_sole" % (i + 1), (bx, by), [(box_pts(0, -0.95, 1.8, 1.2), "grease")],
+            _stroke(i, 0.0))["hidden"] = True
 A.wind((-284.0, 513.0, -268.0, 520.5), (4.0, 0.0), gust={"on": 1.4, "off": 2.6, "phase": 0.0, "warn": 0.8}, look="steam")
 A.ledge(-288.0, -279.2, 519.5, "plank", t=0.6, skin="forja_bellows_deck")  # L4, the great bellows' top board
 for y in (520.9, 522.0, 524.2):
