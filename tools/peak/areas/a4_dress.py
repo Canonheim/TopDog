@@ -667,7 +667,7 @@ def dress(A):
     # it on their necks. The four short mossy stalactites it is draped from, one over each of the school's
     # roots (a4.py's ESC_ROOTS: each root comes down beside its stalactite).
     A.deco("jardin_curtain", -255.5, 356.5, z=-2.15, size=(14.0, 13.5, 1.75), tone="#7C8F78")
-    for x in (-252.3, -253.5, -258.7, -260.1):  # (11-29: over the school's hanging roots' tops, a4.py)
+    for x in (-250.3, -253.5, -258.7, -260.1):  # (11-29: over the school's hanging roots' tops, a4.py; 12-08, note 233: the east root's top moved east)
         stalactite(x, 370.0, 2.0, -2.4)
     # THE PIT (note 198; the maker's, landed 11-29, r5): the sling of root and mycelium the pit's floor is, moss on top,
     # its ties up into L8's root loop (skin of a4.py's pit solid); and the way back up, a root down the spur's west face

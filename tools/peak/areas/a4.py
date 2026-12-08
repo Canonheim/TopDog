@@ -380,23 +380,52 @@ A.cam((-251, 336, -229, 368), half_h=14.0, bias=(-2.0, 2.0))
 # foot over its eye. The vines' x are where the eyes' rule wants them.)
 # (Scene review r3: the roots didn't read at the game camera and the spacing was near even. The upper roots are the
 # thicker `jardin_mother_root` now (one bend, a bulge low down), leaning harder; the spacings 2.9, 3.8 and 3.1.)
-ESC_ROOTS = [-251.3, -254.2, -258.0, -261.1]  # each vine's x; its eye is 0.6 m east of it
-ESC_LEAN = [12.0, -9.0, 8.0, -12.0]  # each upper root's lean (deco rot, degrees; + its tip east of its top)
+ESC_ROOTS = [-251.3, -254.2, -258.0, -261.1]  # each root's x (its vine's, where it has one); its eye is ESC_OFF east of it
+ESC_LEAN = [-12.0, -9.0, 8.0, -12.0]  # each upper root's lean (deco rot, degrees; + its tip east of its top; note 233: the east one's top leans east now, off the long throw's line)
 ESC_SCALE = [0.34, 0.31, 0.37, 0.33]  # each upper root's scale (made 14 m long: 4.3 .. 5.2 m)
 ESC_Y = [358.75, 358.45, 358.7, 358.6]  # each eye's height: about 2.4 m under the ledges
 ESC_R = [0.63, 0.55, 0.66, 0.58]  # each eye's size (0.6 is the kit's)
 ESC_FOOT = [2.5, 2.0, 2.6, 2.2]  # each root's foot, metres over its eye
-ESC_POWER = [5.0, 5.0, 5.0, 4.8]  # (the last onto L8)
-ESC_EYES = [(rx + 0.6, ey) for rx, ey in zip(ESC_ROOTS, ESC_Y)]
+ESC_LONG = 7.8  # the first eye's throw, east vine to west vine (note 233)
+ESC_POWER = [ESC_LONG, 5.0, 5.0, 4.8]  # (the first the long throw to the far vine, note 233; the last onto L8)
+ESC_OFF = [0.68, 0.6, 0.6, 0.6]  # each eye's x east of its root's vine (note 233: the first a little more, so a drop from the vine's middle is thrown about 25 degrees, the middle of the long throw's window)
+ESC_EYES = [(rx + off, ey) for rx, off, ey in zip(ESC_ROOTS, ESC_OFF, ESC_Y)]
+# TWO VINES, THE ROOTS THEY HANG FROM SOLID (note 233, Parker 12-05: "make the roots that the ropes are coming out of
+# solid. Not grabbable but solid. Remove the 2 middle ropes as well, so only 2 ropes remain, the one on far left and right
+# stay"). The vines from the east and west roots stay (escuela_r0, escuela_r3); the two middle vines are gone. The two roots
+# with vines are solid now, slick (kind "wet": a body is stopped, no hand holds), each its drawn outline traced from
+# `jardin_mother_root` at its lean and scale (ESC_SOLID: the split tip closed, so there is no pocket). The two middle roots
+# have nothing hanging from them: they hang a little behind the play space (z ESC_BACK), out of the long throw's arc,
+# where nothing passes through them.
+# THE CROSSING NOW: slide down the east vine onto the first eye as before; it throws you harder (ESC_LONG, the eye 0.68 m
+# east of the vine, ESC_OFF), 9.8 m in one arc over the two middle eyes (topping out at 366.4 .. 368, under the roof),
+# onto the west vine. Measured 12-08 (a real limp climber let go under the east vine's end, as the eyes probe does):
+# let go 0.15 west of the vine to 0.08 east of it and you are thrown 32 .. 22 degrees and meet the west vine at
+# 365.8 .. 362.2 (the top of that span strikes its slick root and drops down the vine); 0.15 east (19 degrees) falls
+# short. So it is one throw, a touch less forgiving than the four short hops were: drop from the vine's middle or a
+# little west of it. Miss and you come down on the middle eyes or into the pit, and climb back up.
+ESC_BACK = -1.7
+ESC_SOLID = {
+    0: [(-251.49, 365.39), (-251.04, 367.43), (-250.84, 368.01), (-250.75, 368.46), (-250.79, 368.64), (-250.6, 369.39),
+        (-250.56, 370.05), (-250.21, 369.98), (-250.54, 367.91), (-250.85, 366.94), (-250.92, 366.45), (-251.01, 366.34),
+        (-251.11, 365.31)],
+    3: [(-261.28, 365.52), (-260.85, 367.5), (-260.66, 368.06), (-260.57, 368.5), (-260.6, 368.68), (-260.42, 369.4),
+        (-260.38, 370.05), (-260.04, 369.98), (-260.36, 367.97), (-260.67, 367.03), (-260.73, 366.55), (-260.82, 366.45),
+        (-260.92, 365.45)],
+}
 for i, (rx, (ex, ey), ep) in enumerate(zip(ESC_ROOTS, ESC_EYES, ESC_POWER)):
     _L = 14.0 * ESC_SCALE[i]
     _th = math.radians(ESC_LEAN[i])
     _tip_y = round(370.0 - _L * math.cos(_th), 3)
     _top_x = round(rx - _L * math.sin(_th), 3)
-    A.deco("jardin_mother_root", _top_x, 370.0, z=0.0, rot=ESC_LEAN[i], scale=ESC_SCALE[i], size=(1.36, 14.0, 1.1), tone="root")  # (origin: its top, in the roof)
-    A.rope("escuela_r%d" % i, (rx, _tip_y), round(_tip_y - (ey + ESC_FOOT[i]), 3), kind="vine", look="vine")  # from the root's tip down to its foot over its eye (look "vine": a knotted pale stem with tufts, note 198 r3)
+    A.deco("jardin_mother_root", _top_x, 370.0, z=0.0 if i in ESC_SOLID else ESC_BACK, rot=ESC_LEAN[i], scale=ESC_SCALE[i], size=(1.36, 14.0, 1.1), tone="root",
+           skin=i in ESC_SOLID)  # (origin: its top, in the roof; the two with vines are the look of their solids)
+    if i in ESC_SOLID:
+        A.solid(ESC_SOLID[i], "wet", skin="jardin_mother_root")  # (its look is the deco above: the solid is not drawn)
+        A.rope("escuela_r%d" % i, (rx, _tip_y), round(_tip_y - (ey + ESC_FOOT[i]), 3), kind="vine", look="vine")  # from the root's tip down to its foot over its eye (look "vine": a knotted pale stem with tufts, note 198 r3)
     A.puff(ex, ey, ESC_R[i], ep, respawn=4.0)
     A.light(ex, ey, color="#D8FF7A", rng=3.5, energy=0.9, z=0.9)
+ARCS.append(("4.8 long", -25.0, ESC_LONG, (-ESC_LONG * math.sin(math.radians(25.0)), ESC_LONG * math.cos(math.radians(25.0)))))
 ARCS.append(("4.8 eye", -25.0, 5.0, (-5.0 * math.sin(math.radians(25.0)), 5.0 * math.cos(math.radians(25.0)))))
 ARCS.append(("4.8 last", -25.0, 4.8, (-4.8 * math.sin(math.radians(25.0)), 4.8 * math.cos(math.radians(25.0)))))
 A.hold(-249.7, 361.1, r=0.22, kind="root", skin="jardin_pit_climb_root")  # the knob on L7's west lip: lean out from it to the first root
