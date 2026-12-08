@@ -1066,8 +1066,27 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 			# a bob and a sway on the beat. The deco's own def carries "dancing" (peak._tick_respects sets it).
 			var tt := peak.clock
 			if bool(how.get("_dancing", false)) or bool((f[0] as Node3D).get_meta("dancing", false)):
-				n.rotation.z = float(f[3]) + 0.28 * sin(tt * 7.0)
-				n.position.y = (f[2] as Vector3).y + 0.12 * absf(sin(tt * 7.0))
+				var sw := sin(tt * 7.0)
+				n.rotation.z = float(f[3]) + 0.28 * sw
+				n.position.y = (f[2] as Vector3).y + 0.12 * absf(sw)
+				# its dance frames (`frames`: two kit models with the same origin), traded on the beat: A while it
+				# leans east (sw < 0), B while it leans west; the angry model hidden
+				if how.has("frames") and not how.has("_fr"):
+					var fr: Array = []
+					for stem in how.frames:
+						var m3: Node3D = Peak.kit(str(stem))
+						if m3 != null:
+							n.add_child(m3)
+							m3.visible = false
+							fr.append(m3)
+					how["_fr"] = fr
+					for ch in n.get_children():
+						if ch is Node3D and not (ch in fr):
+							(ch as Node3D).visible = false
+				var frs: Array = how.get("_fr", [])
+				if frs.size() >= 2:
+					(frs[0] as Node3D).visible = sw < 0.0
+					(frs[1] as Node3D).visible = sw >= 0.0
 			else:
 				n.rotation.z = float(f[3]) + 0.03 * sin(tt * 31.0)
 			continue
