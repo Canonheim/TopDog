@@ -2072,6 +2072,7 @@ func _held_things(c: Climber) -> Dictionary:
 const CRUNCH_PARTS := ["head", "chest", "pelvis"]
 const CRUNCH_IN := 0.62  # the ball's size against the part's own (a circle's radius, a box's shorter half)
 const CRUNCH_S := 0.08  # s: held so long
+const WAKE_S := 0.8  # s: a waking gear comes up to speed (and goes back to sleep) over this (note 246)
 const SLAM_CRUSH_S := 0.25  # s: a slab that has just slammed into its stop is still "moving" this long (note 243)
 const CRUNCH_GRACE := 0.04  # s: a squeeze that lets up no longer than this still counts as held
 const CRUNCH_MOVING := 0.15  # m/s or rad/s: a piece moving this much is moving
@@ -2725,7 +2726,8 @@ const TOOTH_RATE := 7.0  # 1/s: how fast one pops out or sinks in (about a seven
 
 func _tick_teeth(m: Dictionary, delta: float) -> void:
 	for tt: Dictionary in m.teeth:
-		var want := 1.0 if sin(float(tt.a) + float(m.angle)) > TOOTH_UP else 0.0
+		var up := bool((m.def as Dictionary).get("teeth_all", false)) or sin(float(tt.a) + float(m.angle)) > TOOTH_UP
+		var want := 1.0 if up and not bool(m.get("asleep", false)) else 0.0  # (teeth_all: out all round while awake, note 246)
 		tt.ext = move_toward(float(tt.ext), want, delta * TOOTH_RATE)
 		(tt.mesh as Node3D).position = (tt.base as Vector3) - (tt.dir as Vector3) * (1.0 - float(tt.ext)) * float(tt.h)
 		var solid := float(tt.ext) > 0.6
@@ -2868,6 +2870,15 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 					m["near_now"] = cyc >= 2.0 * leg + wait  # (at its home end)
 				"once":
 					var trig := str(mo.get("trigger", "board"))
+					if mo.has("idle") and mo.has("home") and float(m.dist) > 0.0 and not bool(m.get("homing", false)):
+						# HOME AFTER BEING LEFT ALONE (note 248, Parker 12-05: "when you have not been connected to any part
+						# of the moving gear for 8 seconds, make it come back to the starting point"): `idle` s untouched,
+						# wherever it is (rolling, stopped half way, or at its end), it rolls home (`home`, note 213)
+						if _player_limbs_on(m.nodes) or _player_aboard(m):
+							m["touch_t"] = t
+						elif t - float(m.get("touch_t", t)) > float(mo.idle):
+							m.run = false
+							m.arrived = t - float(mo.get("reset", 10.0)) - 0.1
 					if not m.run and float(m.arrived) < 0.0:
 						var go := false
 						if trig == "grab":
@@ -3002,7 +3013,17 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 					want -= signf(want) * PI
 				m.angle = lerp_angle(float(m.angle), want, 1.0 - exp(-delta * float(mo.get("tilt_rate", 6.0))))
 		"spin":
-			m.angle = deg_to_rad(float(mo.get("phase", 0.0))) + t * float(mo.rpm) * TAU / 60.0
+			if mo.has("wake"):
+				# ASLEEP UNTIL A LEVER WAKES IT (note 246, Parker 12-05: a5's gear room becomes a time trial): it turns
+				# only while the mover `wake` is away from home (a lever's timed mover), easing up and down over WAKE_S;
+				# asleep, its teeth stay sunk.
+				var awake := not mover_home(str(mo.wake))
+				m["wake_k"] = move_toward(float(m.get("wake_k", 0.0)), 1.0 if awake else 0.0, delta / WAKE_S)
+				m["spin_t"] = float(m.get("spin_t", 0.0)) + delta * float(m.wake_k)
+				m["asleep"] = float(m.wake_k) < 0.5
+				m.angle = deg_to_rad(float(mo.get("phase", 0.0))) + float(m.spin_t) * float(mo.rpm) * TAU / 60.0
+			else:
+				m.angle = deg_to_rad(float(mo.get("phase", 0.0))) + t * float(mo.rpm) * TAU / 60.0
 		"swing":
 			m.angle = deg_to_rad(float(mo.amp)) * sin(TAU * (t / maxf(0.1, float(mo.period)) + float(mo.get("phase", 0.0))))
 		"cycle":
