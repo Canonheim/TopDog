@@ -196,7 +196,16 @@ for i in range(3):
     A.solid([(X - 1.5, Y), (X + 1.0, Y), (X + 1.0, Y - 0.5), (X - 0.8, Y - 0.5), (X - 0.93, Y - 0.4776), (X - 1.07, Y - 0.4329),
              (X - 1.2, Y - 0.379), (X - 1.32, Y - 0.3207), (X - 1.42, Y - 0.2666), (X - 1.46, Y - 0.2436), (X - 1.5, Y - 0.22)],
             "iron", skin="anvil_great_forja")  # the anvil's face (12-02, 3996df79: the horn's underside sweeps up to its point; was a 2.5 x 0.5 box)
-    A.solid([(X - 0.8, Y - 0.5), (X + 0.7, Y - 0.5), (X + 0.3, Y - 1.5), (X - 0.4, Y - 1.5)], "slag", skin="anvil_great_forja")  # its waist
+    # Its waist, neck, bed lip and foot, down to the tread (note 265, Parker 12-05: "anvils are intangible on the bottom").
+    # Traced from anvil_great_forja's own outline in the play plane (its front body, z -0.8 .. 0.7; the model sits at
+    # X - 0.25, Y - 1.6): the waist narrows to 0.82 m at Y - 1.355, flares through its neck to the bed's lip (1.64 m,
+    # Y - 1.505 .. 1.6) and stands on a foot block 1.5 m wide down to Y - 1.92. It was a trapezoid stopping at Y - 1.5,
+    # with the neck, the lip and the foot drawn and nothing behind them. Kept "slag" (dark polished iron, not held): the
+    # face is the anvil's only hold, and a held bed 2 m under the next face would be a way up past the hammer's chain.
+    A.solid([(X - 0.8, Y - 0.5), (X + 0.7, Y - 0.5), (X + 0.358, Y - 1.355), (X + 0.459, Y - 1.365), (X + 0.713, Y - 1.465),
+             (X + 0.77, Y - 1.505), (X + 0.77, Y - 1.6), (X + 0.7, Y - 1.6), (X + 0.7, Y - 1.92), (X - 0.8, Y - 1.92),
+             (X - 0.8, Y - 1.6), (X - 0.87, Y - 1.6), (X - 0.87, Y - 1.505), (X - 0.813, Y - 1.465), (X - 0.559, Y - 1.365),
+             (X - 0.458, Y - 1.355)], "slag", skin="anvil_great_forja")
     # (12-02 solo test, Parker: "these hammer things should go all the way down to the anvil": the die comes down onto
     # the anvil's face, 0.8 m lower than before; the top of the stroke is where it was, so it drops 5.0 m)
     A.mover("martillo%d" % (i + 1), (X, Y),
