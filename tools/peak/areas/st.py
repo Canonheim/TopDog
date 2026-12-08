@@ -191,23 +191,28 @@ for x0, x1, spans in (
             top = [(xe, y1), (-291.75, y1), (-292.5, y1), (-293.25, y1), (x0, y1)]
         A.solid([(x0, y0), (xe, y0)] + top, "wet", skin=skin)
 # The cap over the well room (to the forge's wall line, x -291), open for the falls' shaft (note 147) through a THROAT,
-# x -299.8 .. -297.8, 10 m deep (494 .. 504), with a slick chamfer down to it from each of the shaft's walls. A body
-# sliding down a wall is turned into it, meets one of its sides and leaves it falling straight down, its middle at
-# x -299.5 .. -298.1: the well's one clear band (the temple's banner beam reaches x -300.9 at 380, the garden's root
-# ledge x -296.5 at 279), between the censers' pivots (a5's 5.11, under the cap at x -303 and -297.1). (The probes of
-# 11-19: down the east wall a rider landed on censer 2's chain; turned in by a short chamfer he went on west across the
-# well and lay on the banner beam; leaving along the shaft's east wall he drifted onto the root ledge.)
-A.solid([(-310, 494), (-299.8, 494), (-299.8, 498), (-310, 498)], "wet")
-A.solid([(-297.8, 494), (-294, 494), (-294, 498), (-297.8, 498)], "wet")  # (to -294, 12-01: its east 3 m lay inside a6's west wall solid, x -294 .. -291, which holds that span, and the fitted kit drew it as a band of planks 5 cm in front of forja_west_wall's face, its east end in the wall's own plane: the west wall's maker)
-A.solid([(-303.0, 498.0), (-299.8, 498.0), (-299.8, 504.0), (-303.0, 504.0)], "wet")  # the throat's sides
-A.solid([(-297.8, 498.0), (-297.0, 498.0), (-297.0, 504.0), (-297.8, 504.0)], "wet")
-A.solid([(-303.0, 504.0), (-299.8, 504.0), (-303.0, 510.0)], "wet")  # the chamfers
-A.solid([(-297.8, 504.0), (-297.0, 504.0), (-297.0, 506.0)], "wet")
-# AND IT LEAVES STRAIGHT: whoever reaches the throat's last 3 m leaves it at its foot, in the middle of the clear band,
-# falling straight down at 16 m/s, with a burst of spray (peak_zones' pipe, as the flume's whirlpool takes a body; here
-# it moves him 4.4 m at most). Bodies bounce in a slick throat: one went in at the east side and left it moving west
-# onto the banner beam (the watch, 11-19).
-A.zones.append({"type": "pipe", "rect": [-299.8, 494.0, -297.8, 497.0], "to": [-298.8, 492.6], "vel": [0.0, -16.0]})
+# 2 m wide, 10 m deep (494 .. 504), with a slick chamfer down to it from each of the shaft's walls. A body sliding down a
+# wall is turned into it and leaves it falling straight down the well's one clear band, between the censers' pivots (a5's
+# 5.11, under the cap at x -303 and -297.1).
+# NOTE 290 (Parker 12-07: "make it so the censers don't swing fully into the middle and yea make the funnel just spit you
+# straight down the center, so you would miss the censers no matter what. No teleport."): a5's censers now stop 0.6 m short
+# of the line halfway between their pins, so the band is 1.2 m wide about x -300.04 (THROAT_X), and the throat is centred
+# over it (it was over -298.8). Its walls are each a side and a chamfer as before, the two chamfers now alike. (The temple's
+# banner beam reaches x -300.9 at 380 m, 0.86 m west of the band's middle; the garden's root ledge x -296.5 at 279.)
+THROAT_X, THROAT_W = (-303.0 + -297.075) / 2.0, 2.0       # (a5.py's GREAT_MID)
+_tw, _te = round(THROAT_X - THROAT_W / 2.0, 3), round(THROAT_X + THROAT_W / 2.0, 3)
+A.solid([(-310, 494), (_tw, 494), (_tw, 498), (-310, 498)], "wet")
+A.solid([(_te, 494), (-294, 494), (-294, 498), (_te, 498)], "wet")  # (to -294, 12-01: its east 3 m lay inside a6's west wall solid, x -294 .. -291, which holds that span, and the fitted kit drew it as a band of planks 5 cm in front of forja_west_wall's face, its east end in the wall's own plane: the west wall's maker)
+A.solid([(-303.0, 498.0), (_tw, 498.0), (_tw, 504.0), (-303.0, 504.0)], "wet")  # the throat's sides
+A.solid([(_te, 498.0), (-297.0, 498.0), (-297.0, 504.0), (_te, 504.0)], "wet")
+_slope = 6.0 / 3.2   # (the chamfers' rise over their run, as the west one was)
+A.solid([(-303.0, 504.0), (_tw, 504.0), (-303.0, round(504.0 + (_tw + 303.0) * _slope, 3))], "wet")  # the chamfers
+A.solid([(_te, 504.0), (-297.0, 504.0), (-297.0, round(504.0 + (-297.0 - _te) * _slope, 3))], "wet")
+# AND IT LEAVES STRAIGHT, SEEN THE WHOLE WAY (note 290: the pipe that was here stopped a fast rider dead, swirled him, hid
+# him for a beat and put him out 4 m lower: a teleport). In the throat's last 3 m a FUNNEL (peak_zones' ride `funnel`)
+# eases a rider's sideways speed to nothing and his x to the band's middle while he keeps moving, and sets him falling
+# straight down at 16 m/s. It never stops him: the ride stays one unbroken fall (note 241's fall distance at the water too).
+A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 497.0], "funnel": {"x": round(THROAT_X, 3), "v": -16.0}})
 # (The mushroom garden's pass, 11-26, a4_dress 7b: east of the well's east wall (x -294), the well's cards stood 6 m
 # into the garden's west hall, in front of its own walls, and read at 4.10 as a flat dark slab. The garden's stretch
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)

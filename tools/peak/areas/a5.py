@@ -569,20 +569,17 @@ A.cam((-331.5, 452, -309.5, 484), half_h=9.5, bias=(0.0, -3.0))
 # (top y 480, from x -295.5), on two giant censers hung from the cap (pivots y 493,
 # chains 9.8 m, so the bowls pass at y 483; a 1.5 m tassel hangs under each, its end at
 # y 481.5 at the ends of the swing: a standing reach from the sill).
-#   Censer 1: pivot x -303.0, swings 2.18 m either side (12.8 degrees), period 5 s.
-#     Its tassel's end reaches x -305.6, over the sill's end, once every 5 s.
-#   Censer 2: pivot x -297.075, the same swing, period 6 s. Its tassel's end reaches
-#     x -294.45, a metre in over a6's ledge, once every 6 s.
-#   Mid-well the bowls come within 0.2 m of touching (their centres 1.6 m apart) when
-#   censer 1 is at its east end AND censer 2 at its west end. A hand can cross while the
-#   centres are within about 2.6 m. 5 s against 6 s: the two ends meet exactly every
-#   30 s (first at t = 1.25 s; phase 0.5417 sets that). Worked out at 0.01 s steps:
-#     t = 0.65 .. 1.85 s    the good window, 1.2 s, bowls nearly touching
-#     t = 6.3 .. 7.0 s      a lesser one, 0.7 s, the bowls never closer than 0.9 m
-#     t = 25.5 .. 26.2 s    the same, on the swing before the next good one
-#   and then it repeats. On the other three swings of the six there is no window at all.
-#   So: one good chance in 30 s, two desperate ones, and a wrong guess leaves you riding
-#   censer 1 back out over 300 m of well. A miss is the Pozo (P).
+#   Censer 1: pivot x -303.0, period 5 s. Censer 2: pivot x -297.075, period 6 s. Each swings GREAT_AMP either side.
+#   THE CLEAR BAND (note 290, Parker 12-07: "make it so the censers don't swing fully into the middle ... so you would miss
+#   the censers no matter what"): the swing is cut (from 12.8 degrees) so that at the end of its swing toward the middle
+#   each censer's bowl, chain and tassel stop CLEAR_SHORT (0.6 m) short of the line halfway between the pins (x -300.04):
+#   a band 1.2 m wide that nothing ever enters, and the great falls' funnel (st.py) drops every rider straight down it.
+#   Worked from the bowls' own outlines (GREAT_BOWL, the lower rim is the furthest in): 9.6 degrees.
+#   Each tassel's end still comes to a standing reach from the sill (censer 1, at its west end) and over a6's ledge
+#   (censer 2, at its east end). Mid-well, when censer 1 is at its east end AND censer 2 at its west end, the bowls'
+#   lower rims are 1.2 m apart (the tassels' ends 1.9: too far): cross bowl to bowl. 5 s against 6 s: the two ends
+#   meet exactly every 30 s (first at t = 1.25 s; phase 0.5417 sets that), one good chance in 30 s, and a wrong guess
+#   leaves you riding censer 1 back out over 300 m of well. A miss is the Pozo (P).
 
 
 # THE BOWLS' SOLIDS ARE THEIR OUTLINES (note 211's fit, 11-29): each bowl was a 1.4 x 1.0 box; now its own model's
@@ -597,20 +594,74 @@ GREAT_BOWL = {
 }
 
 
+GREAT_L, GREAT_RL = 9.8, 9.34                     # the chain to the bowl's middle, and to the lid's knob
+GREAT_PIVOTS = (-303.0, -297.075)
+GREAT_MID = sum(GREAT_PIVOTS) / 2.0                # the clear band's middle (st.py's funnel aims here)
+CLEAR_SHORT = 0.6
+
+
+def _great_shapes(model):
+    return [(box_pts(0, -GREAT_RL / 2, 0.14, GREAT_RL), "iron"),                       # the chain, to the lid's knob
+            ([(x, y - GREAT_L) for x, y in GREAT_BOWL[model]], "gold"),               # the bowl, its outline
+            (box_pts(0, -GREAT_L - 1.25, 0.25, 1.5), "iron")]                         # the tassel
+
+
+def _swung(pt, deg):
+    """a point of a censer (its pivot's frame, hanging) swung `deg` toward +x (the engine's swing sign)"""
+    t = math.radians(deg)
+    return (pt[0] * math.cos(t) - pt[1] * math.sin(t), pt[0] * math.sin(t) + pt[1] * math.cos(t))
+
+
+def _reach_in(model, deg, west=False):
+    """how far a censer swung `deg` toward the middle reaches past its pivot: toward +x (censer 1), or toward -x (west:
+    censer 2, swung -deg)"""
+    if west:
+        return max(-_swung(q, -deg)[0] for pts, _ in _great_shapes(model) for q in pts)
+    return max(_swung(q, deg)[0] for pts, _ in _great_shapes(model) for q in pts)
+
+
+def _great_amp():
+    """the widest swing (0.05 degree steps) that leaves both censers CLEAR_SHORT short of the band's middle"""
+    half = (GREAT_PIVOTS[1] - GREAT_PIVOTS[0]) / 2.0 - CLEAR_SHORT
+    a = 0.0
+    while max(_reach_in("censer_jade", a + 0.05), _reach_in("censer_jade_b", a + 0.05, west=True)) <= half:
+        a += 0.05
+    return round(a, 2)
+
+
+GREAT_AMP = _great_amp()
+
+
 def great_censer(cid, px, period, phase, model="censer_jade"):
-    L, RL = 9.8, 9.34
-    shapes = [(box_pts(0, -RL / 2, 0.14, RL), "iron"),                       # the chain, to the lid's knob
-              ([(x, y - L) for x, y in GREAT_BOWL[model]], "gold"),          # the bowl, its outline
-              (box_pts(0, -L - 1.25, 0.25, 1.5), "iron")]                    # the tassel
-    A.mover(cid, (px, 493.0), shapes, {"type": "swing", "amp": 12.8, "period": period, "phase": phase}, model=model)
+    A.mover(cid, (px, 493.0), _great_shapes(model), {"type": "swing", "amp": GREAT_AMP, "period": period, "phase": phase}, model=model)
 
 
-great_censer("sacrifice1", -303.0, 5.0, 0.0)
-great_censer("sacrifice2", -297.075, 6.0, 0.5417, model="censer_jade_b")
+great_censer("sacrifice1", GREAT_PIVOTS[0], 5.0, 0.0)
+great_censer("sacrifice2", GREAT_PIVOTS[1], 6.0, 0.5417, model="censer_jade_b")
+
+
+def _at(px, local, deg):
+    q = _swung(local, deg)
+    return [round(px + q[0], 3), round(493.0 + q[1], 3)]
+
+
+_TASSEL_END = (0.0, -GREAT_L - 2.0)
+_RIM_E, _RIM_W = (0.685, -0.3 - GREAT_L), (-0.685, -0.3 - GREAT_L)   # the bowls' lower rims, the furthest in
 A.challenge("5.11", "El Sacrificio", (-307.0, 480.0), 5, "P", moves=[
-    ["reach", [-305.6, 480.0], [-305.61, 481.5]],          # the sill's end to tassel 1 (at its west end)
-    ["reach", [-300.39, 481.5], [-299.69, 481.5]],         # tassel to tassel, mid-well
-    ["reach", [-294.45, 481.5], [-295.5, 480.0]]])         # tassel 2 down to a6's ledge
+    ["reach", [-305.6, 480.0], _at(GREAT_PIVOTS[0], _TASSEL_END, -GREAT_AMP)],                          # the sill's end to tassel 1 (at its west end)
+    ["reach", _at(GREAT_PIVOTS[0], _TASSEL_END, GREAT_AMP), _at(GREAT_PIVOTS[0], _RIM_E, GREAT_AMP)],     # ridden east, up to its bowl
+    ["reach", _at(GREAT_PIVOTS[0], _RIM_E, GREAT_AMP), _at(GREAT_PIVOTS[1], _RIM_W, -GREAT_AMP)],         # bowl to bowl, across the band
+    ["reach", _at(GREAT_PIVOTS[1], _RIM_W, -GREAT_AMP), _at(GREAT_PIVOTS[1], _TASSEL_END, -GREAT_AMP)],   # down to tassel 2
+    ["reach", _at(GREAT_PIVOTS[1], _TASSEL_END, GREAT_AMP), [-295.5, 480.0]]])                          # ridden east, down to a6's ledge
+# THE GREAT CHAIN BOSSES, SOLID AND HELD (note 260, Parker 12-05: "these little statues should be grabable and solid"): each
+# pug's head and muzzle in the play plane, from the cap's plate (494) down to just above the ring in its mouth (493.24), so
+# the censer's chain still hangs free from the ring. Stone, held. (They open no new way: the cap's underside, the shaft's
+# walls and the throat are all slick, and the two are 5.9 m apart.) Their look is a5_dress's two bosses, worn as skins.
+BOSS_S = 1.429
+_BOSS = [(-0.45, 0.0), (0.45, 0.0), (0.45, -0.1), (0.44, -0.34), (0.34, -0.37), (0.33, -0.5), (0.29, -0.53),
+         (-0.29, -0.53), (-0.33, -0.5), (-0.34, -0.37), (-0.44, -0.34), (-0.45, -0.1)]   # templo_chain_boss's outline, made size
+for _px in GREAT_PIVOTS:
+    A.solid([(round(_px + x * BOSS_S, 3), round(494.0 + y * BOSS_S, 3)) for x, y in _BOSS], "stone", skin="templo_chain_boss")
 A.cam((-312.5, 474, -290, 496), half_h=14.0, bias=(2.0, -8.0))
 A.cam((-312, 356, -296, 384), half_h=11.0, bias=(2.0, -3.0))   # the arrival: the chains and the well under them
 

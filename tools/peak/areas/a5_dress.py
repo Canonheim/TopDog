@@ -353,11 +353,15 @@ def dress(A):
         carved stone (made 3.0 wide, 4.5 tall, 1.0 deep; its back on the wall)."""
         A.deco("templo_arch_door", x, y, z=round(face + 0.5 * s, 3), scale=s, size=(3.0, 4.5, 1.0), tone="back3")
 
-    def boss(x, y_top, z=-1.75, s=1.0):
+    def boss(x, y_top, z=-1.75, s=1.0, held=False):
         """A chain boss: a carved pug with a bronze ring in its mouth, reaching the ring forward
         (made 0.9 x 0.9 x 0.6; origin: the middle of its top, on the ceiling or beam it hangs from). Its ring is
-        0.7 x s under its top and 0.17 x s in front of its origin: z -0.17 x s puts the ring on the play plane."""
-        A.deco("templo_chain_boss", x, y_top, z=z, scale=s, size=(0.9, 0.9, 0.6), tone=STONE)
+        0.7 x s under its top and 0.17 x s in front of its origin: z -0.17 x s puts the ring on the play plane.
+        held: the look of a5.py's solid boss (a skin: note 260)."""
+        if held:
+            A.deco("templo_chain_boss", x, y_top, z=z, scale=s, size=(0.9, 0.9, 0.6), tone=STONE, skin=True)
+        else:
+            A.deco("templo_chain_boss", x, y_top, z=z, scale=s, size=(0.9, 0.9, 0.6), tone=STONE)
 
     def boss_long(x, y, s=1.0):
         """THE LONG BOSS (notes 212, 215; landed 11-29): the pug on a stepped dark corbel out of the back wall, a
@@ -695,9 +699,10 @@ def dress(A):
     back("templo_well_vault", -306.0, -294.0, 489.6, 494.0, -1.25, -6.0, tone=STONE)
     plaque(-300.0, 489.5, 3.4, -7.0, stem="pug_mask_b")
     # The two great chain bosses, the same boss at its large size (1.29 m), brought forward so each ring is at its
-    # censer's pivot (y 493, z 0), the plate under the cap at 494 (note 221).
-    boss(-303.0, 494.0, z=-0.243, s=1.429)
-    boss(-297.075, 494.0, z=-0.243, s=1.429)
+    # censer's pivot (y 493, z 0), the plate under the cap at 494 (note 221). Solid and held since note 260: the skins of
+    # a5.py's two boss solids.
+    boss(-303.0, 494.0, z=-0.243, s=1.429, held=True)
+    boss(-297.075, 494.0, z=-0.243, s=1.429, held=True)
     # The temple's side: the sill (skin: pale carved stone, a worn notch at its very end where the
     # first tassel comes to hand, the ring of jade paw prints before the stone), carried back; the
     # exit's sill block and lintel (skin); the doorway's side through the well's wall behind them.
