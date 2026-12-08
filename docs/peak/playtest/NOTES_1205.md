@@ -20,7 +20,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Re-pose "sit" for Skelly Tim's rig: back against the wall, knees up, head down, one arm across his knees, the other hand on the floor by the lantern. Check his feet and seat touch the floor (nothing floats), and that he never sits in a climber's path.
 3. Check the other "sit" statues on the climb with the new pose.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine fc16e190, 56f7e3bc: scenery statues with `z`, the `slump` pose; COURSE-a1a3 59b7b4a5): the skeleton sits against the gallery's back wall at x -166.7, z -1.4, never solid, slumped (knees drawn up, head hung, one forearm across the knees, the other hand on the floor), his lantern, rope coil and pickaxe moved round him; nothing floats.
 
 ## 223. The crystal cave's column (3.9): remove the crystal rods; the spike discs are all it needs
 

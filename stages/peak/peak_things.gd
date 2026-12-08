@@ -63,7 +63,7 @@ const POSES := {
 	# (note 222, Parker 12-05: the mine's sitting skeleton "fix his pose": slumped against the wall, knees drawn up,
 	# head hung, one arm across the knees, the other loose at his side)
 	"slump": {"shoulder_l": 75, "elbow_l": 20, "shoulder_r": -75, "elbow_r": 85, "hip_l": 150, "hip_r": 145,
-		"knee_l": -150, "knee_r": -150, "neck": -35},
+		"knee_l": -150, "knee_r": -150, "neck": -35, "wrist_r": -45},
 }
 
 var peak: Peak
