@@ -2072,6 +2072,7 @@ func _held_things(c: Climber) -> Dictionary:
 const CRUNCH_PARTS := ["head", "chest", "pelvis"]
 const CRUNCH_IN := 0.62  # the ball's size against the part's own (a circle's radius, a box's shorter half)
 const CRUNCH_S := 0.08  # s: held so long
+const SLAM_CRUSH_S := 0.25  # s: a slab that has just slammed into its stop is still "moving" this long (note 243)
 const CRUNCH_GRACE := 0.04  # s: a squeeze that lets up no longer than this still counts as held
 const CRUNCH_MOVING := 0.15  # m/s or rad/s: a piece moving this much is moving
 const CRUNCH_APART := 120.0  # degrees: two contacts' normals at least this far apart press from opposite sides
@@ -2083,6 +2084,10 @@ var last_crunch := {}  # (for the probes: what the last crunch was read from)
 
 
 func _mover_moving(m: Dictionary) -> bool:
+	# (note 243: a slab that has just slammed into its stop still counts as moving for SLAM_CRUSH_S, so whoever is caught
+	# in the slam is crushed, however short the contact)
+	if peak.clock - float(m.get("slam_t", -99.0)) < SLAM_CRUSH_S:
+		return true
 	return float(m.get("speed", 0.0)) > CRUNCH_MOVING or float(m.get("spin", 0.0)) > CRUNCH_MOVING
 
 
@@ -2969,6 +2974,16 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				var near_now := bool(m.get("near_now", false))
 				var here := at[0] as Vector2
 				var close := peak.player != null and peak.player_at().distance_to(here) < 40.0
+				if (far_now and not bool(m.get("far_was", false))) or (near_now and not bool(m.get("near_was", false))):
+					m["slam_t"] = peak.clock  # (note 243: arriving at either end it slams: crushing for a beat)
+				if near_now and not bool(m.get("near_was", false)) and mo.has("clack_home"):
+					# THE HOME END SLAMS TOO (note 242, Parker 12-05: "when the platform hits here, make it slam with the
+					# noise and dust"): at `clack_home` (metres from its middle) as it arrives home against its block
+					var hk: Array = mo.clack_home
+					var home_p := here + Vector2(float(hk[0]), float(hk[1]))
+					peak.zones.burst(home_p, "dust", 1.1, Vector2.UP)
+					peak.audio.play("stone_clap", home_p, float(mo.get("clack_db", 3.0)), float(mo.get("clack_home_pitch", mo.get("clack_pitch", 1.0))) * randf_range(0.97, 1.03))
+					clacks += 1
 				if far_now and not bool(m.get("far_was", false)) and mo.has("clack"):
 					var ck: Array = mo.clack
 					var hit_p := here + Vector2(float(ck[0]), float(ck[1]))
