@@ -296,6 +296,7 @@ CAM = dict(DRIVE, ang0=1.8492)
 PUMP = dict(a_x=-288.5, a_y=509.5, a_hx=-287.6, a_hy=509.0, a_per=4.0, a_ph=3.62, a_dir=1.0,
             b_x=-290.36, b_y=518.415, pump_hx=-284.7, pump_hy=514.4, pump_floor=0.45, pump_deg=38.9)
 RAKE = dict(per=6.0, ph=0.0, dir=1.0)
+GUST67 = {"on": 1.5, "off": 3.5, "phase": 0.0, "warn": 0.9}  # 6.7's cross-gust clock: a6.py's wind, the flap and the vent's slats keep it
 HUT_LAMP = (-242.2, 481.6)  # (12-02 solo test, Parker: the sconce out in front of the hut, not inside it)
 HEARTH = (-236.5, 480.4)
 MOUTHS = [(-251.0, 479.3), (-246.3, 479.5), (-274.0, 479.6)]
@@ -719,9 +720,8 @@ def dress(A):
     # ============================================================ 6.7 Tiro de Chimenea
     # The baffle (skin: black riveted plate greased with soot, the window's edges scraped bright).
     skin("forja_baffle", -241.5, -241.0, 540.0, 548.4, tone="slick")
-    # The flap: an iron plate hinged at the top on the far side of the window, hanging slack (origin
-    # its hinge).
-    A.deco("forja_flap", -241.652, 545.926, z=-0.70, rot=-23.5, size=(0.23, 2.5, 0.9), tone=IRON)  # (12-01, 788eddfa: the remade flap's round pin at its origin, in the baffle's two hinge eyes)
+    # (The flap is a6.py's mover `flap67` now, in the play plane on the gust's clock: note 268. It hung here behind the
+    # window, slack at rot -23.5 from a pin at (-241.652, 545.926), z -0.70.)
     # THE GUST'S VENT: A PLACEHOLDER, NOTHING PLACED (note 267, Parker 12-05: "add a vent on this wall, not a pipe in the
     # background"). The kit's vent_pipe stub that stood here (12-03, at (-233.05, 544.5), z -1.0, 0.16 scale) read as a
     # small pipe behind the wall, and is gone. Its place is for `forja_gust_vent`, a model still to be made: an iron frame

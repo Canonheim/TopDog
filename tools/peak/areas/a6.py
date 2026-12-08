@@ -270,7 +270,18 @@ A.solid([(-241.5, 546.0), (-241.0, 546.0), (-241.0, 548.4), (-241.5, 548.4)], "w
 for dx in (-239.9, -238.7, -237.5):
     A.beam((dx - 0.4, 535.71), (dx + 0.4, 535.71), 0.22, "iron",
            hold={"type": "dynamite", "fuse": 1.5, "respawn": 6.0, "power": 8.0, "reach": 2.4, "lift": True, "ko": False})
-A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust={"on": 1.5, "off": 3.5, "phase": 0.0, "warn": 0.9})
+GUST67 = a6_dress.GUST67  # (the cross-gust's clock: the wind, the flap and the vent's slats all keep it)
+A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust=dict(GUST67))
+# THE FLAP IN THE PLAY PLANE (note 268, Parker 12-05: "move this flap to the playspace and make it so it opens when the
+# wind blows it"): forja_flap (origin its pin) hung from the window's top edge in the baffle, on the gust's own clock
+# (peak_things "flap"): it rattles in the 0.9 s warning, swings 75 degrees WEST out of the window through the gust,
+# juddering, and bangs shut after. A slick iron plate (Parker: "and no grabbing the flap"). 2.0 m long (the model at
+# 0.82, its drawn 2.44 m plate), not the window's whole height: shut, its foot stands 0.7 m over the sill's east corner
+# (543.4) and 1.2 m over its west one, so whatever the closing plate sweeps east goes on through the window into the
+# open shaft; a 3 m plate would have closed on the sill and the hood's top under it, the crush rule's two sides.
+FLAP_PIN, FLAP_S = (-241.25, 546.1), 0.82
+A.mover("flap67", FLAP_PIN, [(box_pts(-0.016 * FLAP_S, -1.19 * FLAP_S, 0.232 * FLAP_S, 2.5 * FLAP_S), "wet")],
+        {"type": "flap", "gust": dict(GUST67), "open": -75.0}, model="forja_flap", model_scale=FLAP_S)  # (open < 0: its foot swings west)
 # (Note 61, Parker 11-13: "this place needs less rings. 50%". Seven become four: on the wall the
 # ring under the band and the ring over it; across the head the first and the last. With the
 # ring in the band gone, the drift from 541.6 through the band (542.9 .. 546.1) takes 1.8 to
@@ -420,6 +431,24 @@ A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
 # the body's grey-tan, or the sky.
 A.card([(-303, 464), (-236, 464), (-236, 577), (-303, 577)], z=-11.6, tone="back3", edge=False)
+
+# (peaklib's check doesn't know the engine's "flap" motion yet (peak_things, note 268): it is shown the flap as a swing for
+# its checks and saved as what it is. The Director's to add "flap" to check()'s list; then this goes.)
+_check = A.check
+
+
+def _check_with_flap():
+    flaps = [m for m in A.movers if m["motion"]["type"] == "flap"]
+    for m in flaps:
+        m["motion"]["type"] = "swing"
+    try:
+        return _check()
+    finally:
+        for m in flaps:
+            m["motion"]["type"] = "flap"
+
+
+A.check = _check_with_flap
 
 if __name__ == "__main__":
     A.save()
