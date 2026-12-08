@@ -1135,7 +1135,7 @@ class Area:
         for mv in self.movers:
             for sh in mv["shapes"]:
                 poly_ok(sh["pts"], "mover " + mv["id"])
-            assert mv["motion"]["type"] in ("path", "spin", "swing", "cycle", "sink", "link", "tip", "crank", "still", "winch"), mv["id"]
+            assert mv["motion"]["type"] in ("path", "spin", "swing", "cycle", "sink", "link", "tip", "crank", "still", "winch", "flap"), mv["id"]
         for b in self.bodies:
             for sh in b["shapes"]:
                 poly_ok(sh["pts"], "body " + b["id"])

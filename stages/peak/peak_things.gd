@@ -1937,7 +1937,19 @@ func _build_dynamite(h: Dictionary) -> void:
 	var mid := _hold_middle(body)
 	var stick := Node3D.new()
 	stick.position = Vector3(mid.x, mid.y, 0.0)
-	var made: Node3D = Peak.kit("forja_dynamite_stick")  # (its model, when it lands: a6_dress item 8)
+	# (note 266: a hold may name its own `model`: the forge's heap wears `forja_dynamite_pile` once it lands; `foot`: the
+	# model's origin on the outline's lowest point, not its middle)
+	var want := str((h.def as Dictionary).get("model", "forja_dynamite_stick"))
+	var made: Node3D = Peak.kit(want)
+	if made == null and want != "forja_dynamite_stick":
+		made = Peak.kit("forja_dynamite_stick")
+	elif made != null and bool((h.def as Dictionary).get("foot", false)):
+		var pts: PackedVector2Array = body.get_meta("peak_pts", PackedVector2Array())
+		var lo := INF
+		for p2 in pts:
+			lo = minf(lo, p2.y)
+		if lo < INF:
+			stick.position.y = lo
 	if made != null:
 		stick.add_child(made)
 	else:

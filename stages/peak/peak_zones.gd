@@ -765,11 +765,12 @@ func _tick_jets(delta: float) -> void:
 		row.next = float(row.next) - delta
 		if row.next <= 0.0:
 			var sc := float(z.get("scale", 1.0))
+			var jz := float(z.get("z", 0.5))  # (the nozzle's own depth: COURSE-a6, 12-08)
 			if on:
-				burst(at + dir * 0.2, str(z.get("kind", "steam")), sc, dir)
+				burst(at + dir * 0.2, str(z.get("kind", "steam")), sc, dir, jz)
 				row.next = 0.09
 			elif float(z.get("trickle", 0.0)) > 0.0:
-				burst(at, str(z.get("kind", "steam")), sc * float(z.trickle), dir)
+				burst(at, str(z.get("kind", "steam")), sc * float(z.trickle), dir, jz)
 				row.next = 0.7
 			else:
 				row.next = 0.2

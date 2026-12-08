@@ -750,7 +750,7 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 2. **Audit every spinning or turning piece on the mountain** for the same fault: the `turn`, `spin` and `roll` followers, the decos with a `spin` key, and the spin movers' models. Examples: a5's gears and wheel, a7's bull wheel and drum, a8's wheels, sheaves and wind engines, a1's winding wheel and the station's wheels. List each one with a mount that spins, and fix it the same way. Most need only their bracket split off.
 3. **Frames** at each, during a turn, to check nothing that should be bolted moves.
 
-**State:** noted (not started).
+**State:** PART DONE 12-08: the root cause was a name clash: Godot's import renames a child node named after its file to "<name>2", so the turn never found the wheel and spun the whole model, brackets and feet included. The engine now finds "<name>2" (5ee79b26), which fixes every wheel built this way. `forja_steam_wheel` and `forja_cam_wheel` re-made with only the wheel and crank turning, round crank fastenings, and synced (COURSE-a6 4c09730a); a 6.4 frame shows the bearings, stands and feet still. Still open: the cam's nose sweeps through `forja_bellows_bracket`'s knees each turn (a maker is re-shaping the bracket); the audit of every other spinner on the mountain.
 
 ## 262. 6.4 El Fuelle (about 510 m): the steam wheel's nozzle should spray a jet of steam
 
@@ -766,7 +766,7 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 3. A hiss with each burst, quiet (the hall's sound list).
 4. The same for the other wheels' nozzles the list names (the rake wheel's at 6.5, "a puff at each wheel's nozzle" at 6.6), if they're missing too.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 66e00302: `jet` zones; COURSE-a6 1c1d4c6d): steam bursts from the feed pipe's elbow under the steam wheel as its crank pin passes (every 4 s, a trickle between); puffs at the rake wheel's feed pipe as each crank pin comes to the bottom (every 2 s); a puff down from each lifting wheel's drop nozzle as its hammer starts up.
 
 ## 263. 6.4 El Fuelle (about 515 m): the great bellows only gets bigger and smaller: make it a real bellows
 
@@ -842,7 +842,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 5. **The art: a new heap model** (Parker: "ok you can make a new pile model"), `forja_dynamite_pile`: one maker, the a6 method, reviewer gate 8.5. It's built from the look of `forja_dynamite_stick` (fat red sticks, paper bands, curling fuses), the sticks crossed and askew in a loose heap. A scorch ring sits on the floor under it.
    - Its parts are named so the fuse spark can run along one fuse and the heap can hide when it blows and show again on respawn.
 
-**State:** noted (not started).
+**State:** PART DONE 12-08 (COURSE-a6 546ca588): one dynamite hold at x -238.7, a low heap outline 1.2 x 0.6 m. **Its throw is raised from 8 to 11 (Parker's call to keep):** at 8 neither launch reached its ring (the old ring-over-the-band launch only worked by standing across two sticks so both blew); at 11, on top reaches the ring over the band, a step off the east edge the staging ring. The model `forja_dynamite_pile` is being made; the hold can wear it (`model`, `foot`: engine 12-08).
 
 ## 267. 6.7 Tiro de Chimenea (about 544 m): a vent in the east wall for the cross-gust, not a pipe in the background
 
@@ -858,7 +858,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 3. **Make it the source:** in the warning (0.9 s) the slats rattle, and through the gust they swing open and air and soot stream out of it west into the window. They fall shut after.
 4. **Keep clear** of the rings (541.6, 547.3) and the grille bar, and check it doesn't change the wall's collider (decoration only, unless Parker wants it as a hold).
 
-**State:** PART DONE 12-08 (COURSE-a6, 94f4b8d5): the pipe stub is gone, with a placeholder for the vent. The model `forja_gust_vent` is being made.
+**State:** DONE 12-08 (maker r3 8.5; engine b5130bbd how `slats`; COURSE-a6 839f6aea): `forja_gust_vent` let into the east wall, its six slats knocking in the warning and fanning open in the gust. The soot fan on the rock was skipped (a flat card would read as a sticker).
 
 ## 268. 6.7 Tiro de Chimenea (about 545 m): the flap into the play space, blown open by the gust
 
@@ -880,7 +880,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
    - Check it can't pin or crush a climber against the baffle or the window's edge (the crunch KO, CRUNCH_S / CRUNCH_APART), and that a climber caught in the gust still goes out of the window as now: it opens outward, ahead of them.
 4. **The art:** the flap's existing remake (788eddfa) moved forward, with the hinge eyes on the baffle's play-plane face so the pin isn't hanging on nothing. A probe and frames at shut, warning, open.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 66e00302 `flap` motion; COURSE-a6 92e3f635): the flap hangs in the play plane from the window's top, slick, swinging 75 degrees west in the gust on the wind's own clock, then falling shut with a bang. It's 2.0 m, not 3: shut, its foot stays 0.7 to 1.2 m above the sill, so it can't close onto the sill and crush anyone.
 
 ## 269. Los Riscos del Viento (a7): blocky, a block-out, not up to the other areas: natural climbing geometry
 
