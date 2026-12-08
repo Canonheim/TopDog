@@ -132,10 +132,12 @@ A.ledge(-312.5, -305.6, 480.0, "stone", t=0.8, skin="templo_sill")
 
 
 # (the slabs: templo_losa, _b, _c, landed 11-27, dealt so a pair never matches)
-def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None, model="templo_losa", clack_pitch=None, grind=False):
+def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None, model="templo_losa", clack_pitch=None, grind=False,
+         clack_home=None, clack_home_pitch=None):
     """A slab on a back-and-forth road (pts: its middle's road), stopping hard at each end. `clack`:
     where, from its middle, it strikes its partner at its far end (a knock and a puff of dust). clack_pitch: the
-    slam's own pitched stone clap (note 201: each pair its own note); grind: a soft grind as it sets off from an end."""
+    slam's own pitched stone clap (note 201: each pair its own note); grind: a soft grind as it sets off from an end.
+    clack_home: the same slam where it strikes stone at its HOME end (note 242), clack_home_pitch its own clap."""
     mo = {"type": "path", "pts": [list(p) for p in pts], "speed": speed, "mode": "pingpong", "wait": wait,
           "ease": False, "phase": phase}
     if clack:
@@ -144,12 +146,21 @@ def losa(mid, pts, speed, wait, w=4.0, phase=0.0, clack=None, model="templo_losa
         mo["clack_pitch"] = clack_pitch
     if grind:
         mo["grind"] = True
+    if clack_home:
+        mo["clack_home"] = list(clack_home)
+    if clack_home_pitch:
+        mo["clack_home_pitch"] = clack_home_pitch
     return A.mover(mid, pts[0], [(box_pts(0, 0, w, 0.8), "stone")], mo, model=model)
 
 
 # (Note 201, Parker 11-28: "these two platforms that slam into eachother, add a pitched sound to it": the Barredoras
 # low, the Topes higher, so you can tell them apart by ear; each partner grinds as it sets off.)
-losa("barredora_e", [(-344.0, 365.6), (-379.0, 367.6)], 10.0, 1.5, clack=(-2.0, 0.0), clack_pitch=0.8)
+# (Note 242, Parker 12-05: "when the platform hits here, make it slam with the noise and dust": each slab that comes home
+# against stone slams there too. The east Barredora's home is against the dock's face (x -342), the west Tope's against La
+# Isla's east end (x -405.5). The west Barredora's home and the Embolo's foot meet nothing; the east Tope's and the Via
+# Corta's homes meet a Gemelo only when it happens to be there, so none.)
+losa("barredora_e", [(-344.0, 365.6), (-379.0, 367.6)], 10.0, 1.5, clack=(-2.0, 0.0), clack_pitch=0.8,
+     clack_home=(2.0, 0.0), clack_home_pitch=0.72)
 losa("barredora_w", [(-418.0, 369.6), (-383.0, 367.6)], 10.0, 1.5, model="templo_losa_b", grind=True)
 # La Rueda: three slabs on a 9 m circle (their tops round (-421, 381.7)), clockwise, 6 m/s.
 RUEDA_C, RUEDA_R, RUEDA_V = (-421.0, 381.3), 9.0, 6.0
@@ -161,7 +172,8 @@ for _k in range(3):
             {"type": "path", "pts": _rp, "speed": RUEDA_V, "mode": "loop", "phase": round(_k * _rT / 3.0, 3)},
             model=("templo_losa_rueda", "templo_losa_rueda_b", "templo_losa_rueda_c")[_k])   # (landed 11-27: the three never match)
 A.ledge(a5_dress.ISLA[0], a5_dress.ISLA[1], a5_dress.ISLA[2], "stone", t=0.8, skin="templo_isla")   # LA ISLA
-losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5, model="templo_losa_c", grind=True)
+losa("tope_w", [(-403.5, 385.6), (-382.0, 385.6)], 9.0, 1.5, model="templo_losa_c", grind=True,
+     clack_home=(-2.0, 0.0), clack_home_pitch=1.12)
 losa("tope_e", [(-356.5, 385.6), (-378.0, 385.6)], 9.0, 1.5, clack=(-2.0, 0.0), clack_pitch=1.25)
 losa("gemelo_1", [(-352.5, 385.6), (-352.5, 390.6)], 5.0, 1.5, model="templo_losa_b")
 losa("gemelo_2", [(-348.0, 389.1), (-348.0, 395.6)], 6.5, 1.5, phase=2.5, model="templo_losa_c")   # (waits low while the first waits high)
