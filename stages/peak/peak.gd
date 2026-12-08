@@ -1663,7 +1663,7 @@ func inside_now() -> float:
 ## altars count, and F is the keyboard's fart). The game had none: `achievements` is the
 ## list the Peak's save keeps ({id: true}), `award` earns one once and for good and tells
 ## the HUD (`achieved`). Steam takes them when the game has its own Steam app.
-const ACHIEVEMENTS := {"pay_your_respects": "Pay Your Respects"}
+const ACHIEVEMENTS := {"pay_your_respects": "Pay Your Respects", "start_the_party": "Start the Party"}
 const RESPECTS_NEAR := 2.5  # m from an altar's middle
 var achievements := {}
 var _fart_was := false
@@ -1691,7 +1691,27 @@ func _tick_respects(p: Vector2) -> void:
 	var farting := slot >= 0 and Players.fart_held(slot)
 	var pressed := farting and not _fart_was
 	_fart_was = farting
-	if not pressed or achievements.has("pay_your_respects"):
+	if not pressed:
+		return
+	# SOMETHING TO FART AT (note 231, Parker 12-05: "Put an angry looking bug in the background that starts dancing
+	# happily if you fart at it. Make the achievement called "Start the party""): a deco with `fart`: {"award": id,
+	# "near": m} answers a fart within `near` of it: it is marked dancing (its follower how "dance") and the award is won.
+	for a in areas:
+		if not rect_has(a.region, p, 6.0):
+			continue
+		for d in a.get("decos", []):
+			if not d.has("fart"):
+				continue
+			var fd: Dictionary = d.fart
+			var fmid := Vector2(float(d.at[0]), float(d.at[1]))
+			if fmid.distance_to(p) <= float(fd.get("near", 4.0)):
+				d["dancing"] = true
+				if d.has("follow"):
+					(d.follow as Dictionary)["_dancing"] = true  # (its follower dances from now on)
+				zones.burst(fmid + Vector2(0, 0.6), "gold_puff", 1.2)
+				audio.play("mushroom_boing", fmid, 0.0, 1.4)
+				award(str(fd.get("award", "")))
+	if achievements.has("pay_your_respects"):
 		return
 	for a in areas:
 		if not rect_has(a.region, p, 4.0):

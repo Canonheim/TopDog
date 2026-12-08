@@ -1046,6 +1046,16 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 		if str(how.how) == "veil":
 			_frame_veil(n, how)
 			continue
+		if str(how.how) == "dance":
+			# THE PARTY BUG (note 231): angry until farted at (it trembles, a little cross shake), then it dances for good:
+			# a bob and a sway on the beat. The deco's own def carries "dancing" (peak._tick_respects sets it).
+			var tt := peak.clock
+			if bool(how.get("_dancing", false)) or bool((f[0] as Node3D).get_meta("dancing", false)):
+				n.rotation.z = float(f[3]) + 0.28 * sin(tt * 7.0)
+				n.position.y = (f[2] as Vector3).y + 0.12 * absf(sin(tt * 7.0))
+			else:
+				n.rotation.z = float(f[3]) + 0.03 * sin(tt * 31.0)
+			continue
 		var m: Dictionary = movers.get(str(how.mover), {})
 		if m.is_empty():
 			continue
