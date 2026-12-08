@@ -477,7 +477,7 @@ func _build_area(a: Dictionary, dress := true) -> void:
 			# A hold with a behaviour (or a tag): its own body and its own drawn piece.
 			var sb := _static_body(1.0)
 			root.add_child(sb)
-			_add_shapes(sb, pts, z0, z1)
+			_add_shapes(sb, _pts(s.hull) if s.has("hull") else pts, z0, z1)  # (a hull: touched as traced, drawn as its box: note 226)
 			var piece: Node3D = null if skinned else fit.single(s, pts, kind, vz0, vz1)
 			var mi: MeshInstance3D = null
 			if skinned:

@@ -83,7 +83,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 4. Do the great cap (a4.py about line 512) the same way.
 5. Re-run the a4 arcs (`ARCS`) and the reach checker.
 
-**State:** noted (not started).
+**State:** ENGINE READY 12-08: solids can carry a separate collision `hull` (drawn and squashed as the fitted cap, touched as the traced outline). COURSE-a4 to trace the caps (wave 2).
 
 ## 227. The spore lift (4.3): a soft lock; make it a mushroom button that turns the wind on for 10 s
 
@@ -134,7 +134,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Turn each boulder to the slope (rot about 35 degrees, as the game turns decos), seat it a little into the ground, and vary each by a few degrees so they don't read as a row.
 3. Check the same everywhere `boulder(x, ramp(x), ...)` and `stand` sit on a slope (4.4, and the ramp under 4.2 and 4.3), and run the FLOAT sweep.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a4, b23fe11a): 4.4's three bells and the 4.2/4.3 stands sit 0.7 to 1.0 m into the slope; the boulders lie along the 35 degree slope.
 
 ## 230. 4.4's vine: grab both sides of the root knot at its top
 
@@ -149,7 +149,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Re-land or re-place `jardin_root_knot` so the drawing matches the new solid (drawing = solid where held).
 3. Check the vine still hangs from the knot's middle, and that 4.4's throw (back over the vine's root to L4, clearing y 308 by 4 m) still clears the longer knot. Run the reach checker.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a4, 051c5fd7): the knot is solid to its own outline, both its pale west end and the dark collar east of the vine held.
 
 ## 231. The terrace west of the great cap (about 334 m): an angry bug who dances if you fart at him; achievement "Start the party"
 
@@ -187,7 +187,7 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 2. Keep the hook out of the way of the reach from the lip to the first root and of L7's landing (the reach checker), or make the hook's top the lip's handhold.
 3. Check `jardin_pit_climb_root`'s drawing matches the new solids (drawing = solid where held), and run the SKIN and FLOAT sweeps.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a4, 051c5fd7): the pit root is solid where it's drawn (foot, trunk and knobs, the hook over L7's lip); the gap inside the hook is filled.
 
 ## 233. 4.8 La Escuela de los Ojos: the roots solid but not grabbable; only the outer two vines
 
@@ -203,7 +203,7 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 3. The middle roots stay as roots, now solid with nothing hanging from them; or shorten them, whichever reads better.
 4. Re-solve the crossing with two vines and the four eyes. The eyes' power, `ESC_POWER`, may need retuning, and maybe the eyes' places too. Re-run the 4.8 probe (the eye-to-eye sweep) and the reach checker so the way across to L8 stays possible.
 
-**State:** noted (not started).
+**State:** DONE 12-08, NEEDS PARKER'S CALL (COURSE-a4, cadc719b): only the far left and right vines remain; their roots are solid and slick; the middle roots hang just behind the play space. The crossing is now one long 9.8 m throw (the first eye throws at 7.8, moved 0.68 m east): dropped from the middle of the east vine or a little west of it you reach the west vine; 0.15 m east of it you fall short into the pit (safe, climb out). If that's too hard, one vine back in the middle fixes it.
 
 ## 234. The better vines everywhere: replace the old straight vines with 4.8's
 
@@ -249,7 +249,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
    The single dome vine is the catch after eye A. After eye B, the landing on the sill must work without the two vines (it tops out at 368 under the diving board today, with 1.8 m to spare). Run the reach checker and the eye sweep probe.
 3. The walls: re-cut the dome and the ceiling's edges as natural cave shapes (leaning planes, bulges, a few overhangs and notches, the root knots growing out of the rock), not `air_box` rectangles. Keep every held edge exact, then re-skin them (a maker for the dome's rock, in a4's language).
 
-**State:** noted (not started).
+**State:** WAITING on a model: `jardin_roof_ojos` re-made to a natural outline (a maker is on it); then COURSE-a4 re-cuts the shell solids to it.
 
 ## 236. Ropes: only one limb on a rope at a time
 
@@ -311,7 +311,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
    - give it the garden's language: mossy rock masses, root curtains, bell clusters, a few eyes set into the rock far back, and mycelium threads.
    - One maker per model, reviewer to 8.5, then this area's scenes to 9 by the art-pass method (frames, scene review).
 
-**State:** noted (not started).
+**State:** PART DONE 12-08 (COURSE-a4, 036b044d): four more lit eyes low on the brow under 4.9's dome, clear of the route and the climb back. The background art pass waits for the art wave.
 
 ## 239. Under 4.9: the green platform goes, for another background
 
@@ -326,7 +326,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 2. In its place, the background of note 238's art pass. The west hall's depth reads better as falling away: deep mossy rock masses at 6 to 12 m back stepping down into the hall's dark, bell clusters, root curtains, and a few eyes set far back in the rock (not puffs).
 3. Keep the pit's sling, the roots and 4.8's eyes in front of it. Check the dark (`A.dark` over 4.9) still reads with the new background.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (COURSE-a4, b23fe11a): `jardin_far_ledge` and the 15 young bells on it are gone; the far wall shows.
 
 ## 240. The temple's door over the well (about 369 m): remove the west banner chain
 

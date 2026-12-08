@@ -326,11 +326,13 @@ class Area:
         lst[m0["openings"]:(m1["openings"] if m1 else len(lst))] = [R(o) for o in items("openings")]
 
     # ------------------------------------------------------------ static rock
-    def solid(self, pts, kind="rock", hold=None, z=None, tag=None, ghost=False, skin=None, fit=None):
+    def solid(self, pts, kind="rock", hold=None, z=None, tag=None, ghost=False, skin=None, fit=None, hull=None):
         """Any simple polygon of solid stuff. ghost=True: drawn, but nothing touches it
         (a ladder's rails, a frame behind the holds). skin="model_name": once that kit
         model has landed this solid is not drawn (the model, placed by a deco with
-        skin=True, is its look); until then it is drawn as usual."""
+        skin=True, is its look); until then it is drawn as usual.
+        hull=pts: what is touched, when it isn't the drawn box (note 226: a mushroom cap drawn and squashed as its
+        fitted box, touched as its own traced outline). Only for a solid with a tag or a hold (its own body)."""
         assert kind in KINDS, kind
         pts = ccw(pts)
         assert len(pts) >= 3
@@ -347,6 +349,9 @@ class Area:
             s["z"] = [_f(z[0]), _f(z[1])]
         if tag:
             s["tag"] = tag
+        if hull is not None:
+            assert tag or hold is not None, "a hull needs the solid's own body: give it a tag or a hold"
+            s["hull"] = _pts(ccw(hull))
         self.solids.append(s)
         return s
 
