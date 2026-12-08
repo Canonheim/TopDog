@@ -1097,10 +1097,14 @@ class Area:
         e.update(params)
         self.fx.append(e)
 
-    def statue(self, x, y, pose="reach", rot=0.0, flip=False, tone="bone"):
+    def statue(self, x, y, pose="reach", rot=0.0, flip=False, tone="bone", z=None):
         """One of the ones who tried: a frozen climber, solid and grippable. (x, y) is its
-        pelvis. pose: stand | reach | hang | sit | star | cling | fall | bridge."""
-        self.statues.append({"at": _pt((x, y)), "pose": pose, "rot": _f(rot), "flip": bool(flip), "tone": tone})
+        pelvis. pose: stand | reach | hang | sit | slump | star | cling | fall | bridge.
+        z: set this far back as scenery, never solid (note 222)."""
+        st = {"at": _pt((x, y)), "pose": pose, "rot": _f(rot), "flip": bool(flip), "tone": tone}
+        if z is not None:
+            st["z"] = _f(z)
+        self.statues.append(st)
 
     def challenge(self, cid, name, anchor, d, miss, moves=None):
         """Mark a challenge. anchor: where a climber stands to start it (feet), used by the

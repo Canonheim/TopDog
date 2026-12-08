@@ -60,6 +60,10 @@ const POSES := {
 	"cling": {"shoulder_l": -70, "shoulder_r": 60, "elbow_l": -35, "elbow_r": 50, "hip_l": -60, "knee_l": 95, "hip_r": 20},
 	"fall": {"shoulder_l": -40, "shoulder_r": 115, "elbow_r": 40, "hip_l": -55, "knee_l": 70, "hip_r": 30, "knee_r": -40, "neck": 20},
 	"bridge": {"shoulder_l": -88, "shoulder_r": 88, "hip_l": 0, "hip_r": 0},
+	# (note 222, Parker 12-05: the mine's sitting skeleton "fix his pose": slumped against the wall, knees drawn up,
+	# head hung, one arm across the knees, the other loose at his side)
+	"slump": {"shoulder_l": 25, "elbow_l": -95, "shoulder_r": 70, "elbow_r": -15, "hip_l": 110, "hip_r": 100,
+		"knee_l": -140, "knee_r": -125, "neck": -40},
 }
 
 var peak: Peak
@@ -779,6 +783,14 @@ func _build_statue(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		pose.append(t.get_rotation())
 	c.apply_pose(pose)
 	c.freeze()
+	if def.has("z"):
+		# SCENERY, NOT A HOLD (note 222: "put the skeleton into the background here instead of the play space"): set
+		# `z` metres back and never solid
+		for b in c.bodies.values():
+			var rb: RigidBody3D = b
+			rb.collision_layer = 0
+			rb.collision_mask = 0
+			rb.position.z += float(def.z)
 	_wash_statue(c, a, str(def.get("tone", "bone")))
 	statues.append(c)
 
