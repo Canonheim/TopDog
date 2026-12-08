@@ -335,6 +335,21 @@ def dress(A):
         """A piece in front of the play space (z_near the side toward the play space)."""
         A.deco(stem, round((x0 + x1) / 2, 3), y0, z=round((z_near + z_far) / 2, 3), scale=scale, size=(round(x1 - x0, 2), round(y1 - y0, 2), round(z_far - z_near, 2)), tone=tone)
 
+    def jet(at, d, drive, hub, pin, z, on=0.6, scale=1.0, trickle=0.0, pins=1):
+        """A nozzle's timed jet (note 262; peak_zones "jet"): `on` s of steam centred on the moment the crank pin `pin`
+        (where it is as placed) comes round to the nozzle's side of the hub `hub` on the wheel's turn `drive` (per, ph,
+        dir: peak_things _turn_angle, at clock = -ph the wheel is as placed). The nozzle blows along `d`, so the pin it
+        kicks is the one at the hub's side the jet comes from: below the hub for a jet across or up, above for one down.
+        `pins`: so many pins spaced evenly round the wheel, each kicked in turn (the jet's period a share of the turn's)."""
+        a0 = math.atan2(pin[1] - hub[1], pin[0] - hub[0])
+        side = math.atan2(-1.0, 0.0) if d[1] >= 0.0 else math.atan2(1.0, 0.0)
+        turn = ((side - a0) * drive.get("dir", 1.0) / (2.0 * math.pi)) % 1.0
+        per = drive["per"] / pins
+        t_kick = (turn * drive["per"] - drive["ph"]) % per
+        A.zones.append({"type": "jet", "at": [at[0], at[1]], "dir": [d[0], d[1]], "per": round(per, 3),
+                        "ph": round((t_kick - on / 2.0) % per, 3), "on": on, "kind": "steam", "scale": scale,
+                        "trickle": trickle, "z": z})
+
     def grate(x, top, w):
         """The kit's steam grate (made 2.5 x 0.3 x 1.53: square bars in a raised rim, rust orange where
         feet have worn it), the skin of a grate w metres wide, its top level with the grate's."""
@@ -580,6 +595,11 @@ def dress(A):
     # shuts through the gust; the long rod turns the three cam wheels with it, their cranks set parallel to its crank so the
     # coupling rod stays one rigid bar.)
     A.follow("forja_steam_wheel", (-287.6, 509.0), "", "turn", within=0.05, node="forja_steam_wheel", **DRIVE)
+    # THE NOZZLE'S JET (note 262, Parker 12-05: "this little nozzle should be spraying a jet of steam"): out of the feed
+    # pipe's elbow mouth (its east face, x -289.31, y 507.82 .. 508.02, z -2.2), east along the line the crank pin's
+    # circle bottoms out on (507.97): a 0.6 s burst each turn as the pin comes round past the mouth (the kick), a thin
+    # trickle between. (peak_zones _tick_jets; it draws at z 0.5 for now: "z" is the nozzle's own depth.)
+    jet((-289.31, 507.92), (1.0, 0.0), DRIVE, (STEAM_PIN["hx"], STEAM_PIN["hy"]), (-288.5, 509.5), z=-2.2, scale=1.0, trickle=0.25)
     A.follow("bellows_great", (-287.0, 513.2), "", "pump", within=0.05, **PUMP)
     link_rod((-288.5, 509.5), (-290.36, 518.415), STEAM_PIN, dict(lug=1.0), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
     for d in A.decos[-3:]:  # (the crank rod's bar and eyes: its lug end solves the board as the bellows does)
@@ -634,6 +654,10 @@ def dress(A):
     A.deco("forja_rake_wheel", -280.7, 527.3, z=-1.65, size=(2.51, 2.6, 0.6), tone=IRON)  # (12-01, fff3e97c: on the smelter's axle; its crank pins carry the rake handles' eyes)
     A.follow("forja_rake_wheel", (-280.7, 527.3), "", "turn", within=0.05, **RAKE)  # (12-02 solo test, Parker: "this gear should be spinning"; wheel and cranks together)
     A.deco("vent_pipe", -280.9, 519.5, z=-3.25, scale=0.273, size=(2.2, 21.0, 2.2), tone=IRON)
+    # Its jet (the effects list's "a puff at the rake wheel's nozzle", note 262's item 4): up out of the feed pipe's bell
+    # at the floor (525.23, 21 x 0.273 over its foot) at the wheel's foot, a short puff each time one of the three crank
+    # pins comes round to the bottom (every 2 s of the 6 s turn).
+    jet((-280.9, 525.25), (0.0, 1.0), RAKE, (-280.7, 527.3), (-281.064, 527.09), z=-3.25, on=0.4, scale=0.6, pins=3)
     RAKES = (((-281.064, 527.09), (-279.78, 525.053), "balsa1"),  # the rake handles from the rake wheel's crank pins
              ((-280.336, 527.09), (-274.18, 524.282), "balsa2"),  # (12-01) to each raft's eye at its west end
              ((-280.7, 527.72), (-268.18, 523.456), "balsa3"))
@@ -671,6 +695,13 @@ def dress(A):
     # cycle (7.15 s), its peg at the bottom 0.8 s into the hammer's rise, so it is round to the side while the die is down)
     for i, (X, Y) in enumerate(zip(_HX, _HY)):
         A.follow("forja_lift_wheel", (X, round(Y + 3.7, 2)), "", "turn", within=0.05, per=7.15, ph=round(2.4 * i - 0.8, 3), dir=1.0)
+    # Their jets (the effects list's "a puff at each wheel's nozzle before its hammer rises"): forja_hood_pipe's three drop
+    # nozzles, each 2.1 m west of its wheel's hub and 0.4 m over its west rim (mouths at 528.55, 532.55, 536.55, z -1.5),
+    # blowing DOWN on the rim, which turns the wheel its way: a 0.6 s burst ending as the hammer starts up (hammer i rises
+    # at clock + 2.4 i = 0 in its 7.15 s), a thin trickle between.
+    for i, (nx, ny) in enumerate(((-255.59, 528.55), (-251.39, 532.55), (-247.19, 536.55))):
+        A.zones.append({"type": "jet", "at": [nx, ny], "dir": [0.0, -1.0], "per": 7.15, "ph": round((-2.4 * i - 0.6) % 7.15, 3),
+                        "on": 0.6, "kind": "steam", "scale": 0.8, "trickle": 0.2, "z": -1.5})
     # The forge's great hood (skin: soot-wet riveted plate), its iron ribs underneath (the kit's, where
     # its maker put it), and the steam pipe up under it with a drop nozzle toward each wheel, on
     # through the hood, up the wall and in under L7 to the first vent of 6.8 (made to its route).
