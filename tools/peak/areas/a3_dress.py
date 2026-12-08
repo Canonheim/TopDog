@@ -224,9 +224,10 @@ _LEAVES = [(round(-383.2 + 6.0 * (i + 1) / 9.0 + (0.4 if i % 2 == 0 else -0.4), 
 # 3.8: the five short patches' middles (the first, long one is -340.1).
 _PATCH_X = [round(-337.085 + 2.64 * i, 3) for i in range(5)]
 # 3.9: the middles of the three collars (the middles of the spikes' crossings), and the chimney.
-_COLLARS = [(252.8, -1), (257.6, 1), (262.4, -1)]   # -1: high side to the west
+_COLLARS = [(252.8, -1), (257.5, 1), (262.2, -1)]   # -1: high side to the west (note 223: 2 and 3 lowered, a3.py's COLLAR_Y)
 # the west horn's middle (a3.py's WH_Y): 1.55 m over collar 3's high end (a spike's reach 6.17, its hub 5.05 back, 20 degrees)
-WH_Y = 262.4 + math.sqrt(6.17 ** 2 - 5.05 ** 2) * math.sin(math.radians(20.0)) + 1.55
+# (note 224: the west horn is a3.py's piston now, the mover `west_horn` wearing its model: no skin here)
+WH_Y = 262.2 + math.sqrt(6.17 ** 2 - 5.05 ** 2) * math.sin(math.radians(20.0)) + 1.55
 _CHIM = [(-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2)]
 # The six roof prisms (a3.py lines 512-516): skin stem, x west, x east, y bottom, y top.
 _PRISMS = [("gruta_roof_prism_a", -454.8, -452.2, 199.03, 206.23), ("gruta_roof_prism_b", -427.2, -424.8, 213.49, 220.89),
@@ -623,20 +624,16 @@ def dress(A):
     A.deco("gruta_column", -328.0, round(slide_y(-328.0), 2), z=-5.05, size=(2.6, 44.4, 2.6), tone="back")
     # (Note 187: the three collars are the turning discs now, `gruta_collar_disc` with its eight spikes, drawn and
     # driven by a3.py's spike_disc; the still rings, `gruta_collar`, are gone.)
-    # The three crystals the hand-off nubs are the tips of, grown out of the column (one model, origin the middle
-    # collar's hub; not a skin).
-    A.deco("gruta_nub_reach", -328.0, 257.6, z=-5.05, rot=0.0, size=(8.85, 11.09, 4.32), tone="crystal")
-    # The three hand-off holds (a3.py's HANDOFF): the nubs, the tips of `gruta_nub_reach`'s crystals.
-    for x, y in ((-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)):
-        skin("gruta_nub", round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
+    # (Note 223, Parker 12-05: "remove these, the disks with their spikes are all we need in this area": the three
+    # hand-off crystals out of the column, `gruta_nub_reach`, and their nubs are gone.)
     # The two shelves (skins): wide flat crystals grown out of the wall like balconies, frosted on
     # top, clear below (R8 with the glass that closes the slot under it), a fan under each.
-    skin("gruta_shelf_r8", -324.3, -312.5, 245.2, 249.4, tone="crystal")
+    skin("gruta_shelf_r8", -324.3, -312.5, 245.7, 249.9, tone="crystal")   # (note 223: raised 0.5 with a3.py's R8_TOP)
     skin("gruta_shelf_r9", -324.3, -313.4, 264.0, 266.0, tone="crystal")
-    fan(-318.4, 248.6, s=0.8)
+    fan(-318.4, 249.1, s=0.8)
     fan(-319.0, 264.6, s=0.8)
-    # The west horn (skin): the great horn's short twin, grown the other way from the same root.
-    skin("gruta_west_horn", -332.0, -324.3, round(WH_Y - 0.35, 3), round(WH_Y + 0.35, 3), tone="crystal")   # (note 187: lowered with collar 3's end)
+    # The west horn: the great horn's short twin, grown the other way from the same root; since note 224 a piston
+    # out of R9's slab (a3.py's mover `west_horn`, which wears `gruta_west_horn` itself).
     # The chimney: the crack again, zigzagging up the corner beside the well's wall; the five
     # nubs the tips of thin rough crystals growing out of it (skins, and their thin points).
     back("gruta_crack_chimney", -312.4, -309.3, 242.6, 248.8, -1.6, -3.0, tone="back3")

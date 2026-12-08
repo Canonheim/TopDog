@@ -460,9 +460,14 @@ A.challenge("3.8", "Techo de Vidrio", (-342.6, 231.8), 4, "A", moves=m38)
 A.cam((-343.5, 231.5, -324.5, 245), 10.0, bias=(0.0, -5.0))
 
 # ---------------------------------------------------------------- the landing, the chimney, R8
-A.box(-324.0, 246.8, 0.6, 3.2, "glass", skin="gruta_shelf_r8")  # closes the slot between the plate's head and R8
-A.solid([(-324.3, 248.4), (-312.5, 248.4), (-312.5, 249.25), (-324.3, 249.25)], "glass", skin="gruta_shelf_r8")  # R8's slab
-A.ledge(-324.3, -312.5, 249.4, "crystal", t=0.3, skin="gruta_shelf_r8")
+# (Note 223, 12-08: R8 raised 0.5 m, its skin and fan with it, so that with the hand-off rods gone the first disc's
+# spike is a reach from R8's west lip as it comes into the plane: 1.87 m, under the lint's 1.9. The closing box rises
+# with it; its foot (245.7) is still under the plate head's top (246.2), so the slot stays shut.)
+R8_TOP = 249.9
+A.box(-324.0, R8_TOP - 2.6, 0.6, 3.2, "glass", skin="gruta_shelf_r8")  # closes the slot between the plate's head and R8
+A.solid([(-324.3, R8_TOP - 1.0), (-312.5, R8_TOP - 1.0), (-312.5, R8_TOP - 0.15), (-324.3, R8_TOP - 0.15)], "glass",
+        skin="gruta_shelf_r8")  # R8's slab
+A.ledge(-324.3, -312.5, R8_TOP, "crystal", t=0.3, skin="gruta_shelf_r8")
 for hx, hy in ((-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2)):
     A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")  # the chimney: a breath
 
@@ -525,9 +530,23 @@ beetle("beetle2", -319.1, -313.4, TROUGH_Y, phase=1.7, cool=4.0)
 # hold beside it, a little to the side of the crossings' ends, so the next spike to come by never runs into
 # a climber hanging there. The turning disc's hold is the spike while it is on the front half; until the
 # disc's model lands the spikes are path movers on the play plane, as before. (It landed 11-29: below.)
+#
+# THE DISCS ALONE (note 223, Parker 12-05, of the hand-off rods: "remove these, the disks with their spikes are all we
+# need in this area"; the Director's call 12-08: rods out, the hand-offs flings, D5). The rods and their three nubs are
+# gone. Where one disc's crossing ends and the next one's starts the two are 2.5 m apart at best, past a reach, and the
+# landed models pin that: the back wall's grooves let a hub move 0.2 m at most, a steeper slant puts neighbouring discs
+# through each other, and a hub nearer the plane would put the hold on the spike's thin rod, not its pale head. So
+# each hand-off is a short fling up (about 2.8 m, F2) from your spike to the next disc's as it comes round, and the
+# discs are timed for it: collar 2 and 3 a little lower (257.5, 262.2: still in their grooves, 4.7 m apart now), a
+# slower turn (5 degrees a second, a turn in 72 s: the spikes cross at half a metre a second), and each collar 11.5 s
+# behind the one below, which leaves the next spike under 2.9 m over yours for about 1.5 s of each spike's ride, twice
+# a pair (the pair's second spike trails 2.6 s). A scratch model of the engine's own sums (spike_disc) found these.
 COL_X, COL_Z = -328.0, -5.05
-COLLAR_Y = (252.8, 257.6, 262.4)      # the hubs, on the column's axis (its waists)
+COLLAR_Y = (252.8, 257.5, 262.2)      # the hubs, on the column's axis (its waists; 2 and 3 lowered within their grooves)
 COLLAR_SLANT = 20.0                    # degrees; high end west, east, west
+DISC_RATE = 5.0                        # degrees a second (was 7.0866, a turn in 50.8 s)
+DISC_SHIFT = 11.5                      # s: each collar's spikes this far behind the one below's
+DISC_TURN = 360.0 / DISC_RATE          # 72 s; a pair comes round every quarter of it (18 s)
 SPIKE_R = 6.17                         # a spike's tip from its hub (the reach to the play plane)
 _h = math.sqrt(SPIKE_R ** 2 - COL_Z ** 2)  # half a crossing, along it
 _dx, _dy = _h * math.cos(math.radians(COLLAR_SLANT)), _h * math.sin(math.radians(COLLAR_SLANT))
@@ -541,29 +560,82 @@ for _c, _y in enumerate(COLLAR_Y):
 # THE DISCS (the maker's `gruta_collar_disc`, landed 11-29; the engine's spike discs, c42d4daa): each call draws
 # its turning disc and drives its eight spikes' holds from the same clock (they cannot drift apart). Collar 2 is
 # turned 200 degrees (its high end east) and runs the other way; collar c's spikes are 8 s behind collar c - 1's.
-for _c, _y in enumerate(COLLAR_Y):
-    A.spike_disc("columna%d" % (_c + 1), (COL_X, _y, COL_Z), 200.0 if _c == 1 else -COLLAR_SLANT, _c)
-# The hand-off holds: the tips of three thin crystals grown out of the column (`gruta_nub_reach`, the dress's),
-# each 0.8 m clear of both discs' planes. One off R8 to the first spike, one at each corner.
-HANDOFF = [(-323.6, 250.6), (-332.3, 255.2), (-323.7, 260.0)]
-for hx, hy in HANDOFF:
-    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")
-# The west horn: a rough pale shaft 7.7 m long and 0.7 m thick, level, from the root of the
-# great horn on R9 west over the front of the column to a point, 1.2 m over collar 3's end.
+DISCS = [A.spike_disc("columna%d" % (_c + 1), (COL_X, _y, COL_Z), 200.0 if _c == 1 else -COLLAR_SLANT, _c,
+                      rate=DISC_RATE, shift_per=DISC_SHIFT) for _c, _y in enumerate(COLLAR_Y)]
+
+
+def disc_hold(d, k, t, min_rho=0.05):
+    """Where disc d's spike k is held at clock t (the engine's disc_spike, peak_things.gd), or None: (x, y)."""
+    th = (d["spikes"][k] + d["a0"] + d["rate"] * (t - d["shift"])) % 360.0
+    if abs(th - 90.0) > d["solid"]:
+        return None
+    depth = -d["at"][2]
+    r_now, r_full = depth / math.sin(math.radians(th)), depth / math.cos(math.radians(d["full"]))
+    rho = d["rho"] * (min(1.0, max(0.0, (d["r"] - r_now) / (d["r"] - r_full))) if r_now > r_full else 1.0)
+    if rho < min_rho:
+        return None
+    off = depth / math.tan(math.radians(th))
+    return (d["at"][0] + math.cos(math.radians(d["rot"])) * off, d["at"][1] + math.sin(math.radians(d["rot"])) * off)
+
+
+# The route's moments, read off the same sums (the lint's moves): the first spike as it comes in by R8; each hand-off
+# at its closest (the spike you ride, and the next disc's spike over it); disc 3's spike at its high end.
+def _closest(da, db, t0, t1):
+    best = None
+    t = t0
+    while t < t1:
+        for ka in range(8):
+            pa = disc_hold(da, ka, t, 0.1)
+            for kb in range(8):
+                pb = disc_hold(db, kb, t, 0.1) if pa else None
+                if pb and pb[1] > pa[1] and (best is None or math.dist(pa, pb) < best[0]):
+                    best = (math.dist(pa, pb), pa, pb, t)
+        t += 0.05
+    return best
+
+
+FIRST_SPIKE = disc_hold(DISCS[0], 0, DISCS[0]["shift"] + 0.4)    # the first spike just in, at the low east end
+HAND = [_closest(DISCS[c], DISCS[c + 1], 0.0, DISC_TURN / 4.0 * 2.0) for c in range(2)]
+assert all(h is not None and h[0] < 2.9 for h in HAND), HAND
+# Disc 3's spikes reach their high end and are let go of at these clock times (mod 18 s), the first of each pair then
+# its second: the west horn's clock is set from the first.
+_t = 0.0
+_was = disc_hold(DISCS[2], 0, 0.0) is not None
+while True:
+    _now = disc_hold(DISCS[2], 0, _t) is not None
+    if _was and not _now:
+        break
+    _was, _t = _now, _t + 0.02
+DISC3_OFF = _t % (DISC_TURN / 4.0)
+LAST_SPIKE = disc_hold(DISCS[2], 0, _t - 0.3)                        # disc 3's spike near its high west end
+# The west horn (note 224, Parker 12-05: "have this spike move in and out of the brick to it's right"): a rough pale
+# shaft 7.7 m long and 0.7 m thick, level, 1.2 m over collar 3's end, a PISTON out of R9's slab: home (`at`) is
+# slid 8.0 m east into the slab (its point 0.3 m inside the face, x -324.0), out is today's place (its point at
+# -332.0, its foot at the slab's face). On the discs' clock, a pair every 18 s: it slides out over 2.5 s, stays out
+# 8 s, from 3.2 s before disc 3's first spike of a pair is let go at its high end to 4.8 s after (2.2 s after the
+# pair's second), then slides home over 3 s, carrying whoever holds it east to R9's face, where the hand is let go
+# (the engine's rule for any sliding piece): R9's lip is 1.4 m over a hand under the horn. It rests in 4.5 s.
 WH_Y = CROSS[2][1][1] + 1.2 + 0.35
-A.beam((-324.3, WH_Y), (-331.2, WH_Y), t=0.7, kind="crystal", skin="gruta_west_horn")
-A.solid([(-331.2, WH_Y - 0.35), (-332.0, WH_Y), (-331.2, WH_Y + 0.35)], "crystal", skin="gruta_west_horn")
-A.challenge("3.9", "La Columna", (-322.5, 249.4), 4, "B", moves=[
-    ["reach", [HANDOFF[0][0], 249.4], list(HANDOFF[0])],
-    ["reach", list(HANDOFF[0]), list(CROSS[0][0])],
-    ["ride", list(CROSS[0][0]), list(CROSS[0][1])],
-    ["reach", list(CROSS[0][1]), list(HANDOFF[1])],
-    ["reach", list(HANDOFF[1]), list(CROSS[1][0])],
-    ["ride", list(CROSS[1][0]), list(CROSS[1][1])],
-    ["reach", list(CROSS[1][1]), list(HANDOFF[2])],
-    ["reach", list(HANDOFF[2]), list(CROSS[2][0])],
-    ["ride", list(CROSS[2][0]), list(CROSS[2][1])],
-    ["reach", list(CROSS[2][1]), [-331.2, WH_Y - 0.35]],
+WH_LEN, WH_IN = 7.7, 8.0
+WH_OUT_EARLY = 3.2                     # s out before disc 3's first spike of a pair goes
+WH_T_OUT, WH_HOLD_OUT, WH_T_IN = 2.5, 8.0, 3.0
+WH_HOLD_IN = DISC_TURN / 4.0 - WH_T_OUT - WH_HOLD_OUT - WH_T_IN
+_wh_home = (-328.15 + WH_IN, WH_Y - 0.35)  # the model's zero: the middle of its underside (gruta_west_horn, 7.73 long)
+_wh = A.mover("west_horn", _wh_home, [
+    (box_pts(0.4, 0.35, 6.9, 0.7), "crystal"),                      # the shaft, -331.2 .. -324.3 when out
+    ([(-3.05, 0.0), (-3.85, 0.35), (-3.05, 0.7)], "crystal")],      # its point
+    {"type": "cycle", "to": [-WH_IN, 0.0], "t_out": WH_T_OUT, "hold_out": WH_HOLD_OUT, "t_in": WH_T_IN,
+     "hold_in": round(WH_HOLD_IN, 3), "phase": round((WH_T_OUT + WH_OUT_EARLY - DISC3_OFF) % (DISC_TURN / 4.0), 3)},
+    model="gruta_west_horn")
+_wh["socket"] = [-324.3, WH_Y]  # (its grind and dust, half a second before it slides home, at R9's face)
+A.challenge("3.9", "La Columna", (-322.5, R8_TOP), 5, "B", moves=[
+    ["reach", [-324.3, R8_TOP], list(FIRST_SPIKE)],
+    ["ride", list(FIRST_SPIKE), list(HAND[0][1])],
+    ["fling", list(HAND[0][1]), list(HAND[0][2]), "F2"],
+    ["ride", list(HAND[0][2]), list(HAND[1][1])],
+    ["fling", list(HAND[1][1]), list(HAND[1][2]), "F2"],
+    ["ride", list(HAND[1][2]), list(LAST_SPIKE)],
+    ["reach", list(LAST_SPIKE), [-331.2, WH_Y - 0.35]],
     ["reach", [-326.0, WH_Y + 0.35], [-324.3, 266.0]]])
 A.cam((-334.5, 247, -322, 272), 11.0, bias=(-5.5, -3.0))  # (page 3.9: 1.5 m further west, for the column moved back)
 
