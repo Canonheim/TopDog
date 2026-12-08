@@ -561,7 +561,10 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var dir := (end - top).normalized() if both else Vector2(0, -1)
 	var step := (end - top) / float(n) if both else Vector2(0, -seg)
 	var seg_len := step.length()
-	var vine_plan: Dictionary = _vine_plan(str(def.id), n, seg_len) if str(def.get("look", "")) == "vine" else {}
+	# (note 234, Parker 12-05: "These vines look better than the old vines, replace the old vines with these better
+	# ones": every vine wears 4.8's look unless its def asks for another)
+	var vine_look := str(def.get("look", "vine" if str(def.kind) == "vine" else ""))
+	var vine_plan: Dictionary = _vine_plan(str(def.id), n, seg_len) if vine_look == "vine" else {}
 	for i in n:
 		var rb := RigidBody3D.new()
 		rb.mass = PLANK_MASS if planks else float(ROPE_MASS.get(kind, 0.3))
@@ -893,6 +896,7 @@ func tick(delta: float) -> void:
 	_tick_winches()
 	_tick_strain(delta)
 	_tick_crunch(delta)
+	_tick_stuck(delta)
 	_tick_critters(delta)
 	_tick_holds(delta)
 	_tick_burns()
@@ -2142,6 +2146,46 @@ func _crunch_name(o: Object) -> String:
 	return str(m.id) if m != null else "%s#%d" % [(o as Node).name, o.get_instance_id()]
 
 
+## NOWHERE TO BE STUCK FOR GOOD (note 277, Parker 12-07: "We dont want any place you can get infinitely stuck like this"):
+## if the climber's chest or hips sit inside a moving piece's own shape for STUCK_S, they are knocked out and thrown
+## clear of it, the way a crush is. (What the pocket sweep misses can't trap anyone.)
+const STUCK_S := 2.0
+var _stuck_t := 0.0
+
+
+func _tick_stuck(delta: float) -> void:
+	var c := peak.player
+	if c == null or c.state != Climber.State.LIVE or c.knockout_left > 0.0:
+		_stuck_t = 0.0
+		return
+	var space := (c.bodies["chest"] as RigidBody3D).get_world_3d().direct_space_state
+	var inside: Dictionary = {}
+	for pname in ["chest", "pelvis"]:
+		var q := PhysicsPointQueryParameters3D.new()
+		q.position = (c.bodies[pname] as RigidBody3D).global_position
+		q.collision_mask = Climber.LAYER_WORLD
+		for hit in space.intersect_point(q, 4):
+			var o = hit.get("collider")
+			if o != null and _mover_of.has((o as Object).get_instance_id()):
+				inside = _mover_of[(o as Object).get_instance_id()]
+	if inside.is_empty():
+		_stuck_t = 0.0
+		return
+	_stuck_t += delta
+	if _stuck_t < STUCK_S:
+		return
+	_stuck_t = 0.0
+	var away := (peak.player_at() - _mover_at(inside)).normalized()
+	if away.length() < 0.5:
+		away = Vector2.UP
+	c.knock_out()
+	for b: RigidBody3D in c.bodies.values():
+		b.global_position += Vector3(away.x, away.y, 0.0) * 1.2
+		b.linear_velocity = Vector3(away.x * 4.0, away.y * 4.0 + 1.0, 0.0)
+		Climber.sync_server(b)
+	last_crunch = {"how": "stuck", "mover": str(inside.get("id", ""))}
+
+
 func _tick_crunch(delta: float) -> void:
 	var c := peak.player
 	if c == null or c.state != Climber.State.LIVE or c.knockout_left > 0.0 or _ko_wait > 0.0:
@@ -2775,6 +2819,10 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 	var jumped := false
 	if (m.def as Dictionary).has("toll"):
 		_tick_toll(m)
+	if bool((m.def as Dictionary).get("hide_in", false)) and m.vis != null:
+		# GONE MEANS GONE (note 257, Parker 12-05, 5.9's phantom blocks: "you do not need to see them when they go in the
+		# wall"): drawn only while it stands out of its home (more than 5 cm)
+		(m.vis as Node3D).visible = (m.offset as Vector2).length() > 0.05
 	if m.get("loose") != null:
 		_tick_loose(m)
 		return
@@ -3026,6 +3074,24 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				m.angle = deg_to_rad(float(mo.get("phase", 0.0))) + t * float(mo.rpm) * TAU / 60.0
 		"swing":
 			m.angle = deg_to_rad(float(mo.amp)) * sin(TAU * (t / maxf(0.1, float(mo.period)) + float(mo.get("phase", 0.0))))
+		"flap":
+			# A FLAP THE WIND BLOWS OPEN (note 268, Parker 12-05, a6 6.7: "make it so it opens when the wind blows it"): on
+			# its pin (the mover's at), on the same clock as its gust (`gust`: on, off, phase, warn, as the wind's): it
+			# rattles in the warning, swings `open` degrees in the gust, juddering, and falls shut after with a bang.
+			var gu: Dictionary = mo.gust
+			var g_on := float(gu.get("on", 1.5))
+			var g_off := float(gu.get("off", 3.5))
+			var cyc := fposmod(t + float(gu.get("phase", 0.0)), g_on + g_off)
+			var open_a := deg_to_rad(float(mo.get("open", 75.0)))
+			var want := 0.0
+			if cyc < g_on:
+				want = open_a * clampf(minf(cyc, g_on - cyc) / 0.25, 0.0, 1.0) + deg_to_rad(3.0) * sin(t * 40.0)
+			elif cyc > g_on + g_off - float(gu.get("warn", 0.8)):
+				want = deg_to_rad(2.5) * absf(sin(t * 34.0))  # (the rattle on its pin)
+			var was := float(m.angle)
+			m.angle = lerpf(was, want, clampf(delta * 14.0, 0.0, 1.0))
+			if absf(was) > deg_to_rad(10.0) and absf(float(m.angle)) <= deg_to_rad(10.0) and absf(want) < 0.1:
+				peak.audio.play("stone_clap", _mover_at(m), -2.0, 0.7)  # (the bang as it falls shut)
 		"cycle":
 			var t_out := float(mo.get("t_out", 0.5))
 			var h_out := float(mo.get("hold_out", 1.0))
@@ -5243,6 +5309,9 @@ func _tick_spawners(delta: float) -> void:
 				if t > float(row[1]) or float(row[5]) > 1.5:
 					_break_faller(rb, r)
 					continue
+			elif bool(def.get("rest_break", false)) and t - (float(row[1]) - float(def.get("life", 8.0))) > 0.4 					and _rested(row, rb, delta) > 0.8:
+				_break_faller(rb, r)  # (note 288: a fall that comes to rest anywhere breaks up within a second, no pile-ups)
+				continue
 			elif t > float(row[1]):
 				if str(def.kind) == "icicle":
 					_shatter_ice(rb, r)
@@ -5268,6 +5337,12 @@ func _tick_spawners(delta: float) -> void:
 				continue
 			keep.append(row)
 		sp.live = keep
+
+
+## How long a falling thing has lain still (its row's rest timer, row[5]).
+func _rested(row: Array, rb: RigidBody3D, delta: float) -> float:
+	row[5] = (float(row[5]) + delta) if rb.linear_velocity.length() < 0.35 else 0.0
+	return float(row[5])
 
 
 # ---------------------------------------------------------------- the board a rock fall leaves by

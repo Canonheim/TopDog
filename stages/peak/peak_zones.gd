@@ -20,6 +20,7 @@ var puffs: Array = []
 var strikes: Array = []
 var darks: Array = []
 var finishes: Array = []
+var jets: Array = []  # timed jets of steam or sparks from a nozzle (note 262)
 var hold_zones: Array = []   # while the climber is in one, a named timed mover's timer waits (note 279)
 var cross_zones: Array = []  # entering one sends named movers home, with a slam (note 279)
 var rides: Array = []  # (a drop through one of these is a ride, not a fall: peak.gd _tick_fall)
@@ -140,6 +141,10 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				darks.append(row)
 			"hold":
 				hold_zones.append(row)
+			"jet":
+				row["next"] = 0.0
+				row["was_on"] = false
+				jets.append(row)
 			"cross":
 				row["in"] = false
 				cross_zones.append(row)
@@ -284,6 +289,7 @@ func tick(delta: float) -> void:
 	_paddle_wait = maxf(0.0, _paddle_wait - delta)
 	flash = maxf(0.0, flash - delta * 3.5)
 	var c := peak.player
+	_tick_jets(delta)
 	_tick_strikes(c)
 	_tick_puffs()
 	_tick_locks()
@@ -737,6 +743,36 @@ func _zone_on(z: Dictionary) -> bool:
 		return true
 	var w: Dictionary = z["while"]
 	return peak.things.mover_home(str(w.get("mover", ""))) == bool(w.get("home", true))
+
+
+## A NOZZLE'S JET (note 262, Parker 12-05: "this little nozzle should be spraying a jet of steam"): a "jet" zone at `at`
+## blows `kind` (steam, sparks, smoke) along `dir` in a burst for `on` s of every `per` s (from `ph`), timed to the
+## drive it belongs to, and a thin `trickle` between; a hiss at each burst. Only while its area is near.
+func _tick_jets(delta: float) -> void:
+	for row in jets:
+		var z: Dictionary = row.def
+		if not bool(peak._area_active.get(row.area, true)):
+			continue
+		var at := Peak.v2(z.at)
+		if peak.player != null and peak.player_at().distance_to(at) > 45.0:
+			continue
+		var per := maxf(0.2, float(z.get("per", 4.0)))
+		var on := fposmod(peak.clock - float(z.get("ph", 0.0)), per) < float(z.get("on", 0.6))
+		var dir := Peak.v2(z.get("dir", [1.0, 0.0]))
+		if on and not bool(row.was_on):
+			peak.audio.play(str(z.get("sound", "steam_hiss")), at, float(z.get("db", -6.0)))
+		row.was_on = on
+		row.next = float(row.next) - delta
+		if row.next <= 0.0:
+			var sc := float(z.get("scale", 1.0))
+			if on:
+				burst(at + dir * 0.2, str(z.get("kind", "steam")), sc, dir)
+				row.next = 0.09
+			elif float(z.get("trickle", 0.0)) > 0.0:
+				burst(at, str(z.get("kind", "steam")), sc * float(z.trickle), dir)
+				row.next = 0.7
+			else:
+				row.next = 0.2
 
 
 ## THE SUMMIT'S WAY OUT (note 279): a "hold" zone keeps the timed mover `mover` from running out while the climber

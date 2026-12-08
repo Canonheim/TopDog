@@ -523,6 +523,7 @@ TOWER_MOVES += [["reach", [-409.4, 1058.0], [-409.0, 1059.8]], ["reach", [-409.0
 times, loop = A.rhythm([0.8, 0.8, 3.4, 0.7, 0.7, 3.6, 0.6, 0.01, 1.2, 3.8], "ABCCBABACB")
 for who, x in (("A", -407.8), ("B", -406.0), ("C", -404.2)):   # (note 288: three clear lanes, nothing stands in them)
     A.spawner("rock", (x, 1059.2), r=0.3, life=7.0, warn=1.2, mass=3.0, times=times[who], loop=loop)
+    A.spawners[-1]["rest_break"] = True   # (note 288: one that comes to rest anywhere breaks up)
 A.card([(TX0 + 1.0, SH0), (TX1 - 1.0, SH0), (TX1 - 1.0, SH1), (TX0 + 1.0, SH1)], z=-1.2, tone="#3A2A22", edge=False)  # the shaft's back
 for y in (1036.0, 1044.0, 1052.0, 1058.5):
     A.light(-406.0, y, color="#FFD08A", rng=7.0, energy=1.0, z=0.6)
