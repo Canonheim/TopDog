@@ -436,6 +436,8 @@ func _build_area(a: Dictionary, dress := true) -> void:
 		var kind := str(s.kind)
 		var pts := _pts(s.pts)
 		var hold = s.get("hold", meta.kinds[kind].get("hold"))
+		if s.has("stand"):
+			things.add_stand(s.stand, pts, a)  # (E2: it answers a foot that comes onto it)
 		var z0 := -HALF
 		var z1 := HALF
 		if s.has("z"):

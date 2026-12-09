@@ -913,6 +913,7 @@ func tick(delta: float) -> void:
 	_tick_stuck(delta)
 	_tick_critters(delta)
 	_tick_holds(delta)
+	_tick_stands()
 	_tick_burns()
 	_tick_strays()
 	_tick_debris()
@@ -5138,6 +5139,81 @@ func _tick_disc(d: Dictionary) -> void:
 
 # ---------------------------------------------------------------- holds with behaviours
 
+## A HOLD ANSWERS THE HAND (E2, the never-built rows of 12-09: a8.6 "chalk dust from a hold as a hand takes it", a7.7
+## "the kick's puff of dust and straw", a9.1/9.3 "more snow from the bridge you are on"). Any hold's def may carry
+## `take` {burst, scale, tone, sound, db, pitch, every}: as a hand or foot takes it, a burst at the hand (falling, at
+## the hold's depth) and/or a sound; with `every` s, the burst again that often while it is held. Whatever the hold's
+## type does, it still does ("touch": a hold that does nothing else).
+var takes := 0  # (for the probes)
+
+
+func _take_event(h: Dictionary, tk: Dictionary, at: Vector2, fresh: bool) -> void:
+	var t := peak.clock
+	if not fresh:
+		if float(tk.get("every", 0.0)) <= 0.0 or t < float(h.get("take_next", 0.0)):
+			return
+	h["take_next"] = t + float(tk.get("every", 0.0))
+	takes += 1
+	if tk.has("burst"):
+		var tone := peak.zones.tone_of(str(h.area), str(tk.get("tone", "")))
+		peak.zones.burst(at, str(tk.burst), float(tk.get("scale", 0.6)), Peak.v2(tk.get("dir", [0.0, -1.0])), float(tk.get("z", 0.5)), tone)
+	if fresh and tk.has("sound"):
+		peak.audio.play(str(tk.sound), at, float(tk.get("db", -6.0)), float(tk.get("pitch", 1.0)))
+
+
+## ...AND THE FOOT (E2: a8.1 "a creak from the step as it takes your weight", "a dull boom from the tin underfoot"). A
+## solid with `stand` {sound, db, pitch, burst, scale, tone} plays it as a foot comes onto it (within a hand's breadth
+## of its outline, from none on it), at most once in `gap` s (0.5).
+var stands: Array = []  # [def, pts (PackedVector2Array), area id, feet on it last tick, when it last sounded, its box]
+var stood := 0  # (for the probes)
+
+
+func add_stand(def: Dictionary, pts: PackedVector2Array, a: Dictionary) -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q in pts:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	stands.append([def, pts, str(a.id), false, -99.0, Rect2(lo, hi - lo).grow(0.5)])
+
+
+func _tick_stands() -> void:
+	var c := peak.player
+	if c == null or stands.is_empty():
+		return
+	var feet: Array = []
+	for i in c.limbs.size():
+		if not bool(c.limbs[i].def.arm):
+			feet.append([peak.local_of(c.limb_end(i)), float(c.limbs[i].end_r) + 0.06])
+	for row: Array in stands:
+		if not bool(peak._area_active.get(row[2], true)):
+			continue
+		var on := false
+		var at := Vector2.ZERO
+		for f: Array in feet:
+			var p: Vector2 = f[0]
+			if not (row[5] as Rect2).has_point(p):
+				continue
+			on = Geometry2D.is_point_in_polygon(p, row[1])
+			var pts: PackedVector2Array = row[1]
+			for k in pts.size():
+				if on:
+					break
+				on = Geometry2D.get_closest_point_to_segment(p, pts[k], pts[(k + 1) % pts.size()]).distance_to(p) < float(f[1])
+			if on:
+				at = p
+				break
+		var def: Dictionary = row[0]
+		if on and not bool(row[3]) and peak.clock - float(row[4]) > float(def.get("gap", 0.5)):
+			row[4] = peak.clock
+			stood += 1
+			if def.has("sound"):
+				peak.audio.play(str(def.sound), at, float(def.get("db", -6.0)), float(def.get("pitch", 1.0)))
+			if def.has("burst"):
+				peak.zones.burst(at, str(def.burst), float(def.get("scale", 0.5)), Vector2.UP, 0.5, peak.zones.tone_of(str(row[2]), str(def.get("tone", ""))))
+		row[3] = on
+
+
 func _tick_holds(delta: float) -> void:
 	var t := peak.clock
 	var c := peak.player
@@ -5158,6 +5234,8 @@ func _tick_holds(delta: float) -> void:
 			var h: Dictionary = (o as Node).get_meta("peak_hold")
 			var def: Dictionary = h.def
 			var at := peak.local_of(c.limb_end(i))
+			if def.has("take"):
+				_take_event(h, def.take, at, fresh)
 			match str(h.type):
 				"timed":
 					if _grip_on.get(i) != o:

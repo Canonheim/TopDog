@@ -326,8 +326,12 @@ class Area:
         lst[m0["openings"]:(m1["openings"] if m1 else len(lst))] = [R(o) for o in items("openings")]
 
     # ------------------------------------------------------------ static rock
-    def solid(self, pts, kind="rock", hold=None, z=None, tag=None, ghost=False, skin=None, fit=None, hull=None):
-        """Any simple polygon of solid stuff. ghost=True: drawn, but nothing touches it
+    def solid(self, pts, kind="rock", hold=None, z=None, tag=None, ghost=False, skin=None, fit=None, hull=None, stand=None):
+        """Any simple polygon of solid stuff. stand (E2, 12-09): {"sound": name, "db", "pitch", "burst", "scale",
+        "tone", "gap"}: played as a foot comes onto it (a8.1's step: {"sound": "plank_creak"}; the tin: "tin_boom").
+        A hold's own def may carry "take" (E2): {"burst", "scale", "tone", "sound", "db", "every"}, as a hand takes it
+        (any type; {"type": "touch", "take": {"burst": "chalk"}} is a hold that does nothing else).
+        ghost=True: drawn, but nothing touches it
         (a ladder's rails, a frame behind the holds). skin="model_name": once that kit
         model has landed this solid is not drawn (the model, placed by a deco with
         skin=True, is its look); until then it is drawn as usual.
@@ -345,6 +349,8 @@ class Area:
             s["skin"] = skin
         if hold is not None:
             s["hold"] = hold
+        if stand:
+            s["stand"] = stand
         if z is not None:
             s["z"] = [_f(z[0]), _f(z[1])]
         if tag:
