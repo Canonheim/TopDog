@@ -46,6 +46,32 @@ The usage cap may stop the run mid-wave: each thread commits as it goes, and thi
 - Wave 2 for the course threads (after wave 1): wire 227 (the button: a timed once-mover; the wind's `"while": {"mover": id, "home": False}`), 231 (the bug: deco `fart`, follow how `dance`), 237 (`"tire"` on the caps' bounce zones with their `squash_tag`), 242 (`clack_home` in `losa()`), 246 (`wake`, `teeth_all`, the lever), 248 (`motion["idle"] = 8.0` on the roller), 257 (`hide_in`), 262 and a6's nozzles (`jet` zones), 266 (one hold for the heap), 267 (the vent), 268 (the flap as a `flap` mover).
 
 
+## THE ORDER AFTER PARKER'S CALLS (12-09)
+
+Parker (12-09): build all 109 never-built items (291), and do the look-around art pass (245) on every area, a0 first. Then:
+"make sure to come up with a plan of action that will be the most efficient so we do not re do work". So:
+
+1. **Finish what is in flight:** 266's heap wiring (the Director), COURSE-a5's wave 2 (258 without the knob), the
+   `jardin_roof_ojos` maker (235, then a4's wiring), the `bellows_great` in-parts maker (263, then the engine wiring).
+2. **Sort before building (no Godot):**
+   - every never-built row gets a label: *course* (the engine can already do it), *engine* (needs a new feature: what and
+     where), or *model* (needs a kit piece: stem, size, origin);
+   - the look-around sweep (`tools/peak/look_sweep.py`, 245's step 5): for each challenge's camera, what lies outside its
+     fixed frame but inside the zoom-out and stick reach: card edges, unskinned solids, stand-ins, empty backdrop, gaps
+     between areas. It ranks the course-side fixes per area.
+3. **One engine pass** for every *engine* row (the Director), and **one round of makers** for every *model* row and model holder
+   the sweep finds, so no area thread waits or gets rewired halfway.
+4. **One AREA PASS per area** (a course thread owns the area's files): its never-built rows, the sweep's course-side fixes,
+   and the wiring of its new models, all at once. Then one set of frames (the fixed camera, the zoom-out, four looks at the
+   stick's reach) and one scene review per area, to 9. Never two threads on one area; at most three area threads at a time
+   (one Godot at a time is the bottleneck).
+   - Order: a0, a1, a2, a3, a4, a6, a8, a9, a10 (245's order; a1, a2 and a6 have no never-built rows, only the look-around).
+   - **a5** goes after its wave 2, in the same thread.
+   - **a7** goes into the a7 remake (4b): its never-built rows and its look-around are part of the remake's brief, never built
+     twice.
+   - **a11 (the summit)** waits for Parker's test of the block-out, then its art pass, then its look-around.
+5. **Last:** the checks, and the build on Parker's word.
+
 ## The rules for the run
 
 The threads follow `CHANGE_PASS_1128_THREADS.md` (this folder) word for word, with these changes:

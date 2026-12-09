@@ -35,7 +35,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Re-place and re-time the discs so they carry the whole climb: from R8 to a spike of disc 1 as it comes round, and from each disc's spike to the next disc's. The collars are 4.8 m apart at a 20 degree slant, so this means one of: moving them closer, phasing them so the next spike is in reach while you ride, or lengthening the crossing window.
 3. Run the reach checker and a 3.9 probe so the climb stays possible.
 
-**State:** DONE 12-08 (COURSE-a1a3, 7f104b44): the rods and nubs are out. No two discs' spikes ever come within a reach with the landed models, so each hand-off is a short F2 fling (about 2.8 m up) onto the next disc's spike: the discs turn slower (a turn in 72 s), collars 2 and 3 a little lower, each 11.5 s behind the one below; R8 is 0.5 m higher so the first spike is a reach. **3.9 is now D5** (a fling onto a moving thing). Longer spike heads (a model change) would make the hand-offs plain reaches again, if it plays too hard.
+**State:** DONE 12-08 (COURSE-a1a3, 7f104b44): the rods and nubs are out. No two discs' spikes ever come within a reach with the landed models, so each hand-off is a short F2 fling (about 2.8 m up) onto the next disc's spike: the discs turn slower (a turn in 72 s), collars 2 and 3 a little lower, each 11.5 s behind the one below; R8 is 0.5 m higher so the first spike is a reach. **3.9 is now D5** (a fling onto a moving thing). Longer spike heads (a model change) would make the hand-offs plain reaches again, if it plays too hard. **Parker's call (12-09):** keep the flings (D5).
 
 ## 224. The west horn (3.9 to 3.10): slide in and out of the block on its right
 
@@ -203,7 +203,7 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 3. The middle roots stay as roots, now solid with nothing hanging from them; or shorten them, whichever reads better.
 4. Re-solve the crossing with two vines and the four eyes. The eyes' power, `ESC_POWER`, may need retuning, and maybe the eyes' places too. Re-run the 4.8 probe (the eye-to-eye sweep) and the reach checker so the way across to L8 stays possible.
 
-**State:** DONE 12-08, NEEDS PARKER'S CALL (COURSE-a4, cadc719b): only the far left and right vines remain; their roots are solid and slick; the middle roots hang just behind the play space. The crossing is now one long 9.8 m throw (the first eye throws at 7.8, moved 0.68 m east): dropped from the middle of the east vine or a little west of it you reach the west vine; 0.15 m east of it you fall short into the pit (safe, climb out). If that's too hard, one vine back in the middle fixes it.
+**State:** DONE 12-08, NEEDS PARKER'S CALL (COURSE-a4, cadc719b): only the far left and right vines remain; their roots are solid and slick; the middle roots hang just behind the play space. The crossing is now one long 9.8 m throw (the first eye throws at 7.8, moved 0.68 m east): dropped from the middle of the east vine or a little west of it you reach the west vine; 0.15 m east of it you fall short into the pit (safe, climb out). If that's too hard, one vine back in the middle fixes it. **Parker's call (12-09):** keep the long throw (two vines only).
 
 ## 234. The better vines everywhere: replace the old straight vines with 4.8's
 
@@ -291,7 +291,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 5. **Check the arcs** that use one cap twice (`ARCS`) and the reach checker. A climb that needs a 4th bounce in a row on one cap would break; I'll list any I find.
 6. **A probe:** three bounces, then it's green and grabbable; leave it 5 s, then it's orange again.
 
-**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a4 d5b06463): each cap tires after 3 bounces in a row, turns an olive green (the engine's tint multiplies the cap's own colours, so the saucer's exact green can't be reached; a green twin of each cap model would match it) and can be held, back after 5 s untouched. The great cap at 4.10 doesn't tire (one model over three bounce lines).
+**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a4 d5b06463): each cap tires after 3 bounces in a row, turns an olive green (the engine's tint multiplies the cap's own colours, so the saucer's exact green can't be reached; a green twin of each cap model would match it) and can be held, back after 5 s untouched. The great cap at 4.10 doesn't tire (one model over three bounce lines). **Parker's call (12-09):** olive is fine.
 
 ## 238. Under 4.9's dome (the moss floor west of the pit): random eyes to hit, and the background's art pass with the walls
 
@@ -437,7 +437,7 @@ So every area shows things no review has looked at: card edges and backs, unskin
 
 This is a big job (twelve areas). It waits for his word to start, like the rest of the notes.
 
-**State:** noted (not started).
+**State:** noted (not started). **Parker's call (12-09):** all areas, a0 first, starting with the cheap sweep that ranks what lies just outside each fixed frame.
 
 ## 246. 5.4 Engranajes, reworked: the gears asleep until an ancient lever wakes them (a time trial room)
 
@@ -686,7 +686,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 2. Remove the three knobs and five cracked pegs (and their skins and decos). 5.10 then needs another way up the 11 m to the exit ledge. The cross is the natural one: its arms brush the east wall between 473.4 and 475.4 ("go WITH it ... it leads you up the east wall"), so you ride an arm up and step off onto the exit ledge, or a short hand-off near its top. That means re-solving the cross's reach to the ledge (arm length, phase, the ledge's lip) and probing it. Parker might also want something else up the wall; ask if the cross ride doesn't work.
 3. Re-run the reach checker for 5.10, `tests/peak_a5_pegs_probe` (retire it or rework it), the crunch rule with the cross (note 49), and the frames.
 
-**State:** DONE 12-08, NEEDS A PLAY CHECK (COURSE-a5, 3c9cce42): seven breakable pieces wall to wall, the knobs and cracked pegs gone. With the ladder gone there was no way up, so one carved knob stays at y 478.4: ride an arm of the cross up past the east wall, let go onto the knob, reach the sill. That ride is untested, and the single knob is Parker's call.
+**State:** DONE 12-08, NEEDS A PLAY CHECK (COURSE-a5, 3c9cce42): seven breakable pieces wall to wall, the knobs and cracked pegs gone. With the ladder gone there was no way up, so one carved knob stays at y 478.4: ride an arm of the cross up past the east wall, let go onto the knob, reach the sill. That ride is untested, and the single knob is Parker's call. **Parker's call (12-09):** no knob: the cross alone must carry you to the sill (COURSE-a5 re-solves the arm or the ledge and probes the ride).
 
 ## 259. 5.10/5.11 (about 481 m): z-fighting flicker on the wall right of the altar
 
@@ -708,7 +708,7 @@ Both are drawn in the play space's depth with their front faces on one plane, so
    - then re-run the zfight check (both the per-piece `zfight_check.py` and the sweep).
 3. Look at the same seam lower down and at other a5 places where two wall skins meet (the look-around pass, note 245, will see more of them).
 
-**State:** NOT FOUND 12-08 (COURSE-a5): no two faces share a plane in that doorway and four frames there showed no flicker. Suspects: `templo_exit_door` in front of `templo_east_wall` (2 to 8 cm apart) under the sill, and a 1.5 cm strip where the exit door's skin overlaps the peg wall's. A short clip of the flicker would help.
+**State:** NOT FOUND 12-08 (COURSE-a5): no two faces share a plane in that doorway and four frames there showed no flicker. Suspects: `templo_exit_door` in front of `templo_east_wall` (2 to 8 cm apart) under the sill, and a 1.5 cm strip where the exit door's skin overlaps the peg wall's. A short clip of the flicker would help. **Parker's call (12-09):** drop it unless it shows again.
 
 ## 260. 5.11 El Sacrificio (about 494 m): the two pug chain bosses solid and grabbable
 
@@ -824,7 +824,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 4. **All three anvils**, and the small anvils (`anvil_forja`, a6_dress lines 473 and 512) checked too if they're on the play plane.
 5. **A probe** at each anvil for no gap between the drawn iron and the collider.
 
-**State:** DONE 12-08 (COURSE-a6, 1d6065dd): one solid traced from the model's outline (waist, neck, bed lip 1.64 m, foot 1.5 m) down to the tread, kept slick (dark polished iron; a held bed would skip the hammer's chain). The 2.6 m in the note was a footing plate drawn far back, out of the play plane.
+**State:** DONE 12-08 (COURSE-a6, 1d6065dd): one solid traced from the model's outline (waist, neck, bed lip 1.64 m, foot 1.5 m) down to the tread, kept slick (dark polished iron; a held bed would skip the hammer's chain). The 2.6 m in the note was a footing plate drawn far back, out of the play plane. **Parker's call (12-09):** keep them slick.
 
 ## 266. 6.7 (about 536 m, L6 under the east rings): the dynamite is a line, make it a pile
 
@@ -842,7 +842,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 5. **The art: a new heap model** (Parker: "ok you can make a new pile model"), `forja_dynamite_pile`: one maker, the a6 method, reviewer gate 8.5. It's built from the look of `forja_dynamite_stick` (fat red sticks, paper bands, curling fuses), the sticks crossed and askew in a loose heap. A scorch ring sits on the floor under it.
    - Its parts are named so the fuse spark can run along one fuse and the heap can hide when it blows and show again on respawn.
 
-**State:** PART DONE 12-08 (COURSE-a6 546ca588): one dynamite hold at x -238.7, a low heap outline 1.2 x 0.6 m. **Its throw is raised from 8 to 11 (Parker's call to keep):** at 8 neither launch reached its ring (the old ring-over-the-band launch only worked by standing across two sticks so both blew); at 11, on top reaches the ring over the band, a step off the east edge the staging ring. The model `forja_dynamite_pile` is being made; the hold can wear it (`model`, `foot`: engine 12-08).
+**State:** PART DONE 12-08 (COURSE-a6 546ca588): one dynamite hold at x -238.7, a low heap outline 1.2 x 0.6 m. **Its throw is raised from 8 to 11 (Parker's call to keep):** at 8 neither launch reached its ring (the old ring-over-the-band launch only worked by standing across two sticks so both blew); at 11, on top reaches the ring over the band, a step off the east edge the staging ring. The model `forja_dynamite_pile` is being made; the hold can wear it (`model`, `foot`: engine 12-08). **Parker's call (12-09):** keep 11.
 
 ## 267. 6.7 Tiro de Chimenea (about 544 m): a vent in the east wall for the cross-gust, not a pipe in the background
 
@@ -1147,7 +1147,7 @@ Out of the door, the ticket booth's landing (x -344.5 .. -335.2, `plank`) is hel
 3. **Whether the landing breaks too:** the circle runs out past the wall onto it, so it's in by default. If Parker would rather the landing by the booth stay a safe place to stand, it stays held. A question at the fix pass.
 4. **Lint:** the route's reaches along floor 1 are unchanged. A probe: each board drops 3 s after a body lands and comes back.
 
-**State:** DONE 12-07: floor 1 from the bay to the door is six breakable boards, and the landing three more. The booth's own end (x -339.4 .. -335.2) stays held (Parker's question still open).
+**State:** DONE 12-07: floor 1 from the bay to the door is six breakable boards, and the landing three more. The booth's own end (x -339.4 .. -335.2) stays held (Parker's question still open). **Parker's call (12-09):** the booth's end stays solid and held.
 
 ## 281. The gym's floor 2 (11.5, about 1017 m): the east floor and the ladder's foot gone from the play space
 
@@ -1369,4 +1369,4 @@ Some were wishes for later and some no longer suit the area (items tied to remov
 
 **Plan:** Parker picks which to build, area by area or "all". Picked items join the change pass's engine and course waves. The checker's line numbers for a8 to a10's engine side may be off by about 20 lines (the engine was being edited while it read).
 
-**State:** waiting for Parker's pick.
+**State:** waiting for Parker's pick. **Parker's call (12-09):** build all of them, area by area (109 items).
