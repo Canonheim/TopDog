@@ -1,0 +1,90 @@
+# El Templo del Primer Perro (a5): the quality record
+
+## Look-around pass (12-09)
+
+The area pass of `docs/peak/playtest/AREA_PASS_1209.md` for a5: the never-built rows, the look-around frames at the bigger
+camera (note 245: close, hold-to-zoom, and the zoom slid to the stick's full reach left, right, up and down), the scene
+reviews, and the new models' wiring, in one visit. The COURSE-a5 thread.
+
+### How the frames are shot
+
+- Generator: the scratchpad's `look/gen.py` (not in the repo) writes a `peak_watch.tscn` `at:` list. There is one set per
+  challenge start (5.1 .. 5.11) and one per camera zone with no start (z2 z3 z5 z6 z7 z10 z12 z15): 19 sets, 6 frames each.
+- The camera's numbers are the game's (`game/main.gd` `_peak_camera`):
+  - **close:** the zone's half capped at 5.5, its bias scaled by that cap and never aimed more than 1 m below the climber
+    (`PEAK_CAM_DOWN_MAX`);
+  - **zoom:** max(half, 2 x close);
+  - **the looks:** the zoom slid 0.85 x half x 16/9 across and 0.85 x half up and down.
+- Contact sheets: `look/sheet.py`, one 3 x 2 sheet per set.
+
+### Rounds
+
+| Round | What changed before it | Scores (5.1 .. 5.11; z2 z3 z5 z6 z7 z10 z12 z15) |
+|---|---|---|
+| r1 | the never-built rows and the first models wired (ea6ef74b) | 6.5 6 5.5 5.5 6 7 6.5 4 5 5.5 4.5; 8 7 7.5 5 5.5 5.5 6.5 6.5 |
+| r2 | the rock mass round the temple, five roofs and walls re-made, brackets, columns, sun stone, upper wall, niche, banner beam, salon back wall | (14 sets) 6.5 7 7 7 6 6 6.5; 8 7.5 7.5 6 6 6 7 |
+| r3 | torches on stones, the far wall and the altar wall, dock, sill, salon walls and roof re-made; rock laps | 7 6.5 6 6.5 6.5 7.5 7.5 6 6.5 7 6; 7.5 7.5 7.5 6 7 7 6.5 7 |
+| r4 | the neck-post and the upper wall's foot re-made; the rock's laps ragged, slabs stepped in depth, tones wider | see below |
+
+### Models re-made or new in this pass (all LANDED at 8.5 or more, synced stem by stem)
+
+- **New:** `temple_gear_jade_disc`, `temple_gear_jade_disc_b`, `temple_gear_cog`, `_b`, `_c`, `serpent_segment_jade_neck`,
+  `templo_bracket_b`, `_c`, `templo_column_b`.
+- **Re-made:** `templo_banner_beam` (re-cut to end at -301.0, then re-carved), `templo_gear_wall_west`, `templo_gear_roof`,
+  `templo_serpent_roof`, `templo_stair_roof`, `templo_altar_roof`, `templo_bracket`, `templo_salon_back_wall`,
+  `templo_column`, `templo_upper_back_wall` (twice: the band and top, then the foot), `templo_sun_stone`,
+  `templo_altar_niche`, `templo_entry_floor`, `templo_door_sill`, `templo_salon_wall_west`, `templo_salon_roof`,
+  `templo_hall_far_wall`, `templo_altar_back_wall`.
+
+### Course work (a5_dress.py)
+
+**THE ROCK AROUND THE TEMPLE (`rock_mass`):**
+- What it is: a mosaic of big irregular dark slabs on a jittered lattice (shared corners: no gaps, no ruled lines), in
+  four close dark browns, each slab stepped a little in depth so its joints ink.
+- Where: at z -11.3, behind everything west of the temple, over its roofs and under the dock, keeping out of the void's
+  pit and the back walls' rectangles.
+- **Carried on in front of the mountain's card** (z -8.8) where that card shows past the temple's window: west of -440,
+  and over 499.
+- **Laps over the temple's west seams** in front of the play space (z 1.32), never past the walls' room faces. Their edges
+  are ragged, with no straight run.
+- **A return** at the far wall's west end.
+
+**The rest:**
+- torches on dressed mounting stones;
+- the upper torch row staggered, three of them;
+- corbels under the balcony's free end;
+- the bridge corbels dealt three ways and nudged off an even comb;
+- the clipped garden root and three sprig blocks (read as trays) removed.
+
+### Still owed (holders the reviews named that are not the course's, or not done yet)
+
+**Models:**
+- `templo_campeon_b` and `_c`: the piers read as brick stacks;
+- `templo_salon_roof` with `templo_salon_back_wall`'s top: a three-band entablature at 5.2's up-look;
+- `templo_door_side`: level two-block courses (z12);
+- `templo_balustrade`: one dark bar (5.1, z12);
+- `templo_bridge_slab*`: the crack comb;
+- `templo_keeper_alcove`: a plain west jamb;
+- `templo_carriles`: the wheel's lone hub;
+- `templo_pier`: a black slab and a drip at 5.4;
+- `templo_stair_ramp`: the soffit bar;
+- `templo_peg_wall` and `templo_west_wall`: bare side faces;
+- `templo_frog_shrine` and `templo_pug_shelves`: touches.
+
+**Other owners:**
+- st.py's `_dark_rock` banded card over 498 (x -345..-306, z -6.6) stands in front of a5's rock at 5.11's up-look;
+- the well's timber walls and the strip east of the well (x -291..-250) are a6's and the shared structure's;
+- a lit sliver and dark slot at x -313..-309.6, y 486-496: the exit lintel's top or st's timber, to be found.
+
+**Performance:** the rock is about 1,100 cards (each its own MeshInstance). Watch a5's frame time; a few large rock models
+in place of the cards would be lighter.
+
+### Note 258 (the cross alone to the sill)
+
+`tests/peak_a5_probe --part=fling` let a limp climber go from an arm's head at every 5 degrees from -40 to +45:
+- **6.4 rpm** (today's speed): the chest leaves at no more than 2.8 m/s and its middle never rises above 478.7.
+- **9.6 rpm:** at most 4.4 m/s, and 479.1.
+- **12.8 rpm:** at most 5.9 m/s, and 481.2, but moving west: the arm turns away from the sill as it rises.
+
+No release landed on the sill (top 480, from x -312.5). The hang-and-reach ride (`--part=cross`) got the free hand no closer
+than 1.29 m. The knob at 478.4 stays until Parker picks another way.

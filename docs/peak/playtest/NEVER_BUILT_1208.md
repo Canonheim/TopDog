@@ -155,6 +155,29 @@ Never-built count: 10
 | 5.10 | a rush of air as an arm goes by |
 | 5.11 | both great censers' smoke trails; red light from below on the east lip (torch gold on the west sill is there) |
 
+**The area pass (12-09, COURSE-a5), each row's verdict:**
+
+| Spot | Row | Verdict |
+|---|---|---|
+| 5.0 | the frog's croak within a screen of him | BUILT ea6ef74b (E7: `A.sound("frog_croak", ..., "every", per 7, reach 10)`) |
+| 5.2 | a slow drip from the upper teeth into the gullet | SKIPPED: the gullet is gone (a5_dress.py), no Parker note names it |
+| 5.2 | the jade eyes dimming and brightening slowly | BUILT ea6ef74b (E6: the eye lights' `pulse`, 7 s) |
+| 5.2 | dust from the jaw's slots before it starts up | BUILT ea6ef74b (E14: the void pipe's `jaw.slots`) |
+| 5.3 | dust from a track's stop when its piston hits it | BUILT ea6ef74b (E1: `out_end` on each piston) |
+| 5.4 | a clank and sparks as two bronze faces close at the three meshes | BUILT ea6ef74b (E1: `tooth` every 30 degrees at each mesh, only while the gears turn) |
+| 5.4 | dust onto the bronze jaws | BUILT ea6ef74b (E1: the same, dust) |
+| 5.5 | two thin bars of gold torchlight through the gallery's slots onto the far wall | SKIPPED: the gallery floor and its slots are gone (11-28, the rolling gear) |
+| 5.5 | grit from the second champion's shoulders | BUILT ea6ef74b (a dust effect under El Alto's shoulders, behind the climb) |
+| 5.6 | the censer's smoke trail hanging so its swing is drawn | BUILT ea6ef74b (E1: `always` trail on censer2) |
+| 5.8 | a grind from the bed as each ram starts | BUILT ea6ef74b (E1: `start` on each vertebra, stone_grind_short) |
+| 5.8 | dust from a slot when its ram tops out | BUILT ea6ef74b (E1: `out_end` on each vertebra) |
+| 5.9 | the drum skin throwing dust on each stroke | BUILT ea6ef74b (four jets on the bar, the first the biggest) |
+| 5.9 | a puff from each socket as its block goes in | BUILT ea6ef74b (`socket` on phantom1..5) |
+| 5.10 | a rush of air as an arm goes by | BUILT ea6ef74b (a sound jet, bellows_whoosh, every 2.344 s) |
+| 5.11 | both great censers' smoke trails | BUILT ea6ef74b (E1: `always` trails on sacrifice1, sacrifice2) |
+| 5.11 | red light from below on the east lip | BUILT ea6ef74b (`A.light` #FF3A20 under a6's lip) |
+| also | the rattles shake and sound as the vertebra under them rises (note 256) | BUILT ea6ef74b (E18: `follow ... "rattle"`) |
+
 **Built:**
 - the drum's mallet follows the bar (`A.follow(... "mallet" ...)` a5.py:655; engine `_frame_followers` peak_things.gd:1003-1027);
 - the garden's spores drifting in at the door (5.1) (a5.py:629);
