@@ -321,8 +321,54 @@ _FANGS = [_SERP[1], _SERP[4], _SERP[7]]
 _BX = [-323.5 + (11.0 / 7.0) * k for k in range(8)]
 
 
+# THE ROCK AROUND THE TEMPLE (note 245, the look-around pass, 12-09): at the zoom and the stick's reach the frames showed the
+# backstop's flat dark west of the temple, over its roofs and under the dock, with the rooms' box edges against it. The
+# temple is cut into the mountain: a dark rock mass behind everything there, broken into big irregular slabs that share
+# their corners (no ruled rows), three close dark browns, in front of the backstop (z -11.6) and behind every back wall (the far wall is -10).
+ROCK_Z = -11.3   # (just in front of the backstop, behind everything else; the flat-card sweep leaves the far dark be: z under -11)
+ROCK_FIELD = (-462.0, 340.0, -305.0, 502.0)
+ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black is meant)
+                 (-432.0, 366.0, -357.2, 404.0),     # the platform hall's back wall
+                 (-366.0, 366.0, -309.0, 453.0),     # the great hall's far wall
+                 (-374.5, 408.5, -352.5, 437.0),     # the gear room's back wall
+                 (-374.5, 399.6, -354.0, 412.0),     # the piston shaft's back wall
+                 (-366.0, 450.0, -323.5, 473.0),     # the upper works' back wall
+                 (-333.5, 453.0, -309.0, 484.0)]     # the altar chamber's back wall
+ROCK_TONES = ("#2E241E", "#352A22", "#3C3027")
+
+
+def rock_mass(A, cell=6.0, seed=245):
+    import random
+    from shapely.geometry import Polygon, box
+    from shapely.ops import unary_union
+    rr = random.Random(seed)
+    x0, y0, x1, y1 = ROCK_FIELD
+    field = box(x0, y0, x1, y1).difference(unary_union([box(*k) for k in ROCK_KEEP_OUT]))
+    nx, ny = int((x1 - x0) / cell) + 2, int((y1 - y0) / cell) + 2
+    # a jittered lattice: each corner moved its own way, shared by the four slabs round it (so no gaps and no ruled lines)
+    P = {}
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            jx = rr.uniform(-0.32, 0.32) * cell if 0 < i < nx else 0.0
+            jy = rr.uniform(-0.32, 0.32) * cell if 0 < j < ny else 0.0
+            P[(i, j)] = (x0 + i * cell + jx, y0 + j * cell + jy + (cell * 0.5 if i % 2 else 0.0) * 0.0)
+    n = 0
+    for i in range(nx):
+        for j in range(ny):
+            q = Polygon([P[(i, j)], P[(i + 1, j)], P[(i + 1, j + 1)], P[(i, j + 1)]]).buffer(0)
+            g = q.intersection(field)
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type != "Polygon" or part.area < 0.8 or part.interiors:
+                    continue
+                pts = [(round(x, 2), round(y, 2)) for x, y in list(part.exterior.coords)[:-1]]
+                A.card(pts, z=ROCK_Z, tone=ROCK_TONES[rr.randrange(3)], edge=True)
+                n += 1
+    return n
+
+
 def dress(A):
     TORCHES.clear()
+    rock_mass(A)
 
     # ------------------------------------------------------------ helpers
     def skin(stem, x0, x1, y0, y1, tone=STONE):
@@ -459,7 +505,8 @@ def dress(A):
     skin("templo_banner_beam", -310.0, -301.0, 379.7, 384.2)   # (re-cut 12-09, note 290: its end at -301.0)
     boss(-303.0, 379.7, z=-0.17)   # (forward to the chains: each ring on the play plane at the chain's top, 379.0: note 212)
     boss(-301.5, 379.7, z=-0.17)
-    A.deco("jardin_root_flat", -305.8, 369.5, z=-1.34, rot=-50.6, scale=0.45, size=(0.7, 8.5, 0.4), tone="root")
+    # (the garden's flat root in the door's joints is gone: at the zoom it showed as two fragments, clipped by the door's
+    # side, joined to nothing: the look-around review, 12-09)
     # The hood over the door (skin): polished black, the drain's east side.
     skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick")
     # The great hall's east side wall (note 212, scene review): one face at x -309.006 from the east
@@ -511,7 +558,7 @@ def dress(A):
     # 12-05, "remove this thing in the background. We are going to rework this room". The wall is plain there.)
     for x, y in ((-373.5, 423.9), (-361.0, 419.9), (-362.5, 431.2)):
         torch(x, y, GEAR_FACE)
-    sprig(-373.2, 419.0, GEAR_FACE)
+    # (its sprig on a block is gone: at the zoom it read as a tray stuck on the wall, 12-09)
 
     # ============================================================ 5.5 El Salon de los Campeones
     # The great hall's far wall (also 5.6's): wall bays from the ramp to the roof, 9 m back, brown
@@ -541,8 +588,7 @@ def dress(A):
     A.deco("templo_campeon_a", -355.2, 430.0, z=-2.0, size=(6.19, 6.4, 3.18), tone=STONE, skin=True)   # El Primero
     A.deco("templo_campeon_b", -344.0, 425.6, z=-2.25, size=(5.91, 41.79, 9.82), tone=STONE, skin=True)  # El Alto (his console square, a pier back into the wall: note 210)
     A.deco("templo_campeon_c", -331.0, 428.2, z=-2.55, size=(8.28, 45.53, 9.82), tone=STONE, skin=True)  # El Gigante (the same: note 210)
-    sprig(-362.8, 444.6, HALL_FACE)
-    sprig(-345.5, 443.8, HALL_FACE)
+    # (the two sprigs on blocks on the far wall are gone: at the zoom they read as pale trays stuck on the field, 12-09)
 
     # ============================================================ 5.6 Incensarios
     # (The far wall and the last pilaster are 5.5's.) The fall strip's upper run: from the censer's
@@ -677,8 +723,11 @@ def dress(A):
         column(x, THRESHOLD, -1.95, s=0.91)
     # Seven stepped brackets under the bridge's joints; the slabs lie on them (item 8). (None at the east wall: the last
     # piece's end lies on the wall itself, note 258.)
-    for bx in _BX[:-1]:
-        A.deco("templo_bracket", round(bx, 3), 467.9, z=-1.85, size=(0.5, 0.5, 1.1), tone=STONE)
+    # (12-09, note 245: three carvings dealt so no two neighbours match, and 0.25 m forward so each head runs 0.15 m under its
+    # slab: the row read as seven pale stamps, and stopped short of the beam)
+    _DEAL = (("", False), ("_b", False), ("_c", False), ("", True), ("_c", True), ("_b", True), ("", False))
+    for bx, (v, fl) in zip(_BX[:-1], _DEAL):
+        A.deco("templo_bracket" + v, round(bx, 3), 467.9, z=-1.6, flip=fl, size=(0.5, 0.5, 1.1), tone=STONE)
     # The peg wall (skin): polished black; the one knob left high on it (note 258: the ladder of knobs and cracked pegs is
     # gone), a carved pug's nose on a stone stem (a5.py's TOP_KNOB).
     skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick")
