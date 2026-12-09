@@ -1,5 +1,121 @@
 # El Teleférico (a8) art pass: where it stands (12-04 night)
 
+## Look-around pass (12-09)
+
+The brief is `docs/peak/playtest/AREA_PASS_1209.md`: note 291 (build every never-built row) and note 245 (judge every set at
+the zoom-out and the stick's full reach), in one visit. It folds in what the w4 pass (12-05, below) left open where the
+look-around shows it: the face and the shoulder's strata, the level plates, the counterweight cables, the platform post, pylon
+2's legs and the far line.
+
+### How the frames are made
+
+- **The test:** `tests/peak_a8_look.gd` (+ `.tscn`), run through the one-Godot lock (`gdl.sh`) with APPDATA pointed at a
+  scratch folder: `--path . --audio-driver Dummy res://tests/peak_a8_look.tscn -- --no-steam --out=DIR [--sets=8.1,z3] [--detail] [--nosets]`.
+- **The sets:** twelve: 8.1 to 8.11, and z3, the chairs' camera zone (no challenge starts there). For z3 the climber is held
+  still in the air at the zone's middle (-183.7, 707.5). Each set is six frames by main.gd's own sums (`_peak_camera`):
+  close, zoom, and the four looks.
+- **`--detail`:** close looks at the wired pieces: the fang house's frog six times 0.7 s apart, the dead car's door at rest
+  and swinging after a push, the two socks, a frayed end, pylon 1's streamer.
+- **Frames:** `frames/look1` (r1), `frames/look2` (r2) and on; a sheet a set (`sheet_a8_<set>.jpg`, made with the a0 thread's
+  scratch `a0_sheet.py`).
+
+### What was done
+
+1. **The never-built rows** (19), in a3f694be: each verdict is in `NEVER_BUILT_1208.md`'s a8 section. 17 are built, the
+   pennant lines are FLAGGED (a model with each pennant as its own node is owed) and the car shadow is FLAGGED (the
+   Director's call).
+2. **The models wired:** `gondola_dead_tele` (re-landed with an open doorway) with `gondola_dead_tele_door` (`lag` 0.6,
+   limit 10), and `frog_cheer_tele` in parts (`rig`: the head to the zip trolley, amp 28; the lids' blink every 4 s).
+   The frames show the door sitting in its doorway at rest and swinging inside it, and the frog's eyes open between blinks.
+3. **Scene review r1** (look1, REVIEW_LOG "a8 look r1"): every set AGAIN, 5.5 to 8. The holders: the face's ruled stripes and
+   the body's wood-grain card, the shoulder's kraft-edged steps, pylon 2's legs read as ladders, the far line's towers in
+   the voids, the level plates jutting into the air, the counterweight cables ending in the air, the platform post's foot,
+   8.11's teal shade, the high deck's game-drawn kinds, the dock ice's level underside; and the neighbours' (a7's rock and
+   wheel board, a9's glacier).
+4. **Makers** (each at its own fresh reviewer's 8.5 gate, landed with `land.sh`, synced stem by stem): `tele_pylon2_leg`
+   (lr1 8.5), `tele_far_line` (r3 8.5; size now 70.083 x 33.139), `tele_shoulder_a/_b/_c` (lr1 8.5; a's east end -245.53),
+   `tele_face_a/_b/_c/_d` and `tele_face_body_a/_b` (8.5, b and c at r5). Course, in 1d82be80: the level plates are seated on
+   the frame's leg at 0.4 size, the counterweight cables are anchored at their feet, the platform post is out, and the
+   deck's shade is softer.
+5. **Scene review r2** (look2, REVIEW_LOG "a8 look r2"; the sheet `LOOK_1209_SHEET.jpg` here): seven sets at 9 (8.4, 8.5,
+   z3, 8.7, 8.8, 8.9, 8.10) and the detail frames at 9 (the blink caught shut in frog_1; the door in its doorway).
+
+### Where it stands (12-09, STOPPED on Parker's pause at 90% weekly usage)
+
+| Set | r1 | r2 | What holds it |
+|---|---|---|---|
+| 8.1 | 6.5 | 8.5 | a7's: the chalk lip at the deck's west end, a flat clipped white blob (left x 600-715, y 440-515); `riscos_wheel_backboard`, a flat honey board (down x 955-1265, y 405-690) |
+| 8.2 | 7 | 8.5 | a7's: `riscos_shoulder_d`'s cut edge and kraft line below 702 (zoom x 180-196, y 312-528) |
+| 8.3 | 7 | 8.5 | a7's: the same (down x 155-170, y 90-260) |
+| 8.4 | 7.5 | **9** | |
+| 8.5 | 7.5 | **9** | |
+| z3 | 7.5 | **9** | |
+| 8.6 | 7.5 | 8.5 | a7's (with the course at the fang's foot): the fang ends square at 684 on a white line over a7's game-drawn ruled courses (down x 780-1260, y 668-700) |
+| 8.7 | 7.5 | **9** | |
+| 8.8 | 7.5 | **9** | |
+| 8.9 | 8 | **9** | |
+| 8.10 | 7.5 | **9** | |
+| 8.11 | 5.5 | 6.5 | mine: the high deck's game-drawn kinds (cyan ice with ruled ticks, the black ice's blue edge bar, honey planks); `tele_dock_ice`'s level underside (down x 330-600, y 425-440). a9's: `glaciar_cave_slab` / `glaciar_tongue_low` (a navy mass in ruled bands), `glaciar_far_side` (a flat banded blue rectangle in the sky), the navy tile grid under the tunnel's mouth |
+
+**Next, in this order (none of it started; the frames and the review are r3):**
+1. **Wire the high deck skins** (LANDED in the kit, 12-09, r3 8.5, NOT synced into `kit/models`): sync
+   `python tools/sync_kit.py tele_deck_ice_3 tele_deck_ice_38 tele_deck_plank_16 tele_deck_plank_12 tele_deck_plank_14 tele_deck_blackice`,
+   then in a8.py's 8.11 block give each ledge its skin and place the skin decos, exactly as the maker wrote:
+   ```python
+   for x0, x1, kind, sk in ((-271.0, -268.0, "ice", "tele_deck_ice_3"), (-272.6, -271.0, "plank", "tele_deck_plank_16"),
+                            (-276.4, -272.6, "ice", "tele_deck_ice_38"), (-277.6, -276.4, "plank", "tele_deck_plank_12"),
+                            (-280.6, -277.6, "ice", "tele_deck_ice_3"), (-282.0, -280.6, "plank", "tele_deck_plank_14")):
+       A.ledge(x0, x1, 786.0, kind, t=0.6, skin=sk)
+   A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice", skin="tele_deck_blackice")
+   A.box(-267.93, 784.44, 0.14, 3.08, "blackice", skin="tele_deck_blackice")
+   A.deco("tele_deck_ice_3", -269.5, 785.4, z=0.0, size=(3.0, 0.6, 2.4), tone="ice", skin=True)
+   A.deco("tele_deck_plank_16", -271.8, 785.4, z=0.0, size=(1.6, 0.6, 2.4), tone="wood", skin=True)
+   A.deco("tele_deck_ice_38", -274.5, 785.4, z=0.0, size=(3.8, 0.6, 2.4), tone="ice", skin=True)
+   A.deco("tele_deck_plank_12", -277.0, 785.4, z=0.0, size=(1.2, 0.6, 2.4), tone="wood", skin=True)
+   A.deco("tele_deck_ice_3", -279.1, 785.4, z=0.0, size=(3.0, 0.6, 2.4), tone="ice", skin=True, flip=True)
+   A.deco("tele_deck_plank_14", -281.3, 785.4, z=0.0, size=(1.4, 0.6, 2.4), tone="wood", skin=True)
+   A.deco("tele_deck_blackice", -268.88, 782.9, z=0.0, size=(2.04, 3.08, 2.4), tone="#3A4A62", skin=True)
+   ```
+   (the ice ledges are timed holds: check in a frame that a skinned ice sheet still reads as ice, and drop the flip if a
+   skin misbehaves flipped). The maker's touches for the neighbours: `tele_high_deck_back` shows as a thin orange
+   alternating line behind the deck and its three painted ice sheets don't line up with the ledges (one is behind plank_16).
+2. **A maker for `tele_dock_ice`:** its underside is dead level over the void (8.11 down x 330-600, y 425-440); its east
+   face is one flat plane beside the black ice.
+3. **Then** `--import`, re-shoot 8.11 (`--sets=8.11`), and review r3 of 8.11. a9's three pieces hold 8.11 until a9's pass.
+4. **a7's holders** (8.1, 8.2, 8.3, 8.6) are for the a7 remake (4b): when it lands, re-shoot those four and review.
+5. **The checks still to run** (not run yet): the peak batteries `--peak --peakrules` (no ropes or rides were touched).
+   Lint is 424/0 and the a8 sweeps are ZFIGHT 0, FLOAT 0, SEAM 0 (`python tools/peak/sweeps.py a8`; a8.py's own printout
+   says FLOAT 1 for the door, which FLOAT_OK covers in sweeps.py).
+6. **Touches** (not holders): the frayed ends' fray reads as a rake (`tele_cable_snapped`); the streamer pole is pale
+   cream on scenery; the frog's shut lids carry two dark green bands; column B's cable lands on the span arm's tip where
+   the snapped end hangs (move the snapped end along the arm); the express middle tower's top ends bare; two yellow
+   pennants without their cord at 8.1 right; `tele_face_body_a`'s lit plane is one flat field at 8.1 left.
+7. **Models owed:** the pennant lines streaming (a `pennant_line` with each pennant its own node); `tele_dock_ice`.
+8. **Sounds not yet heard:** `tin_boom_01/02` and `frog_croak_01..03` (none of them listened to; frog_croak isn't used in
+   a8). The cars' hum, the clacks and the creaks are untuned by ear.
+
+### PARTS.md lines for the stems landed in this pass (makers may not write PARTS.md: add them)
+
+| Stem | Size (w x h x d m) | Origin | What it is | Tris | Status |
+|---|---|---|---|---|---|
+| `tele_pylon2_leg` | 0.3 x 32.8 x 2.415 | skin (each leg; one leg), the foot's middle | one matte black angle iron 0.3 square, heel-on, in the solid (z -0.15..0.15), toned by facing; one splice at 13.8 m; the head a bearer under the landing on a Y of braces; the foot a sole, post (the knee's fish plates) and pugged gusset; five grease drips at joints; no battens, no rungs | 1,528 | LANDED 12-09, a8 look-around (lr1 8.5) |
+| `tele_far_line` | 70.083 x 33.139 x 0.1 | (-201.381, 669.651, z -40), unchanged | the dead second line, low and hazed: two open-lattice towers (heads 701.3 / 702.5) in the ranges' lavender, one sagging span with the stopped chair and a car, the lower span drooping west with the second car; the east tower down (nothing east of x -211.05), no engine | 2,866 | LANDED 12-09, a8 look-around (r3 8.5) |
+| `tele_shoulder_a` | 64.47 x 34 x 0.5 | foot middle (x -277.765, y 702), z -13 | the shoulder's first far card: hazed blue-grey blocks, its east edge the mountain's broken ridge (buttresses, crags, gullies, snow on shelves), meeting a7's `riscos_shoulder_d` at (-245.53, 702); a 3 cm painted skin over a core 2.2 m in, no kraft edge shows | 2,182 | LANDED 12-09, a8 look-around (lr1 8.5) |
+| `tele_shoulder_b` | 49.83 x 34 x 0.5 | foot middle (x -285.085, y 736), z -13 | the same ridge carried on, more snow | 1,848 | LANDED 12-09, a8 look-around (lr1 8.5) |
+| `tele_shoulder_c` | 39.46 x 34 x 0.5 | foot middle (x -290.27, y 770), z -13 | the same, the glacier's blue edge over its top | 1,501 | LANDED 12-09, a8 look-around (lr1 8.5) |
+| `tele_face_a` | 13.883 x 18.16 x 2.3 | skin, origin (-257.65, 681.84), deco z 0.045 | the face's slab 686-704: slick blocks on leaning planes with real risers, toned by facing in three browns, stepped west outline | 1,076 | LANDED 12-09, a8 look-around (r2 8.5) |
+| `tele_face_b` | 15.487 x 23.209 x 2.3 | skin, origin (-263.925, 701.67), deco z 0.03 | the same, 704-727 | 1,622 | LANDED 12-09, a8 look-around (r5 8.5) |
+| `tele_face_c` | 17.707 x 27.739 x 2.3 | skin, origin (-271.045, 724.79), deco z 0.015 | the same, 727-752 | 1,950 | LANDED 12-09, a8 look-around (r5 8.5) |
+| `tele_face_d` | 17.796 x 33.363 x 2.3 | skin, origin (-279.9, 749.57), deco z 0.0 | the same, 752-785.4 with the plug; no paint above 783 | 1,982 | LANDED 12-09, a8 look-around (r1 8.5) |
+| `tele_face_body_a` | 48.8 x 62.764 x 1.64 | foot (x -275.25, y 690), z -2.125 | grey-tan masses and planes, no line inside a plane; the foot broken, sinking to 677.7-681 | 3,670 | LANDED 12-09, a8 look-around (r2 8.5) |
+| `tele_face_body_b` | 45.042 x 49.112 x 1.635 | foot (x -287.9, y 738), z -2.125 | the same, 736.9-786; 0.3 m inside the face line from 777 up | 2,464 | LANDED 12-09, a8 look-around (r1 8.5) |
+| `tele_deck_ice_3` | 3.0 x 0.6 x 2.4 | middle of x span, foot, mid depth | glacier ice on the high deck: pale blue-white matte facets, chipped frosted lip, frost on top | 420 | LANDED 12-09, a8 look-around (r3 8.5), NOT wired |
+| `tele_deck_ice_38` | 3.8 x 0.6 x 2.4 | same | the same at 3.8 m | 540 | LANDED 12-09, NOT wired |
+| `tele_deck_plank_16` / `_12` / `_14` | 1.6 / 1.2 / 1.4 x 0.6 x 2.4 | same | pale dry boards across on a bolted fascia, dark gaps, nail pairs, worn patches | 1,940 / 1,988 / 1,956 | LANDED 12-09, NOT wired |
+| `tele_deck_blackice` | 2.04 x 3.08 x 2.4 | foot (x -268.88, y 782.9), mid depth | black ice under the deck's east end, faceted, no edge bar; outline exactly the two blackice solids | 120 | LANDED 12-09, NOT wired |
+| `gondola_dead_tele_door`, `gondola_dead_tele`, `frog_cheer_tele` | as PARTS.md (12-09 rows) | | wired in a3f694be | | WIRED |
+
+
 Begun 12-03 on Parker's "do the next 2 areas". It follows the a6 and a7 method:
 - the makers' brief is `Top Dog Kit\docs\TELEFERICO_MAKERS.md`;
 - the reviewer's brief is `TELEFERICO_REVIEWER.md`;

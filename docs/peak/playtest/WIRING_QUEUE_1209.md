@@ -18,13 +18,13 @@ before frames. PARTS.md in Top Dog Kit has each piece's full line. When a row is
 
 ## a8
 
-- **`gondola_dead_tele` + `gondola_dead_tele_door`** (both r2 8.5): sync them together, because the car alone has an empty doorway.
+- **WIRED (a3f694be)** **`gondola_dead_tele` + `gondola_dead_tele_door`** (both r2 8.5): sync them together, because the car alone has an empty doorway.
   Then `A.follow("gondola_dead_tele_door", (-208.08, 752.33), None, "lag", body="dead_gondola", lag=0.6, limit=10)`, at z -0.6425,
   rot 0, scale 1. The door is its own deco, placed at its hinge (check that the position matches the car at rest in a frame).
-- **`frog_cheer_tele`** (r2 8.5, in parts): sync it only together with its rig call, because its lids are modelled shut and only
+- **WIRED (a3f694be)** **`frog_cheer_tele`** (r2 8.5, in parts): sync it only together with its rig call, because its lids are modelled shut and only
   the rig hides them. Keep a8_dress.py:697 and add `A.follow("frog_cheer_tele", (-155.48, 726.4), None, "rig", parts=[{"node":
   "frog_head", "do": "turn", "movers": [<every car that passes it>], "amp": 28}, {"node": "frog_lids", "do": "blink", "per":
   4}])`. Use the default blink, not `squash`. Keep amp under 30: at 35 the near arm crosses the near eye.
-- **`tele_car_shadow`: NOT landed** (r3 7 AGAIN). An opaque painted shadow covers the roof's laps and rivets and reads as a
+- **FLAGGED (NEVER_BUILT_1208 a8.1)** **`tele_car_shadow`: NOT landed** (r3 7 AGAIN). An opaque painted shadow covers the roof's laps and rivets and reads as a
   mat. The reviewer: only a Decal (a soft texture that darkens what is under it) would pass. The Director's call (12-09): a8.1's
   car shadow is FLAGGED, not built. Line 1's cars never pass over the low roof anyway; only the express lines do.
