@@ -682,19 +682,36 @@ func _tick_ride_through(c: Climber) -> void:
 const FUNNEL_STEER := 9.0  # 1/s: how hard it pulls the body's middle onto the line
 
 
+## ...AND LETS YOU GO STRAIGHT (E19, note 290, Parker 12-07: "make the funnel just spit you straight down the center"):
+## the tick the rider's middle leaves the funnel (it was in it a moment ago), every piece's sideways speed is put to
+## nothing, so the steer that brought them onto the line never carries them off it below.
+var funnel_exits := 0  # (for the probes)
+
+
 func _tick_funnel(c: Climber) -> void:
 	var com := peak.local_of(c.centre_of_mass())
+	var steered := false
 	for row in rides:
 		var z: Dictionary = row.def
-		if not z.has("funnel") or not Peak.rect_has(z.rect, com):
+		if not z.has("funnel"):
 			continue
+		if not Peak.rect_has(z.rect, com):
+			if peak.clock - float(row.get("funnel_t", -99.0)) < 0.1:
+				row["funnel_t"] = -99.0
+				funnel_exits += 1
+				for b: RigidBody3D in c.bodies.values():
+					b.linear_velocity.x = 0.0
+			continue
+		row["funnel_t"] = peak.clock
+		if steered:
+			continue
+		steered = true
 		var fn: Dictionary = z.funnel
 		var vx := clampf((float(fn.get("x", com.x)) - com.x) * FUNNEL_STEER, -8.0, 8.0)
 		var vy := float(fn.get("v", -16.0))
 		for b: RigidBody3D in c.bodies.values():
 			b.linear_velocity = Vector3(vx, minf(vy, b.linear_velocity.y) if vy < 0.0 else vy, 0.0)
 			b.angular_velocity = b.angular_velocity * 0.5
-		return
 
 
 func _clear_through() -> void:
