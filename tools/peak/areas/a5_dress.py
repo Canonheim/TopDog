@@ -332,7 +332,8 @@ ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black
                  (-366.0, 366.0, -309.0, 453.0),     # the great hall's far wall
                  (-374.5, 408.5, -352.5, 437.0),     # the gear room's back wall
                  (-374.5, 399.6, -354.0, 412.0),     # the piston shaft's back wall
-                 (-366.0, 450.0, -323.5, 473.0),     # the upper works' back wall
+                 (-366.0, 450.0, -344.0, 470.0),     # the upper works' back wall (its broken top over the serpent's roof:
+                 (-344.0, 450.0, -323.5, 473.0),     #   the rock comes down behind it to 470, 12-09)
                  (-333.5, 453.0, -309.0, 484.0)]     # the altar chamber's back wall
 ROCK_TONES = ("#2E241E", "#352A22", "#3C3027")
 
@@ -735,7 +736,7 @@ def dress(A):
         skin("templo_peg", -312.94, -312.5, y - 0.25, y + 0.25)
     # One banner, whole and bright, high in the west corner, far from the pegs.
     banner(-322.4, 483.6, ALTAR_FACE)
-    for x, y in ((-313.9, 470.4), (-313.9, 476.6), (-322.7, 469.6), (-318.0, 463.0)):
+    for x, y in ((-313.9, 470.4), (-313.2, 476.6), (-322.7, 469.6), (-318.0, 463.0)):   # (476.6's off the sun stone's edge, 12-09)
         torch(x, y, ALTAR_FACE)
     torch(-332.4, 470.4, UPPER_FACE)         # by the west column, on the upper works' wall
     sprig(-319.0, 480.6, ALTAR_FACE)
