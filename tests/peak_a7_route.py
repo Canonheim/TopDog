@@ -291,5 +291,34 @@ for s_, p in zip(solids, polys):
 uniq = sorted(set(lines))
 verdict("no rulers (no 3 m of exposed rock within 0.1 m of its chord)", bool(uniq), uniq)
 
+# ---- 7. THE BODIES TOO (the r5 reviewer: the bodies' silhouettes are seen against the sky): where a body's edge stands
+# clear of the near rock, no straight edge over 1.5 m and no 3 m ruler (the seams the stack's models are cut on excepted)
+if "--built" not in ARGS:
+    import a7_dress  # noqa: E402
+    lines = []
+    for b in a7_dress.BODIES:
+        pts = b["pts"]
+        n = len(pts)
+        seam = lambda q: any(LineString(sm).distance(Point(q)) < 0.3 for sm in b.get("seams", []))  # noqa: E731
+        for i in range(n):
+            a_, b_ = pts[i], pts[(i + 1) % n]
+            m_ = ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2)
+            if allu.buffer(0.3).contains(Point(m_)) or seam(m_) or m_[0] < -280.0 or m_[1] < 550.0 or (m_[1] < 582.0 and m_[0] < -232.0):
+                continue  # (hidden by the near rock, a model seam, past every camera's reach, or inside a6)
+            if math.dist(a_, b_) > 1.5:
+                lines.append("%s: a straight edge of %.2f m at (%.2f, %.2f)" % (b["stem"], math.dist(a_, b_), a_[0], a_[1]))
+            for j in range(i + 3, i + 8):
+                c_ = pts[j % n]
+                L = math.dist(a_, c_)
+                if L < 3.0:
+                    continue
+                dev = max(abs((c_[0] - a_[0]) * (a_[1] - q[1]) - (a_[0] - q[0]) * (c_[1] - a_[1])) / L
+                          for q in (pts[k % n] for k in range(i + 1, j)))
+                mc = ((a_[0] + c_[0]) / 2, (a_[1] + c_[1]) / 2)
+                if dev < 0.1 and not allu.buffer(0.3).contains(Point(mc)) and not seam(mc):
+                    lines.append("%s: a ruler of %.1f m at (%.2f, %.2f)" % (b["stem"], L, a_[0], a_[1]))
+                break
+    verdict("the bodies natural (no straight edge over 1.5 m, no 3 m ruler where they stand clear)", bool(lines), lines)
+
 print("A7ROUTE done: %d failed" % fails)
 sys.exit(1 if fails else 0)
