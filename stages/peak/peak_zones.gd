@@ -1444,6 +1444,12 @@ func _frame_puffs() -> void:
 			row["rest_rot"] = ball.rotation
 			var at0 := Peak.v2(row.def.at)
 			row["slump"] = 1.0 if fposmod(at0.x * 7.31 + at0.y * 3.17, 2.0) < 1.0 else -1.0  # (which way its skin falls)
+			var pore := ball.find_child("puffball_pore", true, false)
+			if pore == null:
+				pore = ball.find_child("puffball_pore2", true, false)  # (Godot renames a child named like its file)
+			row["turns"] = pore != null or bool(row.def.get("turn", false))
+			row["yaw"] = 0.0
+			row["pitch"] = 0.0
 		var rest_s: Vector3 = row.rest_scale
 		var rest_p: Vector3 = row.rest_pos
 		var r := float(row.def.r)
@@ -1492,7 +1498,21 @@ func _frame_puffs() -> void:
 		var side := float(row.slump)
 		sc.x *= 1.0 - 0.12 * flat * flat
 		var rest_r: Vector3 = row.rest_rot
-		ball.rotation = rest_r + Vector3(0.35 * flat, 0.0, 0.42 * flat * side)
+		var look := Vector3.ZERO
+		if bool(row.turns):
+			# THE PORE TURNS TO FACE YOU (E15, a4.9: "each puffball's pore turning slowly to face you"): a ball whose model
+			# has its pore (`puffball_pore`), or whose zone says `turn`, turns its front slowly toward the climber, so
+			# much and no more (40 degrees across, 20 up or down); with no climber it settles back.
+			var yaw := 0.0
+			var pitch := 0.0
+			if peak.player != null:
+				var d := peak.player_at() - Peak.v2(row.def.at)
+				yaw = clampf(atan2(d.x, 3.0), -0.7, 0.7)
+				pitch = clampf(-atan2(d.y, 3.0), -0.35, 0.35)
+			row.yaw = lerpf(float(row.yaw), yaw, 0.025)
+			row.pitch = lerpf(float(row.pitch), pitch, 0.025)
+			look = Vector3(float(row.pitch), float(row.yaw), 0.0)
+		ball.rotation = rest_r + Vector3(0.35 * flat, 0.0, 0.42 * flat * side) + look
 		ball.scale = Vector3(rest_s.x * sc.x, rest_s.y * sc.y, rest_s.z * sc.z)
 		ball.position = rest_p + Vector3(r * 0.22 * flat * side, -r * (1.0 - sc.y) * 0.62, 0.0)  # (it sinks onto its neck as it goes flat)
 		var lid: Node3D = row.lid

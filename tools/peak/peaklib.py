@@ -724,9 +724,13 @@ class Area:
         on + off = gap / speed."""
         return round((phase - math.dist(top, at) / speed) % (gap / speed), 3)
 
-    def puff(self, x, y, r, power, respawn=4.0):
-        """A puffball: touch it and it bursts, throwing you straight away from its centre."""
-        self.zones.append({"type": "puff", "at": _pt((x, y)), "r": _f(r), "power": _f(power), "respawn": _f(respawn)})
+    def puff(self, x, y, r, power, respawn=4.0, turn=False):
+        """A puffball: touch it and it bursts, throwing you straight away from its centre. turn=True (E15): it turns its
+        front slowly toward the climber (every ball whose model has its `puffball_pore` does, without it)."""
+        z = {"type": "puff", "at": _pt((x, y)), "r": _f(r), "power": _f(power), "respawn": _f(respawn)}
+        if turn:
+            z["turn"] = True
+        self.zones.append(z)
 
     def strike(self, tag, period, warn=1.5, on=0.4, phase=0.0, at=None, bolt_z=None):
         """Lightning on every solid / mover tagged `tag`: every `period` s, after `warn` s of
