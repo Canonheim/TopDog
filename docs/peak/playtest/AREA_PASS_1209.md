@@ -18,7 +18,7 @@ The Second Director briefed you and gets your report.**
    pale, dry and carved, things you can't hold dark, polished and damp).
 3. Your area's section of `NEVER_BUILT_SORTED_1209.md` (this folder): every row labelled *course*, *engine* or
    *engine+model*, with the call to use and a pattern to copy. Its parts 2 and 3 list the engine items (E1..E17) and the models.
-4. Your area's part of `docs/peak/rating/LOOK_SWEEP.md`, made by `tools/peak/look_sweep.py`. It lists void clumps, card
+4. Your area's rows in `WIRING_QUEUE_1209.md` (this folder): models landed tonight, with how to wire them. Then your area's part of `docs/peak/rating/LOOK_SWEEP.md`, made by `tools/peak/look_sweep.py`. It lists void clumps, card
    edges and stand-ins in the ring each camera zone shows past its fixed frame. It gives candidates, not verdicts: in open
    air "void" is often sky, by design.
 5. Your biome's art-pass record and method: `docs/peak/quality/<biome>/RESUME.md` (or `MINE_PASS.md`). Also its rules and
