@@ -1053,10 +1053,11 @@ A.card([(-352.0, 72.5), (-306.5, 72.5), (-306.5, 82.5), (-352.0, 82.5)], z=-8.85
 A.card([(-205.0, -66.0), (-168.0, -66.0), (-168.0, -42.0), (-205.0, -42.0)], z=-18.04, tone="back3", edge=False)
 
 
-def _rock_fill(want):
+def _rock_fill(want, skin):
     """THE MOUNTAIN'S OWN ROCK where the look-around found nothing (the pass of 12-09): `want` (game numbers) less every
-    solid already here, cut into convex slabs of slick `wet` with no skin (the game cuts each big one into the rock's
-    facets). Each lies only where no climber can get: closed in by the mine's own rock on every side."""
+    solid already here, cut into convex slabs of slick `wet`, wearing `skin` once its model lands (a painted rock mass in
+    the cavern walls' plate style, by a maker; till then the game cuts each slab into the rock's facets). Each lies only
+    where no climber can get: closed in by the mine's own rock on every side."""
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
     dx, dy, m0, m1 = A._shift if A._shift else (0.0, 0.0, {"solids": 0}, {"solids": 0})
@@ -1066,35 +1067,48 @@ def _rock_fill(want):
         have.append(Polygon([(p[0] + dx, p[1] + dy) if moved else (p[0], p[1]) for p in s["pts"]]).buffer(0))
     import shapely.affinity
     rock = want.difference(unary_union(have + [shapely.affinity.translate(HULL, *MOVE)]))
-    xs = sorted({round(x, 3) for g in getattr(rock, "geoms", [rock]) if g.geom_type == "Polygon"
-                 for ring in [g.exterior] + list(g.interiors) for x, _ in ring.coords})
-    y0, y1 = rock.bounds[1] - 1, rock.bounds[3] + 1
+    # Cut into convex pieces by SLANTED lines, never square (a box wears the fitted kit's plank-like panels; a piece no
+    # module fits is drawn as the rock's own facets): each piece split across its longer side, off square by 12 to 28
+    # degrees, at 0.38 .. 0.62 of the way, till it is under 20 m.
+    import random
+    from shapely.geometry import LineString
+    from shapely.ops import split
+    rnd = random.Random(1209)
+    todo = [g for g in getattr(rock, "geoms", [rock]) if g.geom_type == "Polygon" and g.area > 0.05]
+    todo = [g.convex_hull if g.convex_hull.area - g.area < 1e-4 else g for g in todo]
     pieces = []
-    for xa, xb in zip(xs, xs[1:]):
-        if xb - xa < 0.05:
+    while todo:
+        g = todo.pop()
+        x0, y0, x1, y1 = g.bounds
+        w, h = x1 - x0, y1 - y0
+        if max(w, h) < 20.0 or g.area < 2.0:
+            pieces.append(g)
             continue
-        band = rock.intersection(box(xa, y0, xb, y1))
-        for g in getattr(band, "geoms", [band]):
-            if g.geom_type == "Polygon" and g.area > 0.05:
-                pieces.append(g)
-    merged = True
-    while merged:  # glue neighbours while the result stays convex (as carve() does)
-        merged = False
-        for i in range(len(pieces)):
-            for j in range(i + 1, len(pieces)):
-                u = pieces[i].union(pieces[j])
-                if u.geom_type == "Polygon" and not u.interiors and u.convex_hull.area - u.area < 1e-4:
-                    pieces[i] = u.convex_hull
-                    del pieces[j]
-                    merged = True
-                    break
-            if merged:
+        parts = []
+        for _try in range(8):  # (never a triangle: three corners wear the kit's spike)
+            t = rnd.uniform(0.38, 0.62)
+            lean = math.radians(rnd.uniform(12.0, 28.0) * rnd.choice((-1, 1)))
+            if w >= h:  # a near-vertical cut
+                cx, cy = x0 + w * t, (y0 + y1) / 2
+                d = (math.sin(lean), math.cos(lean))
+            else:  # a near-level cut
+                cx, cy = (x0 + x1) / 2, y0 + h * t
+                d = (math.cos(lean), math.sin(lean))
+            L = w + h
+            cut = LineString([(cx - d[0] * L, cy - d[1] * L), (cx + d[0] * L, cy + d[1] * L)])
+            parts = [q for q in split(g, cut).geoms if q.area > 1e-3]
+            if len(parts) >= 2 and all(len(q.simplify(1e-4).exterior.coords) > 4 for q in parts):
                 break
+            parts = []
+        if len(parts) < 2:
+            pieces.append(g)
+            continue
+        todo += parts
     for p in pieces:
         pts = list(p.simplify(1e-4).exterior.coords)[:-1]
         pts = [q for k, q in enumerate(pts) if math.dist(q, pts[k - 1]) > 0.02]
         if len(pts) >= 3:
-            A.solid([(round(x, 3), round(y, 3)) for x, y in pts], "wet")
+            A.solid([(round(x, 3), round(y, 3)) for x, y in pts], "wet", skin=skin)
 
 
 from shapely.geometry import box as _box
@@ -1102,11 +1116,11 @@ from shapely.ops import unary_union as _union
 # - The hole over the chamber's roof: between mine_chamber_roof's top (y 42) and La Esclusa's floor (73), east of the upper
 #   works (x -273.5) to the mine's edge, the only thing was the backstop's flat dark (1.7 to 1.13, z9, z13: the scene
 #   review's first holder, seen at the fixed camera at z9).
-_rock_fill(_box(-273.5, 42.0, -205.0, 73.0))
+_rock_fill(_box(-273.5, 42.0, -205.0, 73.0), "mina_rock_over_roof")
 # - West of the falls: west of the throat's west wall (x -311) to the mine's edge (-351), from the Sump's foot up to the black
 #   waters' beds (83), the backdrop's darkest end stood as a flat panel (1.9, 1.11 and 1.12's left looks). Not round the
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
-_rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]))
+_rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]), "mina_rock_west")
 
 if __name__ == "__main__":
     A.save()

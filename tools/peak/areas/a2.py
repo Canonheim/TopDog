@@ -490,10 +490,10 @@ A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True, mist=False)
 A.effect("waterfall", (-232.6, RS, -230.8, MS), density=1.0, width=0.6, mist=False)  # the mill channel's drain, into the race (note 22)
 A.effect("waterfall", (-229.0, 90.0, -226.0, RS), density=1.0, width=0.8, mist=False)  # the race's drain, onto the lip ledge (a spout, not a thin line by 2.1's climber)
 A.effect("waterfall", (-320.5, 115.0, -318.6, 116.0), mist=False, ribbon=False)  # the flume spills a metre into the pool (El Charco del Pozo). NOTE 166: its sheet is the modelled weir lip's (aguas_flume_weir_lip, a2_dress): no ribbon, the churn and sound kept
-A.effect("waterfall", (-288, RIV_S, -284.5, 115), lip_depth=0.35, mist=False)  # the first cascade (its top 0.35 m over the basin's lip, as a weir: q36)
-A.effect("waterfall", (-380.6, 116, -379, 136), mist=False)  # the spill into the pipe hall
+A.effect("waterfall", (-288, RIV_S, -284.5, 115), lip_depth=0.35, width=0.9, mist=False)  # the first cascade (its top 0.35 m over the basin's lip, as a weir: q36; 12-09, the look-around pass: it thinned to a 0.13 m pale line 20 m long in 2.2's left look, so it keeps 0.9 m of body)
+A.effect("waterfall", (-380.6, 116, -379, 136), width=0.7, mist=False)  # the spill into the pipe hall (12-09: 0.7 m of body, not a thin pale line in 2.9's and 2.10's looks)
 A.effect("waterfall", (-392, 136, -389.5, 151), mist=False)  # LA CASCADA CHICA
-A.effect("waterfall", (-430, 152, -425.5, 166), density=1.0, width=0.85, mist=False)  # the dam's leak (a spout, not a thin line by the climb: 2.11)
+A.effect("waterfall", (-430, 152, -425.5, 170), density=1.0, width=0.85, mist=False)  # the dam's leak (a spout, not a thin line by the climb: 2.11), from the roof's soffit (12-09: from 166 it began in mid-air in 2.11's zoom and looks)
 # (Two mists over La Esclusa, x -292 .. -280 at 89 .. 98 and -250 .. -234 at 86 .. 94, are out: phase 0's floating spray
 # balls, seen in the mine's frames over the flume and the lock: the reviewer's q27, 11-18, as MINE_PASS F-C11 did in a1.)
 A.effect("drips", (-232, 90, -226, T0C))  # the race's drain drips on the lip ledge
@@ -597,7 +597,7 @@ A.card([(-472, 76), (-216, 76), (-216, 194), (-472, 194)], z=-11.6, tone="back3"
 # right edge, the brightest flat there (the black waters' first look, 11-20): this biome's dark in front of it.
 # 11-29: down to 76 and east to -200, so the works' far east wall (aguas_east_far_wall, foot 86, east end -207) stands
 # on this dark and not on the grey-tan, under its foot in 2.1's zoom and past its end in 2.3's: its review r2.)
-A.card([(-222.6, 76), (-200, 76), (-200, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)
+A.card([(-222.6, 76), (-178, 76), (-178, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)  # (12-09, the look-around pass: east to -178, past what 2.1's and 2.4's right looks reach; at -200 the body's grey-tan stood as a strip at their right edge)
 
 if __name__ == "__main__":
     A.save()

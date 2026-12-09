@@ -248,12 +248,12 @@ def dress(A):
     # pieces made to meet, low (the landing), middle (the walk) and high (the lift and the ribs).
     A.deco("mine_cavern_wall_low", -184.95, SUMP_FLOOR, z=CAVE_WALL_Z, size=(25.9, 27.0, 4.18), tone="back")  # (quality run, reviewer 8.5) origin on its face
     A.deco("mine_cavern_wall_mid", -186.45, -6.0, z=CAVE_WALL_Z, size=(30.9, 24.0, 6.36), tone="back")  # (quality run, E2) origin on its face
-    A.deco("mine_cavern_wall_high", -186.45, 18.0, z=-2.9, size=(30.9, 38.2, 3.25), tone="back")  # (quality run, E3) origin on its face
+    A.deco("mine_cavern_wall_high", -186.45, 18.0, z=-2.9, size=(32.4, 38.2, 3.12), tone="back")  # (quality run, E3) origin on its face (12-09, note 245: re-made, 1.5 m wider east over the stopes' set)
     # The cavern's east end over the ladder head (quality run, reviewer 8.5, 11-17): old stopes cut
     # along their beds, the lagged raise to the high gallery (sets, rails, a cart, papel, a lit drift),
     # flush with E2 and E3 at x -171; its lantern hangs on the mid stope's iron seat.
-    A.deco("mina_set_stopes_east", -160.5, 4.0, z=CAVE_WALL_Z, size=(21.0, 36.7, 5.3), tone="back")
-    wall_lantern(-159.4, 17.95, -3.11)
+    A.deco("mina_set_stopes_east", -160.5, 4.0, z=CAVE_WALL_Z - 0.01, size=(21.0, 36.7, 5.3), tone="back")  # (1 cm back, 12-09: the re-made mine_cavern_wall_high's plates at -2.90 now reach over its face, the ZFIGHT sweep)
+    wall_lantern(-159.4, 17.95, -3.12)  # (1 cm back with its set, 12-09)
 
     # ============================================================ 1.0 The Sump and the frog's cave
     # The rock the cave is cut in, carried on west and back (black, running with spray), with
@@ -377,10 +377,9 @@ def dress(A):
         for x, yb, yt in ((-158.9, -16.6, -12.0), (-160.3, -17.3, -12.2), (-161.9, -17.3, -12.0), (-163.5, -16.0, -12.2)):
             drawn("mine_post_tongue", x, yt - 0.15, (0.45, 0.15, 0.02), tone="wood")
             drawn("mine_mud_tideline", x, yb, (0.45, 1.5, 0.02), tone="slick")
-    # Foreground: the low lip of mud-caked rubble, in two heaps under the floor, with a bent rail.
-    A.deco("mine_rubble_lip", -164.5, -16.6, z=1.45, scale=0.42, size=(10.0, 1.0, 0.7), tone="back2")  # (scaled, its back stood 0.3 m off the rock at LIP_Z: on it now, z 1.30 .. 1.58)
-    A.deco("mine_rubble_lip", -151.85, -16.5, z=LIP_Z, scale=1.07, size=(10.0, 1.0, 0.7), tone="back2")
-    A.deco("mine_rail_bent_end", -150.0, -15.75, z=1.9, size=(2.0, 0.9, 1.2), tone="iron")
+    # (The low lips of rubble in the foreground under the floor, two heaps and a bent rail, are out: the look-around pass,
+    # 12-09, and a0's t_end set saw them on a line halfway up the mass's face with nothing under them and the rail curling
+    # into the air; the re-made mine_east_mass has its own broken shelves and rubble there.)
 
     # ============================================================ 1.1b The frozen climber's camp
     # (The lining, the roof timber, the post at x -165.9 and the lit lantern are 1.1's, above.)
@@ -408,7 +407,7 @@ def dress(A):
     A.deco("mina_tool_rack", -174.8, GAL_Y, z=-2.05, size=(1.80, 1.87, 0.49), tone="back")
     # Painted on the floor you walk on: the worn track from where he sits to the ladder's foot.
     A.deco("mine_worn_path", -169.2, GAL_Y, z=0.0, size=(3.4, 0.01, 0.35), tone="rock")
-    A.deco("mine_rubble_lip", -170.85, -15.3, z=LIP_Z, size=(10.0, 1.0, 0.7), tone="back2")
+    # (The camp's foreground rubble lip under the mouth is out with the two above, 12-09.)
 
     # ============================================================ 1.2 Escalera Rota
     # The shaft's back wall: plank lining on a frame every 1.3 m (the frames real, the planks
