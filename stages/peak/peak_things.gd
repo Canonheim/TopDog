@@ -1095,6 +1095,16 @@ const MALLET_STRIKE_S := 0.09  # s: the drummer's mallet comes down over this, n
 
 
 func _frame_followers(delta := 1.0 / 60.0) -> void:
+	_frame_follows(delta)
+	# A FOLLOWER SEEN ONLY IN ITS WINDOW (E8, 12-09: a7.2 "a vulture's shadow across the slab", a8.1 "a car's long shadow
+	# sliding over the low roof"): `show` [x0, y0, x1, y1]: drawn only while its place, as it now is, is inside.
+	for f in followers:
+		if (f[1] as Dictionary).has("show") and is_instance_valid(f[0]):
+			var n: Node3D = f[0]
+			n.visible = Peak.rect_has(f[1].show, Vector2(n.position.x, n.position.y))
+
+
+func _frame_follows(delta: float) -> void:
 	for f in followers:
 		var n: Node3D = f[0]
 		if not is_instance_valid(n):
