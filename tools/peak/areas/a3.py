@@ -622,7 +622,7 @@ WH_BUTT = 0.25                         # m: at full out its butt stays this far 
 WH_OUT_EARLY = 3.2                     # s out before disc 3's first spike of a pair goes
 WH_T_OUT, WH_HOLD_OUT, WH_T_IN = 2.5, 8.0, 3.0
 WH_HOLD_IN = DISC_TURN / 4.0 - WH_T_OUT - WH_HOLD_OUT - WH_T_IN
-_wh_home = (-328.15 + WH_IN, WH_Y - 0.35)  # the model's zero: the middle of its underside (gruta_west_horn, 7.73 long)
+_wh_home = (-328.15 + WH_IN, WH_Y - 0.35)  # the model's zero: the middle of its underside (gruta_west_horn, 7.70 long)
 _wh = A.mover("west_horn", _wh_home, [
     (box_pts(0.4, 0.35, 6.9, 0.7), "crystal"),                      # the shaft, -331.2 .. -324.3 when out
     ([(-3.05, 0.0), (-3.85, 0.35), (-3.05, 0.7)], "crystal")],      # its point

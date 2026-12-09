@@ -51,7 +51,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Its skin moves with it, and R9's slab gets a socket mouth (a touch for `gruta_shelf_r9`).
 4. Re-check 3.9's last reaches with the checker.
 
-**State:** DONE 12-08 (COURSE-a1a3 7f104b44, 1adcc8ba; maker `gruta_shelf_r9` 8.5): the west horn slides into a socket mouth in R9's slab (its butt 0.25 m inside at full out, stroke 7.75 m). Still open: `gruta_west_horn`'s welded neck cuts R9's face during the first 0.8 m of each slide in (a maker is dropping it).
+**State:** DONE 12-08 (COURSE-a1a3 7f104b44, 1adcc8ba; maker `gruta_shelf_r9` 8.5): the west horn slides into a socket mouth in R9's slab (its butt 0.25 m inside at full out, stroke 7.75 m). The horn's welded neck is gone too (`gruta_west_horn` re-landed 12-08, r1 8.5): it fits the socket's throat all the way in. Not yet seen in a game frame.
 
 ## 225. By R9's sill and the door (about 268 m): a crystal garden with crystal mushrooms
 
@@ -1256,7 +1256,7 @@ The rope's segments carry the `peak_rope` meta (`stages/peak/peak_things.gd` lin
 4. **`climber/climber.gd` is in Top Dog's lane** (the rope work, notes 236 and grapple): the change is made with Top Dog, or by Top Dog.
 5. **A probe:** a climber holding a still bag with one hand, the stick held hard to one side for 3 s: the body's centre moves less than about 0.3 m. From a pump, the swing still grows.
 
-**State:** PART DONE 12-07: a rope's bob carries `peak_rope`, so a held bag is on the rope rule (`peak_things.gd`). Still to do: the audit of other hanging things, with Top Dog.
+**State:** DONE 12-08. 12-07: a rope's bob carries `peak_rope`, so a held bag is on the rope rule (`peak_things.gd`). 12-08, the audit: every other hanging thing is either a rope (its pieces and planks already carry `peak_rope`), a mover the engine drives (the censers, the swings: fixed, so holding one is holding rock), or one rigid body on a hinge. The only hinged body on the mountain is a8's dead gondola (8.9); the lab's crank is the test lab only. A held hinged body pays every pull back itself (`climber.gd` `_loose_holds`), and its hinge pushes only through the pivot, so you can climb about it and pump it, but not steer through the air. Nothing more to change; play will show if the gondola feels wrong.
 
 ## 287. The summit's saddle meets the gym's west wall (about 1011 m): stuck there for good
 
