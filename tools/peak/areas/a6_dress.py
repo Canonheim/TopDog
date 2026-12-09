@@ -609,7 +609,7 @@ def dress(A):
     # through a slot in the plate), its cam wheel under it on an axle from the wall (origin its hub),
     # one coupling rod joining the three, a long rod from the third to the steam wheel (also 6.3's).
     for bx, by in _SMALL:
-        A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.2, 0.5, 2.35), tone=IRON)
+        A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.84, 1.56, 4.46), tone=IRON)  # (12-08: re-landed, its knees clear of the cam and the coupling rod)
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
         A.follow("forja_cam_wheel", (bx, round(by - 3.0, 2)), "", "turn", within=0.05, node="forja_cam_wheel", **CAM)
     cam1 = dict(CAM, hx=_SMALL[0][0], hy=round(_SMALL[0][1] - 3.0, 2))
