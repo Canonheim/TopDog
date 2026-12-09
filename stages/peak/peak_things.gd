@@ -1359,7 +1359,7 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 
 ## A DECO THAT HANGS ON A BODY, A BEAT BEHIND (E9, 12-09: a8.9 "its door swinging a beat behind" the dead gondola). A
 ## deco with how "lag" and `body` (a body's id) rides that body (its place on it as placed) and turns with it on a
-## spring `lag` s behind (0.3), so it swings on past it and back. (The door is its own model, its origin its hinge.)
+## spring `lag` s behind (0.3), so it swings on past it and back, never more than `limit` degrees off the body. (The door is its own model, its origin its hinge.)
 func _frame_lag(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var b: Dictionary = bodies.get(str(how.get("body", "")), {})
 	if b.is_empty():
@@ -1376,6 +1376,12 @@ func _frame_lag(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var acc := kk * angle_difference(float(how._a), ang) - 0.7 * sqrt(kk) * float(how._v)
 	how._v = float(how._v) + acc * delta
 	how._a = float(how._a) + float(how._v) * delta
+	if how.has("limit"):  # (degrees either way of the body: the dead gondola's door clears its frame only to about 11)
+		var lim := deg_to_rad(float(how.limit))
+		var rel := angle_difference(ang, float(how._a))
+		if absf(rel) > lim:
+			how._a = ang + signf(rel) * lim
+			how._v = 0.0
 	var o := (how._o as Vector2).rotated(ang)
 	n.position = Vector3(rb.position.x + o.x, rb.position.y + o.y, (f[2] as Vector3).z)
 	n.rotation.z = float(how._r0) + float(how._a)
@@ -1386,7 +1392,7 @@ func _frame_lag(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 ## part is a node of its model (found by name, or the name Godot gives a child named like its file, "<name>2"); a
 ## part its model doesn't have yet is skipped, so the rig waits for the remade model. Each part's `do`:
 ##   turn    turns about its own `axis` ("y": its up; "z": in the picture) toward the climber, or toward mover
-##           `mover`, at most `amp` degrees (30), easing at `rate` (2) a second, within `within` m (20)
+##           `mover` (or the nearest of `movers`), at most `amp` degrees (30), easing at `rate` (2) a second, within `within` m (20)
 ##   blink   every `per` s (4) it shows for `len` s (0.15) and is hidden between (lids drawn shut); `squash`: it is
 ##           squashed flat for that long instead
 ##   twitch  every `per` s (3) a quick flick of `amp` degrees (25) about its `axis` and back (an ear)
@@ -1422,6 +1428,14 @@ func _frame_rig(n: Node3D, how: Dictionary, delta: float) -> void:
 				if pd.has("mover"):
 					var mv: Dictionary = movers.get(str(pd.mover), {})
 					tgt = _mover_at(mv) if not mv.is_empty() else Vector2.INF
+				if pd.has("movers"):  # (several: the nearest one, "to each car")
+					tgt = Vector2.INF
+					for mid in pd.movers:
+						var mv2: Dictionary = movers.get(str(mid), {})
+						if not mv2.is_empty():
+							var p2 := _mover_at(mv2)
+							if not tgt.is_finite() or p2.distance_to(at) < tgt.distance_to(at):
+								tgt = p2
 				var want := 0.0
 				if tgt.is_finite() and tgt.distance_to(at) < float(pd.get("within", 20.0)):
 					var amp := deg_to_rad(float(pd.get("amp", 30.0)))
