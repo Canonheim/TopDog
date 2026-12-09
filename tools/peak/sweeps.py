@@ -49,6 +49,12 @@ PAIR_OK = {
     # 11-30, note 212: the hood's seam skins lie 8 mm proud on the east wall's beds (Top Dog Kit
     # source/templo_hood_sweep.py); the resolve moved the hood 1.5 cm forward and the game inked that step full height.
     frozenset(("templo_hood", "templo_east_wall")),
+    # 12-09, note 245 (a3's look-around pass): gruta_roof_mass's ragged foot hangs over the roof skins' plain faces 2 cm in
+    # front of each (the maker's own clearance check, r6 8.5); its tilted foot triangles span the skins' heights.
+    frozenset(("gruta_roof_mass", "gruta_roof_west")),
+    frozenset(("gruta_roof_mass", "gruta_roof_agujas")),
+    frozenset(("gruta_roof_mass", "gruta_roof_pendulo")),
+    frozenset(("gruta_roof_mass", "gruta_roof_east")),
 }
 CARD_AREA = 6.0     # m2
 FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bellows_forja": "bellows",
