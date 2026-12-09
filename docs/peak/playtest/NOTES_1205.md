@@ -104,7 +104,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 4. Engine: give wind zones an `on` switch driven by a timer that a button sets. The course already has `levers` and timed `gust` winds, so this is a gust started by a press rather than by the clock. A short warning (the spores thinning, a hiss) in the last second.
 5. Re-run the reach checker for 4.3: the float is unchanged while it's on, so 10 s is plenty.
 
-**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a4 e5651bff): a cream toadstool button on L2 (the hut's stool for now); stand on it 0.7 s or grab it and both wind boxes blow for 10 s; press to vines about 8 s. The column's spores and lights and the pod bed's breathing stay on all the time for now (engine gating to follow).
+**State:** DONE 12-08 (engine 0bdf43ec, 8ea81b9a; COURSE-a4 e5651bff, d106a72d): a cream toadstool button on L2 (the hut's stool for now); stand on it 0.7 s or grab it and both wind boxes blow for 10 s, with the column's 8 spore effects and the pod bed's breathing; press to vines about 8 s. The two warm lights stay lit.
 
 ## 228. Solo mode: remove the reset
 
