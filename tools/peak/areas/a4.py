@@ -47,6 +47,13 @@ def leave(v_in, lean, power):
 
 
 ARCS = []  # (name, lean, power, rise, v_land) for the table printed at the bottom
+# The fitted cap's side profile (note 226), measured on fit_shroom_cap_a and _b's silhouettes: (u, v) as shares of the
+# cap's width along its face and of its thickness out of it, from the box's middle (the box's top face, the bounce line,
+# is v 0.5). Flat top at 0.44 out to 0.33 each side, the rim rolling down to its tip at the ends (-0.06), the underside
+# at -0.2 under the rim, -0.4 at 0.15 and -0.5 in the middle. No closed hollow anywhere: nothing to lodge in.
+CAP_HULL = [(-0.5, -0.06), (-0.465, 0.18), (-0.39, 0.40), (-0.33, 0.44), (0.33, 0.44), (0.39, 0.40), (0.465, 0.18),
+            (0.5, -0.06), (0.46, -0.20), (0.15, -0.40), (0.11, -0.50), (-0.11, -0.50), (-0.15, -0.40), (-0.46, -0.20)]
+CAP_TIRED = "#8CFFFF"  # (orange #F28A1E x this = #858A1E, the saucers' olive hue; their cream gills go a pale mint)
 _CAPS = [0]  # (each cap's own tag: its bounce squashes it)
 
 
@@ -60,9 +67,20 @@ def cap(cx, cy, w, lean, power, thick=0.7, min_in=0.6, kind="cap", name=None, v_
     _CAPS[0] += 1
     tag = "a4_cap%d" % _CAPS[0]
     # (note 36: each cap squashes and springs when it throws; its bounce names it by tag)
-    A.box(cx - n[0] * thick / 2, cy - n[1] * thick / 2, w, thick, kind, rot=-lean, tag=tag)
-    A.bounce((cx - d[0] * w / 2, cy - d[1] * w / 2), (cx + d[0] * w / 2, cy + d[1] * w / 2), power, min_in=min_in,
-             squash=tag)
+    # THE CAP IS TOUCHED AS ITS SHAPE (note 226, Parker 12-05: "fix the collisoin on the mushrooms so they more closely
+    # match the actual geometry"): the box is still what the fitted cap is drawn and squashed as, but what you touch is
+    # its `hull`, CAP_HULL traced from the fitted caps' own profile (fit_shroom_cap_a/_b): the flat top, the rim rolling
+    # down to its tip at each end, the underside rising from the middle. A hand under the rim no longer hangs on air.
+    bc = (cx - n[0] * thick / 2, cy - n[1] * thick / 2)
+    hull = [(bc[0] + d[0] * u * w + n[0] * v * thick, bc[1] + d[1] * u * w + n[1] * v * thick) for u, v in CAP_HULL]
+    A.box(bc[0], bc[1], w, thick, kind, rot=-lean, tag=tag, hull=hull)
+    z = A.bounce((cx - d[0] * w / 2, cy - d[1] * w / 2), (cx + d[0] * w / 2, cy + d[1] * w / 2), power, min_in=min_in,
+                 squash=tag)
+    # THE CAPS TIRE (note 237, Parker 12-05: "you can only bounce on any one mushroom top 3 times in a row before it turns
+    # the greenish of the mushroom to the right and becomes non bouncy and grabbable instead. It doesn't turn orange again
+    # until you dont touch it for 5 seconds"): the engine's tire, its tagged solid the squash tag above. CAP_TIRED is a
+    # multiply on the cap's own colours: on its orange it gives the saucers' olive green.
+    z["tire"] = {"after": 3, "rest": 5.0, "tint": CAP_TIRED}
     if name and v_in:
         out = leave(v_in, lean, power)
         ARCS.append((name, lean, power, out))
