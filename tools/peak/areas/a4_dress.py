@@ -214,22 +214,10 @@ def ramp(x):
     return round(264.0 + (x + 255.1) * 0.70, 2)
 
 
-# The room's shell: the skin of each slab a4.py's A.cave makes for edge i of SHELL (FOR THE AREA
-# FILE item 5a). Edges 16 (the exit door) and 18 (the entry door) are open. A corner filler takes
-# the skin of the edge after it.
-SHELL_SKINS = {
-    0: "jardin_floor_hall",     # 4.1's moss floor
-    1: "jardin_ramp",           # the slime ramp under 4.2 to 4.4
-    2: "jardin_pocket_wall",    # 4.4's far wall: the wall cap's web drawn on it
-    3: "jardin_floor_garden",   # the east garden's floor: the hut's rug and the stepping stones drawn on it
-    4: "jardin_east_wall",      # the room's east wall
-    5: "jardin_roof_east", 6: "jardin_roof_east",                     # the roof climbing west
-    7: "jardin_roof_bridge",                                           # the roof over 4.7 and 4.8
-    8: "jardin_roof_ojos", 9: "jardin_roof_ojos", 10: "jardin_roof_ojos", 11: "jardin_roof_ojos",
-    12: "jardin_roof_ojos", 13: "jardin_roof_ojos", 14: "jardin_roof_ojos",   # 4.9's low ceiling and its dome
-    15: "jardin_roof_west",     # the high roof over the west door
-    # 17: none. The west wall is the shared well's east wall (st, x -294 .. -290): item 7a.
-}
+# The room's shell: the skin of each slab a4.py's A.cave makes (FOR THE AREA FILE item 5a) is named in a4.py's SHELL
+# itself now (12-09, note 235: 4.9's ceiling and dome are one solid, `jardin_roof_ojos`'s held outline, and the SHELL's
+# air runs along it, so the edges are no longer the old numbers). The west wall is the shared well's east wall (st,
+# x -294 .. -290): item 7a.
 
 # Lights for a4.py (FOR THE AREA FILE item 2), filled by dress(): x, y of each.
 LAMP_LIGHTS = []
@@ -348,7 +336,9 @@ def dress(A):
     skin("tobogan_wall", -182.493, -173.498, 279.736, 379.911)
     skin("jardin_roof_east", -228.02, -187.0, 345.99, 372.67)
     skin("jardin_roof_bridge", -262.02, -226.61, 370.0, 373.0)
-    skin("jardin_roof_ojos", -279.92, -261.98, 364.98, 378.02)           # the root lines running back from each knot drawn on it (4.9)
+    # 4.9's ceiling and dome (note 235: re-made to a natural outline, re-landed 12-08 at r5 8.5): the maker's own placing,
+    # its box from its foot (364.98) up; not skin(), whose box midpoint would move the origin.
+    A.deco("jardin_roof_ojos", -270.95, 364.98, z=0.0, size=(19.9, 13.04, 2.4), tone="back", skin=True)
     skin("jardin_roof_west", -291.02, -276.9, 378.0, 381.0)
     # The floors and the ramp's bed carried back to the far wall, the bell stands standing on them
     # (the ramp's bed only to the pocket's back wall east of x -244); the east garden carried back.

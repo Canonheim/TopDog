@@ -90,29 +90,65 @@ def cap(cx, cy, w, lean, power, thick=0.7, min_in=0.6, kind="cap", name=None, v_
 # Counter-clockwise from the entry sill. Each row: (point, kind of the edge that STARTS there).
 SLOPE_FOOT = (-255.1, 264.0)  # the slime ramp: 35.0 degrees (rise 0.70 per metre), foot on 4.1's grip floor
 SLOPE_HEAD = (-215.2, 291.93)
+# 4.9'S CEILING AND DOME ARE ROCK GROWN, NOT CUT (note 235, Parker 12-05: "make the walls here look more natural"; the
+# maker's `jardin_roof_ojos`, re-landed 12-08 at r5 8.5): the seven slabs and three fillers that were cut round the low
+# ceiling and the dome as boxes (edges 8 .. 14 of the old SHELL) are ONE solid now, the skin's own held outline (the
+# maker's `build\jardin_roof_ojos_held_outline.json`, key `points`: 145 points, counter-clockwise, simplified 0.02 m).
+# Held exactly, the maker's: the four knots' seats at 364.98 .. 365.01 (-267.5, -275.7, -277.0, -278.3), the vines'
+# anchors in it, the ojos at their heights, the dome's mouth no narrower than the old 6.1 m, nothing under 364.97, and the
+# column's face at x >= -279.97 under 366.6 (eye B's throw). Its air side runs from (-281.60, 378.02) east to
+# (-261.70, 370.02); its two ends are hidden in the roof over the bridge (edge 7's slab, kept to -262) and in the west
+# roof's slab, and the SHELL's air runs along that air side, so no slab reaches into the new air.
+ROOF_OJOS = [
+    (-281.6, 378.02), (-281.24, 377.19), (-280.88, 376.2), (-280.68, 375.59), (-280.52, 374.95), (-280.49, 373.78),
+    (-280.29, 372.81), (-280.2, 372.1), (-280.24, 371.65), (-280.38, 370.96), (-280.42, 370.44), (-280.39, 369.95),
+    (-280.3, 369.49), (-280.26, 369.04), (-280.31, 368.18), (-280.21, 367.65), (-279.97, 366.92), (-279.95, 365.9),
+    (-279.9, 365.45), (-279.81, 365.2), (-279.67, 365.03), (-279.56, 364.98), (-279.24, 364.98), (-279.03, 365.43),
+    (-278.93, 365.55), (-278.83, 365.6), (-278.73, 365.55), (-278.65, 365.43), (-278.51, 365.0), (-277.84, 365.0),
+    (-277.71, 365.21), (-277.61, 365.27), (-277.49, 365.21), (-277.36, 365.0), (-276.8, 365.0), (-276.6, 365.7),
+    (-276.5, 365.87), (-276.38, 365.94), (-276.29, 365.89), (-276.17, 365.71), (-275.87, 364.98), (-275.16, 364.98),
+    (-275.1, 365.03), (-275.04, 365.22), (-275.06, 365.5), (-275.44, 366.73), (-275.79, 368.62), (-275.78, 368.97),
+    (-275.69, 369.35), (-275.5, 369.43), (-275.42, 369.61), (-275.43, 369.72), (-275.48, 369.83), (-275.66, 369.95),
+    (-275.66, 370.26), (-275.62, 370.52), (-275.5, 370.83), (-275.18, 371.4), (-274.82, 371.78), (-274.42, 372.0),
+    (-273.98, 372.0), (-273.84, 371.96), (-273.65, 372.0), (-273.15, 372.0), (-272.13, 371.77), (-271.44, 371.74),
+    (-271.26, 371.7), (-270.54, 371.41), (-269.59, 370.92), (-269.32, 370.72), (-269.08, 370.46), (-268.76, 369.99),
+    (-268.58, 369.64), (-268.41, 369.11), (-268.37, 368.75), (-268.4, 368.19), (-268.33, 367.45), (-268.36, 367.17),
+    (-268.47, 367.1), (-268.54, 367.0), (-268.56, 366.86), (-268.49, 366.71), (-268.82, 366.0), (-268.89, 365.73),
+    (-268.88, 365.28), (-268.83, 365.13), (-268.75, 365.04), (-268.68, 365.0), (-268.32, 365.0), (-268.15, 365.23),
+    (-268.01, 365.3), (-267.87, 365.21), (-267.76, 365.0), (-267.24, 365.0), (-267.11, 365.28), (-267.0, 365.37),
+    (-266.86, 365.27), (-266.7, 364.97), (-266.3, 364.97), (-266.18, 365.07), (-266.0, 365.55), (-265.85, 365.64),
+    (-265.69, 365.65), (-265.57, 365.62), (-265.19, 365.34), (-265.1, 365.33), (-265.01, 365.42), (-264.6, 366.05),
+    (-264.43, 366.2), (-264.28, 366.24), (-264.11, 366.19), (-263.96, 366.04), (-263.82, 365.79), (-263.67, 365.38),
+    (-263.6, 365.35), (-263.52, 365.42), (-263.4, 365.68), (-263.4, 366.12), (-263.3, 366.5), (-263.15, 366.75),
+    (-262.77, 367.2), (-262.58, 367.63), (-262.55, 367.78), (-262.55, 368.4), (-262.24, 369.53), (-262.02, 369.86),
+    (-261.7, 370.02),  # (the air side ends here: 0 .. 126)
+    (-261.98, 370.02), (-261.98, 373.0), (-262.71, 373.31), (-263.55, 373.5), (-265.06, 373.93), (-265.89, 374.54),
+    (-266.58, 375.19), (-267.43, 375.32), (-268.28, 375.76), (-269.12, 376.12), (-270.67, 376.89), (-271.3, 376.62),
+    (-272.14, 376.62), (-273.87, 377.03), (-274.55, 377.47), (-275.29, 377.35), (-276.17, 377.52), (-276.9, 378.02)]
+OJOS_AIR = ROOF_OJOS[125:0:-1]  # its air side east to west, for the SHELL (126, inside edge 7's slab, left out)
+# Each row: (point, kind of the edge that STARTS there, its skin: a4_dress's painted piece for that slab).
 SHELL = [
-    ((-291.0, 264.0), "rock"),   # 4.1's floor: moss, grip. A fall from anywhere in the west hall ends here
-    (SLOPE_FOOT, "slime"),       # the ramp under 4.2, 4.3 and 4.4: one slick slope, 48.7 m long
-    (SLOPE_HEAD, "wet"),         # 4.4's far wall (the wall cap grows out of it)
-    ((-215.2, 318.0), "rock"),   # the east garden's floor: the catch under 4.6
-    ((-190.0, 318.0), "wet"),    # the east wall
-    ((-190.0, 346.0), "wet"),    # the roof, climbing west
-    ((-205.0, 358.0), "wet"),
-    ((-228.0, 370.0), "wet"),
-    ((-262.0, 370.0), "wet"),    # steps down: the low dark ceiling of 4.9
-    ((-262.0, 365.0), "wet"),
-    ((-268.9, 365.0), "wet"),    # the first dome (puff A throws you up into it)
-    ((-268.9, 372.0), "wet"),
-    ((-275.0, 372.0), "wet"),
-    ((-275.0, 365.0), "wet"),
-    ((-279.9, 365.0), "wet"),    # the high roof over the west rim and the great cap
-    ((-279.9, 378.0), "wet"),
-    ((-291.0, 378.0), None),     # EXIT DOOR: y 364 .. 378 in my slab (the well's own gap is 364 .. 380)
-    ((-291.0, 364.0), None),     # the west wall beside the well: the shared well's own east wall (st.py; a4_dress 7a)
-    ((-291.0, 280.0), None),     # ENTRY DOOR: y 264 .. 280
+    ((-291.0, 264.0), "rock", "jardin_floor_hall"),     # 4.1's floor: moss, grip. A fall from anywhere in the west hall ends here
+    (SLOPE_FOOT, "slime", "jardin_ramp"),               # the ramp under 4.2, 4.3 and 4.4: one slick slope, 48.7 m long
+    (SLOPE_HEAD, "wet", "jardin_pocket_wall"),          # 4.4's far wall (the wall cap grows out of it)
+    ((-215.2, 318.0), "rock", "jardin_floor_garden"),   # the east garden's floor: the catch under 4.6
+    ((-190.0, 318.0), "wet", "jardin_east_wall"),       # the east wall
+    ((-190.0, 346.0), "wet", "jardin_roof_east"),       # the roof, climbing west
+    ((-205.0, 358.0), "wet", "jardin_roof_east"),
+    ((-228.0, 370.0), "wet", "jardin_roof_bridge"),     # the roof over 4.7 and 4.8
+    ((-262.0, 370.0), None, None),                      # 4.9's low ceiling and its dome: ROOF_OJOS, its own solid (below)
+] + [(p, None, None) for p in OJOS_AIR] + [
+    (ROOF_OJOS[0], "wet", "jardin_roof_west"),          # the high roof over the west rim and the great cap
+    ((-291.0, 378.0), None, None),     # EXIT DOOR: y 364 .. 378 in my slab (the well's own gap is 364 .. 380)
+    ((-291.0, 364.0), None, None),     # the west wall beside the well: the shared well's own east wall (st.py; a4_dress 7a)
+    ((-291.0, 280.0), None, None),     # ENTRY DOOR: y 264 .. 280
 ]
-A.cave([p for p, _ in SHELL], {i: k for i, (_, k) in enumerate(SHELL)}, default="wet", thick=3.0,
-       skins=a4_dress.SHELL_SKINS)
+A.cave([p for p, _, _ in SHELL], {i: k for i, (_, k, _) in enumerate(SHELL)}, default="wet", thick=3.0,
+       skins={i: s for i, (_, _, s) in enumerate(SHELL) if s})
+A.solid(ROOF_OJOS, "wet", skin="jardin_roof_ojos")
+# (Over the ceiling's top, under the west roof's skin, x -281.6 .. -276.9: the rock the old column's slab and its corner
+# filler were, so the west roof's painted piece still has its solid behind it.)
+A.solid([(-281.62, 378.0), (-276.88, 378.0), (-276.88, 381.0), (-281.62, 381.0)], "wet", skin="jardin_roof_west")
 # (a4_dress 7a: over the exit door the roof slab stopped at x -291 and the well's wall begins at
 # y 380: the notch x -294 .. -291, y 378 .. 380 was open. Filled.)
 A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet")
@@ -690,8 +726,45 @@ for x, y in a4_dress.LAMP_LIGHTS:  # the spore lantern pods, the pod bed, the po
     A.light(x, y, color="#B8F08A", rng=5.0, energy=0.9)
 A.light(a4_dress.HUT_LIGHT[0], a4_dress.HUT_LIGHT[1], color="#FFC27A", rng=6.0, energy=1.2)  # the lantern by the hut's door
 A.light(a4_dress.EGG_LIGHT[0], a4_dress.EGG_LIGHT[1], color="#9CF07A", rng=4.0, energy=0.8)  # the snail eggs in the cove
-for x, y in a4_dress.WEB_LIGHTS:  # the web's three knots in 4.7's slot
-    A.light(x, y, color="#A6FF9A", rng=3.5, energy=0.7)
+# (4.7, never built until 12-09, note 291: "the web's three knots pulsing slowly from the bottom up". The knots are painted
+# on the slot's back wall, not decos of their own, so each one's light breathes (E6), the lowest first, each a beat behind
+# the one below: the painted glow moss brightens and dims with it.)
+for i, (x, y) in enumerate(sorted(a4_dress.WEB_LIGHTS, key=lambda p: p[1])):  # the web's three knots in 4.7's slot
+    A.light(x, y, color="#A6FF9A", rng=3.5, energy=0.7, pulse={"per": 6.0, "lo": 0.45, "hi": 1.35, "ph": 1.1 * i})
+
+# ================================================================ THE NEVER-BUILT ROWS (note 291, the area pass of 12-09)
+# The dress's "Effects" list (a4_dress's header, item 9), built with the engine pass's calls (ENGINE_PASS_1209.md).
+# 4.0: the frog's croak now and then (E7), heard from the east garden and the snail wall's top.
+A.sound("frog_croak", (-205.2, 318.7), "every", per=11.0, ph=3.0, db=-13.0, reach=16.0)
+# 4.2: a few leaves let go by the creeper, turning as they fall (E3): under its dim mass 5 m back, a handful at a time.
+A.effect("leaves", (-265.0, 284.5, -247.0, 287.6), density=1.0, tone="#4F6E40", z=-4.6)
+# 4.3: small leaves going round and up in the lift's column (E3, `orbit`), and a soft rushing sound in it (E7): both only
+# while the mushroom button is down, as the column's wind and spores are (note 227).
+A.effect("leaves", (-240.0, 277.0, -236.0, 290.5), vel=(0.0, 1.2), orbit=1.5, density=1.0, tone="#6E8A4A",
+         **{"while": {"mover": "spore_button", "home": False}})
+A.sound("steam_loop", (-238.0, 284.0), db=-17.0, pitch=0.6, reach=12.0, gate={"mover": "spore_button", "home": False})
+# 4.5: drips off each snail's foot (E1, a trail): from the foot's low end, left in the air where they fall as it crawls.
+for i in range(5):
+    A.emit("snail%d" % (i + 1), "always", at=(round(-_u[0] * 0.9 + _n[0] * 0.05, 3), round(-_u[1] * 0.9 + _n[1] * 0.05, 3)),
+           burst="drops", dir=(0.0, -1.0), z=0.3, near=16.0, rate=0.6, life=1.4)
+# 4.6: a wet sheen moving a little on the giant's cap (E5 `slide`; the maker's `jardin_giant_sheen`, its origin the gleam's
+# middle on the cap's front at (-232.0, 344.21, 0.965), checked seated over a slide of 0.5 m either way). It goes in when
+# its model is in the kit (else the game would draw a stand-in): run this file again once it lands.
+SHEEN = (-232.0, 344.21, 0.965)
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "kit", "models", "jardin_giant_sheen.glb")):
+    A.deco("jardin_giant_sheen", SHEEN[0] - 0.45, SHEEN[1], z=SHEEN[2], size=(3.0, 0.659, 0.129), skin=True)
+    A.follow("jardin_giant_sheen", (SHEEN[0] - 0.45, SHEEN[1]), None, "slide", to=(0.9, 0.0), period=11.0, phase=2.0)
+# 4.9: each puffball's pore turning slowly to face you (E15): the engine turns every ball whose model has its
+# `puffball_pore` node; nothing to write here, it comes with the maker's re-made `puffball`.
+# 4.9: a few spores lit as they pass a puffball (E13): the dark's own drift, in two halves (eight lit places each at most).
+_balls = [(x, y) for x, y, _p in EYES] + [(x, y) for x, y, _r, _p in STRAY_EYES]
+for x0, x1 in ((-272.6, -262.0), (-283.0, -272.6)):
+    _lit = [[x, y, 1.5, "#E6FFB0"] for x, y in _balls if x0 - 1.0 <= x <= x1 + 1.0][:8]
+    A.effect("spores", (x0, 356.0, x1, 371.5), density=0.35, speed=0.6, tone="#8E8A5A", round=True, lit_at=_lit)
+# 4.10: drips down the well lit as they pass each door (E13): the well's own seep, behind the play space, catching the
+# light of the garden's two doors (a4.py's door lights).
+A.effect("drips", (-302.5, 262.0, -297.0, 380.0), density=0.35, z=-1.6,
+         lit_at=[[-297.0, 272.0, 3.5, "#DFF5E0"], [-297.0, 371.0, 4.0, "#DFF5E0"]])
 
 # THE INSIDE'S OWN DARK (the Director, 11-14): the mountain's body card is cut away over this biome
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
