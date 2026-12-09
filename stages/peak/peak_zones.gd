@@ -1250,6 +1250,8 @@ func _tick_wind(c: Climber) -> void:
 	var com := peak.local_of(c.centre_of_mass())
 	for row in winds:
 		var z: Dictionary = row.def
+		if str(z.get("look", "")) == "flags":
+			continue  # (E4: a look, not a push: no push, no gust's sound)
 		var near := Peak.rect_has(z.rect, com, 30.0)
 		var k := _gust(z)
 		if near:
@@ -2928,6 +2930,12 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	var w := float(r[2]) - float(r[0])
 	var h := float(r[3]) - float(r[1])
 	var acc := Peak.v2(z.accel)
+	if str(z.get("look", "wind")) == "flags":
+		# A WIND YOU SEE ONLY IN WHAT IT BLOWS (E4, 12-09: a7-8 "the station's sock and the pennants pointing east without a
+		# break, no wavy lines"; a8 "pennants and wind socks streaming east"): `look: "flags"` draws no lines and pushes no
+		# one; its poles still fly streamers, and decos following it (how "wind") still move with it.
+		_streamers_in(a, z, root)
+		return null
 	if acc.length() < 0.1 or str(z.get("look", "wind")) == "none":
 		return null  # (`look: "none"`: a pull you feel and don't see, the temple void's draw)
 	var mi := MeshInstance3D.new()

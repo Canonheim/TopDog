@@ -1103,6 +1103,9 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 		if str(how.how) == "look":
 			_frame_look(n, f, how, delta)
 			continue
+		if str(how.how) == "wind":
+			_frame_wind(n, f, how, delta)
+			continue
 		if str(how.how) == "breathe":
 			if how.has("while") and not peak.zones._zone_on(how):
 				continue  # (note 227: the pod bed breathes only while the lift's button is pressed)
@@ -1265,6 +1268,53 @@ func _frame_rattle(n: Node3D, how: Dictionary, m: Dictionary) -> void:
 		n.position = p0
 		n.rotation.z = float(how._r0)
 	how["_up"] = up
+
+
+## THINGS IN THE WIND (E4, the never-built rows of 12-09: a7.1 "the back wall's tufts leaning west in the gust", a7.5
+## "the warning sign swinging and creaking in the crosswind", a10 "the lamp swinging a little in each gust", a10.5-6
+## "the sock itself hanging slack between gusts and lifting before one"). A deco with how "wind" moves with the wind
+## whose box holds `zone` [x, y] (else its own place), on that wind's own gust (and its warning):
+##   lean   leans `amp` degrees (12) the wind's way as it blows, fluttering a little (tufts, grass, a pennant's pole)
+##   swing  swings on its origin (a sign's ring, a lamp's hook) toward a lean of `amp` (10) and rings down on a spring,
+##          so each gust sets it going and it settles between
+##   sock   placed streaming the wind's way: between gusts it droops `amp` degrees (60) and shortens, in the warning it
+##          starts to lift, in the gust it streams
+## With no wind there it stays as placed.
+func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
+	if not how.has("_w"):
+		var at := Peak.v2(how.zone) if how.has("zone") else Vector2(n.position.x, n.position.y)
+		var w: Dictionary = {}
+		for row: Dictionary in peak.zones.winds:
+			if Peak.rect_has(row.def.rect, at, 0.5):
+				w = row.def
+				break
+		how["_w"] = w
+		how["_a"] = 0.0
+		how["_v"] = 0.0
+		how["_sx"] = n.scale.x
+	var z: Dictionary = how._w
+	if z.is_empty():
+		return
+	var k := peak.zones._gust(z)
+	if peak.zones._gust_warn(z):
+		k = maxf(k, 0.3)  # (it stirs before the gust: the warning you can see)
+	var side := -signf(Peak.v2(z.accel).x)  # (a wind blowing east turns a thing's top east: the clock's way)
+	var t := peak.clock
+	var rest := float(f[3])
+	match str(how.get("mode", "lean")):
+		"lean":
+			var amp := deg_to_rad(float(how.get("amp", 12.0)))
+			n.rotation.z = rest + side * amp * k * (1.0 + 0.15 * sin(t * 7.0 + (f[2] as Vector3).x * 1.7))
+		"swing":
+			var want := side * deg_to_rad(float(how.get("amp", 10.0))) * k
+			var acc := 30.0 * (want - float(how._a)) - 2.2 * float(how._v)
+			how._v = float(how._v) + acc * delta
+			how._a = float(how._a) + float(how._v) * delta
+			n.rotation.z = rest + float(how._a)
+		"sock":
+			var droop := deg_to_rad(float(how.get("amp", 60.0))) * (1.0 - k)
+			n.rotation.z = rest + side * droop + 0.06 * k * sin(t * 9.0)
+			n.scale.x = float(how._sx) * lerpf(0.75, 1.0, k)
 
 
 ## DECOS ON THE CLOCK (E5, the never-built rows of 12-09): they move on the course's own clock, no mover. Each runs a
