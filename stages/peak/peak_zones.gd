@@ -2855,6 +2855,23 @@ func burst_node(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z :=
 	return p
 
 
+## A TRAIL (E1, a5.6's censer: "its swing drawn in the air"): a kind's motes let go all the time, `rate` a second, each
+## living `life` s, drifting gently along `dir`, and left in the world where they were let go (world space), so a point
+## that moves (its owner moves the node) draws its path. Made, not placed; it starts with emitting off.
+func trail_node(kind: String, scale := 1.0, tone := Color(0, 0, 0, 0), z := 0.5, rate := 10.0, life := 2.0, dir := Vector2.UP) -> CPUParticles3D:
+	var p := burst_node(Vector2.ZERO, kind, scale, dir, z, tone)
+	p.one_shot = false
+	p.explosiveness = 0.0
+	p.randomness = 0.2
+	p.local_coords = false
+	p.lifetime = maxf(0.2, life)
+	p.amount = clampi(int(round(rate * p.lifetime)), 2, 120)
+	p.emission_sphere_radius = 0.05 * scale
+	p.initial_velocity_min *= 0.25  # (a trail drifts off its point; a burst is thrown)
+	p.initial_velocity_max *= 0.25
+	p.gravity = (p.gravity as Vector3) * 0.3
+	p.emitting = false
+	return p
 
 
 const WIND_LOOK := preload("res://stages/peak/peak_wind.gdshader")

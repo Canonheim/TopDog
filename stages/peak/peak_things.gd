@@ -898,6 +898,8 @@ func tick(delta: float) -> void:
 			_tick_mover(m, delta)
 			if (m.def as Dictionary).has("strike"):
 				_tick_strike(m)
+			if (m.def as Dictionary).has("emit"):
+				_tick_emit(m)
 	for dd: Dictionary in discs:
 		if bool(peak._area_active.get(dd.area, true)):
 			_tick_disc(dd)
@@ -953,6 +955,93 @@ func _tick_strike(m: Dictionary) -> void:
 		var dir := Vector2(side * rng.randf_range(0.55, 0.95), rng.randf_range(0.05, 0.45)).normalized()
 		peak.zones.burst(at + Vector2(side * rng.randf_range(0.1, 0.4), 0.0), "sparks", sc * rng.randf_range(0.8, 1.1), dir)
 	peak.audio.play("hammer_clang", at, -2.0, rng.randf_range(0.85, 1.0))
+
+
+## A MOVER'S OWN EVENTS (E1, the never-built rows of 12-09): a mover whose def has `emit` [{on, at, burst, scale, dir,
+## tone, z, sound, db, pitch, near, turn, pitch_deg, life, rate}, ...] puffs a burst and/or plays a sound at `at` (its own
+## frame: added to where it is now; `turn`: turned with it as well, a censer on its chain, a cup on a wheel's rim)
+## when, by `on`:
+##   start    it sets off from home (a5.8 "a grind from the bed as each ram starts")
+##   out_end  it comes to a stop away from home (a5.3 "dust from a track's stop when its piston hits it", a5.8)
+##   in_end   it comes home (as `strike` does, any burst)
+##   tooth    its turn passes each `pitch_deg` degrees (30) (a5.4 "a clank and a few sparks each time two bronze faces
+##            close"; a10.4 "rain thrown off each cup as it comes over the top": a fixed `at`, the cups' pitch)
+##   take     a hand or foot takes hold of it (a8.4 "flakes of red paint off the lower sheave's rim when it is taken")
+##   tip      a tipping mover starts to tip; grow: its next one starts to grow (a9.5's serac)
+##   always   A TRAIL: its burst's motes let go all the time from that point, `rate` a second, each living `life` s,
+##            left in the world where they were let go, so its swing is drawn in the air (a5.6, a5.11 "the censer's
+##            smoke trail hanging so its swing is drawn in the air"; a4.5 "drips off each snail's foot")
+## Each only while the climber is within `near` m (30); a burst at the depth `z` it comes from.
+const EMIT_HOME := 0.02  # m: nearer home than this, it is home
+const EMIT_STILL := 0.05  # m/s: slower than this, it has stopped
+var emits := {}  # (for the probes: "mover id:on" -> how many times it has fired)
+
+
+func _tick_emit(m: Dictionary) -> void:
+	var list: Array = (m.def as Dictionary).emit
+	var away := (m.offset as Vector2).length() > EMIT_HOME
+	var moving := float(m.speed) > EMIT_STILL
+	var held := _player_limbs_on(m.nodes)
+	var tip := str(m.get("tip_state", "tip" if float(m.get("tip_t", -1.0)) >= 0.0 else "up"))
+	if not m.has("emit_st"):
+		m["emit_st"] = {"away": away, "moving": moving, "held": held, "tip": tip, "teeth": {}, "trails": {}}
+	var st: Dictionary = m.emit_st
+	var fired := {
+		"start": moving and not bool(st.moving) and not bool(st.away),
+		"out_end": bool(st.moving) and not moving and away,
+		"in_end": bool(st.away) and not away,
+		"take": held and not bool(st.held),
+		"tip": tip != str(st.tip) and tip in ["tip", "fall"],
+		"grow": tip != str(st.tip) and tip == "grow",
+	}
+	var near := peak.player != null
+	var me := peak.player_at() if near else Vector2.ZERO
+	for i in list.size():
+		var e: Dictionary = list[i]
+		var on := str(e.get("on", "out_end"))
+		var at := Peak.v2(e.get("at", [0.0, 0.0]))
+		if bool(e.get("turn", false)):
+			at = at.rotated(float(m.angle))
+		var p := _mover_at(m) + at
+		var close := near and me.distance_to(p) < float(e.get("near", 30.0))
+		if on == "always":
+			_emit_trail(m, e, i, p, close)
+			continue
+		var go := bool(fired.get(on, false))
+		if on == "tooth":
+			var k := int(floor(rad_to_deg(float(m.angle)) / maxf(1.0, float(e.get("pitch_deg", 30.0)))))
+			go = (st.teeth as Dictionary).has(i) and int(st.teeth[i]) != k
+			st.teeth[i] = k
+		if not go:
+			continue
+		var key := "%s:%s" % [m.id, on]
+		emits[key] = int(emits.get(key, 0)) + 1
+		if not close:
+			continue
+		if e.has("burst"):
+			var tone := peak.zones.tone_of(str(m.area), str(e.get("tone", "")))
+			peak.zones.burst(p, str(e.burst), float(e.get("scale", 1.0)), Peak.v2(e.get("dir", [0.0, 1.0])), float(e.get("z", 0.5)), tone)
+		if e.has("sound"):
+			peak.audio.play(str(e.sound), p, float(e.get("db", -6.0)), float(e.get("pitch", 1.0)))
+	st.away = away
+	st.moving = moving
+	st.held = held
+	st.tip = tip
+
+
+func _emit_trail(m: Dictionary, e: Dictionary, i: int, p: Vector2, close: bool) -> void:
+	if DisplayServer.get_name() == "headless" or not e.has("burst"):
+		return  # (particles skip headless runs, as every burst does)
+	var trails: Dictionary = (m.emit_st as Dictionary).trails
+	var tr: CPUParticles3D = trails.get(i)
+	if tr == null:
+		var tone := peak.zones.tone_of(str(m.area), str(e.get("tone", "")))
+		tr = peak.zones.trail_node(str(e.burst), float(e.get("scale", 1.0)), tone, float(e.get("z", 0.5)),
+			float(e.get("rate", 10.0)), float(e.get("life", 2.0)), Peak.v2(e.get("dir", [0.0, 1.0])))
+		(m.nodes[0] as Node3D).get_parent().add_child(tr)
+		trails[i] = tr
+	tr.position = Vector3(p.x, p.y, float(e.get("z", 0.5)))
+	tr.emitting = close
 
 
 ## THE BELLOWS' SOLE STAYS ON ITS BRACKET (Parker 12-02): a stepping bellows' mover lifts its whole model, so

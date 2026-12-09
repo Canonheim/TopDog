@@ -1118,6 +1118,39 @@ class Area:
         e.update(params)
         self.fx.append(e)
 
+    def emit(self, mid, on, at=(0.0, 0.0), burst=None, scale=1.0, sound=None, db=-6.0, pitch=1.0, dir=(0.0, 1.0),
+             tone=None, z=0.5, near=30.0, turn=False, pitch_deg=30.0, rate=10.0, life=2.0):
+        """A MOVER'S OWN EVENT (E1, 12-09): mover `mid` puffs `burst` (any burst kind) and/or plays `sound` at `at` (its
+        own frame: where it is now, plus at; turn=True: turned with it, a point on a swinging censer or a wheel's rim)
+        on: "start" (it sets off from home), "out_end" (it stops away from home), "in_end" (it comes home), "tooth"
+        (its turn passes every `pitch_deg` degrees), "take" (a hand takes it), "tip" / "grow" (a tipping mover), or
+        "always": a trail, `rate` motes a second living `life` s, left where they were let go. tone: a hex or one of
+        the area's tones; z: the depth it is drawn at; near: only while the climber is this near. E.g.
+        A.emit("ram1", "out_end", (0.0, 1.2), burst="dust", sound="stone_grind_short", db=-8.0)."""
+        m = next((v for v in self.movers if v["id"] == mid), None)
+        assert m is not None, ("emit: no mover", mid)
+        assert on in ("start", "out_end", "in_end", "tooth", "take", "tip", "grow", "always"), on
+        e = {"on": on, "at": _pt(at), "z": _f(z), "near": _f(near)}
+        if burst:
+            e["burst"] = burst
+            e["scale"] = _f(scale)
+            e["dir"] = _pt(dir)
+        if sound:
+            e["sound"] = sound
+            e["db"] = _f(db)
+            e["pitch"] = _f(pitch)
+        if tone:
+            e["tone"] = tone
+        if turn:
+            e["turn"] = True
+        if on == "tooth":
+            e["pitch_deg"] = _f(pitch_deg)
+        if on == "always":
+            e["rate"] = _f(rate)
+            e["life"] = _f(life)
+        m.setdefault("emit", []).append(e)
+        return e
+
     def jet(self, at, kind="steam", per=4.0, on=0.6, ph=0.0, dir=(1.0, 0.0), scale=1.0, sound="steam_hiss", db=-6.0,
             trickle=0.0, z=0.5, tone=None, every=None, **kw):
         """A TIMED PUFF AT A POINT (peak_zones "jet", note 262): `kind` (any burst: steam, smoke, sparks, dust, drops,
