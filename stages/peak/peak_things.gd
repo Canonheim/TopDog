@@ -1308,6 +1308,50 @@ func _pump_lug(how: Dictionary) -> Vector2:
 ## (`pump_floor`, model y) and the board's underside turns by its share of the height; east of the hinge, the head
 ## block and below the floor nothing moves. Each frame the solved turn sets the two weights.
 func _frame_pump(n: Node3D, how: Dictionary) -> void:
+	# A BELLOWS IN PARTS (note 263, Parker 12-05: "make it an actual bellows"; bellows_great re-landed 12-08): a model
+	# with a `top` node (its origin on the hinge, +z the hinge's axis) is driven by node transforms, not blend shapes:
+	# the top board turns by the solve's angle, each `fold_k` (origin on the hinge too) by its share `fan[k-1]` of it, so
+	# the leather's creases crowd at the hinge and spread at the open end. As it shuts it blows: a puff of air and soot
+	# from the nozzle (`nozzle`: [x, y, z] in the course's metres), once a stroke, near the end of the shut.
+	if not how.has("_rig"):
+		var top := n.find_child("top", true, false) as Node3D
+		how["_rig"] = []
+		if top != null:
+			var parts: Array = [[top, 1.0]]
+			var fan: Array = how.get("fan", [0.19, 0.40, 0.61, 0.81])
+			for k in fan.size():
+				var fold := n.find_child("fold_%d" % (k + 1), true, false) as Node3D
+				if fold != null:
+					parts.append([fold, float(fan[k])])
+			how["_rig"] = parts
+			var lo := INF
+			var hi := -INF
+			var per := maxf(0.1, float(how.get("a_per", 4.0)))
+			var keep := peak.clock
+			for i in 48:
+				peak.clock = keep + per * float(i) / 48.0
+				var dd := _pump_delta(how)
+				lo = minf(lo, dd)
+				hi = maxf(hi, dd)
+			peak.clock = keep
+			how["_shut"] = hi  # (positive shuts)
+			how["_span"] = maxf(0.001, hi - lo)
+	if not (how._rig as Array).is_empty():
+		var d := _pump_delta(how)
+		for pr: Array in how._rig:
+			(pr[0] as Node3D).rotation.z = d * float(pr[1])
+		var was := float(how.get("_was", d))
+		how["_was"] = d
+		var near_shut := float(how._shut) - 0.12 * float(how._span)
+		if was < near_shut and d >= near_shut and how.has("nozzle") and peak.player != null:
+			var nz: Array = how.nozzle
+			var at := Vector2(float(nz[0]), float(nz[1]))
+			if peak.local_of(peak.player.centre_of_mass()).distance_to(at) < 40.0:
+				var dir := Vector2(float(how.get("blow_x", 1.0)), float(how.get("blow_y", 0.15))).normalized()
+				peak.zones.burst(at, "dust", 1.0, dir, float(nz[2]) if nz.size() > 2 else 0.5)
+				peak.zones.burst(at, "smoke", 0.6, dir, float(nz[2]) if nz.size() > 2 else 0.5)
+		pumps += 1
+		return
 	if not how.has("_mi"):
 		how["_mi"] = null
 		var mi := n.find_child("*", true, false) as MeshInstance3D
@@ -1965,6 +2009,7 @@ func _build_dynamite(h: Dictionary) -> void:
 	(h.vis as Node3D).visible = false
 	h["stick"] = stick
 	h["mid"] = mid
+	h["home"] = Vector2(stick.position.x, stick.position.y)  # (where the drawing stands: its foot on the floor for a `foot` model)
 
 
 func _tick_dynamite(h: Dictionary, t: float) -> void:
@@ -1973,6 +2018,7 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 	var body: CollisionObject3D = h.body
 	var stick: Node3D = h.stick
 	var mid: Vector2 = h.mid
+	var home: Vector2 = h.get("home", mid)
 	var def: Dictionary = h.def
 	var lit := float(h.get("lit_at", -1.0))
 	if float(h.get("back_at", -1.0)) >= 0.0:
@@ -1987,11 +2033,14 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 		return
 	var fuse := float(def.get("fuse", 1.0))
 	var f := clampf((t - lit) / maxf(fuse, 0.05), 0.0, 1.0)
-	stick.position = Vector3(mid.x + randf_range(-1.0, 1.0) * 0.04 * f, mid.y + randf_range(-1.0, 1.0) * 0.04 * f, 0.0)
+	stick.position = Vector3(home.x + randf_range(-1.0, 1.0) * 0.04 * f, home.y + randf_range(-1.0, 1.0) * 0.04 * f, 0.0)
 	if t >= float(h.get("spark_at", 0.0)):
 		h["spark_at"] = t + 0.05
 		# (12-02, Parker: the spark burns down the fuse INTO the stick, ending at the east crimp, about (0.31, 0.02))
-		peak.zones.burst(mid + Vector2(0.62 - 0.31 * f, 0.22 - 0.20 * f), "sparks", 0.35)
+		var at := mid + Vector2(0.62 - 0.31 * f, 0.22 - 0.20 * f)
+		if def.has("spark"):
+			at = home + _along_line(def.spark, f)  # (note 266: the heap's lit fuse, tip to crimp, in the model's own metres)
+		peak.zones.burst(at, "sparks", 0.35)
 	if f < 1.0:
 		return
 	# it blows
@@ -2000,7 +2049,7 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 	_release_from([body])
 	body.collision_layer = 0
 	stick.visible = false
-	stick.position = Vector3(mid.x, mid.y, 0.0)
+	stick.position = Vector3(home.x, home.y, 0.0)
 	for k in ["smoke", "dust", "sparks", "sparks"]:
 		peak.zones.burst(mid, k, 2.6)
 	peak.zones.flash = maxf(peak.zones.flash, 0.7)
@@ -2038,6 +2087,24 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 
 
 var blasts := 0  # (for the probes: how many sticks have blown)
+
+
+## A point `f` (0..1) of the way along a polyline of [x, y] (or [x, y, z]) points, by length.
+func _along_line(pts: Array, f: float) -> Vector2:
+	if pts.is_empty():
+		return Vector2.ZERO
+	var total := 0.0
+	for i in range(1, pts.size()):
+		total += Vector2(pts[i][0], pts[i][1]).distance_to(Vector2(pts[i - 1][0], pts[i - 1][1]))
+	var want := clampf(f, 0.0, 1.0) * total
+	for i in range(1, pts.size()):
+		var a := Vector2(pts[i - 1][0], pts[i - 1][1])
+		var b := Vector2(pts[i][0], pts[i][1])
+		var d := a.distance_to(b)
+		if want <= d and d > 0.0:
+			return a.lerp(b, want / d)
+		want -= d
+	return Vector2(pts[-1][0], pts[-1][1])
 
 
 ## A GRIP BREAKS BEFORE THE BODY DOES (Parker 11-12: "a certain amount of force should

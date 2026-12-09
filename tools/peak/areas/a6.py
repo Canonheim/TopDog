@@ -280,10 +280,13 @@ A.solid([(-241.5, 546.0), (-241.0, 546.0), (-241.0, 548.4), (-241.5, 548.4)], "w
 # its middle, not gripping the floor), your middle to 541.4 and your hand to 542.1, the staging ring (541.6). (Feet
 # gripping the floor hold you down.)
 HEAP = (-238.7, 535.6)  # (the middle of its foot, on L6)
-A.solid([(HEAP[0] + dx, round(HEAP[1] + dy, 3)) for dx, dy in
-         ((-0.6, 0.0), (0.6, 0.0), (0.6, 0.22), (0.45, 0.42), (0.15, 0.57), (0.0, 0.6), (-0.3, 0.52), (-0.55, 0.32), (-0.6, 0.22))],
+# (12-08: the pile landed, r3 8.5. Its held outline is the maker's, in its own metres from the middle of its foot; `spark`
+# is its lit fuse, tip first, so the spark burns down the cord it draws.)
+HEAP_OUTLINE = ((-0.58, 0.0), (0.58, 0.0), (0.61, 0.18), (0.26, 0.63), (-0.49, 0.36), (-0.61, 0.12))
+HEAP_SPARK = [[0.592, 0.794], [0.592, 0.754], [0.542, 0.724], [0.475, 0.693], [0.428, 0.640], [0.402, 0.592], [0.352, 0.564]]
+A.solid([(HEAP[0] + dx, round(HEAP[1] + dy, 3)) for dx, dy in HEAP_OUTLINE],
         "iron", hold={"type": "dynamite", "fuse": 1.5, "respawn": 6.0, "power": 11.0, "reach": 2.4, "lift": True, "ko": False,
-                      "model": "forja_dynamite_pile", "foot": True})
+                      "model": "forja_dynamite_pile", "foot": True, "spark": HEAP_SPARK})
 GUST67 = a6_dress.GUST67  # (the cross-gust's clock: the wind, the flap and the vent's slats all keep it)
 A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust=dict(GUST67))
 # THE FLAP IN THE PLAY PLANE (note 268, Parker 12-05: "move this flap to the playspace and make it so it opens when the

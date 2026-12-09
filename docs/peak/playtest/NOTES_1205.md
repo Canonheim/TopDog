@@ -787,7 +787,7 @@ Parker: "there is a lot of that issue with spinning gears", so it isn't only the
 4. **Model:** one maker on `bellows_great` in parts (the a6 method, reviewer 8.5), matching the hall's timber and leather.
 5. **Frames** at shut, half and open.
 
-**State:** noted (not started).
+**State:** DONE 12-09: `bellows_great` re-landed in parts (r2 8.5): the bottom board, the head block and nozzle still; the top board hinged at the head; four concertina folds on the same hinge, turning by 0.19, 0.40, 0.61 and 0.81 of the board's angle so they crowd at the hinge and spread at the open end; a smooth leather throat and nail rows by the drum. The engine drives the nodes from the same solve (`_frame_pump`'s rig path: no blend shapes) and puffs dust and soot out of the nozzle once a stroke as it shuts. Seen in the game through a stroke (`peak_watch` bellows263).
 
 ## 264. 6.4 El Fuelle (about 511 m): the first stepping bellows' body is see-through: make it solid, not grabbable
 
@@ -842,7 +842,7 @@ The model doesn't narrow like that: below its waist it spreads into a wide iron 
 5. **The art: a new heap model** (Parker: "ok you can make a new pile model"), `forja_dynamite_pile`: one maker, the a6 method, reviewer gate 8.5. It's built from the look of `forja_dynamite_stick` (fat red sticks, paper bands, curling fuses), the sticks crossed and askew in a loose heap. A scorch ring sits on the floor under it.
    - Its parts are named so the fuse spark can run along one fuse and the heap can hide when it blows and show again on respawn.
 
-**State:** PART DONE 12-08 (COURSE-a6 546ca588): one dynamite hold at x -238.7, a low heap outline 1.2 x 0.6 m. **Its throw is raised from 8 to 11 (Parker's call to keep):** at 8 neither launch reached its ring (the old ring-over-the-band launch only worked by standing across two sticks so both blew); at 11, on top reaches the ring over the band, a step off the east edge the staging ring. The model `forja_dynamite_pile` is being made; the hold can wear it (`model`, `foot`: engine 12-08). **Parker's call (12-09):** keep 11.
+**State:** DONE 12-09: the heap wears `forja_dynamite_pile` (r3 8.5): six fat sticks, three on the floor, two leaning, one across the top, each fuse its own lie. Its solid is the model's held outline (0.63 m tall); the spark burns down the lit fuse's own path (`spark`), and the heap no longer jumps to its middle when it is lit. The throw is 11 (Parker's call): stood on top, the chest rises to 548.2 and a hand to 548.0, past the ring over the band (547.3) (`peak_watch` heap266). **Parker's call (12-09):** keep 11.
 
 ## 267. 6.7 Tiro de Chimenea (about 544 m): a vent in the east wall for the cross-gust, not a pipe in the background
 

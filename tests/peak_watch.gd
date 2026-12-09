@@ -4144,3 +4144,62 @@ func _w_hidelook(a: Array) -> void:
 		(n as Node3D).visible = false
 	await secs(0.5)
 	await shot("hidelook_%s_off" % want)
+
+
+## NOTE 266: the forge's dynamite heap (forja_dynamite_pile): the heap at rest, its fuse burning, the climber stood on
+## its top thrown up, and the heap back. heap266
+func _w_heap266(_a: Array) -> void:
+	pk.warp("6.7")
+	await secs(4.0)
+	var h: Dictionary = {}
+	for x in pk.things.holds:
+		if str(x.type) == "dynamite" and str((x.def as Dictionary).get("model", "")) == "forja_dynamite_pile":
+			h = x
+	if h.is_empty():
+		print("WATCH heap266: no heap")
+		return
+	var mid: Vector2 = pk.things._hold_at(h)
+	var foot := Vector2(-238.7, 535.6)
+	stand(Vector2(foot.x + 2.0, foot.y))
+	look(foot + Vector2(0.0, 0.6), 1.6)
+	await secs(1.0)
+	await shot("266_heap")
+	stand(foot + Vector2(0.0, 0.63))
+	await ticks(2)
+	h["lit_at"] = pk.clock
+	look(foot + Vector2(0.0, 1.2), 2.2)
+	await secs(0.8)
+	await shot("266_heap_lit")
+	var c := me()
+	var top_chest := -INF
+	var top_hand := -INF
+	var t0 := pk.clock
+	var b0: int = pk.things.blasts
+	while pk.clock - t0 < 3.0:
+		await ticks(1)
+		if pk.things.blasts > b0:
+			top_chest = maxf(top_chest, pk.local_of(Climber.pos2(c.bodies["chest"])).y)
+			for i in 2:
+				top_hand = maxf(top_hand, pk.local_of(c.limb_end(i)).y)
+	print("WATCH heap266: blasts %d, the heap's middle %s, the chest rose to %.2f and a hand to %.2f (the ring over the band 547.3)" % [pk.things.blasts - b0, mid, top_chest, top_hand])
+	look(foot + Vector2(0.0, 0.6), 1.6)
+	await secs(4.0)
+	await shot("266_heap_back")
+	print("WATCH heap266: the heap back %s" % [(h.stick as Node3D).visible])
+
+
+## NOTE 263: the great bellows in parts (bellows_great re-landed 12-08): its board and folds through one stroke, at the
+## game camera and close. bellows263
+func _w_bellows263(_a: Array) -> void:
+	pk.warp("6.4")
+	await secs(3.0)
+	stand(Vector2(-281.0, 519.5))
+	var p0: int = pk.things.pumps
+	look(Vector2(-287.0, 515.6), 3.6)
+	for k in 5:
+		await secs(0.8)
+		await shot("263_bellows_%d" % k)
+	look(Vector2(-284.0, 516.0), 6.5)
+	await secs(0.5)
+	await shot("263_bellows_wide")
+	print("WATCH bellows263: frames pumped %d" % [pk.things.pumps - p0])

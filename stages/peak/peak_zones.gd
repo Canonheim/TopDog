@@ -2154,7 +2154,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		# foot's churn, its mist and its sound, and the lip's end foam goes as for any lip)
 		fall_sheets.pop_back()
 		sheet.free()
-	peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
+	if not bool(e.get("quiet", false)):  # (`quiet`: a thin trickle (a3.4, the geode's nest) has no fall's roar)
+		peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
 	if lip.has("body"):
 		# (no foam piled against a wall at this end: there is no wall, it goes over)
 		var kept: Array = []

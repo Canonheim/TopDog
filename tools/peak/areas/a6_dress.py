@@ -583,7 +583,7 @@ def dress(A):
     # moved back under the deck, nozzle east); its iron frame (posts, a strut) and the deck carried
     # back to the wall; the deck's front edge (skin).
     back("forja_bellows_shelf", -291.0, -283.4, 510.9, 513.2, -1.3, WALL_FACE, tone=SOOT)
-    A.deco("bellows_great", -287.0, 513.2, z=-2.55, size=(7.0, 5.71, 2.5), tone="wood")
+    A.deco("bellows_great", -287.0, 513.2, z=-2.55, size=(7.0, 5.32, 2.47), tone="wood")  # (note 263: re-landed 12-08 in parts, 5.32 tall at rest)
     back("forja_bellows_frame", -288.0, -279.2, 513.2, 519.5, -1.25, WALL_FACE, tone=IRON)
     skin("forja_bellows_deck", -288.0, -279.2, 518.9, 519.5, tone="wood")
     # What works it: the steam wheel under the shelf in stone cheeks (origin its hub), the feed pipe up
@@ -601,7 +601,9 @@ def dress(A):
     # circle bottoms out on (507.97): a 0.6 s burst each turn as the pin comes round past the mouth (the kick), a thin
     # trickle between. (peak_zones _tick_jets; it draws at z 0.5 for now: "z" is the nozzle's own depth.)
     jet((-289.31, 507.92), (1.0, 0.0), DRIVE, (STEAM_PIN["hx"], STEAM_PIN["hy"]), (-288.5, 509.5), z=-2.2, scale=1.0, trickle=0.25)
-    A.follow("bellows_great", (-287.0, 513.2), "", "pump", within=0.05, **PUMP)
+    # (Note 263, 12-08: the bellows in parts: its top board and four folds turn on the hinge from the same solve, and as it
+    # shuts it blows a puff of air and soot out of its nozzle, the head block's east mouth, model (3.5, 1.0), z about -0.5.)
+    A.follow("bellows_great", (-287.0, 513.2), "", "pump", within=0.05, nozzle=[-283.45, 514.2, -3.0], blow_x=1.0, blow_y=0.1, **PUMP)
     link_rod((-288.5, 509.5), (-290.36, 518.415), STEAM_PIN, dict(lug=1.0), z=-1.5)   # the crank rod: the steam wheel's crank pin to the great bellows' lug pin (12-01, af2d20d4)
     for d in A.decos[-3:]:  # (the crank rod's bar and eyes: its lug end solves the board as the bellows does)
         d["follow"].update({k: v for k, v in PUMP.items() if k.startswith("pump_")})

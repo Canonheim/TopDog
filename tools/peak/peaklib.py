@@ -1055,7 +1055,8 @@ class Area:
                     best, bd = d, dd
         assert best is not None, ("follow: no deco", model, near)
         best["follow"] = {"mover": mover or "", "how": how, "r": _f(r)}
-        best["follow"].update({k: (v if isinstance(v, str) else _f(v)) for k, v in params.items()})  # (scale, rise, span, len, period, count, lift)
+        best["follow"].update({k: (v if isinstance(v, str) else [_f(x) for x in v] if isinstance(v, (list, tuple)) else _f(v))
+                               for k, v in params.items()})  # (scale, rise, span, len, period, count, lift; a list: nozzle, fan)
         return best
 
     def deco(self, model, x, y, z=-0.8, rot=0.0, scale=1.0, size=None, tone=None, flip=False, skin=False, tint=None):
