@@ -78,11 +78,32 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
-- **PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Each running thread (a1+a2, a4, a5 with wave 2
-  and 258's test, the a7 remake, a6, a8) finished its step, committed, and wrote where it stopped in its biome's RESUME.
-  Not started: a9, a10, the summit (a11) art pass, and the 0.3.169 build and push (Parker said "Build and push" at a clean
-  point, cleared with Top Dog first). To resume: read each RESUME, re-brief its area with AREA_PASS_1209.md, then a9 and
-  a10 (a10's wind socks take the wind follower's new `pivot`, 2db7584a), then the summit, then the build.
+- **PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Every thread stopped clean, committed, and wrote
+  where it stopped in its biome's RESUME. Nothing is running. Where each stands:
+  - **a1 + a2** (`mine/RESUME.md`, `aguas/RESUME.md`): no never-built rows. Only r1 has been reviewed (a1 5-8, a2 6.5-8.5).
+    Many fixes and remade models since. Next: `--import`, re-shoot a1 r4, a2 r3 and a0's t_end, then review.
+    `mine_el_diente` stopped at 8 (not landed). a2 makers are owed (list in its RESUME). Call: the a0/a1 join at x -205.
+  - **a4** (`jardin/RESUME.md`): all 10 never-built rows BUILT; note 235's ceiling wired. Only r1 reviewed (4-7). Next: wire
+    `jardin_well_wall_east`, re-shoot, review. Two makers ran out of rounds (`jardin_under_floor_west` 8,
+    `jardin_pocket_back_wall` 8.5). Seven makers not yet briefed. Two st seams left (the black strip by the waterfall, the
+    banded `_dark_rock` seed 24).
+  - **a5** (`templo/RESUME.md`): 15 never-built rows BUILT, 2 SKIPPED (gone); 27 stems landed. r3 6-7.5; r4 shot, not
+    reviewed. About 12 makers owed. Engine: each gear tooth reads its own cog model. 258 settled (above).
+  - **a6** (`chimenea/RESUME.md`): 12 of 16 sets at 9; 6.8 and 6.8z at 8.5, 6.9 and 6.9z at 8. Their fixes have landed but
+    haven't been re-shot. Still held by a7's `riscos_face_low` wedge and one `forja_body_rock` tip. PARTS lines owed (5 stems).
+  - **a7 remake** (`riscos/REMAKE_1209.md`, "STOPPED HERE"): steps 1-4 done, all checks pass, 87 frames shot and not
+    reviewed. Next: the `riscos_face_low` wedge in a6's split, then the scene review. `st 75` (a flat slab east of El
+    Cuerno) needs st's owner.
+  - **a8** (`teleferico/RESUME.md`): 17 of 19 never-built rows BUILT, 2 FLAGGED (the car shadow; the pennants need a
+    per-pennant model). 7 sets at 9; 4 at 8.5, held only by a7's pieces; 8.11 at 6.5. Next: wire the six high-deck skins,
+    make `tele_dock_ice`, run the battery. PARTS lines owed: 17, in a table in the RESUME.
+  - **Not started:** a9, a10, the summit (a11) art pass, and the 0.3.169 build and push (Parker said "Build and push" at a
+    clean point, cleared with Top Dog first).
+  - **To resume:** re-brief each area from its RESUME with AREA_PASS_1209.md (`--import` before any shoot). Then a9 and
+    a10: a10's wind socks take the follower's `pivot` (2db7584a), and `glaciar_serac_bare.glb` is synced in the working
+    tree, waiting for a9's wiring. Then the summit, then the build.
+  - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
+    Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
 - Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
   `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).
