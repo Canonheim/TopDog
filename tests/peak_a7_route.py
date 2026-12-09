@@ -199,6 +199,7 @@ ALLOWED = [  # (x0, y0, x1, y1): the edges that may be straight: the door, the j
     (-249.6, 647.3, -243.9, 647.75),  # R6, the gully's head: a held walk (the first burro, 7.7's start, the gully's top)
     (-204.05, 653.4, -203.95, 654.05),  # R7's east end: the perch plank's join
     (-245.6, 641.3, -239.3, 641.8),  # the tea cave's dug floor
+    (-210.15, 643.8, -209.7, 654.1),  # the corbel's join with the tower (the two meet on x -210)
     (-210.1, 623.5, -203.9, 624.1),  # R4, the window's floor: a held walk (7.5 starts here)
     (-216.2, 653.5, -203.9, 654.25),  # R7 and its balcony: a held walk (7.8 starts here; the third kick lands here): a room dug by hand (note 68), its floor, walls and roof cut square
 ]
@@ -319,6 +320,54 @@ if "--built" not in ARGS:
                     lines.append("%s: a ruler of %.1f m at (%.2f, %.2f)" % (b["stem"], L, a_[0], a_[1]))
                 break
     verdict("the bodies natural (no straight edge over 1.5 m, no 3 m ruler where they stand clear)", bool(lines), lines)
+
+# ---- 8. NO LONG LEANS (the r6 reviewer: a 13 to 38 m lean that only crinkles still reads as one straight line at the
+# wides): no 8 m of an outline, near rock or body, where it stands clear, within 0.4 m of its chord. Kept: the boulders'
+# road (the counter-slope and the treads carry the boulders and the knobs) and the chimney's two walls (held at their bands).
+ROAD = [(-224.2, 629.8, -209.9, 640.0), (-244.2, 631.0, -227.9, 648.0), (-208.7, 657.5, -205.4, 676.6),
+        (-204.2, 628.4, -194.2, 637.6)]  # (and La Cornisa's peg stair: held, its bulges between the pegs)
+
+
+def road_ok(a_, b_):
+    return any(x0 <= min(a_[0], b_[0]) and max(a_[0], b_[0]) <= x1 and y0 <= min(a_[1], b_[1]) and max(a_[1], b_[1]) <= y1
+               for x0, y0, x1, y1 in ROAD)
+
+
+def long_leans(pts, clear):
+    found = []
+    n = len(pts)
+    for i in range(n):
+        for j in range(i + 2, i + 40):
+            a_, c_ = pts[i], pts[j % n]
+            L = math.dist(a_, c_)
+            dev = max(abs((c_[0] - a_[0]) * (a_[1] - q[1]) - (a_[0] - q[0]) * (c_[1] - a_[1])) / max(L, 1e-9)
+                      for q in (pts[k % n] for k in range(i + 1, j)))
+            if dev > 0.4:
+                break
+            if L >= 8.0 and abs(c_[1] - a_[1]) < 0.21 * abs(c_[0] - a_[0]):
+                break  # (a walk across a shelf or a ledge: level by nature; its beds are the tops' own check)
+            if L >= 8.0:
+                mids = [pts[k % n] for k in range(i, j + 1)]
+                if sum(1 for q in mids if clear(q)) > len(mids) * 0.6 and not road_ok(a_, c_) and not allowed(a_, c_):
+                    found.append("a lean of %.1f m at (%.1f, %.1f)-(%.1f, %.1f)" % (L, a_[0], a_[1], c_[0], c_[1]))
+                    break
+    return found
+
+
+lines = []
+for s_, p in zip(solids, polys):
+    if s_["kind"] not in ("wet", "rock") or small(s_) or s_.get("skin") == "riscos_dead_tree":
+        continue
+    lines += ["near " + x for x in long_leans(s_["pts"], lambda q: air((q[0] + 0.15, q[1])) or air((q[0] - 0.15, q[1]))
+                                                                    or air((q[0], q[1] + 0.15)) or air((q[0], q[1] - 0.15)))]
+if "--built" not in ARGS:
+    for b in a7_dress.BODIES:
+        sm_ = [LineString(sm) for sm in b.get("seams", [])]
+        lines += [b["stem"] + " " + x for x in long_leans(b["pts"], lambda q, sm_=sm_: not allu.buffer(0.3).contains(Point(q))
+                                                            and not any(l_.distance(Point(q)) < 0.3 for l_ in sm_)
+                                                            and q[0] > -280.0 and q[1] > 550.0 and not (q[1] < 582.0 and q[0] < -232.0))]
+uniq = sorted(set(lines))
+verdict("no long leans (no 8 m within 0.4 m of its chord where it is seen)", bool(uniq), uniq)
 
 print("A7ROUTE done: %d failed" % fails)
 sys.exit(1 if fails else 0)

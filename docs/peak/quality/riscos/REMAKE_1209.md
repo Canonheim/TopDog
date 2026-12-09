@@ -13,7 +13,7 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 
 | Step | State |
 |---|---|
-| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5, r5 8 (AGAIN); r6 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
+| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8 (AGAIN); r7 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
 | 2. The geometry | Drawn with the sheet (the sheet is drawn from `a7.py`). Waits for the sheet's pass, then: run `a7.py`, lint, `--peak --peakrules`, a boulder probe, the frames. |
 | 3. The models | Not started. The list is below; makers wait for step 2's course file. |
 | 4. The dressing | Not started. `a7_dress.py` still places the old pass's props and skins; it is rebuilt to the sheet after the models. |
@@ -46,11 +46,11 @@ The sheet's reviewer brief is the r4 prompt in the session; its verdicts are bel
 
 ## The route check: `tests/peak_a7_route.py`
 
-Seven checks: kept (everything but the declared moved holds), held (every move end on grip, every anchor on a top), clear (kick
+Eight checks: kept (everything but the declared moved holds), held (every move end on grip, every anchor on a top), clear (kick
 arcs, still-air flings, the vultures' body boxes against rock), the east face (never east of x -204 under the cornice),
 natural (no exposed straight rock edge over 1.5 m, no square corner) and no rulers (no 3 m of exposed rock within 0.1 m of its
-chord; a top may stay level 4 m), and the bodies too (the same two rules where a body stands clear of the near rock). All seven
-pass as of round 6.
+chord; a top may stay level 4 m), and the bodies too (the same two rules where a body stands clear of the near rock). And no long leans (no 8 m within 0.4 m of its chord, near or body,
+where seen; the boulders' road, the chimney's walls and the peg stair kept). All eight pass as of round 7.
 
 ## The model list (step 3; one maker per model, reviewer gate 8.5, `land.sh`; at most three at a time)
 
@@ -93,3 +93,4 @@ wheel (a solid disc, note 277), the flint knobs, the station's built pieces.
 | r3 | 6.5 | AGAIN | the crack face plumb; the block over the tunnel a triangle; the window's box roof; the fins planks; the cornice a wedge; keyfin and horn carrots; bodies plumb ribbons; the face's flat foot over sky |
 | r4 | 7.5 | AGAIN | the near rock passes; the bodies are offsets and stairs of the rock in front (the stack a tiered cake of plumb strips, the arch walls stairs, the colony parallel to the slab); the cornice back and counter-slope still read straight; the slab one diagonal; the low face's east edge plumb 606-626; two lines of control points were inside comments (fixed) |
 | r5 | 8 | AGAIN | the a6 door framed by straight lines (the back wall's plumb end, the colony's flat foot, a gable on a6's roof); the stack's model seams level; a thin spike at the middle block's foot; R5's stair white boxes. Touches: the plug, needle b's cap, the horn's foot, the halo beside the low face, a second break in the counter-slope; the route check to walk the bodies too (added: check 7) |
+| r6 | 8 | AGAIN | the bodies' silhouettes long straight leans with crinkle (the stack's west edge 38 m, its east runs, the stalk, needle b a plank); La Cornisa buried in the stack's body (no silhouette). Fixed in r7: the stack's east side cut back behind the brim as a fallen block's scar; blocks on both stack edges; the stalk's drums with offset joints; needle b tapered and kinked; check 8 (no 8 m lean within 0.4 m) |
