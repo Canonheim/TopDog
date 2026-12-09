@@ -80,13 +80,13 @@ Never-built count: 0
 
 **Moving parts:** the docstring has no "things that would move" list. The only follow-up change to a mover is the geode's faster turn (6c), which is built (`a3.py:349`, rpm 3.0). Item 8 is all effects: the drips, dust, mist and spores are built; the cave's breath, the rainbow fan, the nest's water, the chandelier drops and the crack's drip are not.
 
-| Spot | Never built |
-|---|---|
-| area | the cave's breath: glitter drifting east in slow pushes, three seconds on and three off, out of the door, swinging the pendulum (only a still glitter haze exists) |
-| 3.1 | a drip from the crack onto the floor now and then (WORK_LOG 2267: "its place is not in the list") |
-| 3.3 | a drop down each chandelier's thread about every ten seconds |
-| 3.4 | the run of water down the nest's west side behind the geode's rim, white on the rind's ribs |
-| 3.6 | the rainbow fan on the wall behind the leaves (red lowest, violet highest, from (-376.4, 220.4) up to the leaves; `a3_dress.py:545` says it is "a3.py's effect" and a3.py has none) |
+| Spot | Never built | Verdict (the area pass, 12-09) |
+|---|---|---|
+| area | the cave's breath: glitter drifting east in slow pushes, three seconds on and three off, out of the door, swinging the pendulum (only a still glitter haze exists) | **BUILT** (6a1027c7): four `jet` zones of glitter, 3 s on and 3 s off, from the start hall's bright cluster, the cluster over the spar, the pendulum's roof crystal and the door; one gust's sigh at the door. **Timing only:** it is on while the pendulum swings east (the pendulum is a kinematic swing and can't be pushed). |
+| 3.1 | a drip from the crack onto the floor now and then (WORK_LOG 2267: "its place is not in the list") | **BUILT** (6a1027c7): a fat drip off the crack's rib between the third and fourth shafts' roots (x -425.2) to the floor, one every 8 s. |
+| 3.3 | a drop down each chandelier's thread about every ten seconds | **BUILT** (6a1027c7): `A.drips` down each thread, one every 10 s, each chandelier its own moment. The line hangs as the thread hangs at rest, so a swinging chandelier leaves its drop a little behind. A drop bound to a rope would be engine work (E9's kind). |
+| 3.4 | the run of water down the nest's west side behind the geode's rim, white on the rind's ribs | **BUILT** (6a1027c7): a thin `waterfall` sheet (0.2 m) in the ring between the rind and the nest's lip, with `quiet` set (the Director's engine add, 12-09: no waterfall roar). |
+| 3.6 | the rainbow fan on the wall behind the leaves (red lowest, violet highest, from (-376.4, 220.4) up to the leaves; `a3_dress.py:545` says it is "a3.py's effect" and a3.py has none) | **BUILT** (bf1ab29d). Parker: "Keep the Prism's rainbow". It is painted flush into `gruta_agujas_back_wall`'s plates (the maker's touch, r2 8.5), fanned east from the bright cluster over R5 behind the lower leaves, rose lowest and violet highest, dim. The Prism itself is gone (note 184). Cards were tried first (6a1027c7): they were inked and read as a sticker. |
 
 **Built:**
 - the drip from the nest's bottom lip (3.4) (`a3.py:631`);
