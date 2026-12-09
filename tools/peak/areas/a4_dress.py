@@ -370,7 +370,7 @@ def dress(A):
     # Its body carried back: the belly level at 288 for 6 m (4.2: "the roof you hang under carries
     # on 6 m back") then rising to the far wall; its west face; its top, the terrace, carried back to
     # the far wall, where the boulders and young bells stand.
-    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.25, BACK, tone="back2")
+    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.25, BACK, tone="back2")  # (12-09, note 245: re-made, a loft of the island's grown solid; its made size 41.94 x 46.39 x 9.5, inside the game's quarter, origin unchanged)
 
     # ============================================================ 4.1 Sombreros
     # Two stands of bell mushrooms far back on the floor (6 to 13.5 m), a snail asleep on a boulder
@@ -421,7 +421,7 @@ def dress(A):
     stand([(-251.3, ramp(-251.3) - 0.8, 8.5), (-250.2, ramp(-250.2) - 0.95, 9.6), (-249.2, ramp(-249.2) - 0.7, 6.5)], (-7.6, -9.4, -8.0))  # (note 229: feet sunk into the slope, as 4.4's)
     # The rest of the creeper, one thick dim mass hanging from the belly's far part, 5 m back: far
     # enough and solid enough that nobody takes it for a fifth vine (origin: its top).
-    A.deco("jardin_creeper_mass", -256.0, 288.0, z=-5.0, size=(20.0, 2.4, 2.0), tone="back3")
+    A.deco("jardin_creeper_mass", -256.7, 288.0, z=-5.0, scale=0.93, size=(20.0, 2.4, 2.0), tone="back3")  # (12-09, note 245: x -266.0 .. -247.4, wholly under the re-made back's belly; the island_back maker)
     # A snail asleep far back on the slope, stuck where it stopped, lying along the ramp's 35 degrees.
     snail(-246.4, ramp(-246.4), 0.94, -6.5, rot=35.0)
     # The four leaf collars where the cracks open in the belly, just behind each vine: a clump of
@@ -512,14 +512,14 @@ def dress(A):
     # The cove: the island's east face does not stop at the play space; it curves round east behind
     # the snails and joins the back wall, slick wall all the way up running with the same slime, its
     # top the same mossy lip (4 m of it along the cove).
-    A.deco("jardin_cove", -225.15, 306.5, z=-3.75, size=(8.7, 27.1, 4.5), tone="slick")
+    A.deco("jardin_cove", -225.15, 306.5, z=-3.75, size=(12.79, 29.11, 9.7), tone="slick")  # (12-09, note 245: re-made, curving back into the far wall; its made size, origin unchanged)
     # Two more of the herd asleep on the cove wall, 4 m back.
-    snail(-223.0, 327.4, 0.89, -4.25, rot=70.0)
-    snail(-224.6, 313.8, 0.89, -3.25, rot=-20.0, flip=True)  # (11-26: its back on the cove's face, not sunk in the rock)
+    snail(-223.0, 327.4, 0.89, -2.02, rot=70.0)  # (12-09: the four on the re-made cove each on its face, the cove maker's depths)
+    snail(-224.6, 313.8, 0.89, -3.29, rot=-20.0, flip=True)  # (11-26: its back on the cove's face, not sunk in the rock)
     # The eggs: a clutch the size of footballs in a hollow of the cove wall, glowing faintly green:
     # the wall's lamp, the shells dark and round against their light.
-    A.deco("jardin_snail_eggs", -223.5, 321.2, z=-4.0, size=(1.1, 0.8, 0.7), tone="#9CF07A")
-    outcrop(-222.4, 331.0, -4.6)
+    A.deco("jardin_snail_eggs", -223.5, 321.2, z=-2.92, size=(1.1, 0.8, 0.7), tone="#9CF07A")
+    outcrop(-222.4, 331.0, -4.33)
     # (The knee of root the root arm grew up from, `jardin_root_knee` at (-213.95, GARDEN, z -1.9), is gone, 11-30:
     # the remade root arm (note 189) grows out of the moss on its own six-root flare, and the old knee stood right behind
     # its post as an orange-tan column on both sides of it at the game camera: the scene review's tan blocks.)
@@ -741,10 +741,11 @@ def dress(A):
     # `jardin_island_back`, x -266), growing west into the hall. (The change pass, 11-29: they stood on the west wall at
     # x -290, but that wall is the well's, its face at x -291 and only 1.2 m deep: behind it nothing held them, 0.9 m
     # off it in the air. Nothing floats, note 215.)
-    shelf(-266.0, 300.0, 1.0, -2.0, flip=True, stem="jardin_shelf_fungus_b")
-    shelf(-266.0, 298.9, 0.6, -2.3, flip=True, stem="jardin_shelf_fungus_c")
-    shelf(-266.0, 328.0, 0.9, -2.1, flip=True)
-    shelf(-266.0, 327.0, 0.55, -2.45, flip=True, stem="jardin_shelf_fungus_c")
+    # (12-09, note 245: on the re-made back's grown west face, the island_back maker's x.)
+    shelf(-266.61, 300.0, 1.0, -2.0, flip=True, stem="jardin_shelf_fungus_b")
+    shelf(-266.85, 298.9, 0.6, -2.3, flip=True, stem="jardin_shelf_fungus_c")
+    shelf(-266.15, 328.0, 0.9, -2.1, flip=True)
+    shelf(-265.92, 327.0, 0.55, -2.45, flip=True, stem="jardin_shelf_fungus_c")
     # Two mossy stalactites under the roof over the east garden (a4.py's, made mossy).
     stalactite(-212.0, 361.65, 2.4, -2.4)
     stalactite(-198.0, 352.4, 2.6, -2.6)
