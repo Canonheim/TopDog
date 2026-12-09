@@ -165,7 +165,8 @@ for s in A.solids[n_before:]:
             s["skin"] = ("mina_ride_roof_brow" if ROOF_BROW_AT_SEAM else "dsc_roof_d") if cx > -152.5 else "mina_ride_roof_brow" if cx > -158.0 else "mina_ride_roof_incline" if cx > -188.0 else "mina_ride_roof_foot"
         continue
     if s["kind"] == "rock":  # the bed
-        s["skin"] = "dsc_bed_a" if cx > -62.3 else "dsc_bed_b" if cx > -104.5 else "dsc_bed_c" if cx > -136.0 else "dsc_bed_d"
+        s["skin"] = "dsc_bed_a" if cx > -62.3 else "dsc_bed_b" if cx > -103.5 else "dsc_bed_c" if cx > -136.0 else "dsc_bed_d"
+        # (the filler under x -104, cx -103.9, is dsc_bed_c's since the 12-09 remake: it draws the joint there)
     elif s["kind"] == "rock2":  # the roof
         s["skin"] = "dsc_roof_a" if cx > -62.5 else "dsc_roof_b" if cx > -105.0 else "dsc_roof_c" if cx > -137.0 else "dsc_roof_d"
 A.opening(-212, -30, -210, -23)  # the door to A1 (moved: note 146)
@@ -184,13 +185,12 @@ a0_dress.dress(A)  # the tunnel: its sets, back wall, lanterns, torn rail, troug
 for d in A.decos:
     if d["model"] == "dsc_buffer_stop":
         d["at"] = [round(d["at"][0] + MOVE[0], 3), round(d["at"][1] + MOVE[1], 3)] + d["at"][2:]
-    # dsc_bed_d was made level to the old end of the line (x -152); the moved line drops away from x -148.4,
-    # so its last 3.6 m stood 0.3 m over the bed with nothing under it: it ends there now (11-18).
-    if d["model"] == "dsc_bed_d":
-        d["cut_west"] = SEAM_X
+    # (dsc_bed_d and dsc_roof_d were cut at the line here from 11-18, made for the old end of the line at x -152. Since
+    # the area pass, note 245, both are made to END at x -148.4 themselves, in a broken natural end where the station's
+    # pale rock gives way to the mine's dark rock: no cut, so no square cut face at the seam.)
     # The brow's one line: the station's tan back wall ends there (mina_ride_lining, behind it at z -2.12, runs east
-    # to -147.7, so the mine's lagging shows from the line west), and its roof once the roof brow meets it.
-    if d["model"] == "dsc_back_wall_d" or (d["model"] == "dsc_roof_d" and ROOF_BROW_AT_SEAM):
+    # to -147.7, so the mine's lagging shows from the line west).
+    if d["model"] == "dsc_back_wall_d":
         d["cut_west"] = SEAM_X
     # The threshold's portal: the station's last grey set (k 43, x -147.8) moved onto the line, its cap out over the
     # play space under the roof: the station's timber frames the mine's start. (No other station set stood between

@@ -226,10 +226,13 @@ def dress(A):
     # A few large painted planes each, the rock's grain as long wavy lines; 4 m deep, so the
     # back wall's foot and the front posts stand on rock. The bed stays dry, pale and matte
     # everywhere (it grips). dsc_roof_a carries the limewash on its first 10 m, fading out.
-    for model, mx, y0, w, h in (("dsc_bed_a", -48.78, -6.42, 26.47, 8.62), ("dsc_bed_b", -83.12, -9.91, 42.73, 7.27),
-                                ("dsc_bed_c", -119.72, -14.64, 32.61, 7.69), ("dsc_bed_d", -143.97, -15.0, 16.11, 3.35),
+    # (The area pass, note 245, 12-09: all eight remade in the rock masses' language, blocks and inked joints, no bands;
+    # the hard rib crossing bed_b and roof_b as the masses' vein; roof_a's limewash in worn patches; bed_a's east end
+    # broken back under the mouth's sill; bed_d and roof_d ending at the seam, x -148.4, themselves. Sizes as made.)
+    for model, mx, y0, w, h in (("dsc_bed_a", -48.78, -6.42, 26.22, 8.633), ("dsc_bed_b", -83.12, -9.91, 42.378, 7.145),
+                                ("dsc_bed_c", -119.72, -14.64, 32.662, 7.693), ("dsc_bed_d", -143.97, -15.0, 12.58, 3.05),
                                 ("dsc_roof_a", -49.38, 1.54, 26.8, 8.63), ("dsc_roof_b", -83.44, -1.96, 42.92, 7.27),
-                                ("dsc_roof_c", -120.15, -6.65, 32.34, 7.65), ("dsc_roof_d", -144.03, -7.0, 16.11, 3.35)):
+                                ("dsc_roof_c", -120.15, -6.65, 32.34, 7.65), ("dsc_roof_d", -144.03, -7.0, 12.42, 3.09)):
         A.deco(model, mx, y0, z=0.0, size=(w, h, 4.0), tone="rock", skin=True)
     # The new stretch's bed and roof (quality run, MINE_PASS F14, reviewer 8.5, 11-18), in the game's numbers (not moved):
     # dark mine rock in beds and hand-cut facets, ballast in clumps between the sleepers with the odd sawn tie end, broken
