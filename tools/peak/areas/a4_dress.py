@@ -585,6 +585,13 @@ def dress(A):
         boulder(x, TERRACE, s, z)
     boulder(-239.3, TERRACE, 0.8, -8.0)
     snail(-239.3, 334.8, 0.78, -8.0)
+    # THE PARTY BUG (note 231, Parker 12-05: "Put an angry looking bug in the background that starts dancing happily if
+    # you fart at it. Make the achievement called "Start the party""): the maker's beetle on the terrace's moss west of
+    # the giant's stalk, 2 m back (behind the play space), arms crossed. Fart within 3.5 m of him and he dances for good
+    # (his two happy frames traded on the beat) and "Start the Party" is won (peak.gd's fart targets; peak_things' dance).
+    A.deco("jardin_party_bug", -246.0, TERRACE, z=-2.0, size=(1.50, 1.61, 1.02), tone="#7A8F4A")
+    A.decos[-1]["fart"] = {"award": "start_the_party", "near": 3.5}
+    A.decos[-1]["follow"] = {"mover": "", "how": "dance", "r": 0.5, "frames": ["jardin_party_bug_happy", "jardin_party_bug_happy_b"]}
     # The giant's cap (skin, made to today's outline): a real mushroom, rounded, the same kind as the
     # caps that throw but very old: under its slime the orange gone to a dark rust, nearly black
     # where the slime is thick, a wet green-yellow sheen, faint ghosts of spots, slow drips from the
