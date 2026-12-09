@@ -290,7 +290,7 @@ A.light(_gx, round(a0_dress.fy(_gx) + 3.0, 2), color="#9FD0FF", rng=9.0, energy=
 # ... and "a breath of mist drifts in through the gap": a few small soft puffs at the gap's own depth (the broken wall's
 # line, in front of the cavern card), low over the rubble sill, rising slowly. (Hex tone: the town palette has no ice.)
 A.effect("mist", (-131.6, round(a0_dress.fy(-128.0) + 0.3, 2), -124.8, round(a0_dress.fy(-128.0) + 2.6, 2)),
-         z=-1.75, density=0.4, size=9.0, speed=0.5, tone="#CFE2F0")  # (size: a mote is 0.12 m x size: about 1.1 m puffs)
+         z=-1.75, density=0.4, size=7.0, alpha=0.25, speed=0.5, tone="#CFE2F0")  # (size: a mote is 0.12 m x size: 0.85 m puffs, thin: r2 read 1.1 m ones as soft balls)
 # The drips past the wet wall: "the first drips, falling past the dark patches on the drop" (0.3b: the two patches of
 # planks gone, wet rock behind, x -102.3 and -104.6) and the black seep between sets 29 and 30 (0.3c, x -112.7, 1.6 m
 # wide). Each falls from the roof down the wall's face, just in front of it (the wall's face is z -1.9), and goes behind

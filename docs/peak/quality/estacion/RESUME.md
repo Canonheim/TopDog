@@ -53,4 +53,18 @@ t_join 2.5, t_incline 3, t_end 2.5. The close frames held near house standard; t
 a0.py (the two stand-in cards gone), the earth in a0_station.py; the hills and the plaza slab carried east by a mirrored
 second piece each.
 
-**r2:** (shooting)
+**r2 (12-09, the same reviewer, scale kept):** 0_1 **9 PASS**, 0_2 **9 PASS**, 0_3 8.5, t_mouth 8, t_dip 8, t_drop 8,
+t_wet 8, t_gap 8, t_join 8, t_incline 8.5, t_end 8.5 (its one holder a1's). The rock, the earth and the stand-ins are
+answered. What holds the tunnel now is the tube's own skins:
+- model: `dsc_roof_a..d` and `dsc_bed_a..d` are wavy bands (strata, banned) beside the masses' inked blocks; the roof's
+  limewash at the mouth in stair-stepped bands; the slabs' cut ends square at the mouth (x -36) and the seam (x -148.4,
+  where a0.py's `cut_west` cuts dsc_bed_d and dsc_roof_d); the mouth's east end face of dsc_roof_a a blank cream strip
+  (0_3's one holder);
+- model: the hard rib's middle on `dsc_roof_b` (a flat blue box with a slot) and `dsc_back_wall_b` (a flat see-through
+  slab), between the vein's ends in the masses;
+- a1's (t_end, west of x -207): the coal heaps and a bent rail end lying on nothing (mine_rubble_lip, mine_rail_bent_end).
+- touches: the gap's mist puffs read as soft balls (made smaller and thinner, course); the climber hidden behind the earth's
+  cut in the plaza's down looks (only his grip markers show: the Director's call).
+
+**Makers, round 2 (12-09):** the roof set (`dsc_roof_a..d` + `dsc_back_wall_b`'s rib) and the bed set (`dsc_bed_a..d`),
+remade in the masses' language with broken ends at the mouth and the seam.
