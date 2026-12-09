@@ -142,6 +142,23 @@ Never-built count: 5
 
 Never-built count: 10
 
+**The area pass (12-09, AREA_PASS_1209.md): the verdicts.**
+
+| Row | Verdict |
+|---|---|
+| 4.0 the frog's croak now and then | **BUILT** (8fec5182): E7 `A.sound("frog_croak", (-205.2, 318.7), "every", per=11.0, db=-13.0, reach=16.0)` |
+| 4.2 a few leaves let go by the creeper, turning as they fall | **BUILT** (8fec5182): E3 `leaves` under the creeper mass, a handful at a time, z -4.6, tone #4F6E40 |
+| 4.3 small leaves going round and up in the lift's column | **BUILT** (8fec5182): E3 `leaves` with `orbit` 1.5 and vel (0, 1.2), only while the mushroom button is down |
+| 4.3 a soft rushing sound in the column | **BUILT** (8fec5182): E7 `steam_loop` low (-17 dB, pitch 0.6), gated on the button like the column's wind |
+| 4.5 drips off each snail's foot | **BUILT** (8fec5182): E1 `always` trails of `drops` from each snail's foot's low end, left where they fall |
+| 4.6 a wet sheen moving a little on the giant's cap | **BUILT** (e35bd12a): `jardin_giant_sheen` (landed 12-09) at (-232.2, 344.21, 0.965), an E5 `slide` of 0.4 m over 11 s (0.2 either way: the Director's limit) |
+| 4.7 the web's three knots pulsing slowly from the bottom up | **BUILT** (8fec5182), as light: the knots are painted on `jardin_slot_back`, not decos, so their three lights breathe (E6 pulse, per 6, 0.45 .. 1.35, each 1.1 s behind the one below) |
+| 4.9 each puffball's pore turning slowly to face you | **BUILT** (e35bd12a): the re-made `puffball` with its `puffball_pore` node (E15 turns it; nothing to write in a4) |
+| 4.9 a few spores lit as they pass a puffball | **BUILT** (8fec5182): E13 `lit_at` on two drifts over the dark (eight lit places each) |
+| 4.10 drips down the well lit as they pass each door | **BUILT** (8fec5182): E13 drips down the well (x -302.5 .. -297, z -1.6) lit at each door |
+
+None is seen in motion yet (the look frames are stills): a watch of the pulse, the slide, the trails and the gated column is owed.
+
 ## a5 El Templo del Primer Perro (from `a5_dress.py` lines 205-229, checked 12-08)
 
 **Moving parts:** the drum's mallet is built; the scale's beam, the pan hangers and the gullet's counterweight were dropped with the redesign. Most planned effects are not built: only a handful of dust, drip, spore and ember zones, the lamps, the piston socket puffs and the beam-piece shudder exist.
