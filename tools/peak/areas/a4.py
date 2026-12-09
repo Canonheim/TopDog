@@ -191,8 +191,24 @@ A.cam((-268, 262, -240, 290), half_h=9.0, bias=(0.0, -2.0))
 # leaves the top box (y 292.9) at 2.0 m/s and tops out at y 293.6: 15 m of float. Then it sinks and
 # bobs about y 285. The three vines' ends are at y 291.5; L3's lip (y 295) is just out of reach
 # without them. Drift out of the column and it's the ramp, all the way to 4.1.
+# THE MUSHROOM BUTTON (note 227, Parker 12-05: "you get soft locked here if you dont make the jump sometimes. Make it so
+# there is a little mushroom button on the launch platform that you press and it turns on the animations, spores, and
+# wind. The wind lasts for 10 seconds before it turns off again"): a little cream toadstool on L2, between where 4.2's
+# fling lands you and the step-off. Stand on it (0.7 s) or grab it and it sinks 0.15 m; the two wind boxes blow only
+# while it is down, 10 s, then it rises and the column stops: a climber left bobbing in it falls out to the ramp.
+# (The model is the frog's toadstool stool at 0.8, `jardin_toadstool_stool`, its shapes its traced outline, until a
+# button of its own is made.) From pressing it to the vines' ends is about 8 s of the 10.
+BUTTON = (-242.4, 277.5)
+BUTTON_S = 0.8
+_stool = [(-0.247, 0.28), (-0.217, 0.422), (-0.121, 0.489), (0.0, 0.5), (0.121, 0.489), (0.217, 0.422), (0.25, 0.284),
+          (0.119, 0.271), (0.127, 0.0), (-0.127, 0.0), (-0.119, 0.271)]
+A.mover("spore_button", BUTTON, [([(x * BUTTON_S, y * BUTTON_S) for x, y in _stool], "gill")],
+        {"type": "path", "pts": [list(BUTTON), [BUTTON[0], BUTTON[1] - 0.15]], "speed": 2.0, "mode": "once", "trigger": "board",
+         "grab_starts": True, "reset": 10.0, "timer": True}, model="jardin_toadstool_stool", model_scale=BUTTON_S)
 A.wind((-240.3, 277.3, -235.7, 285.0), (0.0, 3.70), look="spores")
+A.zones[-1]["while"] = {"mover": "spore_button", "home": False}
 A.wind((-240.3, 285.0, -235.7, 292.5), (0.0, 2.00), look="spores")
+A.zones[-1]["while"] = {"mover": "spore_button", "home": False}
 for i, x in enumerate((-239.4, -237.9, -236.4)):
     _lv = A.rope("lift%d" % i, (x, 301.5), 10.0, kind="vine")  # y 291.5 .. 301.5
     _lv["gold_end"] = 1.0  # (its last metre furred gold with spores: a4_dress item 8)
