@@ -2709,9 +2709,10 @@ var streamers: Array = []  # {"at": Vector2, "z", "pieces": [Node3D], "wind": th
 func _streamers_in(a: Dictionary, z: Dictionary, root: Node3D) -> void:
 	for d in a.get("decos", []):
 		var model := str(d.get("model", ""))
-		if not STREAMER_POLES.has(model):
-			continue
-		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * 0.96)
+		if not STREAMER_POLES.has(model) or model.ends_with("wind_sock"):
+			continue  # (a sock turns with the wind by itself: no streamer on top of it, note 270)
+		# (note 270, Parker 12-06: "floating flags above prop flags": the pole's real height is its size times its scale)
+		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * float(d.get("scale", 1.0)) * 0.96)
 		if not Peak.rect_has(z.rect, top):
 			continue
 		var pieces: Array = []
@@ -2722,7 +2723,7 @@ func _streamers_in(a: Dictionary, z: Dictionary, root: Node3D) -> void:
 			root.add_child(p)
 			pieces.append(p)
 		streamers.append({"at": top, "z": float(d.at[2]) if (d.at as Array).size() > 2 else 0.0, "pieces": pieces,
-			"wind": z, "area": str(a.id), "phase": randf() * TAU})
+			"wind": z, "area": str(a.id), "phase": randf() * TAU, "hide": [model, Peak.v2(d.at), root]})
 
 
 func _frame_streamers() -> void:
@@ -2730,6 +2731,18 @@ func _frame_streamers() -> void:
 	for st: Dictionary in streamers:
 		if not bool(peak._area_active.get(st.area, true)):
 			continue
+		if st.has("hide"):
+			# ONE STREAMER A POLE (note 270): the pole's own drawn streamer (its `streamer` object) is hidden, so the one
+			# that moves with the wind is the only one
+			var hd: Array = st.hide
+			st.erase("hide")
+			var r3: Node3D = hd[2]
+			if is_instance_valid(r3):
+				for ch in r3.get_children():
+					if ch is Node3D and str((ch as Node).get_meta("deco", "")) == str(hd[0]) 							and Vector2((ch as Node3D).position.x, (ch as Node3D).position.y).distance_to(hd[1]) < 0.05:
+						var own := (ch as Node3D).find_child("streamer", true, false) as Node3D
+						if own != null:
+							own.visible = false
 		var z: Dictionary = st.wind
 		var k := _gust(z)
 		var acc := Peak.v2(z.accel)

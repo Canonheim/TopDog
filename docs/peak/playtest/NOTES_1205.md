@@ -51,7 +51,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 3. Its skin moves with it, and R9's slab gets a socket mouth (a touch for `gruta_shelf_r9`).
 4. Re-check 3.9's last reaches with the checker.
 
-**State:** DONE 12-08 (COURSE-a1a3, 7f104b44): the west horn slides 8 m into R9's slab and back on the discs' 18 s pair clock, fully out around disc 3's high spike, then home over 3 s carrying a rider to R9's face. A socket mouth in R9's skin (`gruta_shelf_r9`) is a model request.
+**State:** DONE 12-08 (COURSE-a1a3 7f104b44, 1adcc8ba; maker `gruta_shelf_r9` 8.5): the west horn slides into a socket mouth in R9's slab (its butt 0.25 m inside at full out, stroke 7.75 m). Still open: `gruta_west_horn`'s welded neck cuts R9's face during the first 0.8 m of each slide in (a maker is dropping it).
 
 ## 225. By R9's sill and the door (about 268 m): a crystal garden with crystal mushrooms
 
@@ -935,7 +935,7 @@ The wind socks (`wind_sock`, `tormenta_wind_sock`, scale 1) get an engine stream
 3. **A lint rule:** a pole deco with a scale must have the engine's top within 5 cm of the model's top.
 4. **Frames** at each a7 flag in a gust and in the lull. Part of note 269's "not finished": a7's whole pass is judged again after the remake.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine): the wind streamer starts at the pole's real top (size times scale), the pole's own drawn streamer is hidden so only the moving one flies, and wind socks get none. 7.1 and 7.9 frames show the flag on its pole and the sock alone. (The lint rule isn't added yet.)
 
 ## 271. The summit's machine room door (11.2, about 965 m): the spot in front of the door spits you out; only behind the door should
 
