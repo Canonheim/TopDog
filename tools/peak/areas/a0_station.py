@@ -34,6 +34,19 @@ def dress(A):
     A.deco("stn_yard_floor", -10.0, 0.0, z=WALL_Z, size=(96.0, 0.02, 122.0), tone="rock2")
     # low dry hills far behind, so the horizon is not a ruled line
     A.deco("stn_far_hills", -6.0, 0.0, z=-95.0, size=(160.0, 14.0, 0.5), tone="back2")
+    # THE AREA PASS (note 245, 12-09): the stick's reach east. Zoomed and looking right from 0.1, the hills ended square at
+    # x 74 (the view at their depth runs to about x 96) and the plaza's slab at x 34 (its model runs x -52 .. 44 about
+    # its origin; the earth's lid under it runs to 37.8, its cut to 42): both carried on east by a mirrored second piece, meeting the first edge to edge, so the paint runs
+    # on unbroken across the join.
+    A.deco("stn_far_hills", 154.0, 0.0, z=-95.0, size=(160.0, 14.0, 0.5), tone="back2", flip=True)
+    A.deco("stn_yard_floor", 78.0, 0.0, z=WALL_Z, size=(96.0, 0.02, 122.0), tone="rock2", flip=True)
+    # THE EARTH UNDER THE PLAZA (note 245): zoomed, the stick down takes the camera 5.6 m under the ground, looking ahead.
+    # It sees the plaza's earth in section (packed caliche, cobbles, old foundation stones, buried timbers under the dock,
+    # roots from the plants above; clumped and broken, never banded): its cut faces you at z +1.6 from y -0.36 down to -18,
+    # x -35.6 .. 42 (in front of the road solid's face, +1.2), and its lid, the earth's underside, lies just under the slab
+    # (top y -0.06) forward to z +40, so overhead is earth, not the slab's underside. Nothing of it shows above ground.
+    # Its west end overlaps dsc_rock_mass_under's east end (x -28.6) with a weathered fringe. (Maker's r2, 8.5, 12-09.)
+    A.deco("stn_ground_section", 0.0, 0.0, z=0.0, size=(77.65, 18.33, 41.0), tone="rock2")
 
     # ------------------------------------------------------------ the town: the yard wall, the gate, and a street behind it
     A.deco("stn_yard_wall", 7.25, 0.0, z=WALL_Z, size=(12.5, 4.2, 0.5), tone="back")

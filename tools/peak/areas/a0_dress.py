@@ -248,6 +248,17 @@ def dress(A):
     # the bed's torn end, the brake band to its long lever, the brakeman's seat, the pug in the gear. In the game's numbers.
     A.deco("mina_winding_house", -154.655, -13.0, z=-2.12, size=(4.11, 3.384, 1.603), tone="back")
 
+    # ------------------------------------------------------------ the mountain's rock round the tunnel (the area pass, note 245)
+    # What the zoom-out and the stick show above the roof and below the bed: the mountain's own rock, a step darker and
+    # cooler than the pale dry bed and roof (never held: dark, polished, damp), in big tilted slabs with ink on their
+    # risers; the crest's hard rib carried up and down through it as one vein. The over-mass's east end is the
+    # mountain's flank over the mouth (its edge on st.py's east face line, ledges and dry plants behind the play space);
+    # the under-mass runs east under the plaza's road to x -28.6, where the plaza's earth (stn_ground_section) takes
+    # over. Both stand just behind the skins' fronts (z +1.6 .. +2.15), backs at z -8.6, in front of the body card;
+    # their west ends reach x -149.3 over the mine's rock tongues (mina_ride_rock, a0.py). (Maker's r3, 8.5, 12-09.)
+    A.deco("dsc_rock_mass_over", -91.892, -4.931, z=0.0, size=(114.817, 36.662, 10.75), tone="rock")
+    A.deco("dsc_rock_mass_under", -88.95, -34.964, z=0.0, size=(120.7, 34.89, 10.654), tone="rock")
+
     # ------------------------------------------------------------ the timber sets
     # A set's back piece is the back post (0.3 square, 4.7 tall, against the wall) and its cap
     # (0.44 wide, 0.3 thick), which runs from the wall forward over the play space to z +1.6,

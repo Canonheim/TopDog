@@ -270,8 +270,14 @@ for k, px, foot, top, cx0, cx1, under in RIDE_SETS:
 # Run west to the door (x -212), so the roof's end has rock past it too. (The mine palette's back2 and back3 by
 # number: a0's own palette is the town's, whose back tones are tan. The backstop at -18.1, off a1's own at -18,
 # which reaches x -201.)
-A.card([(-212.0, -42.0), (-148.0, -42.0), (-148.0, 25.0), (-212.0, 25.0)], z=-10.5, tone="#3B383F", edge=False)
-A.card([(-212.0, -42.0), (-148.0, -42.0), (-148.0, 25.0), (-212.0, 25.0)], z=-18.1, tone="#2A282D", edge=False)
+# THE AREA PASS (note 245, 12-09): the stand-in cards are gone. What the zoom-out and the stick show over the new
+# stretch's roof and under its bed is the mine's own dark rock, carried out from the ride's skins: mina_ride_rock_over
+# (up to y 26, where the mountain's body card resumes) and mina_ride_rock_under (down to y -51, past the end of the
+# line's down look), each one painted piece, fronts just behind the skins' (z +1.6 .. +2.1), backs at z -10. Their east
+# tongues run 3.6 m under the station's paler rock (dsc_rock_mass, a0_dress), so no slit opens at the seam; at the
+# door they wrap the skins' square west ends, in front of a1's mine_east_mass. (Makers' rounds r5, 8.5, 12-09.)
+A.deco("mina_ride_rock_over", -178.6, -23.85, z=0.0, size=(68.6, 50.05, 12.094), tone="rock2")
+A.deco("mina_ride_rock_under", -178.509, -51.234, z=0.0, size=(68.418, 37.434, 12.081), tone="rock2")
 for x, y in a0_dress.LANTERNS:  # each light sits in its lantern, under the hook
     A.light(x, round(y - 0.27, 3), color="#FFB860", rng=10.0, energy=1.5, flicker=True)
 # THE TUNNEL'S EFFECTS (the dress plan's item 8, never built till the area pass, 12-09: NEVER_BUILT_1208 a0; the designs'

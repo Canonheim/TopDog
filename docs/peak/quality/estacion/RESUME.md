@@ -28,8 +28,29 @@ zoom 9.2).
 
 ### The never-built rows (NEVER_BUILT_1208 a0)
 
-(below, as they land)
+- 0.3c cold light at the gap: BUILT (9ee2e02a; tuned brighter and in front of the play plane after r1's frames).
+- 0.3c mist at the gap: BUILT (9ee2e02a; puffs made 1.1 m after r1: `size` is a multiple of 0.12 m).
+- 0.3 drips past the wet wall: BUILT (9ee2e02a): the drop's wet patches and the black seep.
+- join, water over the door's sill: SKIPPED, the spot is gone (the sill went in the mine pass, F-C10; the trough ends
+  at the seam, x -147.85, 63 m short of the door); it also needed engine E11, not landed.
 
 ### Rounds
 
-(below, as they run)
+**r1 (12-09, scene reviewer): every set AGAIN.** 0_1 4, 0_2 4, 0_3 4, t_mouth 3, t_dip 3, t_drop 3, t_wet 3, t_gap 3,
+t_join 2.5, t_incline 3, t_end 2.5. The close frames held near house standard; the zoom and the looks did not:
+- under the plaza (every down look): the camera goes 5.6 m under the ground and sees the slab's underside, the road
+  solid's ruled face and sky (model: `stn_ground_section`);
+- over and under the station tunnel: the mountain's flat body card (model: `dsc_rock_mass`, with the flank over the
+  mouth); the hard rib at the crest read as a translucent slab out of a box on the roof (carried into the mass as a vein);
+- over and under the mine's stretch: the flat violet stand-in cards (model: `mina_ride_rock`);
+- course: the far hills and the plaza slab ending square at the right look's reach; the seam's slit between two cards;
+  the bed's square ends at the seam and the mouth; the ruled solid under the bed at x -148 .. -136.
+- Not a0's (for the Director / a1's thread): at t_end the coal heaps and a red hose lying on nothing and the banded violet
+  field are a1's pieces west of x -207 (mine_rubble_lip etc.).
+
+**Makers (12-09), all landed at 8.5:** `dsc_rock_mass_over` / `_under` (r3), `mina_ride_rock_over` / `_under` (r5),
+`stn_ground_section` (r2). Synced to kit/models (those five glb only) and wired: the rock masses in a0_dress.py and
+a0.py (the two stand-in cards gone), the earth in a0_station.py; the hills and the plaza slab carried east by a mirrored
+second piece each.
+
+**r2:** (shooting)
