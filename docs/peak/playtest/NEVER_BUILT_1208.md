@@ -55,6 +55,8 @@ Never-built count: 0
 
 **The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a1 had the look-around pass only (`docs/peak/quality/mine/RESUME.md`, "Look-around pass (12-09)").
 
+**The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a1 had the look-around pass only (`docs/peak/quality/mine/RESUME.md`, "Look-around pass (12-09)").
+
 ## a2 La Aguas / the waterworks (from `a2_dress.py` lines 1-158, item 8 and the intro, checked 12-08)
 
 **Moving parts:** both planned movers are built. The water, spray, mist, drips and steam were meant to be "the game's own drawing" and nothing placed (a2_dress.py:17-18); the pipe hall's steam and two mists over La Esclusa were then taken out on purpose.
@@ -77,6 +79,8 @@ Never-built count: 0
 **Partly:** none.
 
 Never-built count: 0
+
+**The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a2 had the look-around pass only (`docs/peak/quality/aguas/RESUME.md`, "Look-around pass (12-09)").
 
 **The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a2 had the look-around pass only (`docs/peak/quality/aguas/RESUME.md`, "Look-around pass (12-09)").
 
