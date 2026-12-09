@@ -210,6 +210,144 @@ FOR THE AREA FILE (tools/peak/areas/a7.py; the fix thread's). Line numbers are a
 """
 import math
 
+# ================================================================== THE REMAKE'S BODIES (12-09, note 269)
+# The big silhouettes. The course's outlines are pinned by the climb; the masses BEHIND the play space are not, so this
+# is where the sea stacks lean and taper, the arch springs, the horn curves and the buttresses step. Each is the
+# designed outline (x, y) of a body 1.25 to ~3.5 m behind the play plane; a7.py breaks each with the same fracture pass
+# as the rock (a7.BODIES_RAGGED) and the design sheet draws them. Each body is part of its mass's model (the model's
+# near skin and its body in one piece, as the old tower top was): `stem` names it. Tones are the house's: grey-tan,
+# cooler and duller than the near rock, its planes by facing.
+BODY_CTRL = [
+    dict(name="the shelf's back wall: two leaning slabs, the eastern one's lip overhung", stem="riscos_shelf", z=(-1.25, -5.0),
+         tone="#B9AC90", seed=901,
+         pts=[(-235.0, 577.9), (-211.6, 577.9), (-212.2, 581.0), (-213.4, 583.0), (-216.6, 583.9), (-219.8, 584.6),
+              (-220.6, 584.2), (-220.0, 583.0), (-221.0, 582.6), (-221.6, 586.8), (-223.8, 590.2), (-225.2, 590.6),
+              (-227.4, 593.6), (-229.2, 595.8), (-231.6, 596.2), (-233.0, 594.8), (-233.9, 590.0), (-234.6, 585.0),
+              (-235.4, 579.4)]),
+    dict(name="the colony's cliff: one big shoulder behind the slab, its top overhung, crossing the slab's line", stem="riscos_face_low",
+         z=(-1.25, -3.2), tone="#B9AC90", seed=902,
+         pts=[(-246.0, 584.6), (-242.0, 585.4), (-239.4, 584.2), (-237.6, 585.8), (-236.0, 585.0), (-234.4, 586.6),
+              (-232.0, 587.2), (-229.0, 586.8), (-228.6, 590.2), (-229.0, 594.0), (-229.6, 597.6), (-230.8, 600.2),
+              (-229.8, 601.0), (-231.4, 601.8), (-234.0, 602.6), (-236.4, 605.4), (-236.6, 611.0), (-246.0, 611.0)]),
+    dict(name="the face's body", stem="riscos_face_high", z=(-1.25, -3.4), tone="#B4A88E", seed=903,
+         pts=[(-292.0, 566.0), (-262.0, 566.0), (-262.0, 611.0), (-236.8, 611.0), (-234.6, 613.6), (-232.4, 618.2),
+              (-233.2, 621.8), (-235.4, 625.0), (-237.0, 626.0), (-239.4, 636.6), (-241.4, 641.8), (-242.6, 647.0),
+              (-244.6, 648.6), (-245.4, 650.8), (-247.9, 652.4), (-247.2, 655.0), (-248.2, 658.6), (-246.4, 663.8),
+              (-248.8, 665.2), (-245.8, 671.4), (-248.7, 673.0), (-249.6, 676.2), (-246.6, 679.8), (-248.4, 681.4),
+              (-249.6, 684.2), (-250.1, 687.6), (-251.3, 690.4), (-256.0, 692.2), (-262.0, 691.4), (-268.5, 693.8),
+              (-276.0, 692.6), (-284.0, 694.6), (-292.0, 693.4)]),
+    dict(name="the stack's body: a sea stack rising out of the throat in blocks: on the west a notch, a bulge at 609, "
+              "a head standing out at 621-624 overhung, a set-back over it; on the east the low block bulging, then the "
+              "scar of a fallen block behind La Cornisa (cut back to x -201 from 611 to 646: a tilted broken floor, an "
+              "overhung roof leaning east), so the brim cuts against the throat; a crown of a tilted block and a slab "
+              "snapped east", z=(-1.25, -3.6),
+         tone="#B9AC90", seed=904, stems=["riscos_stack_low", "riscos_stack_mid", "riscos_stack_top"],
+         seams=[[(-220.0, 629.0), (-212.0, 626.8), (-206.4, 625.6), (-206.0, 624.9), (-199.0, 623.4), (-195.0, 622.4),
+                 (-194.6, 621.6), (-188.0, 620.6)],
+                [(-220.0, 642.8), (-213.0, 644.6), (-208.4, 645.6), (-208.0, 646.3), (-204.2, 647.0), (-203.8, 647.8), (-200.0, 648.2), (-196.6, 649.0),
+                 (-196.2, 649.7), (-188.0, 650.8)]],
+         pts=[(-211.0, 540.0), (-210.2, 552.0), (-211.6, 562.0), (-213.4, 569.0), (-217.6, 574.5), (-218.2, 578.0),
+              (-217.4, 584.0), (-216.0, 588.4), (-216.8, 593.0), (-215.2, 598.0), (-213.8, 600.0), (-215.6, 602.4),
+              (-216.4, 606.0), (-217.0, 609.0), (-216.0, 612.4), (-215.8, 616.0), (-216.8, 619.2), (-217.6, 621.4),
+              (-217.4, 624.2), (-215.6, 624.8), (-212.6, 625.4), (-212.2, 630.0), (-213.4, 633.6), (-212.0, 637.0),
+              (-212.4, 640.4), (-213.8, 642.4), (-216.4, 646.2), (-217.0, 650.6), (-217.4, 654.0), (-213.4, 654.0),
+              (-212.6, 656.4), (-211.0, 657.0), (-210.4, 662.0), (-211.0, 664.8), (-210.0, 667.4), (-209.2, 671.6),
+              (-210.4, 674.0), (-209.8, 677.6), (-207.2, 678.8), (-206.6, 677.6), (-206.0, 679.8), (-203.2, 682.6),
+              (-202.4, 681.2), (-201.6, 683.6), (-195.8, 680.8), (-196.4, 679.8), (-198.2, 680.0), (-197.8, 678.2),
+              (-196.4, 676.0), (-197.2, 671.2), (-198.4, 670.6), (-198.2, 665.0), (-199.6, 657.6), (-196.0, 655.0),
+              (-195.6, 651.0), (-195.0, 648.8), (-196.6, 647.4), (-199.2, 646.6), (-201.2, 645.8), (-200.6, 640.0),
+              (-201.4, 634.2), (-200.8, 628.0), (-201.6, 622.0), (-199.4, 621.4), (-198.8, 618.8), (-200.6, 617.4),
+              (-201.0, 616.0), (-200.4, 613.2), (-198.2, 612.0), (-196.0, 611.2), (-193.6, 610.4), (-192.6, 609.0),
+              (-191.2, 603.0), (-190.8, 597.6), (-191.8, 592.4), (-193.6, 589.0), (-193.2, 584.0), (-195.0, 580.4),
+              (-194.6, 575.0), (-196.4, 571.0), (-196.0, 562.0), (-197.6, 552.0), (-198.4, 540.0)]),  # the low block's foot in the throat
+    dict(name="the arch's body (west): the gully's far wall as two unequal blocks and a leaning flake, El Ojo's wall broken",
+         stem="riscos_arch_west", z=(-1.34, -3.1), tone="#B4A88E", seed=907,
+         pts=[(-244.0, 627.0), (-238.5, 625.6), (-235.6, 625.2), (-233.2, 627.2), (-230.6, 627.0), (-228.6, 628.6),
+              (-227.6, 629.6), (-227.9, 631.0), (-227.3, 632.4), (-227.7, 633.8), (-229.2, 634.5), (-231.6, 635.2),
+              (-233.6, 636.4), (-234.2, 638.6), (-235.8, 641.4), (-237.4, 644.6), (-238.2, 647.8), (-236.8, 649.6),
+              (-237.6, 650.0), (-239.4, 648.8), (-240.8, 649.4), (-242.4, 650.2), (-244.0, 651.6)]),
+    dict(name="the arch's body (east): one big block leaning out of the counter-slope's back (to 643) and a slumped flake",
+         stem="riscos_arch_east", z=(-1.34, -3.1), tone="#B4A88E", seed=908,
+         pts=[(-224.4, 629.8), (-224.0, 631.0), (-224.6, 632.4), (-224.2, 633.6), (-222.6, 633.4), (-220.4, 634.6),
+              (-219.6, 637.2), (-218.4, 641.0), (-216.2, 643.4), (-214.6, 642.6), (-213.4, 640.0), (-212.6, 641.2),
+              (-211.4, 641.0), (-211.4, 632.2), (-212.0, 631.6), (-214.2, 630.6), (-216.8, 631.4), (-219.0, 630.6),
+              (-220.2, 628.4), (-223.2, 628.0)]),
+    dict(name="the keyhole fin's body: the blade carried up as the keyhole's two jambs into the vault (no point hangs in air); "
+              "the keyhole painted as a dark doorway into rock", stem="riscos_keyfin", z=(-1.5, -3.0), tone="#B9AC90", seed=909,
+         pts=[(-222.6, 615.9), (-221.6, 615.9), (-221.0, 616.0), (-220.4, 618.2), (-219.4, 619.6), (-220.2, 621.2),
+              (-219.6, 623.4), (-219.2, 624.6), (-219.0, 626.4), (-219.5, 628.2), (-219.2, 629.8), (-221.2, 629.4),
+              (-223.4, 629.9), (-224.3, 628.6), (-224.0, 626.8), (-224.6, 624.8), (-224.0, 622.8), (-223.9, 620.4),
+              (-223.4, 617.8), (-223.5, 615.9), (-223.0, 615.9)]),
+    dict(name="the brim's body: a root boss up to 642 notched at -198, a fallen flake leaning on the back, a pendant under", stem="riscos_brim",
+         z=(-1.25, -3.0), tone="#B9AC90", seed=910,
+         pts=[(-202.6, 626.8), (-200.6, 627.1), (-199.9, 627.2), (-199.6, 625.2), (-199.0, 625.4), (-198.7, 627.4),
+              (-195.6, 627.9), (-194.0, 628.4), (-193.9, 630.4), (-194.8, 631.6), (-195.6, 633.8), (-196.2, 634.2),
+              (-196.8, 633.4), (-198.0, 635.0), (-198.2, 636.8), (-199.0, 636.4), (-200.0, 638.6), (-201.0, 642.0),
+              (-202.0, 641.6), (-202.6, 640.0)]),
+    dict(name="needle a: a hoodoo, its cap wider than a 1.8 m neck, the neck flaring into the gully's wall", stem="riscos_needles",
+         z=(-1.3, -3.3), tone="#B9AC90", seed=911,
+         pts=[(-237.0, 649.9), (-231.6, 649.9), (-231.3, 649.1), (-232.0, 648.4), (-233.1, 647.9), (-233.2, 646.2),
+              (-232.8, 644.6), (-232.0, 642.6), (-231.4, 640.4), (-230.8, 638.6), (-237.4, 638.6), (-236.8, 640.8),
+              (-236.0, 642.8), (-235.2, 644.6), (-235.0, 646.2), (-235.3, 647.8), (-236.4, 648.4), (-237.3, 649.0)]),
+    dict(name="needle b: a blade leaning west from its foot on the counter-slope's wall, tapering from 2.5 m to 1.2 under "
+              "its cap and kinked once, its cap a tilted slab whose snapped east corner stands 1.3 m over the flat", stem="riscos_needles", z=(-1.3, -3.3), tone="#B9AC90", seed=912,
+         pts=[(-227.0, 651.9), (-223.0, 652.3), (-221.4, 653.5), (-221.0, 652.6), (-221.6, 651.6), (-222.6, 650.8),
+              (-222.9, 649.6), (-222.4, 646.0), (-221.4, 643.6), (-221.3, 640.2), (-219.8, 636.6), (-219.4, 633.4),
+              (-221.9, 633.4), (-222.4, 636.4), (-222.9, 639.6), (-222.6, 641.4), (-223.6, 642.8), (-224.0, 646.6), (-224.1, 649.6),
+              (-225.4, 650.6), (-227.2, 651.0)]),
+    dict(name="El Cuerno's stalk: a horn tapering all the way from its heavy foot (12.6 m) to its 5 m top, in drums stepping "
+              "west at tilted joints (the curve: its foot 9 m east of its top), each drum set back or overhung 1.4 to 2.2 m "
+              "from the next, by turns west and east, a flake 2 m by 7 m standing off its east, its top hooked east", stem="riscos_spire",
+         z=(-1.5, -3.0), tone="#B4A88E", seed=913,
+         pts=[(-181.3, 545.0), (-180.8, 548.1), (-181.8, 552.0), (-180.85, 556.1), (-181.4, 559.0), (-183.2, 561.0),
+              (-182.35, 565.1), (-183.0, 568.0), (-182.45, 571.4), (-183.4, 575.6), (-184.8, 577.8), (-183.9, 581.5),
+              (-183.9, 586.0), (-185.6, 589.4), (-184.8, 592.8), (-186.0, 595.0), (-187.4, 599.4), (-187.0, 605.0),
+              (-185.6, 610.8), (-184.2, 612.2), (-183.8, 616.0), (-184.4, 621.0), (-184.0, 626.6), (-186.2, 628.4),
+              (-186.5, 633.4), (-185.1, 638.4), (-185.4, 640.8), (-186.9, 641.4), (-187.0, 645.0), (-186.6, 646.6),
+              (-186.1, 650.0), (-185.8, 652.6), (-185.6, 653.9), (-181.4, 653.9), (-178.8, 653.4), (-179.2, 652.4), (-180.2, 651.6),
+              (-180.5, 649.4), (-179.8, 647.4), (-180.4, 645.2), (-180.6, 643.4), (-178.4, 642.6), (-179.2, 641.2), (-177.6, 639.6),
+              (-177.7, 634.2), (-179.4, 629.6), (-177.0, 627.8), (-176.6, 626.4), (-177.4, 621.0), (-176.8, 616.4),
+              (-176.0, 614.6), (-174.2, 614.0), (-173.6, 611.0), (-174.0, 607.4), (-175.6, 608.0), (-176.0, 604.0),
+              (-175.4, 599.6), (-176.8, 595.6), (-175.4, 593.6), (-174.45, 589.4), (-175.0, 586.0), (-173.95, 582.7),
+              (-174.4, 578.2), (-172.8, 576.0), (-171.75, 572.6), (-172.2, 568.0), (-171.6, 561.4), (-169.8, 559.0),
+              (-168.75, 555.1), (-169.2, 552.0), (-168.2, 549.1), (-168.7, 545.0)]),
+]
+# Shapes a skin carries beyond its collision (drawn dashed on the design sheet; the maker builds them in the skin's back half,
+# z under -0.4, so the climber's hand passes in front of them): La Cornisa's two hanging lumps and its back's crown bulge.
+SKIN_HINTS = [
+    ("riscos_brim", "a hanging lump", [(-201.35, 626.25), (-200.95, 625.55), (-200.55, 625.45), (-200.15, 626.0)]),
+    ("riscos_brim", "a hanging lump", [(-198.15, 626.75), (-197.75, 625.9), (-197.2, 626.0), (-196.95, 626.85)]),
+    ("riscos_brim", "the back's crown bulge", [(-197.6, 632.75), (-197.9, 633.6), (-198.5, 633.85), (-198.9, 633.4)]),
+]
+BODIES = []  # the broken outlines, filled in by a7.py (for the sheet and the makers)
+# The big cracks and tilted bed-breaks the masses are painted and stepped along (each mass's 2 to 4 planes meet on them).
+CRACKS = [  # (and where each mass's big planes meet: the plane map)
+    ("El Cuerno's drum joints", [(-186.0, 595.0), (-181.4, 594.4), (-176.8, 595.6)]),
+    ("", [(-185.6, 610.8), (-181.2, 611.6), (-176.0, 613.6)]),
+    ("", [(-184.0, 626.6), (-180.6, 627.6), (-177.0, 627.8)]),
+    ("", [(-185.4, 640.8), (-182.8, 641.8), (-180.6, 643.4)]),
+    ("the low face's diagonal", [(-256.0, 588.0), (-252.5, 596.0), (-249.4, 603.0), (-246.8, 612.0), (-244.6, 620.5), (-243.2, 626.0)]),
+    ("the low face: planes", [(-262.0, 600.5), (-257.0, 602.6), (-252.0, 603.4)]),
+    ("", [(-262.0, 624.0), (-255.0, 620.4), (-246.0, 618.4), (-239.4, 622.0)]),
+    ("", [(-262.0, 638.0), (-254.0, 640.6), (-247.0, 643.2)]),
+    ("the high face's diagonal", [(-259.5, 652.0), (-256.0, 660.0), (-253.6, 669.5), (-251.2, 676.1)]),
+    ("the high face: planes", [(-262.0, 664.0), (-257.0, 666.2), (-249.8, 666.4)]),
+    ("", [(-262.0, 679.0), (-256.4, 677.0), (-250.6, 676.4)]),
+    ("", [(-247.4, 663.4), (-249.6, 660.2), (-251.4, 657.0)]),
+    ("the stack's joints", [(-207.6, 594.8), (-207.0, 598.6)]),
+    ("", [(-208.4, 600.2), (-207.6, 604.4)]),
+    ("", [(-206.8, 607.0), (-207.6, 611.0), (-207.1, 613.2)]),
+    ("", [(-208.6, 615.0), (-207.9, 619.5)]),
+    ("the stack's tilted bed-breaks", [(-210.9, 602.0), (-208.6, 603.6), (-206.4, 604.6)]),
+    ("", [(-211.4, 610.0), (-209.0, 611.6), (-207.2, 612.6)]),
+    ("", [(-210.1, 645.6), (-207.4, 646.0), (-205.1, 647.9)]),
+    ("", [(-210.6, 662.6), (-208.4, 661.0)]),
+    ("the vault's crack", [(-235.6, 625.6), (-236.6, 630.2), (-237.8, 634.0)]),
+    ("the brim's crack", [(-199.6, 627.0), (-200.2, 630.6), (-201.4, 634.4)]),
+    ("the shelf's front", [(-226.0, 577.2), (-224.6, 574.8), (-224.6, 571.5)]),
+    ("the shelf: planes", [(-232.0, 574.4), (-222.0, 575.6), (-212.0, 574.8)]),
+]
+
 # ------------------------------------------------------------------ the lines things stand on
 BALCON = 578.0          # El Balcon's top (7.1)
 R1 = 590.0              # the alcove at the crack's top (7.1, 7.2)
@@ -273,7 +411,78 @@ def _roof_y(x):
     return 626.2 + 0.1628 * (x + 204.0)
 
 
+# THE REMAKE'S INTERIM (12-09, until step 4 places the dress new to the sheet): the old pass's rock skins, bodies, outcrops
+# and lips were fitted to the 11-13 outlines, so they are not placed (the remake's solids are drawn by the game until their
+# own models land); the tea cave's furniture and lights follow the cave to pocket 2 (TEA_DX, TEA_DY, set by a7.py).
+OLD_ROCK = {"riscos_balcon", "riscos_tower_low", "riscos_balcon_back", "riscos_tower_body_low", "riscos_tower_body_high",
+            "riscos_ledge_block", "riscos_grass_tuft", "riscos_shrub_flat", "riscos_chalk_lip_balcon", "riscos_chalk_lip_nidos",
+            "riscos_chalk_lip_gully", "riscos_face_slab", "riscos_colony_cliff", "riscos_fin_body", "riscos_keyhole_fin",
+            "riscos_cornice", "riscos_tower_mid", "riscos_flint_nose", "riscos_cornice_body", "riscos_flint_grey",
+            "riscos_gully", "riscos_counter_slope", "riscos_west_face", "riscos_gully_roof", "riscos_face_body",
+            "riscos_arch_body", "riscos_tea_cave", "riscos_tea_cut_edge", "riscos_needle_top_a", "riscos_needle_top_b",
+            "riscos_needle_body_a", "riscos_needle_body_b", "riscos_horn", "riscos_horn_stalk", "ex_riscos_tower_top",
+            "riscos_chalk_plug", "iron_peg_stub"}
+# Props parked until step 4 places them on the new rock (the sweeps found each floating or clashing in depth with the
+# remade outlines: they stood on the old bodies' floors and faces); the tea cave's furniture with them (its room's back is a
+# model still to be made).
+PARKED = [('riscos_hoist_fallen', -215.6, 578.0), ('bone_pile', -239.3, 600.0),
+          ('bone_pile', -208.6, 590.0),
+          ('bone_pile', -206.2, 654.0),
+          ('dead_tree', -241.0, 649.7),
+          ('plank', -234.4, 635.4),
+          ('plank', -223.3, 616.4),
+          ('plank', -216.6, 578.0),
+          ('plank', -216.56, 578.12),
+          ('plank', -216.52, 578.24),
+          ('plank', -216.48, 578.36),
+          ('plank', -210.95, 617.4),
+          ('plank', -208.0, 624.0),
+          ('riscos_bearer_strut', -204.0, 652.53),
+          ('riscos_cable_coil', -225.2, 652.2),
+         
+          ('riscos_hitch_peg', -246.6, 647.6),
+          ('riscos_hitch_peg', -232.9, 650.0),
+          ('riscos_hitch_peg', -222.9, 652.2),
+          ('riscos_hoist_standing', -215.3, 654.0),
+          ('riscos_pack_saddle', -206.2, 624.9),
+          ('riscos_paint_tins', -248.8, 647.6),
+          ('riscos_post_bundle', -234.8, 650.0),
+          ('sign_pug_arrow_east', -226.5, 578.0),
+          ('sign_warn_bang', -202.6, 622.9),
+          ('streamer_pole', -221.0, 578.0),
+          ('streamer_pole', -209.5, 590.0),
+          ('streamer_pole', -204.6, 624.0),
+          ('streamer_pole', -195.6, 630.5),
+          ('vulture_nest', -234.65, 596.9),
+          ('vulture_nest', -231.55, 593.0),
+          ('vulture_nest', -207.3, 590.0),
+          ('vulture_nest', -205.0, 654.0)]
+TEA_BOX = (-246.0, 640.5, -240.0, 645.5)
+TEA_SHIFT = [0.0, 0.0]
+
+
 def dress(A):
+    _deco = A.deco
+
+    def deco(model, x, y, *a, **k):
+        if model in OLD_ROCK:
+            return None
+        if TEA_BOX[0] <= x <= TEA_BOX[2] and TEA_BOX[1] <= y <= TEA_BOX[3] and model != "riscos_door_blanket":
+            return None  # (the tea cave's furniture: parked with its room)
+        if any(m == model and abs(px - x) < 0.03 and abs(py - y) < 0.03 for m, px, py in PARKED):
+            return None
+        if TEA_BOX[0] <= x <= TEA_BOX[2] and TEA_BOX[1] <= y <= TEA_BOX[3]:
+            x, y = round(x + TEA_SHIFT[0], 3), round(y + TEA_SHIFT[1], 3)
+        return _deco(model, x, y, *a, **k)
+
+    A.deco = deco
+    try:
+        _dress(A)
+    finally:
+        A.deco = _deco
+
+
+def _dress(A):
     # ------------------------------------------------------------ helpers
     def skin(stem, x0, x1, y0, y1, tone=SLICK, flip=False):
         """The look of course solids, filling them (z -1.2 .. 1.2)."""

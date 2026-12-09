@@ -13,11 +13,18 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 
 | Step | State |
 |---|---|
-| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8, r7 8.5, r8 8.75 (AGAIN); r9 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
-| 2. The geometry | Drawn with the sheet (the sheet is drawn from `a7.py`). Waits for the sheet's pass, then: run `a7.py`, lint, `--peak --peakrules`, a boulder probe, the frames. |
-| 3. The models | Not started. The list is below; makers wait for step 2's course file. |
-| 4. The dressing | Not started. `a7_dress.py` still places the old pass's props and skins; it is rebuilt to the sheet after the models. |
+| 1. The design sheet | **PASSED at 9 (r9).** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8, r7 8.5, r8 8.75, r9 9. |
+| 2. The geometry | **DONE.** `a7.py` run (the course file written): the route check 8/8 on the built course; ZFIGHT 0, FLOAT 0, SEAM 0 (DEPTH 1: the west deck stub's skin; SKIN 14, the old pass's 18); lint 419 scripts 0 failed; `--peak --peakrules` 33 PASS, RESULT fails=0; the boulder probe (`tests/peak_a7_boulders.tscn`) true. |
+| 3. The models | Next. The list is below; `REMAKE_RULES.md` is the makers' page. |
+| 4. The dressing | Interim: `a7_dress.py` places none of the old pass's rock skins, bodies, outcrops and lips (`OLD_ROCK`), and parks the props that stood on them (`PARKED`, and the tea cave's furniture with its room) until they are placed new to the sheet. |
 | 5. The scenes to 9 | Not started. |
+
+**Step 2's findings (the boulder probe):** on the remade gully the boulders first stopped dead behind tread 1's first knob (they
+drop off lip 1 nearly straight down onto it), then, with the knobs moved up the tread, flew flat across El Ojo under the
+counter-slope's lip into 7.4's keyhole. Two fixes, both in a7.py: tread 1's knobs start 1.9 m up the tread (every reach still
+under 1.9 m), and El Ojo's east lip hangs a tooth of flint to 627.4, so every boulder strikes it and falls through the hole. The old
+course's boulders reached x -223.2 (the counter-slope's foot) and fell; the remade ones reach -224.7: the danger under rail c is
+the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the boulders' path).
 
 **To resume:** read this page, then run the sheet and the route check:
 ```
@@ -96,3 +103,4 @@ wheel (a solid disc, note 277), the flint knobs, the station's built pieces.
 | r6 | 8 | AGAIN | the bodies' silhouettes long straight leans with crinkle (the stack's west edge 38 m, its east runs, the stalk, needle b a plank); La Cornisa buried in the stack's body (no silhouette). Fixed in r7: the stack's east side cut back behind the brim as a fallen block's scar; blocks on both stack edges; the stalk's drums with offset joints; needle b tapered and kinked; check 8 (no 8 m lean within 0.4 m) |
 | r7 | 8.5 | AGAIN | the near column 577-600 a post (both faces plumb); El Cuerno a club on a stick (a 2.5 m neck under an 8 m knuckle, the near rock a gourd). Touches: the brim body's lip under the roof; the stack's top block not leaning; the fins' feet; the keyfin body's tail; the scar's plumb strip; check 8 on the designed outlines too. All done in r8; the makers' rules written (REMAKE_RULES.md) |
 | r8 | 8.75 | AGAIN | one holder: El Cuerno's stalk above 595 a plumb pole under a zigzag. Done in r9: drums set back or overhung 1.4 to 2.2 m by turns, a 2 m by 7 m flake, the joints in the plane map; the column's block faces lean; the chimney's east wall stands out as a rib; the keyfin's tip angular; the brim's lumps in the skin's back half, behind the hand's path |
+| r9 | **9** | **PASS** | no holders. Touches done before building: El Cuerno's head hooked east 1.6 m with its west face leaning in; the east fin above the porch broken; La Cornisa's skin lumps drawn dashed (SKIN_HINTS). Left for the makers' briefs: the a6 boxes are COURSE-a6's |

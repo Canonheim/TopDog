@@ -65,7 +65,7 @@ gripu = unary_union([p for s, p in zip(solids, polys) if grip(s)])
 
 # ---- 1. KEPT (except the challenges whose holds the remake moved on purpose; each still passes the reach tiers)
 MOVED = {"7.5": "La Cornisa's six pegs re-seated on its back's three facets",
-         "7.6": "the gully's three treads and two risers each their own pitch and height (F2 and the tea cave where they were)"}
+         "7.6": "the gully's three treads and two risers each their own pitch and height; tread 1's knobs moved up off the boulders' landing; the tea cave follows pocket 2"}
 if OLD:
     lines = []
 
@@ -347,7 +347,11 @@ def long_leans(pts, clear):
             if L >= 8.0 and abs(c_[1] - a_[1]) < 0.21 * abs(c_[0] - a_[0]):
                 break  # (a walk across a shelf or a ledge: level by nature; its beds are the tops' own check)
             if L >= 8.0:
-                mids = [pts[k % n] for k in range(i, j + 1)]
+                mids = []  # (sampled along the run every half metre, not only at its corners)
+                for k in range(i, j):
+                    p0_, p1_ = pts[k % n], pts[(k + 1) % n]
+                    m_ = max(1, int(math.dist(p0_, p1_) / 0.5))
+                    mids += [(p0_[0] + (p1_[0] - p0_[0]) * (u + 0.5) / m_, p0_[1] + (p1_[1] - p0_[1]) * (u + 0.5) / m_) for u in range(m_)]
                 if sum(1 for q in mids if clear(q)) > len(mids) * 0.6 and not road_ok(a_, c_) and not allowed(a_, c_):
                     found.append("a lean of %.1f m at (%.1f, %.1f)-(%.1f, %.1f)" % (L, a_[0], a_[1], c_[0], c_[1]))
                     break
@@ -358,8 +362,8 @@ lines = []
 for s_, p in zip(solids, polys):
     if s_["kind"] not in ("wet", "rock") or small(s_) or s_.get("skin") == "riscos_dead_tree":
         continue
-    lines += ["near " + x for x in long_leans(s_["pts"], lambda q: air((q[0] + 0.15, q[1])) or air((q[0] - 0.15, q[1]))
-                                                                    or air((q[0], q[1] + 0.15)) or air((q[0], q[1] - 0.15)))]
+    lines += ["near " + x for x in long_leans(s_["pts"], lambda q: any(air((q[0] + dx, q[1] + dy)) for dx, dy in
+                                                                        ((0.15, 0.15), (-0.15, 0.15), (0.15, -0.15), (-0.15, -0.15))))]
 if "--built" not in ARGS:
     for b in a7_dress.BODIES:
         sm_ = [LineString(sm) for sm in b.get("seams", [])]

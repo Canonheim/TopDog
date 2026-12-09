@@ -75,6 +75,8 @@ def draw(ax, area, bodies=True, route=True, olds=True, lw=0.7):
         for nm, sk, ctrl, pts in a7.MASSES:  # (each mass's outline drawn once more in ink, so the silhouette reads)
             if sk and pts:
                 ax.add_patch(MPoly(pts, closed=True, fill=False, ec=INK, lw=1.3, zorder=3.5))
+        for stem_, nm_, line in getattr(a7_dress, "SKIN_HINTS", []):  # (the skin's own shapes, dashed)
+            ax.plot([p[0] for p in line], [p[1] for p in line], color="#3A2616", lw=1.4, ls=(0, (2, 1.5)), zorder=3.7)
         for nm, line in getattr(a7_dress, "CRACKS", []):
             ax.plot([p[0] for p in line], [p[1] for p in line], color="#1A0F08", lw=1.8, zorder=3.6, solid_capstyle="round")
     for s in area["solids"]:
