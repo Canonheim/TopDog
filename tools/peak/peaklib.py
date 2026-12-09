@@ -1097,11 +1097,33 @@ class Area:
 
     def effect(self, kind, rect, **params):
         """A drawn effect in rect: waterfall | mist | drips | spores | snow | steam | embers |
-        dust | rain | clouds. Extra params pass through (density, speed, tone, z: a thin layer at
-        that depth instead of the whole play space's)."""
+        dust | rain | clouds | leaves | feathers. Extra params pass through (density, speed, tone, z: a thin layer at
+        that depth instead of the whole play space's). leaves and feathers (E3, 12-09) are tumblers: small flat cards
+        that turn over as they drift; orbit=m/s2 sends them round the rect's upright middle as they go (a4.3's lift
+        column: A.effect("leaves", rect, vel=(0, 1.2), orbit=1.5, density=0.6))."""
         e = {"type": kind, "rect": self._rect(rect)}
         e.update(params)
         self.fx.append(e)
+
+    def jet(self, at, kind="steam", per=4.0, on=0.6, ph=0.0, dir=(1.0, 0.0), scale=1.0, sound="steam_hiss", db=-6.0,
+            trickle=0.0, z=0.5, tone=None, every=None, **kw):
+        """A TIMED PUFF AT A POINT (peak_zones "jet", note 262): `kind` (any burst: steam, smoke, sparks, dust, drops,
+        frost, chalk, snow, straw, flakes, leaf, feather ...) blown along `dir` for `on` s of every `per` s from `ph`,
+        with `sound` once as each puff starts (sound=None: silent; kind="none": a sound and no puff). trickle: a thin
+        puff between, at that share. z: the depth it is drawn at (where its nozzle is). tone (E3): its own colour, a
+        hex or one of the area's tones (white chalk, red paint). every: seconds between its puffs while on (0.09; a
+        leaf or a feather wants 0.5 or more). Extra keys pass through (a `while`)."""
+        j = {"type": "jet", "at": _pt(at), "kind": kind, "per": _f(per), "on": _f(on), "ph": _f(ph), "dir": _pt(dir),
+             "scale": _f(scale), "sound": sound or "", "db": _f(db), "z": _f(z)}
+        if trickle:
+            j["trickle"] = _f(trickle)
+        if tone:
+            j["tone"] = tone
+        if every is not None:
+            j["every"] = _f(every)
+        j.update(kw)
+        self.zones.append(j)
+        return j
 
     def statue(self, x, y, pose="reach", rot=0.0, flip=False, tone="bone", z=None):
         """One of the ones who tried: a frozen climber, solid and grippable. (x, y) is its

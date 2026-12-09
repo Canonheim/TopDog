@@ -770,11 +770,12 @@ func _tick_jets(delta: float) -> void:
 		if row.next <= 0.0:
 			var sc := float(z.get("scale", 1.0))
 			var jz := float(z.get("z", 0.5))  # (the nozzle's own depth: COURSE-a6, 12-08)
+			var jt := tone_of(str(row.area), str(z.get("tone", "")))  # (E3: its own colour, a hex or an area tone)
 			if on:
-				burst(at + dir * 0.2, str(z.get("kind", "steam")), sc, dir, jz)
-				row.next = 0.09
+				burst(at + dir * 0.2, str(z.get("kind", "steam")), sc, dir, jz, jt)
+				row.next = float(z.get("every", 0.09))  # (E3: a sparse kind, a leaf or a feather, puffs less often)
 			elif float(z.get("trickle", 0.0)) > 0.0:
-				burst(at, str(z.get("kind", "steam")), sc * float(z.trickle), dir, jz)
+				burst(at, str(z.get("kind", "steam")), sc * float(z.trickle), dir, jz, jt)
 				row.next = 0.7
 			else:
 				row.next = 0.2
@@ -2629,16 +2630,101 @@ const BURSTS := {
 	"eye_spores": [Color("#C9C45A"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an eye puffball's: soft round green-gold motes, note 197)
 	"puff_spores": [Color("#F2A040"), 1.4, 18, 1.1, 1.0, 3.0, Vector3(0, 0.6, 0), 60.0, true, true],  # (an orange puffball's: the same, orange)
 	"gold_puff": [Color("#E8C66A"), 2.0, 14, 1.0, 3.0, 4.0, Vector3(0, -0.4, 0), 12.0, true, true],  # (the garden's pod bed breathing, note 191: soft, fading in and out)
+	# (E3, the never-built rows of 12-09: a7's chalk off the holds, a9's snow off the serac's cap, and the tumblers below:
+	# a7's kick straw, a8's red paint flakes off the sheave and the dead car, a4's creeper leaves, a7's feathers)
+	"chalk": [Color("#F4F1EA"), 2.2, 12, 1.0, 0.4, 1.3, Vector3(0, -0.5, 0), 60.0, true],
+	"snow": [Color("#FFFFFF"), 0.5, 24, 1.4, 0.6, 2.0, Vector3(0, -2.2, 0), 50.0, false],
+	"straw": [Color("#D9B860"), 1.0, 8, 1.6, 1.0, 2.6, Vector3(0, -2.6, 0), 70.0, false],
+	"flakes": [Color("#B5532A"), 1.0, 9, 1.8, 0.6, 1.8, Vector3(0, -1.6, 0), 60.0, false],
+	"leaf": [Color("#7E8F3E"), 1.0, 3, 3.2, 0.3, 0.9, Vector3(0, -0.7, 0), 50.0, false],
+	"feather": [Color("#EEE8DC"), 1.0, 2, 4.0, 0.2, 0.6, Vector3(0, -0.35, 0), 60.0, false],
 }
 
 
-func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5) -> void:
+## THE THINGS THAT TUMBLE (E3, 12-09: a4.2's leaves "turning as they fall", a7.2's feather "turning in the still air",
+## a8.4's paint flakes, a7.7's straw). Not a round mote: a small flat card in its own shape (a leaf and a feather pointed
+## at both ends, a flake a crooked chip, a straw a thin stick), cut on a slant and spun about its upright (CPUParticles'
+## rotate-y), so it shows its face, turns edge on and shows it again as it drifts down. Each shape is made once.
+##   kind -> [width m, length m, slant deg, points: 0 a pointed card, 1 a crooked chip, 2 a stick]
+const TUMBLERS := {
+	"leaf": [0.16, 0.26, 35.0, 0], "leaves": [0.16, 0.26, 35.0, 0], "feather": [0.07, 0.34, 20.0, 0],
+	"feathers": [0.07, 0.34, 20.0, 0], "flakes": [0.07, 0.09, 40.0, 1], "straw": [0.025, 0.3, 50.0, 2],
+}
+static var _tumble_meshes := {}
+
+
+static func _tumble_mesh(kind: String) -> ArrayMesh:
+	if _tumble_meshes.has(kind):
+		return _tumble_meshes[kind]
+	var t: Array = TUMBLERS[kind]
+	var w := float(t[0]) * 0.5
+	var l := float(t[1]) * 0.5
+	var pts: Array = []
+	match int(t[3]):
+		0:
+			pts = [Vector2(0, -l), Vector2(w, -l * 0.1), Vector2(0, l), Vector2(-w, l * 0.15)]
+		1:
+			pts = [Vector2(-w, -l), Vector2(w * 0.8, -l * 0.7), Vector2(w, l * 0.6), Vector2(-w * 0.6, l)]
+		_:
+			pts = [Vector2(-w, -l), Vector2(w, -l), Vector2(w, l), Vector2(-w, l)]
+	var slant := deg_to_rad(float(t[2]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.BACK)
+	st.set_color(Color.WHITE)
+	for i in [0, 1, 2, 0, 2, 3]:
+		var q: Vector2 = (pts[i] as Vector2).rotated(slant)
+		st.add_vertex(Vector3(q.x, q.y, 0.0))
+	var mesh := st.commit()
+	_tumble_meshes[kind] = mesh
+	return mesh
+
+
+## Make a set of particles tumble (a burst's or an effect's): its card's own shape, facing the camera, turning over.
+func _tumble(p: CPUParticles3D, kind: String, size: float) -> void:
+	p.mesh = _tumble_mesh(kind)
+	var m := p.material_override as StandardMaterial3D
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	m.albedo_texture = null
+	m.albedo_color.a = 0.92
+	p.particle_flag_rotate_y = true
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -320.0
+	p.angular_velocity_max = 320.0
+	p.scale_amount_min = size * 0.75
+	p.scale_amount_max = size * 1.2
+	p.scale_amount_curve = null  # (it does not shrink away: it thins, by its colour ramp)
+
+
+## The colour a key names in an area (a hex, or one of the area's tones), or a clear colour when it names none.
+func tone_of(area_id: String, t: String) -> Color:
+	if t == "":
+		return Color(0, 0, 0, 0)
+	if t.begins_with("#"):
+		return Color(t)
+	for a: Dictionary in peak.areas:
+		if str(a.id) == area_id:
+			return peak.tone(a, t)
+	return Color(0, 0, 0, 0)
+
+
+## `tone` (E3): its own colour in place of its kind's (white chalk, red paint flakes); a clear colour keeps the kind's.
+func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5, tone := Color(0, 0, 0, 0)) -> void:
 	if not BURSTS.has(kind) or DisplayServer.get_name() == "headless":
 		return
+	var p := burst_node(at, kind, scale, dir, z, tone)
+	peak.add_child(p)
+	p.emitting = true
+	peak.get_tree().create_timer(float((BURSTS[kind] as Array)[3]) + 0.4).timeout.connect(p.queue_free)
+
+
+## A burst's particles, made but not yet placed in the world (burst() places them; a probe reads them headless).
+func burst_node(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5, tone := Color(0, 0, 0, 0)) -> CPUParticles3D:
 	var b: Array = BURSTS[kind]
-	var p := _particles(b[0], float(b[1]) * (0.75 + 0.25 * scale), int(round(float(b[2]) * scale)), float(b[3]))
+	var p := _particles(tone if tone.a > 0.0 else b[0], float(b[1]) * (0.75 + 0.25 * scale), int(round(float(b[2]) * scale)), float(b[3]))
 	if not bool(b[8]):
-		(p.material_override as StandardMaterial3D).albedo_texture = _dot() if kind == "drops" else null
+		(p.material_override as StandardMaterial3D).albedo_texture = _dot() if kind in ["drops", "snow"] else null
 	else:
 		(p.material_override as StandardMaterial3D).albedo_texture = _puff()  # (soft: a round puff at any size, never a square: note 197's frame)
 	p.one_shot = true
@@ -2659,10 +2745,14 @@ func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5)
 	fade.add_point(Vector2(1.0, 0.0))
 	p.scale_amount_curve = fade
 	p.color_ramp = _ramp(b.size() > 9 and bool(b[9]))  # (and it thins away at its end, note 190; a 10th `true`: it comes in soft too)
+	if TUMBLERS.has(kind):
+		_tumble(p, kind, float(b[1]) * (0.75 + 0.25 * scale))
+		p.damping_min = 0.4  # (a leaf or a feather is held up by the air: it drifts, it does not drop)
+		p.damping_max = 0.9
 	p.position = Vector3(at.x, at.y, z)
-	peak.add_child(p)
-	p.emitting = true
-	peak.get_tree().create_timer(float(b[3]) + 0.4).timeout.connect(p.queue_free)
+	return p
+
+
 
 
 const WIND_LOOK := preload("res://stages/peak/peak_wind.gdshader")
@@ -2803,6 +2893,8 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		"dust": [Color("#F2E6C8"), 0.6, 0.07, Vector3(0.1, -0.1, 0), 8.0, 0.5],
 		"rain": [Color("#C8D4E0"), 0.5, 0.40, Vector3(-3.0, -16.0, 0), 1.2, 0.7],
 		"clouds": [Color("#FFFFFF"), 14.0, 0.012, Vector3(0.5, 0, 0), 30.0, 0.5],
+		"leaves": [Color("#7E8F3E"), 1.0, 0.02, Vector3(0.15, -0.6, 0), 7.0, 0.92],  # (E3: tumblers, a few at a time)
+		"feathers": [Color("#EEE8DC"), 1.0, 0.008, Vector3(0.1, -0.3, 0), 9.0, 0.92],
 	}
 	if not cfg.has(kind):
 		return
@@ -2837,7 +2929,7 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	p.emission_box_extents = Vector3(w * 0.5, h * 0.5, Peak.HALF * 1.5)
 	var vel: Vector3 = c[3]
 	p.direction = vel.normalized() if vel.length() > 0.01 else Vector3.UP
-	p.spread = 25.0 if kind in ["spores", "dust", "mist", "embers"] else 4.0
+	p.spread = 25.0 if kind in ["spores", "dust", "mist", "embers", "leaves", "feathers"] else 4.0
 	p.initial_velocity_min = vel.length() * 0.6
 	p.initial_velocity_max = vel.length() * 1.3
 	p.gravity = Vector3.ZERO
@@ -2846,6 +2938,23 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		# a thin layer at its own depth (the wisps over La Nube: behind the climb, never in front)
 		p.position.z = float(e.z)
 		p.emission_box_extents.z = 0.12
+	if TUMBLERS.has(kind):
+		_tumble(p, kind, float(c[1]))
+		(p.material_override as StandardMaterial3D).albedo_color.a = float(c[5])
+		if float(e.get("orbit", 0.0)) != 0.0:
+			# GOING ROUND AND UP (E3, a4.3: "small leaves going round and up in the lift's column"): each is pushed
+			# round the column's upright middle (tangential, about the pull's own axis) and held in to it, its drift
+			# carried by the pull, so the air holding it back never stops it rising. `orbit`: m/s2 round (- the other way).
+			var o := float(e.orbit)
+			p.gravity = vel.normalized() * maxf(0.05, vel.length() * 0.8) if vel.length() > 0.01 else Vector3(0, 0.05, 0)
+			p.tangential_accel_min = o * 0.8
+			p.tangential_accel_max = o * 1.2
+			p.radial_accel_min = -absf(o) * 0.7
+			p.radial_accel_max = -absf(o) * 0.5
+			p.damping_min = absf(o) * 0.5
+			p.damping_max = absf(o) * 0.7
+	if e.has("lit_at") and not (e.lit_at as Array).is_empty():
+		p.material_override = _lit_mat(p.material_override as StandardMaterial3D, e.lit_at, not TUMBLERS.has(kind))
 	root.add_child(p)
 	if e.has("while"):
 		gated_fx.append([p, e])  # (it emits only while its mover is (or isn't) home: note 227's spores)
