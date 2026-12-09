@@ -1529,6 +1529,9 @@ func _frame_puffs() -> void:
 			if pore == null:
 				pore = ball.find_child("puffball_pore2", true, false)  # (Godot renames a child named like its file)
 			row["turns"] = pore != null or bool(row.def.get("turn", false))
+			row["pore"] = pore as Node3D
+			if pore != null:
+				row["pore_rest"] = (pore as Node3D).transform
 			row["yaw"] = 0.0
 			row["pitch"] = 0.0
 		var rest_s: Vector3 = row.rest_scale
@@ -1580,7 +1583,24 @@ func _frame_puffs() -> void:
 		sc.x *= 1.0 - 0.12 * flat * flat
 		var rest_r: Vector3 = row.rest_rot
 		var look := Vector3.ZERO
-		if bool(row.turns):
+		var pore_node: Node3D = row.get("pore")
+		if pore_node != null and is_instance_valid(pore_node):
+			# THE PORE ALONE TURNS (puffball re-landed 12-09 with `puffball_pore`): the iris and its pupil slide over the
+			# ball like an eye turning, about the ball's own middle, at most 8 degrees across and 3 up or down (beyond that
+			# the old pupil's dent shows or it reaches the lower lid), back to rest as the lid shuts.
+			var pyaw := 0.0
+			var ppitch := 0.0
+			if peak.player != null:
+				var dp := peak.player_at() - Peak.v2(row.def.at)
+				pyaw = deg_to_rad(8.0) * clampf(dp.x / 3.0, -1.0, 1.0)
+				ppitch = deg_to_rad(-3.0) * clampf(dp.y / 3.0, -1.0, 1.0)
+				if absf(pyaw) > deg_to_rad(6.0):
+					ppitch = minf(ppitch, deg_to_rad(2.5))
+			row.yaw = lerpf(float(row.yaw), pyaw, 0.025)
+			row.pitch = lerpf(float(row.pitch), ppitch, 0.025)
+			var open := 1.0 - shut
+			pore_node.transform = Transform3D(Basis.from_euler(Vector3(float(row.pitch) * open, float(row.yaw) * open, 0.0)), Vector3.ZERO) * (row.pore_rest as Transform3D)
+		elif bool(row.turns):
 			# THE PORE TURNS TO FACE YOU (E15, a4.9: "each puffball's pore turning slowly to face you"): a ball whose model
 			# has its pore (`puffball_pore`), or whose zone says `turn`, turns its front slowly toward the climber, so
 			# much and no more (40 degrees across, 20 up or down); with no climber it settles back.
