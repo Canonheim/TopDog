@@ -28,6 +28,7 @@ from peaklib import Area, box_pts, ngon, fling_speed
 import a8_dress  # the cableway's scenery (the modelling run's): decos only
 
 A = Area("a8", "cable")
+TIN = {"sound": "tin_boom", "db": -6.0, "pitch": 0.95}  # (E2, 12-09, never-built 8.1: "a dull boom from the tin under your boots on the roof")
 
 STEEL = "#8E3A20"  # the towers' card paint (behind the plane: scenery)
 WIRE = "#3A2A22"  # scenery cables
@@ -112,7 +113,7 @@ A.box(-239.85, 689.3, 0.14, 1.2, "iron", skin="tele_gangway")  # its one rail po
 # tin on timber, 0.3 m thick, x -251.0 .. -237.6, its top 4.8 m over the deck. It can be held
 # and stood on. Reached only from a car's step as the car comes down past its east end; from
 # the deck and the gangway it is out of reach. It takes the place of the peaked roof card.
-A.ledge(-251.0, -237.6, 692.8, "iron", t=0.3, skin="tele_roof_low")
+A.ledge(-251.0, -237.6, 692.8, "iron", t=0.3, skin="tele_roof_low", stand=TIN)  # (12-09, never-built 8.1: the tin booms underfoot)
 A.challenge("8.1", "Abordar", (-238.6, 688.7), 2, "A",
             moves=[["reach", [-236.7, 688.7], [-236.6, 689.7]]])
 
@@ -253,7 +254,8 @@ FANG_HOLDS.append((-175.43, 716.36))  # over it
 FANG_HOLDS += [on_slab(s, 0.1) for s in (0.5, 2.3, 4.1, 5.9, 7.7, 9.5, 11.2)]  # the slab, 1.8 m apart
 _CHALK_V = (0, 2, 1, 3, 0, 1, 2, 3, 1, 0, 3, 2, 0)  # (12-03: each hold wears one of four chalk nodules, as a8_dress places them)
 for _i, (hx, hy) in enumerate(FANG_HOLDS):
-    A.hold(hx, hy, 0.2, "rock", skin="tele_chalk_block_v%d" % (_CHALK_V[_i % 13] + 1))  # (thirteen chalk blocks: a8_dress places each at KNOBS)
+    A.hold(hx, hy, 0.2, "rock", skin="tele_chalk_block_v%d" % (_CHALK_V[_i % 13] + 1),
+           hold={"type": "touch", "take": {"burst": "chalk", "scale": 0.5}})  # (E2, 12-09, never-built 8.6: chalk dust as a hand takes it)  # (thirteen chalk blocks: a8_dress places each at KNOBS)
 A.ledge(-166.6, -164.0, 725.4, "iron", t=0.4, skin="tele_fang_anchor")  # the anchor plate on the top: 2.6 m
 A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor", ghost=True)  # the zipline's anchor post (12-03: drawn, not touched, so you walk past it into the house's station)
 # THE HOUSE ON THE FANG'S TOP (Parker 12-03: "a whole little house there, with the zipline zone on the left and then a little
@@ -408,7 +410,7 @@ wire((-270.4, 785.3), (-279.4, 777.8), z=-0.7, t=0.3, tone=STEEL)  # its strut t
 # so only its east 3.5 m is open, and a glaze of black ice lies on the west 1.9 m of that
 # (x -271.5 .. -269.6, 0.15 thick): a drop from the roof's west end would skip the first ice.
 # What can be stood on is its last 1.6 m. Reached from the fourth car's roof as it stops.
-A.ledge(-281.4, -268.0, 790.8, "iron", t=0.3, skin="tele_roof_high")
+A.ledge(-281.4, -268.0, 790.8, "iron", t=0.3, skin="tele_roof_high", stand=TIN)
 A.ledge(-271.5, -269.6, 790.95, "blackice", t=0.15, skin="tele_roof_high")
 A.challenge("8.11", "La Estación Alta", (-268.8, 786.0), 3, "X",
             moves=[["reach", [-267.9, 786.2], [-268.3, 786.0]],
@@ -483,6 +485,84 @@ A.follow("tele_wind_engine", (-234.4, 706.2), "g1a", "roll", r=2.5)
 A.follow("tele_wind_engine", (-192.5, 730.0), "sheave1", "spin")
 A.follow("tele_wind_engine", (-203.7, 761.6), "sheave1", "spin")
 A.follow("tele_shaft_pulley", (-192.5, 713.0), "sheave1", "spin")
+
+# ================================================================ the never-built rows (12-09, note 291; AREA_PASS_1209)
+# Each one an effect from something you can see, soft and sparse; none of them changes how a challenge plays.
+# The wind (E4): steady east over 8.0 to 8.10, look "flags": no lines and no push, only the three streamer poles fly
+# the game's streamers in it (pylon 1's top, the fang's horn, pylon 3's head). The socks and pennant lines stay as
+# modelled, streaming east; the two socks stream in it, turning about their eyes (the Director's `pivot`, 2db7584a). The
+# pennant lines are one mesh each: they stay as modelled until a model has each pennant as its own node (FLAGGED).
+A.wind((-262.0, 684.0, -150.0, 800.0), (3.0, 0.0), look="flags")
+for _sx, _sy in ((-214.9, 709.0), (-199.5, 715.3)):  # (a8_dress sock(): the post's foot; the sock hung from its top, flipped)
+    A.follow("wind_sock", (_sx + 0.45, _sy + 1.6 - 1.44), None, "wind", mode="sock", amp=60, pivot=(0.45, 1.44))
+# 8.0: the cars hum on the cable, heard loudest as each one turns under pylon 1's grating (a loop riding each car).
+for _g in ("g1a", "g1b"):
+    A.sound("gondola_hum_loop", None, "loop", db=-17.0, pitch=0.9, reach=18.0, mover=_g, ride=True, off=(0.0, 0.0))
+# 8.1: a creak as a car's step takes your weight (a hand taking the car: E1 "take"). The tin's boom is the roofs' `stand`.
+for _g in ("g1a", "g1b", "g2a", "g2b", "ex1", "ex2", "ex3", "ex4"):
+    A.emit(_g, "take", (0.0, -3.7), sound="plank_creak", db=-9.0, pitch=0.8)
+# 8.3: the two frayed ends stirring slowly, stiff (E5 sway about their tops, never swinging like rope).
+A.follow("tele_cable_snapped", (-207.4, 712.0), None, "sway", amp=2.5, period=6.0, phase=0.0)
+A.follow("tele_cable_snapped", (-199.3, 715.0), None, "sway", amp=2.5, period=6.8, phase=2.3)
+# 8.4: red paint flakes off the lower sheave's rim where a hand takes it (the rim's foot, over the landing); a dry squeal
+# from the upper sheave once a turn (E1 "tooth" at 360 degrees).
+A.emit("sheave1", "take", (0.0, -1.0), burst="flakes", scale=0.6, tone="#B5532A", dir=(0.0, -1.0), z=0.3)
+A.emit("sheave2", "tooth", (0.0, 0.0), sound="pulley_squeak", db=-13.0, pitch=0.85, pitch_deg=360.0, near=20.0)
+# 8.5: each seat creaks at the end of its swing (the swing's ends: angle = amp sin(2 pi (t / 4 + phase)), so every 2 s
+# from 4 (0.25 - phase)).
+for _i, (_piv, _ph) in enumerate(zip(CHAIRS, (0.0, 0.5, 0.25, 0.75))):
+    A.sound("plank_creak", (_piv[0], _piv[1] - 3.2), "every", per=2.0, ph=round((4.0 * (0.25 - _ph)) % 2.0, 3), db=-17.0,
+            pitch=0.8 + 0.06 * _i, reach=12.0)
+# 8.8: a soft clunk as a block comes to a level plate (both ends of each block's road).
+for _mid, _x in (("cw_a1", XA), ("cw_b1", XB), ("cw_a2", XA), ("cw_b2", XB)):
+    _side = -0.8 if _x == XA else 0.8  # (the plates stand in the gap between the columns)
+    for _on in ("out_end", "in_end"):
+        A.emit(_mid, _on, (_side, 0.0), sound="gondola_clunk", db=-15.0, pitch=0.7, near=16.0)
+# 8.9: the dead car groans as it swings and sheds paint and rust from its carriage (E9: while it turns), and its door
+# swings a beat behind it (the door is its own model, placed at its hinge pin: a8_dress).
+A.emit("dead_gondola", "turn", (0.0, 0.0), sound="rope_creak", db=-10.0, pitch=0.6, over=12.0, every=1.8)
+A.emit("dead_gondola", "turn", (0.0, 0.0), burst="flakes", scale=0.5, tone="#B5532A", dir=(0.0, -1.0), z=-1.9, over=15.0, every=0.8)
+A.follow("gondola_dead_tele_door", a8_dress.DEAD_DOOR, None, "lag", body="dead_gondola", lag=0.6, limit=10)
+# 8.10: a hum rising on each express cable before its car comes into frame (a loop riding the car, up from silence as
+# it comes east, toward the grate and the climber: lines 1 and 3 run from their east ends, share 0 there); a clack at
+# the middle tower's saddle as each car goes through (the cars' own clock: smoothstep along each leg, 1.5 s waits).
+_EX_L = math.dist(EX_E, EX_W)
+_EX_LEG = _EX_L / 6.0
+_EX_CYC = 2.0 * (_EX_LEG + 1.5)
+
+
+def _unease(e):
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if m * m * (3 - 2 * m) < e else (lo, m)
+    return (lo + hi) / 2
+
+
+_SAD = (EX_E[0] - a8_dress.SADDLES[0][0]) / (EX_E[0] - EX_W[0])  # (the saddle's share of the road from the east end)
+for _k in range(4):
+    _mid = "ex%d" % (_k + 1)
+    _share = _SAD if _k % 2 == 0 else 1.0 - _SAD  # (its share from the car's own home end)
+    _u = _unease(_share)
+    _times = (_u * _EX_LEG, _EX_LEG + 1.5 + (1.0 - _u) * _EX_LEG)  # (going out, coming home)
+    for _tp in _times:
+        A.sound("cart_clack", a8_dress.SADDLES[_k], "every", per=round(_EX_CYC, 4), ph=round(_tp, 3), db=-12.0, pitch=0.75, reach=26.0)
+    A.sound("gondola_hum_loop", None, "loop", db=-13.0, pitch=0.8 + 0.05 * _k, reach=34.0, mover=_mid, ride=True,
+            swell=(0.6, 0.0) if _k % 2 == 0 else (0.4, 1.0))
+# 8.11: frost shaken off the high bull wheel each time it turns back (ex4 stops at each end; the wheel rolls with it),
+# from its top, over its face; and the deck in a cool shade (a negative light taking the warm away) while the towers
+# behind stay gold.
+_W4, _E4 = (EX_W[0], EX_W[1] + EX_GAP * 3), (EX_E[0], EX_E[1] + EX_GAP * 3)
+for _on, _home in (("in_end", _W4), ("out_end", _E4)):
+    A.emit("ex4", _on, (round(-269.0 - _home[0], 3), round(789.6 - _home[1], 3)), burst="frost", scale=0.8, dir=(0.0, -1.0), z=-1.9)
+A.light(-275.5, 787.6, color="#FFB070", rng=6.5, energy=0.6, z=1.6, negative=True)
+# 8.0 (the fang house's frog, re-landed in parts): its head turns to the zip trolley as it waits and as it goes (the
+# one car that passes it), its lids blink every 4 s (modelled shut: only this rig hides them).
+A.follow("frog_cheer_tele", (-155.48, 726.4), None, "rig",
+         parts=[{"node": "frog_head", "do": "turn", "movers": ["zip"], "amp": 28, "within": 30.0},
+                {"node": "frog_lids", "do": "blink", "per": 4}])
+# (8.1's car shadow over the low roof is FLAGGED, the Director's call 12-09: `tele_car_shadow` did not pass, only a
+# Decal would, and line 1's cars never pass over the low roof anyway.)
 
 if __name__ == "__main__":
     print("dead gondola hangs at %.1f deg; 8.9 fling needs %.2f m/s" % (

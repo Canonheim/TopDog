@@ -312,6 +312,10 @@ SNOW = "snow"
 
 # Lights for a8.py (FOR THE AREA FILE item 2): x, y. The frog's lit lantern, at its flame.
 FROG_LIGHT = (-228.95, 703.77)
+# The dead car's back door (12-09, never-built 8.9: `gondola_dead_tele_door`, its own model): its top hinge pin at rest, in the
+# car's metres (0.5210, -1.8698, -0.6425) from the hinge (PARTS.md), the car's rest tilt and the door's hang built in.
+DEAD_DOOR = (-208.08, 752.33)
+DEAD_DOOR_Z = -0.6425
 
 # Wheels that follow movers (item 8).
 EX_ARM_WHEELS = [(-217.5, round(g[1] - 0.47, 2)) for g in EX_E]
@@ -759,6 +763,8 @@ def dress(A):
     A.deco("tele_winding_drum", -220.2, 755.2, z=-2.2, size=(1.8, 1.8, 0.4), tone=STEEL)
     # The west carriage, still on the rail, with the sheared stub of the arm that broke (0.7 m), greyed.
     A.deco("tele_carriage_stub", -211.2, 753.55, z=CABLE_Z, size=(0.6, 1.0, 0.3), tone=STEEL)
+    # The dead car's back door, hung open by its top hinge: its own piece, so it swings a beat behind the car (a8.py's `lag`).
+    A.deco("gondola_dead_tele_door", DEAD_DOOR[0], DEAD_DOOR[1], z=DEAD_DOOR_Z, size=(1.16, 1.84, 0.07), tone=RED)
     # The grate (skin): open iron grating, 1.6 m, on the express tower's side, carried back to the tower.
     skin("tele_grate", -221.0, -219.4, 746.25, GRATE, tone=IRON, z_back=-2.5)
     # The four express cables (also 8.10, 8.11), from the express tower's arms up west through every car's
