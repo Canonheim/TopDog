@@ -190,3 +190,96 @@ Code (8abf770f, a735502b, afc964eb, ae355204; tests/peak_calls_probe.tscn: chunk
 - **Rakes:** follower how "reach": the bar is re-aimed and stretched from its crank pin to its raft's eye.
 - **The flint knobs:** forja_flint_knob_held (a knob on its own boss of the wall). In game (w9c) it reads as grown, the line is broken and nothing floats once the chockstone goes. Its face read as a lid at r10 (8); see the line below for how it ended.
 - **Already failing, not from this work:** peak_things_probe "wrap: a wrapping mover waiting past its far end is not solid" (0 waiting ticks; untouched code).
+
+## Look-around pass (12-09)
+
+The brief is `docs/peak/playtest/AREA_PASS_1209.md`. a6 has no never-built rows (`NEVER_BUILT_SORTED_1209.md` has no a6
+section, `WIRING_QUEUE_1209.md` no a6 rows; a6's own list was done in `CHANGE_PASS_1205.md`), so this is note 245's
+look-around pass alone. Nothing here changes how a challenge plays. **PAUSED 12-09 on Parker's word (usage at 90%): see
+"Where it stopped".**
+
+### How the frames are made
+
+- **The test:** `tests/peak_a6_look.gd` (+ `.tscn`, COURSE-a3's pattern with a4's stands), through the one-Godot lock with
+  APPDATA pointed at a scratch folder:
+  `--path . --audio-driver Dummy res://tests/peak_a6_look.tscn -- --no-steam --out=DIR [--sets=6.1,6.9z]`.
+  Import first (`--headless --path . --import`) whenever a glb was synced.
+- **The sets (16):** 6.0w and 6.0e (the hall floor's zone, no challenge, stood at by the well and by the banked mouths), 6.1
+  to 6.9 at each challenge's start, and 6.3z, 6.4z, 6.6z, 6.8z, 6.9z: those five challenges' starts lie in the zone before
+  theirs (the game picks the smaller), so they are seen again inside their own zone, the climber pinned mid-route. Six
+  frames a set (close, zoom, four looks), by main.gd's own sums. Exit 139 at the end of a run is the known teardown crash.
+- **The sheet:** `LOOK_1209_SHEET.jpg` here (one row a set: close, zoom, left, right, up, down): the latest frames of each
+  set (r4 for the ten re-shot, the r2 game frames for the six that passed at r1).
+
+### What the LOOK_SWEEP candidates were
+
+- **Void clump 1963 cells round (-205.6, 550.3):** sky outside the mountain's east face, past st's scree: by design.
+- **Void clump 216 round (-218.6, 603.6):** above El Balcon, a7's (no a6 camera reaches it).
+- **`back2` long edge at (-236, 578):** the z -6 card's strip x -236..-230 east of the east wall and its corner over the crack
+  (the r1 "maroon box"): now covered by forja_body_rock and a7's new rock.
+- **`back3` edge at (-236, 464):** under the floor: now covered by forja_body_rock.
+- **The two `#99B6C8` cards round (-243, 570):** the slit of sky in the far wall: by design, they read as sky.
+
+### What was done
+
+| Commit | What |
+|---|---|
+| a3f694be (in the a8 thread's commit: the index was shared) | `forja_body_rock` landed, r1 8.5: NEW, the mountain's own rock cut through round the forge, an L under the hall floor and up the east side between the east wall and st's scree (frames r1 showed the flat tan body card and the z -6 card there) |
+| 135d4846 | `tests/peak_a6_look`; forja_body_rock wired (a6_dress, beside forja_flue_back_west) |
+| 9811bb4a | look r1's course fixes: the floor's kerb OUT (its fourteen equal lengths read as a ruled row of stamps at the zoom-out); forja_body_rock 0.6 m west into st's well wall (a chip of the body card at (-290.8, 474)) and z -2.42 (ZFIGHT 0) |
+| 52c813a8, ace1e50d | `forja_pillar` re-landed r3 8.5, then r4 8.5: the display-case box gone (slab ends their own leaning planes, the foot dropped into forja_pillar_root, ends over 1.8 m in tilted plates); the drawing differs from the solid only at the foot (to 553.21) and the west face set in over the sky slit, neither on a route |
+| b6793a63 | `forja_crack_east` re-landed r2 8.5: the ruled box under the doorstep broken (stepped slab ends, top corner worn back); 7.0 m wide now |
+| a4cffd24 | `forja_crack_back_wall` re-landed r2 8.5: the gap's wall under the chockstone (the r1 "flat dark slot") as the crack's wet basalt; 23.85 m tall now |
+| f1cd9952 | `forja_east_wall` re-landed r2 8.5: its top under crack_east slanted and stepped in the crack's slabs, the outer arris broken over forja_body_rock, a step darker; 3.68 m wide now |
+
+The Director routed one seam to the a7 remake: a7's `riscos_face_high` stood in front of a6's back rock (8174cd1b moved its
+foot out of a6's view, to y 589.4..591.2).
+
+### Where it stands (REVIEW_LOG "a6 look r1", "a6 look r2")
+
+| Set | r1 (frames r2) | r2 (frames r4) |
+|---|---|---|
+| 6.0w the floor by the well | 8 | **9** |
+| 6.0e the floor by the mouths | 8 | **9** |
+| 6.1 Primer Vapor | 8.5 | **9** |
+| 6.2 Piedra Caliente | 8 | **9** |
+| 6.3 Géiseres Gemelos | 8.5 | **9** |
+| 6.3z | **9** | (not re-shot) |
+| 6.4 El Fuelle | **9** | (not re-shot) |
+| 6.4z | **9** | (not re-shot) |
+| 6.5 Escoria | **9** | (not re-shot) |
+| 6.6 La Fragua | **9** | (not re-shot) |
+| 6.6z | **9** | (not re-shot) |
+| 6.7 Tiro de Chimenea | 8.5 | **9** |
+| 6.8 El Último Aliento | 8 | 8.5 (forja_pillar's east face a blank slate board: answered by ace1e50d, not yet re-shot) |
+| 6.8z | 7.5 | 8.5 (the same; a7's riscos_face_high over the flue's back rock, answered by 8174cd1b, not yet re-shot) |
+| 6.9 La Luz | 7 | 8 (forja_east_wall's level top: answered by f1cd9952, not re-shot; the pale wedge through the crack roof's split: a7's `riscos_face_low` cliff, still open in the a7 remake) |
+| 6.9z | 7 | 8 (the same two) |
+
+### Where it stopped (12-09, Parker's pause) and what is next
+
+1. Import (`gdl.sh 900 --headless --path . --import`: the a7 remake's skins landed too, 7a75ffde), then re-shoot
+   `--sets=6.8,6.8z,6.9,6.9z`, then a fresh scene review (round r3, brief in the thread's scratchpad `a6look\REVIEW_BRIEF.md`;
+   rebuild it from this page if the scratchpad is gone: CHIMENEA_REVIEWER.md + FORJA_RULES + AREA_PASS's law, owners named).
+   Confirm: forja_pillar r4's east plates (and its maker's touch (b): one plate under step 2's cap may jut west as a plain board
+   at 6.9 close, x 733-758, y 318-370); forja_east_wall's top at 566 (its maker expected a faint 4-5 luma step, likely
+   prediction); a7's face_high out of the flue's back rock.
+2. **Open, a6's (model):** `forja_body_rock`'s tip pokes in front of forja_crack_east's set-back slab 2 (front about z 0.85-0.92
+   against the slab's 0.47-0.6, x -233.9..-232.6, y 565..569.7): a flat grey strip about 1.3 m wide above the east wall's
+   top-east corner at 6.9 / 6.9z, found by the east wall's maker. A touch for forja_body_rock's maker (the tip's front behind
+   z 0.4 there), or cut its tip below 565.
+3. **Held by a7:** 6.9's look-up and 6.9z: the pale wedge through forja_crack_roof's split over forja_roof_split is a7's
+   `riscos_face_low` cliff showing through the fissure (the a7 remake's next item). Re-shoot 6.9 and 6.9z when it lands.
+4. **Not re-checked since r1:** 6.3z, 6.4, 6.4z, 6.5, 6.6, 6.6z (PASS 9 at r1; nothing that changed since shows in them).
+5. **The checks still owed (step 5 of the brief):** lint after the last .gd edit passed (`LINT 422 scripts, 0 failed`, before
+   the course edits, which are Python only); the sweeps at generation are ZFIGHT 0, FLOAT 0, SEAM 0 (SKIN 9: the re-landed
+   skins are drawn wider than their solids by design: pillar, crack_east, and the crack steps / flint knobs as before); the
+   peak batteries `--peak --peakrules` were not run (nothing held moved: only decos and skins' looks changed).
+6. **Other areas' holders seen from a6's looks (routed, not a6's):** st: the well's timber cards in ruled plank rows, a pale
+   slit beside the waterfall, a yellow light leak, the striped dark cards west of the well (x < -306), and the scree slab on
+   the mountain's east face drawn as ruled brown planks. a7: its remake's rock above and outside the crack.
+7. **Touches (not holders):** the papel picado has one green flag (6.6, 6.7; FORJA_RULES allows nothing green but the three
+   tufts); the high wall above the corbel table and the hammer pier's face are broad plain fields at the looks; the east
+   corner pier is small brick-like stones; a downpipe stub ends in a U (6.0w right).
+8. **PARTS.md lines** for forja_body_rock (new), forja_pillar, forja_crack_east, forja_crack_back_wall and forja_east_wall
+   went to the Director in the thread's report.
