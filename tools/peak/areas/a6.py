@@ -269,20 +269,21 @@ A.solid([(-241.5, 546.0), (-241.0, 546.0), (-241.0, 548.4), (-241.5, 548.4)], "w
 # stand (2.4 m and nothing): on top, to the ring over the band; a step off, to the staging ring. A fresh stick in 6 s.)
 # THE HEAP (note 266, Parker 12-05: "this is not a pile of dynamite, this is a line. make it a pile"): the three sticks
 # in a row are one heap in the middle spot, one hold: a foot or a hand on any of it lights it, one fuse, one blast from
-# its middle, the whole heap back in 6 s. Its outline is a low heap 1.2 m wide, 0.6 m in all, set 0.19 m down into L6
-# (0.41 m showing) so that its middle, where the game draws its stick and the blast comes from (_hold_middle: the
-# outline's box), is where the middle stick lay (535.71): the stick on the floor, never floating.
+# its middle, the whole heap back in 6 s. Its outline is a low heap 1.2 m wide and 0.6 m tall standing on L6 (535.6).
+# It wears `forja_dynamite_pile` (the hold's "model"; "foot": the model's origin, the middle of its foot, on the
+# outline's lowest point, the floor: peak_things _build_dynamite). Until the pile lands the game falls back to the one
+# stick, drawn at the outline's middle (535.9), 0.19 m over the floor for now.
 # Its throw is 11 m/s at its middle, not the sticks' 8 (12-08, measured in the game, a climber standing still): one stick
 # under you threw you only to 543.4 (your middle), and the ring over the band was reached only by standing across two
-# sticks, which both blew. The heap at 8 threw you to 543.1. At 11: standing on top, your middle to 546.9 and your
-# hand to 547.6, the ring over the band (547.3); stepped off 0.5 m east of it (1.1 m from its middle, not gripping the
-# floor), your middle to 541.4 and your hand to 542.1, the staging ring (541.6). (Feet gripping the floor hold you down.)
-# THE MODEL GOES HERE: `forja_dynamite_pile` (a maker is making it): until the game can wear it on this hold, the hold
-# shows the one stick (`forja_dynamite_stick`, peak_things _build_dynamite) at its middle.
-HEAP = (-238.7, 535.71)
+# sticks, which both blew. The heap at 8 threw you to 543.1. At 11 (the outline then 0.19 m lower): standing on top,
+# your middle to 546.9 and your hand to 547.6, the ring over the band (547.3); stepped off 0.5 m east of it (1.1 m from
+# its middle, not gripping the floor), your middle to 541.4 and your hand to 542.1, the staging ring (541.6). (Feet
+# gripping the floor hold you down.)
+HEAP = (-238.7, 535.6)  # (the middle of its foot, on L6)
 A.solid([(HEAP[0] + dx, round(HEAP[1] + dy, 3)) for dx, dy in
-         ((-0.6, -0.3), (0.6, -0.3), (0.6, -0.08), (0.45, 0.12), (0.15, 0.27), (0.0, 0.3), (-0.3, 0.22), (-0.55, 0.02), (-0.6, -0.08))],
-        "iron", hold={"type": "dynamite", "fuse": 1.5, "respawn": 6.0, "power": 11.0, "reach": 2.4, "lift": True, "ko": False})
+         ((-0.6, 0.0), (0.6, 0.0), (0.6, 0.22), (0.45, 0.42), (0.15, 0.57), (0.0, 0.6), (-0.3, 0.52), (-0.55, 0.32), (-0.6, 0.22))],
+        "iron", hold={"type": "dynamite", "fuse": 1.5, "respawn": 6.0, "power": 11.0, "reach": 2.4, "lift": True, "ko": False,
+                      "model": "forja_dynamite_pile", "foot": True})
 GUST67 = a6_dress.GUST67  # (the cross-gust's clock: the wind, the flap and the vent's slats all keep it)
 A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust=dict(GUST67))
 # THE FLAP IN THE PLAY PLANE (note 268, Parker 12-05: "move this flap to the playspace and make it so it opens when the
@@ -309,7 +310,7 @@ for x, y in T_RINGS:
 A.ledge(-245.8, -241.0, 549.0, "rock", t=0.6, skin="forja_basalt_shelf")  # L7
 _r = [E_RINGS[0], E_RINGS[1]] + T_RINGS + [(-241.0, 549.0)]
 A.challenge("6.7", "Tiro de Chimenea", (-241.9, 535.6), 3, "A",
-            moves=[["blast", [HEAP[0], round(HEAP[1] + 0.3, 2)], list(_r[1])],
+            moves=[["blast", [HEAP[0], round(HEAP[1] + 0.6, 2)], list(_r[1])],
                    ["reach", list(_r[1]), list(_r[2])], ["reach", list(_r[2]), list(_r[3])],
                    ["reach", list(_r[3]), list(_r[4])]])  # (a blast: thrown up off the dynamite heap, 12-02; one heap, note 266)
 A.cam((-246, 534, -234, 552), half_h=8.5, bias=(-1.5, 0.0))
@@ -444,24 +445,6 @@ A.light(a6_dress.DAYLIGHT_COLUMN[0], a6_dress.DAYLIGHT_COLUMN[1], color="#E6E8F0
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
 # the body's grey-tan, or the sky.
 A.card([(-303, 464), (-236, 464), (-236, 577), (-303, 577)], z=-11.6, tone="back3", edge=False)
-
-# (peaklib's check doesn't know the engine's "flap" motion yet (peak_things, note 268): it is shown the flap as a swing for
-# its checks and saved as what it is. The Director's to add "flap" to check()'s list; then this goes.)
-_check = A.check
-
-
-def _check_with_flap():
-    flaps = [m for m in A.movers if m["motion"]["type"] == "flap"]
-    for m in flaps:
-        m["motion"]["type"] = "swing"
-    try:
-        return _check()
-    finally:
-        for m in flaps:
-            m["motion"]["type"] = "flap"
-
-
-A.check = _check_with_flap
 
 if __name__ == "__main__":
     A.save()
