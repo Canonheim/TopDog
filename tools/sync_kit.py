@@ -6,8 +6,10 @@ rewritten to ../../palette/house_atlas.png, which resolves to the game's one atl
 (res://palette/house_atlas.png) and lets CelPass bind the shared sheet and masks.
 
 Run: python tools/sync_kit.py   (from the repo root; prints what it copied)
+     python tools/sync_kit.py STEM [STEM ...]   (only those models: e.g. gondola_dead_tele gondola_dead_tele_door)
 """
 import glob
+import sys
 import json
 import os
 import struct
@@ -38,7 +40,14 @@ def patch(src, dst):
 
 if __name__ == "__main__":
     os.makedirs(DEST, exist_ok=True)
-    for f in sorted(glob.glob(os.path.join(KIT, "*.glb"))):
+    stems = [a[:-4] if a.endswith(".glb") else a for a in sys.argv[1:]]
+    files = sorted(glob.glob(os.path.join(KIT, "*.glb")))
+    if stems:
+        missing = [s for s in stems if not os.path.exists(os.path.join(KIT, s + ".glb"))]
+        if missing:
+            sys.exit("no such model in the kit: " + ", ".join(missing))
+        files = [os.path.join(KIT, s + ".glb") for s in stems]
+    for f in files:
         name = os.path.basename(f)
         changed = patch(f, os.path.join(DEST, name))
         print(("copied  " if changed else "same    ") + name)
