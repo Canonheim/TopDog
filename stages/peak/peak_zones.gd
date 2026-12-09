@@ -21,6 +21,7 @@ var strikes: Array = []
 var darks: Array = []
 var finishes: Array = []
 var jets: Array = []
+var sounds: Array = []  # sound zones (E7): loops and one-shots placed by an area, near, on entering, now and then
 var gated_fx: Array = []  # [particles, effect def]: effects that wait on a mover ("while", note 227)  # timed jets of steam or sparks from a nozzle (note 262)
 var hold_zones: Array = []   # while the climber is in one, a named timed mover's timer waits (note 279)
 var cross_zones: Array = []  # entering one sends named movers home, with a slam (note 279)
@@ -146,6 +147,13 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				row["next"] = 0.0
 				row["was_on"] = false
 				jets.append(row)
+			"sound":
+				row["armed"] = true
+				row["was_in"] = false
+				row["n"] = null  # (an "every" sound starts counting at its first tick: none is played as the course is built)
+				if str(z.get("mode", "loop")) == "loop":
+					row["p3"] = peak.audio.emitter(str(z.name), Peak.v2(z.get("at", [0.0, 0.0])), float(z.get("db", -6.0)), float(z.get("reach", 30.0)))
+				sounds.append(row)
 			"cross":
 				row["in"] = false
 				cross_zones.append(row)
@@ -291,6 +299,7 @@ func tick(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 3.5)
 	var c := peak.player
 	_tick_jets(delta)
+	_tick_sounds()
 	for g: Array in gated_fx:
 		if is_instance_valid(g[0]):
 			(g[0] as CPUParticles3D).emitting = _zone_on(g[1])
@@ -779,6 +788,79 @@ func _tick_jets(delta: float) -> void:
 				row.next = 0.7
 			else:
 				row.next = 0.2
+
+
+## A SOUND ZONE (E7, the never-built rows of 12-09: the frogs' croaks, a4.3's rush in the lift's column, a8's hum under
+## the grating and before a car comes, a10.5's kites' rattle). `name` (a file of audio/sfx/peak, its variants picked
+## at random), `db`, `pitch`, and a `mode`:
+##   loop   always sounding at `at`, heard within `reach` m; silent while its `while` is off (as an effect's) and while
+##          its area is far. `mover`: with `ride`, it is carried at `off` [dx, dy] from that mover; with `swell` [from,
+##          to], it comes up from silence (and its pitch a little) as the path mover's share of its road goes from
+##          `from` to `to` (a car coming: [0.6, 0.9]; a car going: [0.4, 0.1]).
+##   near   once as the climber comes within `r` m of `at` (again after they have gone 1.5 r away).
+##   enter  once as the climber's middle comes into `rect`.
+##   every  every `per` s, `ph` s into it, while the climber is within `reach` m (and its `while` is on).
+const SOUND_GLIDE := 0.15  # a loop's loudness glides this share of the way each tick (never a jump)
+
+
+func _tick_sounds() -> void:
+	var c := peak.player
+	var have := c != null and c.state == Climber.State.LIVE
+	var me := peak.player_at() if have else Vector2.INF
+	var com := peak.local_of(c.centre_of_mass()) if have else Vector2.INF
+	for row in sounds:
+		var z: Dictionary = row.def
+		var near_area := bool(peak._area_active.get(row.area, true))
+		var at := Peak.v2(z.get("at", [0.0, 0.0]))
+		var db := float(z.get("db", -6.0))
+		var pitch := float(z.get("pitch", 1.0))
+		match str(z.get("mode", "loop")):
+			"loop":
+				var p3: AudioStreamPlayer3D = row.get("p3")
+				if p3 == null:
+					continue
+				var on := near_area and _zone_on(z)
+				if z.has("mover"):
+					var mv: Dictionary = peak.things.movers.get(str(z.mover), {})
+					if not mv.is_empty():
+						if bool(z.get("ride", false)):
+							var q := peak.things._mover_at(mv) + Peak.v2(z.get("off", [0.0, 0.0]))
+							p3.position = Vector3(q.x, q.y, 0.0)
+						if z.has("swell"):
+							var sw: Array = z.swell
+							var k := clampf(inverse_lerp(float(sw[0]), float(sw[1]), peak.things.mover_share(str(z.mover))), 0.0, 1.0)
+							db += lerpf(-30.0, 0.0, k)
+							pitch *= lerpf(0.85, 1.1, k)
+							on = on and k > 0.0
+				p3.volume_db = lerpf(p3.volume_db, db + 4.0 if on else -80.0, SOUND_GLIDE)
+				p3.pitch_scale = maxf(0.05, pitch)
+			"near":
+				if not have or not near_area:
+					continue
+				var d := me.distance_to(at)
+				var r := float(z.get("r", 8.0))
+				if bool(row.armed) and d < r:
+					row.armed = false
+					peak.audio.play(str(z.name), at, db, pitch)
+				elif d > r * 1.5:
+					row.armed = true
+			"enter":
+				if not have or not z.has("rect"):
+					continue
+				var inside := Peak.rect_has(z.rect, com)
+				if inside and not bool(row.was_in):
+					peak.audio.play(str(z.name), at if z.has("at") else com, db, pitch)
+				row.was_in = inside
+			"every":
+				var per := maxf(0.2, float(z.get("per", 8.0)))
+				var n := int(floor((peak.clock - float(z.get("ph", 0.0))) / per))
+				if row.n == null:
+					row.n = n
+				if n == int(row.n):
+					continue
+				row.n = n
+				if have and near_area and _zone_on(z) and me.distance_to(at) < float(z.get("reach", 30.0)):
+					peak.audio.play(str(z.name), at, db, pitch)
 
 
 ## THE SUMMIT'S WAY OUT (note 279): a "hold" zone keeps the timed mover `mover` from running out while the climber

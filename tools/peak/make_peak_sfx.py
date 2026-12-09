@@ -1649,6 +1649,44 @@ def land_thud_big(rng, v):
     return np.tanh(1.2 * y)
 
 
+def frog_croak(rng, v):
+    """THE FROGS' CROAK (E7, 12-09: a4.0 "the frog's croak now and then", a5.0 near, a10.0 when you land). A cartoon
+    croak: a buzzy pulse train (the throat's clicks, 90 to 120 a second, bending up a little) trilled at about 22 Hz,
+    through a frog's formants, in two syllables (01 'rrr-ibbit'), one long (02) or three short (03). Dry, close."""
+    sylls = [[(0.0, 0.16, 92.0), (0.21, 0.11, 118.0)], [(0.0, 0.34, 86.0)], [(0.0, 0.09, 104.0), (0.13, 0.09, 110.0), (0.26, 0.12, 98.0)]][v]
+    dur = sylls[-1][0] + sylls[-1][1] + 0.08
+    n = nsamp(dur)
+    t = tvec(n)
+    y = np.zeros(n)
+    for at, ln, f0 in sylls:
+        u = np.clip((t - at) / ln, 0.0, 1.0)
+        on = ((t >= at) & (t < at + ln)).astype(float)
+        f = f0 * (1.0 + 0.12 * u) * (1.0 + 0.015 * noise(n, rng, hi=40.0))
+        buzz = tone(phase(f), [1.0 / (k + 1) ** 0.7 for k in range(24)])
+        trill = 0.55 + 0.45 * np.sin(phase(22.0 + 3.0 * u))
+        env = on * np.sin(np.pi * u) ** 0.6
+        y += buzz * trill * env
+    y = resonate(y, [(480, 4, 1.0), (1150, 5, 0.7), (2400, 6, 0.25)], dry=0.1)
+    y = unit(y) + 0.05 * noise(n, rng, lo=900, hi=3500) * np.exp(-t / 0.05)
+    return np.tanh(1.6 * y)
+
+
+def tin_boom(rng, v):
+    """THE TIN UNDERFOOT (E7, 12-09: a8.1 "a dull boom from the tin underfoot"). A foot on a roof of sheet tin: a soft
+    low thump, the sheet's inharmonic modes wobbling as it flexes (a thunder sheet's warble), a slap, dying in about
+    half a second, the higher modes first. 02 is a lighter step."""
+    n = nsamp([0.9, 0.7][v])
+    t = tvec(n)
+    k = [1.0, 0.8][v]
+    y = [0.9, 0.6][v] * thump(n, 140.0, 62.0, 0.02, 0.12)
+    wob = 1.0 + 0.025 * np.sin(phase(7.0 + 2.0 * v, n)) * np.exp(-t / 0.3)
+    for f0, a, d in [(118, 1.0, 0.55), (187, 0.8, 0.42), (263, 0.6, 0.34), (371, 0.45, 0.26), (529, 0.3, 0.18), (742, 0.18, 0.12), (1031, 0.1, 0.08)]:
+        y += k * a * 0.5 * np.sin(phase(f0 * [1.0, 1.12][v] * wob) + rng.uniform(0, TAU)) * np.exp(-6.908 * t / d)
+    y *= np.clip(t / 0.0015, 0, 1)
+    y += 0.8 * burst(n, rng, 200, 2200, 0.012)
+    return reverb(np.tanh(1.4 * y), rng, 0.5, 0.15, hi=3000)
+
+
 def new_best_chime(rng):
     n = nsamp(0.6)
     y = np.zeros(n)
@@ -1757,6 +1795,8 @@ add_n("summit_bell", 3, "eleven bronze-bell partials in beating pairs on D3 with
 add_n("bounce_rope", 2, "Karplus-Strong string (E2, A2), dulled, bent down onto its note with a wobble, over a thwap", bounce_rope)
 add_n("knock_out_bonk", 2, "a short sine that drops onto its note, a hollow two-mode click, a low thump", knock_out_bonk)
 add_n("land_thud_big", 2, "a 58 Hz thump, a slap of low noise, a breath of dust", land_thud_big)
+add_n("frog_croak", 3, "a buzzy pulse train (86 to 120 Hz, bending up) trilled at 22 Hz through formants 480/1150/2400 Hz: two syllables, one long, three short", frog_croak)
+add_n("tin_boom", 2, "a low thump, seven inharmonic sheet modes (118 Hz up) warbling as the sheet flexes, a slap, a short room; 02 lighter", tin_boom)
 add("new_best_chime", "shot", "two FM bell notes, A5 then D6, the index falling so each starts bright", new_best_chime)
 
 TAILS = {"wind_warn": 0.012, "geyser_warn": 0.02, "lightning_hum": 0.012}

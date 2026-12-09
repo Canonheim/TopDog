@@ -1134,6 +1134,43 @@ class Area:
         self.zones.append(j)
         return j
 
+    def sound(self, name, at=None, mode="loop", db=-6.0, pitch=1.0, r=8.0, rect=None, per=8.0, ph=0.0, reach=30.0,
+              mover=None, ride=False, off=(0.0, 0.0), swell=None, gate=None):
+        """A SOUND ZONE (E7, 12-09): `name` from audio/sfx/peak (frog_croak, tin_boom, steam_loop, gondola_hum_loop,
+        flag_flutter_loop ...), at `at`. mode: "loop" always sounding (heard within `reach` m); "near" once as the
+        climber comes within `r` m; "enter" once as the climber's middle comes into `rect`; "every" once every `per`
+        s from `ph` while the climber is within `reach`. gate: {"mover": id, "home": bool}, it sounds only then (a
+        loop falls silent, an "every" skips). A loop may follow a mover: ride=True carries it at `off` from the mover;
+        swell=(from, to) brings it up from silence as the path mover's share of its road goes from `from` to `to`.
+        E.g. A.sound("frog_croak", (x, y), "every", per=9.0, db=-10.0); A.sound("steam_loop", (x, y), db=-14.0,
+        gate={"mover": "spore_button", "home": False})."""
+        z = {"type": "sound", "name": name, "mode": mode, "db": _f(db), "pitch": _f(pitch)}
+        if at is not None:
+            z["at"] = _pt(at)
+        if mode == "near":
+            z["r"] = _f(r)
+        if mode == "enter":
+            assert rect is not None, "an enter sound needs its rect"
+            z["rect"] = self._rect(rect)
+        if mode == "every":
+            z["per"] = _f(per)
+            z["ph"] = _f(ph)
+        if mode in ("loop", "every"):
+            z["reach"] = _f(reach)
+        if mover:
+            z["mover"] = mover
+            if ride:
+                z["ride"] = True
+                z["off"] = _pt(off)
+            if swell:
+                z["swell"] = [_f(swell[0]), _f(swell[1])]
+        if gate:
+            z["while"] = gate
+        assert mode in ("loop", "near", "enter", "every"), mode
+        assert mode == "enter" or at is not None or (mover and ride), "a sound needs its place"
+        self.zones.append(z)
+        return z
+
     def statue(self, x, y, pose="reach", rot=0.0, flip=False, tone="bone", z=None):
         """One of the ones who tried: a frozen climber, solid and grippable. (x, y) is its
         pelvis. pose: stand | reach | hang | sit | slump | star | cling | fall | bridge.

@@ -196,11 +196,12 @@ func play(name: String, at := Vector2.INF, db := 0.0, pitch := 1.0) -> void:
 	p3.play()
 
 
-## A looping sound standing in the world (a waterfall, a wheel).
-func emitter(name: String, at: Vector2, db := 0.0, reach := 40.0) -> void:
+## A looping sound standing in the world (a waterfall, a wheel). It is handed back, so its owner may move it and set its
+## loudness (a sound zone's loop, E7: gated by a mover, riding one, swelling with one).
+func emitter(name: String, at: Vector2, db := 0.0, reach := 40.0) -> AudioStreamPlayer3D:
 	var s := _looped(SFX_DIR + name + ".wav")
 	if s == null:
-		return
+		return null
 	var p3 := AudioStreamPlayer3D.new()
 	p3.stream = s
 	p3.bus = "Effects"
@@ -212,6 +213,7 @@ func emitter(name: String, at: Vector2, db := 0.0, reach := 40.0) -> void:
 	_emitters.append([p3, db])
 	if _on:
 		p3.play()
+	return p3
 
 
 ## THE LOOP OF A HELD THING (playtest three, note 172, Parker 11-28, of 2.9's hot joints: "this should make a
