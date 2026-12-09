@@ -726,19 +726,10 @@ for i, (x, L) in enumerate(CH):
 # (r 3.05) and the nest's lip (r 3.5), just in front of the bowl (its face -3.1 .. -3.4 there), into the gap behind the
 # geode (its drip off the bottom lip is above). `quiet`: a trickle, not a fall: no waterfall roar (the engine, 12-09).
 A.effect("waterfall", (-423.85, 209.0, -423.55, 211.4), x=-423.7, width=0.2, z=-3.0, through=True, mist=False, quiet=True)
-# 3.6: THE PRISM'S RAINBOW (Parker 12-05, PLAYTEST_NOTES line 438: "Keep the Prism's rainbow"). The Prism is gone
-# (note 184); the bright cluster over R5 beside the leaves throws it now: a fan of the seven colours east from the
-# cluster, low across the flat near slab behind the lower leaves and under the crack's rib (its face -2.76 .. -2.94 all
-# through the fan: measured off the agujas wall's glb; the rib, -1.65 .. -2.24, stands in front of its upper edge), red
-# lowest, violet highest. Dim, still and matte: every band about luma 94 in the file, under the wall's lit lip and well
-# under the leaves' frost, so the holds still pop. It starts 1.2 m out from the cluster (nothing painted narrows to a
-# point) and ends 6 m out, west of the deep bay at x -375.
-RAINBOW = ["#904657", "#7A5545", "#675F43", "#486A5A", "#44628D", "#5556A2", "#6D4C95"]  # red .. violet
-_AP, _R0, _R1 = (-383.0, 224.8), 1.2, 6.0
-for b, tone in enumerate(RAINBOW):
-    a0, a1 = -10.0 + 5.0 * b, -5.0 + 5.0 * b
-    arc = lambda r, a: (round(_AP[0] + r * math.cos(math.radians(a)), 3), round(_AP[1] + r * math.sin(math.radians(a)), 3))
-    A.card([arc(_R0, a0), arc(_R1, a0), arc(_R1, (a0 + a1) / 2), arc(_R1, a1), arc(_R0, a1)], z=-2.69, tone=tone, edge=False)
+# 3.6: THE PRISM'S RAINBOW (Parker 12-05, PLAYTEST_NOTES line 438: "Keep the Prism's rainbow"): painted into
+# `gruta_agujas_back_wall`'s own plates (the maker's touch, 12-09), flush, under the cracks, fanned east from the bright
+# cluster over R5 behind the lower leaves, rose lowest, violet highest. (Seven cards in front of the wall were tried first:
+# any depth step over a centimetre is inked, so they read as a sticker: the scene review's r1.)
 # Coming up out of the hole (note 179, Parker 11-28: "this room steals your camera controls terribly. Fix this."):
 # its lean was 7 m east and 5 up, framing you in the screen's bottom-left corner under the HUD, looking at bare
 # rock, and stepping out into the hall's zone swung the view 9 m back west. Now it leans a little up and east
@@ -760,7 +751,7 @@ A.light(a3_dress.GARDEN_LIGHT[0], a3_dress.GARDEN_LIGHT[1], color="#8FE07A", rng
 # (st.py BODY_WINDOWS); behind the far wall a backstop in this biome's darkest tone, so no gap shows
 # the body's grey-tan, or the sky. (West to -495, 11-29: seen past the west wall's skin, in perspective from the hole's camera,
 # the body card showed as a grey strip at the screen's left edge, note 179's frame; st's window widened with it.)
-A.card([(-495, 162), (-300, 162), (-300, 290), (-495, 290)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29)
+A.card([(-525, 162), (-300, 162), (-300, 300), (-525, 300)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29; to -525 and 300 for the look-around, 12-09: past gruta_roof_mass's ends)
 
 if __name__ == "__main__":
     A.save()

@@ -268,6 +268,14 @@ def dress(A):
         """A clear face on the back wall's deeper planes that gives the climber back to himself."""
         size = (4.0, 7.0, 0.1) if stem == "mirror_facet" else (5.0, 5.5, 0.1)
         A.deco(stem, x, y, z=MIRROR_Z, rot=rot, scale=scale, size=size, tone="accent")
+        if stem == "gruta_mirror_wide":
+            # (note 245, the area pass of 12-09: a3.py drops the wide mirror faces, and the back walls' deep zones made
+            # for them stood empty, square near-black niches the zoom and the looks find. A bay is where a giant
+            # stands (GRUTA_ROCK_RULES 5): two small giants stand in each, on its sill, their tips inside it.)
+            A.deco("gruta_giant", round(x - 0.9 * scale, 2), round(y - 0.9 * scale, 2), z=-4.2, rot=rot + 5.0,
+                   scale=round(0.2 * scale, 3), size=(6.0, 30.0, 4.5), tone="back")
+            A.deco("gruta_giant", round(x + 1.4 * scale, 2), round(y - 0.9 * scale, 2), z=-4.3, rot=rot - 7.0,
+                   scale=round(0.13 * scale, 3), size=(6.0, 30.0, 4.5), tone="back")
 
     def giant(x, y, scale=1.0, rot=0.0, z=GIANT_Z):
         """A far crystal bigger than a house, dim and blue, standing on the floor or La Rampa."""
@@ -321,6 +329,17 @@ def dress(A):
     # in 32 tilted slabs, a band by the room's foot carrying the west wall's planes across the join (its east face 0.2 mm
     # off the wall's side), a foot in front of a2's dam roof down to 172.95, west of the roof down to 152; back to z -11.5.
     A.deco("gruta_west_mass", -470.5, 152.0, z=-5.1175, size=(17.0, 53.95, 12.86), tone="back2")  # (1.5 cm forward, 11-30: its front and aguas_presa_lake's both stood at z 1.09, 0.06 m2 overlapping: the SEAM sweep)
+    # THE ROCK OUTSIDE THE HALL (note 245, the area pass of 12-09): with the zoom held and the stick pushed, the camera
+    # sees past the roof, past the west end and under La Rampa, where nothing stood but the far wall's plain top and the
+    # backstop card. The cave's dark-glass rock carries on there, in the west mass's language:
+    # - over the roof and west of the west mass (x -515 .. -310, up to 298.7), its foot hanging 0.7 to 1.5 m in ragged
+    #   runs over the roof skins' plain faces, 2 cm in front of them, above their lips (the Director's call for the maker);
+    #   flush with the west mass where they meet. Fitted to the west mass's and the roof skins' places: if they move,
+    #   the maker's context.py / wm_edge.py are run again.
+    # - under La Rampa (x -410.3 .. -309.2, from a2's brick top at 176 up under the slab), and behind the play space La
+    #   Rampa carried back, its top exactly the slope's line: the giants, the column and the spire stand on it now.
+    A.deco("gruta_roof_mass", -412.5001, 152.0, z=-5.1075, size=(205.0, 146.74, 12.87), tone="back2")
+    A.deco("gruta_rampa_mass", -359.7639, 176.0, z=-5.1075, size=(101.07, 63.05, 13.10), tone="back2")
     # The floor and La Rampa carried back from the play space to the bays, the giants standing on
     # them. The floor's back half of the hole cut out where a2's shaft lining stands (x -456 ..
     # -449, to z -2.45); La Rampa's face scored like its skin, a drift of chips along its foot.
