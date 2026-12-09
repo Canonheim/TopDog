@@ -673,12 +673,17 @@ class Area:
             z["back"] = _f(back)
         self.zones.append(z)
 
-    def wind(self, rect, accel, gust=None, look="wind"):
+    def wind(self, rect, accel, gust=None, look="wind", ropes=None):
         """A push on climbers in rect: accel (ax, ay) m/s2 (gravity is 2.79: ay above that
-        lifts). gust: {"on": s, "off": s, "phase": s, "warn": s} or None for steady."""
+        lifts). gust: {"on": s, "off": s, "phase": s, "warn": s} or None for steady.
+        look="flags" (E4, 12-09): no lines and no push at all: only its poles' streamers and the decos following it
+        (follow how="wind") show it. ropes (E12): a share of its push on the banner ropes in its box, rising through
+        its warning, so papers lift before the gust (a10: ropes=0.6)."""
         z = {"type": "wind", "rect": self._rect(rect), "accel": _pt(accel), "look": look}
         if gust:
             z["gust"] = gust
+        if ropes:
+            z["ropes"] = _f(ropes)
         self.zones.append(z)
 
     def geyser(self, x, y, w, height, speed, period, on=1.0, phase=0.0, warn=1.0, mouth=None):

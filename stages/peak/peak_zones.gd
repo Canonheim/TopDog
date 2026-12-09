@@ -300,6 +300,7 @@ func tick(delta: float) -> void:
 	var c := peak.player
 	_tick_jets(delta)
 	_tick_sounds()
+	_tick_wind_ropes()
 	for g: Array in gated_fx:
 		if is_instance_valid(g[0]):
 			(g[0] as CPUParticles3D).emitting = _zone_on(g[1])
@@ -1267,6 +1268,42 @@ func _tick_wind(c: Climber) -> void:
 		var acc := Peak.v2(z.accel) * k
 		for b: RigidBody3D in c.bodies.values():
 			b.apply_central_force(Vector3(acc.x, acc.y, 0) * b.mass)
+
+
+## THE PAPERS IN THE WIND (E12, a10: "the papers snapping and lifting 0.8 s before a gust"). A wind with `ropes` (a share
+## of its push) pushes the banner ropes hanging in its box: in its warning more and more (to half), through the gust
+## in full, with a flutter across it, so they lift and snap before the climber feels it. Without `ropes`, as before.
+func _tick_wind_ropes() -> void:
+	for row in winds:
+		var z: Dictionary = row.def
+		if not z.has("ropes") or not bool(peak._area_active.get(row.area, true)):
+			continue
+		if not row.has("segs"):
+			var segs: Array = []
+			for r: Dictionary in peak.things.ropes:
+				if str(r.kind) != "banner" or str(r.area) != str(row.area):
+					continue
+				for sg: RigidBody3D in r.segs:
+					if Peak.rect_has(z.rect, Vector2(sg.position.x, sg.position.y), 0.3):
+						segs.append(sg)
+			row["segs"] = segs
+		var k := _gust(z)
+		if _gust_warn(z) and z.has("gust"):
+			var gu: Dictionary = z.gust
+			var cyc := fposmod(peak.clock + float(gu.get("phase", 0.0)), float(gu.get("on", 2.0)) + float(gu.get("off", 3.0)))
+			var into := cyc - (float(gu.get("on", 2.0)) + float(gu.get("off", 3.0)) - float(gu.get("warn", 0.8)))
+			k = maxf(k, 0.5 * clampf(into / maxf(0.05, float(gu.get("warn", 0.8))), 0.0, 1.0))
+		if k <= 0.0:
+			continue
+		var acc := Peak.v2(z.accel) * k * float(z.ropes)
+		var across := Vector2(-acc.y, acc.x).normalized() if acc.length() > 0.01 else Vector2.UP
+		var i := 0
+		for sg: RigidBody3D in row.segs:
+			if not is_instance_valid(sg) or sg.freeze:
+				continue
+			var fl := across * acc.length() * 0.35 * sin(peak.clock * 13.0 + float(i) * 1.3)
+			sg.apply_central_force(Vector3(acc.x + fl.x, acc.y + fl.y, 0.0) * sg.mass)
+			i += 1
 
 
 func _geyser_on(z: Dictionary) -> bool:

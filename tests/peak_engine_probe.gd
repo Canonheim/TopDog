@@ -21,11 +21,20 @@ extends Node
 ##   e19  a rider leaving a funnel has no sideways speed left; the funnel counted one exit.
 ##   e2   a hold with `take` fires once when taken (and again with `every` while held); a solid with `stand` sounds
 ##        once as a foot comes onto it, not again while it stays.
+##   e4   in a gusting wind a "lean" deco leans the wind's way only as it blows, a "sock" droops between gusts, a
+##        "swing" swings; a "flags" wind draws no lines and pushes no one, where a plain one pushes.
+##   e8   a follower with `show` is drawn only while its place is in the window.
+##   e9   a "lag" deco rides its body and turns after it, a beat behind; a body's turn event fires while it turns.
+##   e10  a rig: its head turns toward the climber, its lids blink, its ear twitches, its hoof stamps near him; a part
+##        its model lacks is skipped.
+##   e16  a breakable with `grow` is drawn growing down from its collar for its respawn's last seconds, whole after.
+##   e11  a waterfall with `path` is a ribbon along it, not falling (fall_g 0).
+##   e12  a wind with `ropes` pushes the banner ropes in its box in its gust (and its warning); one without does not.
 var pk: Peak
 var world: Node3D
 var hz := 120.0
 var fails := 0
-const PARTS := ["e3", "e5", "e7", "e13", "e15", "e1", "e6", "e14", "e18", "e19", "e2"]
+const PARTS := ["e3", "e5", "e7", "e13", "e15", "e1", "e6", "e14", "e18", "e19", "e2", "e4", "e8", "e9", "e10", "e16", "e11", "e12"]
 const ClimberScript := preload("res://climber/climber.gd")
 const Drivers := preload("res://climber/drivers.gd")
 var _id := 900
@@ -80,6 +89,13 @@ func climber(feet: Vector2) -> Climber:
 	for l in c.limbs:
 		l.regrip = 99.0
 	return c
+
+
+func a_wind(id: String) -> Dictionary:
+	for row: Dictionary in pk.zones.winds:
+		if str(row.area) == id and (row.def as Dictionary).has("gust") and str(row.def.get("look", "wind")) != "flags":
+			return row
+	return {}
 
 
 func area(id: String) -> Dictionary:
@@ -460,3 +476,255 @@ func _e2() -> void:
 	c.queue_free()
 	pk.player = null
 	verdict("e2", took == 3 and stood == 1)
+
+
+# ---------------------------------------------------------------- E4
+
+func _e4() -> void:
+	var row := a_wind("a7")
+	if row.is_empty():
+		verdict("e4", false, "no gusting wind in a7")
+		return
+	var z: Dictionary = row.def
+	var r: Array = z.rect
+	var mid := Vector2((float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5)
+	var lean := _follower({"how": "wind", "mode": "lean", "amp": 12.0, "zone": [mid.x, mid.y]})
+	var sock := _follower({"how": "wind", "mode": "sock", "amp": 60.0, "zone": [mid.x, mid.y]})
+	var swing := _follower({"how": "wind", "mode": "swing", "amp": 10.0, "zone": [mid.x, mid.y]})
+	var gu: Dictionary = z.gust
+	var cyc := float(gu.get("on", 2.0)) + float(gu.get("off", 3.0))
+	var side := -signf(Peak.v2(z.accel).x)
+	var lean_in := 0.0
+	var lean_out := 99.0
+	var sock_in := 99.0
+	var sock_out := 0.0
+	var swing_most := 0.0
+	for i in int(hz * cyc * 2.0):
+		await step(1)
+		var k := pk.zones._gust(z)
+		var warn := pk.zones._gust_warn(z)
+		if k >= 1.0:
+			lean_in = maxf(lean_in, side * lean.rotation.z)
+			sock_in = minf(sock_in, absf(sock.rotation.z))
+		elif k <= 0.0 and not warn:
+			lean_out = minf(lean_out, absf(lean.rotation.z))
+			sock_out = maxf(sock_out, absf(sock.rotation.z))
+		swing_most = maxf(swing_most, absf(swing.rotation.z))
+	print("PROBE e4  lean %.1f deg in the gust, %.1f out of it; sock %.1f deg in it, %.1f out of it; swing up to %.1f deg" % [
+		rad_to_deg(lean_in), rad_to_deg(lean_out), rad_to_deg(sock_in), rad_to_deg(sock_out), rad_to_deg(swing_most)])
+	var ok := rad_to_deg(lean_in) > 10.0 and rad_to_deg(lean_out) < 0.5 and rad_to_deg(sock_in) < 5.0 and rad_to_deg(sock_out) > 55.0 and rad_to_deg(swing_most) > 5.0
+	for n in [lean, sock, swing]:
+		n.queue_free()
+	pk.things.followers = pk.things.followers.filter(func(f): return not (f[0] in [lean, sock, swing]))
+	# a flags wind pushes no one; a plain wind of the same push does
+	var a0 := area("a0")
+	var drift := []
+	for look in ["flags", "wind"]:
+		var c := climber(Peak.v2(a0.entry) + Vector2(0.0, 40.0))
+		await step(1)
+		var com := pk.local_of(c.centre_of_mass())
+		var wz := {"type": "wind", "rect": [com.x - 5.0, com.y - 30.0, com.x + 5.0, com.y + 5.0], "accel": [8.0, 0.0], "look": look}
+		var fx = pk.zones._wind_fx(a0, wz, pk._roots["a0"])
+		var wrow := {"def": wz, "area": "a0", "fx": fx, "was": false}
+		pk.zones.winds.append(wrow)
+		await step(int(hz * 0.8))
+		drift.append(pk.local_of(c.centre_of_mass()).x - com.x)
+		pk.zones.winds.erase(wrow)
+		if fx != null:
+			(fx as Node).queue_free()
+		c.queue_free()
+		pk.player = null
+		await step(1)
+	print("PROBE e4  a falling climber's drift east in 0.8 s: flags %.2f m, plain wind %.2f m" % [drift[0], drift[1]])
+	ok = ok and absf(float(drift[0])) < 0.15 and float(drift[1]) > 0.5
+	verdict("e4", ok)
+
+
+# ---------------------------------------------------------------- E8
+
+func _e8() -> void:
+	var n := _follower({"how": "slide", "mover": "", "to": [1.0, 0.0], "period": 2.0, "show": [-1.0, -2.0, 0.5, 2.0]}, Vector3(0, 0, -1))
+	var seen_in := 0
+	var seen_out := 0
+	var hid_in := 0
+	for i in int(hz * 2.0):
+		await step(1)
+		var inside := n.position.x <= 0.5
+		if n.visible and not inside:
+			seen_out += 1
+		if n.visible and inside:
+			seen_in += 1
+		if not n.visible and inside and n.position.x < 0.45:
+			hid_in += 1
+	print("PROBE e8  frames seen inside its window %d, outside %d, hidden well inside %d" % [seen_in, seen_out, hid_in])
+	n.queue_free()
+	pk.things.followers = pk.things.followers.filter(func(f): return f[0] != n)
+	verdict("e8", seen_in > 30 and seen_out <= 1 and hid_in == 0)
+
+
+# ---------------------------------------------------------------- E9
+
+func _e9() -> void:
+	var a := area("a0")
+	var root: Node3D = pk._roots["a0"]
+	var box := [[-0.6, -0.4], [0.6, -0.4], [0.6, 0.4], [-0.6, 0.4]]
+	pk.things._build_body(a, {"id": "probe_car", "at": [0.0, -90.0], "shapes": [{"pts": box, "kind": "stone"}], "mass": 20.0,
+		"hinge": [0.0, -88.0], "emit": [{"on": "turn", "over": 10.0, "burst": "flakes", "every": 0.3}]}, root)
+	var b: Dictionary = pk.things.bodies["probe_car"]
+	var rb: RigidBody3D = b.rb
+	var door := _follower({"how": "lag", "body": "probe_car", "lag": 0.3}, Vector3(0.6, -90.0, -0.5))
+	await step(2)
+	var most_gap := 0.0
+	var off_most := 0.0
+	var turned := 0.0
+	for i in int(hz * 2.0):
+		if i < int(hz * 0.4):
+			rb.angular_velocity = Vector3(0, 0, 2.5)  # (swung hard at first, as a gust would)
+		await step(1)
+		turned = maxf(turned, absf(rb.rotation.z))
+		most_gap = maxf(most_gap, absf(angle_difference(rb.rotation.z, door.rotation.z)))
+		var want := Vector2(rb.position.x, rb.position.y) + Vector2(0.6, 0.0).rotated(rb.rotation.z)
+		off_most = maxf(off_most, Vector2(door.position.x, door.position.y).distance_to(want))
+	var e: Dictionary = (b.def.emit as Array)[0]
+	print("PROBE e9  the car swung up to %.1f deg; the door rode it within %.3f m, turning up to %.1f deg behind it; the car's turn event set for %.2f" % [
+		rad_to_deg(turned), off_most, rad_to_deg(most_gap), float(e.get("_next", 0.0))])
+	# (the probe draws before its physics step, so the car has moved one step on since: a few cm at its fastest)
+	var ok := off_most < 0.06 and rad_to_deg(most_gap) > 2.0 and float(e.get("_next", 0.0)) > 0.0
+	door.queue_free()
+	pk.things.followers = pk.things.followers.filter(func(f): return f[0] != door)
+	pk.things.bodies.erase("probe_car")
+	if rb.has_meta("peak_joint"):
+		PhysicsServer3D.free_rid(rb.get_meta("peak_joint"))
+	rb.queue_free()
+	verdict("e9", ok)
+
+
+# ---------------------------------------------------------------- E10
+
+func _e10() -> void:
+	var c := climber(Peak.v2(area("a0").entry))
+	await step(2)
+	var me := pk.player_at()
+	var n := Node3D.new()
+	var parts := {}
+	for nm in ["head", "lids", "ear", "hoof"]:
+		var p := Node3D.new()
+		p.name = nm
+		n.add_child(p)
+		parts[nm] = p
+	world.add_child(n)
+	n.position = Vector3(me.x - 2.0, me.y, -0.5)
+	pk.things.followers.append([n, {"how": "rig", "parts": [{"node": "head", "do": "turn", "amp": 30.0}, {"node": "lids", "do": "blink", "per": 1.0},
+		{"node": "ear", "do": "twitch", "per": 1.0, "axis": "z"}, {"node": "hoof", "do": "stamp", "r": 4.0, "per": 1.0}, {"node": "tail", "do": "twitch"}]},
+		n.position, 0.0, 1.0])
+	var head_most := 0.0
+	var lids_hidden := 0
+	var lids_shown := 0
+	var ear_most := 0.0
+	var hoof_most := 0.0
+	for i in int(hz * 3.0):
+		await step(1)
+		head_most = maxf(head_most, (parts.head as Node3D).rotation.y)
+		if (parts.lids as Node3D).visible:
+			lids_shown += 1
+		else:
+			lids_hidden += 1
+		ear_most = maxf(ear_most, absf((parts.ear as Node3D).rotation.z))
+		hoof_most = maxf(hoof_most, (parts.hoof as Node3D).position.y)
+	print("PROBE e10  head turned up to %.1f deg toward him (east); lids shown %d / hidden %d frames; ear up to %.1f deg; hoof up to %.2f m; parts found %d of 5" % [
+		rad_to_deg(head_most), lids_shown, lids_hidden, rad_to_deg(ear_most), hoof_most, (pk.things.followers.back()[1]._parts as Array).size()])
+	var ok := rad_to_deg(head_most) > 20.0 and lids_shown > 5 and lids_hidden > lids_shown * 3 and rad_to_deg(ear_most) > 15.0 and hoof_most > 0.08
+	ok = ok and (pk.things.followers.back()[1]._parts as Array).size() == 4
+	pk.things.followers = pk.things.followers.filter(func(f): return f[0] != n)
+	n.queue_free()
+	c.queue_free()
+	pk.player = null
+	verdict("e10", ok)
+
+
+# ---------------------------------------------------------------- E16
+
+func _e16() -> void:
+	var h: Dictionary = {}
+	for hh: Dictionary in pk.things.holds:
+		if str(hh.type) == "crumble" and str(hh.area) == "a9" and hh.vis is Node3D:
+			h = hh
+			break
+	if h.is_empty():
+		verdict("e16", false, "no a9 breakable")
+		return
+	var def: Dictionary = h.def
+	def["grow"] = 1.5  # (in memory only; it may be the kind's own, shared: taken off after)
+	h.break_at = -1.0
+	h.back_at = pk.clock + 2.0
+	(h.body as CollisionObject3D).collision_layer = 0
+	(h.vis as Node3D).visible = false
+	await step(int(hz * 0.4))
+	var hidden_early := not (h.vis as Node3D).visible
+	await step(int(hz * 0.9))
+	var mid_scale := (h.vis as Node3D).scale.y
+	var shown_mid := (h.vis as Node3D).visible
+	await step(int(hz * 0.9))
+	var after := (h.vis as Node3D).scale
+	print("PROBE e16  hidden before its grow %s; half way: shown %s, %.2f of its length; after: %s, solid again %s" % [hidden_early, shown_mid, mid_scale, after,
+		(h.body as CollisionObject3D).collision_layer != 0])
+	def.erase("grow")
+	verdict("e16", hidden_early and shown_mid and mid_scale > 0.1 and mid_scale < 0.9 and after.is_equal_approx(Vector3.ONE) and (h.body as CollisionObject3D).collision_layer != 0)
+
+
+# ---------------------------------------------------------------- E11
+
+func _e11() -> void:
+	var root := Node3D.new()
+	world.add_child(root)
+	var before := pk.zones.fall_sheets.size()
+	pk.zones._effect(area("a0"), {"type": "waterfall", "rect": [0.0, -81.0, 6.0, -79.0], "path": [[0.0, -80.0], [3.0, -80.2], [6.0, -80.6]],
+		"width": 0.3, "quiet": true, "through": true}, root)
+	var ok := pk.zones.fall_sheets.size() == before + 1
+	if ok:
+		var sh: Dictionary = pk.zones.fall_sheets.back()
+		var box := ((sh.node as MeshInstance3D).mesh as ArrayMesh).get_aabb()
+		var g := float((sh.mat as ShaderMaterial).get_shader_parameter("fall_g"))
+		print("PROBE e11  the ribbon spans x %.2f..%.2f, y %.2f..%.2f, %.2f m long, fall_g %.1f" % [box.position.x, box.end.x, box.position.y, box.end.y, float(sh.len), g])
+		ok = box.position.x < 0.0 and box.end.x > 6.0 and box.position.y > -81.0 and box.end.y < -79.7 and g == 0.0 and absf(float(sh.len) - 6.05) < 0.1
+		pk.zones.fall_sheets.pop_back()
+	root.free()
+	verdict("e11", ok)
+
+
+# ---------------------------------------------------------------- E12
+
+func _e12() -> void:
+	var rope: Dictionary = {}
+	for r: Dictionary in pk.things.ropes:
+		if str(r.kind) == "banner" and not bool(r.planks) and (r.segs as Array).size() >= 3:
+			rope = r
+			break
+	if rope.is_empty():
+		verdict("e12", false, "no banner rope")
+		return
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for sg: RigidBody3D in rope.segs:
+		lo = lo.min(Vector2(sg.position.x, sg.position.y))
+		hi = hi.max(Vector2(sg.position.x, sg.position.y))
+	var rect := [lo.x - 1.0, lo.y - 1.0, hi.x + 1.0, hi.y + 1.0]
+	var moved := []
+	for share in [0.0, 1.0]:
+		var wz := {"type": "wind", "rect": rect, "accel": [6.0, 0.0], "look": "none", "gust": {"on": 2.0, "off": 2.0, "phase": -pk.clock, "warn": 0.8}}
+		if share > 0.0:
+			wz["ropes"] = share
+		var wrow := {"def": wz, "area": str(rope.area), "fx": null, "was": false}
+		pk.zones.winds.append(wrow)
+		var x0 := 0.0
+		for sg: RigidBody3D in rope.segs:
+			x0 += sg.position.x
+		await step(int(hz * 1.2))
+		var x1 := 0.0
+		for sg: RigidBody3D in rope.segs:
+			x1 += sg.position.x
+		moved.append((x1 - x0) / float((rope.segs as Array).size()))
+		pk.zones.winds.erase(wrow)
+		await step(int(hz * 2.0))
+	print("PROBE e12  %s's pieces moved east %.3f m in a gust without ropes, %.3f m with" % [rope.id, moved[0], moved[1]])
+	verdict("e12", absf(float(moved[0])) < 0.05 and float(moved[1]) > 0.1)
