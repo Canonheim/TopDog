@@ -39,10 +39,37 @@ at a scratch folder.
   the first cascade keeps 0.9 m of body and the pipe hall's spill 0.7 m (thin pale lines in the looks); the dam's leak
   falls from the roof's soffit (170), not from mid-air (166).
 
-### Next
+- **Models (a maker, 12-09, note 245; all landed and synced to kit/models, wiring unchanged):** `aguas_tail_bed` (r1 8.5),
+  `aguas_reach_bed` (r1 8.5), `aguas_weir_pool_mass` (r2 8.5), `aguas_charco_bed` (r4 8.5): the level bands under the river
+  gone, coursed masonry in bays on benches over broken bedrock (one designer: `Top Dog Kit\source\aguas_tail_bed_design.py`).
+  Judged on predicted frames only. Its maker also found: `aguas_presa_dam`'s foot below 145.5 one flat field (2.11
+  down); `aguas_borde_bed`'s old bands where it meets the charco's lip (z13 left, 1.12 up); `aguas_flume_weir_lip` a
+  plain near-black block in front of the tail bed (2.8 down x 780-808).
+
+### WHERE THE PASS STOPPED (Parker's pause, 12-09, usage at 90%)
+
+Round 2's frames (`scratchpad look/a2_r2`: the course fixes in, before the four beds) were shot but not reviewed. Every set
+is still at its round 1 score.
+
+### Next (in order)
+
+1. `bash gdl.sh 600 --headless --path . --import` (the four beds are synced, not imported), shoot round 3
+   (`tests/peak_a2_look.tscn -- --no-steam --out=DIR`, APPDATA at a scratch folder), a fresh scene review.
+2. The makers still owed (two at a time, `CHANGE_PASS_1205_MAKERS.md`, note 245, "seen at the zoom-out and the stick's
+   reach too"), by how many sets they hold: the masses above the river (`aguas_flume_roof`, `aguas_desague_mass`,
+   `aguas_charco_roof`; 2.6 to 2.9, z4), `aguas_works_roof` (its hole onto a flat field: 2.4, 2.5, 2.6, z4),
+   `aguas_borde_bed` (flat slab, 30 m level ledge: 2.1, 2.2, 2.3), `aguas_race_bed` (black end box: 2.2, 2.3),
+   `aguas_well_back` (2.7, 2.8), the roofs drawn as ruled boxes (`aguas_tuberia_roof`, `aguas_reach_roof`),
+   `aguas_presa_dam`, `aguas_presa_roof`, `aguas_flume_weir_lip`, and past `aguas_east_far_wall`'s east end the area's
+   dark card reads as a flat field (2.1 right, 2.4 right: carry the far wall or rock east to about x -190).
+3. Then lint, `--peak --peakrules`, the sweeps, and the contact sheet of the final sets here.
+
+### (the plan as written before the pause)
 
 - Makers (two at a time, `CHANGE_PASS_1205_MAKERS.md`, note 245, "seen at the zoom-out and the stick's reach too"): the
   strata masses (`aguas_flume_roof`, `aguas_tail_bed`, `aguas_desague_mass`, `aguas_charco_bed`, `aguas_charco_roof`,
   `aguas_weir_pool_mass`, `aguas_reach_bed`), `aguas_works_roof` (the hole), `aguas_borde_bed`, `aguas_race_bed`,
   `aguas_well_back`, `aguas_tuberia_roof` / `aguas_reach_roof`, `aguas_presa_dam`, `aguas_presa_roof`.
 - Round 2 frames and review after the course fixes and whatever lands.
+
+Contact sheet of the last frames shot (round 2, before the four beds): `LOOK_1209_r2.jpg` (this folder).

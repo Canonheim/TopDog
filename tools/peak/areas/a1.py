@@ -1124,7 +1124,7 @@ if _sw.model_bounds("mina_rock_over_roof") is not None:  # (its maker: r7 8.5 PA
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
 _rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]), "mina_rock_west")
 if _sw.model_bounds("mina_rock_west") is not None:
-    A.deco("mina_rock_west", -329.0, -53.0, z=0.0, size=(45.21, 138.13, 2.4), tone="rock2", skin=True)
+    A.deco("mina_rock_west", -329.0, -53.0, z=0.0, size=(45.59, 138.3, 2.4), tone="rock2", skin=True)  # (its maker: r8 8.5 PASS, landed 12-09, note 245)
 
 if __name__ == "__main__":
     A.save()

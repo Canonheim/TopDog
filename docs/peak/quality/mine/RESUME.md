@@ -51,9 +51,38 @@ The game's title banner and area cards are hidden in the frames.
 - **Models (makers, 12-09, note 245, each 8.5 PASS, landed, synced to kit/models):** `mine_east_mass` (r2), 
   `mine_cavern_wall_mid` (r3b), `mine_cavern_wall_low` (r3): the banded beds gone, rock masses and joints instead.
 
-### Next
+- **After round 1 (12-09, commits ff6102e3, e6246b84):** `mine_cavern_wall_high` re-made in the same plate style (r3 8.5,
+  landed, wired at its new size 32.4 x 38.2 x 3.12); the stopes' set 1 cm back (ZFIGHT 0). The rock fills' plain slabs
+  drew as brown facets (the mine's `slick` tone): they now wear their own skins, `mina_rock_over_roof` (r7 8.5, landed,
+  wired) and `mina_rock_west` (r7 8 AGAIN; r8 running). The foreground rubble lips and the bent rail under the gallery
+  out (a0's t_end set, which a0's thread left at 8.5 for them). `mine_el_diente`: r7 8 AGAIN (one plumb seam leg); r8
+  running. Lint 424 scripts 0 failed; `--peak` and `--peakrules` fails=0.
 
-- Round 2 frames and review (after the fills and the three models).
-- Makers still owed: `mine_cavern_wall_high` (the Director: its join with mid at game y 1 still level),
-  `mina_set_stopes_east` (striped), then `mine_el_diente`, `mina_backdrop_cavern` if round 2 still holds them.
-- The east cut at x -205 at 1.1 (a0's side of the join): for the Director / a0's thread.
+- **Last, before the pause (12-09):** `mina_rock_west` landed (r8 8.5 PASS) and wired (size 45.59 x 138.3 x 2.4).
+  `mine_el_diente` STOPPED at r8 8 AGAIN, not landed (the game keeps the 11-19 model): its one holder, at the zoom the
+  west face still reads as one plumb toothed crack (1.4 zoom/up x 70-100, game y +10 .. -33, 0.55-0.9 m inside the old
+  outline); the maker's next step: find the line that actually inks there (likely where the shoulder's plane meets the
+  buttress) and sweep its mean about 1 m per 6-9 m. Its r8 design is `Top Dog Kit\source\mine_el_diente_design.py`
+  (r6, r7 kept), bench and frames in `build\mine_el_diente_look\`.
+
+### WHERE THE PASS STOPPED (Parker's pause, 12-09, usage at 90%)
+
+The last scene review is round 1 (table above): every set is still scored at its r1 number; nothing has been reviewed
+since. Changed since round 1, and never seen in a game frame yet: the four cavern rock models and both rock skins (the
+makers judged them on predicted frames), the course fixes. Round 3's frames (`scratchpad look/a1_r3`, before the rock
+skins) were shot but not reviewed. a0's t_end set (a0's thread left it at 8.5 for the rubble lips and the bent rail, both
+now out) was re-shot (`scratchpad look/a0_tend`; its zoom frame is clean) but not reviewed.
+
+### Next (in order)
+
+1. `bash gdl.sh 600 --headless --path . --import` (the synced glbs are not imported yet), then shoot round 4:
+   `tests/peak_a1_look.tscn -- --no-steam --area=a1 --out=DIR` and a0's t_end set
+   `tests/peak_a0_look.tscn -- --no-steam --out=DIR --sets=t_end`, APPDATA at a scratch folder.
+2. A fresh scene review of all 17 sets and t_end (the brief's law, `CHANGE_PASS_1205_REVIEWER.md`).
+3. Holders likely left: `mine_el_diente` (above), `mina_set_stopes_east` (still banded: 1.3 right, 1.2 up, z2 up, past
+   wall_high's east end at 1.6 right), `mina_backdrop_cavern` (bands at 1.12 up), the east cut at x -205 at 1.1 (a0's side
+   of the join: the Director's call), whatever round 4 shows of the new models in the game.
+4. Then lint, `--peak --peakrules`, the sweeps (ZFIGHT 0, FLOAT 0 at the last generation), and the contact sheet of the
+   final sets here.
+
+Contact sheet of the last frames shot (round 3, before the rock skins): `LOOK_1209_r3.jpg` (this folder).
