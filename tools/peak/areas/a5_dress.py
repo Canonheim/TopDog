@@ -336,28 +336,52 @@ ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black
                  (-344.0, 450.0, -323.5, 473.0),     #   the rock comes down behind it to 470, 12-09)
                  (-333.5, 453.0, -326.3, 480.0),     # the altar chamber's back wall (its broken top-west corner: the
                  (-326.3, 453.0, -309.0, 484.0)]     #   rock comes down behind it to 480, 12-09)
-ROCK_TONES = ("#32271F", "#382C23", "#3E3128")
+ROCK_TONES = ("#2C221C", "#382C23", "#45362B", "#3F3226")
 
 
 # Where the mountain's own card (st's, z -9.0) stands in front of the far rock (west of x -440 and over 499, outside the
 # temple's window in it), the rock is carried on IN FRONT of that card, in slabs small enough to be no flat panel.
-ROCK_NEAR = [((-448.0, 358.0, -440.0, 412.0), -8.8), ((-332.0, 499.0, -305.0, 512.0), -8.8),
+# Each: (the box, its depth, how far its edges may wander in (m), which edges stay put). r3 (12-09): a lap with plumb and level
+# edges read as a flat board: every edge now wanders in and out (never a straight run of 2 m), except where it must keep
+# off the play space (`keep`: "e" its east edge never east of the box's).
+ROCK_NEAR = [((-458.0, 350.0, -435.05, 414.0), -8.8, 1.2, ""), ((-332.0, 498.0, -305.0, 512.0), -8.8, 1.0, ""),
              # (12-09, r2: where the temple's west walls meet the rock, their bare west sides and straight seams showed at the
-             # look-left: rock laps over them IN FRONT of the play space, where no one climbs: west of the walls' faces)
-             ((-374.0, 433.0, -369.05, 472.0), 1.32), ((-382.0, 409.0, -377.55, 436.0), 1.32),
+             # look-left: rock laps over them IN FRONT of the play space, where no one climbs: over the walls' outer parts,
+             # never past their room faces: the west wall's at -366, the gear wall's at -372)
+             ((-374.0, 432.0, -367.4, 472.0), 1.32, 1.4, "e"), ((-382.0, 408.0, -375.2, 436.5), 1.32, 1.4, "e"),
              # (the far wall's west end at x -366 read as a gap beside the west wall: a return of rock just in front of it)
-             ((-370.0, 430.0, -365.4, 453.0), -8.85)]
+             ((-370.0, 429.0, -365.0, 453.5), -8.85, 1.0, "")]
 # (the altar back wall's top-west corner is broken stone by stone since its re-make, 12-09: the far rock comes down behind it)
 
 
-def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
+def _ragged(x0, y0, x1, y1, rr, amp, keep=""):
+    """the box's outline walked every 0.9 to 1.6 m, each point moved in by up to amp (never out: it stays inside the box);
+    edges in `keep` ("n" "s" "e" "w") may still wander in but their straight runs are broken too"""
+    pts = []
+    def walk(a, b, inward):
+        L = math.dist(a, b)
+        t = 0.0
+        while t < L:
+            f = t / L
+            d = rr.uniform(0.15, 1.0) * amp
+            pts.append((a[0] + (b[0] - a[0]) * f + inward[0] * d, a[1] + (b[1] - a[1]) * f + inward[1] * d))
+            t += rr.uniform(0.9, 1.6)
+    walk((x0, y0), (x1, y0), (0, 1))
+    walk((x1, y0), (x1, y1), (-1, 0))
+    walk((x1, y1), (x0, y1), (0, -1))
+    walk((x0, y1), (x0, y0), (1, 0))
+    return pts
+
+
+def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None, ragged=0.0, keep=""):
     import random
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
     rr = random.Random(seed)
     x0, y0, x1, y1 = field_rect or ROCK_FIELD
     ko = ROCK_KEEP_OUT if keep_out is None else keep_out
-    field = box(x0, y0, x1, y1).difference(unary_union([box(*k) for k in ko])) if ko else box(x0, y0, x1, y1)
+    base = Polygon(_ragged(x0, y0, x1, y1, rr, ragged, keep)).buffer(0) if ragged else box(x0, y0, x1, y1)
+    field = base.difference(unary_union([box(*k) for k in ko])) if ko else base
     nx, ny = int((x1 - x0) / cell) + 2, int((y1 - y0) / cell) + 2
     # a jittered lattice: each corner moved its own way, shared by the four slabs round it (so no gaps and no ruled lines)
     P = {}
@@ -375,7 +399,9 @@ def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
                 if part.geom_type != "Polygon" or part.area < 0.8 or part.interiors:
                     continue
                 pts = [(round(x, 2), round(y, 2)) for x, y in list(part.exterior.coords)[:-1]]
-                A.card(pts, z=ROCK_Z if z is None else z, tone=ROCK_TONES[rr.randrange(3)], edge=True)
+                # (r3: each slab its own small step in depth, so the game inks the joints between them; tones wider apart)
+                zz = (ROCK_Z if z is None else z) + rr.uniform(0.0, 0.22)
+                A.card(pts, z=round(zz, 3), tone=ROCK_TONES[rr.randrange(len(ROCK_TONES))], edge=True)
                 n += 1
     return n
 
@@ -383,8 +409,8 @@ def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
 def dress(A):
     TORCHES.clear()
     rock_mass(A)
-    for _k, (_r, _z) in enumerate(ROCK_NEAR):
-        rock_mass(A, cell=1.9, seed=246 + _k, field_rect=_r, keep_out=[], z=_z)
+    for _k, (_r, _z, _amp, _keep) in enumerate(ROCK_NEAR):
+        rock_mass(A, cell=1.9, seed=246 + _k, field_rect=_r, keep_out=[], z=_z, ragged=_amp, keep=_keep)
 
     # ------------------------------------------------------------ helpers
     def skin(stem, x0, x1, y0, y1, tone=STONE):
