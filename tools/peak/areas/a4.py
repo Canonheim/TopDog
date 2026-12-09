@@ -125,7 +125,61 @@ ROOF_OJOS = [
     (-261.98, 370.02), (-261.98, 373.0), (-262.71, 373.31), (-263.55, 373.5), (-265.06, 373.93), (-265.89, 374.54),
     (-266.58, 375.19), (-267.43, 375.32), (-268.28, 375.76), (-269.12, 376.12), (-270.67, 376.89), (-271.3, 376.62),
     (-272.14, 376.62), (-273.87, 377.03), (-274.55, 377.47), (-275.29, 377.35), (-276.17, 377.52), (-276.9, 378.02)]
-OJOS_AIR = ROOF_OJOS[125:0:-1]  # its air side east to west, for the SHELL (126, inside edge 7's slab, left out)
+OJOS_AIR = ROOF_OJOS[125:0:-1]  # its air side east to west, for the SHELL (126, inside the bridge roof, left out)
+# THE ROOF EITHER SIDE OF IT GROWN TOO (note 245, the look-around pass of 12-09: the scene review's "a sawn olive beam" over
+# 4.8 and "a trapezoid of flat panels" over the west door): the maker's re-made `jardin_roof_bridge` (r5 8.5) and
+# `jardin_roof_west` (r4 8.5), in roof_ojos's language, their held outlines (`Top Dog Kit\build\<stem>_held_outline.json`,
+# counter-clockwise). Held, the maker's checks: the bridge's underside at 370.0 over the school's roots, mother roots and
+# stalactites, never under 369.6 from x -262 to -244 (4.8's long throw tops out at 366.4 .. 368), 370.03 .. 370.42 over
+# the stalactite mass; the west roof at 378.00 .. 378.02 where the five roots and the stalactite hang (x -289.65, -286.5,
+# -284.6, -283.8, -281.6), never under 377.6, and (-291, 378) exact at the door. Their air sides are the SHELL's: the
+# bridge's points 0 .. 70 (west to east), the west roof's 0 .. 46 (west to east); each laps its neighbours on purpose.
+ROOF_BRIDGE = [
+    (-262, 370.02), (-259.5, 370), (-259.444, 370.113), (-259.387, 370.15), (-259.3, 370), (-258.05, 370),
+    (-257.953, 370.055), (-257.603, 370.462), (-257.325, 370.681), (-257.156, 370.774), (-256.762, 370.899),
+    (-256.069, 370.953), (-255.575, 370.918), (-255.35, 370.872), (-254.975, 370.719), (-254.691, 370.505),
+    (-254.253, 370.058), (-254.15, 370), (-252.85, 370), (-252.756, 370.056), (-252.625, 370.277),
+    (-252.497, 370.421), (-252.247, 370.515), (-252.088, 370.486), (-251.947, 370.391), (-251.741, 370.054),
+    (-251.65, 370), (-249.65, 370), (-249.553, 370.058), (-249.303, 370.406), (-248.863, 370.781),
+    (-248.456, 370.973), (-248.225, 371.033), (-247.731, 371.083), (-247.262, 371.056), (-246.831, 370.957),
+    (-246.475, 370.8), (-245.912, 370.475), (-245.662, 370.403), (-245.537, 370.409), (-245.019, 370.575),
+    (-244.597, 370.541), (-244.406, 370.438), (-244.091, 370.046), (-243.162, 369.408), (-242.738, 369.219),
+    (-242.488, 369.156), (-241.931, 369.09), (-241.05, 369.131), (-240.775, 369.183), (-240.3, 369.345),
+    (-239.775, 369.664), (-239.3, 370.054), (-238.906, 370.441), (-238.625, 370.655), (-238.456, 370.74),
+    (-238.062, 370.835), (-237.619, 370.824), (-237.2, 370.688), (-236.684, 370.361), (-236.287, 370.027),
+    (-234.975, 370.325), (-234.438, 370.391), (-233.569, 370.404), (-232.387, 370.259), (-231.431, 370.363),
+    (-230.569, 370.395), (-230.062, 370.337), (-229.312, 370.144), (-228.781, 369.969), (-228.606, 369.952),
+    (-227.75, 370.25), (-227.22, 370.86), (-226.8, 371.62), (-226.5, 372.35), (-226.42, 372.85), (-226.62, 373.12),
+    (-227.9, 373.6), (-229, 373.95), (-230.3, 374.15), (-231.2, 374.1), (-231.5, 373.62), (-233, 373.75),
+    (-233.8, 373.55), (-234.6, 373), (-235.4, 372.8), (-235.8, 373.05), (-236.7, 374.55), (-237.35, 374.7),
+    (-237.7, 375.55), (-238.4, 376.25), (-239.3, 376.75), (-240.2, 376.6), (-240.6, 376.35), (-240.75, 375.9),
+    (-241.9, 375.75), (-243, 375.4), (-244.2, 374.75), (-245, 374.45), (-245.15, 373.95), (-245.9, 373.6),
+    (-246.4, 373.05), (-247.4, 372.45), (-248.3, 372.4), (-249, 373), (-249.45, 373.95), (-250.3, 374.55),
+    (-250.45, 375), (-251.9, 375.15), (-252.9, 374.85), (-253.05, 374.35), (-254.4, 374.25), (-255.4, 374.05),
+    (-256.4, 374), (-257.6, 373.85), (-258.2, 373.45), (-258.7, 373.5), (-259.3, 373.95), (-260.4, 373.85),
+    (-261, 373.5), (-262.3, 373.32), (-262.75, 373), (-262.62, 372.55), (-262.92, 372.2), (-262.9, 371.4),
+    (-262.6, 371.1), (-262.78, 370.7), (-262.45, 370.3), (-262.2, 370.1)]
+ROOF_WEST = [
+    (-291.02, 378), (-290.794, 378.022), (-290.572, 378.269), (-290.425, 378.377), (-290.325, 378.356),
+    (-290.041, 378.046), (-289.95, 378), (-289.35, 378), (-289.253, 378.058), (-288.922, 378.499), (-288.688, 378.7),
+    (-288.419, 378.844), (-288.125, 378.913), (-287.975, 378.917), (-287.675, 378.864), (-287.281, 378.656),
+    (-287.05, 378.363), (-286.887, 378.049), (-286.8, 378), (-286.2, 378), (-286.144, 378.022), (-285.828, 378.445),
+    (-285.619, 378.582), (-285.506, 378.615), (-285.281, 378.582), (-285.072, 378.445), (-284.925, 378.277),
+    (-284.794, 378.056), (-284.7, 378), (-284.444, 378.022), (-284.306, 378.221), (-284.175, 378.285),
+    (-284.094, 378.249), (-283.956, 378.022), (-283.7, 378), (-283.609, 378.056), (-283.459, 378.351),
+    (-283.403, 378.404), (-283.262, 378.445), (-283.113, 378.368), (-282.803, 377.95), (-282.544, 377.729),
+    (-282.369, 377.712), (-282.281, 377.748), (-282.144, 377.836), (-281.991, 378.017), (-281.6, 378),
+    (-281.253, 377.884), (-280.475, 377.471), (-280.225, 377.398), (-280.025, 377.387), (-279.675, 377.485),
+    (-278.966, 377.926), (-278.575, 377.783), (-278.275, 377.755), (-277.975, 377.798), (-277.331, 377.994),
+    (-277.206, 378.1), (-277.092, 378.277), (-277.024, 378.525), (-277.01, 378.812), (-277.081, 379.05),
+    (-277.243, 379.359), (-277.3, 379.75), (-277.8, 380.2), (-278.241, 380.433), (-278.794, 380.849),
+    (-279.131, 381.025), (-279.741, 381.22), (-280.225, 381.325), (-280.975, 381.363), (-281.706, 381.241),
+    (-282.5, 380.95), (-282.894, 380.837), (-283.106, 380.806), (-283.269, 380.819), (-283.575, 380.938),
+    (-283.875, 381.163), (-284.4, 381.75), (-284.938, 382.253), (-285.35, 382.459), (-285.8, 382.6),
+    (-286.762, 382.497), (-287.381, 382.347), (-288, 382.15), (-288.35, 381.85), (-289.97, 381.535),
+    (-291.02, 381.4)]
+BRIDGE_AIR = ROOF_BRIDGE[70:0:-1]  # east to west, (-228.61, 369.95) .. (-261.98 ..): then ROOF_BRIDGE[0], (-262.0, 370.02)
+WEST_AIR = ROOF_WEST[46:0:-1]  # east to west, (-281.6, 378.0) .. (-290.79, 378.02)
 # Each row: (point, kind of the edge that STARTS there, its skin: a4_dress's painted piece for that slab).
 SHELL = [
     ((-291.0, 264.0), "rock", "jardin_floor_hall"),     # 4.1's floor: moss, grip. A fall from anywhere in the west hall ends here
@@ -135,20 +189,20 @@ SHELL = [
     ((-190.0, 318.0), "wet", "jardin_east_wall"),       # the east wall
     ((-190.0, 346.0), "wet", "jardin_roof_east"),       # the roof, climbing west
     ((-205.0, 358.0), "wet", "jardin_roof_east"),
-    ((-228.0, 370.0), "wet", "jardin_roof_bridge"),     # the roof over 4.7 and 4.8
-    ((-262.0, 370.0), None, None),                      # 4.9's low ceiling and its dome: ROOF_OJOS, its own solid (below)
-] + [(p, None, None) for p in OJOS_AIR] + [
-    (ROOF_OJOS[0], "wet", "jardin_roof_west"),          # the high roof over the west rim and the great cap
+    ((-228.0, 370.0), None, None),                      # the roof over 4.7 and 4.8: ROOF_BRIDGE, its own solid (below)
+] + [(p, None, None) for p in BRIDGE_AIR] + [
+    (ROOF_BRIDGE[0], None, None),                       # 4.9's low ceiling and its dome: ROOF_OJOS, its own solid (below)
+] + [(p, None, None) for p in OJOS_AIR] + [  # (its last, point 1, then the high roof over the west rim and the great cap: ROOF_WEST)
+] + [(p, None, None) for p in WEST_AIR] + [
     ((-291.0, 378.0), None, None),     # EXIT DOOR: y 364 .. 378 in my slab (the well's own gap is 364 .. 380)
     ((-291.0, 364.0), None, None),     # the west wall beside the well: the shared well's own east wall (st.py; a4_dress 7a)
     ((-291.0, 280.0), None, None),     # ENTRY DOOR: y 264 .. 280
 ]
 A.cave([p for p, _, _ in SHELL], {i: k for i, (_, k, _) in enumerate(SHELL)}, default="wet", thick=3.0,
        skins={i: s for i, (_, _, s) in enumerate(SHELL) if s})
+A.solid(ROOF_BRIDGE, "wet", skin="jardin_roof_bridge")
 A.solid(ROOF_OJOS, "wet", skin="jardin_roof_ojos")
-# (Over the ceiling's top, under the west roof's skin, x -281.6 .. -276.9: the rock the old column's slab and its corner
-# filler were, so the west roof's painted piece still has its solid behind it.)
-A.solid([(-281.62, 378.0), (-276.88, 378.0), (-276.88, 381.0), (-281.62, 381.0)], "wet", skin="jardin_roof_west")
+A.solid(ROOF_WEST, "wet", skin="jardin_roof_west")
 # (a4_dress 7a: over the exit door the roof slab stopped at x -291 and the well's wall begins at
 # y 380: the notch x -294 .. -291, y 378 .. 380 was open. Filled.)
 A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet")
@@ -199,8 +253,45 @@ A.cam((-291, 262, -264, 284), half_h=8.0, bias=(0.0, 3.0))
 # its east face is 4.5's snail wall (leaning out 12 degrees), its top is the terrace of 4.6.
 WALL_FOOT = (-229.5, 311.6)
 WALL_TOP = (-225.0, 333.0)
-A.solid([(-266.0, 288.0), (-246.0, 288.0), (-246.0, 301.5), (-229.5, 301.5), WALL_FOOT, WALL_TOP,
-         (-266.0, 333.0)], "slime", skin="jardin_island")
+# THE ISLAND GROWN, NOT CUT (note 245, the look-around pass of 12-09: the scene review's "the island's underside reads as
+# a one-tone box", its notch over the lift "a rectangular window"): the maker's re-made `jardin_island` (12-09, r3 8.5) and
+# its outline (141 points, counter-clockwise; `Top Dog Kit\build\jardin_island_outline_1209.txt`). Held exactly, the
+# maker's design checks each: the four lianas' tops on the belly at 288.0 and nothing under 288 from x -266 to -246; the
+# lift's three vines' tops at 301.5 and its column (x -240.3 .. -235.7) open below 301; nothing grown east of x -235 under
+# 311 (4.4's throws; only cut there); the snail wall WALL_FOOT .. WALL_TOP exact; the terrace's 333. The west face
+# wanders in lobes (-266.94 .. -265.6), the belly scoops up between the lianas, a drape over the notch's jamb, and the
+# lift's ceiling rises east to 303.4 over L3.
+ISLAND = [
+    (-225, 333), (-266, 333), (-266.356, 330.812), (-266.413, 329.819), (-266.356, 329.125), (-266.253, 328.444),
+    (-265.712, 326.081), (-265.631, 325.413), (-265.628, 324.744), (-265.788, 323.6), (-266.491, 320.731),
+    (-266.783, 319.15), (-266.925, 317.462), (-266.944, 315.775), (-266.894, 314.7), (-266.712, 313.275),
+    (-266.534, 312.431), (-266.131, 310.913), (-265.994, 310.163), (-265.956, 309.8), (-265.956, 309.113),
+    (-266.25, 307.163), (-266.269, 306.188), (-266.169, 305.575), (-265.869, 304.731), (-265.706, 304.15),
+    (-265.644, 303.85), (-265.603, 303.231), (-265.675, 302.587), (-265.841, 301.956), (-266.488, 300.375),
+    (-266.717, 299.663), (-266.801, 299.288), (-266.906, 298.5), (-266.925, 297.3), (-266.801, 296.137),
+    (-266.503, 294.706), (-266.031, 292.8), (-265.544, 291.238), (-264.994, 289.887), (-264.337, 288.7),
+    (-264.116, 288.382), (-263.856, 288.105), (-263.744, 288.025), (-263.519, 288), (-263.081, 288),
+    (-262.509, 288.056), (-261.738, 288.2), (-261.038, 288.375), (-260.041, 288.683), (-259.637, 288.757),
+    (-259.416, 288.733), (-259.231, 288.636), (-259.075, 288.499), (-258.707, 288.053), (-258.63, 288.007),
+    (-258.488, 288), (-253.081, 288), (-252.794, 288.062), (-252.588, 288.25), (-251.881, 289.375),
+    (-251.516, 289.778), (-251.072, 290.038), (-250.594, 290.131), (-250.144, 290.056), (-249.875, 289.916),
+    (-249.631, 289.712), (-249.412, 289.453), (-249.219, 289.156), (-248.679, 288.069), (-248.623, 288.011),
+    (-248.488, 288), (-248.081, 288), (-247.7, 288.05), (-247.481, 288.135), (-247.116, 288.374),
+    (-246.881, 288.606), (-246.662, 288.894), (-246.469, 289.231), (-246.303, 289.616), (-246.175, 290.038),
+    (-245.853, 291.856), (-245.444, 293.712), (-245.375, 294.344), (-245.412, 295.231), (-245.531, 295.738),
+    (-245.688, 296.188), (-245.769, 296.637), (-245.772, 297.072), (-245.688, 297.444), (-245.613, 297.606),
+    (-245.312, 298.038), (-245.056, 298.273), (-244.775, 298.451), (-244.306, 298.618), (-243.294, 298.794),
+    (-242.997, 298.925), (-242.863, 299.019), (-242.622, 299.259), (-242.419, 299.562), (-242.175, 300.097),
+    (-241.856, 300.938), (-241.65, 301.26), (-241.481, 301.387), (-241.287, 301.462), (-240.675, 301.5),
+    (-239.119, 301.5), (-238.603, 301.549), (-237.75, 301.5), (-237.65, 301.5), (-237.194, 301.538),
+    (-236.65, 301.5), (-235.75, 301.5), (-235.488, 301.575), (-235.331, 301.7), (-234.812, 302.375),
+    (-234.363, 302.812), (-234, 303.05), (-233.594, 303.233), (-233.162, 303.345), (-232.506, 303.381),
+    (-231.912, 303.266), (-231.144, 303.012), (-230.887, 302.988), (-230.647, 303.051), (-230.531, 303.119),
+    (-230.316, 303.318), (-230.137, 303.575), (-229.994, 303.878), (-229.825, 304.356), (-229.731, 304.863),
+    (-229.725, 305.225), (-229.794, 305.637), (-230.306, 307.325), (-230.394, 307.825), (-230.394, 308.306),
+    (-230.294, 308.762), (-230.141, 309.156), (-229.644, 309.95), (-229.531, 310.212), (-229.5, 311.6)]
+assert ISLAND[-1] == WALL_FOOT and ISLAND[0] == WALL_TOP
+A.solid(ISLAND, "slime", skin="jardin_island")
 A.ledge(-266.0, -225.0, 333.6, "rock", t=0.6, skin="jardin_terrace")  # THE TERRACE: moss, 41 m of it. The catch under 4.7 and 4.8
 # Its mossy lip over the snail wall's top edge, as the terrace's skin draws it (down to 332.7, out to x -224.6): grip,
 # the dry edge you pull up onto from the top snail (note 194).
@@ -403,9 +494,39 @@ A.cam((-236, 330, -212, 350), half_h=11.0, bias=(3.0, -3.0))
 # Each cap keeps the sideways speed you bring and adds its own: land 0.5 m off the middle of one and
 # you are 0.5 m off the next; slide onto cap 1 off the crown instead of dropping and you go 3 m long.
 # A miss falls on the west shoulder (39.6 degrees of slime), off the rim and onto the terrace.
-A.box(-233.0, 360.5, 6.0, 20.0, "slime", skin="jardin_stalactite_mass")  # the east mass: x -236 .. -230, from y 350.5 into the roof
-A.box(-245.9, 352.45, 6.2, 15.9, "slime", skin="jardin_spur")  # the west mass: x -249 .. -242.8, y 344.5 .. 360.4
-A.ledge(-249.0, -242.8, 361.0, "rock", t=0.6, skin="jardin_spur")  # L7, on its top
+# THE TWO MASSES GROWN, NOT CUT (note 245, the look-around pass of 12-09: the scene review's "near-black boxes with plumb
+# sides, square corners and dead-level bottoms"): the maker's re-made `jardin_stalactite_mass` and `jardin_spur` (12-09,
+# r4 8.5) and their held outlines (`Top Dog Kit\build\<stem>_held_outline.json`, counter-clockwise). Held, the maker's
+# design checks each: the spur's L7 top at 361 (-249 .. -242.8), its west face at -249 from 352.3 up (the pit's climb
+# root), its east face within 0.07 m of -242.8 and never east of it where caps 2 and 4 grow, its foot never under 344.5;
+# the mass's west face at -236 where caps 3 and 5 grow, the three root ends' seats at 350.5 .. 350.58, its east face not
+# past -230 under 352, its top in the roof at 370.5.
+MASS47 = [
+    (-236, 370.5), (-235.885, 369.474), (-235.644, 368.226), (-235.569, 367.467), (-235.602, 366.722),
+    (-235.742, 365.715), (-235.723, 364.721), (-235.744, 364.233), (-235.927, 362.729), (-235.969, 361.973),
+    (-236, 357.822), (-235.85, 356.622), (-235.773, 355.128), (-235.81, 354.374), (-236, 352.385), (-236, 350.969),
+    (-235.964, 350.738), (-235.908, 350.629), (-235.824, 350.558), (-235.596, 350.506), (-235.02, 350.502),
+    (-234.603, 350.652), (-234.208, 350.503), (-233.756, 350.502), (-233.413, 350.634), (-233.257, 350.661),
+    (-233.097, 350.631), (-232.78, 350.502), (-232.401, 350.502), (-232.256, 350.559), (-232.116, 350.676),
+    (-231.662, 351.322), (-231.537, 351.413), (-231.416, 351.443), (-231.312, 351.422), (-231.207, 351.353),
+    (-230.763, 350.835), (-230.663, 350.786), (-230.514, 350.783), (-230.363, 350.864), (-230.227, 351.008),
+    (-230.119, 351.199), (-230.048, 351.416), (-229.896, 353.694), (-229.924, 354.304), (-230.125, 355.954),
+    (-230.179, 356.856), (-230.137, 357.753), (-229.894, 359.848), (-229.873, 360.745), (-229.944, 361.654),
+    (-230.151, 363.154), (-230.194, 363.754), (-230.183, 364.336), (-230.114, 364.884), (-230.003, 365.386),
+    (-229.491, 366.724), (-229.272, 367.519), (-229.141, 368.723), (-229.1, 370.5)]
+SPUR = [
+    (-249, 361), (-249, 352.274), (-249.122, 351.402), (-249.141, 350.775), (-249.085, 350.123), (-248.946, 349.288),
+    (-248.883, 348.645), (-248.883, 348.202), (-248.935, 347.591), (-248.923, 347.209), (-248.524, 344.947),
+    (-248.392, 344.627), (-248.303, 344.544), (-248.187, 344.503), (-246.731, 344.51), (-246.574, 344.61),
+    (-246.392, 344.904), (-246.227, 344.969), (-246.056, 344.903), (-245.893, 344.606), (-245.738, 344.509),
+    (-243.984, 344.513), (-243.77, 344.666), (-243.408, 345.231), (-243.169, 345.442), (-243.038, 345.604),
+    (-242.891, 345.895), (-242.821, 346.202), (-242.916, 348.706), (-243.071, 351.504), (-243.037, 352.373),
+    (-242.919, 353.618), (-242.884, 354.584), (-242.923, 356.523), (-243.04, 358.022), (-243.055, 358.735),
+    (-242.988, 359.529), (-242.81, 360.36), (-242.8, 361)]
+A.solid(MASS47, "slime", skin="jardin_stalactite_mass")  # the east mass, from y 350.5 into the roof
+assert SPUR[0] == (-249.0, 361.0) and SPUR[-1] == (-242.8, 361.0)
+A.solid([(-249.0, 360.4)] + SPUR[1:-1] + [(-242.808, 360.4)], "slime", skin="jardin_spur")  # the west mass, to 360.4
+A.solid([(-249.0, 360.4), (-242.808, 360.4), (-242.8, 361.0), (-249.0, 361.0)], "rock", skin="jardin_spur")  # L7, on its top
 ROOTS47 = [(-232.6, 348.4), (-233.9, 348.9), (-235.2, 349.4)]  # the last is 2.2 m by hand from cap 3: out of reach
 ROOT_END_SKINS = ["jardin_root_end", "jardin_root_end_b", "jardin_root_end_c"]  # (11-26: three living root ends, not the fitted kit's orange segments)
 for (rx, ry), _sk in zip(ROOTS47, ROOT_END_SKINS):
@@ -748,12 +869,13 @@ for i in range(5):
     A.emit("snail%d" % (i + 1), "always", at=(round(-_u[0] * 0.9 + _n[0] * 0.05, 3), round(-_u[1] * 0.9 + _n[1] * 0.05, 3)),
            burst="drops", dir=(0.0, -1.0), z=0.3, near=16.0, rate=0.6, life=1.4)
 # 4.6: a wet sheen moving a little on the giant's cap (E5 `slide`; the maker's `jardin_giant_sheen`, its origin the gleam's
-# middle on the cap's front at (-232.0, 344.21, 0.965), checked seated over a slide of 0.5 m either way). It goes in when
-# its model is in the kit (else the game would draw a stand-in): run this file again once it lands.
+# middle on the cap's front at (-232.0, 344.21, 0.965), slid 0.2 m either way, slowly). It goes in when its model is in the kit
+# (else the game would draw a stand-in): landed 12-09 (r3 8.5).
 SHEEN = (-232.0, 344.21, 0.965)
 if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "kit", "models", "jardin_giant_sheen.glb")):
-    A.deco("jardin_giant_sheen", SHEEN[0] - 0.45, SHEEN[1], z=SHEEN[2], size=(3.0, 0.659, 0.129), skin=True)
-    A.follow("jardin_giant_sheen", (SHEEN[0] - 0.45, SHEEN[1]), None, "slide", to=(0.9, 0.0), period=11.0, phase=2.0)
+    # (the Director, 12-09: no more than 0.2 m either way, or its ends cut square and ink where the dome curves away)
+    A.deco("jardin_giant_sheen", SHEEN[0] - 0.2, SHEEN[1], z=SHEEN[2], size=(3.0, 0.659, 0.129))
+    A.follow("jardin_giant_sheen", (SHEEN[0] - 0.2, SHEEN[1]), None, "slide", to=(0.4, 0.0), period=11.0, phase=2.0)
 # 4.9: each puffball's pore turning slowly to face you (E15): the engine turns every ball whose model has its
 # `puffball_pore` node; nothing to write here, it comes with the maker's re-made `puffball`.
 # 4.9: a few spores lit as they pass a puffball (E13): the dark's own drift, in two halves (eight lit places each at most).

@@ -300,9 +300,9 @@ def dress(A):
         pass, 11-26: the old cream pill-shaped one read as a hold.)"""
         A.deco(stem, x, y, z=z, scale=s, flip=flip, size=SHELF_SIZES[stem], tone="#6E6440")
 
-    def stalactite(x, y_top, length, z):
+    def stalactite(x, y_top, length, z, rot=0.0):
         """A short thick mossy stalactite (made 1.3 across, 2.4 long; origin: the middle of its top)."""
-        A.deco("jardin_moss_stalactite", x, y_top, z=z, scale=round(length / 2.4, 2), size=(1.3, 2.4, 1.3), tone="back2")
+        A.deco("jardin_moss_stalactite", x, y_top, z=z, rot=rot, scale=round(length / 2.4, 2), size=(1.3, 2.4, 1.3), tone="back2")
 
     def outcrop(x, y, z):
         """A small mossy knob of rock standing out of a wall toward the camera (origin: the middle of
@@ -335,11 +335,13 @@ def dress(A):
     # El Tobogan's west wall east of the room (st solids 91, 92, 96, 97 wear it: st.py): dark slick slate (note 189, 11-30)
     skin("tobogan_wall", -182.493, -173.498, 279.736, 379.911)
     skin("jardin_roof_east", -228.02, -187.0, 345.99, 372.67)
-    skin("jardin_roof_bridge", -262.02, -226.61, 370.0, 373.0)
+    # (12-09, note 245: the bridge roof and the west roof re-made as grown rock with their tops carried back to a crest
+    # (385.3 .. 388.4, z to -6.45): the maker's own placing, origins unchanged; not skin(), whose box would move them.)
+    A.deco("jardin_roof_bridge", -244.315, 370.0, z=0.0, size=(53.3, 19.34, 7.69), tone="back", skin=True)
     # 4.9's ceiling and dome (note 235: re-made to a natural outline, re-landed 12-08 at r5 8.5): the maker's own placing,
     # its box from its foot (364.98) up; not skin(), whose box midpoint would move the origin.
     A.deco("jardin_roof_ojos", -270.95, 364.98, z=0.0, size=(19.9, 13.04, 2.4), tone="back", skin=True)
-    skin("jardin_roof_west", -291.02, -276.9, 378.0, 381.0)
+    A.deco("jardin_roof_west", -283.96, 378.0, z=0.0, size=(17.12, 10.88, 7.63), tone="back", skin=True)
     # The floors and the ramp's bed carried back to the far wall, the bell stands standing on them
     # (the ramp's bed only to the pocket's back wall east of x -244); the east garden carried back.
     back("jardin_floor_back", -291.0, -255.1, 260.97, FLOOR - 0.03, -1.25, BACK, tone="rock2")  # (11-29: 3 cm under the floor skin's top, which reaches back to z -4.3 over it: one top, no flicker)
@@ -631,7 +633,7 @@ def dress(A):
     # there is no black gap behind the caps. Spread flat on it the white mycelium web the caps are
     # the fruit of: its thick cords run cap to cap in the zigzag you bounce, thin strands between,
     # three knots in it green (lit: WEB_LIGHTS).
-    A.deco("jardin_slot_back", -239.4, 344.5, z=-3.0, size=(6.8, 23.0, 0.8), tone="back2")
+    A.deco("jardin_slot_back", -239.4, 344.5, z=-3.0, size=(13.05, 29.35, 0.78), tone="back2")  # (12-09, note 245: re-made grown, its foot in the giant's cap carried back, its top in the roof's, its sides in the two masses: its made size)
     # The four bent stalks, each out of a wall below its cap and bending up into it. (Note 189: the makers' fit.)
     stalk("jardin_bent_stalk", -243.02, 347.098, -0.602, 0.719, rot=-7.76)             # cap 2
     stalk("jardin_bent_stalk", -243.02, 354.482, -0.617, 0.762, rot=-6.90)             # cap 4
@@ -665,8 +667,8 @@ def dress(A):
     # it on their necks. The four short mossy stalactites it is draped from, one over each of the school's
     # roots (a4.py's ESC_ROOTS: each root comes down beside its stalactite).
     A.deco("jardin_curtain", -255.5, 356.5, z=-2.15, size=(14.0, 13.5, 1.75), tone="#7C8F78")
-    for x in (-250.3, -253.5, -258.7, -260.1):  # (11-29: over the school's hanging roots' tops, a4.py; 12-08, note 233: the east root's top moved east)
-        stalactite(x, 370.0, 2.0, -2.4)
+    for x, _l, _r in ((-250.3, 1.8, 5.0), (-253.5, 2.3, -7.0), (-258.7, 2.0, 3.0), (-260.1, 2.5, -4.0)):  # (11-29: over the school's hanging roots' tops, a4.py; 12-08, note 233: the east root's top moved east; 12-09, note 245: each its own length and lean, not four of one)
+        stalactite(x, 370.0, _l, -2.4, rot=_r)
     # THE PIT (note 198; the maker's, landed 11-29, r5): the sling of root and mycelium the pit's floor is, moss on top,
     # its ties up into L8's root loop (skin of a4.py's pit solid); and the way back up, a root down the spur's west face
     # from L7's lip to the pit's floor, its worn grabs the knob and the three holds (skin of those four holds).
