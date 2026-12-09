@@ -1,0 +1,93 @@
+# Los Riscos del Viento (a7): THE REMAKE (12-09)
+
+Parker, 12-06 (note 269): "remember that art can change geometry, that is totally fine and expected and should happen.
+General game shape will stay the same anyway. Also the art can completely rework this area's look, only the general ideas
+need to stay. We have gotten way better at art since the time we did the test in this area, so disregard it and do what we
+can to make this place beautiful." He okayed the remake for 12-09. The brief is `docs/peak/playtest/CHANGE_PASS_1205.md`
+step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7_SHEET.jpg`) is history, not the base.
+
+**This thread owns:** `tools/peak/areas/a7.py`, `a7_dress.py`, `tests/peak_a7_*`, a7's section of
+`docs/peak/playtest/NEVER_BUILT_1208.md`, and this folder. Other threads work at the same time: touch nothing else.
+
+## Where it stands (resume from here)
+
+| Step | State |
+|---|---|
+| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5 (AGAIN); r5 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
+| 2. The geometry | Drawn with the sheet (the sheet is drawn from `a7.py`). Waits for the sheet's pass, then: run `a7.py`, lint, `--peak --peakrules`, a boulder probe, the frames. |
+| 3. The models | Not started. The list is below; makers wait for step 2's course file. |
+| 4. The dressing | Not started. `a7_dress.py` still places the old pass's props and skins; it is rebuilt to the sheet after the models. |
+| 5. The scenes to 9 | Not started. |
+
+**To resume:** read this page, then run the sheet and the route check:
+```
+python docs/peak/quality/riscos/remake_sheet.py --old=<a copy of the 11-13 a7.json>
+python tests/peak_a7_route.py --old=<the same copy>
+```
+The old course is git's `stages/peak/course/a7.json` at 127b596b (copy it out with `git show 127b596b:stages/peak/course/a7.json`).
+The sheet's reviewer brief is the r4 prompt in the session; its verdicts are below.
+
+## How the new rock is made (a7.py)
+
+- **Every hold, rope, mover, wind and move end stays** (7.5's pegs and 7.6's knobs moved on purpose, every reach under 1.9 m:
+  see the route check). The joins with a6 (the door, x -230, 578 .. 586) and a8 (the deck, 688, x -250 .. -236) are exact.
+- **Each mass is a designed control outline** (`BALCON`, `FACE_LOW`, `FACE_HIGH`, `R6ROOF`, `TOWER` and its caves, the keyfin,
+  `CORNICE`, the arch's two masses, the needles, the horn), tagged per edge: `K(x, y)` keeps the edge from that point exact
+  (joins, hidden seams, cave mouths), `T(x, y)` makes it a walkable top, `S(x, y)` a soft one (headroom), bare points free.
+- **`rag()`** breaks every free edge into facets 0.8 to 1.1 m long, each point set off as a block standing in or out
+  (alternating), and cuts every corner (no right angles). It does not move near a hold (`PINS`).
+- **`top_strip()`** lays every walkable grip top as worn beds 1.5 to 3.6 m long, stepping 6 to 10 cm and tilted up to 2.5
+  degrees; a bed under an exact pin passes through it, a bed under a soft pin (`SOFT`: anchors, burros' feet, landings) sits
+  1 to 6 cm low.
+- **`road()`**: the boulders' roads (the treads, the counter-slope's facets, R6's roof) sag with one hop each.
+- **The bodies** (`a7_dress.BODY_CTRL`): the big silhouettes behind the play space (the stack rising out of the throat, the arch's
+  far walls, the spires, the horn's stalk, the shelf's back wall, the colony's cliff, the face's body), broken by `rag()` in
+  `a7._bodies()`; the stack's is split into its three models along jagged seams. `CRACKS` is the plane map for the painters.
+
+## The route check: `tests/peak_a7_route.py`
+
+Six checks: kept (everything but the declared moved holds), held (every move end on grip, every anchor on a top), clear (kick
+arcs, still-air flings, the vultures' body boxes against rock), the east face (never east of x -204 under the cornice),
+natural (no exposed straight rock edge over 1.5 m, no square corner) and no rulers (no 3 m of exposed rock within 0.1 m of its
+chord; a top may stay level 4 m). All six pass as of round 4.
+
+## The model list (step 3; one maker per model, reviewer gate 8.5, `land.sh`; at most three at a time)
+
+Each rock model is its near skin (the course's solids with that skin) and its body behind in ONE piece:
+
+| Stem | What | Notes |
+|---|---|---|
+| `riscos_shelf` | El Balcon, its walk, its back wall (two leaning slabs) | |
+| `riscos_face_low` | the lintel, the slab, R2, the buttresses, the colony's cliff | |
+| `riscos_face_high` | R6, the boulders' roof, the high face's buttresses, the plug, the face's body | |
+| `riscos_stack_low` | the tower to 624, the crack, R1; the stack's body to its first seam | |
+| `riscos_stack_mid` | 624 .. 656: the window, the stair tunnel, R7, the corbel; the body to ~646 | |
+| `riscos_stack_top` | the fins, the chimney, the porch, the crown; the body over ~646 | |
+| `riscos_keyfin` | the blade and R3; its body as the keyhole's jambs | |
+| `riscos_brim` | La Cornisa, its nose; its body (the root block, the pendant) | |
+| `riscos_arch_west` | the gully, its pockets, the tea cave's floor; the far wall | the tea cave room (`riscos_tea_cave`) to be judged |
+| `riscos_arch_east` | the counter-slope, the vault; its far wall | |
+| `riscos_needles` | both needles' tops and bodies (the hoodoo, the blade) | |
+| `riscos_spire` | El Cuerno, its top, its stalk | |
+| `riscos_vulture_shadow` | never-built a7.2 (E8) | engine item E8 not landed |
+| `riscos_haul_tag` | never-built a7.10 (E5 belt) | engine item E5 not landed |
+| `riscos_rope_tail` | never-built a7.4 (E5 sway); `riscos_deck_stub`, `riscos_bridge_post` re-landed without their baked ends | |
+| `burro` re-made | never-built a7.7: nodes `burro_ear`, `burro_hoof_f` (E10) | engine item E10 not landed |
+
+Kept only if the reviewer passes them against the new sheet: `riscos_dead_tree` (its held outline is its model's), the bull
+wheel (a solid disc, note 277), the flint knobs, the station's built pieces.
+
+## For other owners (not this thread's files)
+
+- **a6 (COURSE-a6):** the r3 reviewer saw a6's own box rock (about x -244 .. -232, y 566 .. 582) in 7.1's frame, from the
+  a7 side. a7's low face now comes down onto a6's crack roof and flue crown, so no sky shows under it.
+- **a8 (COURSE-a8):** a rectangle of a8's at the top right of a7's upper frames.
+
+## Sheet reviews
+
+| Round | Score | Verdict | The holders, in short |
+|---|---|---|---|
+| r1 | 5 | AGAIN | the masses within a metre of the old outlines with wobble on top: the tower a column, the arch two wedges, the gully a staircase, box holes, the top two sausages, carrots, the horn a pole, straight west ends |
+| r2 | 6 | AGAIN | rulers made of short segments; the tower a pole in a halo; five carrots; the stalk a tube; the cornice a wedge; R6's roof the old triangle; the shelf's back wall a staircase |
+| r3 | 6.5 | AGAIN | the crack face plumb; the block over the tunnel a triangle; the window's box roof; the fins planks; the cornice a wedge; keyfin and horn carrots; bodies plumb ribbons; the face's flat foot over sky |
+| r4 | 7.5 | AGAIN | the near rock passes; the bodies are offsets and stairs of the rock in front (the stack a tiered cake of plumb strips, the arch walls stairs, the colony parallel to the slab); the cornice back and counter-slope still read straight; the slab one diagonal; the low face's east edge plumb 606-626; two lines of control points were inside comments (fixed) |
