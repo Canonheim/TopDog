@@ -147,9 +147,9 @@ def dress(A):
     # Pale dry rock coming down to the road, painted (BRIEF: walls and masses). Its face leans
     # forward as it rises: behind z -4.9 at the road (behind the chute), behind the hopper
     # (-3.9) at the deck, and at -1.9 where it meets the mouth's set above y 5.5. Its outline
-    # is the design's: (-29.5, 0), (-31.2, 2.8), (-34, 5.5), (-36, 9.7). Two small outcrops
-    # stand out of its face, each carrying a flat painted plant (their tops are where the
-    # plants stand, below).
+    # is the design's: (-29.5, 0), (-31.2, 2.8), (-34, 5.5), (-36, 9.7). (Remade in the area pass, note 245, 12-09:
+    # the flank's rock, dsc_rock_mass_over's tilted sunlit slabs with inked risers, so the flank meets the road in one
+    # language; a broken foot with talus, one ledge with its own dry grass tuft. Its old wavy bands were strata.)
     A.deco("dsc_hill_foot", -32.75, 0.0, z=-3.95, size=(6.5, 9.7, 4.1), tone="rock2")
     # (Its two outcrops' flat plants, dsc_ledge_agave and dsc_ledge_grass, are gone since the area pass, note 245: the
     # mountain's flank, dsc_rock_mass_over's east end, now comes down the face line over them to the scree's foot and
