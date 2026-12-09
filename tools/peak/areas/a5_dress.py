@@ -335,12 +335,19 @@ ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black
                  (-366.0, 450.0, -344.0, 470.0),     # the upper works' back wall (its broken top over the serpent's roof:
                  (-344.0, 450.0, -323.5, 473.0),     #   the rock comes down behind it to 470, 12-09)
                  (-333.5, 453.0, -309.0, 484.0)]     # the altar chamber's back wall
-ROCK_TONES = ("#2E241E", "#352A22", "#3C3027")
+ROCK_TONES = ("#32271F", "#382C23", "#3E3128")
 
 
 # Where the mountain's own card (st's, z -9.0) stands in front of the far rock (west of x -440 and over 499, outside the
 # temple's window in it), the rock is carried on IN FRONT of that card, in slabs small enough to be no flat panel.
-ROCK_NEAR = [((-448.0, 358.0, -440.0, 412.0), -8.8), ((-332.0, 499.0, -305.0, 512.0), -8.8)]
+ROCK_NEAR = [((-448.0, 358.0, -440.0, 412.0), -8.8), ((-332.0, 499.0, -305.0, 512.0), -8.8),
+             # (12-09, r2: where the temple's west walls meet the rock, their bare west sides and straight seams showed at the
+             # look-left: rock laps over them IN FRONT of the play space, where no one climbs: west of the walls' faces)
+             ((-374.0, 433.0, -369.05, 472.0), 1.32), ((-382.0, 409.0, -377.55, 436.0), 1.32),
+             # (the far wall's west end at x -366 read as a gap beside the west wall: a return of rock just in front of it)
+             ((-370.0, 430.0, -365.4, 453.0), -8.85),
+             # (the altar back wall's top-west corner stood in the rock as a ruled rectangle: rock laps over it)
+             ((-334.6, 476.2, -327.6, 485.0), -3.3)]
 
 
 def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
@@ -394,6 +401,17 @@ def dress(A):
         z = round(face + 0.2, 3)
         A.deco("torch_wall", x, y, z=z, size=(0.4, 1.4, 0.4), tone=GOLD)
         TORCHES.append((x, y, z))
+        # ITS MOUNTING STONE (note 245, the look-around review 12-09: torches "stand on the open field with no mounting
+        # stone"): a dressed stone set 4 cm proud of the wall behind the bracket, each its own cut
+        import random as _r
+        rr = _r.Random(int(x * 100) * 7 + int(y * 100))
+        w, h = rr.uniform(0.72, 0.92), rr.uniform(1.15, 1.4)
+        c = (x + rr.uniform(-0.06, 0.06), y + 0.62)
+        k1, k2, k3, k4 = (rr.uniform(0.05, 0.16) for _ in range(4))
+        pts = [(c[0] - w / 2 + k1, c[1] - h / 2), (c[0] + w / 2 - k2, c[1] - h / 2), (c[0] + w / 2, c[1] - h / 2 + k2),
+               (c[0] + w / 2, c[1] + h / 2 - k3), (c[0] + w / 2 - k3, c[1] + h / 2), (c[0] - w / 2 + k4, c[1] + h / 2),
+               (c[0] - w / 2, c[1] + h / 2 - k4), (c[0] - w / 2, c[1] - h / 2 + k1)]
+        A.card([(round(a, 3), round(b, 3)) for a, b in pts], z=round(face + 0.04, 3), tone=("#4E3D2F", "#54412F", "#4A3A2D")[rr.randrange(3)], edge=True)
 
     def banner(x, top, face, stem="temple_banner"):
         """The kit's cut-paper banner (made 1.58 x 4.96, hung from its rod) at 0.6: 0.95 by 3 m,
@@ -581,6 +599,9 @@ def dress(A):
     # The west balcony carried back to the wall behind it.
     back("templo_balcony_back", -365.0, -353.0, 429.0, BALCONY, -1.25, GEAR_FACE, tone=STONE)
     skin("templo_balcony", -365.0, -353.0, 429.0, BALCONY)
+    # (two corbels under the balcony's free end past the pier, x -357.2 .. -353: it stood on nothing, 12-09)
+    A.deco("templo_bracket_c", -356.2, 428.5, z=-0.9, size=(0.5, 0.5, 1.1), tone=STONE)
+    A.deco("templo_bracket_b", -354.1, 428.5, z=-0.9, flip=True, size=(0.5, 0.5, 1.1), tone=STONE)
     # (The far rank, two still champions in tall niches, went with the old champions, 11-28: the three
     # new ones stand in front of the far wall themselves.) A banner high over each gap between them;
     # torches in the gaps, high, clear of the champions' bodies and belts.
@@ -640,8 +661,8 @@ def dress(A):
     # (The gallery floor's three runs, the scale and its pans, the gallery's columns, doorways, plaque and the
     # column bases in front of the floor went with the floor: Parker 11-28, the rolling gear. Its torches are on
     # the back wall now, over the gear's line.)
-    for x in (-349.0, -343.0, -332.3, -325.3):
-        torch(x, 455.2, UPPER_FACE)  # (1 m lower, 11-29: Parker, "lower these torches so they are not clipping into the thing above it")
+    for x, y in ((-349.0, 455.55), (-332.3, 454.75), (-325.3, 455.35)):   # (12-09: three, not four in a level row: the look-around review)
+        torch(x, y, UPPER_FACE)  # (1 m lower, 11-29: Parker, "lower these torches so they are not clipping into the thing above it")
     # The gear's axle slot (the skin of a5.py's drawn-only slot): two cheeks of long stones, the near-black channel,
     # its east stop set into the keeper's doorway's west jamb, three-course corbels back to the wall (reviewer PASS r2).
     A.deco("templo_engranaje_riel", -337.6, 452.18, z=-1.45, size=(49.6, 1.56, 2.14), tone=STONE, skin=True)
@@ -735,8 +756,9 @@ def dress(A):
     # (12-09, note 245: three carvings dealt so no two neighbours match, and 0.25 m forward so each head runs 0.15 m under its
     # slab: the row read as seven pale stamps, and stopped short of the beam)
     _DEAL = (("", False), ("_b", False), ("_c", False), ("", True), ("_c", True), ("_b", True), ("", False))
-    for bx, (v, fl) in zip(_BX[:-1], _DEAL):
-        A.deco("templo_bracket" + v, round(bx, 3), 467.9, z=-1.6, flip=fl, size=(0.5, 0.5, 1.1), tone=STONE)
+    _NUDGE = (0.12, -0.1, 0.16, -0.05, 0.1, -0.14, 0.06)   # (12-09: not a comb at exactly 1.571 m)
+    for bx, (v, fl), dx in zip(_BX[:-1], _DEAL, _NUDGE):
+        A.deco("templo_bracket" + v, round(bx + dx, 3), 467.9, z=-1.6, flip=fl, size=(0.5, 0.5, 1.1), tone=STONE)
     # The peg wall (skin): polished black; the one knob left high on it (note 258: the ladder of knobs and cracked pegs is
     # gone), a carved pug's nose on a stone stem (a5.py's TOP_KNOB).
     skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick")
