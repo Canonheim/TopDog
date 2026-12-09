@@ -83,7 +83,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 4. Do the great cap (a4.py about line 512) the same way.
 5. Re-run the a4 arcs (`ARCS`) and the reach checker.
 
-**State:** ENGINE READY 12-08: solids can carry a separate collision `hull` (drawn and squashed as the fitted cap, touched as the traced outline). COURSE-a4 to trace the caps (wave 2).
+**State:** DONE 12-08 (engine b6b27849 `hull`; COURSE-a4 d5b06463): the 10 springy caps look and squash as before but are touched as their own traced shape (flat top, rim rolling to its tip, underside rising from the middle); no hollow to be stuck in.
 
 ## 227. The spore lift (4.3): a soft lock; make it a mushroom button that turns the wind on for 10 s
 
@@ -104,7 +104,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 4. Engine: give wind zones an `on` switch driven by a timer that a button sets. The course already has `levers` and timed `gust` winds, so this is a gust started by a press rather than by the clock. A short warning (the spores thinning, a hiss) in the last second.
 5. Re-run the reach checker for 4.3: the float is unchanged while it's on, so 10 s is plenty.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a4 e5651bff): a cream toadstool button on L2 (the hut's stool for now); stand on it 0.7 s or grab it and both wind boxes blow for 10 s; press to vines about 8 s. The column's spores and lights and the pod bed's breathing stay on all the time for now (engine gating to follow).
 
 ## 228. Solo mode: remove the reset
 
@@ -168,7 +168,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 4. **Achievements:** add `"start_the_party": "Start the Party"` to `ACHIEVEMENTS`. Steam picks it up when the game has its own app.
 5. **Tests:** extend the calls probe to fart by the bug and check the award and the dance flag.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (maker 8.5; engine ebea43b7, 9e9ab406; COURSE-a4 2d5d5a6d): the angry bug on the terrace's moss at (-246.0, 333.6), 2 m back; fart within 3.5 m and he dances for good (two dance frames traded on the beat) and "Start the Party" is won.
 
 ## 232. The pit's climbing root (about 361 m, L7's west lip): collision to match it; you go through it
 
@@ -291,7 +291,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
 5. **Check the arcs** that use one cap twice (`ARCS`) and the reach checker. A climb that needs a 4th bounce in a row on one cap would break; I'll list any I find.
 6. **A probe:** three bounces, then it's green and grabbable; leave it 5 s, then it's orange again.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (engine 0bdf43ec; COURSE-a4 d5b06463): each cap tires after 3 bounces in a row, turns an olive green (the engine's tint multiplies the cap's own colours, so the saucer's exact green can't be reached; a green twin of each cap model would match it) and can be held, back after 5 s untouched. The great cap at 4.10 doesn't tire (one model over three bounce lines).
 
 ## 238. Under 4.9's dome (the moss floor west of the pit): random eyes to hit, and the background's art pass with the walls
 
