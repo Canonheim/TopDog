@@ -1,6 +1,6 @@
 extends Node
 ## THE TEMPLE'S PROBES (the COURSE-a5 thread of the 12-05 change pass). One part per run:
-##   gdl.sh 600 --headless --path . res://tests/peak_a5_probe.tscn -- --part=gears|roller|serpent|falls [--secs=20] [--only=NAME]
+##   gdl.sh 600 --headless --path . res://tests/peak_a5_probe.tscn -- --part=gears|roller|serpent|falls [--secs=20] [--only=NAME,NAME]
 ##   gears   (note 246) 5.4's time trial: asleep, the gears stand still with their teeth sunk; the lever drawn into its
 ##           notch wakes them (teeth out all round, turning); after the trial they sink and stop and the lever springs back.
 ##   roller  (note 248) 5.7's rolling gear: set rolling, let go half way: 8 s untouched it starts home, and gets there.
@@ -187,7 +187,8 @@ func _serpent(secs: float) -> void:
 		spots.append(["vertebra %d top" % (i + 1), Vector2(float(serp[i]), 463.4), 0.0])
 	for i in serp.size() - 1:
 		spots.append(["across gap %d|%d" % [i + 1, i + 2], Vector2(float(serp[i]) + 1.0, 463.0), PI * 0.5])
-	spots.append(["vertebra 9 | head ledge", Vector2(-344.1, 461.8), 0.0])
+	spots.append(["vertebra 9 | head ledge", Vector2(-343.9, 460.3), 0.0])
+	spots.append(["seam 9 | head ledge, lying across", Vector2(-344.0, 460.5), PI * 0.5])
 	for k in range(1, 6):
 		var left := -340.0 + 1.7 * (k - 1)
 		var top := 461.7 + 1.2 * k
@@ -200,8 +201,12 @@ func _serpent(secs: float) -> void:
 	var kos := 0
 	var ran := 0
 	for s: Array in spots:
-		if only != "" and not str(s[0]).contains(only):
-			continue
+		if only != "":
+			var hit := false
+			for o in only.split(","):
+				hit = hit or str(s[0]).contains(o)
+			if not hit:
+				continue
 		ran += 1
 		for limp in [true, false]:
 			var c := _climber(s[1], float(s[2]), limp)
@@ -234,7 +239,7 @@ func _falls() -> void:
 	var band := Vector2(-300.6375, -299.4375)
 	var bad := 0
 	for i in 20:
-		var x := lerpf(-302.6, -297.4, float(i) / 19.0)
+		var x := lerpf(-302.0, -298.0, float(i) / 19.0)
 		var c := _climber(Vector2(x, 540.0), randf_range(-PI, PI), true)
 		for b: RigidBody3D in c.bodies.values():
 			b.linear_velocity = Vector3(randf_range(-2.0, 2.0), -4.0, 0.0)

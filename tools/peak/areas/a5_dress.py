@@ -303,7 +303,8 @@ DOG_MOUTH = (-325.5, 371.4)       # where the void's pipe puts you: the open mou
 TORCHES = []
 ALTAR_LIGHTS = [(-327.5, 470.62), (-310.5, 481.3)]
 FROG_LAMPS = [(-368.38, 455.95), (-367.42, 455.95)]
-MALLET = (-343.02, 465.66)      # the drummer's mallet arm, its shoulder (note 216; item 8)
+HEAD_DROP = 1.5                 # note 254: the serpent's head, its ledge, and the drummer's shelf over it, 1.5 m lower (12-08)
+MALLET = (-343.02, round(465.66 - HEAD_DROP, 2))      # the drummer's mallet arm, its shoulder (note 216; item 8)
 
 # 5.1: each tier's east edge and its top (a5_areas.py _TIERS); the three that slide.
 _FALSE = [(-335.0, 371.0), (-341.0, 376.0), (-344.0, 378.5)]
@@ -313,9 +314,9 @@ _PE = [402.4, 404.8, 407.2, 409.6]
 # 5.4: the heights of the three meshes (all at x -366.58).
 _MESH = [418.38, 422.34, 426.3]
 # 5.8: the vertebrae's middles and the fangs.
-# (the serpent 0.9 m further east, note 254: a5.py's SERP_DX)
-_SERP = [-362.0 + 0.9 + 2.0 * i for i in range(9)]
-_FANGS = [-359.1, -353.1, -347.1]
+# (the serpent closed up to the stair, 1.95 m apart, notes 254 and 256: a5.py's SERP)
+_SERP = [round(-344.03 - 0.95 - 1.95 * (8 - i), 3) for i in range(9)]
+_FANGS = [_SERP[1], _SERP[4], _SERP[7]]
 # 5.10: the joints of the bridge's seven pieces (wall to wall since note 258: a5.py's _bx).
 _BX = [-323.5 + (11.0 / 7.0) * k for k in range(8)]
 
@@ -628,10 +629,13 @@ def dress(A):
         skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
     # looking back down its spine with jade eyes (the kit's at 1.1, its top under the drum's shelf).
-    A.deco("serpent_head", -342.8, 461.7, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
-    skin("templo_head_ledge", -344.0, -340.0, 461.1, 461.7)
-    # (The tail's boss, its chain and the tail ledge are gone: notes 250, 251. The tail is a5.py's solid now; its model,
-    # `templo_serpent_tail`, is still to make.)
+    # (Note 254: the head and its ledge 1.5 m lower, the ledge 3 m now (its model re-landed 12-08); the head 0.17 m east so it
+    # no longer overhangs the ledge's west end.)
+    A.deco("serpent_head", -342.63, 460.2, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
+    A.deco("templo_head_ledge", -342.5, 459.6, z=0.0, scale=1.0, size=(3.0, 0.6, 2.4), tone=STONE, skin=True)
+    # (The tail's boss, its chain and the tail ledge are gone: notes 250, 251.) The serpent's tail: the skin of a5.py's
+    # SERPENT_TAIL solid, standing on the exit ledge (origin: the middle of its foot; made 2.3 x 5.0 x 1.48, never rescaled).
+    A.deco("templo_serpent_tail", -363.35, 455.0, z=0.0, size=(2.3, 5.0, 1.48), tone=STONE, skin=True)
     # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
     for x, y in ((-357.3, 463.1), (-345.4, 464.5)):
         torch(x, y, UPPER_FACE)
@@ -647,9 +651,10 @@ def dress(A):
     # THE DRUMMER (note 216, Parker 11-28: "we dont get what this thing is supposed to be ... Make it look better or
     # replace it"; landed 11-29, r1 8.5): a carved stone pug drummer seated on the shelf over the serpent's head, his
     # drum beside him, his mallet arm striking it on each count of the blocks' bar (a5.py's follow; origin: the shoulder).
-    A.deco("templo_drum_shelf", -342.85, 463.9, z=-1.9, size=(4.0, 0.3, 1.4), tone=STONE)
-    A.deco("templo_drummer", -343.0, 464.2, z=-2.0, size=(2.06, 2.28, 1.18), tone=STONE)
-    A.deco("drum_temple", -341.62, 464.2, z=-1.68, size=(1.11, 0.765, 1.11), tone="accent")
+    # (Note 254: the shelf, the drummer and his drum came down with the head, so he still sits right over it.)
+    A.deco("templo_drum_shelf", -342.85, round(463.9 - HEAD_DROP, 2), z=-1.9, size=(4.0, 0.3, 1.4), tone=STONE)
+    A.deco("templo_drummer", -343.0, round(464.2 - HEAD_DROP, 2), z=-2.0, size=(2.06, 2.28, 1.18), tone=STONE)
+    A.deco("drum_temple", -341.62, round(464.2 - HEAD_DROP, 2), z=-1.68, size=(1.11, 0.765, 1.11), tone="accent")
     A.deco("templo_mallet_arm", MALLET[0], MALLET[1], z=-1.40, rot=0.0, size=(1.46, 0.89, 0.34), tone=STONE)
     # (The torch on the last ram slot is gone: note 217, "this torch is bad get rid of it".)
     torch(-336.4, 469.6, UPPER_FACE)

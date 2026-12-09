@@ -106,9 +106,13 @@ A.ledge(-365.0, -353.0, 430.0, "stone", t=1.0, skin="templo_balcony")    # the h
 # (The hall's roof, the gallery's floor with its two light slots, is gone: Parker 11-28, "this area is weak, lets
 # replace it with a gear". The rolling gear carries you west over the open hall now: 5.7 below.)
 # The upper works' spine: the serpent's head ledge, the phantom ramp, the altar's threshold.
-A.solid([(-344, 457.5), (-323.5, 457.5), (-323.5, 467.7), (-331.5, 467.7), (-340, 461.7), (-340, 461.1), (-344, 461.1)], "wet",
-        skin="templo_stair_ramp")
-A.ledge(-344.0, -340.0, 461.7, "stone", t=0.6, skin="templo_head_ledge")    # HL: the serpent's head
+# THE HEAD LOWERED (note 254, Parker 12-05: "lower this head and platform to about this line"; the ramp re-made 12-08): the
+# head's ledge 1.5 m lower, at 460.2 (level with a vertebra's top in its trough), and a 1 m held step at 461.7 between it
+# and the first phantom block, cut into the ramp's west end and drawn by the ramp's own model.
+A.solid([(-344, 457.5), (-323.5, 457.5), (-323.5, 467.7), (-331.5, 467.7), (-340, 461.7), (-340, 461.1), (-341, 461.1),
+         (-341, 459.6), (-344, 459.6)], "wet", skin="templo_stair_ramp")
+A.ledge(-341.0, -340.0, 461.7, "stone", t=0.6, skin="templo_stair_ramp")   # the step (its look is the ramp's)
+A.ledge(-344.0, -341.0, 460.2, "stone", t=0.6, skin="templo_head_ledge")    # HL: the serpent's head
 A.ledge(-331.5, -323.5, 468.9, "stone", t=1.2, skin="templo_threshold")    # TL: the altar's threshold
 # The altar's east wall, the exit ledge and the well sill (top y 480).
 A.solid([(-312.5, 457), (-309, 457), (-309, 479.3), (-312.5, 479.3)], "wet", skin="templo_peg_wall")
@@ -471,31 +475,46 @@ A.cam((-362.5, 449.0, -312.8, 458.0), half_h=6.0, bias=(-2.5, 0.0))       # on t
 # too"): the tail ledge, the chain up to it, the chain's boss and the axle cheeks at the bed's west end are gone. In their
 # place the serpent's own tail: a solid curl of stone standing on the exit ledge's east end (where the gear leaves you),
 # leaning west as it rises and curling back east at its tip, 5 m up, just west of the first vertebra's trough. Climb it
-# (stone, held) and step onto vertebra 1 as it comes down. Its east face stays 0.35 m clear of vertebra 1 wherever the
+# (stone, held) and step onto vertebra 1 as it comes down. Its east face stays 0.87 m clear of vertebra 1 wherever the
 # vertebra goes (nothing closes on you), the gear's teeth never reach it, and the ledge west of it still leads into the
-# frog's room (climb the tail back out). ITS MODEL IS STILL TO MAKE: `templo_serpent_tail`, carved stone vertebrae
-# getting smaller to the tip, pale and worn where held; until then the fitted kit draws the solid.
+# frog's room (climb the tail back out). Its look is `templo_serpent_tail` (landed 12-08: carved stone vertebrae getting
+# smaller to the tip, pale and worn where held), a5_dress's skin; this outline is the model's held outline.
 SERPENT_TAIL = [(-364.2, 455.0), (-362.3, 455.0), (-362.2, 455.7), (-362.25, 456.5), (-362.45, 457.3), (-362.5, 458.1),
                 (-362.4, 458.8), (-362.4, 459.4), (-362.6, 459.8), (-362.95, 460.0), (-363.4, 459.95), (-363.75, 459.7),
                 (-363.95, 459.2), (-364.0, 458.4), (-364.15, 457.6), (-364.4, 456.8), (-364.5, 456.0), (-364.4, 455.4)]
-A.solid(SERPENT_TAIL, "stone")
-# THE SERPENT 0.9 m FURTHER EAST (note 254, Parker 12-05: "you can sneak into this area from the bottom ... so you cannot fit
-# through the snake boddy and the platform from the bottom"): the last vertebra's east edge was 1.05 m from the stair block,
-# a slot a body climbed up through from the gear's line. Now 0.15 m (no head, chest or hips fits; the vertebra never
-# touches the block). The rattles moved with their vertebrae (a5_dress's slots too).
-SERP_DX = 0.9
-SERP = [-362.0 + SERP_DX + 2.0 * i for i in range(9)]
+A.solid(SERPENT_TAIL, "stone", skin="templo_serpent_tail")
+# THE SERPENT CLOSED UP TO THE STAIR (note 254, Parker 12-05: "you can sneak into this area from the bottom ... so you cannot
+# fit through the snake boddy and the platform from the bottom"): the last vertebra's east edge was 1.05 m from the stair
+# block, a slot a body climbed up through from the gear's line. Now 0.03 m: nothing goes in. And no slot along the serpent a
+# body can wedge in (note 256, 12-08's probe, tests/peak_a5_probe --part=serpent: a hip in a 0.15 m slot by the stair, and a
+# chest in a 0.47 m slot by the tail, were crushed by the vertebra sliding past): the vertebrae 1.95 m apart (0.05 m
+# between them), so the slot by the tail is 0.87 m or more, wide enough to fall through, never to stick in. The rattles
+# stand over vertebrae 2, 5 and 8 as before (a5_dress's slots follow too).
+SERP_STEP = 1.95
+SERP = [round(-344.03 - 0.95 - SERP_STEP * (8 - i), 3) for i in range(9)]
+# THE LAST VERTEBRA'S RAM (note 256, 12-08's probe): with the head's ledge level with a vertebra's top in its trough and only
+# 0.03 m from vertebra 9, a body lying on the ledge's west end with a hip or head out over the slot was crushed by vertebra 9
+# coming down onto it (tests/peak_a5_probe --part=serpent: "pelvis by vertebra9 / the ledge"). So vertebra 9, the neck, rises
+# and falls only 1.2 m (its top 462.0 .. 463.2, a 1.8 m step down onto the ledge) on its ram, a slick block 1.8 m deep under
+# it, drawn plain until it has a model: its bottom (459.0 .. 460.2, as low as any vertebra's ever went) never rises above
+# the ledge's top, so nothing can be over the ledge's edge and under the vertebra at once, and the slot stays shut below.
+NECK_RISE = 1.2
 for i, cx in enumerate(SERP):
-    A.mover("vertebra%d" % (i + 1), (cx, 459.6), [(box_pts(0, 0, 1.9, 1.2), "stone")],
-            {"type": "cycle", "to": [0, 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i},
-            model="serpent_segment_jade" + ("", "_b", "_c", "_b", "", "_c", "", "_c", "_b")[i])   # (three variants, 11-28)
+    neck = i == len(SERP) - 1
+    _shapes = [(box_pts(0, 0, 1.9, 1.2), "stone")]
+    if neck:
+        _shapes.append((box_pts(0, -1.5, 1.9, 1.8), "wet"))
+    A.mover("vertebra%d" % (i + 1), (cx, 459.6 + (3.0 - NECK_RISE if neck else 0.0)), _shapes,
+            {"type": "cycle", "to": [0, NECK_RISE if neck else 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i},
+            model="serpent_segment_jade" + ("", "_b", "_c", "_b", "", "_c", "", "_c", "_b")[i],
+            **({"drawn": [1]} if i == len(SERP) - 1 else {}))   # (three variants, 11-28)
 # THE RATTLES (note 214, Parker 11-28: "make the triangles from the ceiling something that isn't just triangles"): each
 # fang is the serpent's rattle now, a stack of dark polished rings tapering to a rounded end at 463.5 where the fang's
 # point was (landed 11-29, r2 8.5); its solid is its outline, so the room under it is the same: only in the trough.
 RATTLE = [(0.0, 0.0), (0.21, 0.05), (0.3, 0.2), (0.41, 1.3), (0.35, 1.95), (0.46, 2.35), (0.44, 2.7), (0.58, 2.75), (0.58, 2.85),
           (0.48, 3.0), (0.64, 3.05), (0.64, 3.1), (-1.11, 3.1), (-1.11, 3.05), (-0.91, 3.0), (-0.96, 2.85), (-1.07, 2.8),
           (-1.07, 2.7), (-0.62, 2.65), (-0.42, 2.25), (-0.35, 1.95), (-0.41, 1.3), (-0.3, 0.2), (-0.21, 0.05)]
-FANGS = [round(fx + SERP_DX, 3) for fx in (-360.0, -354.0, -348.0)]   # (over vertebrae 2, 5 and 8)
+FANGS = [SERP[1], SERP[4], SERP[7]]   # (over vertebrae 2, 5 and 8)
 for fx in FANGS:
     A.solid([(round(fx + x, 3), round(463.5 + y, 3)) for x, y in RATTLE], "wet", skin="templo_fang")   # a rattle
 A.challenge("5.8", "La Serpiente", (-365.0, 455.0), 3, "B", moves=[
@@ -504,7 +523,7 @@ A.challenge("5.8", "La Serpiente", (-365.0, 455.0), 3, "B", moves=[
     ["reach", [-364.1, 458.0], [-363.95, 459.2]],
     ["reach", [-363.95, 459.2], [-362.95, 460.0]],         # over its curled tip
     ["reach", [-362.95, 460.0], [SERP[0] - 0.95, 460.2]],  # onto vertebra 1 in its trough
-    ["reach", [SERP[-1] + 0.95, 461.7], [-344.0, 461.7]]])
+    ["reach", [SERP[-1] + 0.95, 462.0], [-344.0, 460.2]]])                # (the neck, vertebra 9, in its trough: down onto the head's ledge)
 A.cam((-366, 452, -340, 467), half_h=8.0, bias=(0.0, -2.0))
 
 # ================================================================ 5.9 Bloques Fantasma
@@ -523,12 +542,13 @@ for k in range(1, 6):
     A.mover("phantom%d" % k, (left + 1.1 + 1.9, top - 0.6), [(box_pts(0, 0, 2.2, 1.2), "stone")],
             {"type": "cycle", "to": [-1.9, 0], "t_out": 0.3, "hold_out": 3.45, "t_in": 0.3, "hold_in": 0.95,
              "phase": (COUNT * (k - 1)) % 5.0}, model="temple_block_jade")["hide_in"] = True   # (note 257: drawn only while out)
-m59 = [["reach", [-340.0, 461.7], [-340.0, 462.9]]]
+m59 = [["reach", [-341.0, 460.2], [-340.5, 461.7]],     # the head's ledge up onto the step (note 254)
+       ["reach", [-340.5, 461.7], [-340.0, 462.9]]]
 for k in range(1, 5):
     xk = -340.0 + 1.7 * k
     m59.append(["reach", [xk - 0.3, 461.7 + 1.2 * k], [xk, 461.7 + 1.2 * (k + 1)]])
 m59.append(["reach", [-331.8, 467.7], [-331.5, 468.9]])
-A.challenge("5.9", "Bloques Fantasma", (-342.0, 461.7), 4, "B", moves=m59)
+A.challenge("5.9", "Bloques Fantasma", (-342.0, 460.2), 4, "B", moves=m59)
 A.cam((-344, 452, -323.5, 473), half_h=8.5, bias=(0.0, -2.0))
 # (the drum is a5_dress's, out of the play space)
 
