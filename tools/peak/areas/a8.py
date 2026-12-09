@@ -186,8 +186,8 @@ A.box(-194.0, 686.4, 0.3, 32.8, "scree", skin="tele_pylon2_leg")  # legs, y 670 
 A.box(-191.0, 686.4, 0.3, 32.8, "scree", skin="tele_pylon2_leg")
 A.ledge(-196.0, -190.6, 703.0, "iron", t=0.3, skin="tele_landing")  # the landing, 5.4 m: the cable ends 1.6 m over its west end
 tower(-194.0, -191.0, 703.0, 719.4)
-A.wheel("sheave1", (-194.6, 705.8), 1.0, 9.0, spokes=4, kind="iron", rim=0.16, spoke_t=0.14, hub=0.28, model="cable_sheave")  # counter-clockwise: its west side goes DOWN
-A.wheel("sheave2", (-190.9, 710.3), 1.0, -9.0, spokes=4, kind="iron", rim=0.16, spoke_t=0.14, hub=0.28, model="cable_sheave")  # clockwise: its east side goes DOWN
+A.wheel("sheave1", (-194.6, 705.8), 1.0, 9.0, spokes=4, kind="iron", rim=0.16, spoke_t=0.14, hub=0.28, model="cable_sheave", solid=True)  # counter-clockwise: its west side goes DOWN
+A.wheel("sheave2", (-190.9, 710.3), 1.0, -9.0, spokes=4, kind="iron", rim=0.16, spoke_t=0.14, hub=0.28, model="cable_sheave", solid=True)  # clockwise: its east side goes DOWN
 A.ledge(-194.8, -190.8, 714.5, "plank", t=0.3, skin="tele_head_deck")  # the head: a 4 m rest under the station roof
 A.challenge("8.4", "El Pilón", (-194.7, 703.0), 4, "X",
             moves=[["reach", [-194.6, 703.0], [-194.6, 704.8]],

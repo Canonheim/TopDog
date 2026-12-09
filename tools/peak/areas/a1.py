@@ -437,7 +437,7 @@ WHEEL = (-234.2, 57.4)
 # right"): its west 1.2 m was a plank of its own that the spray wet in turn, drawn dark.
 A.ledge(-237.2, -232.2, 52.45, "plank", t=0.2)
 A.ledge(-237.2, -232.2, 52.25, "wet", t=0.1)  # its underside slick too (Parker's drawing; note 103)
-_w = A.wheel("polea_grande", WHEEL, 3.0, -3.0, spokes=6, kind="wood", rim=0.18, model="winding_wheel")
+_w = A.wheel("polea_grande", WHEEL, 3.0, -3.0, spokes=6, kind="wood", rim=0.18, model="winding_wheel", solid=True)  # (note 277: a solid disc, no pockets)
 _w["model_scale"] = 6.0 / 3.2  # (the Carpenter's wheel is 3.2 across; this one is 6)
 # (Note 153, 11-29: the porch ran 0.4 m on under the gallery's rock floor, both tops at 57.4 and one front face, and the
 # strip flickered orange by the ore crate. It ends where the floor begins now: no two faces in one place.)
