@@ -363,7 +363,7 @@ CAVE = 641.37           # the tea cave's floor (7.0)
 # The faces of the bodies: everything that hangs or stands against a body is set from these.
 BODY_FACE = -1.5        # every body's face (the tower, the colony, the arch, the cornice, the horn)
 BALCON_WALL = -4.2      # El Balcon's back wall (3 m behind the walk)
-CAVE_BACK = -3.4        # the tea cave's back wall
+CAVE_BACK = -3.36       # the tea cave's back wall (the remade room's dug back, riscos_arch_west: z -3.355)
 HOUSE_FRONT = -2.44     # the station house's front wall
 
 ROCK = "rock"           # stand-in tones: white chalk you hold
@@ -425,7 +425,8 @@ OLD_ROCK = {"riscos_balcon", "riscos_tower_low", "riscos_balcon_back", "riscos_t
 # Props parked until step 4 places them on the new rock (the sweeps found each floating or clashing in depth with the
 # remade outlines: they stood on the old bodies' floors and faces); the tea cave's furniture with them (its room's back is a
 # model still to be made).
-PARKED = [('riscos_hoist_fallen', -215.6, 578.0), ('bone_pile', -239.3, 600.0),
+PARKED = [('riscos_fence_frame', -219.795, 630.173), ('plank', -198.9, 633.47), ('plank', -201.5, 635.65),
+          ('riscos_hoist_fallen', -215.6, 578.0), ('bone_pile', -239.3, 600.0),
           ('bone_pile', -208.6, 590.0),
           ('bone_pile', -206.2, 654.0),
           ('dead_tree', -241.0, 649.7),
@@ -457,6 +458,60 @@ PARKED = [('riscos_hoist_fallen', -215.6, 578.0), ('bone_pile', -239.3, 600.0),
           ('vulture_nest', -231.55, 593.0),
           ('vulture_nest', -207.3, 590.0),
           ('vulture_nest', -205.0, 654.0)]
+REMAKE_SKINS = [
+    ("riscos_shelf", -219.53, 569.4, (32.44, 26.88, 6.2)),
+    ("riscos_face_low", -247.18, 568.2, (37.3, 79.7, 4.4)),
+    ("riscos_face_high", -262.32, 565.73, (59.86, 128.85, 4.6)),
+    ("riscos_stack_low", -204.52, 539.75, (28.86, 87.18, 4.8)),
+    ("riscos_stack_mid", -205.64, 623.89, (21.31, 30.21, 4.8)),
+    ("riscos_stack_top", -206.36, 644.08, (22.12, 39.5, 4.8)),
+    ("riscos_keyfin", -222.1, 615.55, (6.53, 14.34, 4.48)),
+    ("riscos_brim", -198.87, 625.22, (11.37, 16.72, 4.24)),
+    ("riscos_arch_west", -236.08, 625.17, (18.6, 26.5, 5.12)),
+    ("riscos_arch_east", -217.27, 627.55, (15.1, 16.198, 4.52)),
+    ("riscos_needles", -228.46, 633.14, (18.68, 19.61, 4.57)),
+    ("riscos_spire", -177.8, 544.73, (19.32, 109.28, 4.2)),
+]
+# STEP 4 (12-09): each parked prop placed again on the landed rock, its seat found by tests/peak_a7_seat.py (the rock's
+# top under its x and z): (model, old x, old y) -> (x, y, z). R6's floor is not carried back behind the play plane, so its
+# loads stand on its top at z -0.85; the window's back and the brim's crown took the spare boards, the saddle and two treads
+# (they stay parked); the fence frame waits for its refit to the remade counter-slope.
+RESEAT = {
+    ("riscos_hoist_fallen", -215.6, 578.0): (-215.6, 578.914, -3.0),
+    ("bone_pile", -239.3, 600.0): (-239.3, 599.895, -2.4),
+    ("bone_pile", -208.6, 590.0): (-208.6, 589.869, -2.15),
+    ("bone_pile", -206.2, 654.0): (-206.2, 653.583, -2.15),
+    ("dead_tree", -241.0, 649.7): (-241.0, 649.459, -2.4),
+    ("plank", -234.4, 635.4): (-234.4, 635.25, -1.7),
+    ("plank", -223.3, 616.4): (-223.3, 618.359, -1.55),
+    ("plank", -216.6, 578.0): (-216.6, 577.968, -2.1),
+    ("plank", -216.56, 578.12): (-216.56, 578.088, -2.1),
+    ("plank", -216.52, 578.24): (-216.52, 578.208, -2.1),
+    ("plank", -216.48, 578.36): (-216.48, 578.328, -2.1),
+    ("plank", -210.95, 617.4): (-210.95, 613.001, -1.55),
+    ("riscos_bearer_strut", -204.0, 652.53): (-204.1, 652.535, 0.0),
+    ("riscos_cable_coil", -225.2, 652.2): (-225.2, 651.818, -2.2),
+    ("riscos_hitch_peg", -246.6, 647.6): (-246.6, 647.583, -0.85),
+    ("riscos_hitch_peg", -232.9, 650.0): (-232.9, 649.86, -1.7),
+    ("riscos_hitch_peg", -222.9, 652.2): (-222.9, 652.322, -1.7),
+    ("riscos_hoist_standing", -215.3, 654.0): (-215.3, 653.827, -2.4),
+    ("riscos_paint_tins", -248.8, 647.6): (-248.8, 647.609, -0.85),
+    ("riscos_post_bundle", -234.8, 650.0): (-234.8, 649.86, -2.2),
+    ("sign_pug_arrow_east", -226.5, 578.0): (-226.5, 577.989, -1.4),
+    ("sign_warn_bang", -202.6, 622.9): (-204.25, 622.9, -1.0),
+    ("streamer_pole", -221.0, 578.0): (-221.0, 578.175, -1.45),
+    ("streamer_pole", -209.5, 590.0): (-209.5, 589.854, -1.45),
+    ("streamer_pole", -204.6, 624.0): (-203.7, 623.709, -1.45),  # (note 270: into the crosswind's box, x -204, so it flies)
+    ("streamer_pole", -195.6, 630.5): (-195.6, 631.664, -1.45),
+    ("streamer_pole", -203.4, 654.0): (-205.2, 653.5, -0.9),
+    ("vulture_nest", -234.65, 596.9): (-234.65, 603.225, -1.7),
+    ("vulture_nest", -231.55, 593.0): (-231.55, 601.86, -1.7),
+    ("vulture_nest", -207.3, 590.0): (-207.3, 589.8, -2.0),
+    ("vulture_nest", -205.0, 654.0): (-205.0, 653.5, -2.0),
+}
+# (the low face sits 1.5 cm back: its foot's front and a6's crack roof's (forja_crack_roof) met in one plane at z 1.16 on the
+# a6 seam, the SEAM sweep's one hit; behind the collision's front, it changes nothing seen or held)
+SKIN_Z = {"riscos_face_low": -0.015, "riscos_face_high": -0.015}  # (and the high face: its body and a8's tele_face_body_a at z -1.38)
 TEA_BOX = (-246.0, 640.5, -240.0, 645.5)
 TEA_SHIFT = [0.0, 0.0]
 
@@ -467,8 +522,11 @@ def dress(A):
     def deco(model, x, y, *a, **k):
         if model in OLD_ROCK:
             return None
-        if TEA_BOX[0] <= x <= TEA_BOX[2] and TEA_BOX[1] <= y <= TEA_BOX[3] and model != "riscos_door_blanket":
-            return None  # (the tea cave's furniture: parked with its room)
+        for (m, px, py), (nx, ny, nz) in RESEAT.items():
+            if m == model and abs(px - x) < 0.03 and abs(py - y) < 0.03:
+                k = dict(k)
+                k["z"] = nz
+                return _deco(model, nx, ny, *a, **k)
         if any(m == model and abs(px - x) < 0.03 and abs(py - y) < 0.03 for m, px, py in PARKED):
             return None
         if TEA_BOX[0] <= x <= TEA_BOX[2] and TEA_BOX[1] <= y <= TEA_BOX[3]:
@@ -480,6 +538,72 @@ def dress(A):
         _dress(A)
     finally:
         A.deco = _deco
+    # THE REMAKE'S ROCK (12-09, note 269): each mass one landed model, its near skin and its body in one piece, placed at its
+    # origin (docs/peak/quality/riscos/MAKERS_1209.md; the sizes are each model's measured extents)
+    for stem, x, y, size in REMAKE_SKINS:
+        A.deco(stem, x, y, z=SKIN_Z.get(stem, 0.0), size=size, tone=SLICK, skin=True)
+    never_built(A)
+
+
+def never_built(A):
+    """a7's 18 never-built rows (NEVER_BUILT_SORTED_1209, a7), built into the remake 12-09 on the engine items that landed
+    (ENGINE_PASS_1209): E2 take, E3 bursts and tumblers, E4 wind followers, E5 clock followers, E7 sound zones, E8 show
+    windows, E11 water paths. Seats from tests/peak_a7_seat.py. Two rows are held (see REMAKE_1209.md): the burros' ear and
+    stamp (the rig follows decos; the burros are movers) and the haul cable's tags (the cable's sheave arcs miss the pylon's)."""
+    # 7.1 white dust out of the door behind you, blown back in by the shelf's gust
+    A.effect("dust", (-231.4, 578.2, -229.2, 581.5), density=1.2, tone="#FFFFFF", vel=(-1.0, 0.0))
+    # 7.1 the shelf's dry tufts leaning west in the gust (its east slab's lip top, the walk's back)
+    for x, y, z in ((-220.6, 584.467, -1.6), (-219.9, 584.583, -1.6), (-217.5, 584.059, -1.8), (-215.0, 588.583, -1.6),
+                    (-213.0, 588.193, -1.5)):
+        A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.01), tone=STRAW)
+        A.follow("riscos_grass_tuft", (x, y), None, "wind", within=0.05, mode="lean", amp=14, zone=(-215.0, 584.0))
+    # 7.2 the vulture's shadow across the low face's body plane under R2, shown only while the bird is over the slab
+    # (vulture2's sits 1.2 m higher on the same plane, its z by the plane's lean, so the two never share a plane at home)
+    for mid, dy, z in (("vulture1", 0.0, 0.4648), ("vulture2", 1.2, 0.4608)):
+        A.deco("riscos_vulture_shadow", -219.0, 583.2 + dy, z=z, scale=1.8, size=(1.6, 0.6, 0.024), tone="#3A2418")
+        A.follow("riscos_vulture_shadow", (-219.0, 583.2 + dy), mid, "ride", within=0.01,
+                 show=(-247.1, 592.8 + dy, -242.2, 595.4 + dy))
+    # 7.2 a feather turning in the still air over the colony
+    A.effect("feathers", (-243.0, 598.0, -229.0, 610.0), density=0.12)
+    # 7.4 the frayed rope ends swaying, never streaming (two under each deck stub's lashings, one off each post's rope)
+    for i, (x, y, z) in enumerate(((-218.595, 623.734, 0.32), (-218.575, 623.734, -0.32), (-211.405, 623.734, 0.32),
+                                   (-211.425, 623.734, -0.32), (-219.685, 625.192, -1.35), (-210.315, 625.192, -1.35))):
+        A.deco("riscos_rope_tail", x, y, z=z, size=(0.098, 0.6, 0.092), tone=WOOD)
+        A.follow("riscos_rope_tail", (x, y), None, "sway", within=0.01, amp=6.0, period=round(3.2 + 0.35 * i, 2),
+                 phase=round(0.9 * i, 2))
+    # 7.5 chalk dust and one dead leaf out and down off the brim's nose with each crosswind (its gust: 2.2 on of 4.5 from 0)
+    A.jet((-195.2, 627.4), "chalk", per=4.5, on=0.4, ph=0.0, dir=(1.0, -0.4), scale=0.8, sound=None, tone="#FFFFFF", every=0.12)
+    A.jet((-196.0, 627.8), "leaf", per=9.0, on=0.1, ph=0.3, dir=(1.0, -0.3), scale=1.0, sound=None, tone="#A0703A", every=0.5)
+    # 7.5 the warning sign swinging and creaking in the crosswind (note 67)
+    A.follow("sign_warn_bang", (-204.25, 622.9), None, "wind", mode="swing", amp=12, zone=(-200.0, 625.0))
+    A.sound("rope_creak", (-204.25, 622.9), "every", per=4.5, ph=0.2, db=-12.0, reach=14.0)
+    # 7.6 the rubble pile shaking and a puff before each wave (the spawners' 9 s, warned 1.2 s)
+    A.follow("rubble_pile", (-248.65, 657.8), None, "tremble", amp=0.04, period=9.0, phase=0.0, warn=1.2)
+    A.jet((-248.4, 659.2), "dust", per=9.0, on=0.4, ph=7.8, dir=(0.4, 1.0), scale=0.8, sound=None, tone="#E8E0D0")
+    # 7.0 steam from the pot; 7.0 and 7.7 the brazier's thread of smoke up the crack and out on the top tread between two knobs
+    A.effect("steam", (-242.9, 642.2, -242.65, 643.0), density=0.6, speed=0.4)
+    A.effect("steam", (-241.05, 642.1, -240.7, 645.2), density=0.5, tone="#A8A296", speed=0.4)
+    A.effect("steam", (-241.3, 646.3, -240.5, 648.2), density=0.4, tone="#A8A296", speed=0.4, vel=(0.6, 0.3))
+    # 7.7 the kick's puff of straw: a7.py's burro holds take a burst (E2). The ear and stamp: held (see the docstring)
+    # 7.8 feathers and chalk dust carried west off the horn in the tail gust (2.5 on of 7 from 0)
+    A.jet((-183.6, 655.6), "feather", per=7.0, on=0.5, ph=0.1, dir=(-1.0, 0.15), scale=1.0, sound=None, every=0.35)
+    A.jet((-184.2, 654.4), "chalk", per=7.0, on=0.6, ph=0.0, dir=(-1.0, 0.1), scale=0.8, sound=None, tone="#FFFFFF", every=0.12)
+    # 7.9 a thin run of water down the chimney's east wall, and a drip from each band
+    A.effect("waterfall", (-206.2, 657.0, -205.9, 676.0), path=[(-206.05, 676.0), (-206.0, 671.2), (-206.08, 666.3),
+                                                            (-206.02, 657.2)], width=0.2, speed=1.2, through=True, mist=False, quiet=True)
+    for x0, x1, y in ((-206.12, -205.88, 665.75), (-206.12, -205.88, 668.2), (-206.12, -205.88, 670.7), (-208.32, -208.08, 666.8),
+                      (-208.32, -208.08, 669.4)):
+        A.effect("drips", (x0, y - 1.6, x1, y), tone="#CFE6F0")
+    # 7.10 the scaffold's creaks (ambient, the wind in the timbers)
+    A.sound("plank_creak", (-222.8, 664.0), "every", per=6.5, ph=1.0, db=-14.0, reach=20.0)
+    A.sound("plank_creak", (-232.0, 658.0), "every", per=8.3, ph=4.1, db=-16.0, reach=20.0)
+    # 7 to 8: the station's sock and the pennants pointing east without a break (a push-free steady wind, no lines)
+    A.wind((-256.0, 686.0, -224.0, 697.0), (3.0, 0.0), look="flags")
+    A.follow("wind_sock", (-248.75, 689.56), None, "wind", within=0.05, mode="sock", amp=60)
+    for x, y in ((-233.072, 692.276), (-227.122, 690.976)):
+        A.follow("pennant_line", (x, y), None, "wind", within=0.05, mode="swing", amp=5)
+    # (and the porch's sock filling west in 7.8's tail gust)
+    A.follow("wind_sock", (-204.05, 664.96), None, "wind", within=0.05, mode="sock", amp=60, zone=(-200.0, 665.0))
 
 
 def _dress(A):
@@ -678,14 +802,15 @@ def _dress(A):
     skin("riscos_keyhole_fin", -223.8, -220.0, 614.0, R4)
     # The two stubs of deck (skins): three honey boards on their two bearers, the last snapped across
     # with splinters, frayed rope ends hanging 0.3 m under it (made 1.5 x 0.55 x 1.0).
-    A.deco("riscos_deck_stub", -219.25, 623.75, z=0.0, size=(1.5, 0.55, 1.0), tone=WOOD, skin=True)
-    A.deco("riscos_deck_stub", -210.75, 623.75, z=0.0, size=(1.5, 0.55, 1.0), tone=WOOD, skin=True, flip=True)
+    A.deco("riscos_deck_stub", -219.25, 623.75, z=0.0, size=(1.486, 0.272, 1.0), tone=WOOD, skin=True)  # (12-09: re-landed
+    A.deco("riscos_deck_stub", -210.75, 623.75, z=0.0, size=(1.486, 0.272, 1.0), tone=WOOD, skin=True, flip=True)  # without its
+    # baked rope ends: riscos_rope_tail hangs from each lashing instead, NEVER_BUILT below)
     # Each anchor's back post (1.6 m, 0.25 thick) with the back hand rope still knotted round it and
     # frayed off after 0.6 m like a tassel; under each stub its back bearer, a pole out of the rock
     # with a strut under it (made 1.5 x 1.42 x 0.2; origin the strut's foot on the rock, the pole
     # running +x: the east one flipped).
-    A.deco("riscos_bridge_post", -220.325, R4, z=-1.35, size=(0.9, 1.6, 0.25), tone=WOOD)     # origin: the post's foot; the tassel reaches 0.6 east
-    A.deco("riscos_bridge_post", -209.675, R4, z=-1.35, size=(0.9, 1.6, 0.25), tone=WOOD, flip=True)
+    A.deco("riscos_bridge_post", -220.325, R4, z=-1.35, size=(0.8, 1.6, 0.25), tone=WOOD)     # origin: the post's foot; the tassel reaches 0.6 east
+    A.deco("riscos_bridge_post", -209.675, R4, z=-1.35, size=(0.8, 1.6, 0.25), tone=WOOD, flip=True)
     A.deco("riscos_bearer_strut", -220.0, 622.2, z=-1.35, size=(1.5, 1.42, 0.2), tone=WOOD)
     A.deco("riscos_bearer_strut", -210.0, 622.2, z=-1.35, size=(1.5, 1.42, 0.2), tone=WOOD, flip=True)
     # Two boards from the middle of the bridge caught on their way down: one in a joint of the tower's
@@ -773,7 +898,8 @@ def _dress(A):
     # the netting's heap; the torn netting hangs from rail a's skin. The kit's rock_fence_frame at rot -33 ran downhill.)
     A.deco("riscos_fence_frame", -219.795, 630.173, z=-1.667, rot=0.0, size=(19.755, 11.941, 0.76), tone=WOOD)
     skin("riscos_fence_rail_a", -216.557, -210.343, 638.089, 641.411, tone=WOOD)
-    skin("riscos_fence_rail_b", -222.669, -217.831, 634.196, 637.504, tone=WOOD)
+    skin("riscos_fence_rail_b", -222.669, -217.831, 633.796, 637.104, tone=WOOD)  # (12-09: the rail hangs 0.4 m lower, over the
+    # counter-slope's sag, so the feet stay in the boulders' road)
     skin("riscos_fence_rail_c", -228.711, -223.989, 633.375, 634.025, tone=WOOD)
     # Where the boulders start: the rubble pile on the roof's shelf over the gully's head, moved back
     # out of the play space, and the next three boulders sitting on it (the kit's boulder at 1.1 m,
@@ -997,4 +1123,4 @@ def _dress(A):
         A.deco("pennant_line", round(ox, 3), round(oy, 3), z=-2.3, rot=round(math.degrees(rot), 2), scale=round(s, 3), size=(6.0, 0.68, 0.02), tone=ACCENT)
     # Foreground: one painted post in front of the deck's west end, from below the frame up to just
     # under the deck's top, in front of the air under the deck where nobody is (biome 8 counts on it).
-    A.deco("riscos_front_post_short", -251.6, 681.37, z=0.5, rot=-21.19, scale=1.006, size=(0.65, 6.68, 0.64), tone="#C8962E")  # (12-03, 0b8bc02e: a raking prop on the west face's step; it hung over 32 m of air)
+    A.deco("riscos_front_post_short", -249.4, 681.0, z=0.5, rot=-21.19, scale=1.006, size=(0.65, 6.68, 0.64), tone="#C8962E")  # (12-03, 0b8bc02e: a raking prop on the west face's step; it hung over 32 m of air)

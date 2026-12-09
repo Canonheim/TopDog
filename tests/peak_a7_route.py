@@ -76,11 +76,20 @@ if OLD:
         return sorted(round(sum(p[0] for p in s["pts"]) / len(s["pts"]), 1) for s in a["solids"]
                       if s["kind"] in ("plank", "wood", "iron", "bone", "rotten", "brittle", "root"))
 
-    for k in ("ropes", "movers", "spawners"):
-        if json.dumps(OLD[k], sort_keys=True) != json.dumps(NEW[k], sort_keys=True):
+    def play(k, a):
+        """What plays (step 4's never-built rows add looks that change nothing held: a hold's `take` burst (E2), and
+        zones that push nobody: jets, sound zones and look="flags" winds (E3, E4, E7))."""
+        v = json.loads(json.dumps(a[k]))
+        if k == "movers":
+            for m in v:
+                if isinstance(m.get("hold"), dict):
+                    m["hold"].pop("take", None)
+        if k == "zones":
+            v = [z for z in v if z.get("type") not in ("jet", "sound") and not (z.get("type") == "wind" and z.get("look") == "flags")]
+        return json.dumps(v, sort_keys=True)
+    for k in ("ropes", "movers", "spawners", "zones"):
+        if play(k, OLD) != play(k, NEW):
             lines.append("%s changed" % k)
-    if json.dumps([z for z in OLD["zones"]], sort_keys=True) != json.dumps([z for z in NEW["zones"]], sort_keys=True):
-        lines.append("zones changed")
     om = {c["id"]: (c["anchor"], c["moves"]) for c in OLD["challenges"]}
     for c in NEW["challenges"]:
         if json.dumps(om.get(c["id"]), sort_keys=True) != json.dumps((c["anchor"], c["moves"]), sort_keys=True):

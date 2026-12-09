@@ -53,6 +53,8 @@ Never-built count: 4
 
 Never-built count: 0
 
+**The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a1 had the look-around pass only (`docs/peak/quality/mine/RESUME.md`, "Look-around pass (12-09)").
+
 ## a2 La Aguas / the waterworks (from `a2_dress.py` lines 1-158, item 8 and the intro, checked 12-08)
 
 **Moving parts:** both planned movers are built. The water, spray, mist, drips and steam were meant to be "the game's own drawing" and nothing placed (a2_dress.py:17-18); the pipe hall's steam and two mists over La Esclusa were then taken out on purpose.
@@ -75,6 +77,8 @@ Never-built count: 0
 **Partly:** none.
 
 Never-built count: 0
+
+**The area pass (12-09, AREA_PASS_1209.md):** no rows to build (none BUILT, FLAGGED or SKIPPED); a2 had the look-around pass only (`docs/peak/quality/aguas/RESUME.md`, "Look-around pass (12-09)").
 
 ## a3 La Gruta de Cristal (from `a3_dress.py` lines 154-164, item 8 Effects, checked 12-08)
 
@@ -239,23 +243,58 @@ Never-built count: 17
 
 Never-built count: 18
 
+**12-09, the a7 remake (note 269) built the rows into the remake** (`tools/peak/areas/a7_dress.py` `never_built()`, on the engine
+items in `ENGINE_PASS_1209.md`; record `docs/peak/quality/riscos/REMAKE_1209.md`):
+
+| Row | Verdict |
+|---|---|
+| 7.1 dust out of the door | BUILT (a dust effect at the door, white, blown back in) |
+| 7.1 tufts leaning west in the gust | BUILT (five `riscos_grass_tuft` on the shelf, E4 wind lean) |
+| 7.2 vulture's shadow | BUILT (new `riscos_vulture_shadow`, both birds, E8 ride with a show window; it pops on and off at the window's edges: E8 has no fade) |
+| 7.2 a feather in the still air | BUILT (E3 `feathers` effect over the colony) |
+| 7.4 frayed rope ends swaying | BUILT (new `riscos_rope_tail` x6, E5 sway; deck stubs and posts re-landed without their baked ends) |
+| 7.5 chalk dust and a dead leaf with each crosswind | BUILT (two E3 jets on the gust's clock off the brim's nose) |
+| 7.5 the warning sign swinging and creaking | BUILT (E4 wind swing; an E7 `rope_creak` every gust) |
+| 7.6 the pile shaking and a puff before each wave | BUILT (E5 tremble on the spawners' clock; a dust jet 1.2 s ahead) |
+| 7.0 steam from the pot | BUILT |
+| 7.0/7.7 the brazier's thread of smoke | BUILT (up the crack, and out on the top tread between two knobs) |
+| 7.7 a burro's ear and stamp | MODEL LANDED, NOT WIRED: `burro` re-landed with `burro_ear` and `burro_hoof_f`; the E10 rig follows decos, and the burros are movers (an engine ask: let `rig` drive a mover's look) |
+| 7.7 the kick's puff | BUILT (E2: each burro's kick hold takes a `straw` burst) |
+| 7.8 feathers and chalk west in the tail gust | BUILT (two E3 jets off the horn on the gust's clock) |
+| 7.9 a thin run of water | BUILT (E11 path down the chimney's east wall, quiet) |
+| 7.9 a drip from each band | BUILT (five drips) |
+| 7.10 the scaffold's creaks | BUILT (two E7 `plank_creak` every-zones) |
+| 7.10 the haul cable running | MODEL LANDED, NOT WIRED: `riscos_haul_tag` landed; the cable's own sheave arcs miss `pylon_head_low`'s sheaves (11 of 36 belt points pass through the pylon head), so the belt waits for the cable to be re-cut onto them |
+| 7 to 8 the station's sock and pennants pointing east | BUILT (a push-free look="flags" wind over the station; E4 sock and swing followers; the porch sock fills in 7.8's gust too) |
+
+Never-built count after the remake: **2** (both have their models; one waits on an engine ask, one on the haul cable's re-cut).
+Note 270's flags: R4's flag moved into the crosswind's box so it flies; 7.2's (R1) and R7's hang slack in still air on purpose.
+
 ## a8 El Teleferico (from `a8_dress.py` lines 210-243, checked 12-08)
 
 **Moving parts:** all the planned turning parts are built (every follow in the "things that turn" list). The pennants and socks that should stream are still static models. Of the item 9 effects only the gold dust is built; the rest are never built (a few have a generic engine cousin, noted under Partly).
 
-| Spot | Never built |
-|---|---|
-| area (8.0 to 8.10) | pennants and wind socks streaming east (they are static decos; a8 has no wind zone, and the engine only flies streamers inside a wind box) |
-| 8.0 | the frog blinking and turning its head to each car; the grating humming as a car turns under it |
-| 8.1 | a car's long shadow sliding over the low roof; a creak from the step as it takes your weight; a dull boom from the tin underfoot |
-| 8.3 | the two frayed ends stirring slowly, stiff (`tele_cable_snapped` decos are static, no follow) |
-| 8.4 | flakes of red paint off the lower sheave's rim when it is taken; a dry squeal from the upper sheave once a turn |
-| 8.5 | each seat creaking at the end of its swing (the pendulum chairs make no sound) |
-| 8.6 | chalk dust from a hold as a hand takes it |
-| 8.8 | a soft clunk as a block reaches a level plate (the pingpong movers make no sound at their ends) |
-| 8.9 | the dead car groaning; its door swinging a beat behind (the door is part of the one static model); paint and rust flakes from the carriage |
-| 8.10 | a rising hum on a cable before its car comes into frame; a clack at the middle tower's saddle |
-| 8.11 | frost falling from the high bull wheel each time it turns back; the deck in blue shadow while the towers behind stay gold (no `A.dark` in a8; a9 has one at a9.py:490 but its box stops at x -284.5) |
+| Spot | Never built | Verdict (the area pass, 12-09) |
+|---|---|---|
+| area (8.0 to 8.10) | pennants and wind socks streaming east | **BUILT, the socks and streamers** (area pass a8): a steady `A.wind(..., look="flags")` over 8.0 to 8.10 (no lines, no push), so the three streamer poles (pylon 1's top, the fang's horn, pylon 3's head) fly the game's streamers east; the two socks follow it (`how="wind"`, mode `sock`, about their eyes: the Director's `pivot`, 2db7584a). **The pennant lines are FLAGGED:** `pennant_line` is one mesh, so it can only stream once a model has each pennant as its own node (a model owed). |
+| 8.0 | the frog blinking and turning its head to each car | **BUILT** (area pass a8): `frog_cheer_tele` re-landed in parts, wired with E10's `rig`: `frog_head` turns (amp 28) to the zip trolley (the one car that passes the fang house) within 30 m, and `frog_lids` blink every 4 s (default blink). |
+| 8.0 | the grating humming as a car turns under it | **BUILT** (area pass a8): a `gondola_hum_loop` riding each line 1 car (E7, `ride`), quiet (-17 dB, 18 m), heard loudest as it turns under pylon 1's grating. |
+| 8.1 | a car's long shadow sliding over the low roof | **FLAGGED** (the Director's call, 12-09): `tele_car_shadow` did not pass (r3 7: an opaque shadow reads as a mat over the roof's laps; only a Decal would pass), and line 1's cars never pass over the low roof anyway; only the express lines do. |
+| 8.1 | a creak from the step as it takes your weight | **BUILT** (area pass a8): E1 `take` on every riding car (lines 1 and 2, the express cars): `plank_creak`, low, as a hand takes the car. (A `stand` on a mover's step does not exist; the hand taking it is the moment the car takes your weight.) |
+| 8.1 | a dull boom from the tin underfoot | **BUILT** (area pass a8): E2 `stand` on both station roofs: `tin_boom` (new sfx, not yet listened to) as a foot comes onto the tin. |
+| 8.3 | the two frayed ends stirring slowly, stiff | **BUILT** (area pass a8): E5 `sway` on both `tele_cable_snapped`, 2.5 degrees about their tops, 6.0 and 6.8 s, out of step. |
+| 8.4 | flakes of red paint off the lower sheave's rim when it is taken | **BUILT** (area pass a8): E1 `take` on `sheave1`: an E3 `flakes` burst in the cableway's rust (#B5532A) at the rim's foot, where the hand takes it from the landing. |
+| 8.4 | a dry squeal from the upper sheave once a turn | **BUILT** (area pass a8): E1 `tooth` at 360 degrees on `sheave2`: `pulley_squeak`, once a turn (6.67 s). |
+| 8.5 | each seat creaking at the end of its swing | **BUILT** (area pass a8): four E7 `every` sounds, `plank_creak` every 2 s at each chair, on its swing's own clock (the ends at 4 (0.25 - phase)), quiet, within 12 m. |
+| 8.6 | chalk dust from a hold as a hand takes it | **BUILT** (area pass a8): the thirteen chalk holds carry `{"type": "touch", "take": {"burst": "chalk", "scale": 0.5}}` (E2 + E3). They grip as before. |
+| 8.8 | a soft clunk as a block reaches a level plate | **BUILT** (area pass a8): E1 `out_end` and `in_end` on the four counterweights: `gondola_clunk` low and soft at the plate's side. Not `clack`: that slams (note 243's crush) and would change the play. |
+| 8.9 | the dead car groaning | **BUILT** (area pass a8): E9 `turn` on `dead_gondola`: `rope_creak` low (pitch 0.6) while it swings faster than 12 degrees a second, at most every 1.8 s. Tied to its swing, not a timer. |
+| 8.9 | its door swinging a beat behind | **BUILT** (area pass a8): `gondola_dead_tele` re-landed with its doorway open, and `gondola_dead_tele_door` placed at its hinge pin (-208.08, 752.33, z -0.6425), wired with E9's `lag` (0.6 s, limit 10 degrees). |
+| 8.9 | paint and rust flakes from the carriage | **BUILT** (area pass a8): E9 `turn` on `dead_gondola`: rust flakes at the hinge, the carriage's depth, while it swings faster than 15 degrees a second, every 0.8 s at most. |
+| 8.10 | a rising hum on a cable before its car comes into frame | **BUILT** (area pass a8): a `gondola_hum_loop` riding each express car (E7 `ride` + `swell`), up from silence as the car comes east toward the grate. |
+| 8.10 | a clack at the middle tower's saddle | **BUILT** (area pass a8): E7 `every` sounds at each saddle, `cart_clack`, timed to the cars' own clock (smoothstep legs, 1.5 s waits, 20.52 s a round) as each goes through, out and home. |
+| 8.11 | frost falling from the high bull wheel each time it turns back | **BUILT** (area pass a8): E1 `in_end` and `out_end` on `ex4` (the wheel rolls with it and turns back at each stop): a `frost` burst from the wheel's top. |
+| 8.11 | the deck in blue shadow while the towers behind stay gold | **BUILT** (area pass a8): E6 negative light over the deck (#FFB070 taken away, range 6.5, 0.6), so the deck sits in a cool shade and the towers out of its reach keep the low sun. |
 
 **Built:**
 - gold dust drifting east between the towers and through the gaps, 8.1 to 8.5 (a8.py:425, tone gold);

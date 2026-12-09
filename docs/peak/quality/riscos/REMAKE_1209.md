@@ -15,9 +15,9 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 |---|---|
 | 1. The design sheet | **PASSED at 9 (r9).** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8, r7 8.5, r8 8.75, r9 9. |
 | 2. The geometry | **DONE.** `a7.py` run (the course file written): the route check 8/8 on the built course; ZFIGHT 0, FLOAT 0, SEAM 0 (DEPTH 1: the west deck stub's skin; SKIN 14, the old pass's 18); lint 419 scripts 0 failed; `--peak --peakrules` 33 PASS, RESULT fails=0; the boulder probe (`tests/peak_a7_boulders.tscn`) true. |
-| 3. The models | Next. The list is below; `REMAKE_RULES.md` is the makers' page. |
-| 4. The dressing | Interim: `a7_dress.py` places none of the old pass's rock skins, bodies, outcrops and lips (`OLD_ROCK`), and parks the props that stood on them (`PARKED`, and the tea cave's furniture with its room) until they are placed new to the sheet. |
-| 5. The scenes to 9 | Not started. |
+| 3. The models | **DONE.** All twelve rock models landed at 8.5 (table below), synced stem by stem and wired (`a7_dress.REMAKE_SKINS`, one skin deco each at its origin); the never-built models landed too (`riscos_vulture_shadow` 8.5 AGAIN on two engine-side holders, `riscos_haul_tag`, `riscos_rope_tail`, `riscos_deck_stub` and `riscos_bridge_post` re-landed without their baked ends, `burro` with rig nodes). |
+| 4. The dressing | **DONE but the fence frame.** Every parked prop placed again on the landed rock (`a7_dress.RESEAT`, each seat found by `tests/peak_a7_seat.py`); the 18 never-built rows built (`never_built()`: 16 built, 2 wait, see `docs/peak/playtest/NEVER_BUILT_1208.md`); note 270's flags checked (R4's flag moved into its wind). Still parked: `riscos_fence_frame` (fitted to the old counter-slope: it floats 0.4 to 1.1 m over the remade one; needs a refit by a maker) and the two boards in the brim's crown. Sweeps: ZFIGHT 0, FLOAT 0, SEAM 0 (a7 and a8; the low and high faces sit 1.5 cm back for the seams). |
+| 5. The scenes to 9 | **Started.** `tests/peak_a7_look.tscn` shoots every a7 camera's close, zoom and four looks plus the three wides (87 frames). First set shot with the twelve models in: the rock reads as one natural stack at every camera. Next: reshoot with step 4 in, then a fresh reviewer per scene to 9. |
 
 **Step 2's findings (the boulder probe):** on the remade gully the boulders first stopped dead behind tread 1's first knob (they
 drop off lip 1 nearly straight down onto it), then, with the knobs moved up the tread, flew flat across El Ojo under the
@@ -84,6 +84,27 @@ Each rock model is its near skin (the course's solids with that skin) and its bo
 
 Kept only if the reviewer passes them against the new sheet: `riscos_dead_tree` (its held outline is its model's), the bull
 wheel (a solid disc, note 277), the flint knobs, the station's built pieces.
+
+## Step 3's makers (12-09): every model's verdict
+
+| Stem | Final | Notes for wiring (done) |
+|---|---|---|
+| `riscos_stack_low` | r6 8.5 PASS | seam 0 with stack_mid; size 28.86 x 87.18 x 4.8 |
+| `riscos_shelf` | r4 8.5 PASS | the walk within 2.7 cm |
+| `riscos_brim` | r4 8.5 PASS | two planks inside its crown (parked) |
+| `riscos_stack_mid` | r2 8.5 PASS | |
+| `riscos_arch_west` | r4 8.5 PASS | the tea floor's west tip added as a solid; asks: give the two `pocket_step` solids flat or tilted tops (they read as rolls), an uneven tea floor top (open) |
+| `riscos_face_low` | r4 8.5 PASS | |
+| `riscos_stack_top` | r3 8.5 PASS | |
+| `riscos_face_high` | r3 8.5 PASS | `riscos_front_post_short` moved off its buttress |
+| `riscos_arch_east` | r2 8.5 PASS | rail b lowered 0.4 m; the fence frame floats (parked) |
+| `riscos_keyfin` | r3 8.5 PASS | |
+| `riscos_needles` | r6 8.5 PASS | needle b's snapped corner made lower than the sheet (it read as a horn) |
+| `riscos_spire` | r3 8.5 PASS | |
+| `riscos_vulture_shadow` | r2 8.5 AGAIN | holders engine-side: E8 pops it on and off whole (no fade); vulture2's shadow is placed 1.2 m higher on the same plane |
+| `riscos_haul_tag` | r2 8.5 PASS | not wired: the cable's sheave arcs miss the pylon's |
+| `riscos_rope_tail` (+ deck stub, bridge post) | r3 / r1 / r1 8.5 PASS | six tails hung; a9 places the post twice: its two tassels are gone (a9's owner may hang tails at (-297.39, 787.192, -1.45) and (-304.91, 787.192, -1.45)) |
+| `burro` | rig2 8.5 PASS | not wired: rig follows decos, the burros are movers |
 
 ## For other owners (not this thread's files)
 

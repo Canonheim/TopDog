@@ -25,7 +25,7 @@ their painted beds and lines.
 ## The look
 
 - **Chalk in great masses** cut into 2 to 4 big leaning planes per mass, each plane ONE tone by its facing: lit (facing up and
-  toward the sun, upper left), body, shade (undersides, overhangs, the scar). Never per-face random. Never a band, bed line,
+  toward the sun: the game's sun is upper RIGHT, east, as `tools\peak_views.py` and the shader have it), body, shade (undersides, overhangs, the scar). Never per-face random. Never a band, bed line,
   stratum or painted stripe (Parker rejected strata; "a quilt is worse than strata").
 - **A broken lit lip** 0.2 to 0.34 m along some upper edges toward the light, 40 to 90 % of the edge, never a whole edge.
 - **Held is pale, dry, carved:** every grip top, crack lip, the porch, the needles' caps, R1 to R9's floors: dry white chalk,

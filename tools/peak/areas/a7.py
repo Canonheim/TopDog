@@ -640,7 +640,7 @@ rock("arch_east", EAST_MASS, 792, skin="riscos_arch_east", amp=0.15)
 # down an old rock-fence rail (three timbers, 1.5 m gaps) that hangs 2.8 m over the counter-slope and out over the hole,
 # where your feet are in the boulders' road. CLIMB it: knobs up each tread (1.6 m apart), and under each lip a pocket
 # (grip floor, 2 m of roof) the boulders jump.
-RAIL = [((-210.4, 641.3), (-216.5, 637.8)), ((-217.9, 637.0), (-222.6, 633.9)), ((-224.0, 633.9), (-228.7, 633.5))]  # (rail c as it was: over El Ojo the boulders pass 2 cm under it)
+RAIL = [((-210.4, 641.3), (-216.5, 638.2)), ((-217.9, 637.0), (-222.6, 633.9)), ((-224.0, 633.9), (-228.7, 633.5))]  # (rail c as it was: over El Ojo the boulders pass 2 cm under it)
 for (p0, p1), sk in zip(RAIL, ("riscos_fence_rail_a", "riscos_fence_rail_b", "riscos_fence_rail_c")):
     A.beam(p0, p1, 0.25, "wood", skin=sk)
 
@@ -709,7 +709,7 @@ def kick_v(p0, p1, over=2.0):
 for i, (at, p0, p1, over) in enumerate((((-247.6, 647.6), (-247.4, 648.7), (-234.9, 651.1), 1.0),
                                         ((-233.3, 650.0), (-233.1, 651.1), (-224.9, 653.3), 2.0),
                                         ((-223.3, 652.2), (-223.1, 653.3), (-213.3, 655.1), 2.0))):
-    A.mover("burro%d" % (i + 1), at, BURRO, {"type": "still"}, hold={"type": "kick", "v": kick_v(p0, p1, over)}, model="burro",
+    A.mover("burro%d" % (i + 1), at, BURRO, {"type": "still"}, hold={"type": "kick", "v": kick_v(p0, p1, over), "take": {"burst": "straw", "scale": 0.7}}, model="burro",
             model_flip=True)  # (the burros face west: the kit's faces +x)
 # The needles' tops: each a flat-topped spire of chalk, its sides fracturing in to a snapped point 3.5 to 4 m down (its
 # body goes on down behind, to the arch's back: the dress's).
@@ -886,6 +886,8 @@ def _part_overlaps():
 
 
 top_strip("tea_floor", -245.55 + TEA_DX, -240.34 + TEA_DX, 641.37 + TEA_DY, 829, t=0.25, skin="riscos_arch_west", beds=False)  # its floor, level with the pocket's
+A.solid([(-244.96, 641.62), (-244.7, 641.64), (-244.6, 641.38), (-244.93, 641.36)], "rock", skin="riscos_arch_west")  # (the tea
+# floor's west tip, as its model draws it to the room's west wall)
 _part_overlaps()
 
 # ================================================================ the bodies behind (the big silhouettes: a7_dress.BODY_CTRL)
