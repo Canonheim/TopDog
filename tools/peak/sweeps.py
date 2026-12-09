@@ -521,6 +521,7 @@ FLOAT_OK = {
     # (area:model: on purpose in that area only)
     "a2:aguas_mill_far_arcade": "a far painted arcade seen only through the mill's arches; its feet hidden behind the walls (COURSE-a2, 11-29)",
     "a11:frog_sit": "the frog sitting in the hot spring's water (its foot 1 cm under the surface)",
+    "a8:gondola_dead_tele_door": "hangs on its pin on the dead car, a body (bodies at rest are not counted as holders; 12-09)",
     "a2:flume_pillar": "the far row of flume pillars seen only through the culverts; feet hidden behind the walls (COURSE-a2, 11-29)",
 }
 FLOAT_OK_PREFIX = ("tormenta_bank_",)  # (a10's painted cloud banks 7 m back: clouds float)
