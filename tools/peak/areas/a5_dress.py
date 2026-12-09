@@ -338,13 +338,19 @@ ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black
 ROCK_TONES = ("#2E241E", "#352A22", "#3C3027")
 
 
-def rock_mass(A, cell=6.0, seed=245):
+# Where the mountain's own card (st's, z -9.0) stands in front of the far rock (west of x -440 and over 499, outside the
+# temple's window in it), the rock is carried on IN FRONT of that card, in slabs small enough to be no flat panel.
+ROCK_NEAR = [((-448.0, 358.0, -440.0, 412.0), -8.8), ((-332.0, 499.0, -305.0, 512.0), -8.8)]
+
+
+def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
     import random
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
     rr = random.Random(seed)
-    x0, y0, x1, y1 = ROCK_FIELD
-    field = box(x0, y0, x1, y1).difference(unary_union([box(*k) for k in ROCK_KEEP_OUT]))
+    x0, y0, x1, y1 = field_rect or ROCK_FIELD
+    ko = ROCK_KEEP_OUT if keep_out is None else keep_out
+    field = box(x0, y0, x1, y1).difference(unary_union([box(*k) for k in ko])) if ko else box(x0, y0, x1, y1)
     nx, ny = int((x1 - x0) / cell) + 2, int((y1 - y0) / cell) + 2
     # a jittered lattice: each corner moved its own way, shared by the four slabs round it (so no gaps and no ruled lines)
     P = {}
@@ -362,7 +368,7 @@ def rock_mass(A, cell=6.0, seed=245):
                 if part.geom_type != "Polygon" or part.area < 0.8 or part.interiors:
                     continue
                 pts = [(round(x, 2), round(y, 2)) for x, y in list(part.exterior.coords)[:-1]]
-                A.card(pts, z=ROCK_Z, tone=ROCK_TONES[rr.randrange(3)], edge=True)
+                A.card(pts, z=ROCK_Z if z is None else z, tone=ROCK_TONES[rr.randrange(3)], edge=True)
                 n += 1
     return n
 
@@ -370,6 +376,8 @@ def rock_mass(A, cell=6.0, seed=245):
 def dress(A):
     TORCHES.clear()
     rock_mass(A)
+    for _k, (_r, _z) in enumerate(ROCK_NEAR):
+        rock_mass(A, cell=1.9, seed=246 + _k, field_rect=_r, keep_out=[], z=_z)
 
     # ------------------------------------------------------------ helpers
     def skin(stem, x0, x1, y0, y1, tone=STONE):
