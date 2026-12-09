@@ -953,6 +953,9 @@ func _tick_pipe_run(c: Climber) -> void:
 			run.gone = true
 			cam_cut = true  # (every tick while black: the camera waits at the mouth)
 			c.carry_to(peak.world_of(to), 0.0, Vector2.ONE * 0.6, 0.6, false)  # (gone: waiting in the mouth, unseen)
+			if not bool(run.get("slotted", false)) and t >= float(tm.out) - JAW_OPEN_S - JAW_SLOTS_LEAD:
+				run["slotted"] = true
+				_jaw_slots(run.row)
 			if not bool(run.jaw) and t >= float(tm.out) - JAW_OPEN_S:
 				run.jaw = true
 				_jaw_open(run.row)
@@ -1045,6 +1048,28 @@ func _jaw_of(row: Dictionary) -> Array:
 			row["jaw_node"] = [target, target.transform, spec]
 		break
 	return row.jaw_node
+
+
+## THE JAW'S SLOTS BREATHE DUST FIRST (E14, a5.2: "dust from the jaw's slots before it starts up"): a jaw whose spec
+## names `slots` [[x, y(, z)], ...] puffs dust from each, a grit's trickle with it, JAW_SLOTS_LEAD s before it opens
+## (the camera waits at the mouth then, so it is seen). `slot_scale`: how big each puff is (0.8).
+const JAW_SLOTS_LEAD := 0.5
+var slot_puffs := 0  # (for the probes)
+
+
+func _jaw_slots(row: Dictionary) -> void:
+	var spec = row.def.get("jaw", null)
+	if not spec is Dictionary or not (spec as Dictionary).has("slots"):
+		return
+	var sc := float((spec as Dictionary).get("slot_scale", 0.8))
+	var first := true
+	for q in (spec as Dictionary).slots:
+		var at := Vector2(float(q[0]), float(q[1]))
+		burst(at, "dust", sc, Vector2.DOWN, float(q[2]) if (q as Array).size() > 2 else 0.5)
+		slot_puffs += 1
+		if first:
+			first = false
+			peak.audio.play("dust_trickle", at, -4.0, 0.8)
 
 
 func _jaw_open(row: Dictionary) -> void:
