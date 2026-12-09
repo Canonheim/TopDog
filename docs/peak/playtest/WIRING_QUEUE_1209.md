@@ -12,5 +12,6 @@ before frames. PARTS.md in Top Dog Kit has each piece's full line. When a row is
   in the lean.
 - **`glaciar_serac_crack`** (new, r4 8.5): a tip piece that stays at the pivot like `stump` and doesn't turn with the tower.
   From the pivot (-322.8, 832.0): x -1.80, y -1.0, z 1.2, rot +2.5. Show it at tip start (state `fall`) and hide it when the
-  next tower is full height. You may open it by scaling y from 0.2 to 1 over 0.4 s. It may need a small engine key (`crack`)
-  next to `stump`: ask the Director. Open: the block's own painted white line under it (`glaciar_serac_block`'s skin).
+  next tower is full height. You may open it by scaling y from 0.2 to 1 over 0.4 s. The engine keys are in (12-09): in the serac's tip motion add
+  `"crack": "glaciar_serac_crack", "crack_at": [-1.80, -1.0, 1.2, 2.5]` (it opens from 0.2 to full in 0.4 s at the tip and goes when
+  the next tower is full height) and `"creep": [0.015, 0.03, 0.045, 0.06]` (the bare tower's layers slide out as it grows). Open: the block's own painted white line under it (`glaciar_serac_block`'s skin).
