@@ -719,8 +719,8 @@ def dress(A):
     # face on its front, a bronze bowl of coals on top; it counts for note 54), two columns either side.
     A.deco("templo_altar_niche", -327.5, THRESHOLD, z=-2.35, size=(4.4, 3.9, 2.1), tone="back3")
     A.deco("altar", -327.5, THRESHOLD, z=-2.05, size=(3.0, 1.5, 1.5), tone=STONE)
-    for x in (-331.0, -324.2):
-        column(x, THRESHOLD, -1.95, s=0.91)
+    for x, v in ((-331.0, ""), (-324.2, "_b")):   # (two carvings, never a pair of one: note 245, 12-09)
+        A.deco("templo_column" + v, x, THRESHOLD, z=-1.95, scale=0.91, size=(1.7, 4.5, 1.2), tone=STONE)
     # Seven stepped brackets under the bridge's joints; the slabs lie on them (item 8). (None at the east wall: the last
     # piece's end lies on the wall itself, note 258.)
     # (12-09, note 245: three carvings dealt so no two neighbours match, and 0.25 m forward so each head runs 0.15 m under its
