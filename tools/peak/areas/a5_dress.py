@@ -785,11 +785,9 @@ def dress(A):
     _NUDGE = (0.12, -0.1, 0.16, -0.05, 0.1, -0.14, 0.06)   # (12-09: not a comb at exactly 1.571 m)
     for bx, (v, fl), dx in zip(_BX[:-1], _DEAL, _NUDGE):
         A.deco("templo_bracket" + v, round(bx + dx, 3), 467.9, z=-1.6, flip=fl, size=(0.5, 0.5, 1.1), tone=STONE)
-    # The peg wall (skin): polished black; the one knob left high on it (note 258: the ladder of knobs and cracked pegs is
-    # gone), a carved pug's nose on a stone stem (a5.py's TOP_KNOB).
+    # The peg wall (skin): polished black and bare (note 258: the ladder of knobs and cracked pegs is gone, and Parker
+    # 12-09 took the last knob too: the sill is a jump from the cross's arm).
     skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick")
-    for y in (478.4,):
-        skin("templo_peg", -312.94, -312.5, y - 0.25, y + 0.25)
     # One banner, whole and bright, high in the west corner, far from the pegs.
     banner(-322.4, 483.6, ALTAR_FACE)
     for x, y in ((-313.9, 470.4), (-313.2, 476.6), (-322.7, 469.6), (-318.0, 463.0)):   # (476.6's off the sun stone's edge, 12-09)

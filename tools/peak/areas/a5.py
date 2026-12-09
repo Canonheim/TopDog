@@ -622,12 +622,12 @@ def _turn(pts, deg):
 _cross = [(_CROSS_HUB, "stone")] + [(_turn(pc, 90.0 * k), "stone") for k in range(4) for pc in _CROSS_ARM0]
 A.mover("altar_cross", (-318.0, 474.4), _cross, {"type": "spin", "rpm": 6.4, "phase": 45.0}, ko=True, model="altar_cross_jade")
 WALL_X = -312.72
-TOP_KNOB = 478.4   # the one knob left (note 258): 1.72 m beyond the arm's head at 36 degrees, 1.61 m under the sill's west end
-A.hold(WALL_X, TOP_KNOB, 0.25, "stone", skin="templo_peg")
+# (THE KNOB IS GONE: note 258, Parker 12-09, "You can easily make the jump if you are a human, it doesn't need changing",
+# then "Remove the knob". A player rides the arm up and jumps from its head to the sill. The bot can't: COURSE-a5's
+# probes (12-09, 29c96261, 0fe77777) found no let-go from the arm reaching the sill's top at 480, at 6.4, 9.6 or 12.8 rpm.)
 _ARM = (-318.0 + 4.9 * math.cos(math.radians(36.4)), 474.4 + 4.9 * math.sin(math.radians(36.4)))   # a hand on the head, 36 degrees up
 m510 = [["reach", [-318.0, 468.9], [-318.0, 469.55]],                            # from the beam, the arm's head as it passes the bottom
-        ["reach", [round(_ARM[0], 2), round(_ARM[1], 2)], [WALL_X, TOP_KNOB]],   # ridden round and up past the wall: let go onto the knob
-        ["reach", [WALL_X, TOP_KNOB], [-312.5, 480.0]]]                          # and up onto the sill
+        ["fling", [round(_ARM[0], 2), round(_ARM[1], 2)], [-312.5, 480.0], "F2"]]  # ridden round and up past the wall: the jump onto the sill
 A.challenge("5.10", "El Altar", (-326.0, 468.9), 4, "B", moves=m510)
 A.cam((-331.5, 452, -309.5, 484), half_h=9.5, bias=(0.0, -3.0))
 

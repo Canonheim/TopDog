@@ -258,7 +258,7 @@ items in `ENGINE_PASS_1209.md`; record `docs/peak/quality/riscos/REMAKE_1209.md`
 | 7.6 the pile shaking and a puff before each wave | BUILT (E5 tremble on the spawners' clock; a dust jet 1.2 s ahead) |
 | 7.0 steam from the pot | BUILT |
 | 7.0/7.7 the brazier's thread of smoke | BUILT (up the crack, and out on the top tread between two knobs) |
-| 7.7 a burro's ear and stamp | MODEL LANDED, NOT WIRED: `burro` re-landed with `burro_ear` and `burro_hoof_f`; the E10 rig follows decos, and the burros are movers (an engine ask: let `rig` drive a mover's look) |
+| 7.7 a burro's ear and stamp | **SKIPPED (Parker 12-09: "dont add donkey animations yet since it will get a new model eventually").** Was: MODEL LANDED, NOT WIRED: `burro` re-landed with `burro_ear` and `burro_hoof_f`; the E10 rig follows decos, and the burros are movers (an engine ask: let `rig` drive a mover's look) |
 | 7.7 the kick's puff | BUILT (E2: each burro's kick hold takes a `straw` burst) |
 | 7.8 feathers and chalk west in the tail gust | BUILT (two E3 jets off the horn on the gust's clock) |
 | 7.9 a thin run of water | BUILT (E11 path down the chimney's east wall, quiet) |

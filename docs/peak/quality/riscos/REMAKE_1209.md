@@ -43,7 +43,7 @@ the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the 
 3. **Step 4's leftovers:** `riscos_fence_frame` is parked (it floats 0.4 to 1.1 m over the remade counter-slope: a maker refits it
    to `riscos_arch_east`); the two boards in La Cornisa's crown are parked; arch_west's maker asks for flat or tilted tops on the
    two `pocket_step` solids and an uneven tea-floor top (they read as rolls / a board).
-4. **Two never-built rows wait:** the burros' ear and stamp (`burro` has the nodes; ask the engine to let `rig` drive a mover's
+4. **Two never-built rows wait** (the burros' row is now SKIPPED, Parker 12-09: "dont add donkey animations yet since it will get a new model eventually"; no engine ask, no wiring): the burros' ear and stamp (`burro` has the nodes; ask the engine to let `rig` drive a mover's
    look, then `A.follow("burro", ..., "rig", parts=[{"node": "burro_ear", "do": "twitch", "axis": "z", "amp": 25, "per": 3},
    {"node": "burro_hoof_f", "do": "stamp", "r": 3}])`), and the haul cable's tags (`riscos_haul_tag` landed; `riscos_haul_cable`'s
    sheave arcs must be re-cut onto `pylon_head_low`'s sheaves at one z first, then an E5 belt of about six tags).

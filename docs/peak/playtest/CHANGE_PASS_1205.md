@@ -91,8 +91,8 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
 
 - **256, the rattles' crush:** riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
   which reads as "random". Keep the crush? (Either way, E18 makes the rattle shake and sound as its vertebra rises.)
-- **258, no knob:** if neither a fling off the cross nor a faster cross reaches the sill (COURSE-a5 is testing both), the choices
-  are a bigger cross with a taller altar room, a lower exit ledge with a way up to the sill, or keeping the one knob.
+- **258: SETTLED (Parker 12-09):** "You can easily make the jump if you are a human, it doesn't need changing", then "Remove the knob". The last knob and its carving are gone. The route is the beam, then the arm's head, then a jump (F2) to the sill. The bot's let-go flings never reach it (COURSE-a5's probes), so it is a human jump.
+- **The burros (7.7):** SKIPPED, Parker 12-09: "dont add donkey animations yet since it will get a new model eventually".
 - **E17, the cold hold's tell:** frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
   cableway and the glacier.
 - **`palette/house_atlas.png.import`:** the working copy has a new UID (`gwdf3oxagk4i`, the tracked one is `1ltgo5qqksei`) and
