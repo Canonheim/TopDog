@@ -72,6 +72,18 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
    - **a11 (the summit)** waits for Parker's test of the block-out, then its art pass, then its look-around.
 5. **Last:** the checks, and the build on Parker's word.
 
+## CALLS FOR PARKER, gathered through the night of 12-09 (ask him one by one)
+
+- **256, the rattles' crush:** riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
+  which reads as "random". Keep the crush? (Either way, E18 makes the rattle shake and sound as its vertebra rises.)
+- **258, no knob:** if neither a fling off the cross nor a faster cross reaches the sill (COURSE-a5 is testing both), the choices
+  are a bigger cross with a taller altar room, a lower exit ledge with a way up to the sill, or keeping the one knob.
+- **E17, the cold hold's tell:** frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
+  cableway and the glacier.
+- **`palette/house_atlas.png.import`:** the working copy has a new UID (`gwdf3oxagk4i`, the tracked one is `1ltgo5qqksei`) and
+  different import settings. It is one of his four files and is never committed, but CLAUDE.md asks that a build keeps the
+  tracked UID and settings. Restore it for the build?
+
 ## The rules for the run
 
 The threads follow `CHANGE_PASS_1128_THREADS.md` (this folder) word for word, with these changes:
