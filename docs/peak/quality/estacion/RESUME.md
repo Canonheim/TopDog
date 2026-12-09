@@ -12,7 +12,9 @@ The brief: `docs/peak/playtest/AREA_PASS_1209.md` (note 291: build the never-bui
 zoom-out and the stick's look-around). One visit: the never-built rows, the sweep's course-side fixes and the frames, then
 a scene review to 9.
 
-**State:** in progress (see the rounds below).
+**State: DONE (12-09).** Ten of the eleven sets pass at 9; t_end is at 8.5, and its one holder is a1's (below).
+Contact sheet of the final sets: `ESTACION_AT_9.jpg` (this folder; each row labelled with its score and the round it
+was shot in).
 
 ### The frames
 
@@ -85,4 +87,25 @@ t_join 8.5, held by one model holder: the wet rock behind the lining on `dsc_bac
 two flat grey rectangles on _d). Remade (r1, 8.5: the rock behind the lining in blocks, holes broken board by board,
 _d's rectangles now board runs; stems, origins, sizes kept; _d's cut at -148.4 kept).
 
-**r4:** 0_2, 0_3, t_mouth, t_wet, t_gap, t_join re-shot with the flank and the two walls (in review).
+**r4:** 0_2 **9**, 0_3 **9** (its strip answered), t_wet **9**, t_gap **9**, t_join **9**; t_mouth 8.5, held by
+`dsc_hill_foot`'s wavy bands behind the hopper (model). Remade in the flank's rock (r1, 8.5; stem, origin, size, outline
+kept): 78b66c5f.
+
+**r5:** t_mouth **9**, 0_2 **9**, 0_3 **9**.
+
+**FINAL (12-09):** 0_1 9 (r2), 0_2 9 (r5), 0_3 9 (r5), t_mouth 9 (r5), t_dip 9 (r3), t_drop 9 (r3), t_wet 9 (r4),
+t_gap 9 (r4), t_join 9 (r4), t_incline 9 (r3), **t_end 8.5 (r2): its one holder is a1's** (west of x -207: the coal
+heaps, mine_rubble_lip, lying on a line mid-face with nothing under them, and a bent rail end, mine_rail_bent_end,
+curling into the air; give them a ledge or spoil slope). Checks: sweeps ZFIGHT 0, FLOAT 0, SEAM 0 (DEPTH 0, CARD 0;
+SKIN 4, the same four as before the pass); lint 422 scripts, 0 failed; `--peak` fails=0, `--peakrules` fails=0. Nothing
+held moved, no rope or ride touched.
+
+Touches left (none holds a set): the far cavern card (dsc_cavern_far) behind the gap in wavy violet bands; the gap's
+mist puffs still soft round blobs (the engine's billboard puffs); the dock's underside a plain dark plane in t_mouth's
+down look; in the plaza's down looks the climber is behind the earth's cut, only his grip markers show (the Director's
+call: or clamp the look-down at the ground in that zone).
+
+The pass's new and remade pieces (all 8.5 at their makers' gates, landed in Top Dog Kit, synced stem by stem):
+dsc_rock_mass_over (r4) / _under, mina_ride_rock_over / _under, stn_ground_section, dsc_roof_a..d, dsc_bed_a..d,
+dsc_back_wall_b (the rib), dsc_back_wall_c / _d, dsc_hill_foot. Their PARTS.md lines are in the makers' reports (the
+makers may not write PARTS.md): owed to the Director.
