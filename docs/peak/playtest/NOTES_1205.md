@@ -66,7 +66,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Keep it matte, with no glow, and out of the play space except along the floor's back edge.
 3. New kit stems `gruta_crystal_mushroom` (three or four sizes) and `gruta_crystal_grass`, one maker per model with the reviewer; then dress them in a3_dress.
 
-**State:** noted (not started).
+**State:** DONE 12-08 (maker: `gruta_crystal_mushroom_a/b/c`, 8.5 each; COURSE-a1a3 e357f8ef): nine crystal mushrooms in groups (a clump at the foot of R9's step, a stray on the sill's back edge, two in the door's split, three on R9's back top), all behind the play space, every stalk standing on stone.
 
 ## 226. The mushroom garden (a4): the caps' collision should match their shape
 
