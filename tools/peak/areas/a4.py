@@ -667,6 +667,11 @@ A.effect("spores", (-240.1, 283.5, -235.9, 291.5), density=2.5, vel=(0.0, 1.0), 
 A.effect("spores", (-240.1, 284.5, -235.9, 291.5), density=5.0, vel=(0.0, 1.1), life=2.4, tone="#E8C66A", size=1.9, alpha=0.10, round=True)
 for _y in (279.0, 288.0):
     A.light(-238.0, _y, color="#F2D88A", rng=6.0, energy=0.7, z=-0.6)
+# (Note 227: the column's spores, the curtain and the haze above, run only while the mushroom button is down, as its wind
+# does; the engine's effect "while", 8ea81b9a. Its two warm lights stay lit.)
+for _e in A.fx:
+    if _e["type"] == "spores" and _e["rect"][0] >= -240.31 and _e["rect"][2] <= -235.69:
+        _e["while"] = {"mover": "spore_button", "home": False}
 A.effect("spores", (-266, 264, -215, 301), density=0.4, tone="#CDBB72", round=True)
 A.effect("spores", (-266, 334, -190, 370), density=0.3, tone="#CDBB72", round=True)
 A.effect("drips", (-266, 264, -246, 288), density=0.5)  # off the island's underside onto the vines

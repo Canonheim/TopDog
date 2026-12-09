@@ -467,7 +467,8 @@ def dress(A):
     # (Note 191, Parker 11-28: "make these things filling up and then blowing, so the gust is still constant": the
     # landed pod bed's five bladders fill and blow in turn, the wind boxes untouched; the maker's contract is the
     # helper's defaults; each blow puffs soft gold motes, the zones' "gold_puff".)
-    A.breathe("jardin_pod_bed", (-238.0, ramp(-240.3)), puff="gold_puff")
+    _bed = A.breathe("jardin_pod_bed", (-238.0, ramp(-240.3)), puff="gold_puff")
+    _bed["follow"]["while"] = {"mover": "spore_button", "home": False}  # (note 227: it breathes only while a4.py's mushroom button is down)
     LAMP_LIGHTS.append((-238.0, 277.0))
     # The knot of root in the middle of the gold fur that the three vines hang from (origin: its top;
     # the knot is made 2.3 across for 4.9's dome: here at 1.2).
