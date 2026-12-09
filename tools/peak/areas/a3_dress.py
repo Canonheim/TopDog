@@ -338,7 +338,7 @@ def dress(A):
     #   the maker's context.py / wm_edge.py are run again.
     # - under La Rampa (x -410.3 .. -309.2, from a2's brick top at 176 up under the slab), and behind the play space La
     #   Rampa carried back, its top exactly the slope's line: the giants, the column and the spire stand on it now.
-    A.deco("gruta_roof_mass", -412.5001, 152.0, z=-5.1075, size=(205.0, 146.74, 12.87), tone="back2")
+    A.deco("gruta_roof_mass", -412.5001, 152.0, z=-5.1075, size=(205.0, 146.74, 12.88), tone="back2")
     A.deco("gruta_rampa_mass", -359.7639, 176.0, z=-5.1075, size=(101.07, 63.05, 13.10), tone="back2")
     # The floor and La Rampa carried back from the play space to the bays, the giants standing on
     # them. The floor's back half of the hole cut out where a2's shaft lining stands (x -456 ..
