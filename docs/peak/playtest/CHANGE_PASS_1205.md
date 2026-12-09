@@ -72,6 +72,16 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
    - **a11 (the summit)** waits for Parker's test of the block-out, then its art pass, then its look-around.
 5. **Last:** the checks, and the build on Parker's word.
 
+**Progress (night of 12-09):**
+- **a0 DONE** (57e606ab): 10 sets at 9; t_end at 8.5, held only by a1's coal heaps and bent rail end (handed to the a1+a2
+  thread). The water-over-the-sill row is SKIPPED (the sill is gone). 23 stems landed. Record:
+  `docs/peak/quality/estacion/RESUME.md`.
+- **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
+  `docs/peak/quality/gruta/RESUME.md`.
+- Running: a1+a2, a4, a5 (wave 2 + its area pass), the a7 remake, a6, a8. a9 and a10 start as these finish.
+- Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
+  `sync_kit.py` must run stem by stem (with no arguments it overwrites Parker's `reward_card.glb`).
+
 ## CALLS FOR PARKER, gathered through the night of 12-09 (ask him one by one)
 
 - **256, the rattles' crush:** riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
@@ -83,6 +93,10 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
 - **`palette/house_atlas.png.import`:** the working copy has a new UID (`gwdf3oxagk4i`, the tracked one is `1ltgo5qqksei`) and
   different import settings. It is one of his four files and is never committed, but CLAUDE.md asks that a build keeps the
   tracked UID and settings. Restore it for the build?
+
+- **The plaza's look-down (found by a0's pass):** zoomed out with the stick down, the camera goes about 5.6 m under the
+  plaza. The new earth (`stn_ground_section`) fills the view but hides the climber, so only his grip markers show. Clamp the
+  look-down at the ground in that zone (a camera change in `game/main.gd`), or leave it?
 
 ## The rules for the run
 
