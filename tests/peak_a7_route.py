@@ -366,6 +366,12 @@ if "--built" not in ARGS:
         lines += [b["stem"] + " " + x for x in long_leans(b["pts"], lambda q, sm_=sm_: not allu.buffer(0.3).contains(Point(q))
                                                             and not any(l_.distance(Point(q)) < 0.3 for l_ in sm_)
                                                             and q[0] > -280.0 and q[1] > 550.0 and not (q[1] < 582.0 and q[0] < -232.0))]
+    for b in a7_dress.BODIES:  # (and on the DESIGNED outline, not only the broken one: the r7 reviewer)
+        sm_ = [LineString(sm) for sm in b.get("seams", [])]
+        lines += [b["stem"] + " (designed) " + x for x in long_leans(b["ctrl"], lambda q, sm_=sm_: not allu.buffer(0.3).contains(Point(q))
+                                                                         and not any(l_.distance(Point(q)) < 0.3 for l_ in sm_)
+                                                                         and q[0] > -280.0 and q[1] > 550.0
+                                                                         and not (q[1] < 582.0 and q[0] < -232.0))]
 uniq = sorted(set(lines))
 verdict("no long leans (no 8 m within 0.4 m of its chord where it is seen)", bool(uniq), uniq)
 
