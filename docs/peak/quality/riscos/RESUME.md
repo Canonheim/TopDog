@@ -1,3 +1,6 @@
+> **12-09: a7 was REMADE (note 269). This page is the old art pass's history.** The remake's record and where it stopped
+> (paused by Parker at 90% usage, before the scene review) are in `REMAKE_1209.md` ("STOPPED HERE"), this folder.
+
 # Los Riscos del Viento (a7) art pass: where it stands (12-03 night)
 
 Parker's word, 12-03: "Do the next 2 areas if you can" (a7, then a8), once Top Dog gave the all clear; stop at 80% usage.

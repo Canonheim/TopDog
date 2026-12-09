@@ -17,7 +17,7 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 | 2. The geometry | **DONE.** `a7.py` run (the course file written): the route check 8/8 on the built course; ZFIGHT 0, FLOAT 0, SEAM 0 (DEPTH 1: the west deck stub's skin; SKIN 14, the old pass's 18); lint 419 scripts 0 failed; `--peak --peakrules` 33 PASS, RESULT fails=0; the boulder probe (`tests/peak_a7_boulders.tscn`) true. |
 | 3. The models | **DONE.** All twelve rock models landed at 8.5 (table below), synced stem by stem and wired (`a7_dress.REMAKE_SKINS`, one skin deco each at its origin); the never-built models landed too (`riscos_vulture_shadow` 8.5 AGAIN on two engine-side holders, `riscos_haul_tag`, `riscos_rope_tail`, `riscos_deck_stub` and `riscos_bridge_post` re-landed without their baked ends, `burro` with rig nodes). |
 | 4. The dressing | **DONE but the fence frame.** Every parked prop placed again on the landed rock (`a7_dress.RESEAT`, each seat found by `tests/peak_a7_seat.py`); the 18 never-built rows built (`never_built()`: 16 built, 2 wait, see `docs/peak/playtest/NEVER_BUILT_1208.md`); note 270's flags checked (R4's flag moved into its wind). Still parked: `riscos_fence_frame` (fitted to the old counter-slope: it floats 0.4 to 1.1 m over the remade one; needs a refit by a maker) and the two boards in the brim's crown. Sweeps: ZFIGHT 0, FLOAT 0, SEAM 0 (a7 and a8; the low and high faces sit 1.5 cm back for the seams). |
-| 5. The scenes to 9 | **Started.** `tests/peak_a7_look.tscn` shoots every a7 camera's close, zoom and four looks plus the three wides (87 frames). First set shot with the twelve models in: the rock reads as one natural stack at every camera. Next: reshoot with step 4 in, then a fresh reviewer per scene to 9. |
+| 5. The scenes to 9 | **PAUSED 12-09 before the first review (Parker: usage at 90%).** `tests/peak_a7_look.tscn` shot all 87 frames with steps 3 and 4 in (contact sheet `REMAKE_FRAMES_1209.jpg`); no reviewer has scored them yet. |
 
 **Step 2's findings (the boulder probe):** on the remade gully the boulders first stopped dead behind tread 1's first knob (they
 drop off lip 1 nearly straight down onto it), then, with the knobs moved up the tread, flew flat across El Ojo under the
@@ -26,7 +26,36 @@ under 1.9 m), and El Ojo's east lip hangs a tooth of flint to 627.4, so every bo
 course's boulders reached x -223.2 (the counter-slope's foot) and fell; the remade ones reach -224.7: the danger under rail c is
 the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the boulders' path).
 
-**To resume:** read this page, then run the sheet and the route check:
+## STOPPED HERE (12-09, paused by Parker at 90% usage): what's next, in order
+
+1. **a6's seam ask (not landed when paused):** `riscos_face_high`'s body (tan, z -1.25 .. -3.4, from y 565.7) stands in front of
+   a6's dark back rock `forja_flue_back_west` (z -5.29, x -297 .. -239.5, y 539 .. 592.5): a flat tan field over a6's 6.9 look-left
+   and the 6.8/6.9 zooms, and a pale wedge through `forja_roof_split` (a hole through a6's crack roof, 6.9 look-up). The fix: for
+   x < -234 the body starts above a6's back rock (y 593) except where a6's near rock hides it, or sits behind z -5.9; nothing of
+   ours shows through the split's throat (x -240.1 .. -237.5, y 580.8 .. 584.2). Sent to the face_high maker (agent
+   a8c246c748e640f98) 12-09; if it landed, `python tools/sync_kit.py riscos_face_high`, update its size in
+   `a7_dress.REMAKE_SKINS`, run a7.py, `--import`, and tell the coordinator (a6 holds two sets at 8 on it). If it did not, brief a
+   maker with the text above. (a6 also saw "unskinned brown facets above the crack": every a7 rock solid wears a landed skin since
+   7a75ffde, so their frames were most likely shot before the import.)
+2. **The scene review (step 5):** a fresh reviewer (AREA_PASS_1209.md step 3's law, `Top Dog Kit\docs\CHANGE_PASS_1205_REVIEWER.md`)
+   on `REMAKE_FRAMES_1209.jpg`'s sets (reshoot first: `gdl.sh 600 --path . --audio-driver Dummy res://tests/peak_a7_look.tscn --
+   --no-steam --area=a7 --out=DIR` with APPDATA at a scratch folder). Already seen by me, for the first round: a flat dark-brown
+   faceted slab east of El Cuerno at z7's zoom/right/up/down and z4's right look: the stage file's solid `st 75` (scree, no skin,
+   x -174 .. -150, y 322 .. 684), not a7's: raise it to its owner. Fix holders, re-shoot the sets that changed, to 9.
+3. **Step 4's leftovers:** `riscos_fence_frame` is parked (it floats 0.4 to 1.1 m over the remade counter-slope: a maker refits it
+   to `riscos_arch_east`); the two boards in La Cornisa's crown are parked; arch_west's maker asks for flat or tilted tops on the
+   two `pocket_step` solids and an uneven tea-floor top (they read as rolls / a board).
+4. **Two never-built rows wait:** the burros' ear and stamp (`burro` has the nodes; ask the engine to let `rig` drive a mover's
+   look, then `A.follow("burro", ..., "rig", parts=[{"node": "burro_ear", "do": "twitch", "axis": "z", "amp": 25, "per": 3},
+   {"node": "burro_hoof_f", "do": "stamp", "r": 3}])`), and the haul cable's tags (`riscos_haul_tag` landed; `riscos_haul_cable`'s
+   sheave arcs must be re-cut onto `pylon_head_low`'s sheaves at one z first, then an E5 belt of about six tags).
+5. **Record when done:** the old pass's RESUME.md "Look-around pass (12-09)" with the final sets' contact sheet; REVIEW_LOG rows.
+
+Checks at the pause (commit 7a75ffde and this one): `tests/peak_a7_route.py --built` 8/8; sweeps a7 and a8 ZFIGHT 0, FLOAT 0,
+SEAM 0; lint 424 scripts 0 failed; `res://tests/battery.tscn -- --peak --peakrules` fails=0. (The boulder probe was last run
+before the models: the rock models don't change collision, so it stands.)
+
+**To resume the geometry work:** read this page, then run the sheet and the route check:
 ```
 python docs/peak/quality/riscos/remake_sheet.py --old=<a copy of the 11-13 a7.json>
 python tests/peak_a7_route.py --old=<the same copy>
