@@ -610,13 +610,15 @@ DISC3_OFF = _t % (DISC_TURN / 4.0)
 LAST_SPIKE = disc_hold(DISCS[2], 0, _t - 0.3)                        # disc 3's spike near its high west end
 # The west horn (note 224, Parker 12-05: "have this spike move in and out of the brick to it's right"): a rough pale
 # shaft 7.7 m long and 0.7 m thick, level, 1.2 m over collar 3's end, a PISTON out of R9's slab: home (`at`) is
-# slid 8.0 m east into the slab (its point 0.3 m inside the face, x -324.0), out is today's place (its point at
-# -332.0, its foot at the slab's face). On the discs' clock, a pair every 18 s: it slides out over 2.5 s, stays out
+# slid 8.0 m east into the slab (its point 0.3 m inside the face, x -324.0), out is 0.25 m short of the old place
+# (its point at -331.75, its butt in R9's throat, WH_BUTT). On the discs' clock, a pair every 18 s: it slides out over 2.5 s, stays out
 # 8 s, from 3.2 s before disc 3's first spike of a pair is let go at its high end to 4.8 s after (2.2 s after the
 # pair's second), then slides home over 3 s, carrying whoever holds it east to R9's face, where the hand is let go
 # (the engine's rule for any sliding piece): R9's lip is 1.4 m over a hand under the horn. It rests in 4.5 s.
 WH_Y = CROSS[2][1][1] + 1.2 + 0.35
 WH_LEN, WH_IN = 7.7, 8.0
+WH_BUTT = 0.25                         # m: at full out its butt stays this far inside R9's throat (the socket landed 12-08:
+#                                        the mouth reads round its end), so the stroke is WH_IN - WH_BUTT, its point at -331.75
 WH_OUT_EARLY = 3.2                     # s out before disc 3's first spike of a pair goes
 WH_T_OUT, WH_HOLD_OUT, WH_T_IN = 2.5, 8.0, 3.0
 WH_HOLD_IN = DISC_TURN / 4.0 - WH_T_OUT - WH_HOLD_OUT - WH_T_IN
@@ -624,7 +626,7 @@ _wh_home = (-328.15 + WH_IN, WH_Y - 0.35)  # the model's zero: the middle of its
 _wh = A.mover("west_horn", _wh_home, [
     (box_pts(0.4, 0.35, 6.9, 0.7), "crystal"),                      # the shaft, -331.2 .. -324.3 when out
     ([(-3.05, 0.0), (-3.85, 0.35), (-3.05, 0.7)], "crystal")],      # its point
-    {"type": "cycle", "to": [-WH_IN, 0.0], "t_out": WH_T_OUT, "hold_out": WH_HOLD_OUT, "t_in": WH_T_IN,
+    {"type": "cycle", "to": [-(WH_IN - WH_BUTT), 0.0], "t_out": WH_T_OUT, "hold_out": WH_HOLD_OUT, "t_in": WH_T_IN,
      "hold_in": round(WH_HOLD_IN, 3), "phase": round((WH_T_OUT + WH_OUT_EARLY - DISC3_OFF) % (DISC_TURN / 4.0), 3)},
     model="gruta_west_horn")
 _wh["socket"] = [-324.3, WH_Y]  # (its grind and dust, half a second before it slides home, at R9's face)
@@ -635,7 +637,7 @@ A.challenge("3.9", "La Columna", (-322.5, R8_TOP), 5, "B", moves=[
     ["ride", list(HAND[0][2]), list(HAND[1][1])],
     ["fling", list(HAND[1][1]), list(HAND[1][2]), "F2"],
     ["ride", list(HAND[1][2]), list(LAST_SPIKE)],
-    ["reach", list(LAST_SPIKE), [-331.2, WH_Y - 0.35]],
+    ["reach", list(LAST_SPIKE), [-331.2 + WH_BUTT, WH_Y - 0.35]],
     ["reach", [-326.0, WH_Y + 0.35], [-324.3, 266.0]]])
 A.cam((-334.5, 247, -322, 272), 11.0, bias=(-5.5, -3.0))  # (page 3.9: 1.5 m further west, for the column moved back)
 
