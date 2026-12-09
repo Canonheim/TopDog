@@ -334,7 +334,8 @@ ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black
                  (-374.5, 399.6, -354.0, 412.0),     # the piston shaft's back wall
                  (-366.0, 450.0, -344.0, 470.0),     # the upper works' back wall (its broken top over the serpent's roof:
                  (-344.0, 450.0, -323.5, 473.0),     #   the rock comes down behind it to 470, 12-09)
-                 (-333.5, 453.0, -309.0, 484.0)]     # the altar chamber's back wall
+                 (-333.5, 453.0, -326.3, 480.0),     # the altar chamber's back wall (its broken top-west corner: the
+                 (-326.3, 453.0, -309.0, 484.0)]     #   rock comes down behind it to 480, 12-09)
 ROCK_TONES = ("#32271F", "#382C23", "#3E3128")
 
 
@@ -345,9 +346,8 @@ ROCK_NEAR = [((-448.0, 358.0, -440.0, 412.0), -8.8), ((-332.0, 499.0, -305.0, 51
              # look-left: rock laps over them IN FRONT of the play space, where no one climbs: west of the walls' faces)
              ((-374.0, 433.0, -369.05, 472.0), 1.32), ((-382.0, 409.0, -377.55, 436.0), 1.32),
              # (the far wall's west end at x -366 read as a gap beside the west wall: a return of rock just in front of it)
-             ((-370.0, 430.0, -365.4, 453.0), -8.85),
-             # (the altar back wall's top-west corner stood in the rock as a ruled rectangle: rock laps over it)
-             ((-334.6, 476.2, -327.6, 485.0), -3.3)]
+             ((-370.0, 430.0, -365.4, 453.0), -8.85)]
+# (the altar back wall's top-west corner is broken stone by stone since its re-make, 12-09: the far rock comes down behind it)
 
 
 def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None):
