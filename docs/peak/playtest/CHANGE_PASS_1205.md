@@ -74,13 +74,13 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
 
 **Progress (night of 12-09):**
 - **a0 DONE** (57e606ab): 10 sets at 9; t_end at 8.5, held only by a1's coal heaps and bent rail end (handed to the a1+a2
-  thread). The water-over-the-sill row is SKIPPED (the sill is gone). 23 stems landed. Record:
+  thread). The water-over-the-sill row is SKIPPED (the sill is gone). 17 stems landed (5 new, 12 remade). Record:
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
 - Running: a1+a2, a4, a5 (wave 2 + its area pass), the a7 remake, a6, a8. a9 and a10 start as these finish.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
-  `sync_kit.py` must run stem by stem (with no arguments it overwrites Parker's `reward_card.glb`).
+  `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).
 
 ## CALLS FOR PARKER, gathered through the night of 12-09 (ask him one by one)
 
