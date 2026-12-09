@@ -1067,7 +1067,7 @@ class Area:
         (path=[(x, y), ...] a closed loop, speed m/s, at 0..1), each with period and phase s. E.g.
         A.follow("riscos_rope_tail", (x, y), None, "sway", amp=7, period=3.4, phase=0.6).
         IN THE WIND (E4): how="wind", mode="lean" | "swing" | "sock", amp degrees, zone=(x, y) a point in the wind (else
-        its own place). ON A BODY (E9): how="lag", body=id, lag=s (a door a beat behind its car). A RIG (E10):
+        its own place), pivot=(dx, dy) in the deco's own metres to turn and scale about (a sock's eye on its post). ON A BODY (E9): how="lag", body=id, lag=s (a door a beat behind its car). A RIG (E10):
         how="rig", parts=[{"node": "frog_head", "do": "turn", "mover": "car1"}, {"node": "frog_lids", "do": "blink",
         "per": 4}, {"node": "burro_ear", "do": "twitch"}, {"node": "burro_hoof_f", "do": "stamp", "r": 3}].
         ANY FOLLOWER (E8): show=(x0, y0, x1, y1): drawn only while its place is inside (a shadow over the slab)."""

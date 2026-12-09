@@ -1332,6 +1332,7 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 		how["_a"] = 0.0
 		how["_v"] = 0.0
 		how["_sx"] = n.scale.x
+		how["_p0"] = n.position
 	var z: Dictionary = how._w
 	if z.is_empty():
 		return
@@ -1355,6 +1356,14 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 			var droop := deg_to_rad(float(how.get("amp", 60.0))) * (1.0 - k)
 			n.rotation.z = rest + side * droop + 0.06 * k * sin(t * 9.0)
 			n.scale.x = float(how._sx) * lerpf(0.75, 1.0, k)
+	if how.has("pivot"):  # (12-09, a8's E4 ask: a sock's eye stays on its post. `pivot` [dx, dy] is in the deco's own
+		# metres; the follower turns and scales about it, not the origin. Flip-aware: the rest scale's sign carries it.)
+		var pv: Array = how.pivot
+		var pl := Vector2(float(pv[0]), float(pv[1]))
+		var at_rest := (pl * Vector2(float(how._sx), n.scale.y)).rotated(rest)
+		var now := (pl * Vector2(n.scale.x, n.scale.y)).rotated(n.rotation.z)
+		var p0: Vector3 = how._p0
+		n.position = Vector3(p0.x + at_rest.x - now.x, p0.y + at_rest.y - now.y, p0.z)
 
 
 ## A DECO THAT HANGS ON A BODY, A BEAT BEHIND (E9, 12-09: a8.9 "its door swinging a beat behind" the dead gondola). A
