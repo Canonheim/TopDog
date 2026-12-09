@@ -5400,6 +5400,21 @@ func _tick_stands() -> void:
 		row[3] = on
 
 
+## Where a growing hold grows from (E16): its def's `collar`, or the top of its outline over its middle.
+func _collar_of(h: Dictionary) -> Vector2:
+	var def: Dictionary = h.def
+	if def.has("collar"):
+		return Peak.v2(def.collar)
+	var body: Node = h.body
+	var mid := _hold_middle(h.body)
+	if body.has_meta("peak_pts"):
+		var top := -INF
+		for q: Vector2 in body.get_meta("peak_pts"):
+			top = maxf(top, q.y)
+		return Vector2(mid.x, top)
+	return mid
+
+
 func _tick_holds(delta: float) -> void:
 	var t := peak.clock
 	var c := peak.player
@@ -5535,6 +5550,18 @@ func _tick_holds(delta: float) -> void:
 						at = _body_centre(body)
 					var area := str(h.area)
 					peak.audio.play("plank_snap" if area in ["a0", "a1", "a7"] else ("crystal_shatter" if area == "a3" else ("ice_shatter" if area in ["a8", "a9"] else "rock_crumble")), at, 1.0)
+				elif float(h.back_at) >= 0.0 and t < float(h.back_at) and t >= float(h.back_at) - float((h.def as Dictionary).get("grow", 0.0)):
+					# IT GROWS BACK FROM ITS COLLAR (E16, a9.2: "a new big icicle growing from its collar"): a breakable whose
+					# def has `grow` s is drawn growing for its respawn's last `grow` s, down from `collar` [x, y] (the top
+					# of its outline, over its middle), long before it can be held: thin and short, then whole.
+					var gv: Node3D = h.vis
+					gv.visible = true
+					var col := _collar_of(h)
+					var g := smoothstep(0.0, 1.0, 1.0 - (float(h.back_at) - t) / maxf(0.05, float((h.def as Dictionary).grow)))
+					var sx := lerpf(0.35, 1.0, g)
+					var sy := maxf(0.02, g)
+					gv.scale = Vector3(sx, sy, 1.0)
+					gv.position = Vector3(col.x * (1.0 - sx), col.y * (1.0 - sy), 0.0)
 				elif float(h.back_at) >= 0.0 and t >= float(h.back_at):
 					h.back_at = -1.0
 					body.collision_layer = int(h.layer)
@@ -5547,6 +5574,10 @@ func _tick_holds(delta: float) -> void:
 						v.position = Vector3.ZERO
 						peak.audio.play("hammer_clang", mid0, -4.0, 0.8)
 						peak.zones.burst(mid0, "dust", 0.8)
+						continue
+					if float((h.def as Dictionary).get("grow", 0.0)) > 0.0:
+						v.scale = Vector3.ONE  # (E16: it has grown already, from its collar)
+						v.position = Vector3.ZERO
 						continue
 					# It grows back from its own middle. (Its drawn piece is laid out in the
 					# area's own metres, so a bare scale grew it from the area's zero point: a
