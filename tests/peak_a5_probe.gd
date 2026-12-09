@@ -11,6 +11,9 @@ extends Node
 ##           turning cross, taken as it passes the bottom, rides it up past the east wall and reaches the other hand for
 ##           the exit sill as the head comes nearest it; caught, he lets go of the cross. Eight rides, each on a later arm.
 ##           Every knock-out on the way (the crunch with the wall, note 49) is printed.
+##   fling   (note 258, Parker 12-09 "no knob: cross only") a limp let-go FLING off an arm's head onto the exit sill: hung
+##           from a head taken at the bottom, let go when the arm reaches each angle from -40 to +45 degrees (5 apart);
+##           LANDED if the body comes to rest on the sill. -- --rpm=X tries a faster cross (default today's 6.4).
 ##   falls   (note 290) twenty limp riders dropped down the great falls' shaft from across its width pass 5.11's censers
 ##           inside the clear band: none touches a censer (bowl, chain or tassel), nor the banner beam's end at 380 m.
 const ClimberScript := preload("res://climber/climber.gd")
@@ -51,6 +54,8 @@ func _ready() -> void:
 			await _falls()
 		"cross":
 			await _cross()
+		"fling":
+			await _fling()
 	get_tree().quit()
 
 
@@ -362,3 +367,84 @@ func _cross() -> void:
 		c.remove()
 		await _run(0.3)
 	print("CROSS PROBE: %d of 8 rides reached the sill and held it; %d knock-outs -> %s" % [made, kos, "PASS" if made >= 6 and kos == 0 else "FAIL"])
+
+
+# ---------------------------------------------------------------- note 258, the fling
+func _fling() -> void:
+	var m: Dictionary = pk.things.movers["altar_cross"]
+	var rpm := float((m.mo as Dictionary).rpm)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--rpm="):
+			rpm = float(a.get_slice("=", 1))
+			(m.mo as Dictionary)["rpm"] = rpm
+	var hub: Vector2 = m.home
+	var landed: Array = []
+	var lo_i := -8
+	var hi_i := 10
+	for a2 in OS.get_cmdline_user_args():
+		if a2.begins_with("--angles="):
+			lo_i = int(a2.get_slice("=", 1).get_slice(",", 0))
+			hi_i = int(a2.get_slice("=", 1).get_slice(",", 1))
+	for ang_i in range(lo_i, hi_i):
+		var rel := 5.0 * ang_i
+		# an arm at the bottom (within 4 degrees)
+		var k_down := -1
+		while k_down < 0:
+			await _run(1.0 / hz)
+			for k in 4:
+				var a := wrapf(float(m.angle) + k * PI * 0.5, -PI, PI)
+				if absf(a + PI * 0.5) < deg_to_rad(4.0):
+					k_down = k
+		var head := hub + Vector2.from_angle(float(m.angle) + k_down * PI * 0.5) * 4.85
+		var c := _climber(head + Vector2(-0.6, -2.0), 0.0, true)
+		var hand := 0 if c.limb_end(0).x > c.limb_end(1).x else 1
+		var held_ok := true
+		var dd := pk.world_of(head) - c.limb_end(hand)
+		var p := c.pose()
+		for i in range(0, p.size(), 3):
+			p[i] += dd.x
+			p[i + 1] += dd.y
+		c.apply_pose(p)
+		for b: RigidBody3D in c.bodies.values():
+			b.linear_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		c.attach(hand, m.nodes[0])
+		var t0 := pk.clock
+		var ko := false
+		while pk.clock - t0 < 8.0:
+			await _run(1.0 / hz)
+			ko = ko or c.knockout_left > 0.0
+			var a := rad_to_deg(wrapf(float(m.angle) + k_down * PI * 0.5, -PI, PI))
+			if a > rel and a < rel + 30.0:
+				break
+		var a_rel := rad_to_deg(wrapf(float(m.angle) + k_down * PI * 0.5, -PI, PI))
+		var v := (c.bodies["chest"] as RigidBody3D).linear_velocity
+		# let go as a player does: the holding hand's button pressed (a hand that isn't pressed stays stuck), held down
+		(c.driver as Drivers.ScriptDriver).set_limb(hand, true, Vector2(0.0, 1.0))
+		c.release(hand)
+		for l in c.limbs:
+			l.regrip = 99.0
+		await _run(0.1)
+		held_ok = c.limbs[hand].grab_other == null
+		var top_y := -INF
+		var t1 := pk.clock
+		while pk.clock - t1 < 3.5:
+			await _run(1.0 / hz)
+			ko = ko or c.knockout_left > 0.0
+			top_y = maxf(top_y, _local(c).y)
+		var at := _local(c)
+		var on_sill := at.x > -312.6 and at.y > 480.0 and at.y < 481.6
+		var holding: Array = []
+		for li in c.limbs.size():
+			if c.limbs[li].grab_other != null:
+				holding.append("%d:%s" % [li, str(c.limbs[li].grab_other.name) if c.limbs[li].grab_other is Node else "?"])
+		if OS.get_cmdline_user_args().has("--debug"):
+			print("FLING   held at the end: %s; state %s" % [str(holding), c.state])
+		if on_sill:
+			landed.append(rel)
+		print("FLING rpm %.1f: let go at %.0f deg (the chest moving %.1f, %.1f m/s): the middle rose to %.2f and lies at %s -> %s%s" % [
+			rpm, a_rel, v.x, v.y, top_y, at, "ON THE SILL" if on_sill else "missed", (" (knocked out)" if ko else "") + ("" if held_ok else " (THE HAND DID NOT LET GO)")])
+		c.remove()
+		await _run(0.2)
+	print("FLING PROBE rpm %.1f: landed on the sill from %d of 18 let-go angles %s (each 5 degrees is %.2f s at this speed)" % [
+		rpm, landed.size(), str(landed), 5.0 / (rpm * 6.0)])
