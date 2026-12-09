@@ -1016,6 +1016,8 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 			_frame_look(n, f, how, delta)
 			continue
 		if str(how.how) == "breathe":
+			if how.has("while") and not peak.zones._zone_on(how):
+				continue  # (note 227: the pod bed breathes only while the lift's button is pressed)
 			_frame_breathe(n, how)
 			continue
 		if str(how.how) == "mallet":

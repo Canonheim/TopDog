@@ -20,7 +20,8 @@ var puffs: Array = []
 var strikes: Array = []
 var darks: Array = []
 var finishes: Array = []
-var jets: Array = []  # timed jets of steam or sparks from a nozzle (note 262)
+var jets: Array = []
+var gated_fx: Array = []  # [particles, effect def]: effects that wait on a mover ("while", note 227)  # timed jets of steam or sparks from a nozzle (note 262)
 var hold_zones: Array = []   # while the climber is in one, a named timed mover's timer waits (note 279)
 var cross_zones: Array = []  # entering one sends named movers home, with a slam (note 279)
 var rides: Array = []  # (a drop through one of these is a ride, not a fall: peak.gd _tick_fall)
@@ -290,6 +291,9 @@ func tick(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 3.5)
 	var c := peak.player
 	_tick_jets(delta)
+	for g: Array in gated_fx:
+		if is_instance_valid(g[0]):
+			(g[0] as CPUParticles3D).emitting = _zone_on(g[1])
 	_tick_strikes(c)
 	_tick_puffs()
 	_tick_locks()
@@ -2829,3 +2833,5 @@ func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		p.position.z = float(e.z)
 		p.emission_box_extents.z = 0.12
 	root.add_child(p)
+	if e.has("while"):
+		gated_fx.append([p, e])  # (it emits only while its mover is (or isn't) home: note 227's spores)
