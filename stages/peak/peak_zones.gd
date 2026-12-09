@@ -2954,6 +2954,72 @@ func _geyser_fx(_a: Dictionary, z: Dictionary, root: Node3D) -> CPUParticles3D:
 	return p
 
 
+## LIT MOTES (E13, 12-09: a4.9 "a few spores lit as they pass a puffball", a4.10 "drips down the well lit as they pass
+## each door"). An effect's motes are drawn flat, untouched by any light (they are unshaded, so none reaches them), so
+## `lit_at` [[x, y, r, "#colour"(, strength)], ...] (up to 8) names where they are lit: a mote within r m of one of
+## those points comes up toward that light's colour, the more the nearer, and shows a little more, and is its own
+## again past it. The same mote, the same fade, drawn by a small shader in place of its flat material; still matte.
+const LIT_MAX := 8
+const LIT_MOTE := """shader_type spatial;
+render_mode unshaded, cull_disabled, blend_mix;
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D tex : source_color, filter_linear, hint_default_white;
+uniform bool face = true;
+uniform vec4 lit_at[8];
+uniform vec4 lit_col[8];
+uniform int lit_n = 0;
+varying vec3 mote_at;
+void vertex() {
+	if (face) {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+		MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	}
+	mote_at = MODEL_MATRIX[3].xyz;
+}
+void fragment() {
+	vec4 c = albedo * COLOR * texture(tex, UV);
+	vec3 add = vec3(0.0);
+	float most = 0.0;
+	for (int i = 0; i < lit_n; i++) {
+		float k = 1.0 - smoothstep(0.0, lit_at[i].w, distance(mote_at.xy, lit_at[i].xy));
+		k *= k * lit_col[i].a;
+		add += lit_col[i].rgb * k;
+		most = max(most, k);
+	}
+	ALBEDO = mix(c.rgb, c.rgb * 0.4 + add, clamp(most, 0.0, 1.0) * 0.85);
+	ALPHA = clamp(c.a * (1.0 + 0.6 * most), 0.0, 1.0);
+}
+"""
+static var _lit_shader: Shader = null
+
+
+func _lit_mat(flat: StandardMaterial3D, pts: Array, face: bool) -> ShaderMaterial:
+	if _lit_shader == null:
+		_lit_shader = Shader.new()
+		_lit_shader.code = LIT_MOTE
+	var mat := ShaderMaterial.new()
+	mat.shader = _lit_shader
+	mat.set_shader_parameter("albedo", flat.albedo_color)
+	if flat.albedo_texture != null:
+		mat.set_shader_parameter("tex", flat.albedo_texture)
+	mat.set_shader_parameter("face", face)
+	var xf := peak.global_transform if peak.is_inside_tree() else Transform3D(Basis(), Peak.ORIGIN)
+	var at := PackedVector4Array()
+	var col := PackedVector4Array()
+	for q in pts.slice(0, LIT_MAX):
+		var w := xf * Vector3(float(q[0]), float(q[1]), 0.0)
+		at.append(Vector4(w.x, w.y, w.z, maxf(0.1, float(q[2]))))
+		var cc := Color(str(q[3])) if (q as Array).size() > 3 else Color("#FFF0C8")
+		col.append(Vector4(cc.r, cc.g, cc.b, float(q[4]) if (q as Array).size() > 4 else 1.0))
+	while at.size() < LIT_MAX:
+		at.append(Vector4(0, 0, 0, 0.1))
+		col.append(Vector4(0, 0, 0, 0))
+	mat.set_shader_parameter("lit_at", at)
+	mat.set_shader_parameter("lit_col", col)
+	mat.set_shader_parameter("lit_n", mini(pts.size(), LIT_MAX))
+	return mat
+
+
 ## The drawn effects an area asks for by name.
 func _effect(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var r: Array = e.rect
