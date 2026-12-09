@@ -7,6 +7,10 @@ extends Node
 ##   serpent (note 256) 5.8/5.9's "random" knock-outs: a limp and a live climber left at a spread of spots (the tail, the
 ##           vertebrae and their gaps, under the rattles, the phantom blocks' mouths, the head's ledge) for --secs each;
 ##           every knock-out printed with the crunch's own record (peak_things.last_crunch) or the torn-body guard's count.
+##   cross   (note 258) 5.10 with no holds on the east wall: a climber hanging by one hand from an arm's head of the
+##           turning cross, taken as it passes the bottom, rides it up past the east wall and reaches the other hand for
+##           the exit sill as the head comes nearest it; caught, he lets go of the cross. Eight rides, each on a later arm.
+##           Every knock-out on the way (the crunch with the wall, note 49) is printed.
 ##   falls   (note 290) twenty limp riders dropped down the great falls' shaft from across its width pass 5.11's censers
 ##           inside the clear band: none touches a censer (bowl, chain or tassel), nor the banner beam's end at 380 m.
 const ClimberScript := preload("res://climber/climber.gd")
@@ -45,6 +49,8 @@ func _ready() -> void:
 			await _serpent(secs)
 		"falls":
 			await _falls()
+		"cross":
+			await _cross()
 	get_tree().quit()
 
 
@@ -282,3 +288,77 @@ func _dist_poly(q: Vector2, poly: PackedVector2Array) -> float:
 		var cp := Geometry2D.get_closest_point_to_segment(q, poly[k], poly[(k + 1) % poly.size()])
 		d = minf(d, cp.distance_to(q))
 	return d
+
+
+# ---------------------------------------------------------------- note 258
+func _cross() -> void:
+	var m: Dictionary = pk.things.movers["altar_cross"]
+	var hub: Vector2 = m.home
+	var sill := Vector2(-312.3, 480.05)
+	var made := 0
+	var kos := 0
+	for run in 8:
+		# an arm passing the bottom (pointing straight down, within 3 degrees), a little later each run
+		await _run(0.6 * run + 0.1)
+		var k_down := -1
+		while k_down < 0:
+			await _run(1.0 / hz)
+			for k in 4:
+				var a := wrapf(float(m.angle) + k * PI * 0.5, -PI, PI)
+				if absf(a + PI * 0.5) < deg_to_rad(3.0):
+					k_down = k
+		var head := hub + Vector2.from_angle(float(m.angle) + k_down * PI * 0.5) * 4.85
+		var c := _climber(head + Vector2(-0.6, -2.0))
+		var d: Drivers.ScriptDriver = c.driver
+		var hand := 0 if c.limb_end(0).x > c.limb_end(1).x else 1
+		var w := pk.world_of(head)
+		var dd := w - c.limb_end(hand)
+		var p := c.pose()
+		for i in range(0, p.size(), 3):
+			p[i] += dd.x
+			p[i + 1] += dd.y
+		c.apply_pose(p)
+		for b: RigidBody3D in c.bodies.values():
+			b.linear_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		c.attach(hand, m.nodes[0])
+		d.clear()
+		var free := 1 - hand
+		var t0 := pk.clock
+		var reached := false
+		var pressed := false
+		var ko := false
+		var closest := INF
+		var arm_at := 0.0
+		while pk.clock - t0 < 6.0:
+			await _run(1.0 / hz)
+			var a := rad_to_deg(wrapf(float(m.angle) + k_down * PI * 0.5, -PI, PI))
+			if c.knockout_left > 0.0 and not ko:
+				ko = true
+				kos += 1
+				print("CROSS KO on ride %d, the arm at %.0f deg: crunch %s, torn %d" % [run, a, str(pk.things.last_crunch), c.torn_count])
+			closest = minf(closest, pk.local_of(c.limb_end(free)).distance_to(sill))
+			if not pressed and a > 10.0 and a < 80.0:
+				d.point_limb(free, true, pk.world_of(sill))
+				pressed = true
+			if pressed and pk.local_of(c.limb_end(free)).distance_to(sill) < 0.34:
+				d.set_limb(free, false)
+			var g = c.limbs[free].grab_other
+			if g != null and g != m.nodes[0] and pk.local_of(c.limb_end(free)).distance_to(sill) < 0.6:
+				reached = true
+				arm_at = a
+				break
+		var stays := false
+		if reached:
+			d.clear()
+			c.release(hand)
+			await _run(2.0)
+			stays = c.limbs[free].grab_other != null and c.limbs[free].grab_other != m.nodes[0] and c.knockout_left <= 0.0
+		if reached and stays:
+			made += 1
+		print("CROSS ride %d: %s%s; the free hand came within %.2f m of the sill's end; knocked out: %s" % [run,
+			("caught the sill with the arm at %.0f deg" % arm_at) if reached else "MISSED the sill",
+			(", let go of the cross and hangs from the sill" if stays else ", but lost it") if reached else "", closest, ko])
+		c.remove()
+		await _run(0.3)
+	print("CROSS PROBE: %d of 8 rides reached the sill and held it; %d knock-outs -> %s" % [made, kos, "PASS" if made >= 6 and kos == 0 else "FAIL"])
