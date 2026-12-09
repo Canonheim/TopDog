@@ -658,6 +658,25 @@ def dress(A):
     A.deco("gruta_horn_root", -320.4, 265.0, z=ROOT_Z, size=(4.6, 3.4, 1.75), tone="back")
     # The step down and the door's sill (skin): frosted to the well's edge, where it stops dead.
     skin("gruta_door_sill", -314.0, -306.0, 262.0, 264.25, tone="rock")
+    # THE CRYSTAL GARDEN BY THE DOOR (note 225, Parker 12-05: "make this area pretty, make it a crystal garden with
+    # crystal mushrooms"): the maker's three crystal mushrooms (gruta_crystal_mushroom_a / _b / _c, landed 12-08; their
+    # zero the middle of the stalk's foot, 8 cm sunk), in clumps along the back of the sill, in the door's split and
+    # on R9's back top, all behind the play space (z -1.6 and back), none under R9's slab (x > -313.4 on the sill) and
+    # nothing west of -318 on R9 (the horn's root). Each turned about its own up (`turn`, not `rot`: rot would tip it
+    # over in the picture's plane), within about 40 degrees of facing the camera; 200 is the maker's own pick.
+    for stem, x, y, z, turn, s in (
+            ("a", -312.55, 264.25, -2.15, 25.0, 1.0),     # the west clump, at the foot of R9's step
+            ("c", -311.7, 264.25, -1.62, -40.0, 1.0),
+            ("c", -313.0, 264.25, -2.75, 10.0, 0.7),      # (a small one behind the big one)
+            ("c", -310.4, 264.25, -1.62, 15.0, 1.0),      # one stray on the floor's back edge
+            ("b", -307.1, 264.25, -2.6, -20.0, 1.0),      # the east clump, in the door's split
+            ("c", -306.9, 264.25, -1.85, 30.0, 1.0),
+            ("b", -315.6, 266.0, -2.3, 30.0, 1.0),        # on R9's back top, behind the great horn
+            ("c", -314.6, 266.0, -1.75, 200.0, 1.0),
+            ("c", -316.5, 266.0, -2.9, -15.0, 0.7)):
+        A.deco("gruta_crystal_mushroom_" + stem, x, y, z=z, scale=s,
+               size={"a": (1.46, 1.68, 1.43), "b": (0.89, 0.97, 0.87), "c": (0.87, 0.56, 0.62)}[stem], tone="back")
+        A.decos[-1]["turn"] = turn
     # The breach carrying on behind: the door is a split a little over 2 m deep, the well's wall
     # whole again behind it; its cave-side edges crusted with small pale points, its well side
     # bare black rock.
