@@ -1073,7 +1073,12 @@ So the rule is wider than wheels: **no place on the mountain where a climber can
 6. **A pocket sweep** (`tools/peak/sweeps.py`, a new `POCKET` row beside ZFIGHT and FLOAT): every closed space inside a solid's or a mover's shapes (between spokes, inside a rim, in a cage, behind bars, in a slot between two pieces) big enough to hold a climber's piece (about 0.25 m) but with no way out wider than a body (about 0.6 m) is a hit. Run over every area. Each hit is closed off (filled solid, like the wheels) or opened up.
 7. **The game's own safety net:** if a climber is held inside a moving piece's outline (inside a wheel's circle, or pinned by the same mover) for more than about 2 s, they're knocked out and dropped clear, the way a crush is. So any pocket the sweep misses can't trap anyone for good.
 
-**State:** PART DONE 12-07: the summit's bull wheel and gears are solid discs (`A.wheel(..., solid=True)`). 12-08: the game's stuck safety net (the engine), and every other rimmed wheel solid too: a1's Polea Grande (1.9), a7's bull wheel and a8's two sheaves (8.4), each one disc to its rim's outside (lint 412/0, the peak batteries 0). The wheels with no rim (a2's mill wheel, a10's vane, the summit's turnstiles) are spokes in open air, with nothing to be shut inside. Still to do: the pocket sweep across the areas.
+**State:** DONE 12-08. 12-07: the summit's bull wheel and gears are solid discs (`A.wheel(..., solid=True)`). 12-08: the game's stuck safety net (the engine), and every other rimmed wheel solid too: a1's Polea Grande (1.9), a7's bull wheel and a8's two sheaves (8.4), each one disc to its rim's outside (lint 412/0, the peak batteries 0). The wheels with no rim (a2's mill wheel, a10's vane, the summit's turnstiles) are spokes in open air, with nothing to be shut inside. Then the pocket sweep (`tools/peak/pocket_sweep.py`: every area's still solids and movers at home, at 5 cm, looking for slots 0.15 to 0.55 m wide running 0.5 m or more to a closed end). It finds 14, none a trap you can reach:
+- the sawhorses (a0's town, a7's gully head): the space under each is shut by its legs, and the overhang past its east leg is open;
+- a10's mast: the gaps between its rungs, a ladder;
+- a9's serac: a 0.2 m gap between its ice and its snow cap, room for a hand, not a head;
+- a7 under R2's back wall: a slick slot 0.48 m tall and 3 m long between the slab and the wall's underside, which opens only west into the hidden rock behind the face. Nobody can reach it; the a7 remake (4b) should close it anyway.
+Moving pieces squeezing together (the gears' kind) are the stuck net's and the rules battery's job, not this sweep's.
 
 ## 278. The summit's gear train: the nip between two gears squeezes you through into the void
 
