@@ -151,8 +151,9 @@ def dress(A):
     # stand out of its face, each carrying a flat painted plant (their tops are where the
     # plants stand, below).
     A.deco("dsc_hill_foot", -32.75, 0.0, z=-3.95, size=(6.5, 9.7, 4.1), tone="rock2")
-    A.deco("dsc_ledge_agave", -35.4, 7.9, z=-2.1, size=(0.6, 0.45, 0.05), tone="back2")
-    A.deco("dsc_ledge_grass", -34.4, 6.2, z=-2.4, size=(0.5, 0.4, 0.05), tone="back2")
+    # (Its two outcrops' flat plants, dsc_ledge_agave and dsc_ledge_grass, are gone since the area pass, note 245: the
+    # mountain's flank, dsc_rock_mass_over's east end, now comes down the face line over them to the scree's foot and
+    # carries its own agave and grass on its ledges; behind its foot they inked through its lip as stubs.)
 
     # ------------------------------------------------------------ the dock's back half: the rail carries on from the station
     # (a0_station.py's back rail ends at x -22.2 and its back posts at -26 and -34 already
@@ -259,7 +260,7 @@ def dress(A):
     # the under-mass runs east under the plaza's road to x -28.6, where the plaza's earth (stn_ground_section) takes
     # over. Both stand just behind the skins' fronts (z +1.6 .. +2.15), backs at z -8.6, in front of the body card;
     # their west ends reach x -149.3 over the mine's rock tongues (mina_ride_rock, a0.py). (Maker's r3, 8.5, 12-09.)
-    A.deco("dsc_rock_mass_over", -91.892, -4.931, z=0.0, size=(114.817, 36.662, 10.75), tone="rock")
+    A.deco("dsc_rock_mass_over", -91.892, -4.931, z=0.0, size=(115.35, 36.662, 10.75), tone="rock")  # (r4: its flank carried down over the scree's foot to (-33.95, 5.39))
     A.deco("dsc_rock_mass_under", -88.95, -34.964, z=0.0, size=(120.7, 34.89, 10.654), tone="rock")
 
     # ------------------------------------------------------------ the timber sets

@@ -68,3 +68,21 @@ answered. What holds the tunnel now is the tube's own skins:
 
 **Makers, round 2 (12-09):** the roof set (`dsc_roof_a..d` + `dsc_back_wall_b`'s rib) and the bed set (`dsc_bed_a..d`),
 remade in the masses' language with broken ends at the mouth and the seam.
+
+Landed (all 8.5): the roof set r2 (`dsc_roof_a..d`, `dsc_back_wall_b`'s rib as the vein's blocks; roof_d now ends at
+the seam: 12.42 x 3.09, origin kept) and the bed set r2 (`dsc_bed_a..d`; bed_d ends at the seam: 12.58 x 3.05, origin
+kept; bed_a's east end broken back under the mouth's sill). Wired in a73c15b5 (a0.py's `cut_west` on bed_d and roof_d
+dropped; the filler under x -104 is bed_c's). **The game loads a changed glb only after `--import`** (gdl.sh 900
+--headless --path . --import): the first r3 shoot showed the old skins.
+
+The cream strip at the mouth (0_3's holder) was not a0's skin: it is st.py's unskinned slick scree wall's foot (x -34 ..
+-37.5, y 5.5 .. 9.6). st.py isn't a0's, so `dsc_rock_mass_over` r4 (8.5) carries the flank down the face line over it
+to (-33.95, 5.39) (width 115.35, origin kept); the hill foot's two flat plants (dsc_ledge_agave, dsc_ledge_grass) are
+dropped, the flank carries its own.
+
+**r3 (tunnel sets only):** t_dip **9 PASS**, t_drop **9 PASS**, t_wet **9 PASS**, t_incline **9 PASS**; t_gap 8.5 and
+t_join 8.5, held by one model holder: the wet rock behind the lining on `dsc_back_wall_c` and `_d` in wavy bands (and
+two flat grey rectangles on _d). Remade (r1, 8.5: the rock behind the lining in blocks, holes broken board by board,
+_d's rectangles now board runs; stems, origins, sizes kept; _d's cut at -148.4 kept).
+
+**r4:** 0_2, 0_3, t_mouth, t_wet, t_gap, t_join re-shot with the flank and the two walls (in review).
