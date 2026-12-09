@@ -456,7 +456,7 @@ def dress(A):
     # (a4's flat root at 0.45, origin its top).
     back("templo_door_side", -309.0, -305.5, ENTRY, 382.0, -1.25, -3.0, tone=STONE)
     skin("templo_door_sill", -309.1, -304.0, 362.0, ENTRY)
-    skin("templo_banner_beam", -310.0, -300.9, 379.7, 384.2)
+    skin("templo_banner_beam", -310.0, -301.0, 379.7, 384.2)   # (re-cut 12-09, note 290: its end at -301.0)
     boss(-303.0, 379.7, z=-0.17)   # (forward to the chains: each ring on the play plane at the chain's top, 379.0: note 212)
     boss(-301.5, 379.7, z=-0.17)
     A.deco("jardin_root_flat", -305.8, 369.5, z=-1.34, rot=-50.6, scale=0.45, size=(0.7, 8.5, 0.4), tone="root")
