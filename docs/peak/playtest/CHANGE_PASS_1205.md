@@ -78,7 +78,12 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
-- Running: a1+a2, a4, a5 (wave 2 + its area pass), the a7 remake, a6, a8. a9 and a10 start as these finish.
+- **PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Each running thread (a1+a2, a4, a5 with wave 2
+  and 258's test, the a7 remake, a6, a8) finished its step, committed, and wrote where it stopped in its biome's RESUME.
+  Not started: a9, a10, the summit (a11) art pass, and the 0.3.169 build and push (Parker said "Build and push" at a clean
+  point, cleared with Top Dog first). To resume: read each RESUME, re-brief its area with AREA_PASS_1209.md, then a9 and
+  a10 (a10's wind socks take the wind follower's new `pivot`, 2db7584a), then the summit, then the build.
+- Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
   `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).
 
