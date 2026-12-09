@@ -2207,7 +2207,19 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var xr := float(e.get("x", (float(r[0]) + float(r[2])) * 0.5))
 	var v0 := 1.4
 	var mid: Array = []  # the ribbon's middle line, and at each point its normal and width
-	if lip.is_empty():
+	var path: Array = e.get("path", [])
+	if lip.is_empty() and path.size() >= 2:
+		# WATER ALONG A PATH (E11, a0.4: "water over the door's sill, running from the trough's spout towards the mud
+		# pit"): `path` [[x, y], ...] is the ribbon's middle line, in order (it runs from the first point), `width` wide
+		# all the way, at `speed` m/s (1.2), its streaks not speeding up as a fall's do.
+		for i in path.size():
+			var c := Vector2(float(path[i][0]), float(path[i][1]))
+			var a0 := Vector2(float(path[maxi(i - 1, 0)][0]), float(path[maxi(i - 1, 0)][1]))
+			var a1 := Vector2(float(path[mini(i + 1, path.size() - 1)][0]), float(path[mini(i + 1, path.size() - 1)][1]))
+			var tan := (a1 - a0).normalized()
+			mid.append([c, Vector2(-tan.y, tan.x), width])
+		v0 = float(e.get("speed", 1.2))
+	elif lip.is_empty():
 		mid.append([Vector2(xr, top_y), Vector2(1, 0), width])
 		mid.append([Vector2(xr, foot_y), Vector2(1, 0), width * 0.8])
 	else:
@@ -2271,6 +2283,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	fm.set_shader_parameter("length_m", along)
 	fm.set_shader_parameter("width_m", width)
 	fm.set_shader_parameter("v0", v0)
+	if lip.is_empty() and path.size() >= 2:
+		fm.set_shader_parameter("fall_g", 0.0)  # (E11: along a path it runs; it does not fall)
 	fm.set_shader_parameter("top_white", 1.0 if not lip.is_empty() else float(e.get("head", 0.5)))
 	var through := bool(e.get("through", false))  # it carries on into the area below: no foot here
 	fm.set_shader_parameter("foot_white", 0.0 if through else 1.0)

@@ -1134,7 +1134,8 @@ class Area:
         dust | rain | clouds | leaves | feathers. Extra params pass through (density, speed, tone, z: a thin layer at
         that depth instead of the whole play space's). leaves and feathers (E3, 12-09) are tumblers: small flat cards
         that turn over as they drift; orbit=m/s2 sends them round the rect's upright middle as they go (a4.3's lift
-        column: A.effect("leaves", rect, vel=(0, 1.2), orbit=1.5, density=0.6))."""
+        column: A.effect("leaves", rect, vel=(0, 1.2), orbit=1.5, density=0.6)). A waterfall with path=[(x, y), ...]
+        (E11) is a ribbon along that line, width wide, at speed m/s (water running over a sill)."""
         e = {"type": kind, "rect": self._rect(rect)}
         e.update(params)
         self.fx.append(e)
