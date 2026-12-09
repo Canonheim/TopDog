@@ -1121,6 +1121,9 @@ func _frame_follows(delta: float) -> void:
 		if str(how.how) == "lag":
 			_frame_lag(n, f, how, delta)
 			continue
+		if str(how.how) == "rig":
+			_frame_rig(n, how, delta)
+			continue
 		if str(how.how) == "breathe":
 			if how.has("while") and not peak.zones._zone_on(how):
 				continue  # (note 227: the pod bed breathes only while the lift's button is pressed)
@@ -1376,6 +1379,80 @@ func _frame_lag(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var o := (how._o as Vector2).rotated(ang)
 	n.position = Vector3(rb.position.x + o.x, rb.position.y + o.y, (f[2] as Vector3).z)
 	n.rotation.z = float(how._r0) + float(how._a)
+
+
+## A RIG: NAMED PARTS OF ONE MODEL THAT ACT (E10, 12-09: a7.7 "a burro flicking an ear and stamping within 3 m", a8.0
+## "the frog blinking and turning its head to each car"). A deco with how "rig" and `parts` [{node, do, ...}, ...]; each
+## part is a node of its model (found by name, or the name Godot gives a child named like its file, "<name>2"); a
+## part its model doesn't have yet is skipped, so the rig waits for the remade model. Each part's `do`:
+##   turn    turns about its own `axis` ("y": its up; "z": in the picture) toward the climber, or toward mover
+##           `mover`, at most `amp` degrees (30), easing at `rate` (2) a second, within `within` m (20)
+##   blink   every `per` s (4) it shows for `len` s (0.15) and is hidden between (lids drawn shut); `squash`: it is
+##           squashed flat for that long instead
+##   twitch  every `per` s (3) a quick flick of `amp` degrees (25) about its `axis` and back (an ear)
+##   stamp   while the climber is within `r` m (3): every `per` s (1.6) it lifts `lift` m (0.12) and comes down hard,
+##           with `sound` (rock_hit) and a puff of dust where it lands
+## Each part runs on its own phase, so two never move together.
+func _frame_rig(n: Node3D, how: Dictionary, delta: float) -> void:
+	if not how.has("_parts"):
+		var list: Array = []
+		for pd in how.get("parts", []):
+			if not pd is Dictionary:
+				continue
+			var c := n.find_child(str(pd.get("node", "")), true, false) as Node3D
+			if c == null or c == n:
+				c = n.find_child(str(pd.get("node", "")) + "2", true, false) as Node3D
+			if c == null:
+				continue
+			list.append([c, pd, c.transform, 0.0, randf(), -1])
+		how["_parts"] = list
+	var t := peak.clock
+	var me := peak.player_at() if peak.player != null else Vector2.INF
+	var at := Vector2(n.position.x, n.position.y)
+	for row: Array in how._parts:
+		var c: Node3D = row[0]
+		var pd: Dictionary = row[1]
+		var rest: Transform3D = row[2]
+		var axis := Vector3.FORWARD if str(pd.get("axis", "y")) == "z" else Vector3.UP
+		var per := maxf(0.2, float(pd.get("per", 4.0)))
+		var u := fposmod(t + float(row[4]) * per, per)
+		match str(pd.get("do", "turn")):
+			"turn":
+				var tgt := me
+				if pd.has("mover"):
+					var mv: Dictionary = movers.get(str(pd.mover), {})
+					tgt = _mover_at(mv) if not mv.is_empty() else Vector2.INF
+				var want := 0.0
+				if tgt.is_finite() and tgt.distance_to(at) < float(pd.get("within", 20.0)):
+					var amp := deg_to_rad(float(pd.get("amp", 30.0)))
+					want = clampf(atan2(tgt.x - at.x, float(pd.get("deep", 3.0))), -amp, amp) * signf(n.scale.x)
+				row[3] = lerpf(float(row[3]), want, 1.0 - exp(-delta * float(pd.get("rate", 2.0))))
+				c.transform = rest.rotated_local(axis, float(row[3]))
+			"blink":
+				var on := u < float(pd.get("len", 0.15))
+				if bool(pd.get("squash", false)):
+					c.transform = rest.scaled_local(Vector3(1.0, 0.12 if on else 1.0, 1.0))
+				else:
+					c.visible = on
+			"twitch":
+				var d := 0.18
+				var k := sin(PI * u / d) if u < d else 0.0
+				c.transform = rest.rotated_local(axis, deg_to_rad(float(pd.get("amp", 25.0))) * k)
+			"stamp":
+				var near := me.is_finite() and me.distance_to(at) < float(pd.get("r", 3.0))
+				var lift := float(pd.get("lift", 0.12))
+				var y := 0.0
+				if near or float(row[3]) > 0.0:
+					var sp := fposmod(t, maxf(0.4, float(pd.get("per", 1.6))))
+					y = lift * sin(PI * sp / 0.3) if sp < 0.3 else 0.0
+					var n_st := int(t / maxf(0.4, float(pd.get("per", 1.6))))
+					if near and sp >= 0.3 and int(row[5]) != n_st:
+						row[5] = n_st
+						var g := peak.to_local(c.global_position) if c.is_inside_tree() else Vector3(at.x, at.y, 0.0)
+						peak.audio.play(str(pd.get("sound", "rock_hit")), Vector2(g.x, g.y), float(pd.get("db", -10.0)), 1.3)
+						peak.zones.burst(Vector2(g.x, g.y), "dust", 0.35, Vector2.UP, g.z)
+				row[3] = y
+				c.transform = Transform3D(rest.basis, rest.origin + rest.basis.y.normalized() * y)
 
 
 ## DECOS ON THE CLOCK (E5, the never-built rows of 12-09): they move on the course's own clock, no mover. Each runs a
