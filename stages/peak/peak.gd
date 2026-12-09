@@ -615,8 +615,9 @@ func _build_area(a: Dictionary, dress := true) -> void:
 		o.light_energy = float(l.energy)
 		o.shadow_enabled = false
 		o.visible = false
+		o.light_negative = bool(l.get("negative", false))  # (E6: it takes its colour away, a local shade)
 		root.add_child(o)
-		_lights.append([o, float(l.energy), bool(l.get("flicker", false)), a.id, randf() * 10.0, 0.0])
+		_lights.append([o, float(l.energy), bool(l.get("flicker", false)), a.id, randf() * 10.0, 0.0, l.get("pulse", {})])
 	await _breathe()
 	things.build_area(a, root)
 	await _breathe()
@@ -1461,6 +1462,8 @@ func frame(delta: float, cam: Camera3D) -> void:
 			var swing := 1.0
 			if bool(row[2]):
 				swing = 1.0 - LIGHT_FLICKER + LIGHT_FLICKER * sin(clock * 9.0 + float(row[4])) * sin(clock * 5.3 + float(row[4]) * 2.0)
+			if row.size() > 6 and not (row[6] as Dictionary).is_empty():
+				swing *= light_pulse(row[6], clock)
 			o.light_energy = float(row[1]) * swing * float(row[5])
 	if player != null:
 		# THE CLIMBER'S OWN LAMP IS STEADY (Parker 11-12, the crystal cave: "the floor in here
@@ -1486,6 +1489,24 @@ func frame(delta: float, cam: Camera3D) -> void:
 				total += w
 		if total > 0.0:
 			_lamp.light_color = Color("#FFD9A0").lerp((cave / total).lightened(0.55), 0.5)
+
+
+## A LIGHT THAT PULSES (E6, the never-built rows of 12-09: a5.2 "the jade eyes dimming and brightening slowly", a10.7
+## "the far cloud flickering pale now and then", a10.3 "the frozen climber's mask lit white" at each strike). Its
+## energy is its own times this: from `lo` to `hi` and back over `per` s, `ph` s into it (a slow breath); or, with
+## `on` s, at `hi` for `on` s of every `per` from `ph` (eased in and out over a tenth of a second) and `lo` between
+## (a flash on a strike's clock: give it the strike's period and phase plus its warn).
+static func light_pulse(pu: Dictionary, t: float) -> float:
+	var per := maxf(0.1, float(pu.get("per", 4.0)))
+	var lo := float(pu.get("lo", 0.4))
+	var hi := float(pu.get("hi", 1.0))
+	var u := fposmod(t - float(pu.get("ph", 0.0)), per)
+	var on := float(pu.get("on", 0.0))
+	if on > 0.0:
+		var edge := minf(0.1, on * 0.5)
+		var k := clampf(minf(u / edge, (on - u) / edge), 0.0, 1.0) if u < on else 0.0
+		return lerpf(lo, hi, k)
+	return lerpf(lo, hi, 0.5 - 0.5 * cos(TAU * u / per))
 
 
 func _fall_speed() -> float:

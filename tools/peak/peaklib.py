@@ -1095,8 +1095,18 @@ class Area:
         self.decos[:] = [d for d in self.decos if d["model"] not in models]
         return n - len(self.decos)
 
-    def light(self, x, y, color="#FFC070", rng=9.0, energy=1.6, z=1.6, flicker=False):
-        self.lights.append({"at": [_f(x), _f(y), _f(z)], "color": color, "range": _f(rng), "energy": _f(energy), "flicker": bool(flicker)})
+    def light(self, x, y, color="#FFC070", rng=9.0, energy=1.6, z=1.6, flicker=False, pulse=None, negative=False):
+        """A lantern's light. pulse (E6, 12-09): {"per": s, "lo": share, "hi": share, "ph": s} breathes its energy from
+        lo to hi and back over per s; with "on": s it is at hi for that long every per s and lo between (a flash on a
+        strike's clock). negative=True (E6): it takes its colour away instead, a shade over what it reaches: name the
+        colour to take away (a warm "#FFB070" leaves a cool blue shade)."""
+        l = {"at": [_f(x), _f(y), _f(z)], "color": color, "range": _f(rng), "energy": _f(energy), "flicker": bool(flicker)}
+        if pulse:
+            l["pulse"] = {k: _f(v) for k, v in pulse.items()}
+        if negative:
+            l["negative"] = True
+        self.lights.append(l)
+        return l
 
     def cam(self, rect, half_h, bias=(0.0, 0.0), close=None):
         """Inside rect the camera shows half_h metres above and below (default 4.2) and
