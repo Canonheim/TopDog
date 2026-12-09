@@ -13,7 +13,7 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 
 | Step | State |
 |---|---|
-| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8, r7 8.5 (AGAIN); r8 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
+| 1. The design sheet | **IN REVIEW.** r1 5, r2 6, r3 6.5, r4 7.5, r5 8, r6 8, r7 8.5, r8 8.75 (AGAIN); r9 out. The geometry is drawn in `a7.py` (in memory: the course file is NOT regenerated until the sheet passes). |
 | 2. The geometry | Drawn with the sheet (the sheet is drawn from `a7.py`). Waits for the sheet's pass, then: run `a7.py`, lint, `--peak --peakrules`, a boulder probe, the frames. |
 | 3. The models | Not started. The list is below; makers wait for step 2's course file. |
 | 4. The dressing | Not started. `a7_dress.py` still places the old pass's props and skins; it is rebuilt to the sheet after the models. |
@@ -95,3 +95,4 @@ wheel (a solid disc, note 277), the flint knobs, the station's built pieces.
 | r5 | 8 | AGAIN | the a6 door framed by straight lines (the back wall's plumb end, the colony's flat foot, a gable on a6's roof); the stack's model seams level; a thin spike at the middle block's foot; R5's stair white boxes. Touches: the plug, needle b's cap, the horn's foot, the halo beside the low face, a second break in the counter-slope; the route check to walk the bodies too (added: check 7) |
 | r6 | 8 | AGAIN | the bodies' silhouettes long straight leans with crinkle (the stack's west edge 38 m, its east runs, the stalk, needle b a plank); La Cornisa buried in the stack's body (no silhouette). Fixed in r7: the stack's east side cut back behind the brim as a fallen block's scar; blocks on both stack edges; the stalk's drums with offset joints; needle b tapered and kinked; check 8 (no 8 m lean within 0.4 m) |
 | r7 | 8.5 | AGAIN | the near column 577-600 a post (both faces plumb); El Cuerno a club on a stick (a 2.5 m neck under an 8 m knuckle, the near rock a gourd). Touches: the brim body's lip under the roof; the stack's top block not leaning; the fins' feet; the keyfin body's tail; the scar's plumb strip; check 8 on the designed outlines too. All done in r8; the makers' rules written (REMAKE_RULES.md) |
+| r8 | 8.75 | AGAIN | one holder: El Cuerno's stalk above 595 a plumb pole under a zigzag. Done in r9: drums set back or overhung 1.4 to 2.2 m by turns, a 2 m by 7 m flake, the joints in the plane map; the column's block faces lean; the chimney's east wall stands out as a rib; the keyfin's tip angular; the brim's lumps in the skin's back half, behind the hand's path |
