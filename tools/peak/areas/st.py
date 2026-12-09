@@ -133,12 +133,16 @@ for (x0, x1), spans in (((-306.0, -303.0), [(498.0, FROG_MOUTH[0]), (FROG_MOUTH[
 A.card([(-306.0, 499.5), (-294.0, 499.5), (-294.0, 781.1), (-306.0, 781.1)], z=-1.21, tone="#0B0A10", edge=False)
 
 
-def _dark_rock(x0, y0, x1, y1, seed):
+def _dark_rock(x0, y0, x1, y1, seed, bands=True):
     """The well's and the shaft's dark rock, painted: a dark card with long wavy bands across it, a step lighter and a
-    step darker by turns (in place of the mountain's flat card where no area stands beside the well)."""
+    step darker by turns (in place of the mountain's flat card where no area stands beside the well). bands=False: the
+    dark card alone (12-09, COURSE-a4's look-around pass: over the garden's roof the bands read as stripes, the house
+    look's "no stripes, no strata", in every look up from 4.7 to 4.10)."""
     import random as _r
     rr = _r.Random(seed)
     A.card([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z=-6.6, tone="#1C1823", edge=False)
+    if not bands:
+        return
     y, k = y0 + rr.uniform(1.0, 3.0), 0
     while y < y1 - 1.5:
         h = rr.uniform(0.5, 1.2)
@@ -157,7 +161,7 @@ _dark_rock(-294.0, 544.5, -280.3, 701.5, 22)        # east of it, over the forge
 _dark_rock(-294.0, 702.0, -282.0, SHAFT_TOP, 26)    # and on up beside the cableway (its face body stands in front)
 _dark_rock(-380.0, 284.5, -311.0, 361.5, 23)        # beside the well: west, between the crystal cave and the temple
 _dark_rock(-289.0, 188.5, -232.0, 257.5, 24)        # east, between the black waters and the garden
-_dark_rock(-289.0, 384.5, -238.0, 469.5, 25)        # east, between the garden and the forge
+_dark_rock(-289.0, 384.0, -238.0, 469.5, 25, bands=False)  # east, between the garden and the forge (12-09, COURSE-a4: from 384, the garden's body window's top, so the body card's 0.5 m strip under it no longer shows pale over the roof; no bands)
 
 # ---------------------------------------------------------------- El Pozo del Diablo
 # Its walls where no area stands beside it, with the six doors left open.
@@ -222,7 +226,7 @@ A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 504.0], "funnel": {"x"
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
 def _well_card(pts, **kw):
     from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 280.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0)).difference(box(-313.0, 366.0, -309.0, 453.0)).difference(box(-291.0, 476.0, -287.0, 498.0))  # (and the forge hall's west end, x -291 .. -288, y 476 .. 498, where the cards stood in front of forja_hall_wall_low's west pier at 6.1 and the way in: the a6 art pass, 11-30; and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218; and the temple hall's east end west of its east wall's face, x -312 .. -309, where the cards stood in front of the hall's far wall as a near-black column from the hood's top to the keeper's balcony: 11-30, the early frames; carried down to the dock floor, 366, with templo_hall_east_return, the dock frames)
+    g = Polygon(pts).buffer(0).difference(box(-294.0, 258.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0)).difference(box(-313.0, 366.0, -309.0, 453.0)).difference(box(-291.0, 476.0, -287.0, 498.0))  # (12-09, COURSE-a4's look-around pass: the garden's cut from 258, its far wall's foot, not 280: below 280 the -3.2 card stood 2 m into the garden's hall and through its entry door, flat, with a plumb inked edge against the far wall at -288; and the forge hall's west end, x -291 .. -288, y 476 .. 498, where the cards stood in front of forja_hall_wall_low's west pier at 6.1 and the way in: the a6 art pass, 11-30; and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218; and the temple hall's east end west of its east wall's face, x -312 .. -309, where the cards stood in front of the hall's far wall as a near-black column from the hood's top to the keeper's balcony: 11-30, the early frames; carried down to the dock floor, 366, with templo_hall_east_return, the dock frames)
     # A card is drawn from its outline only, so a cut wholly inside it (a hole) would not show: split any part with a
     # hole along the holes' sides, so every cut is a notch (note 218: the well's cut was a hole and the card stayed whole)
     parts = []
