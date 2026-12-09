@@ -459,14 +459,19 @@ def dress(A):
     # floor (from st's well wall at x -290.5) and up the east side between the east wall and st's scree, running on under
     # the scree slab to its top behind forja_crack_east. The zoom-out and the stick's look showed the flat body card there
     # (tan, z -9) and this file's shell card (z -6) under the floor. Its front sheet at z +1.0, under the skins' fronts.
-    A.deco("forja_body_rock", -242.956, 452.0, z=-2.4, size=(95.09, 121.46, 6.8), tone=BASALT)
+    # (a6 look r1: set 0.6 m west of as made, -242.956, so its west end runs under the landing into st's well wall: a pale
+    # chip of the body card showed at (-290.8, 474) between them; its east tongue stays under the scree, its west edge
+    # behind the east wall; z -2.42, its front sheet at 0.98, off forja_east_wall's 0.95 back faces: ZFIGHT 0)
+    A.deco("forja_body_rock", -243.556, 452.0, z=-2.42, size=(95.09, 121.46, 6.8), tone=BASALT)
     # Foreground: the floor's kerb, a low lip of soot-black blocks along the very bottom of the frame
     # in 4 m lengths, its top 1.6 m below the floor's (it covers nothing you can stand on).
     # (12-01, d16f31ba: pressed into the floor's front face, back at world 1.08; the last length drawn back to the floor's end)
-    for k in range(14):
-        x = min(-289.0 + 4.0 * k, -237.92)      # the last length drawn back: the floor's front ends at x -235.9
-        y = round(floor_y(x) - 2.5, 2) if k < 13 else 476.50      # (it runs 0.92 m into the one before, 3 cm over it)
-        A.deco("forja_floor_kerb", x, y, z=1.43, size=(4.0, 0.9, 0.7), tone=SOOT)
+    # (12-09, a6 look r1: OUT. At the zoom-out and the looks its fourteen equal lengths read as a ruled row of stamps the
+    # length of the floor (6.0w-6.3); the floor's own front now sits on forja_body_rock, the mountain's rock under it.)
+    # for k in range(14):
+    #     x = min(-289.0 + 4.0 * k, -237.92)      # the last length drawn back: the floor's front ends at x -235.9
+    #     y = round(floor_y(x) - 2.5, 2) if k < 13 else 476.50      # (it runs 0.92 m into the one before, 3 cm over it)
+    #     A.deco("forja_floor_kerb", x, y, z=1.43, size=(4.0, 0.9, 0.7), tone=SOOT)
 
     # ============================================================ 6.0 The smith's hut
     # The two banked furnace mouths (in the low wall), each under a black iron sheet hood bolted to its lintel (12-01, eacc902b).
