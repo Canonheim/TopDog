@@ -3883,6 +3883,10 @@ func _tick_tip_fall(m: Dictionary, mo: Dictionary, t: float) -> bool:
 				m.tip_t = t
 				m["tip_state"] = "fall"
 				peak.audio.play("ice_crack", _mover_at(m))
+				if _tip_piece_show(m, "crack", true):  # (a9.5: the break opens across its foot as it goes)
+					var ck: Node3D = (m.tip_pieces as Dictionary).crack
+					ck.scale = Vector3(1.0, 0.2, 1.0)
+					ck.create_tween().tween_property(ck, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		"fall":
 			var el := t - float(m.tip_t)
 			var dur := maxf(0.2, float(mo.get("time", 4.0)))
@@ -3910,17 +3914,38 @@ func _tick_tip_fall(m: Dictionary, mo: Dictionary, t: float) -> bool:
 			var bare: Node3D = (m.get("tip_pieces", {}) as Dictionary).get("bare")
 			var grows: Node3D = bare if bare != null and bare.visible else (m.vis as Node3D)
 			grows.scale = Vector3(base.x * lerpf(0.6, 1.0, f), base.y * maxf(0.02, _ease(f)), base.z * lerpf(0.6, 1.0, f))
+			if grows == bare and mo.has("creep"):
+				_tip_creep(bare, mo.creep, f)
 			if f >= 1.0:
 				m["tip_state"] = "up"
 				m.tip_t = -1.0
 				# Full height: the bare tower is the tower with its snow side and cap, and can be held.
+				if bare != null and mo.has("creep"):
+					_tip_creep(bare, mo.creep, 0.0)
 				_tip_piece_show(m, "bare", false)
 				_tip_piece_show(m, "stump", false)
+				_tip_piece_show(m, "crack", false)
 				(m.vis as Node3D).scale = base
 				(m.vis as Node3D).visible = true
 				for node: AnimatableBody3D in m.nodes:
 					node.collision_layer = Climber.LAYER_WORLD
 	return false
+
+
+## THE OLD ICE CREEPS (a9.5, never built till 12-09): as the bare tower grows, its bands of old ice (`layer_1`..`layer_4`,
+## glaciar_serac_bare re-landed 12-09) slide out over the pit, each by its own `creep` (m, bottom to top) times f.
+func _tip_creep(bare: Node3D, creep: Array, f: float) -> void:
+	if not bare.has_meta("layer_rest"):
+		var r0 := {}
+		for k in creep.size():
+			var ly := bare.find_child("layer_%d" % (k + 1), true, false) as Node3D
+			if ly != null:
+				r0[k] = [ly, ly.position.x]
+		bare.set_meta("layer_rest", r0)
+	var rest: Dictionary = bare.get_meta("layer_rest")
+	for k in rest:
+		var pr: Array = rest[k]
+		(pr[0] as Node3D).position.x = float(pr[1]) + float(creep[k]) * f
 
 
 ## A tipping tower's other looks (a9_dress item 8): `bare`, the tower with no snow, shown while the
@@ -3944,6 +3969,10 @@ func _tip_piece_show(m: Dictionary, key: String, on: bool) -> bool:
 				body.add_child(n)  # (it stands where the tower stood, and turns with it as it will)
 			else:
 				n.position = Vector3(body.position.x, body.position.y, 0.0)
+				if key == "crack" and mo.has("crack_at"):  # [dx, dy, z, rot deg] from the pivot (a9.5)
+					var ca: Array = mo.crack_at
+					n.position = Vector3(body.position.x + float(ca[0]), body.position.y + float(ca[1]), float(ca[2]))
+					n.rotation.z = deg_to_rad(float(ca[3])) if ca.size() > 3 else 0.0
 				body.get_parent().add_child(n)  # (it stays at the pivot)
 	var piece: Node3D = pieces[key]
 	if piece == null:
