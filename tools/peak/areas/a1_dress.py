@@ -428,9 +428,8 @@ def dress(A):
     # deco's tone does not colour a landed model: the reviewer's q41, 11-19.)
     A.deco("sign_pug_arrow_west", -173.9, WALK_Y, z=-1.35, size=(1.24, 1.66, 0.16), tone="bone")  # along the catwalk
     # (The rails' torn ends at the gaps are mina_iron_ladder_1_2's own now: MINE_PASS row 142, 11-18.)
-    # In the west wall's face beside the two upper gaps: the landings' empty sockets.
-    for y in (-4.66, -0.45):
-        drawn("mine_socket_empty", -172.17, y - 0.45, (0.3, 0.3, 0.02), tone="back3")
+    # (The landings' two empty sockets drawn on the west wall's face beside the upper gaps are out: the look-around pass,
+    # 12-09, saw each as a pale hollow square on a blank face, like a marker.)
     # (The shaft's two front posts, each in three broken lengths, are out: the broken posts' honey, close to the camera,
     # read as sharpened honey stakes at 1.1 and a bright broken post at 1.2 (the reviewer's q41, 11-19); a deco's tone
     # does not colour a landed model, so they wait on the broken post family in the one scenery timber.)
@@ -453,9 +452,9 @@ def dress(A):
     # In place of the old boarded tunnel and gangway stub. Origin: the middle of its foot.
     A.deco("mina_drift_portal", -185.3, 5.65, z=-2.35, size=(4.09, 3.93, 2.10), tone="back")
     # (The lower walk that fell, 6 m down, its sockets and surviving length: in E2.)
-    mushrooms(-189.6, 0.216, -2.2)  # on its surviving length
+    mushrooms(-188.6, 0.15, -2.72)  # on the lower walk's stub (mine_cavern_wall_mid's 12-09 remake cut the boards it grew on)
     # Two lanterns on iron brackets in the wall, 3 m over the planks.
-    wall_lantern(-174.6, 9.47, CAVE_WALL_Z)
+    side_lantern(-175.02, 9.5, CAVE_WALL_Z + 0.2)  # (its hook where it was: the look-around pass, 12-09, saw the old 0.1 m wall plate hidden behind the lantern, so it read as floating; a strap in the wall's plane shows what holds it)
     hang(-183.85, 8.70, -2.30)  # (on the drift portal's own bracket, quality run E7)
     A.deco("papel_tatters", -184.5, 10.6, z=-2.85, size=(8.0, 1.0, 0.05), tone="accent")  # nailed along the wall
     # (Its two ends tied to iron eyes in the wall (the scene review, 11-29: its west end's knot read as tied to nothing, in
@@ -475,7 +474,7 @@ def dress(A):
     timber((-200.4, 14.0), (-191.5, 14.0), -1.6)
     timber((-201.9, 9.3), (-197.6, 13.8), -1.6)
     timber((-201.9, 13.625), (-200.2, 13.625), -1.6)
-    wall_lantern(-200.3, 9.67, CAVE_WALL_Z)  # over the pillar's shoulder
+    side_lantern(-200.72, 9.7, CAVE_WALL_Z + 0.2)  # over the pillar's shoulder (a strap bracket, as the one above)
     stand(-196.5, 14.2, -1.6)  # standing on the arm's twin (also 1.5's)
     A.deco("sign_pug_skull", -191.4, WALK_Y, z=-1.35, size=(0.95, 2.16, 0.13), tone="bone")  # where the walk stops
     # Drawn: the rod's eye at its foot and the strap round the arm; the walk's last plank's

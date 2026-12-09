@@ -96,6 +96,8 @@ def carve():
                            [Polygon(p) for p in (GALLERY, SHAFT, UPPER, DRIFT, FROG_CAVE)])
     hull = unary_union([hull_air.buffer(THICK, join_style=2)] + [Polygon(p) for p in FILLS])
     hull = Polygon(hull.exterior)  # no pockets inside the rock
+    global HULL
+    HULL = hull  # (the air and its rock, today's numbers: _rock_fill keeps out of it)
     rock = hull.difference(unary_union([main] + [Polygon(p) for p in (DOOR, SLOT, EXIT, LIP_REBATE)]))
     xs = sorted({round(x, 3) for g in getattr(rock, "geoms", [rock])
                  for ring in [g.exterior] + list(g.interiors) for x, _ in ring.coords})
@@ -634,8 +636,13 @@ for x, y in ((-241.0, -24.0), (-225.0, -26.0), (-212.0, -26.0), (-241.0, 40.0), 
 # ================================================================ the picture
 # (The three far cards at z -14, -10 and -4 "behind the fall" are gone: the mine's painted far backdrop,
 # mina_backdrop_cavern at z -15 (quality run E1, reviewer 8.5, 11-17), is the cavern's far side now.)
-A.card([(-196, 56), (-190, 44), (-186, 49), (-181, 41), (-176, 43), (-170, 35), (-164, 38), (-158, 30), (-150, 32), (-150, 60)], z=3.0, tone="slick")  # stalactites, in front
-A.card([(-256, -40), (-146, -40), (-146, -33), (-200, -35), (-256, -33)], z=4.0, tone="slick")
+# (The flat stalactite card in front (z 3, x -196..-150 under the roof) is out: the look-around pass (12-09) found it a
+# 20 m flat brown sawtooth across 1.7's and 1.8's zoom and looks; the roof's own stalactite models below hang there.)
+# The Sump's ground row in front (z 4): the bed's dark under the water, its top a broken line of fallen rock and not a
+# ruled edge (the look-around pass, 12-09: the down look at the Sump showed a flat brown band with a straight top).
+A.card([(-256, -40), (-146, -40), (-146, -33.4), (-151, -33.0), (-156, -33.7), (-163, -33.2), (-169, -34.1), (-176, -33.5),
+        (-183, -34.4), (-190, -33.8), (-196, -34.9), (-203, -34.3), (-210, -35.0), (-217, -34.1), (-224, -34.8), (-231, -33.9),
+        (-238, -34.6), (-245, -33.6), (-251, -34.2), (-256, -33.4)], z=4.0, tone="back3")
 # (The east end's two stand-in cards, the orange station scaffold, its lantern and its light are gone: the
 # cavern's east end is mina_set_stopes_east now (quality run, reviewer 8.5, 11-17), placed in a1_dress, with
 # its lantern on the mid stope's iron seat.)
@@ -1037,6 +1044,69 @@ A.deco("esclusa_crane", -292.5, 79.4, z=-1.8, size=(7.6, 3.6, 1.38), tone="back2
 A.deco("esclusa_drain", -286.5, 75.7, z=0.0, size=(2.73, 4.36, 2.63), tone="back2")
 A.decos[-1]["spin"] = {"node": "esclusa_drain_funnel", "rps": 0.25}  # (its funnel turns with the whirlpool's water: F-C11)
 A.card([(-308.0, 72.0), (-221.0, 72.0), (-221.0, 90.5), (-308.0, 90.5)], z=-18.0, tone="back3", edge=False)  # its own dark, behind the cavern's painted far wall (MINE_PASS F-C6)
+# THE LOOK-AROUND PASS (12-09, note 245): what the zoom and the stick's reach showed past the fixed frames.
+# - West of the falls, between the mine's window in the mountain's body card (to y 73) and the black waters' (from 82),
+#   a strip of the body's grey-tan (st's card at z -9, x -343..-307, y 73..82) stood as a flat tan box in 1.12's zoom and
+#   left look: this biome's dark in front of it (the black waters did the same at its east edge, a2.py).
+A.card([(-352.0, 72.5), (-306.5, 72.5), (-306.5, 82.5), (-352.0, 82.5)], z=-8.85, tone="back3", edge=False)
+# - East of the mine's backstop (x -201) and under the ride's (y -42) the sky showed through, pale blue, in 1.1's down look.
+A.card([(-205.0, -66.0), (-168.0, -66.0), (-168.0, -42.0), (-205.0, -42.0)], z=-18.04, tone="back3", edge=False)
+
+
+def _rock_fill(want):
+    """THE MOUNTAIN'S OWN ROCK where the look-around found nothing (the pass of 12-09): `want` (game numbers) less every
+    solid already here, cut into convex slabs of slick `wet` with no skin (the game cuts each big one into the rock's
+    facets). Each lies only where no climber can get: closed in by the mine's own rock on every side."""
+    from shapely.geometry import Polygon, box
+    from shapely.ops import unary_union
+    dx, dy, m0, m1 = A._shift if A._shift else (0.0, 0.0, {"solids": 0}, {"solids": 0})
+    have = []
+    for i, s in enumerate(A.solids):
+        moved = m0["solids"] <= i < (m1["solids"] if m1 else len(A.solids))
+        have.append(Polygon([(p[0] + dx, p[1] + dy) if moved else (p[0], p[1]) for p in s["pts"]]).buffer(0))
+    import shapely.affinity
+    rock = want.difference(unary_union(have + [shapely.affinity.translate(HULL, *MOVE)]))
+    xs = sorted({round(x, 3) for g in getattr(rock, "geoms", [rock]) if g.geom_type == "Polygon"
+                 for ring in [g.exterior] + list(g.interiors) for x, _ in ring.coords})
+    y0, y1 = rock.bounds[1] - 1, rock.bounds[3] + 1
+    pieces = []
+    for xa, xb in zip(xs, xs[1:]):
+        if xb - xa < 0.05:
+            continue
+        band = rock.intersection(box(xa, y0, xb, y1))
+        for g in getattr(band, "geoms", [band]):
+            if g.geom_type == "Polygon" and g.area > 0.05:
+                pieces.append(g)
+    merged = True
+    while merged:  # glue neighbours while the result stays convex (as carve() does)
+        merged = False
+        for i in range(len(pieces)):
+            for j in range(i + 1, len(pieces)):
+                u = pieces[i].union(pieces[j])
+                if u.geom_type == "Polygon" and not u.interiors and u.convex_hull.area - u.area < 1e-4:
+                    pieces[i] = u.convex_hull
+                    del pieces[j]
+                    merged = True
+                    break
+            if merged:
+                break
+    for p in pieces:
+        pts = list(p.simplify(1e-4).exterior.coords)[:-1]
+        pts = [q for k, q in enumerate(pts) if math.dist(q, pts[k - 1]) > 0.02]
+        if len(pts) >= 3:
+            A.solid([(round(x, 3), round(y, 3)) for x, y in pts], "wet")
+
+
+from shapely.geometry import box as _box
+from shapely.ops import unary_union as _union
+# - The hole over the chamber's roof: between mine_chamber_roof's top (y 42) and La Esclusa's floor (73), east of the upper
+#   works (x -273.5) to the mine's edge, the only thing was the backstop's flat dark (1.7 to 1.13, z9, z13: the scene
+#   review's first holder, seen at the fixed camera at z9).
+_rock_fill(_box(-273.5, 42.0, -205.0, 73.0))
+# - West of the falls: west of the throat's west wall (x -311) to the mine's edge (-351), from the Sump's foot up to the black
+#   waters' beds (83), the backdrop's darkest end stood as a flat panel (1.9, 1.11 and 1.12's left looks). Not round the
+#   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
+_rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]))
 
 if __name__ == "__main__":
     A.save()
