@@ -1046,7 +1046,11 @@ class Area:
         """A DECO THAT MOVES WITH A MOVER (the dress files' 'things that would move'): the deco
         of `model` nearest `near` (within `within` m) follows mover `mover`: how="spin" turns
         it with the mover's angle, "ride" carries it by the mover's offset, "roll" turns it as
-        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line)."""
+        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line).
+        ON THE CLOCK, no mover (E5, 12-09: pass mover=None): how="sway" (amp degrees), "tremble" (amp m, warn s:
+        give it a spawner's period and phase), "pulse" (amp a share, tint "#hex"), "slide" (to=(dx, dy)), "belt"
+        (path=[(x, y), ...] a closed loop, speed m/s, at 0..1), each with period and phase s. E.g.
+        A.follow("riscos_rope_tail", (x, y), None, "sway", amp=7, period=3.4, phase=0.6)."""
         best, bd = None, within
         for d in self.decos:
             if d["model"] == model:
@@ -1055,8 +1059,13 @@ class Area:
                     best, bd = d, dd
         assert best is not None, ("follow: no deco", model, near)
         best["follow"] = {"mover": mover or "", "how": how, "r": _f(r)}
-        best["follow"].update({k: (v if isinstance(v, str) else [_f(x) for x in v] if isinstance(v, (list, tuple)) else _f(v))
-                               for k, v in params.items()})  # (scale, rise, span, len, period, count, lift; a list: nozzle, fan)
+        def val(v):
+            if isinstance(v, (str, dict)):
+                return v
+            if isinstance(v, (list, tuple)):
+                return [val(x) if isinstance(x, (list, tuple)) else _f(x) for x in v]  # (a list of points: a belt's path)
+            return _f(v)
+        best["follow"].update({k: val(v) for k, v in params.items()})  # (scale, rise, span, len, period, count, lift; a list: nozzle, fan)
         return best
 
     def deco(self, model, x, y, z=-0.8, rot=0.0, scale=1.0, size=None, tone=None, flip=False, skin=False, tint=None):

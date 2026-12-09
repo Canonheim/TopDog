@@ -1092,6 +1092,9 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 			else:
 				n.rotation.z = float(f[3]) + 0.03 * sin(tt * 31.0)
 			continue
+		if CLOCK_HOWS.has(str(how.how)):
+			_frame_clock(n, f, how)
+			continue
 		var m: Dictionary = movers.get(str(how.mover), {})
 		if m.is_empty():
 			continue
@@ -1136,6 +1139,80 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 						n.position = Vector3(pin.x, pin.y, (f[2] as Vector3).z)
 					2:
 						n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
+
+
+## DECOS ON THE CLOCK (E5, the never-built rows of 12-09): they move on the course's own clock, no mover. Each runs a
+## cycle of `period` s, `phase` s into it (at clock = -phase a cycle begins), of size `amp`; its place, turn and
+## size as placed are its rest.
+##   sway     (a7.4 "the frayed rope ends swaying, never streaming"; a8.3 "stirring slowly, stiff"): turns about its
+##            own origin (a tail's top) by `amp` degrees each way, a slow beat with a slower one under it.
+##   tremble  (a7.6 "the pile shaking ... before each wave"): shakes `amp` m for the last `warn` s of each cycle, more
+##            as the end comes, still the rest. Give it the spawner's own period and phase: it shakes as the drop comes.
+##   pulse    (a4.7 "the web's three knots pulsing slowly from the bottom up"): swells by the share `amp` and back,
+##            its colours leaning to `tint` (a hex, the cel shader's own tint) as it swells; one phase a knot.
+##   slide    (a4.6 "a wet sheen moving a little on the giant's cap"): eases out by `to` [dx, dy] m and back.
+##   belt     (a7.10 "the haul cable running"): rides round the closed loop `path` [[x, y], ...] at `speed` m/s (minus:
+##            the other way), `at` (0..1) of the way round at clock 0: one deco a tag, each at its own share.
+const CLOCK_HOWS := ["sway", "tremble", "pulse", "slide", "belt"]
+
+
+func _frame_clock(n: Node3D, f: Array, how: Dictionary) -> void:
+	var per := maxf(0.1, float(how.get("period", 4.0)))
+	var u := fposmod((peak.clock + float(how.get("phase", 0.0))) / per, 1.0)
+	var amp := float(how.get("amp", 0.0))
+	var rest: Vector3 = f[2]
+	match str(how.how):
+		"sway":
+			var a := sin(TAU * u) + 0.3 * sin(TAU * u * 2.0 + 1.3) * sin(peak.clock * 0.37 + rest.x)
+			n.rotation.z = float(f[3]) + deg_to_rad(amp if amp != 0.0 else 6.0) * a / 1.3
+		"tremble":
+			var warn := maxf(0.05, float(how.get("warn", 1.0)))
+			var left := (1.0 - u) * per
+			if left < warn:
+				var k := (1.0 - left / warn) * (amp if amp != 0.0 else 0.03)
+				n.position = rest + Vector3(randf_range(-k, k), randf_range(-k, k) * 0.5, 0.0)
+			else:
+				n.position = rest
+		"pulse":
+			if not how.has("_s0"):
+				how["_s0"] = n.scale
+			var k := 0.5 - 0.5 * cos(TAU * u)
+			n.scale = (how["_s0"] as Vector3) * (1.0 + (amp if amp != 0.0 else 0.12) * k)
+			if how.has("tint"):
+				var tc := Color.WHITE.lerp(Color(str(how.tint)), k)
+				for g in n.find_children("*", "GeometryInstance3D", true, false):
+					(g as GeometryInstance3D).set_instance_shader_parameter(&"tint", tc)
+		"slide":
+			var ta: Array = how.get("to", [0.3, 0.0])
+			var to := Vector2(float(ta[0]), float(ta[1]))
+			var k := 0.5 - 0.5 * cos(TAU * u)
+			n.position = rest + Vector3(to.x, to.y, 0.0) * k
+		"belt":
+			if not how.has("_cum"):
+				var loop := PackedVector2Array()
+				for q in how.get("path", []):
+					loop.append(Vector2(float(q[0]), float(q[1])))
+				if loop.size() < 2:
+					how["_cum"] = PackedFloat32Array()
+					return
+				loop.append(loop[0])
+				var run := PackedFloat32Array([0.0])
+				for k in range(1, loop.size()):
+					run.append(run[k - 1] + loop[k - 1].distance_to(loop[k]))
+				how["_pts"] = loop
+				how["_cum"] = run
+			var cum: PackedFloat32Array = how["_cum"]
+			if cum.size() < 2:
+				return
+			var total := cum[cum.size() - 1]
+			var d := fposmod(float(how.get("at", 0.0)) * total + float(how.get("speed", 1.0)) * peak.clock, total)
+			var pts: PackedVector2Array = how["_pts"]
+			var i := 1
+			while i < cum.size() - 1 and cum[i] < d:
+				i += 1
+			var seg := maxf(0.0001, cum[i] - cum[i - 1])
+			var q := pts[i - 1].lerp(pts[i], clampf((d - cum[i - 1]) / seg, 0.0, 1.0))
+			n.position = Vector3(q.x, q.y, rest.z)
 
 
 ## THE FORGE'S MACHINES TURN (12-02 solo test, Parker: "these background bellows should be pumping and the wheels should
