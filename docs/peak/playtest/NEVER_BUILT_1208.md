@@ -24,6 +24,15 @@ Other motion/effect hints in a0 docstring/comments: only the above (the station'
 
 Never-built count: 4
 
+**The area pass (12-09, AREA_PASS_1209.md): the verdicts.**
+
+| Row | Verdict |
+|---|---|
+| 0.3c cold light at the gap | **BUILT** (area pass a0, first commit): `A.light` in the gap's middle (x -128.15), 3 m over the bed, z +1.0, `#9FD0FF`, range 9, energy 1.8 (a0.py, THE TUNNEL'S EFFECTS) |
+| 0.3c mist at the gap | **BUILT** (same commit): `A.effect("mist")` over the rubble sill (x -131.6 .. -124.8), at the broken wall's depth (z -1.75), four soft 1.1 m puffs rising slowly, `#CFE2F0` (the town palette has no ice tone) |
+| 0.3 drips past the wet wall | **BUILT** (same commit): two `A.effect("drips")` from the roof down the wall's face (z -1.8): the drop's two wet patches (x -104.8 .. -102.0) and the black seep (x -113.4 .. -112.0); about a drip a second each, slow enough to watch |
+| join, water over the door's sill | **SKIPPED: the spot is gone.** The door's sill was taken out in the mine pass (F-C10; the mine's door set carries its own), and the trough no longer reaches the door: since the brow's one line it ends at the seam, x -147.85, 63 m east of the door (a0.py, "The trough ends at the line too"). The row also needed engine item E11 (a water ribbon along a path), which has not landed. |
+
 ## a1 La Mina Vieja (from `a1_dress.py` lines 1-90, item 9 and item 7, checked 12-08)
 
 **Moving parts:** everything the plan lists as movers is built; no effect is planned in the docstring (the waterfall is a1.py's own effect, a1_dress.py:21).

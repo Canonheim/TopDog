@@ -274,6 +274,24 @@ A.card([(-212.0, -42.0), (-148.0, -42.0), (-148.0, 25.0), (-212.0, 25.0)], z=-10
 A.card([(-212.0, -42.0), (-148.0, -42.0), (-148.0, 25.0), (-212.0, 25.0)], z=-18.1, tone="#2A282D", edge=False)
 for x, y in a0_dress.LANTERNS:  # each light sits in its lantern, under the hook
     A.light(x, round(y - 0.27, 3), color="#FFB860", rng=10.0, energy=1.5, flicker=True)
+# THE TUNNEL'S EFFECTS (the dress plan's item 8, never built till the area pass, 12-09: NEVER_BUILT_1208 a0; the designs'
+# 0.3b and 0.3c "effects"). Soft and sparse, each from something you see; none of them touches the climb.
+# 0.3c, the gap (x -124 .. -132.3, where the back wall fell out onto the waterfall cavern): "cold blue-white light falls
+# across the bed and the cart for the length of the gap", in the middle of the gap, over the bed, a little behind the
+# cart (in front of the play plane, so it lights the faces you see), the lanterns' warm light lighting the rest ...
+_gx = (-124.0 + -132.3) / 2.0
+A.light(_gx, round(a0_dress.fy(_gx) + 3.0, 2), color="#9FD0FF", rng=9.0, energy=1.8, z=1.0)
+# ... and "a breath of mist drifts in through the gap": a few small soft puffs at the gap's own depth (the broken wall's
+# line, in front of the cavern card), low over the rubble sill, rising slowly. (Hex tone: the town palette has no ice.)
+A.effect("mist", (-131.6, round(a0_dress.fy(-128.0) + 0.3, 2), -124.8, round(a0_dress.fy(-128.0) + 2.6, 2)),
+         z=-1.75, density=0.4, size=9.0, speed=0.5, tone="#CFE2F0")  # (size: a mote is 0.12 m x size: about 1.1 m puffs)
+# The drips past the wet wall: "the first drips, falling past the dark patches on the drop" (0.3b: the two patches of
+# planks gone, wet rock behind, x -102.3 and -104.6) and the black seep between sets 29 and 30 (0.3c, x -112.7, 1.6 m
+# wide). Each falls from the roof down the wall's face, just in front of it (the wall's face is z -1.9), and goes behind
+# the bed's front at its foot. A drip every second or so in each: slow enough to watch one fall.
+for _dx0, _dx1 in ((-104.8, -102.0), (-113.4, -112.0)):
+    _ry = a0_dress.fy((_dx0 + _dx1) / 2.0) + 5.0  # (the roof is 5 m over the bed)
+    A.effect("drips", (_dx0, round(_ry - 0.55, 2), _dx1, round(_ry - 0.25, 2)), z=-1.8, life=2.4, speed=0.35, tone="#BFD8E6")
 A.cam((-212, -34, -30, 9), half_h=4.6)
 
 if __name__ == "__main__":
