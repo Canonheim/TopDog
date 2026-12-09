@@ -37,7 +37,7 @@ edit it.
 1. **The never-built rows labelled *course*:** build them as the plan says, in the house look. Effects are soft and sparse,
    and each comes from something you can see. Effects and scenery movers never change how a challenge plays (no new solid
    unless the plan says it is held or pushes). Skip rows marked *gone?* if the spot is really gone, and say so.
-   - **Rows labelled *engine*:** check `CHANGE_PASS_1205.md`'s Progress for that E-item. If it has landed, wire it. If not, leave
+   - **Rows labelled *engine*:** check `ENGINE_PASS_1209.md` (this folder) for that E-item. If it has landed, wire it. If not, leave
      the row, and say so in your report: the Director wires the late ones after the engine pass.
    - **Rows needing a model:** the Director runs those makers; wire the model if it has landed.
 2. **The look-around frames,** one set per challenge (and per camera zone with no challenge), shot through `gdl.sh`. Write
