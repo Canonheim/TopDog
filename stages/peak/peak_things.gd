@@ -1034,15 +1034,13 @@ func _emit_trail(m: Dictionary, e: Dictionary, i: int, p: Vector2, close: bool) 
 	if DisplayServer.get_name() == "headless" or not e.has("burst"):
 		return  # (particles skip headless runs, as every burst does)
 	var trails: Dictionary = (m.emit_st as Dictionary).trails
-	var tr: CPUParticles3D = trails.get(i)
-	if tr == null:
-		var tone := peak.zones.tone_of(str(m.area), str(e.get("tone", "")))
-		tr = peak.zones.trail_node(str(e.burst), float(e.get("scale", 1.0)), tone, float(e.get("z", 0.5)),
-			float(e.get("rate", 10.0)), float(e.get("life", 2.0)), Peak.v2(e.get("dir", [0.0, 1.0])))
-		(m.nodes[0] as Node3D).get_parent().add_child(tr)
-		trails[i] = tr
-	tr.position = Vector3(p.x, p.y, float(e.get("z", 0.5)))
-	tr.emitting = close
+	var t := peak.clock
+	if not close or t < float(trails.get(i, 0.0)):
+		return
+	trails[i] = t + 1.0 / maxf(0.5, float(e.get("rate", 10.0)) * 0.5)  # (two motes a puff)
+	var tone := peak.zones.tone_of(str(m.area), str(e.get("tone", "")))
+	peak.zones.trail_puff(p, str(e.burst), float(e.get("scale", 1.0)), tone, float(e.get("z", 0.5)), float(e.get("life", 2.0)),
+		Peak.v2(e.get("dir", [0.0, 1.0])))
 
 
 ## THE BELLOWS' SOLE STAYS ON ITS BRACKET (Parker 12-02): a stepping bellows' mover lifts its whole model, so

@@ -2897,23 +2897,26 @@ func burst_node(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z :=
 	return p
 
 
-## A TRAIL (E1, a5.6's censer: "its swing drawn in the air"): a kind's motes let go all the time, `rate` a second, each
-## living `life` s, drifting gently along `dir`, and left in the world where they were let go (world space), so a point
-## that moves (its owner moves the node) draws its path. Made, not placed; it starts with emitting off.
-func trail_node(kind: String, scale := 1.0, tone := Color(0, 0, 0, 0), z := 0.5, rate := 10.0, life := 2.0, dir := Vector2.UP) -> CPUParticles3D:
-	var p := burst_node(Vector2.ZERO, kind, scale, dir, z, tone)
-	p.one_shot = false
-	p.explosiveness = 0.0
-	p.randomness = 0.2
-	p.local_coords = false
+## A TRAIL (E1, a5.6's censer: "its swing drawn in the air"): a few of a kind's motes let go at a point, drifting gently
+## along `dir`, each living `life` s and left in the world where it was let go; its owner lets one go every so often at
+## the point as it moves, so the point draws its path. (One emitter moved along the path drew a hard dark disc at its
+## head, the engine watch's frames of 12-09: each puff is its own short burst instead, as every burst is.)
+func trail_puff(at: Vector2, kind: String, scale := 1.0, tone := Color(0, 0, 0, 0), z := 0.5, life := 2.0, dir := Vector2.UP) -> void:
+	if not BURSTS.has(kind) or DisplayServer.get_name() == "headless":
+		return
+	var p := burst_node(at, kind, scale * 0.5, dir, z, tone)
+	p.amount = 2
+	p.explosiveness = 0.5
 	p.lifetime = maxf(0.2, life)
-	p.amount = clampi(int(round(rate * p.lifetime)), 2, 120)
-	p.emission_sphere_radius = 0.05 * scale
-	p.initial_velocity_min *= 0.25  # (a trail drifts off its point; a burst is thrown)
-	p.initial_velocity_max *= 0.25
+	p.emission_sphere_radius = 0.1 * scale
+	p.color_ramp = _ramp(true)
+	(p.material_override as StandardMaterial3D).albedo_color.a *= 0.6
+	p.initial_velocity_min *= 0.2  # (a trail drifts off its point; a burst is thrown)
+	p.initial_velocity_max *= 0.2
 	p.gravity = (p.gravity as Vector3) * 0.3
-	p.emitting = false
-	return p
+	peak.add_child(p)
+	p.emitting = true
+	peak.get_tree().create_timer(p.lifetime + 0.4).timeout.connect(p.queue_free)
 
 
 const WIND_LOOK := preload("res://stages/peak/peak_wind.gdshader")
