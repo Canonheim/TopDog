@@ -1190,6 +1190,8 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 		var off: Vector2 = m.get("offset", Vector2.ZERO)
 		var sc := float(how.get("scale", 1.0))
 		match str(how.how):
+			"rattle":
+				_frame_rattle(n, how, m)
 			"spin":
 				n.rotation.z = float(f[3]) + float(m.get("angle", 0.0))
 			"ride":
@@ -1228,6 +1230,42 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 						n.position = Vector3(pin.x, pin.y, (f[2] as Vector3).z)
 					2:
 						n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
+
+
+## THE RATTLE WARNS (E18, note 256: the serpent room "randomly knocking me out": riding a vertebra up under a rattle
+## crushes you, and nothing showed it). A deco following mover `mover` with how "rattle" shakes while that mover rises,
+## harder the higher it is (`amp` m at the top, a little turn with it), and rattles once (`sound`, chain_rattle) as each
+## rise begins, when the climber is within 30 m; still while the mover is still or going down. Its rest is where it is
+## the first time it is drawn (a skin deco is moved into its solid's piece after it is made).
+var rattles := 0  # (for the probes: rises that rattled)
+
+
+func _frame_rattle(n: Node3D, how: Dictionary, m: Dictionary) -> void:
+	if not how.has("_p0"):
+		how["_p0"] = n.position
+		how["_r0"] = n.rotation.z
+		how["_y"] = (m.offset as Vector2).y
+		how["_up"] = false
+	var y := (m.offset as Vector2).y
+	var up := y > float(how._y) + 0.0005
+	how["_y"] = y
+	var p0: Vector3 = how._p0
+	if up:
+		var top := maxf(0.05, absf(Peak.v2((m.mo as Dictionary).get("to", [0.0, 1.0])).y))
+		var k := clampf(y / top, 0.0, 1.0)
+		var a := float(how.get("amp", 0.03)) * (0.3 + 0.7 * k)
+		n.position = p0 + Vector3(randf_range(-a, a), randf_range(-a, a) * 0.3, 0.0)
+		n.rotation.z = float(how._r0) + randf_range(-a, a) * 0.6
+		if not bool(how._up):
+			rattles += 1
+			var g := peak.to_local(n.global_position) if n.is_inside_tree() else p0
+			var at := Vector2(g.x, g.y)
+			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
+				peak.audio.play(str(how.get("sound", "chain_rattle")), at, float(how.get("db", -8.0)), float(how.get("pitch", 0.8)))
+	elif bool(how._up):
+		n.position = p0
+		n.rotation.z = float(how._r0)
+	how["_up"] = up
 
 
 ## DECOS ON THE CLOCK (E5, the never-built rows of 12-09): they move on the course's own clock, no mover. Each runs a
