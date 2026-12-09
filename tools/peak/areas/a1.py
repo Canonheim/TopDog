@@ -1117,10 +1117,14 @@ from shapely.ops import unary_union as _union
 #   works (x -273.5) to the mine's edge, the only thing was the backstop's flat dark (1.7 to 1.13, z9, z13: the scene
 #   review's first holder, seen at the fixed camera at z9).
 _rock_fill(_box(-273.5, 42.0, -205.0, 73.0), "mina_rock_over_roof")
+if _sw.model_bounds("mina_rock_over_roof") is not None:  # (its maker: r7 8.5 PASS, landed 12-09, note 245)
+    A.deco("mina_rock_over_roof", -239.25, 42.0, z=0.0, size=(70.2, 31.0, 2.35), tone="rock2", skin=True)
 # - West of the falls: west of the throat's west wall (x -311) to the mine's edge (-351), from the Sump's foot up to the black
 #   waters' beds (83), the backdrop's darkest end stood as a flat panel (1.9, 1.11 and 1.12's left looks). Not round the
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
 _rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]), "mina_rock_west")
+if _sw.model_bounds("mina_rock_west") is not None:
+    A.deco("mina_rock_west", -329.0, -53.0, z=0.0, size=(45.21, 138.13, 2.4), tone="rock2", skin=True)
 
 if __name__ == "__main__":
     A.save()
