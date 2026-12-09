@@ -269,8 +269,8 @@ func _falls() -> void:
 		var ok := touch == "" and beam > 0.15
 		if not ok:
 			bad += 1
-		print("FALLS rider %d from x %.2f: past the censers at x %.2f .. %.2f (band %.2f .. %.2f)%s; nearest the beam's end %.2f m; took %.1f s -> %s" % [
-			i, x, lo, hi, band.x, band.y, ("; TOUCHED " + touch) if touch != "" else "", beam, pk.clock - t0, "ok" if ok else "BAD"])
+		print("FALLS rider %d from x %.2f: past the censers at x %.2f .. %.2f (band %.2f .. %.2f)%s; nearest the beam's end %.2f m; took %.1f s, last at %s -> %s" % [
+			i, x, lo, hi, band.x, band.y, ("; TOUCHED " + touch) if touch != "" else "", beam, pk.clock - t0, _local(c), "ok" if ok else "BAD"])
 		c.remove()
 		await _run(0.2)
 	print("FALLS PROBE: %d of 20 riders touched a censer or came within 0.15 m of the beam's end -> %s" % [bad, "PASS" if bad == 0 else "FAIL"])

@@ -209,10 +209,14 @@ _slope = 6.0 / 3.2   # (the chamfers' rise over their run, as the west one was)
 A.solid([(-303.0, 504.0), (_tw, 504.0), (-303.0, round(504.0 + (_tw + 303.0) * _slope, 3))], "wet")  # the chamfers
 A.solid([(_te, 504.0), (-297.0, 504.0), (-297.0, round(504.0 + (-297.0 - _te) * _slope, 3))], "wet")
 # AND IT LEAVES STRAIGHT, SEEN THE WHOLE WAY (note 290: the pipe that was here stopped a fast rider dead, swirled him, hid
-# him for a beat and put him out 4 m lower: a teleport). In the throat's last 3 m a FUNNEL (peak_zones' ride `funnel`)
+# him for a beat and put him out 4 m lower: a teleport). In the throat a FUNNEL (peak_zones' ride `funnel`)
 # eases a rider's sideways speed to nothing and his x to the band's middle while he keeps moving, and sets him falling
 # straight down at 16 m/s. It never stops him: the ride stays one unbroken fall (note 241's fall distance at the water too).
-A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 497.0], "funnel": {"x": round(THROAT_X, 3), "v": -16.0}})
+# (The whole throat, 494 .. 504, not its last 3 m: the funnel pulls a body's middle onto the line in proportion to how far
+# off it is, so over 3 m at 16 m/s a rider left with up to 2.7 m/s sideways and drifted onto the banner beam far below; over
+# 10 m he leaves on the line, falling straight: tests/peak_a5_probe --part=falls, 12-08. It stays above the cap: 5.11's
+# climbers cross the band below, on the censers, and must never be taken.)
+A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 504.0], "funnel": {"x": round(THROAT_X, 3), "v": -16.0}})
 # (The mushroom garden's pass, 11-26, a4_dress 7b: east of the well's east wall (x -294), the well's cards stood 6 m
 # into the garden's west hall, in front of its own walls, and read at 4.10 as a flat dark slab. The garden's stretch
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
