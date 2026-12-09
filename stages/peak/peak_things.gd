@@ -354,7 +354,7 @@ func _build_body(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	if def.has("tag"):
 		rb.set_meta("peak_tag", str(def.tag))
 		peak.zones.tag(str(def.tag), rb)
-	bodies[str(def.id)] = {"rb": rb, "last": 0.0, "turned": 0.0, "area": str(a.id), "home": rb.transform}
+	bodies[str(def.id)] = {"rb": rb, "last": 0.0, "turned": 0.0, "area": str(a.id), "home": rb.transform, "def": def}
 
 
 ## A ROPE OF LAID HEMP (a rope's `look: "hemp"`; the reviewer's q28, La Cortina's rope read as a thin pole): each piece a
@@ -892,6 +892,8 @@ func tick(delta: float) -> void:
 		var ang := (b.rb as RigidBody3D).rotation.z
 		b.turned = absf(angle_difference(float(b.last), ang))
 		b.last = ang
+		if (b.def as Dictionary).has("emit"):
+			_tick_body_emit(b, delta)
 	for id in movers:
 		var m: Dictionary = movers[id]
 		if m.active:
@@ -1116,6 +1118,9 @@ func _frame_follows(delta: float) -> void:
 		if str(how.how) == "wind":
 			_frame_wind(n, f, how, delta)
 			continue
+		if str(how.how) == "lag":
+			_frame_lag(n, f, how, delta)
+			continue
 		if str(how.how) == "breathe":
 			if how.has("while") and not peak.zones._zone_on(how):
 				continue  # (note 227: the pod bed breathes only while the lift's button is pressed)
@@ -1280,6 +1285,28 @@ func _frame_rattle(n: Node3D, how: Dictionary, m: Dictionary) -> void:
 	how["_up"] = up
 
 
+## A BODY'S OWN EVENTS (E9, 12-09: a8.9 "paint and rust flakes from the carriage" of the dead gondola as it swings): a
+## body whose def has `emit` [{on: "turn", over, at, burst, scale, tone, dir, z, sound, db, pitch, every}, ...] puffs
+## (and sounds) at `at` (its own frame, turned with it) while it turns faster than `over` degrees a second, at most
+## once in `every` s (0.6), while the climber is within 30 m.
+func _tick_body_emit(b: Dictionary, delta: float) -> void:
+	var rb: RigidBody3D = b.rb
+	var rate := rad_to_deg(float(b.turned)) / maxf(delta, 0.0001)
+	var t := peak.clock
+	for e: Dictionary in (b.def as Dictionary).emit:
+		if str(e.get("on", "turn")) != "turn" or rate < float(e.get("over", 20.0)) or t < float(e.get("_next", 0.0)):
+			continue
+		e["_next"] = t + float(e.get("every", 0.6))
+		var p := Vector2(rb.position.x, rb.position.y) + Peak.v2(e.get("at", [0.0, 0.0])).rotated(rb.rotation.z)
+		if peak.player == null or peak.player_at().distance_to(p) > 30.0:
+			continue
+		if e.has("burst"):
+			peak.zones.burst(p, str(e.burst), float(e.get("scale", 0.6)), Peak.v2(e.get("dir", [0.0, -1.0])), float(e.get("z", 0.5)),
+				peak.zones.tone_of(str(b.area), str(e.get("tone", ""))))
+		if e.has("sound"):
+			peak.audio.play(str(e.sound), p, float(e.get("db", -8.0)), float(e.get("pitch", 1.0)))
+
+
 ## THINGS IN THE WIND (E4, the never-built rows of 12-09: a7.1 "the back wall's tufts leaning west in the gust", a7.5
 ## "the warning sign swinging and creaking in the crosswind", a10 "the lamp swinging a little in each gust", a10.5-6
 ## "the sock itself hanging slack between gusts and lifting before one"). A deco with how "wind" moves with the wind
@@ -1325,6 +1352,30 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 			var droop := deg_to_rad(float(how.get("amp", 60.0))) * (1.0 - k)
 			n.rotation.z = rest + side * droop + 0.06 * k * sin(t * 9.0)
 			n.scale.x = float(how._sx) * lerpf(0.75, 1.0, k)
+
+
+## A DECO THAT HANGS ON A BODY, A BEAT BEHIND (E9, 12-09: a8.9 "its door swinging a beat behind" the dead gondola). A
+## deco with how "lag" and `body` (a body's id) rides that body (its place on it as placed) and turns with it on a
+## spring `lag` s behind (0.3), so it swings on past it and back. (The door is its own model, its origin its hinge.)
+func _frame_lag(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
+	var b: Dictionary = bodies.get(str(how.get("body", "")), {})
+	if b.is_empty():
+		return
+	var rb: RigidBody3D = b.rb
+	var ang := rb.rotation.z
+	if not how.has("_o"):
+		how["_o"] = Vector2(n.position.x - rb.position.x, n.position.y - rb.position.y).rotated(-ang)
+		how["_r0"] = float(f[3]) - ang
+		how["_a"] = ang
+		how["_v"] = 0.0
+	var lag := maxf(0.05, float(how.get("lag", 0.3)))
+	var kk := 4.0 / (lag * lag)
+	var acc := kk * angle_difference(float(how._a), ang) - 0.7 * sqrt(kk) * float(how._v)
+	how._v = float(how._v) + acc * delta
+	how._a = float(how._a) + float(how._v) * delta
+	var o := (how._o as Vector2).rotated(ang)
+	n.position = Vector3(rb.position.x + o.x, rb.position.y + o.y, (f[2] as Vector3).z)
+	n.rotation.z = float(how._r0) + float(how._a)
 
 
 ## DECOS ON THE CLOCK (E5, the never-built rows of 12-09): they move on the course's own clock, no mover. Each runs a

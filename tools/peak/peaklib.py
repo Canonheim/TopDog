@@ -1135,7 +1135,7 @@ class Area:
         self.fx.append(e)
 
     def emit(self, mid, on, at=(0.0, 0.0), burst=None, scale=1.0, sound=None, db=-6.0, pitch=1.0, dir=(0.0, 1.0),
-             tone=None, z=0.5, near=30.0, turn=False, pitch_deg=30.0, rate=10.0, life=2.0):
+             tone=None, z=0.5, near=30.0, turn=False, pitch_deg=30.0, rate=10.0, life=2.0, over=20.0, every=0.6):
         """A MOVER'S OWN EVENT (E1, 12-09): mover `mid` puffs `burst` (any burst kind) and/or plays `sound` at `at` (its
         own frame: where it is now, plus at; turn=True: turned with it, a point on a swinging censer or a wheel's rim)
         on: "start" (it sets off from home), "out_end" (it stops away from home), "in_end" (it comes home), "tooth"
@@ -1144,8 +1144,11 @@ class Area:
         the area's tones; z: the depth it is drawn at; near: only while the climber is this near. E.g.
         A.emit("ram1", "out_end", (0.0, 1.2), burst="dust", sound="stone_grind_short", db=-8.0)."""
         m = next((v for v in self.movers if v["id"] == mid), None)
-        assert m is not None, ("emit: no mover", mid)
-        assert on in ("start", "out_end", "in_end", "tooth", "take", "tip", "grow", "always"), on
+        if m is None:
+            # A BODY'S (E9): on="turn" while it turns faster than `over` degrees a second, at most once in `every` s
+            m = next((v for v in self.bodies if v["id"] == mid), None)
+            assert m is not None and on == "turn", ("emit: no mover or body", mid, on)
+        assert on in ("start", "out_end", "in_end", "tooth", "take", "tip", "grow", "always", "turn"), on
         e = {"on": on, "at": _pt(at), "z": _f(z), "near": _f(near)}
         if burst:
             e["burst"] = burst
@@ -1164,6 +1167,9 @@ class Area:
         if on == "always":
             e["rate"] = _f(rate)
             e["life"] = _f(life)
+        if on == "turn":
+            e["over"] = _f(over)
+            e["every"] = _f(every)
         m.setdefault("emit", []).append(e)
         return e
 
