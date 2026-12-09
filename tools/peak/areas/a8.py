@@ -555,7 +555,7 @@ for _k in range(4):
 _W4, _E4 = (EX_W[0], EX_W[1] + EX_GAP * 3), (EX_E[0], EX_E[1] + EX_GAP * 3)
 for _on, _home in (("in_end", _W4), ("out_end", _E4)):
     A.emit("ex4", _on, (round(-269.0 - _home[0], 3), round(789.6 - _home[1], 3)), burst="frost", scale=0.8, dir=(0.0, -1.0), z=-1.9)
-A.light(-275.5, 787.6, color="#FFB070", rng=6.5, energy=0.6, z=1.6, negative=True)
+A.light(-275.0, 786.4, color="#FFB070", rng=4.2, energy=0.3, z=0.4, negative=True)  # (low over the planks, short of the house 4 m back: r1 smeared it teal)
 # 8.0 (the fang house's frog, re-landed in parts): its head turns to the zip trolley as it waits and as it goes (the
 # one car that passes it), its lids blink every 4 s (modelled shut: only this rig hides them).
 A.follow("frog_cheer_tele", (-155.48, 726.4), None, "rig",

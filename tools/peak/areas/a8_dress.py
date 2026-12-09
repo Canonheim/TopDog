@@ -466,7 +466,7 @@ def dress(A):
     # stopped cars (at -222 and -178); on the middle tower's top its wind engine with the cups gone. Mid
     # values, the legs fading into painted haze below 640 so its foot never shows (item 7e). Nothing else of
     # ours stands east of the shoulder: the valley, the town, the ranges and the cloud banks are given.
-    A.deco("tele_far_line", -201.381, 669.651, z=-40.0, size=(108.038, 87.709, 0.1), tone=HAZE)  # (12-03, a8 art pass, 5322a3b5: Parker "push it back a bit": 40 m back, built at world size, faint hazed silhouettes, no painted haze foot)
+    A.deco("tele_far_line", -201.381, 669.651, z=-40.0, size=(70.083, 33.139, 0.1), tone=HAZE)  # (12-03, a8 art pass, 5322a3b5: Parker "push it back a bit": 40 m back, built at world size, faint hazed silhouettes, no painted haze foot)
     # The mountain's shoulder (8.10, 8.11, and behind the low station): the cliffs' flat cut-out card
     # carried on up, 12 m and more back: chalk gives way to dark scree with snow lying in its gullies, and
     # the glacier's blue edge hangs over its top section. Its east edge cut in steps of 4 m that lean back
@@ -477,6 +477,8 @@ def dress(A):
             yn = min(y + 4.0, y1)
             east = max(east, _sx((y + yn) / 2) + (0.5 if i % 2 else -0.4))
             y, i = yn, i + 1
+        if k == 0:
+            east = -245.53  # (12-09 look-around: the re-made ridge starts on a7's top corner, (-245.53, 702), no ledge at the join)
         back("tele_shoulder_" + "abc"[k], SHOULDER_WEST, round(east, 2), y0, y1, -12.75, -13.25, tone=SHOULDER)
 
     # ============================================================ the mountain's face (every page west of the lines)
@@ -731,12 +733,17 @@ def dress(A):
     # The top wheel on the girder over the frame, greyed, 3.2 m across (exactly the columns' spacing), the
     # cable's arc over its top half in the same model; the two cables down the columns.
     A.deco("tele_top_wheel", -198.7, 757.4, z=WHEEL_Z, size=(3.4, 3.4, 0.3), tone=STEEL)            # origin: its hub
-    cable((XA, 721.0), (XA, 757.4))
-    cable((XB, 728.0), (XB, 757.4))
+    # (12-09 look-around: each cable is a guide anchored at its foot, never ending in the air under a weight that has
+    # risen: column A's runs down behind the tarred roof to the frame's foot strut (714.6), column B's to the span
+    # arm's tip (715.3), leaning 1.2 m east over 42 m)
+    cable((XA, 714.8), (XA, 757.4))
+    cable((-199.1, 715.3), (XB, 757.4))
     # The level plates on the frame's west leg (in the gap between the columns): one at each height where two
     # tops stand level, and at the foot and top of the ride (made 1.0 x 0.3 x 0.05, origin its foot).
+    # (12-09 look-around: seated on the frame's west leg (x -198.6 .. -198.3) at 0.4 of its made size, not jutting 0.6 m
+    # west of it into the gap)
     for y in LEVELS:
-        A.deco("tele_level_plate", -198.7, round(y - 0.15, 2), z=ARM_Z, size=(1.0, 0.3, 0.05), tone="#C8962E")
+        A.deco("tele_level_plate", -198.45, round(y - 0.06, 2), z=ARM_Z, scale=0.4, size=(1.0, 0.3, 0.05), tone="#C8962E")
     # Pylon 3 (also 8.9): 2.6 m wide, from below the frame to 758.4 (it carries the head, the girder and the
     # engine), the peeling pug crest on it over the head.
     bays(-203.7, 24, top=758.4, narrow=True)
@@ -821,5 +828,6 @@ def dress(A):
     # eave's west corner (it matches the cliffs' post in front of the low deck); a lip of drifted snow along
     # the deck's front edge on the planks' fascia, under 0.3 m above the planks, stopping 3.5 m short of the
     # east end where you come off the car.
-    A.deco("tele_platform_post", -281.4, 779.0, z=1.45, size=(0.3, 11.6, 0.3), tone=RED)
+    # (12-09 look-around: the foreground post is out: a plain red bar whose foot ended in the air at 779; the house
+    # carries the eave)
     A.deco("tele_snow_lip", -276.75, 785.4, z=1.475, size=(10.5, 0.85, 0.45), tone=SNOW)

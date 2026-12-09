@@ -131,7 +131,7 @@ func _place(s: Array) -> void:
 func _shoot(s: Array, first: bool) -> void:
 	_free = false
 	_place(s)
-	await secs(6.5 if first else 3.0)  # (the area's banner clears; the climber settles)
+	await secs(6.5 if first or str(s[0]) == "8.11" else 3.0)  # (the area's banner clears, a9's at 8.11 too; the climber settles)
 	if str(s[1]) == "":
 		_place(s)
 		await secs(0.3)
