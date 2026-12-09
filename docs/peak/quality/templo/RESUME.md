@@ -6,6 +6,24 @@ The area pass of `docs/peak/playtest/AREA_PASS_1209.md` for a5: the never-built 
 camera (note 245: close, hold-to-zoom, and the zoom slid to the stick's full reach left, right, up and down), the scene
 reviews, and the new models' wiring, in one visit. The COURSE-a5 thread.
 
+### WHERE IT STOPPED (12-09, paused for usage: Parker)
+
+- **Last step done:** round r4's frames were shot (all 19 sets, 114 frames) after every fix up to commit dc5c275c. They are
+  in the Director's scratchpad: `look4\<set>_<view>.jpg`, with sheets in `look4\sheets\`. The generator, sheet maker
+  and shoot script are copied beside them in `look4\`.
+- **Not done:** r4 has not been reviewed. **The sets' standing scores are r3's** (the table below).
+- **Checks on the final tree:** lint "LINT 424 scripts, 0 failed"; `--peak`, `--peakrules` and `--peakride` all
+  `RESULT fails=0`; `tests/peak_a5_probe --part=gears` PASS. The generator's sweeps: ZFIGHT 0, FLOAT 0, CARD 3,
+  DEPTH 19, SKIN 12.
+- **Next, in order:**
+  1. **Review r4:** a fresh reviewer on `look4\sheets\`, with the law and the r3 scores. If the scratchpad is gone,
+     re-shoot it with the scripts.
+  2. **The model stems still owed** (below), one maker each, two at a time.
+  3. **Rock holders:** the course's own rock may still read as an empty slab. If so, the lighter fix is a few large dark rock
+     models in place of the ~1,100 cards.
+  4. **Then** re-shoot, re-review, and add the REVIEW_LOG rows for a5's look rounds (none added yet).
+- **Note 258:** done as far as asked. Both tries failed (see below), the knob stays, and the choice is Parker's.
+
 ### How the frames are shot
 
 - Generator: the scratchpad's `look/gen.py` (not in the repo) writes a `peak_watch.tscn` `at:` list. There is one set per
@@ -24,7 +42,7 @@ reviews, and the new models' wiring, in one visit. The COURSE-a5 thread.
 | r1 | the never-built rows and the first models wired (ea6ef74b) | 6.5 6 5.5 5.5 6 7 6.5 4 5 5.5 4.5; 8 7 7.5 5 5.5 5.5 6.5 6.5 |
 | r2 | the rock mass round the temple, five roofs and walls re-made, brackets, columns, sun stone, upper wall, niche, banner beam, salon back wall | (14 sets) 6.5 7 7 7 6 6 6.5; 8 7.5 7.5 6 6 6 7 |
 | r3 | torches on stones, the far wall and the altar wall, dock, sill, salon walls and roof re-made; rock laps | 7 6.5 6 6.5 6.5 7.5 7.5 6 6.5 7 6; 7.5 7.5 7.5 6 7 7 6.5 7 |
-| r4 | the neck-post and the upper wall's foot re-made; the rock's laps ragged, slabs stepped in depth, tones wider | see below |
+| r4 | the neck-post and the upper wall's foot re-made; the rock's laps ragged, slabs stepped in depth, tones wider | SHOT, NOT REVIEWED (paused 12-09) |
 
 ### Models re-made or new in this pass (all LANDED at 8.5 or more, synced stem by stem)
 
