@@ -28,15 +28,13 @@ the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the 
 
 ## STOPPED HERE (12-09, paused by Parker at 90% usage): what's next, in order
 
-1. **a6's seam ask (not landed when paused):** `riscos_face_high`'s body (tan, z -1.25 .. -3.4, from y 565.7) stands in front of
-   a6's dark back rock `forja_flue_back_west` (z -5.29, x -297 .. -239.5, y 539 .. 592.5): a flat tan field over a6's 6.9 look-left
-   and the 6.8/6.9 zooms, and a pale wedge through `forja_roof_split` (a hole through a6's crack roof, 6.9 look-up). The fix: for
-   x < -234 the body starts above a6's back rock (y 593) except where a6's near rock hides it, or sits behind z -5.9; nothing of
-   ours shows through the split's throat (x -240.1 .. -237.5, y 580.8 .. 584.2). Sent to the face_high maker (agent
-   a8c246c748e640f98) 12-09; if it landed, `python tools/sync_kit.py riscos_face_high`, update its size in
-   `a7_dress.REMAKE_SKINS`, run a7.py, `--import`, and tell the coordinator (a6 holds two sets at 8 on it). If it did not, brief a
-   maker with the text above. (a6 also saw "unskinned brown facets above the crack": every a7 rock solid wears a landed skin since
-   7a75ffde, so their frames were most likely shot before the import.)
+1. **a6's seam ask: HALF LANDED.** `riscos_face_high` r6 8.5 PASS (12-09, synced and wired, size 59.89 x 105.2 x 4.6): its body's
+   foot now runs at y 589.4 .. 591.2 west of the faces, so a6's dark back rock `forja_flue_back_west` shows again at 6.8 and
+   6.9 (a6 asked for 593; at 593 sky showed between them from a6's low cameras, 4 m of depth apart). **Still open:** the pale tan
+   wedge through `forja_roof_split` (x -240.1 .. -237.5, y 580.8 .. 584.2) is `riscos_face_low`'s colony cliff, not face_high:
+   brief face_low's maker to keep nothing of the cliff visible through the split's throat (behind a6's split, darker or cut).
+   (a6's "unskinned brown facets above the crack": every a7 rock solid wears a landed skin since 7a75ffde; their frames were
+   most likely shot before the import.)
 2. **The scene review (step 5):** a fresh reviewer (AREA_PASS_1209.md step 3's law, `Top Dog Kit\docs\CHANGE_PASS_1205_REVIEWER.md`)
    on `REMAKE_FRAMES_1209.jpg`'s sets (reshoot first: `gdl.sh 600 --path . --audio-driver Dummy res://tests/peak_a7_look.tscn --
    --no-steam --area=a7 --out=DIR` with APPDATA at a scratch folder). Already seen by me, for the first round: a flat dark-brown

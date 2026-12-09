@@ -461,7 +461,7 @@ PARKED = [('riscos_fence_frame', -219.795, 630.173), ('plank', -198.9, 633.47), 
 REMAKE_SKINS = [
     ("riscos_shelf", -219.53, 569.4, (32.44, 26.88, 6.2)),
     ("riscos_face_low", -247.18, 568.2, (37.3, 79.7, 4.4)),
-    ("riscos_face_high", -262.32, 565.73, (59.86, 128.85, 4.6)),
+    ("riscos_face_high", -262.32, 565.73, (59.89, 105.2, 4.6)),  # (12-09 r6: its foot raised out of a6's back rock's view)
     ("riscos_stack_low", -204.52, 539.75, (28.86, 87.18, 4.8)),
     ("riscos_stack_mid", -205.64, 623.89, (21.31, 30.21, 4.8)),
     ("riscos_stack_top", -206.36, 644.08, (22.12, 39.5, 4.8)),
