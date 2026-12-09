@@ -400,7 +400,8 @@ for i in range(7):
     m36.append(["reach", list(SHELF[i]), list(SHELF[i + 1])])
 m36.append(["reach", list(SHELF[7]), list(E6)])
 A.challenge("3.6", "El Prisma", (-384.6, 222.3), 3, "A", moves=m36)
-A.cam((-384.5, 221, -377, 233), 9.0, bias=(-3.0, -4.0))
+A.cam((-386.0, 221, -377, 233), 9.0, bias=(-3.0, -4.0))  # (the area pass, 12-09: from -386, where 3.5's zone ends: 3.6's start
+# on R5, x -384.6, was in no zone, so its camera fell to the default 4.2 with no lean and jumped as you stepped on)
 # THE RETURN SCRAPPED (note 184, Parker 11-28: "scrap this whole return thing in general actually
 # ... its not needed"; note 182 dropped with it). The glass plate under the shelves, the raft and its
 # rail, the berth's nub under R4 and the frosted patch up R4's face are gone: a miss from the shelves
@@ -703,6 +704,41 @@ A.effect("mist", (-300, 262, -292, 280), density=0.3, tone="#9CF07A")  # and gre
 A.effect("spores", (-300, 263, -290, 279), density=0.3, speed=0.6, tone="#9CF07A")  # the garden's spores drifting west across the well
 A.effect("dust", (-461.9, 176.0, -459.0, 178.8), density=2.0, tone=WHITE)  # motes of glitter in the frog's room (3.0)
 A.effect("drips", (-420.7, 204.5, -420.1, 206.5), density=1.5, tone=CYAN)  # the drip from the nest's bottom lip (3.4)
+# THE NEVER-BUILT EFFECTS (a3_dress item 8; note 291, Parker 12-09: "build all of them"; the area pass, 12-09). Each comes
+# from something you can see, and none of them touches play: no new solid, no push.
+# The cave's breath: glitter shed east in slow pushes, three seconds on and three off, from the start hall's bright
+# cluster under the mirror's top, the bright cluster over the spar, the pendulum's roof crystal and the door out to the
+# well. It is timed to the pendulum (it cannot push it: a kinematic swing): on while the bob swings east (the swing's
+# angle rises over clock -1.5 .. 1.5 of its 6 s), so the breath seems to carry it. One gust's sigh, at the door.
+BREATH = {"per": 6.0, "on": 3.0, "ph": 4.5, "kind": "glitter", "scale": 0.2, "trickle": 0.0}
+for bx, by, bz, snd in ((-436.5, 198.4, -1.5, ""), (-416.8, 217.4, -1.5, ""), (-359.3, 243.6, -0.6, ""),
+                        (-309.6, 268.4, -0.6, "wind_gust")):
+    A.zones.append(dict(BREATH, type="jet", at=[bx, by], dir=[1.0, 0.1], z=bz, sound=snd, db=-14.0))
+# 3.1: a drip from the crack now and then: off the crack's rib between the third and fourth shafts' roots (x -425.2,
+# clear of every shaft's body) to the floor, one fat drop every 8 s.
+A.drips((-425.2, 182.1), (-425.2, 176.05), speed=2.5, gap=20.0, phase=1.3)
+# 3.3: a drop down each chandelier's thread about every ten seconds (15 m apart at 1.5 m/s), from under its worn socket
+# to the chandelier's crown, each its own moment. (The line hangs as the thread hangs at rest.)
+for i, (x, L) in enumerate(CH):
+    ay = roof_w(x)
+    A.drips((x, round(ay - 0.45, 3)), (x, round(ay - L + 0.55, 3)), speed=1.5, gap=15.0, phase=3.3 * i)
+# 3.4: the run of water down the nest's west side, behind the geode's rim: a thin sheet in the ring between the rind
+# (r 3.05) and the nest's lip (r 3.5), just in front of the bowl (its face -3.1 .. -3.4 there), into the gap behind the
+# geode (its drip off the bottom lip is above). `quiet`: a trickle, not a fall: no waterfall roar (the engine, 12-09).
+A.effect("waterfall", (-423.85, 209.0, -423.55, 211.4), x=-423.7, width=0.2, z=-3.0, through=True, mist=False, quiet=True)
+# 3.6: THE PRISM'S RAINBOW (Parker 12-05, PLAYTEST_NOTES line 438: "Keep the Prism's rainbow"). The Prism is gone
+# (note 184); the bright cluster over R5 beside the leaves throws it now: a fan of the seven colours east from the
+# cluster, low across the flat near slab behind the lower leaves and under the crack's rib (its face -2.76 .. -2.94 all
+# through the fan: measured off the agujas wall's glb; the rib, -1.65 .. -2.24, stands in front of its upper edge), red
+# lowest, violet highest. Dim, still and matte: every band about luma 94 in the file, under the wall's lit lip and well
+# under the leaves' frost, so the holds still pop. It starts 1.2 m out from the cluster (nothing painted narrows to a
+# point) and ends 6 m out, west of the deep bay at x -375.
+RAINBOW = ["#904657", "#7A5545", "#675F43", "#486A5A", "#44628D", "#5556A2", "#6D4C95"]  # red .. violet
+_AP, _R0, _R1 = (-383.0, 224.8), 1.2, 6.0
+for b, tone in enumerate(RAINBOW):
+    a0, a1 = -10.0 + 5.0 * b, -5.0 + 5.0 * b
+    arc = lambda r, a: (round(_AP[0] + r * math.cos(math.radians(a)), 3), round(_AP[1] + r * math.sin(math.radians(a)), 3))
+    A.card([arc(_R0, a0), arc(_R1, a0), arc(_R1, (a0 + a1) / 2), arc(_R1, a1), arc(_R0, a1)], z=-2.69, tone=tone, edge=False)
 # Coming up out of the hole (note 179, Parker 11-28: "this room steals your camera controls terribly. Fix this."):
 # its lean was 7 m east and 5 up, framing you in the screen's bottom-left corner under the HUD, looking at bare
 # rock, and stepping out into the hall's zone swung the view 9 m back west. Now it leans a little up and east
