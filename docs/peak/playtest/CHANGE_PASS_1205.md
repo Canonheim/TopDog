@@ -1,0 +1,153 @@
+# The change pass for playtest four (notes 222 to 268, and the things never built)
+
+Parker, 12-05: "ok create the plan to implement all notes and things that haven't been built yet, I will tell you when
+to start". The notes are in `NOTES_1205.md` (this folder): each has his words, his picture (`shots/`, named by note
+number), the cause read from the code, and a plan. This page is how the pass runs. **It starts only on Parker's word.**
+
+**State (12-05):**
+- **47 notes:**
+  - **1 done:** 236, one limb on a rope at a time (Top Dog, fde4bc39). It's pushed in 0.3.167 (02b85c6d) but Parker hasn't played it yet.
+  - **46 to do.**
+- **The never-built list:**
+  - a6's is below ("Never built");
+  - a0 to a5 and a7 to a11 are not checked yet: that's step 0.
+- **Main:** local main = origin/main = 02b85c6d (Shared 0.3.167). The next shared build is 0.3.168, bumped only when preparing a push on Parker's word.
+- **Weekly usage was 90% when this was written** (it resets 12-09). The pass is big: it runs at a pace that fits what's left, or after the reset, on Parker's call.
+
+## The rules for the run
+
+The threads follow `CHANGE_PASS_1128_THREADS.md` (this folder) word for word, with these changes:
+- the notes page is `NOTES_1205.md` (`## NNN.` headings), not `PLAYTEST_NOTES.html`;
+- this page replaces `CHANGE_PASS_1128.md`;
+- `climber/climber.gd` has Top Dog's 12-05 rope change (`_tick_rope_grabs`, fde4bc39): read it before touching ropes or grabs.
+
+In short:
+- **Pushes and builds:** only on Parker's word, coordinated with Top Dog (local_1aca735b).
+- **Commits:** by path only, never `git add -A`.
+- **Parker's four files:** never commit `game/main.gd`'s fullscreen hunk, `docs/peak/preview/a5.png`, `kit/models/reward_card.glb` or `palette/house_atlas.png.import`.
+- **No `.import` files.**
+- **One Godot at a time,** through the scratchpad `gdl.sh` lock, always with a timeout. Never touch a Godot that Top Dog or Parker started. If the scratchpad was cleared by a reboot, rebuild `gdl.sh` from the threads page before any run.
+- **One writer per file** (the table below).
+- **The course is generated:** edit `tools/peak/areas/aN.py` and `aN_dress.py`, then run them. Never hand-edit `stages/peak/course/*.json`.
+- **Models:** one model per maker session in `Top Dog Kit`, a reviewer gate at 8.5 per model and 9 per scene, each landed with `land.sh` (a z-fight check of 0).
+- **The house look:**
+  - nothing floats;
+  - no stripes, no strata;
+  - matte, no glow;
+  - held things are pale, dry and carved; things you can't hold are dark, polished and damp.
+
+## Order
+
+### 0. First: the never-built check, and the sweeps (tools only, no Godot)
+
+1. **The never-built check, a0 to a11.** Each area's `aN_dress.py` header has the page's plan: the "things that would move" list and the "Effects" list (a6's is lines 229-252).
+   - Check every item against the course (`A.follow`, `A.effect`, `strike=`, movers, lights) and the engine (`stages/peak/*.gd`). Mark it built, partly built or never built, with `file:line`.
+   - Skip anything Parker's notes since removed.
+   - Read-only agents, one per three areas, can do this in parallel.
+   - The result goes on the notes page as new notes, 269 onward (one per area), with a plan for each item.
+   - **Then Parker picks** which of them to build. Some were wishes for later, and some may no longer suit the area.
+2. **The floating sweep** (`tools/peak/sweeps.py` `sweep_float`) and **the z-fight sweep** over every area. The lists go into `docs/peak/quality/SWEEPS.md`. They're the base line the art passes are checked against (notes 245, 259).
+
+### 1. The code threads (engine, files by owner)
+
+| Thread | Files | Notes |
+|---|---|---|
+| CODE-THINGS | `stages/peak/peak_things.gd`, `stages/peak/peak_audio.gd`, `tools/peak/peaklib.py` | 227 (the mushroom button: a pressable hold that switches a wind zone, its spores and its animations on for 10 s); 231 (the bug's fart reaction: angry idle, a happy dance, the achievement hook); 234 (the better vine look as the default for vines); 242 (the slab's slam at its home end: `clack_home` dust and sound); 243 (crushed by a slab: a KO, through the crunch rule); 246 (gears asleep until a lever: teeth hidden and the spin stopped, then woken; the time trial's clock); 247 (chain sounds: `chain_rattle_01..03` for chains instead of `rope_creak`); 248 (the rolling gear comes home after 8 s untouched); 255 (the drummer's strike frames, peak_things about line 997: an ease in and out, not a snap from 1 to 0); 257 (phantom blocks hidden when they're in the wall); 263 (the great bellows in parts: the board's angle drives each fold, not two blend shapes in `_frame_pump`); 264 (a mover body whose height follows its offset, for the stepping bellows); 266 (one hold for the dynamite heap: one fuse, one blast, the heap hidden and back); 268 (a hinged mover on a gust's clock: rattle in the warning, open in the gust, shut after); 262 (an effect timed to a follower's drive: a burst on the stroke) |
+| CODE-ZONES | `stages/peak/peak_zones.gd`, `climber/climber.gd` (with Top Dog), `core/reset_hold.gd`, `game/main.gd` (own hunks only) | 228 (no reset in solo); 237 (the bouncy caps tire: three bounces in a row, then green, not bouncy and holdable; orange again after 5 s untouched); 241 (a fall into the great falls' water gives its distance: `_tick_fall` with `_riding`; water doesn't end the count); 256 (the serpent room's random KOs: read `last_crunch` in a probe, then fix the cause: rattles, the vertebrae's 0.1 m gaps, phantom blocks) |
+
+**Checks:**
+- After each file: the lint, and the battery parts it touches (`--peak --peakrules --peakride --peakrope`).
+- New probes:
+  - the button's 10 s;
+  - the caps tiring and coming back;
+  - the falls' fall distance;
+  - the slab KO;
+  - the serpent room's KOs (none in a hundred runs);
+  - the lever and the time trial;
+  - the gear coming home;
+  - the stepping bellows' body at shut, half and full;
+  - the dynamite heap's two launches;
+  - the flap never pinning a climber.
+
+### 2. The course threads (one session per area; different areas can run at the same time)
+
+| Thread | Files | Notes |
+|---|---|---|
+| COURSE-a1 | `a1.py`, `a1_dress.py` | 222 (the sitting skeleton into the background, re-posed) |
+| COURSE-a3 | `a3.py`, `a3_dress.py` | 223 (the column's crystal rods out, the HANDOFF nubs out), 224 (the west horn as a piston into its block), 225 (a crystal garden with crystal mushrooms by R9's sill) |
+| COURSE-a4 | `a4.py`, `a4_dress.py` | 226 (the caps' collision to their shape), 227 (the button's placing, the wind 10 s), 229 (stalks into the ground, boulders tilted), 230 (both sides of the root knot held), 231 (the bug on the terrace, "Start the party"), 232 (the pit root solid), 233 (the 4.8 roots solid not grabbable, the outer two vines only), 235 (4.9's walls natural; the vines stay), 237 (which caps tire), 238 (eyes to hit under 4.9's dome, its background's art pass), 239 (`jardin_far_ledge` out, a4_dress line 661) |
+| COURSE-a5 | `a5.py`, `a5_dress.py` | 240 (`banner_chain_1` out, line 86), 242 and 243 (the slabs' placing), 244 (5.3's stray rings off the pug faces), 246 (the lever; `templo_grease_trough`, `templo_offering_niche` out), 248, 249 (`templo_axle_cheeks` out), 250 (the tail chain out), 251 (the tail ledge out; the serpent's tail solid), 252 (the frog's nook art pass), 253 (the snake faces out ×3; the fang drips out, line 633), 254 (the head and its ledge lower; the 1.05 m gap closed), 256 (whatever the probe finds in the course), 257 (the phantom blocks' art pass), 258 (5.10's knobs and cracked pegs out; a 7th breakable slab, -314.4 to -312.5), 259 (the z-fight at about x -309), 260 (the great chain bosses solid and grabbable, a5_dress lines 705-706) |
+| COURSE-a6 | `a6.py`, `a6_dress.py` | 261 (the wheels' bolted arms still), 262 (the nozzle's jet), 263 (the bellows wired), 264 (the stepping bellows' bodies), 265 (the great anvils' bed and feet solid), 266 (the dynamite heap), 267 (the vent in the east wall), 268 (the flap in the play plane), and a6's never-built list (below) |
+| COURSE-all | `aN.py` with vines | 234 (every old straight vine to the new look), after CODE-THINGS lands it |
+
+Each area: run it, lint, the sweeps, the area's battery parts, then frames for the reviewer at the cameras the notes name.
+
+### 3. The models (one maker per model, the reviewer at 8.5)
+
+| Model | Note |
+|---|---|
+| a skeleton pose (or the existing one re-posed) for a1's background | 222 |
+| crystal mushrooms, small and big, for the garden | 225 |
+| the angry bug with its dance | 231 |
+| the 5.4 ancient lever | 246 |
+| the serpent's solid tail | 251 |
+| `forja_dynamite_pile` | 266 |
+| `forja_gust_vent` (louvres that swing) | 267 |
+| `bellows_great` in parts (boards, folds, head) | 263 |
+| the spinners split into turning and still parts: `forja_cam_wheel`, `forja_steam_wheel`, `forja_lift_wheel`, `forja_rake_wheel`, then every spinner the audit finds | 261 |
+
+Models land before their area thread wires them; until then, the thread leaves a clear placeholder slot.
+
+### 4. The art passes (the reviewer at 9)
+
+- **245, the big one:** every area judged again with the zoomed-out camera and the stick look-around, not only the fixed cameras. Area by area, after its course thread; the frames come from the look-around's limits, left, right, up, down and zoomed out.
+- **The rest:** 238 (4.9's background), 252 (the frog's nook), 257 (the phantom blocks), 225 (the crystal garden).
+
+### 5. Last: checks, then the build on Parker's word
+
+- The full lint.
+- Every battery part.
+- All the probes above.
+- The two sweeps at 0 new.
+- A frames sheet of every note's spot for Parker.
+- Then 0.3.168, on his word, pushed with Top Dog.
+
+## Never built: a6 (from `a6_dress.py` lines 229-252, checked 12-05)
+
+**Moving parts:** all built except the flap (note 268). The great bellows moves but wrongly (note 263).
+
+| Spot | Never built |
+|---|---|
+| 6.0 | the furnace mouths' red swelling and sinking like breathing (they only flicker); a thread of smoke from the hearth's pipe; the frog tapping its anvil, a spark each tap (`forja_frog_smith` is still); its croak |
+| 6.1 | wisps from the mask's nostrils before each blast; the door's flame leaning into the hall |
+| 6.2 | the furnace mouth and the red crack brightening together; heat shimmer; sparks out of the crown; wisps at the cool bosses |
+| 6.3 | the falling slag: bright drops behind the funnel (x -264.0 .. -263.2, y 501 .. 522.2, z -3.2), a bigger gob before the second vent blows, the hopper's rim glowing where a drop lands |
+| 6.4 | sparks along the bellows' wind; the nozzle's pug puffing its cheeks; soot off the frame; the steam wheel's nozzle (262) |
+| 6.5 | the slag pouring from the spout in a slow bright rope, sparks where it splashes; the rake wheel's nozzle |
+| 6.6 | a puff at each lifting wheel's nozzle before its hammer rises; each chain swinging when its hammer lands |
+| 6.7 | the flap (268); steam and soot up the shaft and out of the window in the gust; dust in the pale column |
+| 6.8 | steam seeping from grates 2 and 3; each blast lit paler than the one below |
+| 6.9 | grit from under the chockstone; the climber's long shadow; the forge's rumble fading into wind |
+
+**Built:**
+- embers (two, the thick ones over the pan);
+- steam at 6.1 and 6.3;
+- drips;
+- the daylight dust at the top;
+- the bellows' gust lines;
+- the hammers' sparks;
+- the dynamite's fuse spark;
+- the lights, the fire ones flickering.
+
+**How (when Parker picks them):**
+- The glows are colour through the house shader, never emissive.
+- Each puff is timed to its drive's clock (`DRIVE` per 4.0, ph 3.62; the hammers' 7.15 s cycle).
+- The slag drops are a new falling effect kind in peak_zones (bright, matte, a short streak).
+- The frog gets a tap loop with a spark on the strike frame.
+
+## Parker's calls still open
+
+- **265:** the anvils' waist and bed holdable? The default is solid and holdable, like the face.
+- **251:** the serpent's solid tail: the shape, once the tail ledge is gone (a design picture first).
+- **245:** whether the look-around art pass covers every area now, or only the areas he's played (a0 to a6).
+- **The never-built lists:** which items to build (after step 0).

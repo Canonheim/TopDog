@@ -37,7 +37,6 @@ var _half_h := 3.8
 var _slammed := false
 var _sparks: Array = []
 var _spark_nodes: Array = []  # built hidden in play(), launched at the slam (no instancing on the big frame)
-var _call := ""  # what the announcer says at the slam
 
 
 func playing() -> bool:
@@ -50,8 +49,6 @@ func play(round_n: int, left: Array, right: Array, half_w: float, half_h := 3.8)
 	_half_h = half_h
 	_from_x = half_w + maxf(HALF_W, KIT_LEN) + 0.5
 	_halves = [_build_half(-1, left, round_n), _build_half(1, right, round_n)]
-	_call = _announcement(left, right)
-	_announce()  # (from the throw: the names take longer to say than the card holds)
 	for h in _halves:
 		add_child(h)
 		LuchaUI.no_shadows(h)
@@ -129,37 +126,8 @@ func _pose() -> void:
 		half.scale = sc
 
 
-## THE ANNOUNCER, A STAND-IN (Parker 11-22: "have an announcer say 'STINKY TONY THE TEETH TICKLER! VS!
-## AGNES THE WRETCH!'"; "I can do all the voice recordings my self but do option 1 first for now as a
-## place holder"): the system's own text-to-speech voice reads the call. Parker's recordings of
-## the names' words replace it. Needs audio/general/text_to_speech on (project.godot).
-const ANNOUNCER_RATE := 1.35  # quicker than talking: a ring announcer's pace
-const ANNOUNCER_PITCH := 0.85  # a little lower
-
-
-func _announcement(left: Array, right: Array) -> String:
-	var sides: Array = []
-	for list in [left, right]:
-		var names: Array = []
-		for f in list:
-			names.append(str(f.get("name", "")))
-		sides.append(" and ".join(names))
-	return "%s! Versus! %s!" % [sides[0], sides[1]]
-
-
-func _announce() -> void:
-	if _call == "" or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		return
-	var voices := DisplayServer.tts_get_voices_for_language("en")
-	if voices.is_empty():
-		return
-	DisplayServer.tts_stop()
-	# The game's master volume, as the speech's 0..100.
-	var master := AudioServer.get_bus_index("Master")
-	var vol := 1.0 if master < 0 or AudioServer.is_bus_mute(master) == false else 0.0
-	if master >= 0:
-		vol *= db_to_linear(AudioServer.get_bus_volume_db(master))
-	DisplayServer.tts_speak(_call, voices[0], int(clampf(vol, 0.0, 1.0) * 100.0), ANNOUNCER_PITCH, ANNOUNCER_RATE)
+## NO ANNOUNCER (Parker 12-05: "get rid of the text to speach name announcements. No name
+## announcements"). The card is seen, not read aloud: the 11-22 stand-in text-to-speech voice is gone.
 
 
 func _slam() -> void:

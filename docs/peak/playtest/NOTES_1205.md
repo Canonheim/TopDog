@@ -266,7 +266,7 @@ The walls round the dome and the ceiling's edges are cut from the hall's air as 
    - a rope bridge's planks (`r.planks`) are a floor, not a rope, so they don't count.
 4. Check the tether (THE TETHER, below `_tick_rope_grabs`) still holds the one limb. Check the rope moves written as two-hand climbs (the reach checker's rope moves, a4's vines, a1's ropes) still work with one limb on. Run the peak battery's rope tests and a rope probe (one limb on; a second limb touching doesn't attach; release, then the other attaches).
 
-**State:** DONE by Top Dog, fde4bc39 (12-05, not pushed). `_tick_rope_grabs` returns at once while any limb holds a rope piece; otherwise the single nearest touching limb takes it (`_is_rope_piece`, planks excluded). Two battery checks added; --peak, --peakrope, --peakrules and --peakride 0 fails, lint 410/0. Not yet played: the two-hand rope climbs (a1's ropes, a4's vines) with one limb on.
+**State:** DONE by Top Dog, fde4bc39 (12-05; pushed in 0.3.167, 02b85c6d). `_tick_rope_grabs` returns at once while any limb holds a rope piece; otherwise the single nearest touching limb takes it (`_is_rope_piece`, planks excluded). Two battery checks added; --peak, --peakrope, --peakrules and --peakride 0 fails, lint 410/0. Not yet played: the two-hand rope climbs (a1's ropes, a4's vines) with one limb on.
 
 ## 237. The bouncy caps: three bounces in a row, then they turn green, stop bouncing and can be held; orange again after 5 s untouched
 

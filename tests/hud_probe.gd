@@ -44,7 +44,12 @@ func _ready() -> void:
 	await _shot("hud_steam_tag_long")
 	Net.online = false
 	Net.members.erase(1)
-	_check("below the line the toast is down in its slot, and hidden", not hb.popped and hb._lock.position.y < 0.1 and not hb._lock.visible, hb._lock.position.y)
+	_check("below the line the toast is down in its slot, and hidden", not hb.popped and hb._lock.position.y < hb.TAB_DOWN_Y + 0.01 and not hb._lock.visible, hb._lock.position.y)
+	# THE TWO TAGS (Parker 12-05): the enemy's mirrors yours on the right, ROUND n always up on it.
+	_check("the enemy's tag sits bottom right, level with yours, mirrored", hb._enemy.is_visible_in_tree() and absf(hb._enemy.position.x + hb._plate.position.x) < 0.01 and absf(hb._enemy.position.y - hb._plate.position.y) < 0.001, [hb._plate.position, hb._enemy.position])
+	_check("the enemy's tab shows the round, up", hb._round_tab.visible and hb._round_shown >= 1, hb._round_shown)
+	_check("the old corner ROUND line is gone", not main.lucha._info.visible or main.lucha._info.get_child_count() == 0)
+	_check("your tag is 60% of the old plate (scale 1.44)", is_equal_approx(hb._plate.scale.x, 1.44))
 	# Uncovered, the plate is fully opaque again (exactly 0), so the screen ink outlines it.
 	var plate_meshes: Array = hb._plate.find_children("*", "MeshInstance3D", true, false)
 	main.cam.position += Vector3(0, 6, 0)
@@ -66,7 +71,7 @@ func _ready() -> void:
 	_check("after the banner flies out, the clock is back", main.lucha._clock_up == 0.0 and not main.lucha._banner.visible, main.lucha._clock_up)
 	main.game.line = -5.0
 	await get_tree().create_timer(0.4).timeout
-	_check("above the line the LOCK IN toast pops up", hb.popped and hb._lock.position.y > 0.25 and hb._lock.visible, hb._lock.position.y)
+	_check("above the line the LOCK IN toast pops up", hb.popped and hb._lock.position.y > hb.TAB_UP_Y - 0.01 and hb._lock.visible, hb._lock.position.y)
 	await _shot("hud_lockin")
 	# THE COUNTDOWN PULSE (Parker 11-09): at 10 the number lands big and thumps back.
 	var clock_text: Node3D = main.lucha._clock_text

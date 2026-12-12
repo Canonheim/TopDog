@@ -1,61 +1,78 @@
 class_name LuchaHudBottom
 extends Node3D
-## THE HUD'S BOTTOM (Parker 11-08): "Replace the bottom with a nice UI designer
-## made nameplate of the current guy's name and make sure it is long enough to fit
-## the longest names." (The height odometer that sat beside it is out of the game:
-## Parker 11-10, "hud odometer is no longer in the game".)
+## THE HUD'S BOTTOM: TWO FIGHT TAGS (Parker 12-05: "have a mirrored version of the current name/lockin
+## display that shows the enemy name and instead of the lock in notification toaster it shows a constant
+## round number. remove the current round number display that is in the right corner as this enemy name
+## will be there instead. reduce the size of the name/lock in display to 60 percent of the current size
+## before the mirroring. Also re design it from scratch"). The UI creator's kit parts (PARTS.md D4):
 ##
-## nameplate  on the kit's hud_nameplate (its nameplate_face), fitted for 33
-##            letters: the climber's made-up name only (the climbing climber in
-##            turns modes, your own in Classic). Its player's Steam name shows in
-##            the HUD's top-right corner, over the clock (steam_shown, Parker 11-10; moved 11-22). Its
-##            nameplate_lockin tab says LOCK IN! when your climber is above the
-##            line, held a moment either way so it never flickers.
-## A stand-in plate until the kit's part lands; it swaps in by name.
+## YOURS, bottom left  hud_tag_l: a red fight-card bar, a star medallion at the outer end (red; lime
+##                     while you can lock in), your climber's made name on the cream face, and the tab
+##                     behind the top edge that pops up LOCK IN! (the old toaster, still held steady).
+## THE ENEMY'S, right  hud_tag_r, the mirror in blue: the enemy's made name, and the tab always up with
+##                     ROUND n (no tab in practice).
+## Each at the old plate's 2.4 x 0.6 (KIT_SCALE). The Steam name stays top right, over the clock.
+## THE FLAG GROWS WITH ITS NAME (Parker 12-05: "make the flags get longer if the names are longer, that
+## way the names dont get too small"): a long name stretches the bar and its cream face toward the
+## screen's middle (the medallion and the swallowtail keep their shape), so the letters stay NAME_SIZE
+## tall; only when the two flags would meet do the letters shrink (_stretch, GAP_MIN).
+##
+## THE ENEMY: the other climber climbing now (in a round, the other fighter of the pair; in turns, the
+## one whose turn it is; on your own turn, who climbs next). Between, the last enemy stays; before there
+## was one, GET READY... (between) or PRACTICE (practice alone). Not on the Peak: the solo climb has its
+## own HUD (PeakHud), and these tags never show there (Parker 12-05: "not for the solo mode of course").
 
-const PLATE_AT := Vector3(-1.4, -2.8, 0.0)  # HUD units (x UI_SCALE on screen)
-## THE CORNER (Parker 11-08: "the new name plate in the bottom left of the screen"):
-## each frame the plate's left edge sits CORNER_MARGIN in from the screen's edge, at
-## any aspect. HUD_HALF_H: the HUD's visible half-height in HUD units.
 const HUD_HALF_H := 3.8
 const CORNER_MARGIN := 0.35
-const PLATE_HALF_W := 2.96 * 0.5 * KIT_SCALE  # the kit plate's half-width in HUD units
-const KIT_SCALE := 2.4  # the kit's plate (2.6 m face) at HUD size
-const LOCK_AT := Vector3(-3.2, -2.05, 0.0)  # the LOCK IN tab, above the plate's left end
+const KIT_SCALE := 1.44  # the old plate's 2.4, at 60%
+const PLATE_HALF_W := 1.48 * KIT_SCALE  # the tag's half-width (2.96 wide) in HUD units
+const PLATE_AT := Vector3(-1.4, -2.8, 0.0)  # HUD units; x and y are set each frame (_to_corners)
 const LOCK_TEXT := "LOCK IN!"
-## The Steam name of the nameplate's climber's player (online only, else ""), which
-## LuchaUI shows in the top-right corner, over the clock (Parker 11-10: "the name plate should now only
-## have the built names and the name of the steam name should show in the upper left").
+const TAB_UP_Y := 0.19  # the tag's tab, up: its origin on the bar's top edge (the UI creator's numbers)
+const TAB_DOWN_Y := TAB_UP_Y - 0.25  # down behind the bar, and hidden
+const MY_INK := Color("#B8202C")  # your name: label red
+const ENEMY_INK := Color("#2F5FB8")  # the enemy's name: the tag's blue
+const TAB_NAVY := Color("#26124A")
+const LAMP_RED := Color("#D8262E")
+const LAMP_LIME := Color("#7CC83A")
+## The Steam name of your player (online only, else ""), which LuchaUI shows top right, over the clock.
 var steam_shown := ""
-## THE STEADY TAB (Parker 11-09: the lock-in "was flashing oddly"): your climber must be
-## above the line this long before the tab pops, and off it this long before it drops,
-## so a hand flickering on and off a hold at the line doesn't flash it.
+## THE STEADY TAB (Parker 11-09: the lock-in "was flashing oddly"): your climber must be above the line
+## this long before the tab pops, and off it this long before it drops.
 const LOCK_UP_S := 0.12
 const LOCK_DOWN_S := 0.35
-var _lock_hold := 0.0  # how long the raw lock-in state has disagreed with the tab
-const NAME_DROP := 0.09  # of the face height: the name's capitals on the gems' line
+var _lock_hold := 0.0
+## The stretch: on yours, model x from FACE_U0 (the face's outer end, by the medallion) to FACE_U1 (its
+## inner end, where the swallowtail starts) grows; past FACE_U1 everything moves along; the enemy's is
+## the mirror. GAP_MIN: the HUD units the two flags always leave between them.
+const FACE_U0 := -0.90
+const FACE_U1 := 1.27
+const GAP_MIN := 0.6
+const NAME_FILL := 0.95  # the line's height (the font's line box: capitals are about two thirds of it), of the face's
+## [root, side, {MeshInstance3D: its first mesh}, the face's centre, the face's width, the stretch now]
+var _tags: Array = []
+var _half_w_seen := 0.0
 
 var main: Node
-var _plate: Node3D
+var _plate: Node3D  # yours (tests read it)
+var _enemy: Node3D
 var _name_node: Node3D
-var _name_shown := ""
-var _name_raw := ""  # the last name set_name_text was given, before to_upper
-var _face_w := 6.2
-var _face_h := 0.66
-var _gems: Node3D  # the kit's nameplate_lockin: red, lime when you can lock in
+var _enemy_name_node: Node3D
+var _name_shown := ""  # what your tag says (tests read it)
+var enemy_shown := ""  # what the enemy's tag says
+var _face_w := 2.0
+var _face_h := 0.26
+var _gems: MeshInstance3D  # your star lamp
 var _gems_lit := false
-var _face_c := Vector3.ZERO  # the name face's centre, plate space
-var _lock: Node3D
-var _toaster := false  # the kit's tab: pops out of the nameplate's slot
+var _lock: Node3D  # your tab (and its face): pops up LOCK IN!
+var _round_tab: Node3D  # the enemy's tab: ROUND n
+var _round_text: Node3D
+var _round_shown := -1
 var _pop_tween: Tween
 ## True while the LOCK IN tab is up (tests read it).
 var popped := false
-const TAB_X := -0.78  # the toaster tab in plate space (the UI creator's numbers)
-const TAB_DOWN_Y := 0.05  # in the pocket, below the lip
-const TAB_UP_Y := 0.30  # the face clear, its foot still in the slot
-var _lock_text: Node3D
-## The plate's bottom-front edge (_bottom_front), measured once per plate: inside the plate
-## only the toaster tab ever moves (its y and its showing), so those are the cache's key.
+var _mine_last := ""
+var _enemy_last := ""
 var _bf := Vector2.ZERO
 var _bf_valid := false
 var _bf_tab_y := 0.0
@@ -68,122 +85,225 @@ func _init(p_main: Node) -> void:
 
 
 func _ready() -> void:
-	_build_plate()
+	var mine := _build_tag("hud_tag_l", -1)
+	_tags.append(mine[4])
+	_plate = mine[0]
+	_name_node = mine[1]
+	_lock = mine[2]
+	_gems = mine[3]
+	var theirs := _build_tag("hud_tag_r", 1)
+	_tags.append(theirs[4])
+	_enemy = theirs[0]
+	_enemy_name_node = theirs[1]
+	_round_tab = theirs[2]
+	_bf_valid = false
+	# Your tab says LOCK IN! and is hidden until it pops; the enemy's says ROUND n, always up.
+	var lf: Array = _tab_face(_lock)
+	var lt := LuchaKit.fit_text(LOCK_TEXT, lf[1] * 1.05, lf[2] * 0.95, TAB_NAVY, LuchaKit.CREAM)
+	LuchaKit.center_digits(lt)
+	lt.position = lf[0]
+	_lock.add_child(lt)
+	_lock.position.y = TAB_DOWN_Y
+	_lock.visible = false
+	if _gems != null:
+		CelPass.paint(_gems, LAMP_RED)
 	LuchaUI.no_shadows(self)
 
 
-# ---------------------------------------------------------------- the nameplate
-
-func _build_plate() -> void:
-	_plate = LuchaKit.kit_model("hud_nameplate")
+## One tag from the kit: [root, name node, tab holder (the tab and its face, moved together), lamp].
+## side -1 is yours (left), +1 the enemy's (right). A stand-in bar when the kit's part is missing.
+func _build_tag(stem: String, side: int) -> Array:
+	var tag := LuchaKit.kit_model(stem)
 	var face: MeshInstance3D = null
-	if _plate != null:
-		face = _plate.find_child("nameplate_face", true, false) as MeshInstance3D
-		_plate.scale = Vector3.ONE * KIT_SCALE
-		_gems = _plate.find_child("nameplate_lockin", true, false) as Node3D
+	var lamp: MeshInstance3D = null
+	var tab := Node3D.new()
+	tab.name = "TabHold"
+	tab.position = Vector3(0.30 * side, TAB_UP_Y, 0.0)
+	if tag != null:
+		face = tag.find_child("tag_face", true, false) as MeshInstance3D
+		lamp = tag.find_child("tag_lamp", true, false) as MeshInstance3D
+		tag.add_child(tab)
+		for part in ["tag_tab", "tag_tab_face"]:
+			var n := tag.find_child(part, true, false) as Node3D
+			if n != null:
+				n.reparent(tab, false)
+				n.position = Vector3.ZERO
 	else:
-		_plate = Node3D.new()
-		_plate.add_child(LuchaKit.box(Vector3(6.9, 0.9, 0.08), LuchaKit.GOLD, Vector3(0, 0, -0.02)))
-		face = LuchaKit.box(Vector3(6.5, 0.66, 0.08), LuchaKit.RED, Vector3(0, 0, 0.02))
-		_plate.add_child(face)
-	_plate.position = PLATE_AT
-	add_child(_plate)
-	_bf_valid = false  # (a new plate: measure its edge again)
+		tag = Node3D.new()
+		tag.add_child(LuchaKit.box(Vector3(2.96, 0.46, 0.06), LuchaKit.GOLD, Vector3(0, 0, -0.02)))
+		face = LuchaKit.box(Vector3(2.2, 0.27, 0.04), LuchaKit.CREAM, Vector3(0.185 * -side, 0, 0.03))
+		tag.add_child(face)
+		tag.add_child(tab)
+		tab.add_child(LuchaKit.box(Vector3(1.0, 0.18, 0.03), LuchaKit.GOLD, Vector3(0, 0.1, -0.02)))
+	tag.scale = Vector3.ONE * KIT_SCALE
+	tag.position = PLATE_AT * Vector3(side * -1.0, 1, 1)
+	add_child(tag)
+	var name_node := Node3D.new()
+	var face_c := Vector3.ZERO
+	var face_full := 2.16
 	if face != null:
-		var box := _local_aabb(face, _plate)
+		var box := _local_aabb(face, tag)
+		face_full = box.size.x
 		_face_w = box.size.x * 0.92
 		_face_h = box.size.y
-		_face_c = box.get_center() + Vector3(0, 0, box.size.z * 0.5 + 0.012)
-	_name_node = Node3D.new()
-	# A Label3D centres its whole line box (descender room included), so capitals
-	# sit high: drop the name a little so it lines up with the end gems (Parker 11-08).
-	_name_node.position = _face_c - Vector3(0, _face_h * NAME_DROP, 0)
-	_plate.add_child(_name_node)
-	# The LOCK IN tab above the plate's left end: the climber's foot glyphs draw
-	# over the middle of the screen. The kit's tab sits on the kit plate's top
-	# edge (plate space, built at the plate's scale); else a gold box, HUD space.
-	var kit_tab := LuchaKit.kit_model("hud_lockin_tab") if _gems != null else null
-	if kit_tab != null:
-		# THE TOASTER (Parker 11-08: "make the part that says lock in a toaster pop
-		# up that comes out of the main name plate"): the tab lives in the plate's
-		# slot and only its y moves, down in the pocket or popped up.
-		_lock = kit_tab
-		_toaster = true
-		_lock.position = Vector3(TAB_X, TAB_DOWN_Y, 0.0)
-		_plate.add_child(_lock)
-		var tf := _lock.find_child("lockin_tab_face", true, false) as MeshInstance3D
-		var fc := Vector3(0, 0, 0.072)
-		var fw := 1.0
-		var fh := 0.116
-		if tf != null:
-			var fb := _local_aabb(tf, _lock)
-			fc = fb.get_center() + Vector3(0, 0, fb.size.z * 0.5 + 0.004)
-			fw = fb.size.x * 0.92
-			fh = fb.size.y
-		# The title font runs narrower than fit_text's guess: let it use the face.
-		_lock_text = LuchaKit.fit_text(LOCK_TEXT, fw * 1.1, fh * 0.95, LuchaKit.RED, LuchaKit.INK)
-		# The capitals sat high in the toaster (Parker 11-10): centre them by the font's
-		# letter height, not its line box.
-		LuchaKit.center_digits(_lock_text)
-		_lock_text.position = fc
-		_lock.add_child(_lock_text)
-	else:
-		_lock = Node3D.new()
-		_lock.position = LOCK_AT
-		_lock.add_child(LuchaKit.box(Vector3(3.0, 0.5, 0.08), LuchaKit.GOLD_DARK, Vector3(0, 0, -0.02)))
-		_lock.add_child(LuchaKit.box(Vector3(2.85, 0.38, 0.08), LuchaKit.GOLD, Vector3(0, 0, 0.02)))
-		_lock_text = LuchaKit.fit_text(LOCK_TEXT, 2.7, 0.3, LuchaKit.RED, LuchaKit.INK)
-		_lock_text.position = Vector3(0, 0, 0.075)
-		_lock.add_child(_lock_text)
-		add_child(_lock)
-	# Hidden while down (Parker 11-09: "when the toaster is not up, have it despawn, so
-	# you can't see it when the object is transparent"): it shows only while popped.
-	_lock.visible = false
-	# While the plate fades (a climber behind it) it draws in the alpha pass, where pieces
-	# sort by their centres: the gold body landed in front of the cream face and turned it
-	# orange (Parker 11-09: "why the background keep turing orange"). The face, gems and
-	# the tab's face always draw after the body they sit in.
-	for g in _plate.find_children("*", "GeometryInstance3D", true, false):
-		if not (g.name in ["hud_nameplate", "lockin_tab"]):
+		face_c = box.get_center() + Vector3(0, 0, box.size.z * 0.5 + 0.012)  # (the capitals centred on it: center_digits)
+		name_node.position = face_c
+	tag.add_child(name_node)
+	var originals := {}
+	for mi in tag.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh is ArrayMesh and not tab.is_ancestor_of(m):
+			originals[m] = m.mesh
+	# Faded (a climber behind it) the tag draws in the alpha pass, sorted by centres: the face, lamp and
+	# words always after the body they sit on (Parker 11-09: "why the background keep turing orange").
+	for g in tag.find_children("*", "GeometryInstance3D", true, false):
+		if not (g.name in [stem, "tag_tab"]):
 			(g as GeometryInstance3D).sorting_offset = 0.5
+	return [tag, name_node, tab, lamp, [tag, side, originals, face_c, face_full, 0.0, name_node]]
 
 
-## Pop the toast up (above the line) or drop it back in the slot.
+## The tab face's [centre, width, height] in the tab holder's space.
+func _tab_face(tab: Node3D) -> Array:
+	var tf := tab.find_child("tag_tab_face", true, false) as MeshInstance3D
+	if tf == null:
+		return [Vector3(0, 0.1, 0.02), 0.95, 0.15]
+	var fb := _rel(tf, tab) * tf.get_aabb()
+	return [fb.get_center() + Vector3(0, 0, fb.size.z * 0.5 + 0.006), fb.size.x * 0.92, fb.size.y]
+
+
+## Pop the LOCK IN tab up (above the line) or drop it back behind the bar.
 func _set_popped(up: bool) -> void:
 	if up == popped:
 		return
 	popped = up
-	if not _toaster:
-		_lock.visible = up
-		return
 	if _pop_tween != null and _pop_tween.is_valid():
 		_pop_tween.kill()
 	_pop_tween = create_tween()
+	_bf_valid = false
 	if up:
 		_lock.visible = true
-		# Out fast, past the top (to about 0.34) and settle at 0.30: ease-out-back.
 		_pop_tween.tween_property(_lock, "position:y", TAB_UP_Y, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Sound.play("lock", -10.0, 1.8)  # a little spring ding
 	else:
 		_pop_tween.tween_property(_lock, "position:y", TAB_DOWN_Y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_pop_tween.tween_callback(func() -> void: _lock.visible = false)  # gone once it's in the slot
+		_pop_tween.tween_callback(func() -> void: _lock.visible = false)
 
 
 func set_name_text(s: String) -> void:
-	if s == _name_raw:
-		return  # (called every frame: no to_upper copy when the name hasn't changed)
-	_name_raw = s
 	s = s.to_upper()
 	if s == _name_shown:
 		return
 	_name_shown = s
-	for ch in _name_node.get_children():
+	_fill(0, s, MY_INK)
+
+
+func set_enemy_text(s: String) -> void:
+	s = s.to_upper()
+	if s == enemy_shown:
+		return
+	enemy_shown = s
+	_fill(1, s, ENEMY_INK)
+
+
+## A name on its flag: the flag stretched to hold it at full height (as far as the room allows), then
+## the words fitted to the face (they shrink only past that, never clipped).
+func _fill(i: int, s: String, ink: Color) -> void:
+	if i >= _tags.size():
+		return
+	var e: Array = _tags[i]
+	var holder: Node3D = e[6]
+	for ch in holder.get_children():
 		ch.queue_free()
-	# The face fits the longest made-up name (33 letters) at full size; longer ones
-	# (Steam names) shrink to fit, never clipped; shorter ones grow, up to a cap.
-	var t := LuchaKit.fit_text(s, _face_w, _face_h * 0.7, LuchaKit.RED, LuchaKit.INK)
-	_name_node.add_child(t)
+	var size := _face_h * NAME_FILL
+	# THE WORDS' REAL WIDTH, from the font (Parker 12-05, the longest names: "there is tons of room in the
+	# flags"; a guess of 0.62 of the height a letter came out a third too wide for this font).
+	var per := _text_width(s, 1.0)
+	var want := maxf(0.0, per * size / 0.92 - float(e[4]))
+	_stretch(e, minf(want, _room()))
+	if s == "":
+		return
+	var room_w := (float(e[4]) + float(e[5])) * 0.92
+	var t := LuchaKit.poster_text(s, minf(size, room_w / maxf(per, 0.001)), ink, LuchaKit.INK, 0.02)
+	LuchaKit.center_digits(t)  # (capitals on the face's middle: a label centres its whole line box)
+	holder.add_child(t)
 	LuchaUI.no_shadows(t)
+
+
+## The width `s` takes in the kit's title font at line height `size` (HUD model units).
+static var _measure_font: Font = null
+static func _text_width(s: String, size: float) -> float:
+	if _measure_font == null:
+		_measure_font = load(LuchaKit.TITLE_FONT) if ResourceLoader.exists(LuchaKit.TITLE_FONT) else ThemeDB.fallback_font
+	return _measure_font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x * size / 96.0
+
+
+## How far each flag may grow (model units): the two always GAP_MIN apart in the HUD's width now.
+func _room() -> float:
+	var half_w := _half_w_now()
+	var gap := 2.0 * half_w - 2.0 * (CORNER_MARGIN + 2.0 * PLATE_HALF_W)
+	return maxf(0.0, (gap - GAP_MIN) * 0.5 / KIT_SCALE)
+
+
+func _half_w_now() -> float:
+	var vp := get_viewport()
+	if vp == null:
+		return HUD_HALF_H * 16.0 / 9.0
+	var size := vp.get_visible_rect().size
+	return HUD_HALF_H * size.x / maxf(size.y, 1.0)
+
+
+## Stretch a flag by `extra` model units: its meshes rebuilt from the originals, the face's middle x
+## stretched, everything past the face's inner end moved along; the name follows the face's centre.
+func _stretch(e: Array, extra: float) -> void:
+	if absf(extra - float(e[5])) < 0.005:
+		return
+	e[5] = extra
+	var side: int = e[1]
+	var k := 1.0 + extra / (FACE_U1 - FACE_U0)
+	for mi: MeshInstance3D in (e[2] as Dictionary).keys():
+		if not is_instance_valid(mi):
+			continue
+		var src: ArrayMesh = e[2][mi]
+		if extra <= 0.0:
+			mi.mesh = src
+			continue
+		var out := ArrayMesh.new()
+		var off := mi.position.x
+		for si in src.get_surface_count():
+			var arrays := src.surface_get_arrays(si)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for vi in verts.size():
+				var u := -side * (verts[vi].x + off)  # (along the flag, the medallion at low u)
+				if u > FACE_U1:
+					u += extra
+				elif u > FACE_U0:
+					u = FACE_U0 + (u - FACE_U0) * k
+				verts[vi].x = -side * u - off
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arrays)
+			out.surface_set_material(si, src.surface_get_material(si))
+		mi.mesh = out
+	var holder: Node3D = e[6]
+	holder.position = (e[3] as Vector3) + Vector3(-side * extra * 0.5, 0, 0)
+	_bf_valid = false
+
+
+func _set_round(n: int) -> void:
+	_round_tab.visible = n > 0
+	if n == _round_shown:
+		return
+	_round_shown = n
+	if is_instance_valid(_round_text):
+		_round_text.queue_free()
+	_round_text = null
+	if n <= 0:
+		return
+	var rf: Array = _tab_face(_round_tab)
+	_round_text = LuchaKit.fit_text("ROUND %d" % n, rf[1], rf[2] * 0.9, LuchaKit.CREAM, LuchaKit.INK)
+	LuchaKit.center_digits(_round_text)
+	_round_text.position = rf[0]
+	_round_tab.add_child(_round_text)
+	LuchaUI.no_shadows(_round_text)
 
 
 # ---------------------------------------------------------------- the tick
@@ -196,22 +316,49 @@ func tick(delta: float) -> void:
 		return
 	_to_corners()
 	var me := g.me()
+	var turns: bool = g.mode.get("live", "turns") == "turns"
+	var live: Array = g.live_climbers()
+	# Yours: your live climber (in turns, the one climbing if it is yours; else your highest).
 	var mine: Climber = null
-	var climbing: Climber = null
-	for c in g.live_climbers():
-		var cl: Climber = c
-		if climbing == null:
-			climbing = cl
-		if cl.owner_peer == me and (mine == null or cl.top_height() > mine.top_height()):
-			mine = cl
-	var who: Climber = climbing if g.mode.get("live", "turns") == "turns" else mine
-	if who == null and main.has_method("spectate_target"):
-		# LOCKED IN, WATCHING (Parker 11-12: "I could not see the name of the climber I was
-		# spectating and it still showed my steam name"): the plate and the Steam name are
-		# the climber's this machine is watching now.
-		who = main.spectate_target()
-	set_name_text(who.display_name if who != null else "")
-	steam_shown = steam_name(who.owner_peer if who != null else g.me())
+	for c: Climber in live:
+		if c.owner_peer != me:
+			continue
+		if mine == null or (not turns and c.top_height() > mine.top_height()):
+			mine = c
+		if turns:
+			break
+	if mine != null:
+		_mine_last = mine.display_name
+	elif _mine_last == "" and main.has_method("spectate_target"):
+		var watched: Climber = main.spectate_target()  # (a machine with no climber of its own)
+		if watched != null:
+			_mine_last = watched.display_name
+	set_name_text(_mine_last)
+	steam_shown = steam_name(me)
+	# The enemy: the highest other climber climbing now (with a climber of yours on, any other one, so a
+	# couch pal on this machine counts; without, only another machine's).
+	var enemy: Climber = null
+	for c: Climber in live:
+		if c == mine or (mine == null and c.owner_peer == me):
+			continue
+		if enemy == null or c.top_height() > enemy.top_height():
+			enemy = c
+	if enemy != null:
+		_enemy_last = enemy.display_name
+	elif turns and g.phase == "turn" and g.turn_i >= 0 and not g.turn_order.is_empty():
+		# (your own turn in Tower: the enemy is who climbs next)
+		var n: int = g.turn_order.size()
+		for k in range(1, n):
+			var pid: int = g.turn_order[(g.turn_i + k) % n]
+			if pid != int(g.turn_order[g.turn_i]) and g.alive.get(pid, true):
+				_enemy_last = str(g.player_name(pid))
+				break
+	var shown := _enemy_last
+	if shown == "":
+		shown = "PRACTICE" if g.practice else ("GET READY..." if g.phase == "between" else "")
+	set_enemy_text(shown)
+	_set_round(0 if g.practice else maxi(g.round_n, 1))
+	# The LOCK IN tab, held steady.
 	var raw := mine != null and g.measure(mine) > g.line + Game.LOCK_MARGIN and mine.touches_solid()
 	if raw == popped:
 		_lock_hold = 0.0
@@ -220,14 +367,9 @@ func tick(delta: float) -> void:
 		if _lock_hold >= (LOCK_UP_S if raw else LOCK_DOWN_S):
 			_lock_hold = 0.0
 			_set_popped(raw)
-	var above := popped
-	if above and not _toaster:
-		_lock.scale = Vector3.ONE * (1.0 + 0.05 * sin(Time.get_ticks_msec() / 1000.0 * 8.0))
-	if _gems != null and above != _gems_lit:
-		_gems_lit = above
-		var gm := _gems as MeshInstance3D
-		if gm != null:
-			CelPass.paint(gm, Color("#7CC83A") if above else Color("#D8262E"))
+	if _gems != null and popped != _gems_lit:
+		_gems_lit = popped
+		CelPass.paint(_gems, LAMP_LIME if popped else LAMP_RED)
 
 
 ## A machine's Steam name, from the lobby's member list: online only. Offline (practice,
@@ -259,15 +401,23 @@ static func _rel(n: Node3D, space: Node3D) -> Transform3D:
 
 func _to_corners() -> void:
 	var vp := get_viewport()
-	if vp == null:
+	if vp == null or _plate == null:
 		return
 	var size := vp.get_visible_rect().size
 	var half_w := HUD_HALF_H * size.x / maxf(size.y, 1.0)
-	if _plate != null:
-		_plate.position.x = -half_w + CORNER_MARGIN + PLATE_HALF_W
-	# Keep the nameplate and its child lock-in tab low, with an eight-pixel
-	# bottom margin at any resolution.
-	if _plate != null and main != null and main.cam != null:
+	if absf(half_w - _half_w_seen) > 0.05:
+		# (the window changed: the flags fit their names again in the room there is now)
+		_half_w_seen = half_w
+		var mine_s := _name_shown
+		var theirs_s := enemy_shown
+		_name_shown = "\u0001"
+		enemy_shown = "\u0001"
+		set_name_text(mine_s)
+		set_enemy_text(theirs_s)
+	_plate.position.x = -half_w + CORNER_MARGIN + PLATE_HALF_W
+	# Both tags low, an eight-pixel bottom margin at any resolution (measured on yours; the enemy's is
+	# its mirror, the same height).
+	if main != null and main.cam != null:
 		var cam: Camera3D = main.cam
 		var inv := cam.global_transform.affine_inverse()
 		var pb := _plate_bottom_front()
@@ -276,6 +426,8 @@ func _to_corners() -> void:
 			var target := inv * cam.project_position(Vector2(size.x * 0.5, size.y - 8.0), -pp.z)
 			var parent_scale := (_plate.get_parent() as Node3D).global_transform.basis.get_scale().y
 			_plate.position.y += (target.y - pp.y) / maxf(parent_scale, 0.0001)
+	if _enemy != null:
+		_enemy.position = Vector3(half_w - CORNER_MARGIN - PLATE_HALF_W, _plate.position.y, _plate.position.z)
 
 
 ## _bottom_front(_plate), re-measured only when the plate is rebuilt or its toaster tab moves.
