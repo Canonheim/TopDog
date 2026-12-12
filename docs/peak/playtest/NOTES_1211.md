@@ -292,3 +292,41 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    close frame and the zoom-out.
 
 **State:** NOTED, not started.
+
+## 301. 6.9 La Luz (573 m): the top step out, a slope under the broken steps, and an art pass on the brown slab
+
+![301](shots/301.webp)
+
+> "ok get rid of this step and make the breakable steps have a slopped rock under them, instead of a slippery staircase you
+> can get soft locked on. Also do an art pass on the big brown hershy bar on the right there"
+
+**What's going on:**
+- **The climb:** 6.9 runs from L8, the crack's doorstep (`forja_doorstep`, top 572.5), up the rotten steps to the chalk sill
+  and out of the door (`tools/peak/areas/a6.py` lines 344-362). Every step is `rotten` (12-02: "replace the safe steps here
+  with all broken steps"): grip, 1.2 s, and it goes, back in 8 s:
+  - step 1 at 574.0 (x -243.4 .. -241.7);
+  - step 2 at 575.5 (x -241.7 .. -240.0);
+  - the chockstone, the big block, 575.5 .. 577.0;
+  - **step 3 at 578.4 (x -238.8 .. -237.2), out of the east wall over the chockstone: the step he crossed out.**
+- **The soft lock:** under steps 1 and 2, the top of `forja_pillar` (line 351) is a slick (`wet`) staircase. It is flat at
+  573.5, then a riser, then flat at 575.0. When the steps crumble, a climber lands on those flat slick treads and can't move
+  (AUTHORING law 2: "No flat slick ... limbs only work while something grips").
+- **The brown slab:** the big brown board leaning on the right, past the sill outside the door, drawn as dark planks with
+  ruled lines (the "hershey bar"). It sits by a7's entry (`sign_pug_arrow_east` at -226.5, 578) and is likely an a7 piece
+  (near `riscos_shelf` or the stage file's), seen from 6.9's camera. A frame will name it.
+
+**Plan:**
+1. **Step 3 out:** drop the ledge at 578.4 (a6.py line 356). The way up after the chockstone is the chockstone's top to the
+   sill (-237.2, 579.4). Check that reach is under 1.9 m from the chockstone's top; if it isn't, the chockstone's top is
+   raised to meet it (it is rotten, so the timing stays the challenge).
+2. **A slope under the steps:** `forja_pillar`'s stepped top becomes one slope, from L8's east edge (-243.4, 572.5) falling
+   east and down into the crack, steeper than 30 degrees and slick. Whoever the steps drop slides off it down the crack (the
+   pipe and the updraft below set them down on L6, as a miss does now: Miss A). Nobody is left standing on a flat slick
+   tread. Steps 1 and 2 stay where they are, hanging over the slope on their own rock nubs. The pillar's model
+   (`forja_pillar`, re-landed 12-09) is re-made by a maker to the new top, gate 8.5.
+3. **The brown slab:** name it from a frame. Then an art pass by its owner's maker: rock or timber in the area's language,
+   no ruled stripes, seated at its foot, judged at 6.9's zoom-out and look-around.
+4. **Check:** a6's sweeps, 6.9's route check (the moves without step 3), a probe that drops a climber on the slope (they
+   slide, never stick), and the 6.9 frames again (a6's 6.9 and 6.9z are still under 9 from the look-around pass).
+
+**State:** NOTED, not started.
