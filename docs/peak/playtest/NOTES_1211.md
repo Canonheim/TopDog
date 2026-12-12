@@ -228,3 +228,35 @@ bottoms of the five eastern vertebrae, 5 to 9.)
 4. **Check:** the 6.4 frames mid-turn, a6's sweeps, and 6.3/6.4 still play the same (nothing solid changes).
 
 **State:** NOTED, not started.
+
+## 299. 6.4's dynamite rung (525 m): don't respawn into a climber
+
+![299](shots/299.webp)
+
+> "make this dynamite not respawn if you are right there, it is respawning and bisecting us"
+
+**What's going on:**
+- **The rung:** note 58's dynamite rung, the third rung of the pier's ladder up to the slag pan's shore
+  (`tools/peak/areas/a6.py` line 168: `A.beam((-286.4, 523.1), (-285.6, 523.1), 0.22, "iron", hold={"type": "dynamite",
+  "fuse": 1.0, "respawn": 10.0})`). Touch it and it blows after 1 s, and a fresh stick is back 10 s later.
+- **Why it cuts through you:** the engine brings the stick back on the clock alone (`stages/peak/peak_things.gd` lines
+  2438-2445: once `t >= back_at` the body's collision layer is switched back on and the stick grows in). It never looks for
+  a climber in the spot. A climber who climbed past on the other rungs, or who is hanging there, gets a solid rung switched
+  on inside the body, and Jolt pushes the pieces apart (the "bisecting").
+- **Other holds do the same:** the crumble rungs, brittle ledges and wind rungs come back by the same `back_at` clock (lines
+  5582-5630), with no check either. Some moving pieces already wait ("Home again once nobody is near", lines 3581 and
+  4604), but only for the local player, by distance.
+
+**Plan:**
+1. **Engine (the Director's):** a hold whose time is up comes back only when its spot is clear: no climber's body part (any
+   climber, not only the local one, since the host decides) within its outline grown by about 0.4 m. Until then it waits,
+   and checks again each tick. It still grows in when it does come (the 0.35 s tween). One rule for every hold that respawns
+   (dynamite, crumble, brittle, wind rungs), so nothing comes back inside anyone.
+2. **Online:** the host decides when it comes back, as now (the clock lives in the host's sim). Owners only show it.
+3. **Check:**
+   - a new `--peakrules` case: a climber parked on the dynamite's spot when its 10 s run out; the stick doesn't come back
+     until they move away, then it does, and they are never crushed or pushed;
+   - the same with a crumble rung;
+   - the current batteries stay green.
+
+**State:** NOTED, not started.
