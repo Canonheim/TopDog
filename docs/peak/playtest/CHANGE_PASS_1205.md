@@ -100,8 +100,8 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   - **Not started:** a9, a10, the summit (a11) art pass, and the 0.3.169 build and push (Parker said "Build and push" at a
     clean point, cleared with Top Dog first).
   - **To resume:** re-brief each area from its RESUME with AREA_PASS_1209.md (`--import` before any shoot). Then a9 and
-    a10: a10's wind socks take the follower's `pivot` (2db7584a), and `glaciar_serac_bare.glb` is synced in the working
-    tree, waiting for a9's wiring. Then the summit, then the build.
+    a10: a10's wind socks take the follower's `pivot` (2db7584a), and a9 re-syncs `glaciar_serac_bare` with its wiring
+    (`tools/sync_kit.py glaciar_serac_bare`; the working-tree copy was reverted 12-11 for the push). Then the summit, then the build.
   - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
     Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
 - Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
