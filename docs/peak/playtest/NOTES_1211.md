@@ -148,3 +148,39 @@ bottoms of the five eastern vertebrae, 5 to 9.)
 3. Check: a5's sweeps, and the frames again (close, zoom and the four looks), so nothing opens onto the void.
 
 **State:** NOTED, not started.
+
+## 297. The altar room's east edge (5.11, 480 m): the line still flickers (note 259 is back)
+
+![297](shots/297.webp)
+
+> "this line here flickers like crazy still, we gotta fix that soon"
+
+**What's going on:**
+- **The same spot as note 259** (12-05: "there is z fighting flicker on this wall"). On 12-08 COURSE-a5 couldn't find two faces
+  sharing a plane, four still frames showed no flicker, and Parker's 12-09 call was "drop it unless it shows again". It shows
+  again, and clearly, so it's a real defect. Still frames won't catch it; it needs a run of consecutive frames.
+- **Where:** the vertical line in the back wall just right of the altar's shrine, above the sill (480), where the altar
+  room's back wall ends and the exit doorway to the well begins. The pieces that meet within a few cm there:
+  - `templo_altar_back_wall` (`a5_dress.py` line 769): ends at x -309.0, faces at the altar's face depth, back to z -4.0;
+  - `templo_exit_door` (line 818): a skin over x -309.1 .. -306.0, y 474 .. 488.2. It overlaps the back wall's end by 0.1 m.
+    COURSE-a5's suspect: it stands 2 to 8 cm in front of `templo_east_wall`;
+  - `templo_peg_wall` (line 790): x -312.5 .. -309.0, up to 479.3 (just under the sill), and `templo_sill` /
+    `templo_sill_back` (lines 816-817) at 479.2 .. 480;
+  - `templo_east_wall` (line 519): x -309 .. -306, up to 479.02.
+- **Why a line flickers:** the game's ink outline is drawn where depth jumps. Two faces a centimetre or two apart, or crossing
+  each other at a shallow angle, give a depth edge that changes frame to frame as the camera moves, so the ink line blinks
+  on and off. The z-fight sweep looks for faces on the *same* plane, so faces a centimetre apart slip through it.
+
+**Plan:**
+1. **Catch it:** shoot a burst of consecutive frames (e.g. 60 frames as the camera drifts 0.5 m) at 5.11's start. Diff them
+   in the circled box to find the flickering pixels, then read the depth of each piece there (hide one piece at a time) to
+   name the pair.
+2. **Fix by separation, not by nudging:** the pair gets at least 10 cm between its faces, or one piece ends before the
+   other begins (e.g. the back wall's end moves behind the door's jamb, or the door skin stops at x -309.0 with no overlap).
+   Where a piece hangs over another by a few cm, that overlap is cut.
+3. **Catch the kind:** extend `tools/peak/sweeps.py` with a NEAR check: two faces facing the same way, overlapping, closer
+   than 3 cm in depth, reported like ZFIGHT. Run it on every area, since the same near-flush pairs flicker elsewhere
+   (notes 27, 48 and 207 were this kind).
+4. **Check:** the burst again (no flickering pixels in the box), a5's sweeps, and the look-around frames at 5.10/5.11.
+
+**State:** NOTED, not started. Parker: "we gotta fix that soon", so it goes first when the fixes start.
