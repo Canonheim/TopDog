@@ -260,3 +260,35 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    - the current batteries stay green.
 
 **State:** NOTED, not started.
+
+## 300. 6.7's flap in the baffle window (about 545 m): bigger, to cover the hole, with the hinge in the right spot
+
+![300](shots/300.webp)
+
+> "make this thing bigger to cover the hole, and make the hinge in the right spot"
+
+**What's going on:**
+- **The flap:** note 268's flap, moved into the play plane on 12-08. It is a6's mover `flap67` (`tools/peak/areas/a6.py`
+  lines 292-301), model `forja_flap` at scale 0.82, pinned at `FLAP_PIN = (-241.25, 546.1)` on the window's top edge in the
+  baffle. On the gust's clock it rattles, swings 75 degrees west out of the window, and bangs shut.
+- **Why it is short:** its plate was kept 2.0 m long on purpose. Shut, its foot stands 0.7 m over the sill's east corner and
+  1.2 m over its west one, because a full-height plate would close onto the sill and the hood's top under it (the crush rule).
+  That leaves the lower part of the window open, the "hole" in his picture.
+- **The hinge:** in his picture the plate's top sits below and to the side of the strap and pin drawn on the box above
+  it, so it hangs from nothing you can see. Either the model's pin isn't at its origin, or the pin is placed off the
+  window's top edge, or the scale moves it off.
+
+**Plan:**
+1. **Bigger:** the plate covers the whole window when shut, from the top edge down to about 3 cm above the sill and wide
+   enough to lap the window's sides. A maker re-makes `forja_flap` at its real size (no 0.82 scale), with its pin at its
+   origin.
+2. **The crush rule, kept another way:** the plate shuts against a stop on the baffle's frame (a lip it hits), so it never
+   sweeps over the sill. The closing swing slows over its last 15 degrees, so anything caught under it is pushed out east
+   through the window, not crushed. The rule's check is re-run (`--peakrules` crush cases) with a hand and a foot on the
+   sill as it closes.
+3. **The hinge in the right spot:** the pin sits on the window's top edge, under the box's strap. The model has two knuckles
+   on a pin bolted to the frame, so it's clear what it hangs from. Shoot it shut, mid-swing and open to check.
+4. **Check:** a6's sweeps, the 6.7 route (the window is still passed through in the gust, as now), and the 6.7 frames at the
+   close frame and the zoom-out.
+
+**State:** NOTED, not started.
