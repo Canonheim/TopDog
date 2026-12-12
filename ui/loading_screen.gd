@@ -2,7 +2,11 @@ extends Control
 ## Shared loading card. Progress is completed work, never an elapsed-time estimate.
 const GOLD = LuchaKit.GOLD
 const INK = LuchaKit.INK
+const MIN_DISPLAY_MS := 2500
 var progress := 0.0
+var target := 0.0
+var shown_at := 0
+var completing := false
 var status := "Preparing game…"
 var peak_mode := false
 var font: Font = ThemeDB.fallback_font
@@ -11,16 +15,37 @@ var title_font: Font = ThemeDB.fallback_font
 func _ready() -> void:
  mouse_filter = Control.MOUSE_FILTER_STOP
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ begin_load()
  process_mode = Node.PROCESS_MODE_ALWAYS
  if ResourceLoader.exists(LuchaKit.TITLE_FONT):title_font = load(LuchaKit.TITLE_FONT)
 
 func set_progress(value: float, message: String) -> void:
- progress = clampf(value, 0.0, 1.0)
+ target = clampf(value, 0.0, 1.0)
  status = message
  queue_redraw()
 
-func _process(_delta: float) -> void:
- if visible:queue_redraw()
+func begin_load() -> void:
+ shown_at = Time.get_ticks_msec()
+ progress = 0.0
+ target = 0.0
+ completing = false
+
+func finish_load() -> void:
+ completing = true
+ status = "Ready"
+ while progress < 1.0 and is_inside_tree():
+  await get_tree().process_frame
+ await get_tree().process_frame
+
+func _process(delta: float) -> void:
+ if not visible:return
+ var elapsed := (Time.get_ticks_msec() - shown_at) / 1000.0
+ var t := clampf(elapsed * 1000.0 / MIN_DISPLAY_MS, 0.0, 1.0)
+ var pace := t * (0.4 + 0.6 * t)
+ var work := 0.82 * target + 0.10 * (1.0 - exp(-elapsed / 4.0))
+ var ceiling := pace if completing else minf(pace, work)
+ progress = move_toward(progress, maxf(progress, ceiling), minf(delta / maxf(Engine.time_scale,0.001),0.1) * (1.0 + progress))
+ queue_redraw()
 
 func binding(action: String, scheme: String) -> String:
  var names: Array[String] = []
@@ -165,5 +190,5 @@ func _draw() -> void:
    var x := 149.0+i*51.25
    if x<149+1230*progress:draw_line(Vector2(x,800),Vector2(x,832),Color("178a85"),2,true)
  star(Vector2(105,810),27,LuchaKit.TURQUOISE)
- centered("%d%%" % roundi(progress*100),1450,825,31,GOLD,true)
+ centered("%d%%" % floori(progress*100),1450,825,31,GOLD,true)
  plate(Rect2(-8,891,1616,20),GOLD,0)

@@ -29,6 +29,8 @@ signal lock_effect(effect: String)
 ## Where the lock-in effect being fired bursts: the climber's centre, world metres
 ## (THE WORLD BURST, lucha_ui.play_lock_effect). INF when none is firing.
 var lock_effect_at := Vector3.INF
+## Available to presentation listeners during the synchronous lock-effect signals.
+var effect_camera_subject: Climber
 signal attached_lock_effect(effect: String, climber: Climber)
 signal phase_changed(phase: String)
 ## THE VS CARD (docs/VS_CARD.md): a round is about to start. left / right: Arrays of {pid, name}.
@@ -319,6 +321,10 @@ func _try_effects_ready() -> void:
 @rpc("authority","call_local","reliable")
 func _rpc_effects_begin(token: String) -> void:
 	if phase!="loading" or token!=effect_load_token:return
+	if is_instance_valid(effect_load_job) and is_instance_valid(effect_load_job.card):
+		if effect_load_job.card.completing:return
+		await effect_load_job.card.finish_load()
+		if phase!="loading" or token!=effect_load_token:return
 	if is_instance_valid(effect_load_job):effect_load_job.queue_free()
 	effect_load_job=null
 	phase="between";_between_t=.8
@@ -1286,6 +1292,8 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 	match verdict:
 		"made":
 			var cosmetic: String = Wardrobe.clean(roster_entry(c.player_id).get("appearance", {})).effect
+			if grounded and why == "locked":
+				effect_camera_subject = c
 			if cosmetic in Wardrobe.ATTACHED_EFFECTS:
 				if grounded and not c.removed: attached_lock_effect.emit(cosmetic,c)
 			else:
@@ -1294,6 +1302,7 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 					lock_effect_at = Vector3(com.x, com.y, 0.0)
 				lock_effect.emit(cosmetic)
 				lock_effect_at = Vector3.INF
+			effect_camera_subject = null
 			if stage != null and stage.delmar:
 				announce.emit("%s locked in %.2f m out!" % [who, shown] if why == "locked" else "%s made it: %.2f m out" % [who, shown], false)
 			else:

@@ -139,3 +139,6 @@ func start(owner_node: Node,animate: bool) -> void:
  await setup(owner_node,animate)
  if not is_instance_valid(self) or not is_instance_valid(owner_node):return
  tick(0 if animate else 5);set_meta("ready",true);set_process(true)
+
+func lock_animation_active() -> bool:
+ return age < 1.0

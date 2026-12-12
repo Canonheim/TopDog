@@ -2151,7 +2151,8 @@ func _on_announce(text: String, big: bool) -> void:
 ## bigger, longer one for the winner). Kit confetti pieces replace the paper when
 ## delivered.
 func play_attached_lock_effect(effect: String, climber: Climber) -> void:
-	preload("res://ui3d/lock_effect_preparation.gd").attach(effect,climber,cam)
+	var visual := preload("res://ui3d/lock_effect_preparation.gd").attach(effect,climber,cam)
+	main.follow_lock_effect(visual)
 
 func play_lock_effect(effect: String) -> void:
 	var prep = preload("res://ui3d/lock_effect_preparation.gd")
@@ -2166,6 +2167,7 @@ func play_lock_effect(effect: String) -> void:
 	var g: Game = main.game
 	if main.screen != "customize" and g != null and g.lock_effect_at.is_finite():
 		prep.into_world(root, cam, main.world, g.lock_effect_at)
+		main.follow_lock_effect(root)
 	Sound.play("clap", -4.0)
 
 

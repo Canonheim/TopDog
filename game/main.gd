@@ -610,6 +610,7 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 	Sound.play("star_wipe_in", -3.0)
 	await _wipe_tween(1.0, 0.0, WIPE_IN_S, Tween.EASE_IN_OUT)
 	_loading_show(1.0)
+	_loading.begin_load()
 	# Black: let two frames be drawn so the black (and LOADING) is what stays on screen while it builds.
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -628,7 +629,7 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 		while Time.get_ticks_msec() - t0 < int(settle * 1000.0):
 			_loading.set_progress(0.9 + 0.1 * float(Time.get_ticks_msec() - t0) / (settle * 1000.0), "Getting ready…")
 			await get_tree().process_frame
-	_loading.set_progress(1.0, "Ready")
+	await _loading.finish_load()
 	for i in 3:
 		await get_tree().process_frame
 	Sound.play("star_wipe_out", -3.0)
@@ -1172,6 +1173,32 @@ func _cam_move(to: Vector3, drop: float) -> void:
 	cam.look_at(Vector3(cam.position.x, cam.position.y - drop, 0.0), Vector3.UP)
 
 
+const LOCK_CAMERA_MIN_MS := 3000
+var _lock_camera_until_ms := 0
+var _effect_subject: Climber
+var _camera_effect: Node
+
+func follow_lock_effect(visual: Node) -> void:
+	var subject := game.effect_camera_subject
+	if not is_instance_valid(subject) or not is_instance_valid(visual):
+		return
+	if game.practice or game.peak_on or game.roster.size() < 2 or subject.owner_peer != game.me():
+		return
+	_lock_camera_until_ms = Time.get_ticks_msec() + LOCK_CAMERA_MIN_MS
+	_effect_subject = subject
+	_camera_effect = visual
+
+func _current_lock_subject() -> Climber:
+	if is_instance_valid(_effect_subject) and not _effect_subject.removed:
+		if Time.get_ticks_msec() < _lock_camera_until_ms:
+			return _effect_subject
+		if is_instance_valid(_camera_effect) and not _camera_effect.is_queued_for_deletion():
+			if not _camera_effect.has_method("lock_animation_active") or _camera_effect.call("lock_animation_active"):
+				return _effect_subject
+	_effect_subject = null
+	_camera_effect = null
+	return null
+
 func _tick_camera(delta: float) -> void:
 	if game.peak_on and game.peak != null and screen in ["hud", "pause", "controls", "options"]:
 		_peak_camera(delta)
@@ -1231,7 +1258,8 @@ func _tick_camera(delta: float) -> void:
 	var live := game.live_climbers()
 	# THE LAST LOCK-IN LINGERS (Game.LOCK_LINGER_S): through a pause a lock-in ended, the camera
 	# frames that climber as it did in play, then the next turn takes it on.
-	var linger: Climber = game.lock_linger_climber()
+	var own_lock := _current_lock_subject()
+	var linger: Climber = own_lock if own_lock != null else game.lock_linger_climber()
 	if linger != null:
 		live = [linger]
 	var top := 1.6
@@ -1304,7 +1332,7 @@ func _tick_camera(delta: float) -> void:
 			hi = hi.max(loot_point + Vector2.ONE)
 			frame_loot = true
 	var bodies_lo := lo.y  # the lowest live climber (before the frame's own points)
-	if follow and delmar:
+	if follow and delmar and own_lock == null:
 		# DEL MAR'S MATCH VIEW (the Environment Maker's plan): the climbers, the pier's
 		# end and the buoy where the rope meets the sea, so you see where to build.
 		var buoy_x := game.line - Stage.WATER_Y
@@ -1475,8 +1503,11 @@ func _on_over(res: Dictionary) -> void:
 	lines.append("")
 	lines.append("Tower: %d climbers, %.2f m tall" % [int(res.get("tower", 0)), float(res.get("top", 0.0))])
 	_results_label.text = "\n".join(lines)
-	show_screen("results")
-	Net.set_in_match(false)
+	while _current_lock_subject() != null and game.phase == "over":
+		await get_tree().process_frame
+	if game.phase == "over":
+		show_screen("results")
+		Net.set_in_match(false)
 
 
 # ================================================================ screens
