@@ -3018,6 +3018,17 @@ func _run_personalcamera() -> void:
 	main._tick_camera(1.0)
 	t("camera: distant online players get a personal view", main._personal_camera and absf(main._cam_target.y - mine.centre_of_mass().y) < 1.0)
 	mine.freeze()
+	var burst := Node3D.new()
+	add_child(burst)
+	g.effect_camera_subject = mine
+	main.follow_lock_effect(burst)
+	g.effect_camera_subject = null
+	main._tick_camera(1.0)
+	t("camera: own lock stays framed while burst plays", absf(main._cam_target.y - mine.centre_of_mass().y) < 1.0)
+	burst.queue_free()
+	main._tick_camera(1.0)
+	t("camera: short burst keeps a three-second hold", main._lock_camera_until_ms - Time.get_ticks_msec() > 2900 and main._current_lock_subject() == mine)
+	main._lock_camera_until_ms = 0
 	main._tick_camera(1.0)
 	t("camera: locked player follows the next active climber", absf(main._cam_target.y - other.centre_of_mass().y) < 1.0)
 	Net.online = false

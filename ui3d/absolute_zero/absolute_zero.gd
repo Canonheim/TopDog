@@ -301,3 +301,6 @@ func start(owner_node: Node,animate: bool) -> void:
 	await setup(owner_node,animate)
 	if not is_instance_valid(self) or cancelled or not is_instance_valid(owner_node):return
 	tick(age);show();set_meta("ready",true);set_process(true)
+
+func lock_animation_active() -> bool:
+	return not settled

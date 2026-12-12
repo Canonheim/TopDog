@@ -273,3 +273,6 @@ func _exit_tree() -> void:
 	# Also handles removing the controller while the climber itself survives.
 	for pin in pins:
 		if is_instance_valid(pin) and not pin.is_queued_for_deletion(): pin.queue_free()
+
+func lock_animation_active() -> bool:
+	return not settled

@@ -5,6 +5,9 @@ const MAX_CLIMBERS := 10
 var main: Node
 var menu: Menu3D
 var stage: Node3D
+const EFFECT_PREVIEW_SECONDS := 3.0
+var effect_timer: Timer
+var preview_burst: Node3D
 var preview: Node3D
 var hidden_base: Node3D
 var base_was_visible := true
@@ -24,6 +27,10 @@ func on_screen(id: String) -> void:
 		if confirmation != null:
 			confirmation.close()
 		if active:
+			_stop_effect_preview()
+			if is_instance_valid(preview):
+				_discard_preview(preview)
+				preview = null
 			active = false
 			stage.visible = false
 			if is_instance_valid(hidden_base):
@@ -44,6 +51,11 @@ func on_screen(id: String) -> void:
 	main._tick_camera(0.0)
 
 func _build() -> void:
+	effect_timer = Timer.new()
+	effect_timer.one_shot = true
+	effect_timer.ignore_time_scale = true
+	add_child(effect_timer)
+	effect_timer.timeout.connect(_expire_effect_preview)
 	menu = main.lucha._menu()
 	main.lucha.menus.customize = menu
 	menu.scale = Vector3.ONE * 0.43
@@ -59,8 +71,7 @@ func _build() -> void:
 	menu.add_choice("HEAD", Wardrobe.HEAD_NAMES, 0, func(i): _set_choice("head", i))
 	menu.add_choice("SKIN", Wardrobe.SKIN_NAMES, 0, func(i): _set_choice("skin", i))
 	menu.add_choice("SPEEDO", Wardrobe.SUIT_NAMES, 0, func(i): _set_choice("speedo", i))
-	menu.add_choice_button("EFFECT", Wardrobe.EFFECT_NAMES, 0, _replay_effect)
-	menu.items[4].on_change = func(i): _set_choice("effect", Wardrobe.EFFECTS[i])
+	menu.add_choice("EFFECT", Wardrobe.EFFECT_NAMES, 0, func(i): _set_choice("effect", Wardrobe.EFFECTS[i]))
 	for i in [1, 2, 3, 4]:
 		menu.items[i].value_only = true  # the value alone: the climber beside them shows what each changes
 	menu.add_button("NEW CLIMBER", _add_climber)
@@ -91,19 +102,33 @@ func _cycle(direction: int) -> void:
 	_select_climber(posmod(Wardrobe.selected + direction, Wardrobe.profiles.size()))
 
 func _set_choice(field: String, value: Variant) -> void:
+	if Wardrobe.profiles[Wardrobe.selected][field] == value:
+		return
 	Wardrobe.profiles[Wardrobe.selected][field] = value
 	Wardrobe.save()
 	_refresh()
 	if field == "effect":
-		main.lucha.play_lock_effect(str(value))
+		var prep = preload("res://ui3d/lock_effect_preparation.gd")
+		if prep.is_attached(value):
+			prep.effect_script(value).preview(preview, main.cam)
+		else:
+			preview_burst = prep.burst(value, main.cam)
+			Sound.play("clap", -4.0)
+		effect_timer.start(EFFECT_PREVIEW_SECONDS)
 
-func _replay_effect(_index: int) -> void:
-	var effect: String = Wardrobe.profiles[Wardrobe.selected].effect
-	# Attached effects deduplicate per owner. A fresh display model intentionally
-	# clears that preview-only state so every press starts a fresh randomized flight.
-	if effect in Wardrobe.ATTACHED_EFFECTS:
+func _stop_effect_preview() -> void:
+	if effect_timer != null:
+		effect_timer.stop()
+	if is_instance_valid(preview_burst):
+		preview_burst.hide()
+		preview_burst.queue_free()
+	preview_burst = null
+
+func _expire_effect_preview() -> void:
+	if active:
+		# Attached cosmetics can replace materials or leave decoration on the limbs.
+		# Restore the dressed model as well as removing the temporary burst.
 		_rebuild_preview(0)
-	main.lucha.play_lock_effect(effect)
 
 func _add_climber() -> void:
 	if Wardrobe.profiles.size() >= MAX_CLIMBERS:
@@ -170,6 +195,7 @@ func _refresh(direction := 0) -> void:
 	_rebuild_preview(direction)
 
 func _rebuild_preview(direction: int) -> void:
+	_stop_effect_preview()
 	if turn != null:
 		turn.kill()
 	if preview != null:
@@ -199,7 +225,6 @@ func _rebuild_preview(direction: int) -> void:
 		preview.rotation.y += direction * 0.35
 		turn = create_tween()
 		turn.tween_property(preview, "rotation:y", PI, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_restore_attached_preview.call_deferred(weakref(preview), str(p.effect), direction != 0)
 
 func _discard_preview(model: Node3D) -> void:
 	model.hide()
@@ -213,16 +238,6 @@ func _discard_preview(model: Node3D) -> void:
 		if is_instance_valid(model):model.queue_free()
 	elif is_instance_valid(model):
 		model.free()
-
-func _restore_attached_preview(model_ref: WeakRef, effect: String, rotating: bool) -> void:
-	# Surface fitting must sample the final display pose, after the camera/turn settles.
-	if rotating:
-		await get_tree().create_timer(0.32).timeout
-	var model = model_ref.get_ref()
-	if not is_instance_valid(model) or model != preview or not active:
-		return
-	if effect in Wardrobe.ATTACHED_EFFECTS:
-		preload("res://ui3d/lock_effect_preparation.gd").effect_script(effect).preview(model, main.cam)
 
 func _exit_tree() -> void:
 	if is_instance_valid(stage):

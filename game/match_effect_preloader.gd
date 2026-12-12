@@ -13,6 +13,7 @@ var overlay: CanvasLayer
 var cancelled:=false
 var started:=0
 static var rendered: Dictionary={}
+static var chair_rendered: Dictionary={}
 static var pinata_rendered: Dictionary={}
 static func selected(roster: Array) -> Array[String]:
  var ids: Array[String]=[]
@@ -28,13 +29,31 @@ func start(roster: Array, show_ui:=true) -> void:
   card=preload("res://ui/loading_screen.gd").new();overlay.add_child(card)
   card.peak_mode=bool(get_parent().get("peak_on"))
  report.effects=selected(roster)
- total_units=report.effects.size()+5
+ total_units=report.effects.size()+6
  # An earlier failure (a load that failed once) gets a fresh try every match.
  Prep.retry_failed(report.effects)
  await get_tree().process_frame
  view=SubViewport.new();view.size=Vector2i(64,64);view.own_world_3d=true;view.msaa_3d=get_viewport().msaa_3d;add_child(view)
+ view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
  camera=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3;camera.position=Vector3(0,0,5);view.add_child(camera)
  var sun:=DirectionalLight3D.new();view.add_child(sun)
+ var chair_key := str(view.msaa_3d)
+ if not chair_rendered.has(chair_key):
+  update_progress("Preparing chair…")
+  var chair := preload("res://game/arena_chair.gd").new()
+  chair.setup(true,Vector2i(9,12))
+  view.add_child(chair)
+  for stage in chair.MODELS.size():
+   if stage > 0:chair._show_stage(stage)
+   await frames(2)
+   if cancelled:return
+  chair.free()
+  var pop := preload("res://game/bubble_pop.gd").new()
+  view.add_child(pop)
+  await frames(5)
+  if cancelled:return
+  chair_rendered[chair_key]=true
+ completed_units+=1
  for id in report.effects:
   if cancelled:return
   update_progress("Preparing player effects…")
@@ -98,11 +117,11 @@ func warm_effect(id: String) -> void:
  var adapter: String=Prep.REGISTRY[id][1]
  if adapter.begins_with("scene:"):
   gather(script.scenes,meshes,scenes)
- elif id in ["ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst"]:
+ elif id in ["ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns"]:
   # Shared crystal preparation draws skin, shards and sparkle pipelines.
   await frames(2);report.gpu_samples+=1
   return
- elif id=="petrified":
+ elif id in ["petrified","magma"]:
   # Petrified.prepare_unit renders body, grass, flower and both debris pools.
   await frames(2);report.gpu_samples+=1
   return
@@ -156,7 +175,12 @@ func finish() -> void:
  if is_instance_valid(view):view.queue_free()
  if report.errors.is_empty():
   completed_units=total_units
-  update_progress("Ready · Waiting for players…")
+  update_progress("Finishing preparations…")
+  if is_instance_valid(card):
+   while Time.get_ticks_msec()-card.shown_at < card.MIN_DISPLAY_MS:
+    await get_tree().process_frame
+    if cancelled:return
+  update_progress("Waiting for players…")
  completed.emit(report)
 func fail() -> void:
  update_progress("Loading failed · Return to the lobby and retry.")

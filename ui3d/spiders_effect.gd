@@ -456,3 +456,12 @@ func _process(dt: float) -> void:
 		lod_clock=0;lod_interval=Lod.interval(self,LOD_GROUP,0.0)
 	if lod_elapsed>=lod_interval:
 		lod_elapsed=0;tick(age)
+
+func lock_animation_active() -> bool:
+	if not get_meta("ready", false):
+		return true
+	for web: MultiMesh in webs:
+		# tick() reveals all strands (-1) when this weaver reaches its final anchor.
+		if web.visible_instance_count != -1:
+			return true
+	return false

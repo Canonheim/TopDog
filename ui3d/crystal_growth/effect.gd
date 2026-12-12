@@ -225,3 +225,6 @@ func _exit_tree() -> void:
   if not another:actor.remove_from_group(Lod.LEGENDARY_GROUP);Lod.counts.clear()
  for node in batches:
   if is_instance_valid(node):node.queue_free()
+
+func lock_animation_active() -> bool:
+ return age < DURATION

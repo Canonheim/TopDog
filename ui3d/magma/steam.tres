@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://ui3d/magma/steam.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://palette/house_atlas.png" id="2"]
+[resource]
+shader=ExtResource("1")
+shader_parameter/atlas=ExtResource("2")
+shader_parameter/swatch=Vector2(0.94555664,0.57055664)

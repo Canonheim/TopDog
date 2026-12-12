@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://ui3d/crystal_growth/aura.gdshader" id="1_8oaa0"]
+[ext_resource type="Texture2D" path="res://palette/house_atlas.png" id="2_f4rbw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8oaa0")
+shader_parameter/spectrum = PackedVector2Array(0.7312012, 0.0036621094, 0.72924805, 0.004638672, 0.5241699, 0.0026855469, 0.7644043, 0.0017089844, 0.74780273, 0.0017089844, 0.7302246, 0.0036621094, 0.5241699, 0.0026855469)
+shader_parameter/atlas = ExtResource("2_f4rbw")
+shader_parameter/swatch = Vector2(0.94555664, 0.55493164)

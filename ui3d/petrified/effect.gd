@@ -261,3 +261,6 @@ static func preview(model: Node3D,_camera: Camera3D) -> Node:
 static func attach(actor: Climber,_camera: Camera3D=null,animate:=true) -> Node:
  if not is_instance_valid(actor) or actor.removed or actor.state!=Climber.State.FROZEN:return null
  return attach_owner(actor,animate)
+
+func lock_animation_active() -> bool:
+ return is_processing() or not get_meta("ready", false)

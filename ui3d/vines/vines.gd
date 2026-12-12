@@ -441,3 +441,6 @@ static func outside_arc(start: Vector3,finish: Vector3,center: Vector3,t: float)
 		if axis.length()<.1:axis=Vector3.UP
 		return center+Basis(axis,PI*t)*a.normalized()*lerpf(a.length(),b.length(),t)
 	return center+a.slerp(b,t)
+
+func lock_animation_active() -> bool:
+	return age < DURATION
