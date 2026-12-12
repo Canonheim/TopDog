@@ -29,29 +29,28 @@ says. The numbers carry on from NOTES_1205.md (last: 291).
 
 **State:** NOTED, not started.
 
-## 293. The temple serpent's neck (5.3, 459 m): remove the lump
+## 293. The temple serpent's tail (5.8, 459 m): remove the lump
 
 ![293](shots/293.webp)
 
 > "remove this lump."
 
-**What's going on (read from the code; a frame will confirm it when the fix starts):**
-- **The piece:** at 459 m, by the head's ledge, the tall cream segmented column is the serpent's last vertebra, vertebra 9,
-  "the neck" (`tools/peak/areas/a5.py` lines 512-528). It rides its own ram: since note 256 it rises only 1.2 m, and a slick
-  block 1.8 m deep sits under it (`_shapes.append((box_pts(0, -1.5, 1.9, 1.8), "wet"))`). That block keeps a body lying on
-  the ledge from being crushed under it.
-- **The model:** `serpent_segment_jade_neck`, landed 12-09 in a5's area pass (one mesh, 1.9 x 3.0 x 2.9, y -2.4 .. 0.6
-  about its origin). Its lower part draws that ram. The tan, sack-shaped lump with the small carved face, bulging out beside
-  the cream segments, is most likely the ram drawn as a separate mass, the "neck-post" a5's r4 re-made (shot, never
-  reviewed).
+**What's going on (corrected 12-11 from his second picture, 296: the column stands by the frog's room at the serpent's west
+end, so it is the tail, not the neck):**
+- **The piece:** the serpent's tail, a solid curl of stone on the exit ledge's east end, climbed from the ledge onto
+  vertebra 1 (`tools/peak/areas/a5.py` lines 491-502, `SERPENT_TAIL`, note 249). Its look is `templo_serpent_tail` (landed
+  12-08: carved vertebrae getting smaller to the tip; `a5_dress.py` line 740, `size=(2.3, 5.0, 1.48)`, a skin).
+- **The lump:** the tan, sack-shaped mass with the small carved pug face, standing beside the cream vertebrae and filling the
+  inside of the curl down to the ledge, is part of that model. The solid is the model's held outline, so part of the lump is
+  very likely solid too.
 
 **Plan:**
-1. A maker re-makes `serpent_segment_jade_neck` with no lump. The ram under the neck is drawn as the column's own plain
-   stone, flush with the segments' faces, so the vertebra reads as one clean stack down to its slot. The ram block's solid
-   stays as it is (what is drawn must match what is touched, and the crush guard of note 256 needs it). Gate 8.5, seen at
-   the close frame, the zoom-out and the stick's reach.
-2. Sync it, `--import`, and shoot 5.3's frames with the neck up and down.
-3. Check: a5's sweeps, and `tests/peak_a5_probe --part=serpent` (nothing in the probe changes, but it stays green).
+1. A maker re-makes `templo_serpent_tail` without the lump: only the curl of carved vertebrae, tapering to the tip, standing
+   on its foot. It gets a new held outline, and `SERPENT_TAIL` takes it (the solid gets thinner where the lump was).
+   Gate 8.5, seen at the close frame and the zoom-out.
+2. Check the climb still works with the new outline: the tail's east face stays at least 0.87 m clear of vertebra 1, the
+   reaches in 5.8's moves (up the tail, over its tip, onto vertebra 1) are each under 1.9 m, and nothing floats.
+3. Check: a5's sweeps, lint, `--peak --peakrules`, `tests/peak_a5_probe --part=serpent`, and 5.8's route check.
 
 **State:** NOTED, not started.
 
@@ -80,5 +79,72 @@ says. The numbers carry on from NOTES_1205.md (last: 291).
 3. Check: a5's sweeps (ZFIGHT 0, FLOAT 0), lint, `--peak --peakrules`, `tests/peak_a5_probe --part=serpent`, and 5.8's route
    check. Then a frame of 5.8 at the close frame and the zoom-out.
 4. Mark call 256 settled in `CHANGE_PASS_1205.md`.
+
+**State:** NOTED, not started.
+
+## 295. The serpent's east end (5.8, 460 m): the brick out, slick bellies, the neck back in line
+
+![295](shots/295.webp)
+
+> "remove this brick, and instead have the bottom of these vertebre be non grabbable. the ones one the left should still be
+> fully grabbabale. There will be a little gap but the non grabbable surface would make it really hard to get in anyway so
+> it's fine. Make the final vertebre move in line with the others again."
+
+(In his picture the brick, crossed out, is the dark block under the last vertebra by the head. The purple boxes mark the
+bottoms of the five eastern vertebrae, 5 to 9.)
+
+**What's going on:**
+- **The brick:** this is vertebra 9's ram (note 256, a5.py lines 512-527). The neck rises only 1.2 m on a slick block 1.8 m
+  deep under it (`_shapes.append((box_pts(0, -1.5, 1.9, 1.8), "wet"))`), drawn by its own model, `serpent_segment_jade_neck`
+  (12-09). It was the guard against 12-08's probe crush: a body lying on the head's ledge with a hip out over the slot was
+  crushed as vertebra 9 came down.
+- **The vertebrae:** each is one box, 1.9 x 1.2, all `stone` (grip everywhere: `_shapes = [(box_pts(0, 0, 1.9, 1.2),
+  "stone")]`). They rise and fall 3 m on a 4 s cycle, each half a second behind the one before. Only the neck is different
+  (`NECK_RISE = 1.2`, its start raised 1.8 m).
+- **Non-grabbable:** the course's `wet` kind is the no-grip surface (`peaklib` line 117: `"wet": {"grip": False}`). A
+  mover's shapes can mix kinds, so a vertebra can be stone on top and `wet` underneath.
+
+**Plan:**
+1. **The neck back in line:** vertebra 9 rises 3 m like the rest, from the same 459.6, with no ram block (`NECK_RISE` and the
+   `neck` branch go). Its model goes back to the plain segment (`serpent_segment_jade_c`, following the dealt order).
+   `serpent_segment_jade_neck` is retired, which also drops the brick's drawing.
+2. **Slick bellies on 5 to 9:** each of vertebrae 5, 6, 7, 8 and 9 becomes two shapes: the top 0.9 m `stone` (grip) and a
+   bottom strip 0.3 m deep `wet` (no grip). The strip is the full 1.9 m width, so its underside and the lower 0.3 m of its
+   sides can't be held. Vertebrae 1 to 4 stay all stone. A model touch shows the bellies: the five eastern segments get a
+   darker, polished underside band in the house's no-grip look (dark, polished, damp). That is either a maker re-making
+   `serpent_segment_jade`/`_b`/`_c` as `_belly` variants, or a thin dark skin under each. The maker brief chooses.
+3. **The gap Parker accepts:** with the ram gone, the slot between vertebra 9 and the head's ledge opens again as 9 comes
+   down. Parker: "the non grabbable surface would make it really hard to get in anyway so it's fine." Re-run
+   `tests/peak_a5_probe --part=serpent` and record what it finds there as accepted (not a fail), so the record says why.
+4. **The route:** 5.8's last move becomes the neck in its trough down onto the head's ledge, at the old trough height
+   (the step down from 462.0 changes). Re-check every reach in `moves`.
+5. **Check:** a5's sweeps (ZFIGHT 0, FLOAT 0), lint, `--peak --peakrules`, 5.8's route check, and a frame of 5.8 at the close
+   frame and the zoom-out with the bellies showing.
+6. Note 294 (the rattles) lands in the same change, so the serpent's back is opened once.
+
+**State:** NOTED, not started.
+
+## 296. The frog's room (5.8's west end, 455 m): the rock covers it
+
+![296](shots/296.webp)
+
+> "Also the frog's zone got covered a bit"
+
+**What's going on:**
+- **The room:** the frog's room sits west of the serpent's tail: the frog shrine (`a5_dress.py` line 707,
+  `templo_frog_shrine`, x -368.8 .. -366.0, z -1.25 .. -2.4) and the pug shelves with their little figures (line 717, at
+  -366.75, 456.2, z -2.2).
+- **What covers it:** in his picture a big dark faceted rock mass stands in front of the room's west half, over the shrine and
+  the shelves' left side. That is the rock a5's area pass laid round the temple on 12-09 (about 1,100 rock cards, "the rock's
+  laps ragged, slabs stepped in depth"). One of its masses comes forward of the room's back wall (z -1.25 .. -2.4), so it
+  draws in front of the shrine.
+- **Which piece:** not yet known by name. A frame shot at 5.8's west end will name it (the card or deco nearest the camera
+  over x -371 .. -366, y 454 .. 459).
+
+**Plan:**
+1. Shoot the frog's room (close, zoom and the left look) and name the covering piece.
+2. Cut it back to the room's edge (the room's west wall at x -368.8), or set it behind the room's back wall (z below -2.4),
+   so the shrine, the shelves and the frog show whole. The rock keeps covering the void beyond the room.
+3. Check: a5's sweeps, and the frames again (close, zoom and the four looks), so nothing opens onto the void.
 
 **State:** NOTED, not started.
