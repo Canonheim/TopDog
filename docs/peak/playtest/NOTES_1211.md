@@ -54,3 +54,31 @@ says. The numbers carry on from NOTES_1205.md (last: 291).
 3. Check: a5's sweeps, and `tests/peak_a5_probe --part=serpent` (nothing in the probe changes, but it stays green).
 
 **State:** NOTED, not started.
+
+## 294. The serpent's rattles (5.8, 461 m): remove them
+
+![294](shots/294.webp)
+
+> "just remove these rattlers on the ceiling, they dont need to be there"
+
+**What's going on:**
+- **The rattles:** three dark ringed rattles hang from the roof over vertebrae 2, 5 and 8 (`tools/peak/areas/a5.py` lines
+  530-538: `RATTLE`, `FANGS = [SERP[1], SERP[4], SERP[7]]`). Each is a `wet` solid in the play plane, skinned
+  `templo_fang` (`a5_dress.py` lines 729-731). Under each there is room only while the vertebra below is in its trough. That
+  is 5.8's squeeze ("under one there is room only when the vertebra below is in its trough", a5.py line 488).
+- **Their warning:** E18's shake (a5.py lines 818-820, note 256): each rattle shakes as the vertebra under it rises.
+- **It also settles a call:** the open call **256, the rattles' crush** (riders who slip back off the phantom stair are
+  crushed under rattle 3) goes away with them.
+- **Play changes:** with the rattles gone, the serpent's back has open headroom all the way. 5.8 becomes riding the wave
+  without ducking. Its difficulty (D3) and the 5.8 camera stay as they are unless Parker says otherwise.
+
+**Plan:**
+1. In `a5.py`: drop the three rattle solids, `RATTLE` and `FANGS`, and E18's three `rattle` followers. Rewrite 5.8's header
+   comment (no rattles; note 294).
+2. In `a5_dress.py`: drop the three `templo_fang` skins. Check that nothing else hangs from the roof where they were (the
+   roof keeps its own carving; no bare sockets left in it).
+3. Check: a5's sweeps (ZFIGHT 0, FLOAT 0), lint, `--peak --peakrules`, `tests/peak_a5_probe --part=serpent`, and 5.8's route
+   check. Then a frame of 5.8 at the close frame and the zoom-out.
+4. Mark call 256 settled in `CHANGE_PASS_1205.md`.
+
+**State:** NOTED, not started.
