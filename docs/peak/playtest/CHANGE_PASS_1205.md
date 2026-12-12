@@ -104,6 +104,18 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
     (`tools/sync_kit.py glaciar_serac_bare`; the working-tree copy was reverted 12-11 for the push). Then the summit, then the build.
   - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
     Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
+- **TO DO: Parker's notes 292-301 (12-11, build 0.3.170, `NOTES_1211.md`).** Parker: "add it to the to do list, we will
+  do it when we have the tokens". Folded into each area's pass, so each area is opened once:
+  - **First (Parker: "we gotta fix that soon"):** 297, the altar room's flickering line (5.11; note 259 back). Plus the
+    sweeps' new NEAR check (faces under 3 cm apart), run on every area.
+  - **Engine (the Director):** 299, a hold that respawns waits until no climber is on its spot (dynamite, crumble, brittle,
+    wind rungs); a new `--peakrules` case.
+  - **a5 (one change on the serpent):** 293 the tail's lump; 294 the rattles out (settles call 256); 295 the brick out, slick
+    bellies on vertebrae 5-9, the neck back in line (Parker accepts the gap); 296 the rock covering the frog's room.
+  - **a6:** 298 the cam wheels' bolted sticks, plus 261's audit of every spinner on the mountain; 300 the flap, bigger with
+    its hinge in place (crush rule kept by a stop); 301 6.9's step 3 out, a slope under the rotten steps, and an art pass on
+    the brown slab outside the door (owner by frame).
+  - **a4:** 292, the mushroom button's own model with a red cap.
 - Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
   `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).
