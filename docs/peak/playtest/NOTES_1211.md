@@ -28,3 +28,29 @@ says. The numbers carry on from NOTES_1205.md (last: 291).
 3. Check: a4's sweeps (ZFIGHT 0, FLOAT 0), and a frame of the button up and pressed.
 
 **State:** NOTED, not started.
+
+## 293. The temple serpent's neck (5.3, 459 m): remove the lump
+
+![293](shots/293.webp)
+
+> "remove this lump."
+
+**What's going on (read from the code; a frame will confirm it when the fix starts):**
+- **The piece:** at 459 m, by the head's ledge, the tall cream segmented column is the serpent's last vertebra, vertebra 9,
+  "the neck" (`tools/peak/areas/a5.py` lines 512-528). It rides its own ram: since note 256 it rises only 1.2 m, and a slick
+  block 1.8 m deep sits under it (`_shapes.append((box_pts(0, -1.5, 1.9, 1.8), "wet"))`). That block keeps a body lying on
+  the ledge from being crushed under it.
+- **The model:** `serpent_segment_jade_neck`, landed 12-09 in a5's area pass (one mesh, 1.9 x 3.0 x 2.9, y -2.4 .. 0.6
+  about its origin). Its lower part draws that ram. The tan, sack-shaped lump with the small carved face, bulging out beside
+  the cream segments, is most likely the ram drawn as a separate mass, the "neck-post" a5's r4 re-made (shot, never
+  reviewed).
+
+**Plan:**
+1. A maker re-makes `serpent_segment_jade_neck` with no lump. The ram under the neck is drawn as the column's own plain
+   stone, flush with the segments' faces, so the vertebra reads as one clean stack down to its slot. The ram block's solid
+   stays as it is (what is drawn must match what is touched, and the crush guard of note 256 needs it). Gate 8.5, seen at
+   the close frame, the zoom-out and the stick's reach.
+2. Sync it, `--import`, and shoot 5.3's frames with the neck up and down.
+3. Check: a5's sweeps, and `tests/peak_a5_probe --part=serpent` (nothing in the probe changes, but it stays green).
+
+**State:** NOTED, not started.
