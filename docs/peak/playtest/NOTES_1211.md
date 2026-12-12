@@ -184,3 +184,47 @@ bottoms of the five eastern vertebrae, 5 to 9.)
 4. **Check:** the burst again (no flickering pixels in the box), a5's sweeps, and the look-around frames at 5.10/5.11.
 
 **State:** NOTED, not started. Parker: "we gotta fix that soon", so it goes first when the fixes start.
+
+## 298. 6.4's cam wheels (about 513 m): the bolted-on sticks are still there (note 261 not finished)
+
+![298](shots/298.webp)
+
+> "the weird bolted on sticks were not fixed on the gears"
+
+**What's going on:**
+- **The wheels:** the circled pieces hang off the three stepping bellows' cam wheels, under their stacked-plate bellows
+  (`tools/peak/areas/a6_dress.py` lines 620-626: each a `forja_cam_wheel` on its axle from the wall, under a
+  `forja_bellows_bracket`, joined by the coupling rod and the long rod to the steam wheel).
+- **Note 261 (12-05) and what 12-08 did:** the arms that looked bolted to the wall were spinning, because Godot renamed the
+  wheel node and the turn spun the whole model. The engine fix (5ee79b26) and the re-made `forja_cam_wheel` (COURSE-a6
+  4c09730a) made only the wheel and its crank turn, with round crank fastenings. Now the model has two parts,
+  `forja_cam_wheel` (turns) and `forja_cam_wheel_bearing` (still).
+- **What is still wrong:** a short stick with a bolted end still angles down and out under the wheel, ending on nothing. It
+  is one of:
+  - the bearing's support arm (`forja_cam_wheel_bearing`, still, but drawn as a strut with a bolted foot that reaches no
+    wall);
+  - the bracket's knee (`forja_bellows_bracket`, re-landed 12-08 so the cam and rod clear it), whose lower brace now ends in
+    the air;
+  - or a crank on the wheel that still has a flat bolted end and turns.
+  
+  Either way it reads as a stick bolted onto the gear, not as a fixing.
+- **261's open part:** the audit of every other spinner on the mountain for bolted parts was never done.
+
+**Plan:**
+1. **Name it:** shoot 6.4 at four points of a turn. If the stick moves, it's on the turning node; if it holds still, it's the
+   bearing or the bracket.
+2. **Fix by what it is:**
+   - a support: it runs back into the wall and ends on a wall plate you can see (or the axle comes straight out of the wall
+     and the stick goes);
+   - a crank: a bar with a round boss and a pin, no bolted plate;
+   - an orphan brace: removed.
+   
+   This is a maker job on `forja_cam_wheel` and/or `forja_bellows_bracket`, gate 8.5, judged mid-turn at the close frame and
+   the zoom-out.
+3. **261's audit, this time done:** every `turn`, `spin` and `roll` follower and every spin mover's model on the mountain
+   (a1's winding wheel, a5's gears, a7's bull wheel and drum, a8's wheels and sheaves, the station's wheels, a6's lift and
+   rake wheels). Shoot each mid-turn, and list any part that should be still but turns, or any strut that ends on nothing.
+   Fix each the same way.
+4. **Check:** the 6.4 frames mid-turn, a6's sweeps, and 6.3/6.4 still play the same (nothing solid changes).
+
+**State:** NOTED, not started.
