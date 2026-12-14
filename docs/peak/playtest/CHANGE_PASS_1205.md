@@ -104,7 +104,7 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
     (`tools/sync_kit.py glaciar_serac_bare`; the working-tree copy was reverted 12-11 for the push). Then the summit, then the build.
   - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
     Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
-- **TO DO: Parker's notes 292-301 (12-11, build 0.3.170, `NOTES_1211.md`).** Parker: "add it to the to do list, we will
+- **TO DO: Parker's notes 292-302 (12-11/14, build 0.3.170, `NOTES_1211.md`).** Parker: "add it to the to do list, we will
   do it when we have the tokens". Folded into each area's pass, so each area is opened once:
   - **First (Parker: "we gotta fix that soon"):** 297, the altar room's flickering line (5.11; note 259 back). Plus the
     sweeps' new NEAR check (faces under 3 cm apart), run on every area.
@@ -116,6 +116,8 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
     its hinge in place (crush rule kept by a stop); 301 6.9's step 3 out, a slope under the rotten steps, and an art pass on
     the brown slab outside the door (owner by frame).
   - **a4:** 292, the mushroom button's own model with a red cap.
+  - **Flags (engine + a10), note 302 (12-14):** every pole flies one moving flag, wind box or not (no frozen modelled streamer
+    anywhere), and a10's eight socks get the wind follower with `pivot`.
 - Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
   `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).

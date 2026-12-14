@@ -330,3 +330,35 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    slide, never stick), and the 6.9 frames again (a6's 6.9 and 6.9z are still under 9 from the look-around pass).
 
 **State:** NOTED, not started.
+
+## 302. The flags (12-14, no picture): one moving flag only, never a still one beside it
+
+> "Fix the flags so there is only the windsock that moves instead of one doesnt move and one that does"
+
+**What's going on (every flag and sock on the mountain, read from the built course 12-14):**
+- **Two kinds of flag:**
+  - The kit's `streamer_pole` carries its own modelled streamer (a node named `streamer`), frozen, streaming one way.
+  - Inside a wind box, the game hides that frozen streamer and flies its own (`stages/peak/peak_zones.gd` lines
+    3030-3090, note 270: "ONE STREAMER A POLE"). Outside any wind box nothing is hidden, so the pole keeps its frozen flag.
+  - So the same flag moves on one ledge and is frozen on the next.
+- **Where the frozen ones are:**
+  - **Poles outside a wind box** (frozen flag): a7 (-209.5, 589.9) and (-205.2, 653.5); a9 (-283.4, 786.0), (-280.6, 843.2),
+    (-285.0, 846.0), (-284.3, 867.8), (-293.6, 873.3), (-294.3, 880.1).
+  - **Poles inside a wind box** (the moving one): a7 four, a8 three, a9 one.
+  - **Socks:** a7's two and a8's two move (wind followers, a8's about their eyes with `pivot`). **a10's eight
+    `tormenta_wind_sock`s don't move at all.** They stand in the storm's wind, but no follower turns them, and the engine
+    flies no streamer from a sock (note 270).
+- **So a player sees:** a frozen flag next to a moving one (a7 at 589.9 beside the pole at 578.2; a9 everywhere but 838),
+  and a10's socks frozen in a gale while a8's swing. That is "one doesnt move and one that does".
+
+**Plan:**
+1. **Every pole flies one moving flag, wind box or not.** The engine hides every `streamer_pole`'s frozen `streamer` and
+   flies its own streamer from every pole on the mountain. Outside a wind box it flies in a light still-air drift (hanging
+   mostly slack, a slow lift and fall, a small flutter), so no flag is ever frozen. Inside a box it flies as now. One rule
+   in `_streamers_in`, so no area has to place a wind box just for a flag.
+2. **Every sock moves:** a10's eight socks get the wind follower like a8's (`mode="sock"`, `pivot=(0.45, 1.44)`, flip-aware),
+   so they fill and droop with the storm's gusts. a10 is not started (its area pass waits), so this goes in its pass.
+3. **No pole with two flags:** check in frames that each pole shows exactly one flag (the moving one), at a7, a8, a9 and a10.
+4. **Check:** lint, `--peak`, and frames of a7's and a9's flags, a10's socks in a gust and out of it.
+
+**State:** NOTED, not started (on the to-do with 292-301).
