@@ -321,12 +321,15 @@ func tick(delta: float) -> void:
 	_tick_cross(c)
 	if c.carried:
 		return  # (a pipe has it: nothing else of the water, the wind or a bounce takes it on the way)
-	_tick_ride_through(c)
-	_tick_funnel(c)
-	_tick_water(c, delta)
-	_tick_wind(c)
-	_tick_geysers(c)
-	_tick_bounce(c)
+	# Sample after pipe travel. The following zones change velocity and forces,
+	# but the physics step has not moved the body between them.
+	var com := peak.local_of(c.centre_of_mass())
+	_tick_ride_through(c, com)
+	_tick_funnel(c, com)
+	_tick_water(c, delta, com)
+	_tick_wind(c, com)
+	_tick_geysers(c, com)
+	_tick_bounce(c, com)
 	if not peak.finished:
 		for row in finishes:
 			for i in [0, 1]:
@@ -654,8 +657,7 @@ const THROUGH_V := 8.0
 var _through: Array = []  # [climber body, mover node] pairs that do not collide now
 
 
-func _tick_ride_through(c: Climber) -> void:
-	var com := peak.local_of(c.centre_of_mass())
+func _tick_ride_through(c: Climber, com: Vector2) -> void:
 	var nodes: Array = []
 	for row in rides:
 		var z: Dictionary = row.def
@@ -689,8 +691,7 @@ const FUNNEL_STEER := 9.0  # 1/s: how hard it pulls the body's middle onto the l
 var funnel_exits := 0  # (for the probes)
 
 
-func _tick_funnel(c: Climber) -> void:
-	var com := peak.local_of(c.centre_of_mass())
+func _tick_funnel(c: Climber, com: Vector2) -> void:
 	var steered := false
 	for row in rides:
 		var z: Dictionary = row.def
@@ -824,8 +825,7 @@ const SOUND_GLIDE := 0.15  # a loop's loudness glides this share of the way each
 func _tick_sounds() -> void:
 	var c := peak.player
 	var have := c != null and c.state == Climber.State.LIVE
-	var me := peak.player_at() if have else Vector2.INF
-	var com := peak.local_of(c.centre_of_mass()) if have else Vector2.INF
+	var com := peak.player_at() if have else Vector2.INF
 	for row in sounds:
 		var z: Dictionary = row.def
 		var near_area := bool(peak._area_active.get(row.area, true))
@@ -855,7 +855,7 @@ func _tick_sounds() -> void:
 			"near":
 				if not have or not near_area:
 					continue
-				var d := me.distance_to(at)
+				var d := com.distance_to(at)
 				var r := float(z.get("r", 8.0))
 				if bool(row.armed) and d < r:
 					row.armed = false
@@ -877,7 +877,7 @@ func _tick_sounds() -> void:
 				if n == int(row.n):
 					continue
 				row.n = n
-				if have and near_area and _zone_on(z) and me.distance_to(at) < float(z.get("reach", 30.0)):
+				if have and near_area and _zone_on(z) and com.distance_to(at) < float(z.get("reach", 30.0)):
 					peak.audio.play(str(z.name), at, db, pitch)
 
 
@@ -1174,8 +1174,7 @@ func _frame_void(delta: float, cam: Camera3D) -> void:
 	mat.set_shader_parameter("close", _void_dark)
 
 
-func _tick_water(c: Climber, _delta: float) -> void:
-	var com := peak.local_of(c.centre_of_mass())
+func _tick_water(c: Climber, _delta: float, com: Vector2) -> void:
 	var zone: Dictionary = {}
 	for row in waters:
 		var z: Dictionary = row.def
@@ -1247,8 +1246,7 @@ func _gust_warn(z: Dictionary) -> bool:
 	return cyc > on + off - float(gu.get("warn", 0.8))
 
 
-func _tick_wind(c: Climber) -> void:
-	var com := peak.local_of(c.centre_of_mass())
+func _tick_wind(c: Climber, com: Vector2) -> void:
 	for row in winds:
 		var z: Dictionary = row.def
 		if str(z.get("look", "")) == "flags":
@@ -1310,8 +1308,7 @@ func _geyser_on(z: Dictionary) -> bool:
 	return fposmod(peak.clock + float(z.get("phase", 0.0)), maxf(0.5, float(z.period))) < float(z.on)
 
 
-func _tick_geysers(c: Climber) -> void:
-	var com := peak.local_of(c.centre_of_mass())
+func _tick_geysers(c: Climber, com: Vector2) -> void:
 	for row in geysers:
 		var z: Dictionary = row.def
 		var at := Peak.v2(z.at)
@@ -1401,15 +1398,11 @@ func _set_tired(row: Dictionary, on: bool) -> void:
 	peak.audio.play("mushroom_boing", Peak.v2(z.a).lerp(Peak.v2(z.b), 0.5), -6.0, 0.6 if on else 1.3)
 
 
-func _tick_bounce(c: Climber) -> void:
+func _tick_bounce(c: Climber, com: Vector2) -> void:
 	_tick_tire(c)
 	if _bounce_wait > 0.0:
 		return
-	var com_v := Vector2.ZERO
-	for b: RigidBody3D in c.bodies.values():
-		com_v += Vector2(b.linear_velocity.x, b.linear_velocity.y) * b.mass
-	com_v /= maxf(c.total_mass, 0.001)
-	var com := peak.local_of(c.centre_of_mass())
+	var com_v := Vector2.INF
 	for row in bounces:
 		var z: Dictionary = row.def
 		if bool(row.get("tired", false)):
@@ -1420,6 +1413,8 @@ func _tick_bounce(c: Climber) -> void:
 			continue
 		var along := (b2 - a).normalized()
 		var n := Vector2(-along.y, along.x)
+		if com_v == Vector2.INF:
+			com_v = c.velocity()
 		var vin := -com_v.dot(n)
 		if vin < float(z.get("min_in", 0.6)):
 			continue
@@ -1476,6 +1471,7 @@ func _tick_bounce(c: Climber) -> void:
 
 func _tick_puffs() -> void:
 	var c := peak.player
+	var com := Vector2.INF
 	for row in puffs:
 		var z: Dictionary = row.def
 		if float(row.back) >= 0.0:
@@ -1485,7 +1481,8 @@ func _tick_puffs() -> void:
 		if c == null or c.state != Climber.State.LIVE:
 			continue
 		var at := Peak.v2(z.at)
-		var com := peak.local_of(c.centre_of_mass())
+		if com == Vector2.INF:
+			com = peak.local_of(c.centre_of_mass())
 		if com.distance_to(at) > float(z.r) + 2.5:
 			continue
 		for b: RigidBody3D in c.bodies.values():
@@ -2724,13 +2721,16 @@ static func drip_shape(s: float, stops: PackedFloat32Array, length: float) -> Ar
 
 
 func _frame_drips() -> void:
+	var player_at := Vector2.INF
 	for row in drip_lines:
 		var on: bool = bool(peak._area_active.get(row.area, true)) and peak.player != null
 		var z: Dictionary = row.def
 		var a := Peak.v2(z.a)
 		var b := Peak.v2(z.b)
 		if on:
-			on = Geometry2D.get_closest_point_to_segment(peak.player_at(), a, b).distance_to(peak.player_at()) < 40.0
+			if player_at == Vector2.INF:
+				player_at = peak.player_at()
+			on = Geometry2D.get_closest_point_to_segment(player_at, a, b).distance_to(player_at) < 40.0
 		var length := a.distance_to(b)
 		var gap := maxf(1.0, float(z.gap))
 		var head := fposmod(float(z.speed) * (peak.clock + float(z.get("phase", 0.0))), gap)

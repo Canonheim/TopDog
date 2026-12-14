@@ -52,6 +52,13 @@ static func drain() -> void:
 		if ResourceLoader.load_threaded_get_status(path)!=ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_get(path)
 	pending.clear()
+# Assigning the shader for the first time can stall a rendered frame. Do it
+# during scene setup, before the menu animates. Keep mesh loads threaded.
+static func warm_material() -> void:
+	if material != null or draining or not pending.is_empty(): return
+	material = CelPass.one().duplicate()
+	material.shader = load("res://ui3d/vines/vines.gdshader")
+
 static func prepare_variant(skin: MeshInstance3D,key: String,variant: int) -> bool:
 	var begin := Time.get_ticks_usec()
 	if material==null:

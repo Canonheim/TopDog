@@ -497,6 +497,9 @@ func _grant_practice_dev_xp() -> void:
 
 
 func _open_dev_results() -> void:
+	var notices := find_child("RewardNotices", true, false)
+	if notices != null:
+		notices.clear_xp()
 	_dev_previous_results = game.results.duplicate(true)
 	_dev_results_preview = true
 	if _dev_payout.is_empty():
@@ -1182,7 +1185,7 @@ func follow_lock_effect(visual: Node) -> void:
 	var subject := game.effect_camera_subject
 	if not is_instance_valid(subject) or not is_instance_valid(visual):
 		return
-	if game.practice or game.peak_on or game.roster.size() < 2 or subject.owner_peer != game.me():
+	if game.peak_on or (not game.practice and game.roster.size() < 2) or subject.owner_peer != game.me():
 		return
 	_lock_camera_until_ms = Time.get_ticks_msec() + LOCK_CAMERA_MIN_MS
 	_effect_subject = subject
@@ -1284,21 +1287,21 @@ func _tick_camera(delta: float) -> void:
 	if lucha != null:
 		lucha.mountains_down(delmar, delta)
 	if not follow and delmar:
-		# Del Mar between rounds: the pier's end and the rope where it meets the tower.
+		# Del Mar between rounds: the pier's end and the tower.
 		lo = Vector2(Stage.PIER_END - 7.0, -1.0)
-		hi = Vector2(maxf(Stage.PIER_END + 3.0, game.line - Stage.DECK_Y - 1.0), 4.0)
+		hi = Vector2(maxf(Stage.PIER_END + 3.0, game.tower_peak().x + 1.0), 4.0)
 	elif not follow:
 		for point in [Vector2(-2.0, maxf(0.0, line_y - 3.0)), Vector2(2.0, line_y + 0.8)]:
 			lo = lo.min(point)
 			hi = hi.max(point)
-	if follow and (Net.online or not _camera_shared):
+	if follow and (Net.online or game.practice or not _camera_shared):
 		var spread := hi - lo
 		var distance := maxf(spread.x / 1.6, spread.y)
 		_personal_camera = not _camera_shared or distance > (13.5 if _personal_camera else 18.0)
 		if _personal_camera:
 			var target: Climber = null
 			for candidate: Climber in live:
-				if candidate.owner_peer == game.me() and (_camera_shared or candidate.local_slot == _camera_slot):
+				if candidate != game.partner and candidate.owner_peer == game.me() and (_camera_shared or candidate.local_slot == _camera_slot):
 					target = candidate
 					break
 			# Once locked in, follow the next active player in roster order.
@@ -1332,12 +1335,9 @@ func _tick_camera(delta: float) -> void:
 			hi = hi.max(loot_point + Vector2.ONE)
 			frame_loot = true
 	var bodies_lo := lo.y  # the lowest live climber (before the frame's own points)
-	if follow and delmar and own_lock == null:
-		# DEL MAR'S MATCH VIEW (the Environment Maker's plan): the climbers, the pier's
-		# end and the buoy where the rope meets the sea, so you see where to build.
-		var buoy_x := game.line - Stage.WATER_Y
+	if follow and delmar and not _personal_camera and linger == null:
 		lo = lo.min(Vector2(Stage.PIER_END - 4.0, Stage.WATER_Y - 0.4))
-		hi = hi.max(Vector2(buoy_x + 1.5, Stage.DECK_Y + 2.6))
+		hi = hi.max(Vector2(Stage.PIER_END, Stage.DECK_Y + 2.6))
 	if follow:
 		lo -= Vector2(1.2, 1.15)
 		hi += Vector2(1.2, 1.35)
@@ -1351,10 +1351,10 @@ func _tick_camera(delta: float) -> void:
 		aspect = vs.x / maxf(vs.y, 1.0)
 	var half_h := maxf((hi.y - lo.y) * 0.5, (hi.x - lo.x) * 0.5 / aspect)
 	half_h = maxf(half_h, FOLLOW_HALF_H if follow else 3.2)
-	if delmar:
+	if delmar and not _personal_camera:
 		half_h = maxf(half_h, 4.0) if frame_loot else clampf(half_h, 4.0, 9.5)
 	var dist := half_h / tan(deg_to_rad(_cam_fov * 0.5))
-	if delmar:
+	if delmar and not _personal_camera:
 		# Less sea: up by DELMAR_CAM_LIFT of the frame, never so far a climber's lowest
 		# point leaves the bottom (a fall into the water is still seen going in).
 		var lift := half_h * 2.0 * DELMAR_CAM_LIFT
@@ -1586,6 +1586,7 @@ func _build_ui() -> void:
 	root.add_child(reward_notice)
 	reward_notice.z_index = 100
 	game.xp_achievement.connect(reward_notice.enqueue_xp)
+	game.match_over.connect(reward_notice.clear_xp.unbind(1))
 	game.pinata_director.reward_unlocked.connect(func(reward: Dictionary):
 		reward_notice.enqueue(str(reward.name), int(reward.rarity), str(reward.get("player", ""))))
 	screens.title = _screen_title()

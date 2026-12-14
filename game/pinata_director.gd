@@ -111,8 +111,9 @@ func tower_snapshot() -> Dictionary:
    for collision: CollisionShape3D in body.find_children("*","CollisionShape3D",true,false):
     if collision.shape == null: continue
     # CPU collision-shape samples: no debug mesh construction/GPU readback during play.
+    var xf := collision.global_transform
     for vertex: Vector3 in collision_samples(collision.shape):
-     var world_point: Vector3=collision.global_transform*vertex
+     var world_point: Vector3=xf*vertex
      var point:=Vector2(world_point.x,world_point.y)
      points.append(point)
      left=minf(left,point.x);right=maxf(right,point.x);top=maxf(top,point.y)
@@ -128,6 +129,7 @@ func choose_position(snapshot: Dictionary = {}) -> Vector3:
  if snapshot.is_empty(): snapshot=tower_snapshot()
  var height := 1.995 * Feel.get_k("body_scale")
  var radius: float = Pickup.PICKUP_RADIUS
+ var clearance_squared := pow(1.25*height+radius,2)
  var sphere := SphereShape3D.new()
  sphere.radius = radius+.15
  var query := PhysicsShapeQueryParameters3D.new()
@@ -149,7 +151,7 @@ func choose_position(snapshot: Dictionary = {}) -> Vector3:
    candidate.y = maxf(5.0+radius+.01,float(snapshot.top)+height*rng.randf_range(-.4,1.5))
   var too_close := false
   for point: Vector2 in snapshot.points:
-   if point.distance_squared_to(candidate)<pow(1.25*height+radius,2):
+   if point.distance_squared_to(candidate)<clearance_squared:
     too_close=true
     break
   if too_close: continue
@@ -334,8 +336,9 @@ func tower_snapshot_async() -> Dictionary:
      if not is_instance_valid(climber) or not is_instance_valid(collision):continue
     if collision.shape == null: continue
     # CPU collision-shape samples: no debug mesh construction/GPU readback during play.
+    var xf := collision.global_transform
     for vertex: Vector3 in collision_samples(collision.shape):
-     var world_point: Vector3=collision.global_transform*vertex
+     var world_point: Vector3=xf*vertex
      var point:=Vector2(world_point.x,world_point.y)
      points.append(point)
      left=minf(left,point.x);right=maxf(right,point.x);top=maxf(top,point.y)
@@ -353,6 +356,7 @@ func choose_position_async(snapshot: Dictionary = {}) -> Vector3:
  if snapshot.is_empty(): snapshot=await tower_snapshot_async()
  var height := 1.995 * Feel.get_k("body_scale")
  var radius: float = Pickup.PICKUP_RADIUS
+ var clearance_squared := pow(1.25*height+radius,2)
  var sphere := SphereShape3D.new()
  sphere.radius = radius+.15
  var query := PhysicsShapeQueryParameters3D.new()
@@ -378,7 +382,7 @@ func choose_position_async(snapshot: Dictionary = {}) -> Vector3:
     placement_max_slice_us=maxi(placement_max_slice_us,Time.get_ticks_usec()-slice_start)
     await get_tree().process_frame
     slice_start=Time.get_ticks_usec()
-   if point.distance_squared_to(candidate)<pow(1.25*height+radius,2):
+   if point.distance_squared_to(candidate)<clearance_squared:
     too_close=true
     break
   if too_close: continue

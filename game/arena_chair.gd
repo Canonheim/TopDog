@@ -222,8 +222,10 @@ func pick_up(c: Climber, i: int) -> void:
 	limb = i
 	freeze = false
 	gravity_scale = 0.0
-	collision_layer = Climber.LAYER_PROP
-	collision_mask = Climber.SOLID_MASK
+	# A remote hand is kinematic. Its joint would make the chair a floating
+	# platform. Sweep live hits separately, keeping scenery and tower solid.
+	collision_layer = 0
+	collision_mask = Climber.LAYER_WORLD | Climber.LAYER_FROZEN
 	sleeping = false
 	previous = global_transform
 	carry_velocity = Vector3.ZERO

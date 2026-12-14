@@ -688,6 +688,8 @@ static func burst(id: String, camera: Node3D, big := false) -> Node3D:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	scheduler = weakref(self)
+	if DisplayServer.get_name() != "headless":
+		SCRIPTS.vines.warm_material()
 	for error in validation_errors(): push_error(error)
 	order = REGISTRY.keys()
 	var wardrobe := get_node_or_null("/root/Wardrobe")

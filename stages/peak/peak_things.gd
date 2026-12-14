@@ -84,6 +84,27 @@ var _last_grab := {}  # limb index -> what it held last tick (new grabs: kicks, 
 var _ko_wait := 0.0
 
 
+# Server-created joints outlive their bodies. Keep them while the course sleeps,
+# and release the surviving hinges, rope pins and grip pins with the course.
+var _owned_joints := {}
+
+func _new_joint() -> RID:
+	var joint := PhysicsServer3D.joint_create()
+	_owned_joints[joint] = true
+	return joint
+
+
+func _release_joint(joint: RID) -> void:
+	if _owned_joints.erase(joint):
+		PhysicsServer3D.free_rid(joint)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for joint: RID in _owned_joints:
+			PhysicsServer3D.free_rid(joint)
+
+
 func _init(p: Peak) -> void:
 	peak = p
 
@@ -345,7 +366,7 @@ func _build_body(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	rb.add_child(vis)
 	if def.has("hinge"):
 		var h := Peak.v2(def.hinge)
-		var rid := PhysicsServer3D.joint_create()
+		var rid := _new_joint()
 		var anchor: StaticBody3D = _anchors[a.id]
 		PhysicsServer3D.joint_make_hinge(rid, rb.get_rid(), Transform3D(Basis(), Vector3(h.x - at.x, h.y - at.y, 0)), anchor.get_rid(), Transform3D(Basis(), Vector3(h.x, h.y, 0)))
 		if def.has("limits"):
@@ -674,7 +695,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 			rb.set_meta("peak_swing", [segs[0] if i > 0 else rb, seg_len * 0.5])
 		root.add_child(rb)
 		Climber.sync_server(rb)
-		var j := PhysicsServer3D.joint_create()
+		var j := _new_joint()
 		PhysicsServer3D.joint_make_pin(j, prev.get_rid(), prev_local, rb.get_rid(), Vector3(0, seg_len * 0.5, 0))
 		joints.append(j)
 		prev = rb
@@ -682,7 +703,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		segs.append(rb)
 	var bob: RigidBody3D = null
 	if both:
-		var j := PhysicsServer3D.joint_create()
+		var j := _new_joint()
 		var anchor: StaticBody3D = _anchors[a.id]
 		PhysicsServer3D.joint_make_pin(j, prev.get_rid(), prev_local, anchor.get_rid(), Vector3(end.x, end.y, 0))
 		joints.append(j)
@@ -726,7 +747,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		bob.position = Vector3(bc.x, bc.y, 0)
 		root.add_child(bob)
 		Climber.sync_server(bob)
-		var j := PhysicsServer3D.joint_create()
+		var j := _new_joint()
 		PhysicsServer3D.joint_make_pin(j, prev.get_rid(), prev_local, bob.get_rid(), Vector3(0, h * 0.5, 0))
 		joints.append(j)
 	ropes.append({"id": str(def.id), "segs": segs, "bob": bob, "joints": joints, "area": str(a.id), "kind": kind, "creak": 0.0,
@@ -2293,7 +2314,7 @@ func _grip_arm(root: Node3D, on: CollisionObject3D, pivot: Vector2, ang: float, 
 	rb.global_transform = Transform3D(Basis(Vector3.BACK, ang), Vector3(w.x, w.y, 0.0))
 	Climber.sync_server(rb)
 	Climber.sync_server(on)
-	var hub := PhysicsServer3D.joint_create()
+	var hub := _new_joint()
 	PhysicsServer3D.joint_make_pin(hub, on.get_rid(), on.to_local(Vector3(w.x, w.y, 0.0)), rb.get_rid(), Vector3.ZERO)
 	rb.set_meta("hub_joint", hub)
 	return rb
@@ -2314,7 +2335,7 @@ func _grip_take(rb: RigidBody3D, c: Climber, limb: int, grip: Vector3) -> Dictio
 	var end: RigidBody3D = c.bodies[c.limbs[limb].def.end]
 	var from := rb.to_local(end.global_position)
 	from.z = 0.0
-	var hand := PhysicsServer3D.joint_create()
+	var hand := _new_joint()
 	PhysicsServer3D.joint_make_pin(hand, end.get_rid(), Vector3.ZERO, rb.get_rid(), from)
 	return {"rb": rb, "hand": hand, "at": from, "grip": grip, "end": end, "c": c}
 
@@ -2341,8 +2362,8 @@ func _grip_turn(g: Dictionary, dt: float, lo: float, hi: float) -> float:
 	if at.distance_to(g.grip) > 0.001:
 		# (made again where it has slid to: on Jolt a pin's own point can't be moved once it is made)
 		g.at = at.move_toward(g.grip, GRIP_SLIDE * dt)
-		PhysicsServer3D.free_rid(g.hand)
-		g.hand = PhysicsServer3D.joint_create()
+		_release_joint(g.hand)
+		g.hand = _new_joint()
 		PhysicsServer3D.joint_make_pin(g.hand, (g.end as RigidBody3D).get_rid(), Vector3.ZERO, rb.get_rid(), g.at)
 	# THE HAND KEPT ON ITS PIN: the climber's own pull on a steered hand is several body weights, and against it
 	# the pin gave by a hand's width; what it gives is taken back here, as a speed toward the pin (never a move).
@@ -2367,7 +2388,7 @@ func _grip_drop(g: Dictionary) -> void:
 	if g.is_empty():
 		return
 	if (g.hand as RID).is_valid():
-		PhysicsServer3D.free_rid(g.hand)
+		_release_joint(g.hand)
 	g.clear()
 
 

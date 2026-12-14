@@ -31,7 +31,7 @@ const SteamInputScript := preload("res://core/steam_input.gd")
 
 const STEAM_APP_ID := 480  # Spacewar (Valve's dev app) until Top Your Pals has its own
 const LOBBY_TAG := "topdog"  # must equal lobby_logic.gd GAME_TAG
-const GAME_VERSION := "0.3.170"  # shared release version; never increment for a local rebuild
+const GAME_VERSION := "0.3.171"  # shared release version; never increment for a local rebuild
 const MAX_MACHINES := 20  # Parker 11-10: "raise loby cap to 20"
 const MAX_CLIMBERS := 20
 const CHAT_PRESETS := ["Hello!", "Ready!", "Not ready", "Nice one!", "Oops!", "Get off me!", "Hold on!", "GG"]
@@ -436,7 +436,7 @@ func _on_peer_disconnected(id: int) -> void:
 func _local_players() -> Array:
 	var out: Array = []
 	for s in Players.slots.size():
-		out.append({"name": str(Players.slots[s].name), "random": bool(Players.slots[s].get("random", false)), "tint": Players.slots[s].tint, "slot": s, "appearance": Wardrobe.for_slot(s)})
+		out.append({"state_sync": 1, "name": str(Players.slots[s].name), "random": bool(Players.slots[s].get("random", false)), "tint": Players.slots[s].tint, "slot": s, "appearance": Wardrobe.for_slot(s)})
 	return out
 
 
@@ -478,7 +478,9 @@ func _rpc_hello(version: String, pname: String, players: Array) -> void:
 	var n := clean_text(pname, 32)
 	if n == "":
 		n = "Player"
-	members[id] = {"name": n, "players": cleaned, "ready": false}
+	# Advertised inside the existing player dictionary so an older host can ignore it.
+	var sync: bool = not players.is_empty() and players[0] is Dictionary and players[0].get("state_sync") == 1
+	members[id] = {"name": n, "players": cleaned, "ready": false, "state_sync": sync}
 	_rpc_settings.rpc_id(id, settings)
 	_push_members()
 	_rpc_chat_line.rpc("", "%s joined" % n)

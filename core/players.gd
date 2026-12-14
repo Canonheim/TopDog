@@ -702,7 +702,10 @@ func _action(dev: int, action: String) -> bool:
 		return false
 	if _is_steam_dev(dev):
 		var si = _si()
-		return si != null and si.button(dev, action)
+		if si == null:
+			return false
+		# Steam can switch LT from soft press to full press in one frame.
+		return si.button(dev, action) or (action == "camera_players" and si.button(dev, "zoom"))
 	if fake.has(dev):
 		return fake[dev].get("buttons", {}).get(action, false)
 	var scheme: String = "kbm" if dev == KBM else "pad"

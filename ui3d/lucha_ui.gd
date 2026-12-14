@@ -2417,7 +2417,7 @@ func _tick_hud_occlusion(delta: float) -> void:
 	for c: Climber in climbers:
 		if c.removed or c.state not in [Climber.State.LIVE, Climber.State.PUPPET]:
 			continue
-		var bounds := c.pose_bounds(c.pose())
+		var bounds := c.hud_bounds()
 		var projected := Rect2()
 		var first := true
 		for point in [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end, Vector2(bounds.position.x, bounds.end.y)]:
@@ -2449,6 +2449,7 @@ func _tick_hud_occlusion(delta: float) -> void:
 				meshes.append(group)
 			_occ_groups.append([group, meshes])
 	var any_faded := false
+	var fade_weight := 1.0 - exp(-delta * 18.0)
 	for entry: Array in _occ_groups:
 		var group: Node3D = entry[0]
 		var meshes: Array = entry[1]
@@ -2478,7 +2479,9 @@ func _tick_hud_occlusion(delta: float) -> void:
 					break
 		for mesh: GeometryInstance3D in meshes:
 			var was := mesh.transparency
-			var fade := lerpf(was, 0.85 if covered else 0.0, 1.0 - exp(-delta * 18.0))
+			if not covered and was == 0.0:
+				continue
+			var fade := lerpf(was, 0.85 if covered else 0.0, fade_weight)
 			# Snap the last bit back to exactly 0: any transparency above 0 keeps a mesh in
 			# the alpha pass, off the screen ink (the plate lost its outlines for good once it
 			# had faded once, and its face sorted under its body, Parker 11-09).
