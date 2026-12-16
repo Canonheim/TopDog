@@ -246,7 +246,11 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		var ta := deg_to_rad(float(tdef.a))
 		# Its look: the gear's own tooth model once it has landed (origin the tooth's middle, +y out from the
 		# hub), set on the tooth's place and turned to point out; till then its shape, plain.
-		var tmesh: Node3D = Peak.kit(str(def.tooth_model)) if def.has("tooth_model") else null
+		# (12-16: a tooth's own `model` first, a5's three cog carvings; `tooth_model` may be a list, dealt round the gear)
+		var tmesh: Node3D = Peak.kit(str(tdef.model)) if (tdef as Dictionary).has("model") else null
+		if tmesh == null and def.has("tooth_model"):
+			var deal: Array = def.tooth_model if def.tooth_model is Array else [def.tooth_model]
+			tmesh = Peak.kit(str(deal[teeth.size() % deal.size()]))
 		if tmesh != null:
 			var mid := Vector2.ZERO
 			for p in tdef.pts:

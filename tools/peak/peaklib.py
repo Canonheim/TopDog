@@ -582,7 +582,8 @@ class Area:
         h out of the rim, of `kind`) stand out only over its upper half; each sinks into the disc as it passes
         below the middle, letting go of whatever held it, and comes out again as it rises (the engine's
         "teeth"). model: the disc's model (origin its middle); tooth_model: one tooth's (origin the tooth's middle,
-        +y out from the hub, w across x, h + 0.1 up y), set on every tooth.
+        +y out from the hub, w across x, h + 0.1 up y), set on every tooth; or a list of them, dealt round the gear in
+        turn (12-16). A tooth's own "model" in m["teeth"] comes first.
         home: m/s: after its `reset` it ROLLS back to its start at this pace instead of jumping there (note 213:
         ridable on the way; taken hold of, it sets off again from where it is). See `rolls_home` for any once-mover."""
         m = self.mover(mid, start, [(ngon(0, 0, r, 28), disc_kind)],
@@ -598,7 +599,7 @@ class Area:
             pts = box_pts(math.cos(math.radians(a)) * rc, math.sin(math.radians(a)) * rc, tooth[0], tooth[1] + 0.1, a - 90.0)
             m["teeth"].append({"pts": _pts(ccw(pts)), "kind": kind, "a": _f(a), "h": _f(tooth[1])})
         if tooth_model:
-            m["tooth_model"] = tooth_model
+            m["tooth_model"] = list(tooth_model) if isinstance(tooth_model, (list, tuple)) else tooth_model
         assert kind in KINDS and disc_kind in KINDS
         return m
 
