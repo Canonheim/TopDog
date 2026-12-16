@@ -22,6 +22,7 @@ from peaklib import Area, box_pts, ngon, fling_speed, G
 import a9_dress  # the glacier's scenery (the modelling run's): decos only
 
 A = Area("a9", "glacier")
+O = a9_dress.outline  # the big masses' outlines: the solids here and the kit's models are cut to the same points
 ICE = "blackice"      # the glacier's body: blue-black, slick
 BLUE = "#9FDDF2"      # the pale blue of ice you can hold for 2 s
 
@@ -61,29 +62,26 @@ def climber(x, y, pose, flip=False, rot=0.0, grips=True, card=False):
 POOL_X = (-331.0, -303.0)
 POOL_BED, POOL_S = 781.4, 784.0     # the pool's bed and its surface (st.py FALLS_HEAD)
 FLOOR = 786.0                       # the tunnel's floor, the bridge's boards and its west landing
-A.solid([(POOL_X[0], 780), (POOL_X[1], 780), (POOL_X[1], POOL_BED), (POOL_X[0], POOL_BED)], ICE)  # the pool's bed
-A.solid([(-297, 780), (-289, 780), (-289, 785.4), (-297, 785.4)], ICE)  # the tunnel's bed (east of x -289 the
+A.solid([(POOL_X[0], 780), (POOL_X[1], 780), (POOL_X[1], POOL_BED), (POOL_X[0], POOL_BED)], ICE, skin="glaciar_bed_mass")  # the pool's bed
+A.solid([(-297, 780), (-289, 780), (-289, 785.4), (-297, 785.4)], ICE, skin="glaciar_bed_mass")  # the tunnel's bed (east of x -289 the
 # cableway's face, a8's tele_face_d, is the rock under the floor: the old bed's model lay over it)
-A.solid([(-341, 780), (-331, 780), (-331, 886), (-341, 886)], ICE, skin="glaciar_west_wall")  # the west wall (rock under ice)
-A.ledge(-297.0, -282.0, FLOOR, "snow", t=0.6)  # the tunnel's floor: firm snow (on the face's top, 785.4)
+A.solid(O("west"), ICE, skin="glaciar_west_mass")  # the west wall (rock under ice)
+A.ledge(-297.0, -282.0, FLOOR, "snow", t=0.6, skin="glaciar_bed_mass")  # the tunnel's floor: firm snow (on the face's top, 785.4)
 
 # The skin of the lower tongue and THE LIP (the slide's last ramp: 52 then 34 degrees).
 LIP_TIP = (-271.5, 791.4)
-A.solid([(-284.5, 790.8), (-271.5, 790.9), LIP_TIP, (-276.5, 794.8), (-280.5, 800.0), (-281.0, 829.9),
-         (-284.5, 829.9)], ICE, skin="glaciar_tongue_low")
+A.solid(O("tongue"), ICE, skin="glaciar_cave_mass")
 
 # The cave's floor slab (the passage runs under it) and its snow.
-A.solid([(-305.5, 790.8), (-284.5, 790.8), (-284.5, 803.4), (-305.5, 803.4)], ICE, skin="glaciar_cave_slab")
-A.ledge(-305.5, -284.5, 804.0, "snow", t=0.6, skin="glaciar_floor_cave")
+A.solid(O("cave"), ICE, skin="glaciar_cave_mass")
+A.ledge(-305.5, -284.5, 804.0, "snow", t=0.6, skin="glaciar_cave_mass")
 # The roof of the lower crevasse = the cave's balcony.
-A.solid([(-331, 809.5), (-303, 809.5), (-303, 811.4), (-331, 811.4)], ICE, skin="glaciar_crack_roof")
-A.solid([(-305.5, 808.5), (-303, 808.5), (-303, 811.4), (-305.5, 811.4)], ICE, skin="glaciar_crack_roof")  # the door's lintel (one piece with the roof)
-A.ledge(-331.0, -303.0, 812.0, "snow", t=0.6, skin="glaciar_balcony_snow")
+A.solid(O("roof"), ICE, skin="glaciar_roof_mass")  # (with the door's lintel, x -305.5 .. -303)
+A.ledge(-331.0, -303.0, 812.0, "snow", t=0.6, skin="glaciar_roof_mass")
 
 # The upper level's floor pieces (their undersides are the balcony's roof, y 817).
-A.solid([(-327.5, 817), (-322.8, 817), (-322.8, 831.5), (-327.5, 831.5)], ICE, skin="glaciar_serac_block")  # under R4
-A.ledge(-327.5, -322.8, 832.0, "snow", t=0.5, skin="glaciar_brink_snow")  # R4 (the serac stands on its east end)
-A.solid([(-322.8, 817), (-321.4, 817), (-321.4, 824.5), (-322.8, 825.5)], ICE, skin="glaciar_pit_funnel")  # the pit's west funnel
+A.solid(O("brink"), ICE, skin="glaciar_brink_mass")  # under R4, with the pit's west funnel
+A.ledge(-327.5, -322.8, 832.0, "snow", t=0.5, skin="glaciar_brink_mass")  # R4 (the serac stands on its east end)
 # The toboggan's mass: pit funnel, T's block, the ramp and the bowl (see 9.6).
 # The ramp's profile (see 9.6): from T's east edge, each bend 10 degrees so a sliding body
 # keeps its speed. (angle below the horizontal, length along the face)
@@ -91,25 +89,21 @@ RAMP = [(-310.46, 834.15)]
 for _ang, _len in ((82, 5.93), (72, 0.9), (62, 0.9), (52, 0.9), (42, 0.9), (32, 0.8), (22, 0.8), (12, 0.8), (2, 0.7), (-10, 0.6)):
     RAMP.append((RAMP[-1][0] + math.cos(math.radians(_ang)) * _len, RAMP[-1][1] - math.sin(math.radians(_ang)) * _len))
 BOWL_END = RAMP[-1]  # (-304.22, 824.50): the crack's west edge
-A.solid([(-318.8, 817), (BOWL_END[0], 817)] + RAMP[::-1] + [(-312.96, 834.15), (-312.96, 828.5), (-318.8, 824.5)], ICE, skin="glaciar_tobogan")
-A.ledge(-312.96, -310.46, 834.5, "snow", t=0.4, skin="glaciar_pillar_snow")  # T: the serac's landing, the toboggan's top
+A.solid(O("tobogan"), ICE, skin="glaciar_tobogan_mass")
+A.ledge(-312.96, -310.46, 834.5, "snow", t=0.4, skin="glaciar_tobogan_mass")  # T: the serac's landing, the toboggan's top
 
 # The roof over the upper level, and everything above it up to the chute and the ridge's rock.
 NOSE = (-278.8, 850.5)  # L: the avalanche chute's mouth, its lower lip
 CH_A, CH_B = (-288.0, 861.46), (-296.0, 866.46)  # the chute: 50 degrees, then 32, then 62
 CH_TOP = (-302.5, 878.7)  # where the chute meets the ridge's rock
-A.solid([(-331, 842), (-311, 842), (-300, 834.7), (-285.5, 834.7), (-285.5, 850.0), (-278.8, 850.2), NOSE,
-         CH_A, CH_B, CH_TOP, (-302.5, 884.6), (-331, 884.6)], ICE, skin="glaciar_upper_mass")
-# The skin above the window: the brow B1 and the face of 9.7.
-A.solid([(-285.5, 834.7), (-281.0, 834.7), (-279.5, 834.5), (-279.5, 834.75), (-282.5, 836.8), (-282.5, 845.7),
-         (-285.5, 845.7)], ICE, skin="glaciar_brow")
+A.solid(O("upper"), ICE, skin="glaciar_upper_body")  # (with the brow B1 over the window, the face of 9.7 and R7's niche)
 
 # The exit: the storm ridge's foot. Rock, top y 886, x -312 .. -302.
 # (The porch, the ledge x -312 .. -302 at 886, and the ridge's rock behind it are a10.py's since 11-29: their skins are
 # a10_dress's decos, and built here the build drew them as well, under the skins: SEAM.)
 # Verglas on its nose: a lump of black ice, 33 degrees, that sheds a short landing.
 A.solid([(-302.9, 886.0), (-302.9, 886.75), (-301.75, 886.0), (-301.75, 884.6), (-302.0, 884.6), (-302.0, 886.0)], ICE,
-        skin="glaciar_verglas_nose")
+        skin="glaciar_glaze_nose")
 
 # THE TOWER: the glacier's top, a mushroom of ice. Stem on the east, the cornice curling
 # west over the rimaye. Its top slopes east at 33.7 degrees (nothing rests on it). Its tip
@@ -117,12 +111,10 @@ A.solid([(-302.9, 886.0), (-302.9, 886.75), (-301.75, 886.0), (-301.75, 884.6), 
 # pillar whose point is at (-296.2, 885.2)).
 TIP = (-295.7, 881.0)
 ROOF_Y = 871.8
-A.solid([(-280, 859.2), (-280, 870.53), TIP, (-295.9, 880.7), (-295.9, 877.3), (-293.2, 877.3), (-293.2, 873.0),
-         (-295.9, 873.0), (-295.9, ROOF_Y), (-283.5, ROOF_Y), (-283.5, 867.5), (-286.5, 867.5), (-286.5, 866.95)], ICE,
-        skin="glaciar_tower")
-A.ledge(-286.5, -283.5, 867.8, "snow", t=0.4, skin="glaciar_niche_snow")  # R8: the niche in the stem
-A.ledge(-295.9, -293.2, 873.3, "snow", t=0.4, skin="glaciar_niche_snow_short")  # R9: the niche under the tip
-A.ledge(-285.5, -282.5, 846.0, "snow", t=0.4, skin="glaciar_niche_snow")  # R7: the niche under the chute's mouth
+A.solid(O("tower"), ICE, skin="glaciar_tower_mass")
+A.ledge(-286.5, -283.5, 867.8, "snow", t=0.4, skin="glaciar_tower_mass")  # R8: the niche in the stem
+A.ledge(-295.9, -293.2, 873.3, "snow", t=0.4, skin="glaciar_tower_mass")  # R9: the niche under the tip
+A.ledge(-285.5, -282.5, 846.0, "snow", t=0.4, skin="glaciar_upper_body")  # R7: the niche under the chute's mouth
 
 # ================================================================ 9.0 La Pasarela Helada, and the meltwater pool
 # (Note 147, Parker 11-14: "a new challenge at the entrance to the glacier that is getting over the top of the falls.
@@ -155,7 +147,7 @@ for _i, _g in enumerate(BLOCK_GAPS):
              # over the lip: at 26.4 m its middle is 0.8 m past it; it tips into the falls and melts 7 m down
              "loose": round(_road - 0.6, 3), "mass": 40.0, "push": 0.9, "tip": 1.2, "melt": POOL_S - 7.0,
              "emerge": {"depth": -3.4, "over": 2.0}},   # (out of the meltwater cave in the far wall)
-            model="ice_block", model_scale=BLOCK / 2.0)
+            model="glaciar_floe")
     _t += _g
 
 # LA PASARELA HELADA (9.0). The remains of an old footbridge over the falls' head, iced by their spray, from the
@@ -171,8 +163,9 @@ PASARELA = [(-298.2, -297.0, "ice", 0.0, 0.0),        # B1, off the tunnel's flo
             (-303.8, -302.6, "ice", 0.0, 0.0),        # B4, over the lip (after the 1.7 m gap over the falls)
             (-304.6, -303.8, ICE, 0.18, 0.0)]         # B5, glazed, its west end sagged into the last gap
 for _xw, _xe, _k, _dw, _de in PASARELA:
-    A.solid([(_xw, FLOOR - 0.3 - _dw), (_xe, FLOOR - 0.3 - _de), (_xe, FLOOR - _de), (_xw, FLOOR - _dw)], _k)
-A.ledge(LANDING[0], LANDING[1], FLOOR, "snow", t=0.5)  # the west landing (its underside 1 m over a block's top)
+    A.solid([(_xw, FLOOR - 0.3 - _dw), (_xe, FLOOR - 0.3 - _de), (_xe, FLOOR - _de), (_xw, FLOOR - _dw)], _k,
+            skin="glaciar_board_pale" if _k == "ice" else "glaciar_board_black")
+A.ledge(LANDING[0], LANDING[1], FLOOR, "snow", t=0.5, skin="glaciar_landing")  # the west landing (its underside 1 m over a block's top)
 A.challenge("9.0", "La Pasarela Helada", (-295.4, FLOOR), 3, "X",
             moves=[["reach", [-296.95, FLOOR], [-298.15, FLOOR]],     # onto B1
                    ["reach", [-298.15, FLOOR], [-299.85, FLOOR]],     # over the first gap and the glazed B2, to B3
@@ -197,10 +190,10 @@ for i, k in enumerate(K91):
     y = P1A[1] + (P1B[1] - P1A[1]) * f + zig * 0.88
     H91.append((x, y))
     if k == "rock":
-        A.hold(x, y, r=0.24, kind="rock", skin="glaciar_stone")
+        A.hold(x, y, r=0.24, kind="rock", skin="glaciar_knob_stone")
     else:
-        A.box(x, y, 0.66, 0.34, "ice", rot=(18 if i % 2 else -14), skin="glaciar_knuckle")
-A.ledge(-331.0, -327.5, 798.5, "snow", t=0.6, skin="glaciar_corner_snow")  # R1
+        A.box(x, y, 0.66, 0.34, "ice", rot=(18 if i % 2 else -14), skin="glaciar_knob_long")
+A.solid(O("corner"), "snow", skin="glaciar_corner_ledge")  # R1
 m91 = [["reach", list(H91[i]), list(H91[i + 1])] for i in range(len(H91) - 1)]
 m91.append(["reach", list(H91[-1]), [-327.5, 798.5]])
 A.challenge("9.1", "Hielo Azul", (-306.6, 786.0), 3, "B", moves=m91)
@@ -210,13 +203,14 @@ A.challenge("9.1", "Hielo Azul", (-306.6, 786.0), 3, "B", moves=m91)
 # the rock tooth in the middle is the one breath. Small ones fall between them on timers
 # (they tick first), down onto the line of 9.1 and the floor.
 SH_Y = 802.6
-A.solid([(-331, SH_Y), (-319, SH_Y), (-319, 803.5), (-331, 803.5)], ICE, skin="glaciar_shelf")
-A.ledge(-331.0, -319.0, 804.0, "snow", t=0.5, skin="glaciar_shelf_snow")  # R2
+A.solid(O("shelf"), ICE, skin="glaciar_shelf_mass")
+A.ledge(-331.0, -319.0, 804.0, "snow", t=0.5, skin="glaciar_shelf_mass")  # R2
 ICI = [(-326.9, 800.0), (-325.5, 800.2), (-324.1, 800.0), None, (-321.3, 800.8), (-320.0, 801.5)]
 for it, stem in zip([i for i in ICI if i], a9_dress.ICI_STEM):  # (the ringed ones: each its own, a9_dress item 5)
-    A.solid([(it[0] - 0.3, SH_Y + 0.05), (it[0] + 0.3, SH_Y + 0.05), (it[0], it[1])], "icicle", skin=stem)
-A.solid([(-323.0, SH_Y + 0.05), (-322.4, SH_Y + 0.05), (-322.7, 800.3)], "rock", skin="glaciar_stone_tooth")  # the rock tooth
-A.hold(-318.85, 803.1, r=0.22, kind="rock", skin="glaciar_stone")  # on the shelf's nose
+    A.solid([(it[0] - 0.3, SH_Y + 0.05), (it[0] + 0.3, SH_Y + 0.05), (it[0], it[1])], "icicle", skin=stem,
+            hold={"type": "crumble", "t": 1.5, "respawn": 9.0, "grow": 2.5, "collar": [it[0], SH_Y + 0.05]})  # (a new one grows from the collar: never-built 9.2)
+A.solid([(-323.0, SH_Y + 0.05), (-322.4, SH_Y + 0.05), (-322.7, 800.3)], "rock", skin="glaciar_fang_stone")  # the rock tooth
+A.hold(-318.85, 803.1, r=0.22, kind="rock", skin="glaciar_knob_stone")  # on the shelf's nose
 G92 = [(-326.9, 800.4), (-325.5, 800.6), (-324.1, 800.4), (-322.7, 800.7), (-321.3, 801.2), (-320.0, 801.9),
        (-318.85, 803.1), (-319.05, 804.0)]
 for sx, ph in ((-326.2, 0.0), (-324.8, 1.6), (-322.0, 3.1), (-320.65, 0.8)):
@@ -238,13 +232,14 @@ def bridge(x0, n=3, w=1.1, gap=0.04, sag=0.15):
         a = x0 + i * (w + gap)
         dy = -sag if i == n // 2 else 0.0
         A.solid([(a, 803.55 + dy), (a + w - 0.04, 803.55 + dy), (a + w - 0.04, 804.0 + dy), (a, 804.0 + dy)], "snowbridge",
-                skin="glaciar_snow_bridge")  # (each piece wears its own skin: it goes and comes back with it)
+                skin="glaciar_bridge_bit",  # (its own def, as the kind's, with snow sifting off the one you take: never-built 9.1, 9.3)
+                hold={"type": "crumble", "t": 1.0, "respawn": 10.0, "take": {"burst": "snow", "scale": 0.6, "every": 0.35}})  # (each piece wears its own skin: it goes and comes back with it)
         out.append((a + (w - 0.04) * 0.5, 804.0 + dy))
     return out
 S93 = bridge(-317.78)
-A.solid([(-314.5, 804.0), (-314.35, 803.2), (-313.75, 802.9), (-313.3, 803.3), (-313.3, 804.0)], "rock", skin="glaciar_wedged_stone_a")
+A.solid([(-314.5, 804.0), (-314.35, 803.2), (-313.75, 802.9), (-313.3, 803.3), (-313.3, 804.0)], "rock", skin="glaciar_wedged_a")
 S93 += [(-313.9, 804.0)] + bridge(-313.28)
-A.solid([(-310.0, 804.0), (-310.0, 803.3), (-309.5, 802.8), (-308.9, 803.1), (-308.8, 804.0)], "rock", skin="glaciar_wedged_stone_b")
+A.solid([(-310.0, 804.0), (-310.0, 803.3), (-309.5, 802.8), (-308.9, 803.1), (-308.8, 804.0)], "rock", skin="glaciar_wedged_b")
 S93 += [(-309.4, 804.0)] + bridge(-308.78) + [(-305.2, 804.0)]
 A.spawner("icicle", (-324.5, 809.2), period=10.0, phase=2.0, r=0.3, life=6.0, warn=1.2, mass=12.0)  # over R2
 A.challenge("9.3", "Puente de Nieve", (-320.4, 804.0), 3, "B",
@@ -262,13 +257,13 @@ A.challenge("9.3", "Puente de Nieve", (-320.4, 804.0), 3, "B",
 climber(-302.4, 806.9, "hang")
 climber(-302.4, 809.8, "cling", flip=True)
 climber(-329.9, 814.4, "hang")
-A.box(-328.7, 816.9, 0.6, 0.34, "ice", rot=10, skin="glaciar_knuckle_short")
-A.box(-329.9, 818.2, 0.6, 0.34, "ice", rot=-12, skin="glaciar_knuckle_short")
+A.box(-328.7, 816.9, 0.6, 0.34, "ice", rot=10, skin="glaciar_knob_long")
+A.box(-329.9, 818.2, 0.6, 0.34, "ice", rot=-12, skin="glaciar_knob_long")
 climber(-328.7, 820.2, "cling")
-A.box(-329.9, 822.6, 0.6, 0.34, "ice", rot=12, skin="glaciar_knuckle_short")
-A.hold(-328.8, 823.9, r=0.23, kind="rock", skin="glaciar_stone")
+A.box(-329.9, 822.6, 0.6, 0.34, "ice", rot=12, skin="glaciar_knob_long")
+A.hold(-328.8, 823.9, r=0.23, kind="rock", skin="glaciar_knob_stone")
 climber(-329.9, 826.0, "fall", flip=True)
-A.box(-328.8, 828.4, 0.6, 0.34, "ice", rot=-10, skin="glaciar_knuckle_short")
+A.box(-328.8, 828.4, 0.6, 0.34, "ice", rot=-10, skin="glaciar_knob_long")
 climber(-328.2, 830.6, "reach")  # the saddest: mitten at (-328.2, 831.8), the lip at y 832
 C94 = [(-302.4, 806.05), (-302.4, 806.9), (-302.4, 808.1), (-302.4, 808.95), (-302.4, 809.8), (-302.4, 811.0), (-303.0, 812.0)]
 D94 = [(-329.9, 813.55), (-329.9, 814.4), (-329.9, 815.6), (-328.7, 816.9), (-329.9, 818.2), (-328.7, 819.35),
@@ -304,8 +299,10 @@ A.mover("serac", PIV,
         # 3 s after.)
         # (a9_dress item 8: the bare tower shows while the next one grows, the stump while it is gone)
         {"type": "tip", "angle": -75.0, "time": 5.0, "trigger": "grab", "reset": 12.0,
-         "shatter": -108.0, "regrow_wait": 3.0, "grow": 3.0, "bare": "glaciar_serac_bare", "stump": "glaciar_serac_stump"},
-        model="serac")
+         "shatter": -108.0, "regrow_wait": 3.0, "grow": 3.0, "bare": "glaciar_serac_rise", "stump": "glaciar_stump",
+         # (a9.5's never-built rows: the foot cracks white as it tips; the bent layers creep as the next one grows)
+         "crack": "glaciar_serac_crack", "crack_at": [-1.80, -1.0, 1.2, 2.5], "creep": [0.015, 0.03, 0.045, 0.06]},
+        model="glaciar_serac_tower")
 A.challenge("9.5", "El Serac", (-326.4, 832.0), 4, "B",
             moves=[["fling", [-315.56, 833.94], [-312.2, 834.5], "F1"]])
 A.cam((-327.6, 829, -310, 842), half_h=9.5, bias=(3.0, -4.0))
@@ -335,12 +332,12 @@ A.cam((-327.6, 829, -310, 842), half_h=9.5, bias=(3.0, -4.0))
 # The draught also gives a good slide about 1.5 m/s more.
 _fx, _fy = BOWL_END[0] + 1.1, BOWL_END[1] - 0.25
 LIP = (_fx + 1.8 * math.cos(math.radians(32)), _fy + 1.8 * math.sin(math.radians(32)))
-A.solid([(_fx, _fy), LIP, (LIP[0], LIP[1] - 0.8), (_fx + 0.5, _fy - 1.55), (_fx, _fy - 1.55)], ICE, skin="glaciar_kicker")  # the flake
+A.solid([(_fx, _fy), LIP, (LIP[0], LIP[1] - 0.8), (_fx + 0.5, _fy - 1.55), (_fx, _fy - 1.55)], ICE, skin="glaciar_flake")  # the flake
 # The draught stops 0.3 m short of the crack (the engine's zones reach 0.4 m past their
 # rect): it must push a stalled body INTO the crack, never across it onto the flake.
 A.wind((-307.2, BOWL_END[1] - 0.4, BOWL_END[0] - 0.7, BOWL_END[1] + 2.9), (3.6, 0.0))
 A.rope("rope96", (-286.59, 829.35), 16.0, kind="rope")
-A.ledge(-286.6, -281.0, 830.2, "snow", t=0.8, skin="glaciar_window_sill")  # R6: the rope's ledge and the window's floor
+A.ledge(-286.6, -281.0, 830.2, "snow", t=0.8, skin="glaciar_sill_mass")  # R6: the rope's ledge and the window's floor
 A.challenge("9.6", "Tobogán Helado", (-311.6, 834.5), 4, "B",
             moves=[["fling", list(LIP), [-286.59, 822.9], "F3"], ["reach", [-286.59, 829.3], [-286.5, 830.2]]])
 A.cam((-313.5, 816, -284.5, 836), half_h=13.0, bias=(5.0, -6.0))
@@ -349,13 +346,13 @@ A.cam((-313.5, 816, -284.5, 836), half_h=13.0, bias=(5.0, -6.0))
 # Out of the window (floor y 830.2) and up the tongue's face to R7 under the chute's
 # mouth. Ice all the way (2 s a hold), one rock nub. The wind takes it from the west for
 # 2.2 s (it peels you off the face), then from the east (it pins you), on a 6 s clock.
-A.solid([(-280.9, 834.68), (-280.3, 834.6), (-280.6, 831.6)], "ice", skin="glaciar_tusk")  # the fang under the brow
+A.solid([(-280.9, 834.68), (-280.3, 834.6), (-280.6, 831.6)], "ice", skin="glaciar_fang_tusk")  # the fang under the brow
 H97 = [(-280.6, 832.0), (-280.6, 833.4), (-279.9, 835.1), (-281.2, 835.99), (-282.2, 836.67), (-282.25, 837.8),
        (-282.25, 839.3), (-282.25, 840.8), (-282.25, 842.3), (-282.25, 843.8), (-282.25, 845.2)]
 for i, (x, y) in enumerate(H97[5:]):
-    A.hold(x, y, r=0.24, kind=("rock" if i == 2 else "ice"), skin=("glaciar_stone" if i == 2 else "glaciar_nub"))
+    A.hold(x, y, r=0.24, kind=("rock" if i == 2 else "ice"), skin=("glaciar_knob_stone" if i == 2 else "glaciar_knob_side"))
 for x, y in H97[2:5]:  # three plates of ice lying on the brow's 34 degree top
-    A.patch((x + 0.3, y - 0.205 - 0.08), (x - 0.3, y + 0.205 - 0.08), "ice", t=0.2, skin="glaciar_plate")
+    A.patch((x + 0.3, y - 0.205 - 0.08), (x - 0.3, y + 0.205 - 0.08), "ice", t=0.2, skin="glaciar_rime")
 A.wind((-285, 834.6, -275, 845.8), (4.5, 0.4), gust={"on": 2.2, "off": 3.8, "phase": 0.0, "warn": 0.8})
 A.wind((-285, 834.6, -275, 845.8), (-4.5, 0.0), gust={"on": 2.2, "off": 3.8, "phase": 3.0, "warn": 0.8})
 A.challenge("9.7", "Ventisca", (-283.0, 830.2), 4, "X",
@@ -381,9 +378,9 @@ def P(s, n=0.0):
 def island(s0):
     # (both solids wear one skin: the long stone and its glaze, one piece for each island)
     A.solid([P(s0 + 3.4, -0.1), P(s0, -0.1), P(s0, 0.55), P(s0 - 0.6, 0.68), P(s0 - 0.6, 0.9), P(s0, 0.9)], "rock",
-            skin="glaciar_long_stone")
+            skin="glaciar_chute_stone")
     A.solid([P(s0 + 3.7, 0.0), P(s0 + 3.7, 0.12), P(s0 + 0.02, 1.04), P(s0 - 0.78, 1.04), P(s0 - 0.78, 0.64),
-             P(s0 - 0.6, 0.64), P(s0 - 0.6, 0.88), P(s0, 0.88)], ICE, skin="glaciar_long_stone")
+             P(s0 - 0.6, 0.64), P(s0 - 0.6, 0.88), P(s0, 0.88)], ICE, skin="glaciar_chute_stone")
 
 
 
@@ -398,7 +395,7 @@ def GZ(s0, s):
 
 island(3.6)
 island(8.4)
-A.solid([(-282.35, 850.1), (-281.85, 850.12), (-282.1, 847.7)], "ice", skin="glaciar_tusk_short")  # the fang under the nose
+A.solid([(-282.35, 850.1), (-281.85, 850.12), (-282.1, 847.7)], "ice", skin="glaciar_fang_tusk")  # the fang under the nose
 H98 = [(-282.1, 848.0), (-282.1, 849.4), (-280.7, 849.85), (-279.6, 849.95), (-278.62, 850.42),
        P(1.3, 0.1), P(2.5, 0.1), P(3.55, 0.35),
        P(4.4, GZ(3.6, 4.4)), P(5.8, GZ(3.6, 5.8)), P(7.2, GZ(3.6, 7.2)), P(8.35, 0.35),
@@ -407,14 +404,14 @@ H98 = [(-282.1, 848.0), (-282.1, 849.4), (-280.7, 849.85), (-279.6, 849.95), (-2
 for i, (x, y) in enumerate(H98):
     if i in (0, 1, 7, 11) or i >= 5:
         continue  # the fang, the islands' lee faces, the flat patches (below), the rope
-    A.hold(x, y, r=0.22, kind="ice", skin="glaciar_nub")
+    A.hold(x, y, r=0.22, kind="ice", skin="glaciar_knob_roof" if i < 4 else "glaciar_knob_side")
 for s0, ss in ((None, (1.3, 2.5)), (3.6, (4.4, 5.8, 7.2)), (8.4, (9.2, 10.6, 12.0))):
     for sv in ss:
-        A.patch(P(sv - 0.36, GZ(s0, sv - 0.36)), P(sv + 0.36, GZ(s0, sv + 0.36)), "ice", t=0.22, skin="glaciar_plate")
+        A.patch(P(sv - 0.36, GZ(s0, sv - 0.36)), P(sv + 0.36, GZ(s0, sv + 0.36)), "ice", t=0.22, skin="glaciar_rime")
 # The way out of the chute: a dead man's rope, frozen to a rock horn at the stem's corner,
 # its frayed end 1.7 m over the chute's floor (slabs and bodies pass under it). It is also
 # the glacier's ONE last chance: whatever comes down the rimaye passes beneath its end.
-A.hold(-286.62, 867.0, r=0.2, kind="rock", skin="glaciar_stone")
+A.hold(-286.62, 867.0, r=0.2, kind="rock", skin="glaciar_knob_stone")
 A.rope("rope98", (-286.62, 866.9), 5.4, kind="rope")
 A.spawner("slab", (-301.2, 880.4), period=5.5, vel=(1.2, -2.2), phase=0.0, r=0.5, life=9.0, warn=1.3, mass=30.0)
 # THE KICKER (note 91, Parker 11-13: "They should get kicked out where I indicated"): a lip of
@@ -436,11 +433,11 @@ A.cam((-290, 845, -276, 870), half_h=10.0, bias=(2.0, -3.0))
 # The cornice's underside: 9.4 m of roof at y 871.8, from the niche R8 west to its lip,
 # on holds 1.6 to 1.85 m apart that each last 2 s. Under it: 8 to 9 m of air, the
 # chute, the mouth, the slide. Round the lip into the niche R9.
-A.solid([(-287.15, ROOF_Y + 0.05), (-286.65, ROOF_Y + 0.05), (-286.9, 869.5)], "ice", skin="glaciar_tusk_short")  # the fang at R8's mouth
+A.solid([(-287.15, ROOF_Y + 0.05), (-286.65, ROOF_Y + 0.05), (-286.9, 869.5)], "ice", skin="glaciar_fang_tusk")  # the fang at R8's mouth
 H99 = [(-286.9, 869.8), (-286.9, 870.6), (-288.5, 871.5), (-290.2, 871.5), (-291.9, 871.5), (-293.6, 871.5),
        (-295.2, 871.5), (-296.2, 872.6), (-295.8, 873.3)]
 for x, y in H99[2:-1]:
-    A.hold(x, y, r=0.25, kind="ice", skin="glaciar_nub")
+    A.hold(x, y, r=0.25, kind="ice", skin="glaciar_knob_roof" if y < ROOF_Y else "glaciar_knob_side")
 A.challenge("9.9", "Cornisa de Hielo", (-285.2, 867.8), 5, "X",
             moves=[["reach", list(H99[i]), list(H99[i + 1])] for i in range(len(H99) - 1)])
 A.cam((-297.5, 862, -283, 875), half_h=10.5, bias=(0.0, -5.5))
@@ -457,9 +454,9 @@ A.cam((-297.5, 862, -283, 875), half_h=10.5, bias=(0.0, -5.5))
 #   The fling: H to (-304.2, 886.0) on the ledge, 7.0 m across and 3.4 m up:
 #   fling_speed = 5.6 m/s (F3). The ledge's nose (0.9 m) is a lump of verglas: land past it.
 #   Miss: the rimaye, the chute (62, 32, 50 degrees), the mouth, the slide, the lip.
-A.solid([(-296.0, 877.35), (-295.5, 877.35), (-295.75, 874.95)], "ice", skin="glaciar_tusk_short")  # the fang at R9's mouth
-A.hold(-296.2, 878.6, r=0.23, kind="ice", skin="glaciar_nub")
-A.hold(-296.2, 879.9, r=0.23, kind="ice", skin="glaciar_nub")
+A.solid([(-296.0, 877.35), (-295.5, 877.35), (-295.75, 874.95)], "ice", skin="glaciar_fang_tusk")  # the fang at R9's mouth
+A.hold(-296.2, 878.6, r=0.23, kind="ice", skin="glaciar_knob_side")
+A.hold(-296.2, 879.9, r=0.23, kind="ice", skin="glaciar_knob_side")
 HAND = (-297.17, 882.57)
 A.statue(-296.32, 881.72, "reach", rot=45.0)
 bone(-295.74, 881.14)
@@ -480,7 +477,7 @@ A.cam((-299, 873, -292.5, 886), half_h=12.0, bias=(-4.0, -4.0))
 for x, y in ((-286.0, 788.4), (-298.0, 788.6), (-309.5, 792.5), (-320.0, 796.5), (-327.0, 801.2), (-312.5, 806.5),
              (-300.0, 807.0), (-294.0, 814.0), (-315.0, 815.0), (-329.2, 820.0), (-329.2, 829.0), (-319.0, 836.0),
              (-308.5, 836.5), (-294.0, 829.0), (-286.0, 832.4)):
-    A.light(x, y, color="#9FD8FF", rng=10.0, energy=1.3)
+    A.light(x, y, color="#B4D6DC", rng=10.0, energy=1.0)
 A.light(-328.3, 831.3, color="#FFE6B0", rng=4.0, energy=0.9)  # a warmer glint on the one below the lip
 A.light(-291.0, 866.0, color="#BFE3FF", rng=10.0, energy=1.1)  # under the cornice
 # The sheet's only warm light: a candle lantern at each door on the side you go through, the frog's,
@@ -493,14 +490,27 @@ A.effect("snow", (-300, 830, -250, 888), density=0.5)
 A.effect("mist", (-331, POOL_S, -305.5, 790), density=0.5, tone="ice")  # (over the meltwater pool: note 147)
 # (No mist of our own at the falls' head: a mist's pale balls are the floating-balls fault, MINE_PASS F-C11.)
 A.effect("drips", (-303.8, POOL_S, -297.0, 785.6), density=0.6)  # off the bridge's ice into the falls
-A.light(-322.0, 785.6, color="#9FD8FF", rng=9.0, energy=1.0)  # low over the pool's west end
+A.light(-322.0, 785.6, color="#B4D6DC", rng=9.0, energy=0.8)  # low over the pool's west end
 A.effect("mist", (-303, 804, -284.5, 809), density=0.4, tone="ice")
 A.effect("drips", (-290, 786, -272, 791), density=0.5)
 A.effect("snow", (-302, 862, -286, 884), density=0.9, speed=2.0)  # spindrift down the rimaye
+# THE NEVER-BUILT EFFECTS (the look pass, 12-16; NEVER_BUILT_1208.md a9): soft, sparse, each from something you can see.
+A.effect("steam", (-287.95, 804.65, -287.65, 805.9), density=0.5, speed=0.5, z=-2.25)          # 9.0: straight up from the frog's kettle
+A.effect("snow", (-304.5, 804.2, -285.0, 834.0), density=0.12)                                 # 9.0: a few flakes the height of the cave
+A.effect("snow", (-317.8, 801.2, -305.4, 803.5), density=0.25, speed=0.6)                      # 9.1, 9.3: snow sifting from the bridges
+A.effect("snow", (-318.95, 799.0, -317.8, 809.3), density=0.5, tone="ice", vel=(0.0, -1.0))    # 9.2: frost dust down the lit gap
+A.effect("snow", (-330.0, 812.05, -303.5, 812.9), density=0.22, tone="ice", vel=(-1.6, -0.05))  # 9.4: the cold draught west along the balcony (drawn, it does not push)
+A.emit("serac", "tip", (-1.3, 7.5), burst="snow", scale=1.6, dir=(0.6, 0.6))                   # 9.5: the snow slides off its cap as it tips
+A.effect("snow", (LIP[0] - 0.6, LIP[1] - 0.2, LIP[0] + 2.2, LIP[1] + 0.7), density=0.6, vel=(4.0, 0.5))  # 9.6: smoking east off the kicker's lip
+A.effect("snow", (-286.85, 814.0, -286.3, 829.2), density=0.15, tone="ice")                    # 9.6: frost off the rope
+for _at in ((-279.7, 835.0), (-282.6, 846.1)):                                                 # 9.7: off the brow and the niche's edge, the way the gust blows
+    A.jet(_at, "snow", per=6.0, on=2.0, ph=0.1, dir=(1.0, 0.15), scale=0.5, sound=None, every=0.22)
+    A.jet(_at, "snow", per=6.0, on=2.0, ph=3.1, dir=(-1.0, 0.1), scale=0.5, sound=None, every=0.22)
+A.jet(P(13.2, 1.3), "snow", per=5.5, on=1.1, ph=3.2, dir=(0.64, -0.77), scale=1.0, sound=None, every=0.2)  # 9.8: after each burst, dust pouring down the roofed chute past you
+A.effect("snow", (-297.4, 870.9, -294.6, 871.9), density=0.4, vel=(1.4, -0.2))                 # 9.9: fine snow off the cornice's lip
 # (No clouds: "never a sheet of ice, an icicle or a cloud in front of the climb"; the banks are given.)
 
 a9_dress.dress(A)
-A.drop_decos({"glaciar_window"})  # (the quality run's clean-up: an unlit white box in the game)
 
 if __name__ == "__main__":
     A.save()

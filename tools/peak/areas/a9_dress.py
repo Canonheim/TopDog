@@ -294,7 +294,7 @@ for _i in range(15):
                 _K91[_i], 18.0 if _i % 2 else -14.0))
 # 9.2: the five big icicles (x, tip y) and the four that fall (a9.py 140, 148).
 ICI = [(-326.9, 800.0), (-325.5, 800.2), (-324.1, 800.0), (-321.3, 800.8), (-320.0, 801.5)]
-ICI_STEM = ["glaciar_icicle_ringed_a", "glaciar_icicle_ringed_b", "glaciar_icicle_ringed_a", "glaciar_icicle_ringed_c", "glaciar_icicle_ringed_d"]
+ICI_STEM = ["glaciar_fang_a", "glaciar_fang_b", "glaciar_fang_a", "glaciar_fang_c", "glaciar_fang_d"]
 # 9.3: the nine bridge pieces (a9.py bridge(): their west ends; each 1.06 long, 0.45 thick, the middle one 0.15 lower).
 BRIDGES = []
 for _x0 in (-317.78, -313.28, -308.78):
@@ -356,6 +356,90 @@ NUB_R = 0.24            # glaciar_nub and glaciar_stone are made to a hold of r 
 PLATE_L = 0.72          # glaciar_plate: 0.72 x 0.22 x 0.4
 
 
+# ================================================================== THE OUTLINES (the art pass, 12-16)
+# Every big mass's outline, once: a9.py makes its solids from these, and the kit's models are cut to the same points
+# (Top Dog Kit/source/glaciar_pieces.py reads them from here), so the drawing is the solid. The rooms were plain boxes;
+# their roofs, walls and broken ends are ragged now, inside what the climb allows: every top you stand on, every face a
+# body slides down (the lip, the toboggan, the chute, the brow's top, the tower's top) and every roof a hold hangs from is
+# where it was. Nothing slick faces up at less than 30 degrees, but for steps narrower than a body.
+import random as _random
+
+
+def _rag(a, b, step=1.3, amp=0.35, seed=0, side=1, steps=True):
+    """A broken edge from a to b (a kept, b not): points every ~step m pushed 0 .. amp to `side` (+1 = left of a->b), in
+    runs and steps like split ice. steps=False: no square steps (an upright face a body may slide down)."""
+    r = _random.Random(seed)
+    L = math.dist(a, b)
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    nx, ny = -uy * side, ux * side
+    out, s, last = [a], 0.0, 0.0
+    while True:
+        s += step * r.uniform(0.55, 1.5)
+        if s > L - step * 0.45:
+            break
+        k = r.random()
+        off = amp * (r.uniform(0.0, 0.35) if last > amp * 0.5 else r.uniform(0.55, 1.0)) if k < 0.75 else last
+        out.append((round(a[0] + ux * s + nx * off, 3), round(a[1] + uy * s + ny * off, 3)))
+        if steps and r.random() < 0.4 and s + 0.25 < L - step * 0.45:
+            off = amp * r.uniform(0.0, 1.0)
+            s += r.uniform(0.12, 0.3)
+            out.append((round(a[0] + ux * s + nx * off, 3), round(a[1] + uy * s + ny * off, 3)))
+        last = off
+    return out
+
+
+_BX, _BY = _RAMP[-1]
+_CHUTE = [(-278.8, 850.5), (-288.0, 861.46), (-296.0, 866.46), (-302.5, 878.7)]
+OUT = {
+    # the west wall's east face: straight where a ledge meets it
+    "west": [(-341.0, 780.0)] + _rag((-331.0, 780.0), (-331.0, 796.0), 1.6, 0.45, 1, 1, False) + [(-331.0, 796.0), (-331.0, 798.6)] +
+            _rag((-331.0, 798.7), (-331.0, 802.4), 1.2, 0.3, 2, 1, False) + [(-331.0, 802.4), (-331.0, 804.1)] +
+            _rag((-331.0, 804.2), (-331.0, 809.3), 1.3, 0.4, 3, 1, False) + [(-331.0, 809.3), (-331.0, 812.1)] +
+            _rag((-331.0, 812.2), (-331.0, 842.0), 1.8, 0.45, 4, 1, False) + [(-331.0, 842.0), (-331.0, 886.0), (-341.0, 886.0)],
+    # R1, the corner ledge: a wedge of ice out of the wall under its snow
+    "corner": [(-331.0, 796.1), (-330.1, 796.6), (-329.4, 797.3), (-328.4, 797.5), (-327.5, 797.95), (-327.5, 798.5), (-331.0, 798.5)],
+    # the shelf (R2): its underside where the icicles root is where it was
+    "shelf": [(-331.0, 802.6), (-330.3, 802.45), (-329.7, 802.6), (-328.2, 802.38), (-327.5, 802.6), (-323.6, 802.6), (-323.3, 802.42),
+              (-322.1, 802.5), (-321.9, 802.62), (-319.6, 802.6), (-319.25, 802.78), (-319.0, 803.0), (-319.0, 803.5), (-331.0, 803.5)],
+    # the crack's roof and the door's lintel (the balcony's floor)
+    "roof": [(-303.0, 811.4), (-331.0, 811.4), (-331.0, 809.5), (-330.2, 809.2)] + _rag((-329.6, 809.5), (-325.4, 809.5), 1.2, 0.55, 5, 1) +
+            [(-325.3, 809.5), (-323.8, 809.45)] + _rag((-323.5, 809.6), (-314.0, 809.5), 1.5, 0.75, 6, 1) +
+            _rag((-314.0, 809.3), (-305.9, 809.3), 1.4, 0.7, 7, 1) + [(-305.6, 808.75), (-305.2, 808.5), (-304.2, 808.65), (-303.4, 808.5), (-303.0, 808.9), (-303.15, 810.2)],
+    # the cave's floor slab: the tunnel's roof under it, the crack's east wall at its west end
+    "cave": _rag((-305.5, 791.1), (-285.2, 790.85), 1.7, 0.8, 8, 1) + [(-285.2, 790.85), (-284.5, 790.8), (-284.5, 803.4), (-305.5, 803.4)] +
+            _rag((-305.5, 803.3), (-305.5, 791.9), 1.5, 0.4, 9, 1, False),
+    # the lower tongue and the lip: the cave's east wall inside, the slide outside
+    "tongue": [(-284.5, 790.8), (-271.5, 790.9), (-271.5, 791.4), (-276.5, 794.8), (-280.5, 800.0)] +
+              _rag((-280.55, 801.0), (-281.0, 829.9), 2.0, 0.35, 10, 1, False) + [(-281.0, 829.9), (-284.5, 829.9)] +
+              _rag((-284.5, 829.0), (-284.5, 804.6), 1.7, 0.4, 11, 1, False) + [(-284.5, 804.1)],
+    # under the brink (R4): the chimney's east wall, the pit's west side and funnel
+    "brink": _rag((-327.5, 817.0), (-322.0, 817.2), 1.2, 0.5, 12, 1) + [(-322.0, 817.1), (-321.4, 817.5), (-321.4, 824.5), (-322.8, 825.5), (-322.95, 828.2), (-322.8, 831.5),
+             (-327.5, 831.5)] + _rag((-327.5, 830.6), (-327.5, 818.0), 1.6, 0.35, 13, 1, False),
+    # the toboggan's mass
+    "tobogan": _rag((-318.8, 817.4), (_BX - 0.5, 817.1), 1.6, 0.8, 14, 1) + [(_BX - 0.4, 817.2), (_BX, 817.9), (_BX - 0.25, 820.4), (_BX, 822.8)] + _RAMP[::-1] +
+               [(-312.96, 834.15), (-313.05, 831.0), (-312.96, 828.5), (-318.8, 824.5), (-318.6, 822.2), (-318.8, 819.6)],
+    # everything over the upper level, the cave and the window, up to the chute and the ridge's foot: with the brow's
+    # nose and the face of 9.7, and R7's niche
+    "upper": _rag((-331.0, 842.0), (-311.6, 842.0), 1.9, 1.3, 15, 1) + _rag((-311.2, 841.9), (-300.4, 834.9), 1.7, 1.0, 16, 1) +
+             _rag((-300.0, 834.7), (-293.8, 834.7), 1.5, 0.7, 17, 1) + [(-293.4, 834.65), (-292.5, 834.6)] +
+             _rag((-292.0, 834.8), (-286.0, 834.7), 1.5, 0.7, 18, 1) + [(-285.5, 834.7), (-281.0, 834.7), (-279.5, 834.5), (-279.5, 834.75), (-282.5, 836.8), (-282.5, 845.6),
+             (-285.5, 845.6), (-285.5, 847.2), (-285.75, 848.6), (-285.4, 849.9), (-283.2, 850.12), (-278.8, 850.2)] + _CHUTE + [(-302.5, 884.6), (-331.0, 884.6)],
+    # the tower: its top (the slide), its roof (9.9's holds) and both niches' floors are where they were
+    "tower": [(-280.0, 859.2)] + _rag((-280.0, 860.2), (-280.0, 869.8), 1.6, 0.4, 19, 1, False) + [(-280.0, 870.53), (-295.7, 881.0), (-295.9, 880.7), (-295.9, 877.3),
+             (-294.6, 877.45), (-293.2, 877.3), (-292.95, 875.6), (-293.2, 873.0), (-295.9, 873.0), (-295.9, 871.8)] +
+             _rag((-295.5, 871.8), (-284.4, 871.8), 1.25, 0.22, 20, 1) + [(-284.0, 871.75), (-283.5, 871.3), (-283.25, 869.6), (-283.5, 867.5), (-286.5, 867.5), (-286.5, 866.95)],
+}
+
+
+def outline(name):
+    """an OUT outline with no doubled points"""
+    pts = []
+    for p in OUT[name]:
+        if not pts or math.dist(p, pts[-1]) > 0.01:
+            pts.append((round(p[0], 3), round(p[1], 3)))
+    return pts if math.dist(pts[0], pts[-1]) > 0.01 else pts[:-1]
+
+
 def _box(pts):
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs), max(xs), min(ys), max(ys)
@@ -377,16 +461,18 @@ def dress(A):
         A.deco(stem, round(cx + hh * math.sin(a), 3), round(cy - hh * math.cos(a), 3), z=z, rot=round(rot, 2),
                scale=round(scale, 3), size=(w, h, d), tone=tone, skin=is_skin)
 
-    def nub(x, y, r, stone=False):
-        """A hold of the course (A.hold, a hexagon r): a nub of pale blue ice, or a grey-brown stone."""
-        turned("glaciar_stone" if stone else "glaciar_nub", x, y, 0.42, 0.48, 0.6, tone=STONE if stone else PALE, scale=r / NUB_R)
+    def nub(x, y, r, stone=False, roof=False, east=False):
+        """A hold of the course (A.hold, a hexagon r): a lump of rough pale ice rooted in the wall west of it (east: east of
+        it; roof: over it), or a dry stone on its own root back to the far wall."""
+        A.deco("glaciar_knob_stone" if stone else ("glaciar_knob_roof" if roof else "glaciar_knob_side"), x, round(y - r, 3), z=0.0, scale=round(r / NUB_R, 3),
+               size=(0.46, 0.48, 0.6), tone=STONE if stone else PALE, skin=True, flip=east)
 
     def plate(p0, p1, t):
         """A plate of pale blue ice lying on a face (A.patch from p0 to p1, t thick)."""
         L = math.dist(p0, p1)
         rot = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
         rot = rot - 180.0 if rot > 90.0 else (rot + 180.0 if rot < -90.0 else rot)
-        turned("glaciar_plate", (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, PLATE_L, 0.22, 0.4, rot=rot, scale=L / PLATE_L)
+        turned("glaciar_rime", (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, PLATE_L, 0.22, 1.2, rot=rot, scale=L / PLATE_L)
 
     def hanging(stem, pts, d, tone=PALE, made_h=None):
         """A point of ice hanging from a roof (an icicle, a tusk, the tooth): the skin of its solid,
@@ -429,14 +515,50 @@ def dress(A):
     def deep(x, y, rot):
         """One of the ones who tried, deep in the ice: the kit's frozen_climber_deep, flat on a back
         wall's face, any way up (origin his feet: the page's figure is centred at (x, y))."""
-        a = math.radians(rot)
-        A.deco("frozen_climber_deep", round(x + 0.95 * math.sin(a), 3), round(y - 0.95 * math.cos(a), 3), z=ON_WALL, rot=rot,
-               size=(0.93, 2.0, 0.07), tone="#8FBFE0")
+        A.deco("glaciar_deep_one", x, y, z=-2.34, rot=rot, size=(1.95, 2.95, 1.1), tone="#4B8092", skin=True)
 
     def climber_back(x, y):
         """The slab of dull mid-blue ice at a frozen climber's back (KIT_MORE; note 87): 1.7 x 3.0, from
         the play space's back edge to the far wall. (x, y) is his belt."""
-        back("glaciar_climber_back", x - 0.85, x + 0.85, y - 1.35, y + 1.65, BACK, WALL, tone="#6E93B6")
+        mass("glaciar_climber_ice", x, y, x - 0.98, x + 0.95, y - 1.5, y + 1.95, -3.4, -1.27, False)
+
+    def mass(stem, ox, oy, x0, x1, y0, y1, z0=-2.4, z1=1.3, skin=True):
+        """A big mass (the art pass, 12-16): its origin (ox, oy) is glaciar_pieces.py's, at z 0."""
+        A.deco(stem, ox, oy, z=0.0, size=(round(x1 - x0, 2), round(y1 - y0, 2), round(z1 - z0, 2)), tone=ICE, skin=skin)
+
+    # ============================================================ THE BIG MASSES (the art pass, 12-16: few large models)
+    # Each is the skin of the solids that name it, cut to OUT's outlines, with its snow on it (Top Dog Kit/source/glaciar_pieces.py).
+    mass("glaciar_west_mass", -350.0, 770.0, -371.0, -331.0, 770.0, 886.0)       # dark wet rock, ice frozen to its edge
+    mass("glaciar_bed_mass", -306.0, 762.0, -333.0, -282.0, 762.0, 786.0)        # the beds, the tunnel's snow, the falls' rock
+    mass("glaciar_corner_ledge", -329.25, 796.0, -331.4, -327.4, 796.0, 798.5)   # R1
+    mass("glaciar_shelf_mass", -325.0, 802.3, -331.4, -318.9, 802.3, 804.0)      # R2
+    mass("glaciar_roof_mass", -317.0, 808.5, -331.4, -302.9, 808.5, 812.0)       # the crack's roof, the balcony
+    mass("glaciar_cave_mass", -288.5, 790.8, -305.5, -271.5, 790.8, 829.9)       # the cave's floor, the lower tongue
+    mass("glaciar_brink_mass", -325.0, 817.0, -327.5, -321.4, 817.0, 832.0)      # R4
+    mass("glaciar_tobogan_mass", -311.5, 817.0, -318.8, -304.2, 817.0, 834.5)    # T and the slide
+    mass("glaciar_upper_body", -305.0, 834.4, -331.0, -278.8, 834.5, 884.6)      # everything over it, the brow, R7
+    mass("glaciar_tower_mass", -288.0, 859.2, -295.9, -279.9, 859.2, 881.0)      # the top, R8, R9
+    mass("glaciar_sill_mass", -283.8, 829.4, -286.6, -280.9, 829.4, 830.2)       # R6
+    mass("glaciar_flake", round(FLAKE[0][0], 3), round(FLAKE[4][1], 3), FLAKE[0][0], FLAKE[1][0], FLAKE[4][1], FLAKE[1][1])   # 9.6's kicker
+    mass("glaciar_wedged_a", -314.5, 804.0, -314.5, -313.3, 802.9, 804.0)
+    mass("glaciar_wedged_b", -310.0, 804.0, -310.0, -308.8, 802.8, 804.0)
+    mass("glaciar_landing", -306.85, 785.5, -308.4, -305.3, 785.5, 786.0)        # 9.0's west landing
+    for xw, xe, held, dw, de in ((-298.2, -297.0, 1, 0, 0), (-299.8, -299.0, 0, 0, 0.18), (-300.9, -299.8, 1, 0, 0), (-303.8, -302.6, 1, 0, 0), (-304.6, -303.8, 0, 0.18, 0)):
+        turned("glaciar_board_pale" if held else "glaciar_board_black", (xw + xe) / 2, FLOOR - 0.15 - (dw + de) / 2, xe - xw, 0.3, 2.4, rot=math.degrees(math.atan2(dw - de, xe - xw)))
+    mass("glaciar_footbridge", -301.0, 786.0, -306.1, -296.2, 785.2, 787.9, -1.6, -1.1, False)   # its posts, cables and hangers
+    # loose ice: the shelf's other half in the pool, the heap under the pit's slot, the towers jammed in the pit, a block
+    mass("glaciar_fallen", -315.2, 781.2, -317.6, -312.3, 781.2, 784.5, -2.6, -1.3, False)
+    mass("glaciar_heap", -320.2, 812.0, -322.6, -317.9, 812.0, 814.0, -2.5, -1.35, False)
+    mass("glaciar_jam", -320.4, 824.0, -322.4, -318.0, 824.0, 826.9, -3.2, -1.5, False)
+    mass("glaciar_block", -299.0, 804.0, -300.1, -297.3, 804.0, 805.8, -2.65, -1.35, False)
+    mass("glaciar_frog_hole", -287.2, 804.0, -291.0, -284.2, 804.0, 807.7, -3.9, -1.3, False)
+    # the gap: the ridge's dark rock behind the tower, the hollow the kicked slabs burst in, the hole they come out of
+    mass("glaciar_gap_mass", -294.0, 858.0, -304.5, -281.5, 858.0, 884.7, -5.4, -1.45, False)
+    mass("glaciar_horn", -295.8, 880.6, -297.5, -294.2, 879.6, 883.3, -2.4, -1.27, False)
+    # the far walls of every room, two pieces (their seam is behind the balcony), and the outside flank
+    mass("glaciar_wall_low", -306.0, 780.4, -333.0, -281.4, 780.4, 811.7, -4.6, -2.4, False)
+    mass("glaciar_wall_high", -308.0, 803.4, -333.0, -283.6, 803.4, 844.6, -4.6, -2.4, False)
+    mass("glaciar_flank_mass", -276.0, 790.6, -289.6, -268.6, 790.6, 866.9, -8.4, -1.5, False)
 
     # ============================================================ the far side
     # The glacier's far side (9.7, 9.8, 9.9, and from the window): ONE flat painted card 45 m back made the way
@@ -445,7 +567,6 @@ def dress(A):
     # hazed to the sky, snow in drifts along each row's foot, four or five big leaning towers cut into its east
     # edge; mid blues and greys, nothing near white (so the wind's white lines show against it); its foot fading
     # into painted haze (item 7b). Nothing else of ours stands east of the skin: the rest is given.
-    back("glaciar_far_side", -340.0, -250.0, 812.0, 912.0, -45.0, -45.5, tone=FAR)
 
     # ============================================================ 8 to 9: under the lip
     # The bed under the floors (skin, line 52): blue-black ice glazed over rock, its front painted in long
@@ -463,26 +584,21 @@ def dress(A):
     # everything that has come down it, a few big planes, the bands long wavy lines; its underside the alcove's
     # roof, 4.8 m over the deck, lying on the roof (a8's skin) and frozen round the last pennant line's end.
     # Inside (its west face, x -284.5, 804 .. 829.9) the ice cave's east wall, darker toward the frog's hole.
-    skin("glaciar_tongue_low", -284.5, -271.5, 790.8, 829.9)
     # The cave's floor slab (skin, line 62): the tunnel's roof, scooped by the old water, carried back to the far
     # wall; its west face (x -305.5, 790.8 .. 803.4) the crack's east wall under the door, paler toward the door.
-    skin("glaciar_cave_slab", -305.5, -284.5, 790.8, 803.4, z_back=WALL)
     # The back wall of the alcove and the tunnel: ONE painted piece, mid blue and dull, bands tilting down to the
     # east, scooped by the old water into shallow dishes a metre across, four stones standing out of the bands
     # (paint: (-301.2, 788.2), (-297.6, 789.4), (-293.1, 787.6), (-289.4, 788.9)), the same mid blue end to end;
     # at its east end it comes down over the house's west end like a poured thing that set (the house, a8's,
     # stands from x -282 at z -2.45 .. -5.55: this piece laps over its west corner, its face 0.05 in front of the
     # house's wall, and stops at x -279.0).
-    back("glaciar_tunnel_back_wall", -305.5, -279.0, 785.9, 790.9, -2.35, WALL_FAR)
     # The tongue's flank (8 to 9, and outside the cave up to the window): the glacier's own body behind the
     # outer skin, dark ice a step duller in two or three slanted planes, its bands thin lines carrying on the
     # skin's, an uneven edge 2 to 3 m east of the skin (never east of x -273.5), one small sloping snow shelf;
     # its foot lying on the station roof's back half (a8's tele_roof_high, 791.1 .. 791.4 at these depths); above
     # the cave's top (829.9) only east of x -281, beside the window.
-    back("glaciar_tongue_flank_low", -284.5, -273.5, 791.0, 834.7, FLANK, FLANK_FAR, tone=FLANKC)
     # The icicle fringe (page 8 to 9: 1.3 m back, from the real roof's eave, behind its held front edge): the
     # kit's icicle_row (origin the middle of its top), from the roof's underside (790.5), over the deck's ice.
-    A.deco("icicle_row", -275.4, 790.5, z=-1.55, size=(12.0, 1.14, 0.39), tone=PALE)
     # The first cane, at the back of the alcove on the floor's snow, its flag almost slack, leaning west.
     cane(-283.4, FLOOR, -1.1, east=False)  # (z -1.6 till 11-29: behind the floor's back edge, on nothing; note 215)
     # The tunnel's lantern, 1.5 m inside its mouth, above head height, on the side you go through: the first
@@ -493,40 +609,30 @@ def dress(A):
     # A stylized first pass: kit models already landed, no new ones.
     # The pool's far wall under the crack's (from its bed to the crack's wall's foot at 786): the kit's tunnel back
     # wall again, the old water's scooped dishes in banded mid blue, here at the pool's back.
-    back("glaciar_tunnel_back_wall", -330.25, -303.75, 780.9, 785.9, -2.35, WALL_FAR)  # (its own size: 26.5 x 5)
     # And again just behind the play space over the falls' head and the pool's east end (its face 2 cm behind the
     # solids' backs): the cableway's face body (a8_dress tele_face_body_b, x -310 .. -266 up to 786, z -1.25) stands
     # there, and with the bed cut it showed tan between the water and the bridge.
-    back("glaciar_tunnel_back_wall", -312.15, -285.65, 781.05, 786.05, -1.22, -2.87)  # (clear of the fallen shelf, x -312.4; to just over the floor: the face body's top showed over it)
     # The meltwater cave, where the ice blocks come out: a dark arch in the far wall at the pool's west end, from under
     # the water to 1.9 m over it (the blocks come forward out of it, from z -3.4).
     A.card([(-329.9, POOL_S - 0.4), (-327.3, POOL_S - 0.4), (-327.3, POOL_S + 0.9), (-327.7, POOL_S + 1.45),
             (-328.6, POOL_S + 1.8), (-329.5, POOL_S + 1.45), (-329.9, POOL_S + 0.9)], z=-2.3, tone="#0E1626", edge=False)
     # The shelf's other half (9.1's page): its two blocks lie in the pool now, under the shelf's broken end, behind
     # where you swim, their tops out of the water.
-    back("glaciar_shelf_fallen", -317.7, -312.4, POOL_S - 1.4, POOL_S + 0.5, -1.43, -2.45)  # (into the far wall)
     # The bridge's posts, one at each end on the side away from you, their brackets reaching over the boards.
-    A.deco("riscos_bridge_post", -296.75, FLOOR, z=-1.45, size=(0.89, 1.6, 0.24), tone=WOOD, flip=True)
-    A.deco("riscos_bridge_post", -305.55, FLOOR, z=-1.45, size=(0.89, 1.6, 0.24), tone=WOOD)
     # Its broken railing, behind the boards: a bent length off the east post, a straight stub off the west one.
-    A.deco("aguas_hand_rail_bent", -298.6, FLOOR + 0.85, z=-1.55, size=(2.6, 0.7, 0.44), tone=IRON)
-    A.deco("aguas_hand_rail", -304.6, FLOOR + 1.05, z=-1.55, size=(2.0, 0.3, 0.44), tone=IRON)
     # Icicles under the boards' back edge, hanging into the falls (never in front of the climb).
-    A.deco("icicle_row", -300.9, FLOOR - 0.5, z=-1.45, scale=0.55, size=(6.6, 0.63, 0.22), tone=PALE)  # (under every board)
     # The warning sign on the tunnel's back wall before the bridge, and a frozen coil of the bridge's lashing rope
     # left on the west landing.
     A.deco("sign_warn_bang", -295.9, FLOOR + 1.9, z=-2.3, size=(1.62, 1.58, 0.14), tone=ACCENT)
-    A.deco("rope_coil_frozen", -307.8, FLOOR, z=-2.11, size=(0.65, 0.25, 0.58), tone=WOOD)  # (against the far wall)
+    A.deco("rope_coil_frozen", -307.8, FLOOR, z=-1.6, size=(0.65, 0.25, 0.58), tone=WOOD)  # (against the far wall)
     # Foreground: the snow fringe along the lip's top edge, 0.5 m in from today's strip, in front of the lip's own
     # ice only (not over the ramp a sliding body comes down), along its two slopes (made in place:
     # (-280.5, 799.9), (-276.5, 794.7), (-271.6, 791.35), 0.35 deep: under 0.3 m above the ice's face).
-    front("glaciar_lip_fringe", -280.9, -271.6, 791.05, 799.9, 1.25, 1.6)
 
     # ============================================================ 9.1 Hielo Azul
     # The west wall (skin, line 53, every inside page): blue-black ice glazed over rock, 106 m tall, the west wall
     # of the crack, the balcony, the chimney and the upper level, one piece made for its place, carried back to
     # the far wall; its closed corners (the foot under the corner ledge, the top over the shelf) the deepest blue.
-    skin("glaciar_west_wall", -341.0, -331.0, 780.0, 886.0, z_back=WALL)
     # The crack's far wall: ONE painted piece in three big slanted planes, mid blue and dull, from the floor to
     # the roof (x -331 .. -305.5, 786 .. 809.5), bands as long wavy lines tilted ten degrees down to the east;
     # painted on it: the blue seam (0.5 m wide, pale, frosted: (-307.2, 787.4) to (-327.6, 798.6), then up the
@@ -538,7 +644,6 @@ def dress(A):
     # in it), the thin white frost line at 804 where the old lid met the wall (flush), and round the door a broad
     # block two steps paler than anywhere else ((-305.5, 804) .. (-312.6, 809.5)) with a white frost rim 0.3 m
     # round the doorway. Its closed corners the deepest blue.
-    back("glaciar_crack_back_wall", -331.0, -305.5, 786.0, 809.5, WALL, WALL_FAR)
     # The twelve knuckles (skins, line 127): plain blocks of the seam's pale blue, frosted and matte, white frost
     # along the top edge, square ends, each the near end of a block of the seam; the three stones (line 125)
     # grey-brown and dry, no frost.
@@ -546,9 +651,8 @@ def dress(A):
         if k == "rock":
             nub(x, y, 0.24, stone=True)
         else:
-            turned("glaciar_knuckle", x, y, 0.66, 0.34, 0.6, rot=rot)
+            turned("glaciar_knob_long", x, y, 0.66, 0.34, 0.6, rot=rot)
     # The corner ledge (skin, line 128): firm snow on the seam where it turns upward, carried back.
-    skin("glaciar_corner_snow", -331.0, -327.5, 797.9, R1, tone=SNOW, z_back=WALL)
     # The pug arrow sign on its post at the back of the corner ledge, pointing east along the row (note 85): the
     # kit's sign_pug_arrow_east.
     A.deco("sign_pug_arrow_east", -330.3, R1, z=-1.5, size=(1.24, 1.66, 0.16), tone=ACCENT)
@@ -558,7 +662,7 @@ def dress(A):
     # The shelf's other half: two blocks of ice on the floor under its broken end, behind where you walk (made as
     # one piece: (-317.7 .. -314.6, to 787.9) and (-314.2 .. -312.4, to 786.9)), frosted on their broken faces.
     # One who fell: deep in the far wall, head down, under the middle bridge, 5 m from any hold.
-    deep(-312.5, 798.6, 160.0)
+    deep(-316.8, 796.4, 160.0)
 
     # ============================================================ 9.2 Carambanos
     # The shelf (skin, line 138): a plate of hard ice 12 m long and 1.4 m thick out of the west wall, dark and
@@ -566,17 +670,15 @@ def dress(A):
     # one real break here, 1.4 m tall); along its underside the pale seam from collar to collar (paint), and five
     # dark wet cracks 0.8 m long that the falling icicles grow from (paint, flush: under x -326.2, -324.8, -322.0,
     # -320.65, and the one over the corner ledge, -329.4), each wet dark and never a slot.
-    skin("glaciar_shelf", -331.0, -319.0, SH_Y, 803.5, z_back=WALL)
     # The shelf's top (skin, line 139): firm snow with boot prints going east, a ring of splinters under the roof's
     # one falling icicle (x -324.5).
-    skin("glaciar_shelf_snow", -331.0, -319.0, 803.5, R2, tone=SNOW, z_back=WALL)
     # The five that hold (skins, line 143): thick, ringed like a stack of cups, pale blue and matte, a white frost
     # collar where each joins the shelf; drawn to a sharp point (the solid ends blunt: note 90).
     for (x, tip), stem in zip(ICI, ICI_STEM):
         hanging(stem, [(x - 0.3, SH_Y + 0.05), (x + 0.3, SH_Y + 0.05), (x, tip)], 0.6)
     # The stone tooth (skin, line 144): a grey-brown stone point, dry, drawn sharp; and the stone on the shelf's
     # nose (line 145), the last hold of this leg.
-    hanging("glaciar_stone_tooth", [(-323.0, SH_Y + 0.05), (-322.4, SH_Y + 0.05), (-322.7, 800.3)], 0.6, tone=STONE)
+    hanging("glaciar_fang_stone", [(-323.0, SH_Y + 0.05), (-322.4, SH_Y + 0.05), (-322.7, 800.3)], 0.6, tone=STONE)
     nub(-318.85, 803.1, 0.22, stone=True)
     # The second and third arrow signs: under the row of big icicles, 4.3 m east of the corner ledge at chest
     # height, pointing east; and right under the shelf's broken end, pointing straight up through the lit gap.
@@ -587,14 +689,11 @@ def dress(A):
     # The nine bridge pieces (skins, line 166): snow lid, thinner than firm snow, cracked across with a corner
     # gone (the mountain's breakable look), open air under each; each runs back to the far wall.
     for x0, y0 in BRIDGES:
-        skin("glaciar_snow_bridge", x0, x0 + 1.06, y0, y0 + 0.45, tone=SNOW, z_back=WALL)
+        A.deco("glaciar_bridge_bit", round(x0 + 0.53, 3), round(y0, 3), z=0.0, size=(1.06, 0.45, 3.6), tone=SNOW, skin=True, flip=(int(round(x0 / 1.14)) % 2 == 0))
     # The two wedged stones (skins, lines 170, 172): grey-brown and dry, each wedged from the far wall to the near.
-    skin("glaciar_wedged_stone_a", -314.5, -313.3, 802.9, R2, tone=STONE, z_back=WALL)
-    skin("glaciar_wedged_stone_b", -310.0, -308.8, 802.8, R2, tone=STONE, z_back=WALL)
     # The crack's roof and the door's lintel (skin, lines 65 and 66): dark, glossy and unbroken from wall to
     # wall, carried back to the far wall; one dark wet crack in it (paint, x -324.9 .. -324.1) for its one
     # falling icicle; the lintel's edges frosted white (the door's frost rim).
-    skin("glaciar_crack_roof", -331.0, -303.0, 808.5, 811.4, z_back=WALL)
     # The lantern inside the door, on the cave's side, beside the first of the ones who tried, lighting him.
     lantern_hook(-301.3, 807.7)
 
@@ -606,44 +705,37 @@ def dress(A):
     # (x -299.6 .. -295.4 and -293.6 .. -291.3, leaning, from the floor to the roof); one dark wet crack in the
     # roof's line at x -293 for its one icicle; darker toward the east wall, paler toward the window. Its east end
     # turns forward to z -1.25 along the cave's east wall (x -284.5), so no slot shows at the corner.
-    back("glaciar_cave_back_wall", -305.5, -284.5, R2, 834.7, WALL, WALL_FAR)
     # The cave's floor (skin, line 63): firm snow from the door to the east wall, carried back; painted on it:
     # two lines of boot prints (the door to the first climber; each landing dent back west to him), a third very
     # small with webbed toes from the frog's hole to the nearer dent and back, two shallow body-sized dents half
     # snowed over ((-296.9 .. -295.5) and (-291.5 .. -290.1)), blue hollows, and a ring of splinters under the cave's
     # icicle (x -293).
-    skin("glaciar_floor_cave", -305.5, -284.5, 803.4, R2, tone=SNOW, z_back=WALL)
     # The balcony (skin, line 67): 28 m of firm snow, boot prints going west, blue hollows, a pocked patch under the
     # pit's slot (x -321.4 .. -318.8), carried back.
-    skin("glaciar_balcony_snow", -331.0, -303.0, 811.4, BALCONY, tone=SNOW, z_back=WALL)
     # The back wall of the balcony and the chimney: ONE painted piece, banded ice (x -331 .. -303 from the balcony's
     # roof down to 811.4; above 817 only the chimney, x -331 .. -327.5, to 832): the chimney's far wall fluted in
     # upright grooves (paint, three at x -330.55, -329.3, -328.05), paler in its upper half where the ice is thin.
-    back("glaciar_balcony_back_wall", -331.0, -303.0, 811.4, R4, WALL, WALL_FAR)
     # The ice at the six climbers' backs (note 87): each frozen to its front and standing whole out of it.
     for x, y in C94:
         climber_back(x, y)
     # The chimney's four knuckles (skins, lines 189-195) and its stone (193).
     for x, y, rot in K94:
-        turned("glaciar_knuckle_short", x, y, 0.6, 0.34, 0.6, rot=rot)
+        turned("glaciar_knob_long", x, y, 0.66, 0.34, 0.6, rot=rot)
     nub(-328.8, 823.9, 0.23, stone=True)
     # The chimney's lantern, beside the first climber at its foot.
     lantern_hook(-328.6, 814.6)
     # The heap under the pit's slot: old broken ice against the far wall (4 m wide, 1.9 m tall).
-    back("glaciar_ice_heap", -322.2, -318.2, BALCONY, 813.9, -1.3, -2.38)
     # One lying in the wall, half way along the balcony.
     deep(-312.0, 814.6, 80.0)
     # The tally marks scratched in the chimney's far wall at its foot (the kit's tally_marks_ice, on the wall).
     A.deco("tally_marks_ice", -330.5, 813.1, z=ON_WALL, size=(0.8, 0.5, 0.03), tone="#D8F0FA")
     # On the cave's floor, behind where you walk: a block of ice 2 m across off the roof, against the far wall (the
     # kit's ice_block), and a frozen glove beside it 1.3 m back (the kit's glove_frozen).
-    A.deco("ice_block", -298.9, R2, z=-2.3, size=(2.0, 2.0, 2.0), tone=PALE)
     A.deco("glove_frozen", -300.3, R2, z=-1.45, size=(0.34, 0.21, 0.18), tone=ACCENT)
 
     # ============================================================ 9.0 The frog's snow hole
     # The snow bank against the east wall and the round hole dug in it (3 m wide, 2 m high, a smooth domed roof, a
     # step of packed snow at its mouth), cut away at the front, its mouth at the play space's back edge.
-    back("glaciar_snow_hole", -289.8, -284.5, R2, 806.7, BACK, -3.6, tone=SNOW)
     # In the hole: the frog wrapped in its striped blanket (the kit's frog_blanket) on a folded bedroll (the kit's
     # camp_bedroll at 0.68: 1 m), a kettle steaming on a tiny stove (the cliffs' tea things: tea_brazier and
     # tea_kettle), a candle lantern hanging from an ice axe driven up into the roof (ice_axe turned head down,
@@ -657,7 +749,7 @@ def dress(A):
     A.deco("lantern_hang", -286.0, 805.62, z=-2.0, size=(0.28, 0.52, 0.31), tone="gold")         # origin its hook, on the axe's head
     A.deco("glaciar_paper_tatters", -287.0, 805.42, z=-3.4, scale=0.5, size=(3.0, 0.97, 0.03), tone=ACCENT)
     # One in the wall, 8 m up, leaning, level with the end of the rope (also 9.6).
-    deep(-296.0, 812.5, -20.0)
+    deep(-289.4, 815.4, -20.0)
 
     # ============================================================ 9.5 El Serac
     # The upper level's far wall: ONE painted piece (x -331 .. -300, 817 .. 842; its outline leaves out the
@@ -668,47 +760,35 @@ def dress(A):
     # (-316.6 .. -314.0, 827 .. 842)), behind the pillar a broad block two steps paler (the window's daylight coming
     # back along the roof), the water's two long grooves beside the slide (flush, following its curve down the face
     # and round into the bowl, 0.9 and 1.8 m off it).
-    back("glaciar_upper_back_wall", -331.0, -300.0, 817.0, 842.0, WALL, WALL_FAR)
     # The ice over the upper level, the cave and the chute (skin, line 87, also 9.6 and 9.8): the glacier's body,
     # one piece made for its place: the upper level's roof and the cave's (dark, glossy, unbroken from wall to wall),
     # the R7 niche's west wall, the chute's floor (polished, glazed, its blue seam of plates showing through as
     # paint), the ice wall at the top of the chute (x -302.5); undersides carried back to the far wall.
     xs, ys = (-331.0, -278.8), (834.7, 884.6)
-    skin("glaciar_upper_mass", xs[0], xs[1], ys[0], ys[1], z_back=WALL)
     # The block under the brink (skin, line 70): the chimney's east wall, and on its front under the tower's foot the
     # ice's bands painted bent upward into a hump with a white crack along the foot itself (the push that raises the
     # next one: x -326.9 .. -322.9, 827.9 .. 831.6).
-    skin("glaciar_serac_block", -327.5, -322.8, 817.0, 831.5)
     # The brink (skin, line 71): firm snow, carried back to the far wall where the axe and the coil stand.
-    skin("glaciar_brink_snow", -327.5, -322.8, 831.5, R4, tone=SNOW, z_back=WALL)
     # The pit's west funnel (skin, line 72).
-    skin("glaciar_pit_funnel", -322.8, -321.4, 817.0, 825.5)
     # The tower's twin, still standing in the far wall, real shape 0.8 m proud (1.9 m wide, 10 m tall).
-    back("glaciar_serac_twin", -325.6, -323.3, R4, 842.0, -1.6, WALL, tone="#7FB4D8")
     # Old towers in pieces, jammed in the back of the pit's funnel, snow still on some (behind the slot: a body still
     # falls through).
-    back("glaciar_pit_jam", -322.4, -318.5, 824.3, 827.0, -1.4, -3.0, tone=ICE)
     # What the party in the chimney left at the back of the brink's snow (0.8 m back from today): an ice axe stuck in
     # upright, leaning east, and a coil of rope frozen flat (the kit's).
     A.deco("ice_axe", -327.0, R4, z=-1.5, rot=-19.7, size=(0.25, 0.7, 0.08), tone=IRON)
     A.deco("rope_coil_frozen", -326.2, R4, z=-1.6, size=(0.65, 0.26, 0.58), tone=WOOD)
     # The pillar (skin, line 81, also 9.6): firm snow with old boot prints, all pointing east.
-    skin("glaciar_pillar_snow", -312.96, -310.46, 834.1, T_TOP, tone=SNOW, z_back=WALL)
 
     # ============================================================ 9.6 Tobogan Helado
     # The slide (skin, line 80): the glacier's old drain, the slickest thing on the mountain, polished by years of
     # melt water: the sheer face, the bend, the bowl and the crack's west edge; carried back to the far wall.
     tx0, tx1, ty0, ty1 = _box(TOBOGAN)
-    skin("glaciar_tobogan", tx0, tx1, ty0, ty1, z_back=WALL)
     # The kicker (skin, line 260): a flake of the glacier's dark ice wedged in the crack's mouth, glossy and slick,
     # a white chipped edge along its lip.
     fx0, fx1, fy0, fy1 = _box(FLAKE)
-    skin("glaciar_kicker", fx0, fx1, fy0, fy1)
     # The window's sill (skin, line 265): firm snow, boot prints going out through the window, carried back.
-    skin("glaciar_window_sill", -286.6, -281.0, 829.4, SILL, tone=SNOW, z_back=WALL)
     # The window, seen edge-on (item 7d): its reveal behind the gap between the sill and the brow, the ice of its
     # jambs and lintel receding, pale with white daylight, a white frost rim 0.3 m round its outline.
-    back("glaciar_window", -285.5, -281.0, SILL, 834.7, BACK, WALL, tone="#DCEFF8")
     # The town's torn paper along the window's top, 0.6 m back from today (3 m; its cord at 834.3), blowing out.
     A.deco("glaciar_paper_tatters", -283.0, 833.33, z=-1.5, size=(3.0, 0.97, 0.03), tone=ACCENT)
     # The lit lantern on the window's outer side, on the flank under the brow (the kit's lantern_hang, origin its
@@ -719,27 +799,24 @@ def dress(A):
     A.deco("ice_axe", -285.9, SILL, z=-1.5, rot=-20.6, size=(0.25, 0.7, 0.08), tone=IRON)
     A.deco("rope_coil_frozen", -285.1, SILL, z=-1.6, size=(0.65, 0.26, 0.58), tone=WOOD)
     # The second one in the wall under the flight, arms out, 2 m west of today (away from the rope's line).
-    deep(-290.6, 818.4, 35.0)
+    deep(-302.6, 820.6, 35.0)
 
     # ============================================================ 9.7 Ventisca
     # The brow and the wall (skin, line 90): the skin jutting over the window like an eyebrow, a painted shadow
     # under its nose (a real break), its underside frosted (the window's rim), the wall above dark and smooth.
-    skin("glaciar_brow", -285.5, -279.5, 834.5, 845.7)
     # The flank of the tongue: the glacier's own side 1.5 to 3 m behind the climb, three big slanted planes of dark
     # ice, bands as thin lines, an uneven east edge reaching 2 to 3 m past the wall (to x -278.8); one of its bands
     # carries stones at the height of the one stone you hold (paint: (-281.3, 840.63), (-280.5, 840.49)); two small
     # sloping snow shelves cut into it (838.3, x -281.5 .. -280.0; 843.2, x -281.3 .. -280.0), each running back from
     # its face to z -2.1 where a cane stands; and the R7 niche's back (x -285.5 .. -282.5, 846 .. 850) set back to the
     # far wall's -2.4.
-    back("glaciar_tongue_flank", -285.5, -278.8, 834.7, 850.2, FLANK, FLANK_FAR, tone=FLANKC)
     # Three canes with paper flags, the wind's flags (note 89): one on each shelf, one at the back of the niche.
-    cane(-280.9, 838.3, -1.8)
-    cane(-280.6, 843.2, -1.8)
-    cane(-285.0, R7, -1.8)
+    cane(-280.9, 838.3, -1.32)
+    cane(-280.6, 843.2, -1.32)
+    cane(-285.0, R7, -1.3)
     # The niche under the chute's mouth (skin, line 109): snow carried back to the niche's back.
-    skin("glaciar_niche_snow", -285.5, -282.5, 845.6, R7, tone=SNOW, z_back=WALL)
     # The tusk under the brow (skin, line 274): a stout hanging point of blue ice, frosted, no rings, no collar.
-    hanging("glaciar_tusk", [(-280.9, 834.68), (-280.3, 834.6), (-280.6, 831.6)], 0.6)
+    hanging("glaciar_fang_tusk", [(-280.9, 834.68), (-280.3, 834.6), (-280.6, 831.6)], 0.6, made_h=2.4)
     # The three plates on the brow (skins, line 280) and the six holds up the wall (278): five nubs, one stone.
     for x, y in PLATES97:
         plate((x + 0.3, y - 0.285), (x - 0.3, y + 0.125), 0.2)
@@ -747,44 +824,38 @@ def dress(A):
         nub(x, y, 0.24, stone=(i == 2))
     # Foreground: the snow fringe on the brow, 0.4 m below today's, in front of the brow's own ice and no hold
     # (made in place: (-282.45, 836.7) .. (-279.6, 834.55), 0.4 wide).
-    front("glaciar_brow_fringe", -282.45, -279.6, 834.55, 836.7, 1.25, 1.45)
 
     # ============================================================ 9.8 La Avalancha
     # The back of the roofed chute: banded ice, dark (the tower's foot is over it), so the pale plates show; a
     # scatter of smaller stones in it behind the two long ones (paint: (-282.0, 856.2), (-283.3, 857.6), (-284.4,
     # 860.0), (-285.5, 860.7)) (made to its place: (-278.8, 850.5), (-288.0, 861.46), (-286.5, 866.95), (-280, 859.2)).
-    back("glaciar_chute_back", -288.0, -278.8, 850.2, 866.95, WALL, FLANK_FAR, tone=FLANKC)
     # The two long stones (skins, lines 304, 305, one for each island): the two biggest stones the glacier carries,
     # frozen into the drain's floor, grey-brown and dry, glazed over their backs with clear dark ice (glossy) and
     # bare only on the lee face and under the little roof of their downhill ends: the two rests.
     for s0 in (3.6, 8.4):
         ix0, ix1, iy0, iy1 = _box(_island(s0))
-        skin("glaciar_long_stone", ix0, ix1, iy0, iy1, tone=STONE)
+        mass("glaciar_chute_stone", round(P(s0)[0], 3), round(P(s0)[1], 3), ix0, ix1, iy0, iy1)
     # The tusk under the chute's mouth (skin, line 321), the three nubs round the nose (330), the eight plates up the
     # floor (333), the stone horn the old rope is tied to (337).
-    hanging("glaciar_tusk_short", [(-282.35, 850.1), (-281.85, 850.12), (-282.1, 847.7)], 0.5, made_h=2.4)
-    for x, y in NUBS98:
-        nub(x, y, 0.22)
+    hanging("glaciar_fang_tusk", [(-282.35, 850.1), (-281.85, 850.12), (-282.1, 847.7)], 0.5, made_h=2.4)
+    for i, (x, y) in enumerate(NUBS98):
+        nub(x, y, 0.22, roof=i < 2)
     for s0, sv in PLATES98:
         plate(P(sv - 0.36, _gz(s0, sv - 0.36)), P(sv + 0.36, _gz(s0, sv + 0.36)), 0.22)
     nub(-286.62, 867.0, 0.2, stone=True)
     # The niche in the stem (skin, line 107), its back (3 x 4, banded ice, dark), its cane with a slack flag, and
     # what whoever left the rope left there: a coil of the same hemp frozen flat and an ice axe (the kit's).
-    skin("glaciar_niche_snow", -286.5, -283.5, 867.4, R8, tone=SNOW, z_back=WALL)
-    back("glaciar_niche_back", -286.5, -283.5, R8, 871.8, WALL, FLANK_FAR, tone=FLANKC)
-    cane(-284.3, R8, -1.8)
+    cane(-284.3, R8, -1.3)
     A.deco("rope_coil_frozen", -285.4, R8, z=-1.55, size=(0.65, 0.26, 0.58), tone=WOOD)
     A.deco("ice_axe", -285.95, R8, z=-1.5, rot=-18.4, size=(0.25, 0.7, 0.08), tone=IRON)
     # The hollow the slabs are thrown into (note 91): 4 m wide and 3 m back in the ridge's slate beside the rope's
     # foot, where a slab of the slate has fallen out; a heap of broken snow in its floor, its back white with burst
     # snow (made to its place: (-292.6, 865.6), (-292.2, 868.2), (-290.6, 869.3), (-288.6, 868.6), (-287.6, 866.6),
     # (-288.2, 864.3), (-290.4, 864.2)). Item 4: the gap's card must be cut round it.
-    back("glaciar_slab_hollow", -292.6, -287.6, 864.2, 869.3, WALL, -5.4, tone="#56636F")
     # The slab hole (note 93), at the game's drawn mouth (item 8): a dark mouth in the ice behind the top of the
     # chute, under the ridge's ledge, with a lip of packed snow; the hole 3.8 x 2.2 (the game's: a slab 3 m long
     # comes out of it toward you), 2 m deep and dark inside; its face at z -1.25, set in a piece of the glacier's
     # body 4.6 x 3.0 that rests against the ice wall at x -302.5. It moves with the spawner (item 6b).
-    back("glaciar_slab_mouth", -303.5, -298.9, 879.05, 882.05, BACK, -3.45, tone=ICE)
 
     # ============================================================ 9.9 Cornisa de Hielo
     # The tower (skin, line 105): the glacier's top, a mushroom of dark ice, a stem on the east and the cornice
@@ -793,38 +864,29 @@ def dress(A):
     # wide: you count the holds by the bands); its sloping top with snow; its body carried back to the far wall's
     # -2.4 (the last cane stands on its top at -1.6), but for the two niches, open to their backs.
     tx0, tx1, ty0, ty1 = _box(TOWER)
-    skin("glaciar_tower", tx0, tx1, ty0, ty1, z_back=WALL)
     # The tusk at the stem niche's mouth (skin, line 354) and the six nubs (358).
-    hanging("glaciar_tusk_short", [(-287.15, ROOF_Y + 0.05), (-286.65, ROOF_Y + 0.05), (-286.9, 869.5)], 0.5, made_h=2.4)
+    hanging("glaciar_fang_tusk", [(-287.15, ROOF_Y + 0.05), (-286.65, ROOF_Y + 0.05), (-286.9, 869.5)], 0.5, made_h=2.4)
     for x, y in NUBS99:
-        nub(x, y, 0.25)
+        nub(x, y, 0.25, roof=y < ROOF_Y, east=y > ROOF_Y)
     # The niche under the tip (skin, line 108), its back (2.7 x 4), and its cane (the one you crossed the cornice
     # to), its flag streaming west.
-    skin("glaciar_niche_snow_short", -295.9, -293.2, 872.9, R9, tone=SNOW, z_back=WALL)
-    back("glaciar_niche_back_short", -295.9, -293.2, R9, 877.3, WALL, FLANK_FAR, tone=FLANKC)
-    cane(-293.6, R9, -1.8, east=False)
+    cane(-293.6, R9, -1.3, east=False)
     # Foreground: the snow on the tower's top, cut back to end 4 m short of the tip and in front of the tower's own
     # ice only (notes 87, 92): the fringe along the top's edge (made in place: (-291.5, 877.7 .. 878.2) to
     # (-280.3, 870.2 .. 870.73), 0.25 deep), and the kit's snow cornice hanging in front of the ice face under the
     # top edge, its top at the edge (x -290 .. -285), moved from 0.8 into the play space to wholly in front of it.
-    front("glaciar_tower_fringe", -291.5, -280.3, 870.2, 878.2, 1.25, 1.5)
-    a = math.radians(-33.7)
-    xt = -287.5
-    A.deco("snow_cornice", round(xt + 2.0 * math.sin(a), 3), round(_tower_top(xt) - 2.0 * math.cos(a), 3), z=3.05, rot=-33.7,
-           size=(6.0, 2.0, 3.0), tone=SNOW)
 
     # ============================================================ 9.10 El Rimaye
     # The tusk at the second niche's mouth (skin, line 375) and the two nubs above it (376, 377): the last blue ice.
-    hanging("glaciar_tusk_short", [(-296.0, 877.35), (-295.5, 877.35), (-295.75, 874.95)], 0.5, made_h=2.4)
+    hanging("glaciar_fang_tusk", [(-296.0, 877.35), (-295.5, 877.35), (-295.75, 874.95)], 0.5, made_h=2.4)
     for x, y in NUBS910:
-        nub(x, y, 0.23)
+        nub(x, y, 0.23, east=True)
     # The horn at the last climber's back (note 87): a horn of the cornice, dull mid blue, leaning out over the gap at
     # the angle he leans (45 degrees), from the play space's back edge to the far wall (1.5 x 2.2 x 1.15).
-    turned("glaciar_climber_horn", -296.2, 881.5, 1.5, 2.2, 1.15, rot=45.0, tone="#6E93B6", z=round((BACK + WALL) / 2, 3), is_skin=False)
     # The last cane of the route on the tower's top behind him, its flag streaming west, and a lit candle lantern
     # hung on it at head height (the kit's lantern_hang, its spike in the cane; light: item 2).
     cane(-294.3, round(_tower_top(-294.3), 2), -1.6, east=False)
     A.deco("lantern_hang", -294.3, 882.17, z=-1.43, size=(0.28, 0.52, 0.31), tone="gold")
     # The glazed nose of the ledge (skin, line 97): a lump of clear ice over the ridge's rock, dark and glossy with
     # a white glint: the last of the glacier's ice.
-    skin("glaciar_verglas_nose", -302.9, -301.75, 884.6, 886.75)
+    mass("glaciar_glaze_nose", -302.3, 884.6, -303.5, -301.7, 884.6, 886.75)
