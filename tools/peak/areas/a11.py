@@ -720,7 +720,8 @@ def _back_cards():
             cuts.append(Polygon(v))
         else:
             cuts.append(LineString(v[0]).buffer(v[1], cap_style=2, join_style=2))
-    card(unary_union(cuts).buffer(0.4).intersection(mass), -4.6, "#1B1719")
+    # (east of x -446 only: past it the slide's mouth opens through the mountain's edge, and the rock's own model closes it)
+    card(unary_union(cuts).buffer(0.4).intersection(mass).intersection(box(-446.0, 900.0, -300.0, 1100.0)), -4.6, "#1B1719")
 
 
 _back_cards()

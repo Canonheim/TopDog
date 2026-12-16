@@ -13,11 +13,11 @@ The brief: `docs/peak/playtest/AREA_PASS_1209.md` "THE LOOK FIRST". The look: `C
 ## The sets
 | Set | Maker | State |
 |---|---|---|
-| 1 mountain | a11-rock | |
+| 1 mountain | a11-rock | LANDED 12-16, all 8.5 (`source/cumbre_rock_build.py` writes all five) |
 | 2 stadium | a11-stands, a11-ring | LANDED 12-16, all 8.5 |
 | 3 winners' stand, announcer, bridge | a11-winners | LANDED 12-16, all 8.5 |
-| 4 trophy tower | a11-tower | |
-| 5 station | a11-station | |
+| 4 trophy tower | a11-tower | LANDED 12-16, all 13 at 8.5 |
+| 5 station | a11-station | LANDED 12-16, all 9 at 8.5 (with `cumbre_exit_door`) |
 | 6 machine room | | |
 | 7 sign, turnstiles, booth | | |
 | 8 gym | | practice ring LANDED 8.5 |

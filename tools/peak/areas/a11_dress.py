@@ -36,7 +36,6 @@ def dress(A, g):
     skin("cumbre_station_hall", -349.75, 964.0, z=-1.25, size=(20.9, 7.1, 2.6))
     skin("cumbre_station_gate", -338.0, 964.0, z=-0.95, size=(6.8, 4.4, 1.2))
     A.deco("gondola_broken", -347.6, 969.05, z=-2.3, rot=-4.0)                 # in the bay, still on the cable
-    A.deco("gondola_dead", -323.0, 965.3, z=-2.3, rot=6.0)                     # the one that never got in, dead on the cable outside
 
     # ---------------------------------------------------------------- 11.2 the machine room
     skin("cumbre_machine_back", -385.5, 962.0, z=-1.25, size=(43.6, 20.6, 2.6))
@@ -116,8 +115,8 @@ def dress(A, g):
         A.deco(stem, -410.0 if side == "W" else -402.0, y, z=0.0, size=(1.3, 2.8, 2.4), skin=True, flip=side == "E")
     skin("cumbre_tower_back_lo", -406.0, 1031.0, z=-1.25, size=(8.6, 15.1, 1.4))
     skin("cumbre_tower_back_hi", -406.0, 1046.0, z=-1.25, size=(8.6, 15.1, 1.4))
-    for x, y in g["CASES"]:
-        skin("cumbre_case_top", x, y, size=(0.6, 0.5, 2.0))
+    for k, (x, y) in enumerate(g["CASES"]):
+        skin("cumbre_case_top", x, y, size=(0.6, 0.5, 2.0), flip=k % 3 == 1)
     skin("cumbre_tower_top_cases", -406.0, 1059.6, size=(8.0, 1.0, 1.6))
     skin("cumbre_trophy_heap", -406.6, 1031.0, z=-0.95, size=(5.0, 1.2, 1.0))
 
