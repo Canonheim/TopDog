@@ -332,7 +332,8 @@ def _face_box(y0, y1):
 # the drawing is the solid. Straight: the slides, the landing bands, the tops. Everything else is broken.
 OUT = {
     "filo": [(-296.35, 885.0), (-295.9, 886.6), (-295.7, 888.6), (-295.7, 902.0), (-296.7, 902.0), (-296.7, 888.6), (-296.6, 887.2)],
-    "aguja": [(-305.9, 900.9), (-305.2, 900.6), (-304.75, 901.5), (-304.25, 902.4), (-304.5, 903.9), (-304.7, 905.2), (-305.3, 907.3), (-306.3, 905.2), (-306.85, 903.7), (-306.6, 902.1)],
+    "aguja": [(-305.5, 900.3), (-304.8, 900.7), (-304.2, 900.1), (-303.6, 900.4), (-303.9, 901.7), (-304.3, 903.3), (-304.7, 905.2), (-305.3, 907.3), (-306.3, 905.2),
+              (-306.7, 903.4), (-306.3, 901.6)],
     "station": [(-309.3, 905.7), (-308.5, 907.3), (-307.75, 909.0), (-307.95, 911.2), (-308.0, 913.0), (-311.5, 913.0), (-311.85, 911.0), (-311.6, 909.2),
                 (-310.7, 907.6)],
     "torre": [(-287.6, 920.3), (-286.5, 921.9), (-285.2, 924.6), (-285.45, 928.0), (-285.0, 931.0), (-285.35, 935.2), (-285.05, 938.6), (-285.3, 941.4),
@@ -459,8 +460,9 @@ def dress(A):
         knob(x, y, 0.24)
     # The middle wind's flag (W2, west): a sock on a timber arm from the body's west side at 895.3.
     xb = -299.0                                          # (its blade's west edge there)
-    A.deco("tormenta_sock_arm", round(xb - 0.4, 3), 895.2, z=-2.75, size=(0.8, 0.2, 0.2), tone=WOOD)
-    sock(round(xb - 0.8, 3), 895.3, -2.75, east=False)
+    A.deco("tormenta_sock_arm", round(xb - 0.4, 3), 895.2, z=-1.6, size=(0.8, 0.2, 0.2), tone=WOOD)
+    sock(round(xb - 0.8, 3), 895.3, -1.6, east=False)
+    A.deco("tormenta_head_beam", round(xb - 0.1, 3), 895.3, z=-1.55, size=(0.17, 0.19, 1.62), tone=WOOD)      # (the arm's tail, let into the blade)
     # The top wind's flag (W3, east): a sock on a stub at the back of the head.
     stub(-295.15, FILO_TOP, -1.6)
     sock(-295.15, FILO_TOP + 1.05, -1.6, east=True)
@@ -482,7 +484,7 @@ def dress(A):
     beam(-296.2, 910.24)
     # LA AGUJA (skin, tower() line 103 and its spire 104): a spire of wet slate, the rope way's turning post, its
     # point undercut and slick; two iron rings on pug plates where line 1 ends (905.2) and line 2 starts (906.8).
-    tower("aguja", "tormenta_aguja", -305.5, 900.6)
+    tower("aguja", "tormenta_aguja", -305.5, 900.0)
     # The vane's mast on its shoe in the shoulder's notch: the kit's banded vane_mast, under the hub, 2.5 m back
     # (page 10.4); the timber shoe bolted through iron pug plates.
     A.deco("tormenta_vane_shoe", HUB[0], DECK - 0.03, z=MAST_Z,  # (3 cm into the deck: its underside was the mast's foot's plane, ZFIGHT)
@@ -610,7 +612,7 @@ def dress(A):
                size=(0.9, 0.36, 0.4), tone=IRON, skin=True)
     # (12-16) The plate each goes in by, lying on the face.
     for y, _kind in CIELO:
-        A.deco("tormenta_rung_plate", round(F(y) + 0.03, 3), y, z=0.0, rot=19.1, size=(0.2, 1.2, 0.62), tone=IRON)
+        A.deco("tormenta_rung_plate", round(F(y) + 0.03, 3), y, z=0.0, rot=19.1, size=(0.2, 0.52, 0.62), tone=IRON)
     # Two rungs that came out whole, lying at the back of the step east of the winch, rusted dark, one bent.
     A.deco("tormenta_rungs_fallen", -329.4, STEP, z=-1.5, size=(0.9, 0.2, 0.4), tone=IRON)
     # The exit ledge's slab (skin): the ridge's last slab of slate, dry and pale, overhanging the face by 2 m.
