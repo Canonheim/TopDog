@@ -283,3 +283,63 @@ foot out of a6's view, to y 589.4..591.2).
    corner pier is small brick-like stones; a downpipe stub ends in a U (6.0w right).
 8. **PARTS.md lines** for forja_body_rock (new), forja_pillar, forja_crack_east, forja_crack_back_wall and forja_east_wall
    went to the Director in the thread's report.
+
+## The look first (12-16): notes 298, 300, 301 and the last looks
+
+Made the new way (`AREA_PASS_1209.md`, "12-16"): a draft layout and the Top Dog Viewer. **Nothing here is wired or tested in the
+game.** Sheet: `LOOK_1216_SHEET.jpg` (one block a set: close, zoom, left on top; right, up, down below).
+
+### What was built
+
+- **298, the sticks under the cam wheels:** they were the still bearing's two struts with bolted feet. `forja_cam_wheel` and
+  `forja_steam_wheel` (the same struts) have one compact wall bearing each; `forja_bellows_bracket`'s deep knees are shallow
+  corbels (its dress size is (2.84, 0.98, 4.46): the old one would make the game rescale it). All 8.5.
+- **300, the flap:** `forja_flap` covers the whole window (real size, no 0.82), pin (-241.25, 545.92) in lugs under the lintel,
+  shut against stops on `forja_baffle`. Both 8.5. The engine's motion is f518a6f8.
+- **301, 6.9:** step 3 out; `forja_pillar`'s top one slick slope of 49 degrees; `forja_chockstone`'s top from 577.1 to 577.9. Both
+  8.5. The second basalt fin (568 .. 572) is out: it stood in front of the slope. The brown slab was ST's `st 74` (done there).
+- **The scene review's holders (r5), fixed:** `forja_roof_split` 0.22 m nearer (a7's `riscos_face_low` had its back 3 to 17 cm in
+  front of it: that was the pale wedge open since 12-09); `forja_crack_back_wall`'s east end at the door in three leaning slab ends
+  (8.5); `forja_east_wall`'s foot coursed (8.5); ST cut `st_garganta_scree` back out of the crack.
+- **The door's light** (a7's ask): 2 m west, range 12 to 4.6, so it no longer throws a hard round pool on El Balcon's wall (7.1).
+  One flint knob, half sunk in the new door slab, is out.
+- **The flicker check:** BLINKS 0, BUTT 0. A dark card closes the hall walls' joint at y 508 from behind.
+- **PARTS.md:** rows added or brought up to date for all the stems above and 12-09's five.
+
+### Scores
+
+Round r5 (frames `_r4`), re-reviewed at r6 (frames `_r6`) where a set went again, and 6.9 and 6.9z once more at r8 after the door's light changed.
+**Every place is at 8.5 or more:**
+
+| 6.0w | 6.0e | 6.1 | 6.2 | 6.3 | 6.3z | 6.4 | 6.4z | 6.5 | 6.6 | 6.6z | 6.7 | 6.7z | 6.8 | 6.8z | 6.9 | 6.9z |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 | 9 | 8.5 | 8.5 | 9 | 9 | 9 | 9 | 8.5 | 8.5 | 9 | 8.5 | 8.5 |
+
+### At the wiring
+
+Sync these ten: `forja_cam_wheel`, `forja_steam_wheel`, `forja_bellows_bracket`, `forja_flap`, `forja_baffle`, `forja_pillar`,
+`forja_chockstone`, `forja_crack_back_wall`, `forja_east_wall`, and `st_garganta_scree` (ST's). Then run `a6.py` without PEAK_DRAFT.
+
+### To test (step 3)
+
+- **6.9's slope:** a climber dropped on it slides off into the crack, never sticks.
+- **6.9 without step 3:** the chockstone to the sill inside its 1.2 s. Step 3 gave a second 1.2 s; if it is too tight, the first
+  thing to change is the chockstone's own time (its hold's `t`).
+- **6.7's flap:** a hand, a foot and a lying body on the sill as it shuts; `--peakrules` crush cases; the rattle and the bang.
+- **6.4 mid-turn:** the bearings and brackets still, the cams clear of the brackets (7.9 cm by numbers), the rods.
+- **6.8:** the pillar's solid is 0.15 m wider west and 0.2 m east, its foot 0.7 m lower (553.3), to match its drawing: vent 1's
+  throw past it, and a fall down the crack.
+- **The chockstone's and steps' chunks** (forja_chalk_shard scaled to the new box), and the steps' `cut_*` halves.
+
+### cover_check's rows for a6 (looked at)
+
+`forja_pillar`: the solid now follows the rock to within 0.25 m; what is left is its ragged edge. `forja_flue_west_wall`: the flue's
+far west side, up to 1 m past its solid, where no route or fall goes. `forja_bellows_deck`, `forja_bellows_bracket`, `forja_flue_pipe`:
+strips under half a metre. `forja_gust_vent`: note 267's louvres on the east wall, on purpose.
+
+### Touches (not holders)
+
+The bellows on their plates still look a little like handcarts at the zoom; the flap edge-on is a busy thin strip; the roof split's
+block is framed square, with one small pale facet beside it; the papel picado's green flag. Since the door's light moved, the
+door's own slabs are darker than the wall deeper in, and the chockstone is brighter than the opening: a cool lit lip painted down
+the three slabs' east edges (`forja_crack_back_wall`) would turn it back. Look at it in the game first, where the sky is real.

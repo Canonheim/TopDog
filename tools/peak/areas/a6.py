@@ -422,9 +422,10 @@ for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "
                         (-277.0, 520.5, "#FFB060", 1.4, 10.0), (-272.0, 527.5, "#FF5A1C", 2.2, 13.0), (-257.6, 526.5, "#FFB060", 1.5, 9.0),
                         (-249.3, 533.0, "#FF8A40", 1.6, 11.0), (-239.0, 539.0, "#FFA050", 1.5, 9.0), (-238.5, 546.0, "#FFA050", 1.3, 8.0),
                         (-244.0, 552.5, "#FFC080", 1.4, 9.0), (-247.0, 561.0, "#FFD8A8", 1.4, 9.0), (-248.5, 569.0, "#F4E6D0", 1.6, 10.0),
-                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-235.0, 583.0, "#FFFFFF", 2.2, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
+                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-237.0, 582.6, "#FFFFFF", 1.9, 4.6), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
                         ):
     A.light(x, y, color=col, rng=r, energy=e, flicker=y < 560)
+# (12-16: the door's light stops at the door, range 12 -> 4.6 and 2 m west: it threw a hard round pool onto El Balcon's wall at 7.1)
 # (12-01, w5: the crack's two daylights down 15%, 2.2 -> 1.9 and 2.6 -> 2.2: the re-toned chalk sill and chockstone still clipped
 # white at zone 8 and the way out under them; the opening stays the brightest thing. The great furnace's mouth light 1.3 -> 2.6:
 # its tilted coal tops still read a sixth of the banked mouths' 82.)
