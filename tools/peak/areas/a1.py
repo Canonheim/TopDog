@@ -1116,9 +1116,14 @@ from shapely.ops import unary_union as _union
 # - The hole over the chamber's roof: between mine_chamber_roof's top (y 42) and La Esclusa's floor (73), east of the upper
 #   works (x -273.5) to the mine's edge, the only thing was the backstop's flat dark (1.7 to 1.13, z9, z13: the scene
 #   review's first holder, seen at the fixed camera at z9).
-_rock_fill(_box(-273.5, 42.0, -205.0, 73.0), "mina_rock_over_roof")
+#   12-16: and the two wedges the looks still saw through: over the chamber roof's slope (y 42 down to 13, to a0's edge)
+#   and over the upper works' sloped top under La Esclusa's floor (x -284.5 .. -273.5).
+from shapely.geometry import Polygon as _Poly
+_OVER_ROOF = _Poly([(-284.5, 72.61), (-273.5, 64.0), (-273.5, 42.0), (-253.75, 42.0), (-236.96, 30.45), (-207.0, 15.47), (-207.0, 13.0),
+                    (-205.0, 13.0), (-205.0, 73.0), (-284.5, 73.0)])
+_rock_fill(_OVER_ROOF, "mina_rock_over_roof")
 if _sw.model_bounds("mina_rock_over_roof") is not None:  # (its maker: r7 8.5 PASS, landed 12-09, note 245)
-    A.deco("mina_rock_over_roof", -239.25, 42.0, z=0.0, size=(70.2, 31.0, 2.35), tone="rock2", skin=True)
+    A.deco("mina_rock_over_roof", -239.25, 42.0, z=0.0, size=(79.61, 60.00, 2.70), tone="rock2", skin=True)
 # - West of the falls: west of the throat's west wall (x -311) to the mine's edge (-351), from the Sump's foot up to the black
 #   waters' beds (83), the backdrop's darkest end stood as a flat panel (1.9, 1.11 and 1.12's left looks). Not round the
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).

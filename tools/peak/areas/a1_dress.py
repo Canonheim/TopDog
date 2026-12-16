@@ -234,10 +234,10 @@ def dress(A):
     # (El Diente and the east mass 1.2 cm east, 11-29: the sweeps' ZFIGHT found their faces in one plane
     # with the ends of the grip laid on them: the pillar's top and the shoulder's landing at x -208.9 and -197.9, the ladder
     # head's west end at -176.)
-    A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(12.6, 74.2, 4.36), tone="rock2", skin=True)
+    A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(18.60, 74.32, 4.42), tone="rock2", skin=True)
     A.deco("mine_east_mass", -169.988, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
     A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 37.7, 2.4), tone="rock2", skin=True)
-    A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(23.5, 35.0, 2.4), tone="rock2", skin=True)  # (where it was: moved, it met the chamber roof's underside or the stubs' sockets; the floor and the pier's coping moved off it)
+    A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(26.40, 35.0, 2.53), tone="rock2", skin=True)  # (where it was: moved, it met the chamber roof's underside or the stubs' sockets; the floor and the pier's coping moved off it)
     A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(8.0, 127.0, 2.4), tone="rock2", skin=True)
     if _sw.model_bounds("mine_frog_mouth") is not None:  # (origin: the middle of its foot)
         A.deco("mine_frog_mouth", -254.7, -31.5, z=0.0, size=(5.4, 10.7, 2.4), tone="rock2", skin=True)
@@ -252,7 +252,7 @@ def dress(A):
     # The cavern's east end over the ladder head (quality run, reviewer 8.5, 11-17): old stopes cut
     # along their beds, the lagged raise to the high gallery (sets, rails, a cart, papel, a lit drift),
     # flush with E2 and E3 at x -171; its lantern hangs on the mid stope's iron seat.
-    A.deco("mina_set_stopes_east", -160.5, 4.0, z=CAVE_WALL_Z - 0.01, size=(21.0, 36.7, 5.3), tone="back")  # (1 cm back, 12-09: the re-made mine_cavern_wall_high's plates at -2.90 now reach over its face, the ZFIGHT sweep)
+    A.deco("mina_set_stopes_east", -160.5, 4.0, z=CAVE_WALL_Z - 0.01, size=(22.92, 38.26, 6.14), tone="back")  # (1 cm back, 12-09: the re-made mine_cavern_wall_high's plates at -2.90 now reach over its face, the ZFIGHT sweep)
     wall_lantern(-159.4, 17.95, -3.12)  # (1 cm back with its set, 12-09)
 
     # ============================================================ 1.0 The Sump and the frog's cave
@@ -413,6 +413,9 @@ def dress(A):
     # The shaft's back wall: plank lining on a frame every 1.3 m (the frames real, the planks
     # painted), black with wet and green at the seams, two bays painted as the rock behind.
     A.deco("mine_lining_escalera", -170.0, -7.6, z=-2.55, size=(4.0, 13.4, 0.3), tone="back")
+    # (12-16, the look-around: the blue cavern showed as a slit right of the lining and through the spike pit under the gallery)
+    A.card([(-170.4, -8.2), (-165.8, -8.2), (-165.8, 5.2), (-170.4, 5.2)], z=-3.0, tone="back3", edge=False)
+    A.card([(-167.0, -18.2), (-154.0, -18.2), (-154.0, -11.0), (-167.0, -11.0)], z=-3.4, tone="back3", edge=False)
     # Three rotted landings behind the three gaps (origin: the middle of its width, at the
     # deck's top; the west half hangs 0.62 under it), each with the bent rung it tore out.
     for y in (-8.6, -4.66, -0.45):
@@ -421,7 +424,7 @@ def dress(A):
     stand(-169.0, -0.45, -1.6)  # on the top landing, so the longest gap is the best lit
     # The frame round the head of the shaft, and what stands on the ledge.
     post(-172.2, WALK_Y, 8.4, -1.5)
-    post(-167.8, 5.95, 8.4, -1.5)
+    post(-167.8, 4.15, 8.4, -1.5)  # (12-16: its foot goes down behind the rock, it stood on air beside the shaft)
     hbeam(-172.5, -167.5, 8.4, -1.5)
     # (The pickaxe that leaned on the west post is out: its bright orange head read as a pickup by the sign, and a
     # deco's tone does not colour a landed model: the reviewer's q41, 11-19.)
@@ -534,7 +537,7 @@ def dress(A):
     # pins, the wall stepping back behind, the stope behind Las Vigas, the heading at 1.8, the
     # lantern niche by the chain, the fallen-in mouth behind the siding, the lit drift, the fern
     # ledge, the wet west end and the bench with flat pads for the bents. Origin on the rib's face.
-    A.deco("mine_chain_rib", -221.0, 21.5, z=RIB_Z, size=(24.4, 35.0, 4.59), tone="back")
+    A.deco("mine_chain_rib", -221.0, 21.5, z=RIB_Z, size=(24.30, 35.60, 4.70), tone="back")
     hang(-229.2, 28.48, -4.5)  # the drift's lantern, on its hook
     # The incline's timber on the bench: three bents, each a post at the back whose cap comes
     # forward under the rails to the play space's edge (origin: the post's foot, the middle of
@@ -587,7 +590,7 @@ def dress(A):
                          (-225.3, 50.8, True), (-227.3, 50.8, False), (-229.8, 52.3, True)):
         drawn("mine_side_splintered", round(x - 0.15 if east else x + 0.15, 2), top - 0.4, (0.3, 0.36, 0.02), tone="wood", scale=1.111)
     for i, (x, top) in enumerate(_HANGERS):
-        drawn("mine_stirrup" if i == 0 else "mine_stirrup_wet", x, round(top - 0.45, 2), (0.5, 0.5, 0.03))
+        drawn("mine_stirrup", x, round(top - 0.45, 2), (0.5, 0.5, 0.03))
         drawn("mine_bolt_plate", x, ROOF_Y, (0.7, 0.18, 0.02))
 
     # ============================================================ 1.9 La Polea Grande
@@ -624,7 +627,7 @@ def dress(A):
     # The chimney the rocks fall out of: torn planking and snapped roof timbers hanging round
     # its mouth (origin: the middle under its lowest timber), black inside.
     A.deco("mine_chimney_mouth", -220.3, 75.0, z=-1.9, size=(3.6, 2.0, 1.3), tone="back")
-    A.deco("mine_dark_hole", -220.3, 77.0, z=-2.5, size=(2.95, 7.0, 1.34), tone="back3")  # (remade to the taller chute, note 155)
+    A.deco("mine_dark_hole", -220.3, 77.0, z=-2.5, size=(3.49, 8.33, 1.34), tone="back3")  # (remade to the taller chute, note 155)
     A.deco("mine_hoist_wheel_bent", -219.35, 76.0, z=-2.0, size=(1.4, 1.4, 0.3), tone="back")  # origin: the hub; knocked crooked, no cable
     # The shaft's back wall: plank lining with a frame every 1.3 m, two bays gone to rock, and
     # two pale scars down its middle where the rocks scrape.

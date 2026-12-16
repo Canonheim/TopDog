@@ -311,6 +311,8 @@ def dress(A):
         # (11-30: carried down to 67, its foundation below the works' floor: a1's last camera, past La Esclusa's east
         # edge, saw a flat dark panel under the old foot at 86 that read as a hole: the evening frames.)
         A.deco("aguas_east_far_wall", -215.0, 67.0, z=-1.925, size=(16.0, 109.0, 1.35), tone="brick")
+        # (12-16, the look-around: 2.1's and 2.4's right looks ended in a flat dark field past it)
+        A.deco("aguas_east_deep_wall", -192.5, 76.0, z=-4.5, size=(33.0, 70.0, 2.4), tone="brick")
     skin("aguas_brazo_pier", -230.8, -227.8, 107.4, 110.0)
     skin("aguas_race_bed", -255.4, -229.0, 96.0, 98.3)
     skin("aguas_mill_core", -258.2, -232.6, 96.0, 120.7)
@@ -490,7 +492,7 @@ def dress(A):
     # The upper pipe's mouth: the back half of a heavy bolted flange round the hole in the roof,
     # the pug cast in it, and the riveted pipe's back half going on up (a pipe 5 m across round
     # the play plane: its back half runs from the play space to z -2.9).
-    A.deco("aguas_pipe_mouth", -262.0, 128.2, z=-2.075, size=(5.8, 4.4, 1.65), tone="iron")
+    A.deco("aguas_pipe_mouth", -262.0, 128.2, z=-2.075, size=(5.8, 18.0, 1.65), tone="iron")
     # The crane beam under the roof, wall to wall, and a hoist block on it over each chain (each
     # chain you hold comes down from its block; nothing else hangs in this room).
     A.deco("aguas_crane_beam", -263.8, 127.7, z=-1.5, size=(16.4, 0.4, 0.3), tone="iron")  # origin: the middle of its underside
@@ -498,8 +500,7 @@ def dress(A):
         A.deco("aguas_hoist_block", x, 126.8, z=-1.5, size=(0.7, 0.9, 0.35), tone="iron")
     # The fitters' gallery's back wall, and the three plates they lifted out, leaning on it.
     wall("aguas_gallery_back_wall", -284.0, -272.0, 120.7, 126.8, GALLERY_WALL, 0.6)  # (note 166: grown to 126.8, behind the roof)
-    for x, r in ((-275.3, -14.0), (-274.5, -12.0), (-273.7, -16.0)):
-        A.deco("aguas_hopper_plate", x, 121.0, z=-2.5, rot=r, size=(0.6, 2.3, 0.6), tone="iron")
+    # (12-16: the three hopper plates out. They were modelled inside out and never seen; turned round they read as books.)
     # The lantern on the wall over the landing (it hung in the air between the chains).
     lantern(-256.7, 125.6, CADENAS_WALL)
 
