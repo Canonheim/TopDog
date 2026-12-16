@@ -372,7 +372,7 @@ def dress(A):
     # Its body carried back: the belly level at 288 for 6 m (4.2: "the roof you hang under carries
     # on 6 m back") then rising to the far wall; its west face; its top, the terrace, carried back to
     # the far wall, where the boulders and young bells stand.
-    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.25, BACK, tone="back2")  # (12-09, note 245: re-made, a loft of the island's grown solid; its made size 41.94 x 46.39 x 9.5, inside the game's quarter, origin unchanged)
+    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.29, BACK - 0.04, tone="back2")  # (12-16: 4 cm further back: the island's skin reaches -1.35 now, and the two faces blinked 9 mm apart)  # (12-09, note 245: re-made, a loft of the island's grown solid; its made size 41.94 x 46.39 x 9.5, inside the game's quarter, origin unchanged)
 
     # ============================================================ 4.1 Sombreros
     # Two stands of bell mushrooms far back on the floor (6 to 13.5 m), a snail asleep on a boulder
@@ -389,6 +389,7 @@ def dress(A):
     # comes down the back of the door as a3's thick roots (the join's).
     A.deco("jardin_great_root_lying", -274.7, FLOOR, z=-2.2, size=(22.59, 2.95, 1.74), tone=ROOT_TONE)  # (11-26: remade, diving into the floor at both ends; its made size)
     skin("jardin_root_stump", -289.6, -285.4, FLOOR, 267.2, tone="root")
+    A.decos[-1]["at"][2] = 0.02   # (12-16: 2 cm nearer: its foot lay 5 mm off the floor skin's face, and the ink blinked there)
     # The sill at the entry door (a4.py's ledge, x -295 .. -288, y 262 .. 264): a living root lying across the door's
     # foot, its top rolled and worn pale where you stand and grab, two roots clutching over its front, diving under
     # the floor at -291. (The mushroom garden's pass, 11-26: the fitted kit drew it as planks with bolts and rope.)
@@ -552,7 +553,7 @@ def dress(A):
     # back over the back wall, green moss shaggy at the eaves, a crooked chimney of hollow root.
     A.deco("jardin_frog_hut", -205.5, GARDEN, z=-2.0, size=(3.2, 2.8, 1.5), tone="#B8A882")
     skin("jardin_hut_roof", -207.9, -203.1, 320.1, 321.9, tone="rock")
-    A.deco("jardin_hut_roof_back", -205.5, 320.1, z=-2.27, size=(4.8, 2.7, 2.0), tone="rock2")
+    A.deco("jardin_hut_roof_back", -205.5, 320.085, z=-2.27, size=(4.8, 2.7, 2.0), tone="rock2")
     # The frog on a toadstool stool against the back wall; a shelf with three jars; a small clay
     # stove whose pipe goes up through the ceiling into the chimney (note 41: friendly, nothing more).
     # (Note 192, 11-29: the hut remade; the stool and the frog a step west, the stove where its pipe meets the ceiling's collar.)
