@@ -20,6 +20,8 @@ def dress(A):
     A.drop_decos({"st_well_back"})
 
     # ------------------------------------------------ THE TEMPLE, 494 .. 384
+    put("chute_well_forge_sign", -292.5, 491.4)
+    lit(-290.6, 488.4, FIRE, 2.2, 8.0, 3.4, flicker=True)          # a6's torch by the door
     put("chute_well_templo_east", -290.0, 384.0, size=(9.0, 90.0, 5.0))
     put("chute_well_jade_hole", -290.8, 446.6)
     put("templo_jade_eye", -290.8, 445.5, 1.85, scale=3.2)
@@ -106,7 +108,7 @@ def dress(A):
     put("chute_well_seam_break", -300.0, 266.0, 0.045)
     put("chute_well_skull", -309.6, 229.0)
     lit(-304.6, 247.5, VIOLET, 1.4, 7.0, 0.8)
-    put("chute_well_gruta_dress", -300.0, 215.0, size=(28.0, 62.0, 3.0))
+    put("chute_well_gruta_dress", -300.0, 215.0, -0.025, size=(28.0, 62.0, 3.0))
     lit(-309.4, 229.0, "#D6CCFF", 0.9, 8.0)
     lit(-290.8, 201.8, "#F0DCF4", 1.3, 8.0, 5.4)
     put("chute_well_flytrap", -310.0, 283.5)
@@ -131,15 +133,15 @@ def dress(A):
     put("gruta_crystal_mushroom_b", -308.0, 182.0, 2.95, scale=2.2)
     put("gruta_crystal_mushroom_b", -312.6, 182.3, 2.2, scale=1.5, flip=True)
     lit(-310.0, 185.0, "#E0CCFF", 1.4, 8.0)
-    for x, y in ((-304.0, 251.0), (-296.0, 243.0), (-304.0, 232.0), (-304.0, 217.5), (-296.0, 209.0), (-296.0, 188.0)):
+    for x, y in ((-296.0, 243.0), (-304.0, 217.5), (-296.0, 207.5)):
         lit(x, y, VIOLET, 1.2, 7.0, 1.6)
 
     # ------------------------------------------------ THE BLACK WATERS, 176 .. 84
     put("chute_well_aguas_west", -310.0, 141.0, size=(8.3, 38.0, 3.6))
     put("chute_well_aguas_east", -290.0, 141.0, size=(8.9, 37.0, 4.2))
     lit(-309.9, 154.0, TEAL, 1.9, 11.0)
-    put("aguas_works_lantern_wall", -313.0, 157.4, 2.2, scale=2.2)
-    put("aguas_works_lantern_wall", -306.9, 152.6, 2.2, scale=2.0, flip=True)
+    put("chute_well_lamp", -313.0, 157.4, 2.2, scale=2.2, flip=True)
+    put("chute_well_lamp", -307.35, 152.6, 2.2, scale=2.0)
     A.effect("waterfall", (-292.1, 139.6, -288.7, 160.4), x=-290.4, head=0.5, width=3.4, z=1.75)
     lit(-290.4, 166.0, TEAL, 2.0, 11.0, 5.0)
     lit(-290.4, 150.0, TEAL, 1.3, 9.0)
@@ -150,15 +152,15 @@ def dress(A):
     put("chute_well_works_more", -300.0, 130.0)
     lit(-310.0, 170.6, "#8CF0D8", 1.7, 8.0, 4.6)
     lit(-292.0, 91.5, TEAL, 1.9, 9.0, 5.4)
-    put("aguas_works_lantern_wall", -310.0, 110.6, 1.35, scale=2.2)
+    put("chute_well_lamp", -309.6, 109.7, 1.35, scale=2.1)
     lit(-309.4, 110.4, TEAL, 2.2, 10.0)
     put("chute_well_mosaic", -291.6, 107.4)
-    put("aguas_works_lantern_wall", -296.2, 110.6, 2.0, scale=2.2)
+    put("chute_well_lamp", -296.7, 110.9, 2.0, scale=2.1)
     lit(-292.0, 108.5, "#C8F4EA", 2.0, 10.0, 5.4)
     lit(-308.4, 86.5, TEAL, 1.7, 9.0, 5.0)
     A.effect("waterfall", (-292.2, 128.6, -290.2, 134.2), x=-291.2, head=0.4, width=2.0, z=2.7)
     put("chute_well_pipes", -309.4, 135.0, 0.75)
-    put("aguas_works_lantern_wall", -312.6, 136.8, 2.2, scale=2.0)
+    put("chute_well_lamp", -312.6, 136.8, 2.2, scale=2.0, flip=True)
     for x, y, e in ((-309.4, 135.5, 1.8), (-304.6, 157.0, 1.0), (-295.6, 148.0, 1.0), (-309.0, 168.5, 1.2), (-309.0, 119.5, 1.3), (-308.5, 112.0, 1.2), (-291.0, 123.0, 1.2)):
         lit(x, y, TEAL, e, 10.0)
     lit(-291.2, 136.5, "#8CF0C8", 2.0, 10.0, 6.0)
@@ -167,10 +169,53 @@ def dress(A):
     lit(-308.4, 99.5, TEAL, 1.9, 11.0, 5.5)
     put("aguas_frog_door", -291.2, 95.4, 1.5, scale=2.2)
     put("aguas_presa_frog", -293.0, 96.4, 2.3, scale=1.7)
-    put("aguas_works_lantern_wall", -295.6, 101.3, 2.1, scale=2.2)
+    put("chute_well_lamp", -295.6, 101.3, 2.1, scale=2.2, flip=True)
     lit(-292.0, 98.5, TEAL, 1.9, 10.0)
     for x, y in ((-306.5, 89.0), (-293.5, 89.5), (-306.5, 108.0), (-293.5, 107.0)):
         lit(x, y, TEAL, 1.2, 9.0)
+
+    # ------------------------------------------------ THE WHOLE FRAME, whoever's wall it is (Parker's bar, second pass)
+    # (dressing and light over the finished areas' bare old walls; each light has its source in sight; nothing a climber could take for a hold)
+    put("chute_well_door_moss", -300.0, 325.0, size=(28.0, 113.0, 2.4))
+    put("torch_wall", -311.9, 387.6, 1.45, scale=1.6)
+    lit(-311.5, 389.0, FIRE, 1.7, 9.0, 3.6, flicker=True)
+    put("torch_wall", -316.3, 379.0, -8.76, scale=1.7)             # (far back in the temple's hall, as a5's own at 369)
+    lit(-316.2, 380.2, FIRE, 2.6, 9.0, -6.2, flicker=True)
+    lit(-290.8, 380.4, "#8CF0C8", 2.0, 9.0)                      # the caps on the great boulder
+    lit(-311.8, 370.6, FIRE, 2.4, 9.0, -6.2, flicker=True)        # a5's own torch, seen at 369
+    lit(-289.6, 372.6, GREEN, 1.6, 9.0, -2.6)                    # a4's pod lamp
+    lit(-291.6, 283.0, "#D8F09A", 1.9, 9.0, 4.0)                 # the lamp pods
+    lit(-288.4, 274.0, "#8CE0D0", 2.6, 11.0, -2.6)                # a4's great bells
+    put("chute_well_seam_faces", -300.0, 255.0, 0.04, size=(29.0, 13.0, 3.4))
+    lit(-308.1, 257.2, "#C9B4FF", 1.0, 8.0, 4.2)                 # the hollow
+    lit(-290.4, 257.6, VIOLET, 3.2, 10.0, 3.6)
+    lit(-309.4, 266.4, "#9CF0D8", 2.0, 8.0, 0.4)                 # a3's small lit caps on the sill
+    put("chute_well_cave_face", -308.0, 248.0)
+    lit(-307.8, 250.6, VIOLET, 1.1, 8.0, 4.2)
+    put("chute_well_tiles", -312.9, 125.2, flip=True)
+    put("chute_well_lamp", -309.6, 122.7, -5.35, scale=2.0, flip=True)
+    lit(-310.6, 124.2, "#B8F0E4", 1.8, 9.0, -2.6)
+    lit(-289.6, 122.9, TEAL, 2.8, 8.5, -3.4)                     # a2's own lamp over the blind arch
+    put("chute_well_porthole", -310.6, 117.5)
+    lit(-310.6, 117.5, "#8CF0D8", 1.9, 7.0, -2.8)
+    put("chute_well_mains_low", -308.5, 111.0)
+    put("chute_well_lamp", -291.6, 115.4, -5.35, scale=2.2)      # under the launch ledge, on the far wall
+    lit(-290.7, 115.3, TEAL, 2.4, 8.0, -3.2)
+    put("chute_well_lock_face", -289.0, 87.0)
+    put("chute_well_lamp", -304.3, 88.4, 2.0, scale=2.0)
+    put("chute_well_lamp", -292.9, 88.8, 2.2, scale=2.0, flip=True)
+    lit(-304.8, 87.2, TEAL, 1.6, 7.0)
+    put("chute_well_mine_peg", -309.8, 78.0)
+    put("gruta_camp_lantern", -309.0, 77.9, 2.6, scale=2.0)
+    lit(-309.4, 78.6, "#FFB868", 2.2, 8.0, 5.0, flicker=True)
+    lit(-293.4, 86.4, TEAL, 2.0, 8.0)
+    lit(-290.2, 63.2, "#FFB868", 1.8, 9.0, 3.4, flicker=True)    # a1's own lanterns, 62.9 and 71.6
+    lit(-294.4, 71.6, "#FFB868", 1.3, 7.0, 3.0, flicker=True)
+    # THE RAMP TO THE LIFEBUOY is a1's bare slick solid, and drew as one blank board. Its look is here; for the solid to give way to it, a1 must name
+    # the skin (RESUME_WELL.md, "For the wiring").
+    put("chute_well_ramp", -292.85, 48.2)
+    put("gruta_camp_lantern", -288.95, 56.6, -0.9, scale=1.8)
+    lit(-290.2, 53.8, "#FFB868", 2.2, 12.0, 3.4, flicker=True)
 
     # ------------------------------------------------ THE MINE, 84 .. -45, the west wall
     put("chute_well_mine_adit", -309.8, 70.0)
