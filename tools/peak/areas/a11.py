@@ -50,18 +50,19 @@ def rot(pts, cx, cy, deg):
     return [(round(cx + (x - cx) * c - (y - cy) * s, 3), round(cy + (x - cx) * s + (y - cy) * c, 3)) for x, y in pts]
 
 
-def ghost(pts, kind="wood", z=GHOST_BACK):
-    A.solid(pts, kind, ghost=True, z=z)
+def ghost(pts, kind="wood", z=GHOST_BACK, skin=None):
+    """Drawn only. skin: the art pass's model that takes its place (12-16: every ghost has one; a11_dress places them)."""
+    A.solid(pts, kind, ghost=True, z=z, skin=skin)
 
 
-def ghost_line(p0, p1, t=0.12, kind="iron", z=GHOST_BACK):
-    A.beam(p0, p1, t=t, kind=kind, ghost=True, z=z)
+def ghost_line(p0, p1, t=0.12, kind="iron", z=GHOST_BACK, skin=None):
+    A.beam(p0, p1, t=t, kind=kind, ghost=True, z=z, skin=skin)
 
 
-def floor(x0, x1, y, t=0.5, kind="wood"):
+def floor(x0, x1, y, t=0.5, kind="wood", skin=None):
     """A floor whose underside can't be held (note 283): a thin held top over a slick belly."""
-    A.ledge(x0, x1, y, kind, t=0.15)
-    A.solid(box_pts((x0 + x1) / 2, y - 0.15 - (t - 0.15) / 2, x1 - x0, t - 0.15), "wet")
+    A.ledge(x0, x1, y, kind, t=0.15, skin=skin)
+    A.solid(box_pts((x0 + x1) / 2, y - 0.15 - (t - 0.15) / 2, x1 - x0, t - 0.15), "wet", skin=skin)
 
 
 def boards(x0, x1, y, n):
@@ -71,11 +72,17 @@ def boards(x0, x1, y, n):
 
 
 # ================================================================ the mountain: one slick skin (the slim one)
-FACE = [(-330.0, 968.6), (-338.0, 974.5), (-346.0, 981.0), (-354.0, 988.5), (-361.0, 996.5), (-367.0, 1005.0), (-372.0, 1008.5)]
+FACE0 = [(-330.0, 968.6), (-338.0, 974.5), (-346.0, 981.0), (-354.0, 988.5), (-361.0, 996.5), (-367.0, 1005.0), (-372.0, 1008.5)]
 # (note 287: the face's top corner 2.5 m under the gym's west end, so a slider off the saddle goes on under the hall)
-TOP = [(-386.0, 1015.5), (-400.8, 1021.4), (-411.2, 1021.6),   # the saddle up to the tower's foot
+# (12-16, the art pass: the face broken into leaning planes a few metres long, every one still running downhill east; FACE0,
+# the block-out's line, is what the letters and the stilts are measured from, so nothing held moved)
+FACE = [(-330.0, 968.6), (-332.7, 970.9), (-335.2, 972.2), (-338.0, 974.5), (-341.1, 977.4), (-343.4, 978.8), (-346.0, 981.0),
+        (-349.4, 984.8), (-351.7, 986.1), (-354.0, 988.5), (-357.1, 992.4), (-359.2, 994.1), (-361.0, 996.5),
+        (-363.6, 1000.7), (-365.5, 1002.6), (-367.0, 1005.0), (-369.6, 1007.1), (-372.0, 1008.5)]
+TOP = [(-376.5, 1010.9), (-386.0, 1015.5), (-400.8, 1021.4), (-411.2, 1021.6),   # the saddle up to the tower's foot
        (-421.7, 1019.2), (-424.3, 1019.2),                     # the frogs' hole between its lips
-       (-434.0, 1023.0), (-444.0, 1010.0), (-454.0, 986.0),    # the west crown and flank
+       (-428.4, 1020.9), (-431.2, 1022.6), (-434.0, 1023.0), (-436.5, 1021.0), (-438.3, 1017.5), (-441.6, 1014.2),
+       (-444.0, 1010.0), (-454.0, 986.0), (-456.4, 980.4), (-459.7, 970.4),        # the west crown and flank
        (-462.0, 962.0), (-464.0, 957.0), (-460.0, 957.0)]      # its last lip, into the frogs' slide (st.py)
 BOTTOM = 962.05  # the mass's underside, a hair over a10's mass top (962)
 MASS = FACE + TOP + [(-460.0, BOTTOM), (-330.0, BOTTOM)]
@@ -83,7 +90,7 @@ MASS = FACE + TOP + [(-460.0, BOTTOM), (-330.0, BOTTOM)]
 
 def face_x(y):
     """The east face's x at height y."""
-    pts = FACE + TOP[:2]
+    pts = FACE0 + [(-386.0, 1015.5), (-400.8, 1021.4)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if y0 <= y <= y1:
             return x0 + (x1 - x0) * (y - y0) / (y1 - y0)
@@ -92,7 +99,7 @@ def face_x(y):
 
 def face_y(x):
     """The east face's height under x."""
-    pts = FACE + TOP[:2]
+    pts = FACE0 + [(-386.0, 1015.5), (-400.8, 1021.4)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if x1 <= x <= x0:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -122,17 +129,10 @@ FLOOR = 964.0
 air_box(-340.0, 961.5, -328.0, 968.2)   # the alcove: the prow's underside at 968.2
 air_box(-360.0, 963.0, -339.5, 971.0)   # the passengers' hall
 air_box(-364.0, 963.0, -360.0, 967.2)   # the doorway through the wall
-A.ledge(-367.5, -340.0, FLOOR, "stone", t=1.0)  # the platform, one floor with a10's ledge (a ledge of it inside the door)
-ghost(box_pts(-341.2, 967.0, 0.5, 6.0), "stone")       # the gate's jamb
-ghost(box_pts(-338.0, 967.9, 6.0, 0.6), "stone")       # and its lintel under the prow
-# the dead cabins (plain red boxes until the art: one in the bay, one on its side, one dead outside on the cable)
-ghost(rot(box_pts(-347.6, 965.95, 2.8, 2.3), -347.6, 967.2, -9.0), "paint", z=GHOST_FAR)
-ghost(box_pts(-347.6, 967.9, 0.16, 1.3), "iron", z=GHOST_FAR)
-ghost(rot(box_pts(-353.2, 965.35, 2.3, 2.8), -353.2, 965.35, 82.0), "paint", z=GHOST_FAR)
-ghost(rot(box_pts(-321.0, 962.4, 2.8, 2.3), -321.0, 963.6, 14.0), "paint", z=GHOST_FAR)
-ghost_line((-312.0, 961.6), (-328.0, 967.2), t=0.08, z=GHOST_FAR)   # the dead haul cable, in at the gate
-ghost_line((-328.0, 967.2), (-360.4, 970.25), t=0.08, z=GHOST_FAR)
-ghost(rot(box_pts(-342.4, 966.35, 4.7, 4.5), -342.4, 966.35, 5.0), "wood", z=(-2.0, -1.7))  # the lift's car, crooked in its shaft
+A.ledge(-367.5, -340.0, FLOOR, "stone", t=1.0, skin="cumbre_station_platform")  # the platform, one floor with a10's ledge (a ledge of it inside the door)
+ghost(box_pts(-341.2, 967.0, 0.5, 6.0), "stone", skin="cumbre_station_gate")       # the gate's jamb
+ghost(box_pts(-338.0, 967.9, 6.0, 0.6), "stone", skin="cumbre_station_gate")       # and its lintel under the prow
+# (the dead cabins, the haul cable and the lift's crooked car are a11_dress's: kit cars and the hall's own model)
 # THE BREAKER and THE DOOR (notes 273, 274): draw the breaker over to the LEFT and the double door swings open towards
 # you, one leaf to the front of the play space, one to the back; LIGHT_S s after it got there (the motion's "timer":
 # peak_things) it bangs shut, and the breaker springs back to the right. What blocks the doorway is a hidden slab that
@@ -142,10 +142,8 @@ m_door = A.mover("puerta", (-360.5, 965.6), [(box_pts(0.0, 0.0, 0.5, 3.2), "iron
                   "reset": LIGHT_S, "timer": True})
 m_door["hidden"] = True
 for side in (1, -1):  # the leaves, placed OPEN (standing face-on over the platform), each a frame round its window
-    lz = round(1.17 * side, 2)
-    for cx, cy, w, h in ((-359.4, 964.95, 1.2, 1.9), (-359.4, 967.0, 1.2, 0.4), (-359.85, 966.35, 0.3, 0.9), (-358.95, 966.35, 0.3, 0.9)):
-        A.deco("cumbre_door_leaf", cx, round(cy - h / 2, 3), z=lz, size=(w, h, 0.06), tone="#C9CED6")   # (a stand-in's zero is its foot)
-        A.decos[-1]["follow"] = {"mover": "puerta", "how": "hinge", "r": 0.5, "hx": -360.0, "hz": round(1.2 * side, 2), "deg": 90.0 * side}
+    A.deco("cumbre_door_leaf", -359.4, FLOOR, z=round(1.17 * side, 2), size=(1.2, 3.2, 0.06), tone="#C9CED6")   # (one model a leaf: its zero its foot's middle)
+    A.decos[-1]["follow"] = {"mover": "puerta", "how": "hinge", "r": 0.5, "hx": -360.0, "hz": round(1.2 * side, 2), "deg": 90.0 * side}
 A.lever("breaker", (-357.4, FLOOR), "puerta", length=1.3, rest=-12.0, pull=12.0, grip=0.4, z=-0.45)
 A.light(-350.0, 968.5, color="#FFC070", rng=8.0, energy=1.2, z=0.8, flicker=True)
 A.dark((-360.0, 963.0, -340.5, 971.0), level=0.3)
@@ -173,54 +171,56 @@ A.zones[-1]["while"] = {"mover": "puerta", "home": True}                      # 
 A.dark((ROOM[0], ROOM[1], ROOM[2], ROOM[3]), level=0.15)                      # and dimly lit while it is up
 A.dark((-407.0, 940.0, -367.5, 964.0), level=0.9)                             # the void, always black
 A.ride((-408.0, 938.0, -366.0, 964.0))                                        # (the void is not a fall: it spits you out)
-A.card([(-407.0, 940.0), (-367.5, 940.0), (-367.5, 962.1), (-407.0, 962.1)], z=-2.6, tone="#07050A", edge=False)
+A.card([(-407.0, 940.0), (-367.5, 940.0), (-367.5, 962.1), (-407.0, 962.1)], z=-4.3, tone="#07050A", edge=False)
 # THE BLACK VEIL (note 276): the room is black from outside while the door is shut; it blinks out as the door opens
 A.deco("cumbre_room_veil", -385.5, 961.0, z=1.15, size=(43.0, 21.4, 0.04), tone="#050307")   # (its foot at 961)
 A.decos[-1]["follow"] = {"mover": "puerta", "how": "veil", "r": 0.5}
 for lx in (-400.5, -389.5, -378.5, -368.5):  # the lamps under the roof
     A.light(lx, 979.5, color="#FFE9A8", rng=9.0, energy=1.3, z=0.6, flicker=True)
-    ghost(box_pts(lx, 981.6, 1.2, 0.5), "iron", z=GHOST_FAR)
+    ghost(box_pts(lx, 981.6, 1.2, 0.5), "iron", z=GHOST_FAR, skin="cumbre_machine_back")
 # the bull wheel on its pier up out of the void
 HUB = (-372.5, 969.7)
-A.wheel("rueda_toro", HUB, 4.0, 3.0, spokes=6, kind="iron", rim=0.32, spoke_t=0.32, hub=0.7, solid=True)  # (note 277: a solid disc)
-ghost([(HUB[0] - 1.5, 962.2), (HUB[0] + 1.5, 962.2), (HUB[0] + 0.3, HUB[1]), (HUB[0] - 0.3, HUB[1])], "iron", z=GHOST_FAR)
+A.wheel("rueda_toro", HUB, 4.0, 3.0, spokes=6, kind="iron", rim=0.32, spoke_t=0.32, hub=0.7, solid=True, model="cumbre_bull_wheel")  # (note 277: a solid disc)
+ghost([(HUB[0] - 1.5, 962.2), (HUB[0] + 1.5, 962.2), (HUB[0] + 0.3, HUB[1]), (HUB[0] - 0.3, HUB[1])], "iron", z=GHOST_FAR, skin="cumbre_bull_pier")
 # the gear train: three wheels in mesh, each turning against the last (rims for the block-out; teeth with the art)
 # (note 278: a 0.35 m nip between each pair of rims, narrower than a body, so whoever is carried into it is squeezed
 # through, knocked out and dropped into the void; note 277: each a solid disc)
 GEARS = [((-381.4, 969.6), 2.2, 6.0), ((-385.93, 970.65), 1.8, -7.33), ((-390.67, 971.69), 2.4, 5.5)]
 for k, (c, r, rpm) in enumerate(GEARS):
-    A.wheel("engranaje_%d" % (k + 1), c, r, rpm, spokes=5, kind="iron", rim=0.3, spoke_t=0.28, hub=0.45, solid=True)
-    ghost([(c[0] - 0.5, c[1]), (c[0] + 0.5, c[1]), (c[0] + 1.1, 981.9), (c[0] - 1.1, 981.9)], "iron", z=GHOST_FAR)  # its bracket
+    A.wheel("engranaje_%d" % (k + 1), c, r, rpm, spokes=5, kind="iron", rim=0.3, spoke_t=0.28, hub=0.45, solid=True,
+            model="cumbre_gear_%d" % (k + 1))
+    ghost([(c[0] - 0.5, c[1]), (c[0] + 0.5, c[1]), (c[0] + 1.1, 981.9), (c[0] - 1.1, 981.9)], "iron", z=GHOST_FAR, skin="cumbre_gear_hanger")  # its bracket
 # the two counterweights in their pit, one coming down as the other goes up
 for k, (x, y, d) in enumerate(((-395.2, 974.6, -1.0), (-400.4, 967.0, 1.0))):
     A.mover("contrapeso_%d" % (k + 1), (x, y), [(box_pts(0.0, 0.0, 2.4, 3.0), "iron")],
-            A.cycle((0.0, 7.6 * d), t_out=3.2, hold_out=1.2, t_in=3.2, hold_in=1.2))
+            A.cycle((0.0, 7.6 * d), t_out=3.2, hold_out=1.2, t_in=3.2, hold_in=1.2), model="cumbre_counterweight")
     for dx in (-0.7, 0.7):
-        ghost_line((x + dx, min(y, y + 7.6 * d) + 1.5), (x + dx, 981.4), t=0.06, z=GHOST_FAR)
+        ghost_line((x + dx, min(y, y + 7.6 * d) + 1.5), (x + dx, 981.4), t=0.06, z=GHOST_FAR, skin="cumbre_counterweight")
 # the service gallery in the west; the trolley on its rail under the roof, east to the way out
 A.ledge(-407.0, -402.4, 978.6, "plank", t=0.4)
-ghost_line((-406.6, 981.95), (-362.6, 981.95), t=0.14, z=GHOST_FAR)
+ghost_line((-406.6, 981.95), (-362.6, 981.95), t=0.14, z=GHOST_FAR, skin="cumbre_machine_back")
 TROLLEY = (-404.35, 981.35)
 A.mover("carrito", TROLLEY, [(box_pts(0.0, -1.15, 0.9, 0.12), "iron"), (box_pts(0.0, -0.6, 0.1, 1.1), "iron"),
                              (box_pts(0.0, 0.0, 1.3, 0.5), "paint")],
         {"type": "path", "pts": [list(TROLLEY), [-366.2, TROLLEY[1]]], "speed": 8.0, "mode": "once", "trigger": "grab",
-         "reset": 6.0, "slam": {"v": 0.75, "up": 1.2, "kick": 0.3, "cap": 10.0}})   # (note 279: fast, and it throws you east)
+         "reset": 6.0, "slam": {"v": 0.75, "up": 1.2, "kick": 0.3, "cap": 10.0}},
+        model="cumbre_trolley")   # (note 279: fast, and it throws you east)
 A.rolls_home("carrito", speed=3.0)
 # THE WAY OUT (note 279): the trolley throws you onto a SLICK stretch that slides you out of the room, through the exit
 # door (open while the light is on); past the door it slams behind you and the room goes dark and resets. While you
 # are on the slick stretch the light waits for you (a "hold" zone on the door's timer).
 air_box(-364.0, 979.7, -347.8, 982.4)
 EXIT_X = -361.0
-A.solid([(-364.0, 979.7), (EXIT_X, 979.65), (EXIT_X, 980.25), (-364.0, 980.35)], "wet", z=(-1.1, 1.1))   # the slick stretch (a hair downhill east)
-A.ledge(EXIT_X, -347.8, 980.3, "stone", t=0.6)                                      # the hallway, held, past the exit door
+A.solid([(-364.0, 979.7), (EXIT_X, 979.65), (EXIT_X, 980.25), (-364.0, 980.35)], "wet", z=(-1.1, 1.1), skin="cumbre_service_floor")   # the slick stretch (a hair downhill east)
+A.ledge(EXIT_X, -347.8, 980.3, "stone", t=0.6, skin="cumbre_service_floor")                                      # the hallway, held, past the exit door
 A.mover("salida", (EXIT_X + 0.25, 981.35), [(box_pts(0.0, 0.0, 0.4, 2.1), "iron")],
-        {"type": "path", "pts": [[EXIT_X + 0.25, 981.35], [EXIT_X + 0.25, 979.1]], "speed": 4.0, "mode": "mirror", "of": "puerta"})
+        {"type": "path", "pts": [[EXIT_X + 0.25, 981.35], [EXIT_X + 0.25, 979.1]], "speed": 4.0, "mode": "mirror", "of": "puerta"}, model="cumbre_exit_door")
 # (it stands across the hallway while the room is dark, and sinks into the floor as the station door opens)
 A.zones.append({"type": "hold", "rect": [-364.0, 979.6, EXIT_X + 0.6, 982.4], "mover": "puerta"})
 A.zones.append({"type": "cross", "rect": [EXIT_X + 0.7, 979.6, EXIT_X + 3.0, 982.4], "resets": RESETS, "at": [EXIT_X + 0.25, 980.6]})
 for vx in (-360.6, -353.4):
-    ghost(ngon(vx, 981.8, 0.33, 10), "paint", z=(-1.55, -1.25))           # a valve wheel on its pipes
-ghost_line((-364.0, 982.0), (-349.2, 982.0), t=0.18, kind="iron", z=GHOST_FAR)
+    ghost(ngon(vx, 981.8, 0.33, 10), "paint", z=(-1.55, -1.25), skin="cumbre_service_back")           # a valve wheel on its pipes
+ghost_line((-364.0, 982.0), (-349.2, 982.0), t=0.18, kind="iron", z=GHOST_FAR, skin="cumbre_service_back")
 A.light(-356.0, 981.5, color="#FFC070", rng=6.0, energy=0.9, z=0.6, flicker=True)
 GEAR_TOP = lambda k: [GEARS[k][0][0], GEARS[k][0][1] + GEARS[k][1]]
 A.challenge("11.2", "La Sala de Máquinas", (-359.5, FLOOR), 4, "X", moves=[
@@ -246,30 +246,30 @@ A.cam((-364.0, 979.0, -347.8, 983.0), half_h=5.5, bias=(0.0, 0.5))    # the main
 # stadium's fallen sign still hang on their chains from its beam (the hung arches' places and flings), 4 m and more off
 # the face: a miss drops onto the face, not onto a letter, and slides on down. Two more letters lie on the face.
 air_poly([(-349.0, 980.3), (-347.8, 980.3), (-343.0, 978.55), (-343.0, 982.4), (-349.0, 982.4)])   # the door
-A.ledge(-347.6, -339.6, 980.3, "plank", t=0.35, z=(-1.1, 1.1))                  # the landing's deck
-ghost(box_pts(-347.9, 982.2, 1.4, 0.4), "stone")                 # the door's lintel and jamb
-ghost(box_pts(-348.75, 981.25, 0.3, 1.9), "stone")
+A.ledge(-347.6, -339.6, 980.3, "plank", t=0.35, z=(-1.1, 1.1), skin="cumbre_lift_landing")                  # the landing's deck
+ghost(box_pts(-347.9, 982.2, 1.4, 0.4), "stone", skin="cumbre_lift_landing")                 # the door's lintel and jamb
+ghost(box_pts(-348.75, 981.25, 0.3, 1.9), "stone", skin="cumbre_lift_landing")
 for rx in (-339.75, -342.4):                                     # the landing's rail
-    ghost(box_pts(rx, 980.9, 0.1, 1.2), "iron")
-ghost_line((-342.4, 981.5), (-339.75, 981.5), t=0.08)
+    ghost(box_pts(rx, 980.9, 0.1, 1.2), "iron", skin="cumbre_lift_landing")
+ghost_line((-342.4, 981.5), (-339.75, 981.5), t=0.08, skin="cumbre_lift_landing")
 for x in (-345.0, -339.8):                                       # the lift's guide rails, up past the landing (dead)
-    ghost_line((x, 980.3), (x, 1011.6), t=0.14, kind="iron", z=GHOST_FAR)
+    ghost_line((x, 980.3), (x, 1011.6), t=0.14, kind="iron", z=GHOST_FAR, skin="cumbre_lift_shaft")
 LETTERS = []
-for y, dx, tilt in ((984.3, 4.9, -7.0), (987.8, 4.0, 9.0), (991.2, 4.4, -5.0)):
+LETTER_TILT = (-7.0, 9.0, -5.0)
+for y, dx, tilt, who in ((984.3, 4.9, -7.0, "e"), (987.8, 4.0, 9.0, "s"), (991.2, 4.4, -5.0, "t")):
     x = round(face_x(y) + dx, 2)
     LETTERS.append((x, y))
-    A.solid(rot(box_pts(x, y - 0.75, 1.7, 1.5), x, y - 0.75, tilt), "paint")   # the letter (E, S, T)
+    A.solid(rot(box_pts(x, y - 0.75, 1.7, 1.5), x, y - 0.75, tilt), "paint", skin="cumbre_letter_" + who)   # the letter (E, S, T)
     for ddx in (-0.6, 0.6):
-        ghost(box_pts(x + ddx, y + 1.2, 0.1, 2.4), "iron", z=(-0.4, -0.25))      # its chains up to the beam
+        ghost(box_pts(x + ddx, y + 1.2, 0.1, 2.4), "iron", z=(-0.4, -0.25), skin="cumbre_sign_beam")      # its chains up to the beam
 _b0 = (LETTERS[0][0] + 1.2, LETTERS[0][1] + 2.4)
 _b1 = (LETTERS[2][0], LETTERS[2][1] + 2.4)
 _k = (_b1[1] - _b0[1]) / (_b1[0] - _b0[0])
-_bx = _b1[0]
-while _bx > face_x(_b0[1] + _k * (_bx - _b0[0])) - 0.6:
-    _bx -= 0.1
-ghost_line(_b0, (_bx, _b0[1] + _k * (_bx - _b0[0])), t=0.4, kind="wood", z=(GHOST_BACK[0], GHOST_BACK[1] - 0.02))  # the sign's beam
+_bx = _b1[0] - 4.4   # (12-16: the block-out ran it on up to the tower; it ends on its own raking legs, planted on the face)
+_be = (_bx, _b0[1] + _k * (_bx - _b0[0]))
+ghost_line(_b0, _be, t=0.4, kind="wood", z=(GHOST_BACK[0], GHOST_BACK[1] - 0.02), skin="cumbre_sign_beam")  # the sign's beam
 for x, y, tilt in ((-355.2, 990.3, 64.0), (-358.3, 993.9, -38.0)):  # two letters lying on the face (A, D)
-    ghost(rot(box_pts(x, y, 1.7, 1.5), x, y, tilt), "paint", z=(-1.4, -1.1))
+    ghost(rot(box_pts(x, y, 1.7, 1.5), x, y, tilt), "paint", z=(-1.4, -1.1), skin="cumbre_letter_a")
 DECK_END = (-341.0, 980.3)
 A.challenge("11.3", "El Letrero Caído", (-350.0, 980.3), 3, "X", moves=[
     ["reach", [-347.4, 980.3], [-345.6, 980.3]], ["reach", [-345.6, 980.3], [-343.8, 980.3]],
@@ -288,10 +288,10 @@ TURN = [(-337.3, 989.0, -17.0, 1), (-344.5, 995.6, 13.0, -1), (-337.3, 1003.4, -
 SLABS = []
 for k, (hx, hy, tilt, turn) in enumerate(TURN):
     A.wheel("torniquete_%d" % (k + 1), (hx, hy), 1.6, 9.0 * turn, spokes=4, kind="iron", rim=0.0, spoke_t=0.2, hub=0.36,
-            phase=round(k * 0.29, 2))
+            phase=round(k * 0.29, 2), model="cumbre_turnstile")
     slab = rot(box_pts(hx, hy - 2.3, 4.6, 0.36), hx, hy, tilt)
-    A.solid(slab, "plank")                                                       # its piece of the ramp's deck
-    ghost(rot(box_pts(hx, hy - 1.15, 0.34, 2.0), hx, hy, tilt), "iron")         # its post
+    A.solid(slab, "plank", skin="cumbre_ramp_slab")                                                       # its piece of the ramp's deck
+    ghost(rot(box_pts(hx, hy - 1.15, 0.34, 2.0), hx, hy, tilt), "iron", skin="cumbre_ramp_slab")         # its post
     ends = rot([(hx - 2.1, hy - 2.12), (hx + 2.1, hy - 2.12)], hx, hy, tilt)
     SLABS.append(ends)
 LANDING = 1012.0
@@ -299,16 +299,15 @@ UNDER_GYM = 1011.2
 for (x0, y0), (x1, y1) in ((SLABS[2][0], (-339.4, LANDING - 0.4)), (SLABS[2][1], (-335.6, LANDING - 0.4)),
                            (SLABS[1][0], (-346.6, UNDER_GYM)), (SLABS[1][1], (-344.7, UNDER_GYM)),
                            (SLABS[0][0], (SLABS[2][0][0] + 0.4, SLABS[2][0][1])), (SLABS[0][1], (SLABS[2][1][0] - 0.3, SLABS[2][1][1]))):
-    ghost_line((x0, y0), (x1, y1), t=0.07, z=(-0.4, -0.25))                     # the chains they hang on
+    ghost_line((x0, y0), (x1, y1), t=0.07, z=(-0.4, -0.25), skin="cumbre_ramp_slab")                     # the chains they hang on
 # LA TAQUILLA: the ticket booth on what is left of the landing; the frog who sold the tickets; the hanging ladder
 boards(-344.5, -339.4, LANDING, 3)                                 # (note 280: breakable, all but the booth's own end)
 A.ledge(-339.4, -335.2, LANDING, "plank", t=0.4)
-A.box(-337.7, LANDING + 1.35, 3.0, 2.7, "paint")
-A.deco("frog_sit", -337.7, LANDING + 1.4, z=-0.4, scale=1.6, size=(0.42, 0.42, 0.43), tone="accent")
+A.box(-337.7, LANDING + 1.35, 3.0, 2.7, "paint", skin="cumbre_ticket_booth")
 RUNGS_T = [1007.6, 1008.4, 1009.2, 1010.0, 1010.8]
 A.ladder(-341.2, RUNGS_T, w=0.7, kind="wood")
 for x, y, tilt in ((-342.3, 1003.9, 71.0), (-340.6, 999.6, -58.0), (-345.9, 990.4, 38.0), (-334.2, 995.4, -80.0)):
-    ghost(rot(box_pts(x, y, 1.9, 0.2), x, y, tilt), "plank", z=(-1.4, -1.1))  # boards hanging, and fallen on the face
+    ghost(rot(box_pts(x, y, 1.9, 0.2), x, y, tilt), "plank", z=(-1.4, -1.1), skin="cumbre_old_stairs")  # boards hanging, and fallen on the face
 A.challenge("11.4", "Los Torniquetes", list(LETTERS[2]), 3, "X", moves=[
     ["fling", list(LETTERS[2]), [TURN[0][0] - 1.1, TURN[0][1] + 0.4], "F4"],          # THE LONG FLING: 14 m east
     ["fling", [TURN[0][0] - 1.06, TURN[0][1] + 1.06], [TURN[1][0] + 1.06, TURN[1][1] - 1.06], "F3"],
@@ -326,67 +325,66 @@ GX0, GX1 = -371.0, -344.5
 PIT = (-360.0, -356.0)
 F1, F2, F3 = 1012.0, 1017.0, 1022.0
 ROOF = 1032.0
-A.solid([(GX0 - 1.2, 1011.2), (GX0, 1011.2), (GX0, ROOF - 0.6), (GX0 - 1.2, ROOF - 0.6)], "wet")       # the west wall
-A.solid([(GX1, 1014.6), (GX1 + 1.2, 1014.6), (GX1 + 1.2, ROOF - 0.6), (GX1, ROOF - 0.6)], "wet")       # the east wall, over its door
+A.solid([(GX0 - 1.2, 1011.2), (GX0, 1011.2), (GX0, ROOF - 0.6), (GX0 - 1.2, ROOF - 0.6)], "wet", skin="cumbre_gym_wall_w")       # the west wall
+A.solid([(GX1, 1014.6), (GX1 + 1.2, 1014.6), (GX1 + 1.2, ROOF - 0.6), (GX1, ROOF - 0.6)], "wet", skin="cumbre_gym_wall_e")       # the east wall, over its door
 # floor 1: held west of the bay, breakable from the bay east to the door and out across the landing (note 280)
 A.ledge(GX0, PIT[0] - 2.0, F1, "wood", t=0.5)
 A.ledge(PIT[0] - 2.0, PIT[0], F1, "plank", t=0.35, hold=STEP)
 boards(PIT[1], GX1, F1, 6)
 # floor 2 is gone from the play space (notes 281, 282): only its snapped ends in the walls, drawn behind
 for x0, x1 in ((GX0, GX0 + 1.6), (GX1 - 1.4, GX1)):
-    ghost([(x0, F2 - 0.4), (x1, F2 - 0.4), (x1 + (0.4 if x0 == GX0 else -0.4), F2 - 0.2), (x1, F2), (x0, F2)], "wood", z=GHOST_FAR)
+    ghost([(x0, F2 - 0.4), (x1, F2 - 0.4), (x1 + (0.4 if x0 == GX0 else -0.4), F2 - 0.2), (x1, F2), (x0, F2)], "wood", z=GHOST_FAR, skin="cumbre_gym_back_lo")
 # floor 3 (both halves short of the east wall: the ladder comes up there), its underside slick
-floor(GX0, PIT[0] - 2.0, F3)
-floor(PIT[1] + 2.0, -347.0, F3)
+floor(GX0, PIT[0] - 2.0, F3, skin="cumbre_gym_floor3")
+floor(PIT[1] + 2.0, -347.0, F3, skin="cumbre_gym_floor3")
 A.ledge(PIT[0] - 2.0, PIT[0], F3, "plank", t=0.35, hold=STEP)   # the rotten boards beside the bay
 A.ledge(PIT[1], PIT[1] + 2.0, F3, "plank", t=0.35, hold=STEP)
 # the stilts down to the face (none under the broken bay), drawn behind so a slider passes
 for x in (-369.5, -362.0, -353.5, -348.0):
-    ghost(box_pts(x, (face_y(x) - 0.6 + UNDER_GYM) / 2, 0.6, UNDER_GYM - face_y(x) + 0.6), "wood", z=GHOST_FAR)
-ghost_line((-369.5, face_y(-369.5) + 0.5), (-362.0, UNDER_GYM - 0.4), t=0.25, kind="wood", z=GHOST_FAR)
-ghost_line((-353.5, 1000.0), (-347.0, UNDER_GYM), t=0.3, kind="wood", z=GHOST_FAR)
-ghost_line((-353.5, 994.0), (-356.4, face_y(-356.4) + 0.2), t=0.25, kind="wood", z=GHOST_FAR)
+    ghost(box_pts(x, (face_y(x) - 0.6 + UNDER_GYM) / 2, 0.6, UNDER_GYM - face_y(x) + 0.6), "wood", z=GHOST_FAR, skin="cumbre_gym_stilts")
+ghost_line((-369.5, face_y(-369.5) + 0.5), (-362.0, UNDER_GYM - 0.4), t=0.25, kind="wood", z=GHOST_FAR, skin="cumbre_gym_stilts")
+ghost_line((-353.5, 1000.0), (-347.0, UNDER_GYM), t=0.3, kind="wood", z=GHOST_FAR, skin="cumbre_gym_stilts")
+ghost_line((-353.5, 994.0), (-356.4, face_y(-356.4) + 0.2), t=0.25, kind="wood", z=GHOST_FAR, skin="cumbre_gym_stilts")
 # floor 1: LAS PESAS. In at the east door, west along the floor, hand over hand along the bar over the bay, up the
 # climbing rope by the west wall.
 for x in (-366.5, -364.5):
-    A.box(x, F1 + 0.45, 1.2, 0.9, "iron")                 # the weights on the floor
+    A.box(x, F1 + 0.45, 1.2, 0.9, "iron", skin="cumbre_weight_stack")                 # the weights on the floor
 # (note 285: the big barbell is gone; the bay is a run over the breaking boards and a fling. Weights in the background:
 # a rack of dumbbells, two barbells on their stands, a bench, never held.)
 for x0 in (-368.4, -352.6):
-    ghost(box_pts(x0 + 1.4, F1 + 0.9, 2.8, 0.12), "iron", z=GHOST_FAR)               # a rack's shelf
+    ghost(box_pts(x0 + 1.4, F1 + 0.9, 2.8, 0.12), "iron", z=GHOST_FAR, skin="cumbre_gym_rack")               # a rack's shelf
     for k in range(4):
-        ghost(ngon(x0 + 0.35 + 0.7 * k, F1 + 1.15, 0.2, 8), "iron", z=(-1.55, -1.25))  # its dumbbells
+        ghost(ngon(x0 + 0.35 + 0.7 * k, F1 + 1.15, 0.2, 8), "iron", z=(-1.55, -1.25), skin="cumbre_gym_rack")  # its dumbbells
 for bx in (-366.0, -350.0):
-    ghost(box_pts(bx, F1 + 1.6, 2.6, 0.08), "iron", z=GHOST_FAR)                    # a barbell on its stand
+    ghost(box_pts(bx, F1 + 1.6, 2.6, 0.08), "iron", z=GHOST_FAR, skin="cumbre_gym_rack")                    # a barbell on its stand
     for dx in (-1.1, 1.1):
-        ghost(ngon(bx + dx, F1 + 1.6, 0.45, 12), "iron", z=(-1.55, -1.25))
-ghost(box_pts(-361.6, F1 + 0.45, 1.8, 0.25), "wood", z=GHOST_FAR)                  # the bench
+        ghost(ngon(bx + dx, F1 + 1.6, 0.45, 12), "iron", z=(-1.55, -1.25), skin="cumbre_gym_rack")
+ghost(box_pts(-361.6, F1 + 0.45, 1.8, 0.25), "wood", z=GHOST_FAR, skin="cumbre_gym_rack")                  # the bench
 A.rope("cuerda_trepa", (-369.0, F2 + 1.4), 6.6, kind="rope", seg=0.5)   # the climbing rope, from its beam by the west wall
 A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wet")   # its beam (an anchor, not a floor: slick)
 # floor 2: LOS COSTALES. Three heavy bags on chains over the bay: swing east, bag to bag.
 for k, x in enumerate((-365.0, -358.0, -351.0)):
     A.rope("costal_%d" % (k + 1), (x, F3 - (0.32 if k == 1 else 0.5)), 1.9, kind="chain", seg=0.4,
-           bob={"w": 0.9, "h": 1.9, "mass": 30.0, "kind": "gill"})
+           bob={"w": 0.9, "h": 1.9, "mass": 30.0, "kind": "gill", "model": "cumbre_heavy_bag"})
 A.ladder(-346.2, [round(F2 + 0.6 + 0.75 * i, 2) for i in range(4, 7)], w=0.8, kind="wood")   # its top hangs from floor 3 (note 281)
-ghost(box_pts(-346.2, F2 + 1.6, 0.6, 2.4), "wood", z=GHOST_FAR)   # its broken-off foot, drawn behind
+ghost(box_pts(-346.2, F2 + 1.6, 0.6, 2.4), "wood", z=GHOST_FAR, skin="cumbre_gym_back_lo")   # its broken-off foot, drawn behind
 # floor 3: over the bay on the one joist left to the PRACTICE RING on the west: its canvas launches you 6 m up to the
 # first of the fixed iron rings (not on ropes: Parker 11-28), ring to ring east to the hanging ladder.
 A.beam((PIT[0] - 1.9, F3 - 0.2), (PIT[1] + 1.9, F3 - 0.2), t=0.22, kind="wood", z=(-0.6, 0.6))   # the joist across the bay
 PAD = (-369.6, -363.0)
-A.solid(box_pts((PAD[0] + PAD[1]) / 2, F3 + 0.25, PAD[1] - PAD[0], 0.5), "paint")      # the practice ring's apron
+A.solid(box_pts((PAD[0] + PAD[1]) / 2, F3 + 0.25, PAD[1] - PAD[0], 0.5), "paint", skin="cumbre_practice_ring")      # the practice ring's apron
 A.bounce((PAD[0], F3 + 0.5), (PAD[1], F3 + 0.5), 6.6, look="ring", min_in=0.0, throw=(0.6, 6.6))
 RINGS = (-365.5, -360.5, -355.5, -350.5)
 RING_Y = 1028.6
 for x in RINGS:
-    A.hold(x, RING_Y, r=0.3, kind="iron", n=10)
-    ghost(box_pts(x, (RING_Y + ROOF - 0.6) / 2, 0.2, ROOF - 0.6 - RING_Y), "iron")   # its rigid bracket from the roof
+    A.hold(x, RING_Y, r=0.3, kind="iron", n=10, skin="cumbre_gym_argolla")
+    ghost(box_pts(x, (RING_Y + ROOF - 0.6) / 2, 0.2, ROOF - 0.6 - RING_Y), "iron", skin="cumbre_gym_argolla")   # its rigid bracket from the roof
 # the fourth floor, broken away: only its line on the back wall and a snapped end by the west wall
-A.card(box_pts((GX0 + GX1) / 2, 1026.75, GX1 - GX0, 0.5), z=-2.0, tone="#5A4030", edge=False)
-ghost([(GX0, 1027.0), (GX0 + 2.6, 1027.0), (GX0 + 3.1, 1026.75), (GX0 + 2.4, 1026.5), (GX0, 1026.5)], "wood")
+ghost([(GX0, 1027.0), (GX0 + 2.6, 1027.0), (GX0 + 3.1, 1026.75), (GX0 + 2.4, 1026.5), (GX0, 1026.5)], "wood", skin="cumbre_gym_back_hi")
 HANG_X = -346.4
 RUNGS_G = [1027.4, 1028.2, 1029.0, 1029.8, 1030.6]   # (note 284: no rung in the hatch)
 A.ladder(HANG_X, RUNGS_G, w=0.7, kind="wood")
-A.card([(GX0, F1), (GX1, F1), (GX1, ROOF), (GX0, ROOF)], z=-2.2, tone="#4A3A2C", edge=False)   # the hall's back wall
+A.card([(GX0, F1), (GX1, F1), (GX1, ROOF), (GX0, ROOF)], z=-3.4, tone="#4A3A2C", edge=False)   # the hall's back wall
 for x, y in ((-358.0, 1014.5), (-358.0, 1019.5), (-358.0, 1027.0), (-350.0, 1014.5)):
     A.light(x, y, color="#FFD08A", rng=9.0, energy=1.1, z=0.8)
 GYM_MOVES = [["reach", [-341.8, LANDING], [-343.6, F1]]]
@@ -421,31 +419,33 @@ A.cam((-371.0, 1022.0, -343.0, 1032.0), half_h=8.5, bias=(0.0, 1.5))   # floor 3
 # The hall's walls carry on up into an open-air arena on its roof: the ring in the middle, four rows of stands each
 # side, the fighters' tunnel under the east stands (up the ladder through the hatch into it), the west tunnel under the
 # west stands out of the west gate onto the bridge.
-floor(GX0 - 1.2, -347.2, ROOF, t=0.6, kind="stone")                # the arena floor (the hall's roof), its underside slick
-floor(-345.6, GX1 + 1.2, ROOF, t=0.6, kind="stone")                # (the hatch between, over the hanging ladder)
+floor(GX0 - 1.2, -347.2, ROOF, t=0.6, kind="stone", skin="cumbre_arena_floor")                # the arena floor (the hall's roof), its underside slick
+floor(-345.6, GX1 + 1.2, ROOF, t=0.6, kind="stone", skin="cumbre_arena_floor")                # (the hatch between, over the hanging ladder)
 RX0, RX1 = -362.75, -352.75
 CANVAS = ROOF + 0.9
-A.solid(box_pts((RX0 + RX1) / 2, ROOF + 0.25, RX1 - RX0 + 1.2, 0.5), "paint")   # the ring's apron
-A.ledge(RX0, RX1, CANVAS, "gill", t=0.4)                                         # its canvas
+A.solid(box_pts((RX0 + RX1) / 2, ROOF + 0.25, RX1 - RX0 + 1.2, 0.5), "paint", skin="cumbre_arena_ring")   # the ring's apron
+A.ledge(RX0, RX1, CANVAS, "gill", t=0.4, skin="cumbre_arena_ring")                                         # its canvas
 POST_T = CANVAS + 1.2
 for px in (RX0, RX1):
-    A.solid(box_pts(px, (CANVAS + POST_T) / 2, 0.5, POST_T - CANVAS), "wood")    # its corner posts
+    A.solid(box_pts(px, (CANVAS + POST_T) / 2, 0.5, POST_T - CANVAS), "wood", z=(-0.35, 0.35), skin="cumbre_arena_ring")    # its corner posts
 for y in (CANVAS + 0.7, CANVAS + 1.35, CANVAS + 2.0):
-    ghost(box_pts((RX0 + RX1) / 2, y, RX1 - RX0, 0.07), "paint", z=(-0.95, -0.85))   # its ropes, a layer back
-A.bounce((RX0 + 0.25, POST_T - 0.2), (RX0 + 1.25, CANVAS + 0.3), power=1.6, gain=0.7, look="rope", model="ring_rope_red", model_scale=0.5)
-A.bounce((RX1 - 1.25, CANVAS + 0.3), (RX1 - 0.25, POST_T - 0.2), power=1.6, gain=0.7, look="rope", model="ring_rope_red", model_scale=0.5)
+    ghost(box_pts((RX0 + RX1) / 2, y, RX1 - RX0, 0.07), "paint", z=(-0.95, -0.85), skin="cumbre_arena_ring")   # its ropes, a layer back
+# the ring's two side runs of rope, crossing the play space front to back just inside each post: they throw you back in
+# (12-16: upright lines, not slanted ones, so the ropes drawn are the ropes that throw)
+A.bounce((RX0 + 0.4, POST_T), (RX0 + 0.4, CANVAS + 0.3), power=1.6, gain=0.7, look="rope", model="cumbre_ring_side_ropes")
+A.bounce((RX1 - 0.4, CANVAS + 0.3), (RX1 - 0.4, POST_T), power=1.6, gain=0.7, look="rope", model="cumbre_ring_side_ropes")
 TUN = ROOF + 1.9   # the tunnels' roofs
 for k in range(4):  # the stands: 1.1 m up and 1.6 m back a row, to the walls; the tunnels hollow under them
     y0, y1 = ROOF + 1.1 * k, ROOF + 1.1 * (k + 1)
     yb = max(y0, TUN)
     if y1 - yb > 0.05:
-        A.solid(box_pts((GX0 + (RX0 - 1.2 - 1.6 * k)) / 2, (yb + y1) / 2, (RX0 - 1.2 - 1.6 * k) - GX0, y1 - yb), "wood")
-        A.solid(box_pts(((RX1 + 1.2 + 1.6 * k) + GX1) / 2, (yb + y1) / 2, GX1 - (RX1 + 1.2 + 1.6 * k), y1 - yb), "wood")
-A.solid([(GX0 - 1.2, TUN), (GX0, TUN), (GX0, ROOF + 4.9), (GX0 - 1.2, ROOF + 4.9)], "wet")    # the west wall over its gate
-A.solid([(GX1, ROOF), (GX1 + 1.2, ROOF), (GX1 + 1.2, ROOF + 4.9), (GX1, ROOF + 4.9)], "wet")  # the east wall
+        A.solid(box_pts((GX0 + (RX0 - 1.2 - 1.6 * k)) / 2, (yb + y1) / 2, (RX0 - 1.2 - 1.6 * k) - GX0, y1 - yb), "wood", skin="cumbre_stands_west")
+        A.solid(box_pts(((RX1 + 1.2 + 1.6 * k) + GX1) / 2, (yb + y1) / 2, GX1 - (RX1 + 1.2 + 1.6 * k), y1 - yb), "wood", skin="cumbre_stands_east")
+A.solid([(GX0 - 1.2, TUN), (GX0, TUN), (GX0, ROOF + 4.9), (GX0 - 1.2, ROOF + 4.9)], "wet", skin="cumbre_stands_west")    # the west wall over its gate
+A.solid([(GX1, ROOF), (GX1 + 1.2, ROOF), (GX1 + 1.2, ROOF + 4.9), (GX1, ROOF + 4.9)], "wet", skin="cumbre_stands_east")  # the east wall
 for mx in (GX1 + 0.5, GX0 - 0.5):  # the floodlight masts
-    ghost(box_pts(mx, ROOF + 8.15, 0.3, 6.5), "iron", z=GHOST_FAR)
-    ghost(box_pts(mx, ROOF + 11.45, 2.6, 0.9), "paint", z=(-1.55, -1.25))
+    ghost(box_pts(mx, ROOF + 8.15, 0.3, 6.5), "iron", z=GHOST_FAR, skin="cumbre_floodlight")
+    ghost(box_pts(mx, ROOF + 11.45, 2.6, 0.9), "paint", z=(-1.55, -1.25), skin="cumbre_floodlight")
 A.light((RX0 + RX1) / 2, ROOF + 6.0, color="#FFE9A8", rng=14.0, energy=1.4)
 ST_MOVES = [["reach", [HANG_X, RUNGS_G[-1]], [-347.6, ROOF]]]
 x = -347.6
@@ -472,13 +472,13 @@ A.cam((-372.5, 1031.0, -343.0, 1040.0), half_h=8.0, bias=(0.0, 2.0))
 # to its broken last plank; the tower's half hangs straight down from the door's sill, planks and all. Out along the
 # stub, fling 20 m west and 2.7 m down to the hanging half, and climb its planks up to the door.
 B0, B1 = (GX0 - 1.2, ROOF), (-380.2, ROOF - 1.0)
-A.beam(B0, B1, t=0.25, kind="plank")                                    # the stub's deck
-ghost_line((B0[0], B0[1] + 1.3), (B1[0], B1[1] + 1.3), t=0.06, kind="wood")   # its hand rope
-ghost(box_pts(B0[0] - 0.1, ROOF + 1.1, 0.4, 2.2), "wood")               # the gate's bridge post
+A.beam(B0, B1, t=0.25, kind="plank", skin="cumbre_bridge_stub")                                    # the stub's deck
+ghost_line((B0[0], B0[1] + 1.3), (B1[0], B1[1] + 1.3), t=0.06, kind="wood", skin="cumbre_bridge_stub")   # its hand rope
+ghost(box_pts(B0[0] - 0.1, ROOF + 1.1, 0.4, 2.2), "wood", skin="cumbre_bridge_stub")               # the gate's bridge post
 DOOR = (-401.0, 1031.0)
 HANG = [round(DOOR[1] - 0.8 - 1.05 * k, 2) for k in range(9)][::-1]     # the hanging half's planks, foot to sill
-A.ladder(-400.45, HANG, w=0.9, kind="plank")
-ghost(box_pts(-400.75, DOOR[1] + 1.1, 0.4, 2.2), "wood")                # the door's bridge post
+A.ladder(-400.45, HANG, w=0.9, kind="plank", skin="cumbre_bridge_hang")
+ghost(box_pts(-400.75, DOOR[1] + 1.1, 0.4, 2.2), "wood", skin="cumbre_bridge_hang")                # the door's bridge post
 CATCH = (-400.45, HANG[5])
 _stub = [(round(B0[0] + (B1[0] - B0[0]) * k / 5, 2), round(B0[1] + (B1[1] - B0[1]) * k / 5, 2)) for k in range(6)]
 A.challenge("11.7", "El Puente Roto", list(B0), 4, "X", moves=[
@@ -494,37 +494,40 @@ A.cam((-404.0, 1018.0, -372.0, 1044.0), half_h=12.5, bias=(-4.0, -1.0), close=8.
 # right, are safe; cross between waves on the two case-top holds. A fall lands on the heap at the bottom, inside.
 TX0, TX1 = -411.0, -401.0
 SH0, SH1 = 1031.0, 1061.0
-A.solid([(TX0, 1021.6), (TX1, 1021.4), (TX1, SH0 - 0.6), (TX0, SH0 - 0.6)], "wet")   # the base, on the saddle's slope
-A.solid([(TX0, SH0 - 0.6), (TX0 + 1.0, SH0 - 0.6), (TX0 + 1.0, SH1), (TX0, SH1)], "wet")   # the west wall
-A.solid([(TX1 - 1.0, SH0 + 3.2), (TX1, SH0 + 3.2), (TX1, SH1), (TX1 - 1.0, SH1)], "wet")   # the east wall, over the door
-A.ledge(TX0 + 1.0, TX1, SH0, "stone", t=0.6)                          # the shaft's floor, out to the door's sill
+A.solid([(TX0, 1021.6), (TX1, 1021.4), (TX1, SH0 - 0.6), (TX0, SH0 - 0.6)], "wet", skin="cumbre_tower_base")   # the base, on the saddle's slope
+A.solid([(TX0, SH0 - 0.6), (TX0 + 1.0, SH0 - 0.6), (TX0 + 1.0, SH1), (TX0, SH1)], "wet", skin="cumbre_tower_wall_w")   # the west wall
+A.solid([(TX1 - 1.0, SH0 + 3.2), (TX1, SH0 + 3.2), (TX1, SH1), (TX1 - 1.0, SH1)], "wet", skin="cumbre_tower_wall_e")   # the east wall, over the door
+A.ledge(TX0 + 1.0, TX1, SH0, "stone", t=0.6, skin="cumbre_tower_base")                          # the shaft's floor, out to the door's sill
 NICHES = [(1034.5, "W"), (1038.5, "E"), (1042.5, "W"), (1046.5, "E"), (1050.5, "W"), (1054.5, "E"), (1058.0, "W")]
 TOWER_MOVES = [["reach", [DOOR[0] - 0.6, SH0], [-402.4, SH0]]]
 prev = (-402.4, SH0 + 0.4)
+CASES = []
 for y, side in NICHES:
     x0, x1 = (TX0 + 1.0, TX0 + 2.3) if side == "W" else (TX1 - 2.3, TX1 - 1.0)
-    A.ledge(x0, x1, y, "stone", t=0.4)                                  # the alcove's floor
+    nk = "cumbre_tower_niche" if y < 1058.0 else "cumbre_tower_shelf"
+    A.ledge(x0, x1, y, "stone", t=0.4, skin=nk)                                  # the alcove's floor
     if y < 1058.0:
-        A.solid(box_pts((x0 + x1) / 2, y + 2.15, x1 - x0, 0.3), "stone")    # and its roof: nothing falls in one
+        A.solid(box_pts((x0 + x1) / 2, y + 2.15, x1 - x0, 0.3), "stone", skin=nk)    # and its roof: nothing falls in one
     sx = TX0 + 1.6 if side == "W" else TX1 - 1.6
     pts = [prev]
     gaps = (-405.1, -406.9) if side == "W" else (-406.9, -405.1)   # (note 288: the holds only in the two gaps between the lanes)
     for k, hx in zip((1, 2), gaps):  # two case-top holds on the way across
         hy = round(prev[1] + (y + 0.3 - prev[1]) * k / 3.0, 2)
-        A.ledge(hx - 0.3, hx + 0.3, hy, "wood", t=0.18)
+        A.ledge(hx - 0.3, hx + 0.3, hy, "wood", t=0.18, skin="cumbre_case_top")
+        CASES.append((hx, hy))
         pts.append((hx, hy))
     pts.append((sx, y))
     for a, b in zip(pts, pts[1:]):
         TOWER_MOVES.append(["fling" if math.dist(a, b) > 1.85 else "reach", list(a), list(b)] + (["F1"] if math.dist(a, b) > 1.85 else []))
     prev = (sx, y + 0.5)
-ghost(box_pts((TX0 + TX1) / 2, 1059.85, 8.0, 0.5), "wood")              # the broken top cases
-A.ledge(-409.5, -408.5, 1059.8, "wood", t=0.25)                         # one case-top still held, under the hatch
+ghost(box_pts((TX0 + TX1) / 2, 1059.85, 8.0, 0.5), "wood", skin="cumbre_tower_top_cases")              # the broken top cases
+A.ledge(-409.5, -408.5, 1059.8, "wood", t=0.25, skin="cumbre_tower_top_cases")                         # one case-top still held, under the hatch
 TOWER_MOVES += [["reach", [-409.4, 1058.0], [-409.0, 1059.8]], ["reach", [-409.0, 1059.8], [-408.6, 1061.6]]]
 times, loop = A.rhythm([0.8, 0.8, 3.4, 0.7, 0.7, 3.6, 0.6, 0.01, 1.2, 3.8], "ABCCBABACB")
 for who, x in (("A", -407.8), ("B", -406.0), ("C", -404.2)):   # (note 288: three clear lanes, nothing stands in them)
     A.spawner("rock", (x, 1059.2), r=0.3, life=7.0, warn=1.2, mass=3.0, times=times[who], loop=loop)
     A.spawners[-1]["rest_break"] = True   # (note 288: one that comes to rest anywhere breaks up)
-A.card([(TX0 + 1.0, SH0), (TX1 - 1.0, SH0), (TX1 - 1.0, SH1), (TX0 + 1.0, SH1)], z=-1.2, tone="#3A2A22", edge=False)  # the shaft's back
+A.card([(TX0 + 1.0, SH0), (TX1 - 1.0, SH0), (TX1 - 1.0, SH1), (TX0 + 1.0, SH1)], z=-3.0, tone="#3A2A22", edge=False)  # the shaft's back
 for y in (1036.0, 1044.0, 1052.0, 1058.5):
     A.light(-406.0, y, color="#FFD08A", rng=7.0, energy=1.0, z=0.6)
 A.challenge("11.8", "La Torre de los Trofeos", [DOOR[0] - 0.6, SH0], 4, "X", moves=TOWER_MOVES)
@@ -536,39 +539,40 @@ A.cam((-412.0, 1046.0, -399.0, 1062.0), half_h=8.5, bias=(0.0, 1.5))
 # bell is his: take hold of it or hit it (ding ding: note 289, no cord). Up the ladder from the balcony to the winners' stand on the roof: the podium,
 # 2 1 3, the belt on first place.
 PERCH = 1061.6
-A.ledge(TX0 - 0.6, -410.0, PERCH, "wood", t=0.6)                       # the perch's floor (the hatch between, over the shaft)
-A.ledge(-408.4, TX1 + 0.6, PERCH, "wood", t=0.6)
-A.ledge(TX1 + 0.6, TX1 + 4.2, PERCH, "plank", t=0.5)                   # the balcony
-ghost_line((TX1 + 0.6, PERCH - 0.6), (TX1 + 4.0, PERCH - 2.9), t=0.22, kind="wood")   # its brace back to the wall
+A.ledge(TX0 - 0.6, -410.0, PERCH, "wood", t=0.6, skin="cumbre_palco")                       # the perch's floor (the hatch between, over the shaft)
+A.ledge(-408.4, TX1 + 0.6, PERCH, "wood", t=0.6, skin="cumbre_palco")
+A.ledge(TX1 + 0.6, TX1 + 4.2, PERCH, "plank", t=0.5, skin="cumbre_palco")                   # the balcony
+ghost_line((TX1 + 0.6, PERCH - 0.6), (TX1 + 4.0, PERCH - 2.9), t=0.22, kind="wood", skin="cumbre_palco")   # its brace back to the wall
 for bx in (TX1 + 1.5, TX1 + 2.5, TX1 + 4.1):
-    ghost(box_pts(bx, PERCH + 0.6, 0.1, 1.2), "iron")                  # its railing
-ghost_line((TX1 + 0.6, PERCH + 1.2), (TX1 + 4.2, PERCH + 1.2), t=0.1)
-A.solid(box_pts(TX0 - 0.35, PERCH + 2.1, 0.5, 4.2), "wet")             # the perch's west wall
+    ghost(box_pts(bx, PERCH + 0.6, 0.1, 1.2), "iron", skin="cumbre_palco")                  # its railing
+ghost_line((TX1 + 0.6, PERCH + 1.2), (TX1 + 4.2, PERCH + 1.2), t=0.1, skin="cumbre_palco")
+A.solid(box_pts(TX0 - 0.35, PERCH + 2.1, 0.5, 4.2), "wet", skin="cumbre_palco")             # the perch's west wall
 BELL_PIN = (-406.5, 1065.2)
 m_bell = A.mover("campana", BELL_PIN, [([(-0.41, -0.26), (0.41, -0.26), (0.83, -2.2), (-0.83, -2.2)], "gold")],
                  {"type": "still"}, model="cumbre_bell", model_scale=0.75)
 m_bell["toll"] = {"clapper": 0.75}   # (note 289: rung by hand or a hit, no cord; its clapper short of the lip)
-ghost(box_pts(BELL_PIN[0], 1065.4, 0.25, 0.8), "iron")                 # its bracket under the roof
+ghost(box_pts(BELL_PIN[0], 1065.4, 0.25, 0.8), "iron", skin="cumbre_palco")                 # its bracket under the roof
 DECK = 1066.3
-A.ledge(TX0 - 1.4, TX1 + 0.2, DECK, "plank", t=0.5)                    # the winners' stand (the tower's roof)
+A.ledge(TX0 - 1.4, TX1 + 0.2, DECK, "plank", t=0.5, skin="cumbre_winners_deck")                    # the winners' stand (the tower's roof)
 RUNGS_B = [1062.3, 1063.1, 1063.9, 1064.7, 1065.5]
 A.ladder(TX1 + 0.85, RUNGS_B, w=0.6, kind="wood")                      # the ladder from the balcony
 for rx in (TX0 - 1.3, TX1 + 0.1):
-    ghost(box_pts(rx, DECK + 0.55, 0.1, 1.1), "iron")                  # the stand's rail posts
-POD = [(-407.8, 1.0, "stone"), (-406.0, 1.6, "gold"), (-404.2, 0.6, "brick")]   # 2, 1, 3
-for cx, h, kind in POD:
-    A.box(cx, DECK + h / 2, 1.8, h, kind)
+    ghost(box_pts(rx, DECK + 0.55, 0.1, 1.1), "iron", skin="cumbre_winners_deck")                  # the stand's rail posts
+# (12-16: the kit's own podium, the results screen's, at 1.6: its three steps are the solids)
+POD = [(-407.36, 1.12, "stone"), (-406.0, 1.6, "gold"), (-404.64, 0.8, "brick")]   # 2, 1, 3
+A.solid([(-408.07, DECK), (-403.93, DECK), (-403.93, DECK + 0.8), (-405.28, DECK + 0.8), (-405.28, DECK + 1.6), (-406.72, DECK + 1.6),
+         (-406.72, DECK + 1.12), (-408.07, DECK + 1.12)], "gold", z=(-0.85, 0.9), skin="podium")
 FIRST = (-406.0, DECK + 1.6)
 for px in (TX0 - 0.4, TX1 - 0.4):  # the pennant arch's poles
-    ghost(box_pts(px, DECK + 2.05, 0.18, 4.1), "wood", z=GHOST_FAR)
+    ghost(box_pts(px, DECK + 2.05, 0.18, 4.1), "wood", z=GHOST_FAR, skin="cumbre_winners_deck")
 A.challenge("11.9", "El Palco del Anunciador", [-408.6, PERCH], 2, "X", moves=[
     ["reach", [-408.0, PERCH], [-406.2, PERCH]], ["reach", [-406.2, PERCH], [-405.5, 1062.6]],
     ["reach", [-405.5, 1062.6], [-404.0, PERCH]], ["reach", [-404.0, PERCH], [-402.2, PERCH]],
     ["reach", [-402.2, PERCH], [-400.4, PERCH]], ["reach", [-400.4, PERCH], [TX1 + 0.85, RUNGS_B[0]]],
 ] + [["reach", [TX1 + 0.85, a], [TX1 + 0.85, b]] for a, b in zip(RUNGS_B, RUNGS_B[1:])]
   + [["reach", [TX1 + 0.85, RUNGS_B[-1]], [TX1 - 0.2, DECK]], ["reach", [TX1 - 0.2, DECK], [-402.0, DECK]],
-     ["reach", [-402.0, DECK], [-403.6, DECK + 0.6]], ["reach", [-403.6, DECK + 0.6], [-404.4, DECK + 0.6]],
-     ["reach", [-404.4, DECK + 0.6], [-405.4, FIRST[1]]]])
+     ["reach", [-402.0, DECK], [-403.4, DECK]], ["reach", [-403.4, DECK], [-404.2, DECK + 0.8]],
+     ["reach", [-404.2, DECK + 0.8], [-405.4, FIRST[1]]]])
 A.challenge("11.10", "Top Dog", [-405.4, FIRST[1]], 1, "", moves=[["reach", [-405.4, FIRST[1]], list(FIRST)]])
 A.finish((FIRST[0] - 0.75, FIRST[1] - 0.25, FIRST[0] + 0.75, FIRST[1] + 1.25))
 A.deco("champion_belt", FIRST[0], FIRST[1], z=0.0, size=(1.2, 0.6, 0.2), tone="gold")
@@ -584,23 +588,24 @@ A.cam((-413.0, 1060.0, -396.0, 1072.0), half_h=8.0, bias=(0.0, 1.5))
 CABLE_TOP, CABLE_FOOT = (-412.8, 1065.2), (-423.0, 1028.4)
 A.mover("cable_trolley", CABLE_TOP, [(box_pts(0.0, -0.7, 0.9, 0.12), "iron"), (box_pts(0.0, -0.35, 0.1, 0.6), "iron")],
         {"type": "path", "pts": [list(CABLE_TOP), list(CABLE_FOOT)], "speed": 6.0, "mode": "once", "trigger": "grab",
-         "reset": 8.0})
-ghost_line((CABLE_TOP[0], CABLE_TOP[1] + 0.05), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.06, z=(-0.25, -0.15))   # the cable
-ghost(box_pts(-424.65, (1019.2 + 1028.8) / 2, 0.3, 1028.8 - 1019.2), "wood")   # its anchor post on the hole's west lip
-ghost_line((-424.65, 1028.55), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.12, kind="wood")
+         "reset": 8.0}, model="cumbre_cable_trolley")
+ghost_line((CABLE_TOP[0], CABLE_TOP[1] + 0.05), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.06, z=(-0.25, -0.15), skin="cumbre_spring_cable")   # the cable
+ghost(box_pts(-424.65, (1019.2 + 1028.8) / 2, 0.3, 1028.8 - 1019.2), "wood", skin="cumbre_cable_post")   # its anchor post on the hole's west lip
+ghost_line((-424.65, 1028.55), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.12, kind="wood", skin="cumbre_cable_post")
 air_box(-424.3, 1017.5, -421.7, 1027.5)  # the hole, down into the grotto
 GROTTO = (-436.0, 1006.0, -418.0, 1018.5)
-air_box(*GROTTO)
+# (12-16: a cave, not a box: its roof and walls ragged, the pool, the banks and the holes where they were)
+air_poly([(-436.0, 1006.0), (-418.0, 1006.0), (-418.0, 1010.6), (-418.9, 1012.4), (-418.4, 1014.0), (-420.0, 1016.1), (-420.4, 1017.4),
+          (-421.7, 1018.2), (-424.3, 1018.2), (-426.3, 1017.6), (-427.6, 1018.4), (-430.3, 1018.1), (-431.6, 1016.6), (-433.6, 1016.0),
+          (-434.2, 1014.2), (-435.9, 1012.9), (-436.0, 1010.6)])
 air_box(-429.75, 1018.0, -429.4, 1025.0)  # the crack the daylight comes down
 POOL_Y = 1008.2
-A.ledge(-436.0, -432.0, 1008.4, "rock", t=2.4)   # the west bank
-A.ledge(-432.0, -421.0, 1006.6, "rock", t=0.6)   # the pool's floor
-A.ledge(-421.0, -418.0, 1008.4, "rock", t=2.4)   # the east bank
+A.ledge(-436.0, -432.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the west bank
+A.ledge(-432.0, -421.0, 1006.6, "rock", t=0.6, skin="cumbre_bath_pool")   # the pool's floor
+A.ledge(-421.0, -418.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the east bank
 A.water((-432.0, 1006.6, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool")
 A.zones[-1].update({"front": 1.1, "fade": 0.8, "dark": 0.2})
 air_line([(-435.0, 1008.9), (-438.0, 1007.3), (-449.5, 999.7), (-452.2, 997.9)], 1.1)  # the slide out through the west face
-for fx in (-435.0, -427.5, -420.0):
-    A.deco("frog_sit", fx, 1008.4 if fx != -427.5 else POOL_Y - 0.1, z=-1.0, scale=1.6, size=(0.42, 0.42, 0.43), tone="accent")
 A.light(-429.6, 1016.5, color="#FFE6B0", rng=9.0, energy=1.8, z=0.5)
 A.light(-425.0, 1010.0, color="#FFB070", rng=8.0, energy=1.6, z=0.8, flicker=True)
 A.dark((GROTTO[0], GROTTO[1], GROTTO[2], GROTTO[3]), level=0.25)
@@ -669,10 +674,13 @@ def _mass():
             cuts.append(LineString(pts).buffer(half, cap_style=2, join_style=2))
     rock = Polygon(MASS).buffer(0).difference(unary_union(cuts))
     n = 0
-    for pts in _convex_pieces(rock):
-        if len(pts) >= 3:
-            A.solid(pts, "blackice")
-            n += 1
+    for skin, xa, xb in (("cumbre_rock_west", -470.0, -418.0), ("cumbre_rock_saddle", -418.0, -372.0), ("cumbre_rock_face", -372.0, -320.0)):
+        part = rock.intersection(box(xa, 900.0, xb, 1100.0))   # (12-16: cut at the three skins' joints)
+        part = unary_union([p for p in getattr(part, "geoms", [part]) if p.geom_type == "Polygon"])
+        for pts in _convex_pieces(part):
+            if len(pts) >= 3:
+                A.solid(pts, "blackice", skin=skin)
+                n += 1
     return n
 
 
@@ -703,7 +711,7 @@ def _back_cards():
                        ((-407.5, 962.0, -363.5, 983.0), "#241C26"),      # the machine room
                        ((-364.5, 979.5, -347.5, 982.9), "#2E2420"),      # the maintenance hallway
                        ((-437.0, 1005.5, -417.0, 1019.0), "#2C2A30")):   # the frogs' grotto
-        card(box(*room).intersection(mass), -2.2, tone)
+        card(box(*room).intersection(mass), -4.2, tone)   # (behind the rooms' own back walls, a11_dress)
     cuts = []
     for kind, v in AIR:
         if kind == "box":
@@ -712,7 +720,7 @@ def _back_cards():
             cuts.append(Polygon(v))
         else:
             cuts.append(LineString(v[0]).buffer(v[1], cap_style=2, join_style=2))
-    card(unary_union(cuts).buffer(0.4).intersection(mass), -2.45, "#1B1719")
+    card(unary_union(cuts).buffer(0.4).intersection(mass), -4.6, "#1B1719")
 
 
 _back_cards()
@@ -723,6 +731,9 @@ A.effect("dust", (-426, 1020, -330, 1070), tone="gold", density=0.3)
 A.light(-335.0, 975.0, color="#FFD98A", rng=12.0, energy=1.0)
 A.light(-352.0, 990.0, color="#FFD98A", rng=12.0, energy=1.0)
 A.light(-340.0, 1004.0, color="#FFD98A", rng=12.0, energy=1.0)
+
+import a11_dress
+a11_dress.dress(A, globals())
 
 if __name__ == "__main__":
     A.save()
