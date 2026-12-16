@@ -55,7 +55,7 @@ end, so it is the tail, not the neck):**
    reaches in 5.8's moves (up the tail, over its tip, onto vertebra 1) are each under 1.9 m, and nothing floats.
 3. Check: a5's sweeps, lint, `--peak --peakrules`, `tests/peak_a5_probe --part=serpent`, and 5.8's route check.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. `templo_serpent_tail` re-made in Sculta without the lump (r3 8.5): an open curl of fourteen vertebrae, its tip lying on the ledge. `SERPENT_TAIL` is its new 36-point held outline, 0.91 m clear of vertebra 1; every reach in 5.8 is 1.62 m or less. To test: the climb up the thinner tail, and `tests/peak_a5_probe --part=serpent`.
 
 ## 294. The serpent's rattles (5.8, 461 m): remove them
 
@@ -83,7 +83,7 @@ end, so it is the tail, not the neck):**
    check. Then a frame of 5.8 at the close frame and the zoom-out.
 4. Mark call 256 settled in `CHANGE_PASS_1205.md`.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. The three rattles, their skins and their `rattle` followers are out; the roof shows no sockets. Call 256 is settled with them.
 
 ## 295. The serpent's east end (5.8, 460 m): the brick out, slick bellies, the neck back in line
 
@@ -125,7 +125,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    frame and the zoom-out with the bellies showing.
 6. Note 294 (the rattles) lands in the same change, so the serpent's back is opened once.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. The ram is out and vertebra 9 rises 3 m with the rest. Vertebrae 5 to 9 have a `wet` strip, their bottom 0.3 m, drawn by `serpent_segment_jade_belly`, `_b_belly` and `_c_belly` (8.5 each): dark, polished, damp. 1 to 4 hold all over. At its lowest, vertebra 9's top is level with the head's ledge (460.2): step across. The gap by the ledge is accepted (Parker); the old probe crush there is not a fault.
 
 ## 296. The frog's room (5.8's west end, 455 m): the rock covers it
 
@@ -150,7 +150,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    so the shrine, the shelves and the frog show whole. The rock keeps covering the void beyond the room.
 3. Check: a5's sweeps, and the frames again (close, zoom and the four looks), so nothing opens onto the void.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. It was the front rock over the west wall's cut side (z 1.3). That rock is one model now (`templo_rock_lap`), narrow at the room: nothing of it east of x -369 from 453 to 460. The shrine, the shelves and the frog show whole at every look.
 
 ## 297. The altar room's east edge (5.11, 480 m): the line still flickers (note 259 is back)
 
@@ -186,8 +186,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    (notes 27, 48 and 207 were this kind).
 4. **Check:** the burst again (no flickering pixels in the box), a5's sweeps, and the look-around frames at 5.10/5.11.
 
-**State:** NOTED, not started. Parker: "we gotta fix that soon", so it goes first when the fixes start.
-**Engine (12-16):** plan step 3's NEAR check is built: `python tools/peak/sweeps.py near a5`.
+**State:** BUILT 12-16, not wired, not tested. **Two causes, both fixed.** (1) The circled line is at x -306.0 (measured off his picture against the sill), not -309: the west edge of `templo_well_back` comes forward to z -1.250 there, 11 mm in front of `templo_exit_door_side` (-1.261), so a thread of the well's wall poked through the doorway's side. The side now stands at -1.10, 15 cm in front. (2) At x -309.0 that side only butted `templo_sacrifice_niche` (the engine thread's find); it laps it by 0.15 m now. The near-flush pairs round it (the exit's lintel with the roof, sill and peg wall; the altar with its niche) are 10 cm apart or more. `sweeps.py near a5`: no BLINKS, no BUTT left. To check in the game: a moving camera at 5.11.
 
 ## 298. 6.4's cam wheels (about 513 m): the bolted-on sticks are still there (note 261 not finished)
 

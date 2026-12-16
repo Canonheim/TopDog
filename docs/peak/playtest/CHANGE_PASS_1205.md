@@ -130,7 +130,7 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
 
 ## CALLS FOR PARKER, gathered through the night of 12-09 (ask him one by one)
 
-- **256, the rattles' crush:** riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
+- **256, the rattles' crush: SETTLED (note 294, 12-16: the rattles are gone).** It was: riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
   which reads as "random". Keep the crush? (Either way, E18 makes the rattle shake and sound as its vertebra rises.)
 - **258: SETTLED (Parker 12-09):** "You can easily make the jump if you are a human, it doesn't need changing", then "Remove the knob". The last knob and its carving are gone. The route is the beam, then the arm's head, then a jump (F2) to the sill. The bot's let-go flings never reach it (COURSE-a5's probes), so it is a human jump.
 - **The burros (7.7):** SKIPPED, Parker 12-09: "dont add donkey animations yet since it will get a new model eventually".

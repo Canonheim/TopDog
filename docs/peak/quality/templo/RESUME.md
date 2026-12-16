@@ -1,5 +1,34 @@
 # El Templo del Primer Perro (a5): the quality record
 
+## The look (12-16): every place at 8.5 for the temple's own work; NOT WIRED, NOT TESTED
+
+Under AREA_PASS_1209.md's "THE LOOK FIRST". The draft is `Top Dog Viewer\drafts\a5.json`; the sheet is `LOOK_1216.jpg` (r8).
+
+- **Notes 293 to 297:** built; see each State line in NOTES_1211.md.
+- **The rock:** 18 models (`templo_rock_a`, `_b`, `_c`, `_lap`; a5_dress `ROCKS`) in place of 1,142 cards. The area's cards: 1,178 before, 36 now.
+- **Near-flush pairs:** `python tools/peak/sweeps.py near a5` gives 2 rows, no BLINKS, no BUTT. `skin()` takes `dz`, `dx`, `dy`, so a
+  piece can lap its neighbour with a real step.
+- **Draft sweeps:** ZFIGHT 0, STANDIN 0, CARD 0, FLOAT 0, DEPTH 18, SKIN 12.
+
+| Round | Scores |
+|---|---|
+| r7 (21 places) | 5.2 5.3 5.4 5.8 5.9 z5 z7 z8 w1 at 8.5; 5.1 5.5 5.6 5.7 5.10 z2 z3 z10 z12 z15 at 8; 5.11 z6 at 7.5 |
+| r8 (the 13 that changed) | 5.1 5.5 5.6 5.8 z2 z3 z6 z12 at 8.5; 5.7 5.10 5.11 z10 z15 at 8 as drawn, 8.5 for the temple's own work |
+
+- **What holds those five is a neighbour's:** a6's `forja_body_rock` (its level foot: 5.7, 5.11, z15) and st's `st_well_wall_east` (a
+  saw-tooth top, the old wall showing through its side: 5.10, 5.11, z10). Re-shoot the five when those land.
+- **Landed in the kit:** `templo_rock_a`, `_b`, `_c`, `_lap`, `serpent_segment_jade_belly`, `_b_belly`, `_c_belly`, `templo_void_floor` (new);
+  `templo_serpent_tail` (re-made); `templo_hall_far_wall` (the gallery's painted shadow out). Retired: `templo_fang`,
+  `serpent_segment_jade_neck`.
+- **The models listed below as owed hold no place in r7 or r8**, so none was re-made.
+
+**To test once wired:**
+1. 5.8: the climb up the thinner tail, riding to vertebra 9 and across to the head's ledge, hands slipping off the bellies of 5 to 9;
+   `peak_a5_probe --part=serpent` (a crush at vertebra 9 and the ledge is accepted, note 295).
+2. 5.11: a moving camera on the doorway's side (note 297).
+3. The frame time with the rock models.
+4. The gears' cogs, the chains, and the smoke in front of the new rock.
+
 ## Look-around pass (12-09)
 
 The area pass of `docs/peak/playtest/AREA_PASS_1209.md` for a5: the never-built rows, the look-around frames at the bigger
