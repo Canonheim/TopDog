@@ -484,7 +484,7 @@ for _k in range(4):
     A.follow("tele_guide_wheel", a8_dress.SADDLES[_k], "ex%d" % (_k + 1), "roll", r=0.4)
 A.follow("tele_winding_drum", (-220.2, 755.2), "ex1", "roll", r=0.9)
 A.follow("tele_bull_wheel_frosted", (-269.0, 788.2), "ex4", "roll", r=2.2)
-A.follow("tele_top_wheel", (-198.7, 757.4), "cw_a1", "roll", r=1.6)
+A.follow("tele_top_wheel", (-198.7, 757.4), "cw_a1", "roll", r=1.6, node="tele_top_wheel")  # (12-16: the wheel alone; the cable over it is its own object and stays)
 A.follow("tele_wind_engine", (-234.4, 706.2), "g1a", "roll", r=2.5)
 A.follow("tele_wind_engine", (-192.5, 730.0), "sheave1", "spin")
 A.follow("tele_wind_engine", (-203.7, 761.6), "sheave1", "spin")

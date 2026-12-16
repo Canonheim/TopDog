@@ -448,6 +448,11 @@ def dress(A):
         A.deco("tele_engine_mast", x, mast_foot, z=ENGINE_Z, scale=round(h / 4.0, 3), size=(0.3, 4.0, 0.3), tone=STEEL)
         A.deco("tele_wind_engine_frozen" if frozen else "tele_wind_engine", x, y, z=ENGINE_Z, size=(5.0, 5.0, 0.4), tone=SNOW if frozen else STEEL)
 
+    def cap(x, top, w):
+        """The strut across a lattice tower's top, between its two legs (the middle arm, made 4.6 x 0.3 x 0.3, at w metres):
+        every bay has one at its foot only, so the last one stood open."""
+        A.deco("tele_middle_arm", x, round(top - 0.3 * w / 4.6 - 0.03, 3), z=TOWER_Z - 0.08, scale=round(w / 4.6, 4), size=(4.6, 0.3, 0.3), tone=STEEL)
+
     def crest(x, y, z, w):
         """The kit's pug_crest_peeling (made 1.6 across) at w metres; origin the middle of its foot."""
         A.deco("pug_crest_peeling", x, y, z=z, scale=round(w / 1.6, 4), size=(1.6, 1.6, 0.05), tone=ACCENT)
@@ -482,6 +487,10 @@ def dress(A):
         if k == 0:
             east = -245.53  # (12-09 look-around: the re-made ridge starts on a7's top corner, (-245.53, 702), no ledge at the join)
         back("tele_shoulder_" + "abc"[k], SHOULDER_WEST, round(east, 2), y0, y1, -12.75, -13.25, tone=SHOULDER)
+    # (12-16: a strip of the same rock just behind the two joins that only met end to end (a7's card to a, b to c), so the ink has
+    # no sky to blink on there; lapping the cards drew a ruled line across the mountain)
+    A.deco("tele_shoulder_backing", -250.6, 702.0, z=-12.81, size=(9.6, 0.7, 0.03), tone=SHOULDER)
+    A.deco("tele_shoulder_backing", -277.7, 770.0, z=-12.81, size=(9.6, 0.7, 0.03), tone=SHOULDER)
 
     # ============================================================ the mountain's face (every page west of the lines)
     # The face between the stations (skins, the course's slick scree, a8.py line 97 by edge, and the plug at
@@ -515,7 +524,7 @@ def dress(A):
     skin("tele_roof_low", -251.0, -237.6, 692.5, 694.3, z_back=-5.5)
     # On the house's wall (the house is the cliffs': item 7a): the ticket booth against it, west of the door,
     # clear of the sock's post; the pug sign over the door.
-    A.deco("ticket_booth", -246.9, DECK, z=-1.85, size=(2.2, 3.0, 1.2), tone=WOOD)
+    A.deco("ticket_booth", -246.9, round(DECK - 0.06, 2), z=-1.85, size=(2.2, 3.0, 1.2), tone=WOOD)
     A.deco("station_sign_pug", -244.4, 690.6, z=round(HOUSE_FRONT + 0.05, 2), size=(2.4, 1.4, 0.1), tone=ACCENT)   # origin: the middle of its foot, on the wall
     # The station's end frame: a lattice frame on the station's east end standing on the scaffold's top
     # ledger (682.6), 3 m wide, five bays and its cap (703.5 .. 703.8) that carries the engine's mast; a
@@ -539,6 +548,7 @@ def dress(A):
     # The express lines' middle tower (also 8.10): it rises from behind the station's ridge, standing on the
     # roof's back half (item 7d), 25 bays to 793.3.
     bays(-244.0, 25, foot=693.3)
+    cap(-244.0, 793.3, 3.0)
     # The pennant line from the middle tower to the end frame, high over every hand, pointing east.
     pennants((-242.5, 704.6), (-235.9, 703.8))
 
@@ -568,7 +578,7 @@ def dress(A):
     # sticker beside it; the timetable card pinned to the back wall, bleached blank by the sun.
     A.deco("frog_ticket", -228.95, 702.6, z=-1.9, size=(0.26, 0.33, 0.29), tone=ACCENT)
     A.deco("tele_suitcase", -228.42, 702.6, z=-2.05, size=(0.35, 0.3, 0.15), tone="#A0522D")
-    A.deco("tele_timetable_card", -229.25, 702.95, z=-2.28, size=(0.3, 0.4, 0.01), tone="bone")   # origin: the middle of its foot, on the back wall
+    A.deco("tele_timetable_card", -229.25, 702.95, z=-2.24, size=(0.3, 0.4, 0.01), tone="bone")   # origin: the middle of its foot, on the back wall
     # The lit lantern hanging from the car's roof: the only lit lamp on the cableway (light: item 2). The
     # kit's lantern_station, its hood's ball at the roof's underside.
     A.deco("lantern_station", -228.95, 703.54, z=-1.75, size=(0.35, 0.56, 0.35), tone="gold")
@@ -576,7 +586,7 @@ def dress(A):
     # tower, 15 m long, 1 m deep, its shaft along it with a pulley at each end; the belt up from line 1's turn
     # at pylon 1, and the pennants under it, 3.2 m and more above the highest hand.
     A.deco("tele_link_girder", -222.4, 708.0, z=-2.6, size=(15.0, 1.0, 0.3), tone=STEEL)
-    belt((-227.9, 700.9), (-227.6, 708.0))
+    belt((-228.4, 700.64), (-227.6, 708.0))  # (12-16: onto the upper guide wheel: its foot hung beside it)
     pennants((-229.9, 708.0), (-214.9, 708.0), z=-2.35)
 
     # ============================================================ 8.2 De Gondola a Gondola
@@ -622,7 +632,7 @@ def dress(A):
     # The long span's arm on pylon 2: a crossarm 5.5 m out west at 715 m with a brace under it from the
     # tower's leg, 2.5 m back; the cable's other frayed end hanging 3 m from its tip, 4 m and more from any
     # hand; the wind sock on the tip pointing east, toward the tower (the wind is with the jump).
-    A.deco("tele_span_arm", -196.75, 713.2, z=ARM_Z, size=(5.5, 2.1, 0.3), tone=STEEL)
+    A.deco("tele_span_arm", -197.25, 712.79, z=ARM_Z, scale=1.195, size=(5.5, 2.1, 0.3), tone=STEEL)  # (12-16: 6.57 m, its tip out to x -200.5 under column B's cable, its top still 715.3)
     A.deco("tele_cable_snapped", -199.3, 715.0, z=-2.3, size=(0.9, 3.4, 0.15), tone=CABLE)
     sock(-199.5, 715.3, ARM_Z)
 
@@ -735,11 +745,12 @@ def dress(A):
     # The top wheel on the girder over the frame, greyed, 3.2 m across (exactly the columns' spacing), the
     # cable's arc over its top half in the same model; the two cables down the columns.
     A.deco("tele_top_wheel", -198.7, 757.4, z=WHEEL_Z, size=(3.4, 3.4, 0.3), tone=STEEL)            # origin: its hub
+    A.deco("tele_top_wheel_bearing", -198.7, 755.8, z=-2.5, size=(1.24, 1.85, 0.74), tone=STEEL)  # (12-16: what holds it, on the girder)
     # (12-09 look-around: each cable is a guide anchored at its foot, never ending in the air under a weight that has
     # risen: column A's runs down behind the tarred roof to the frame's foot strut (714.6), column B's to the span
-    # arm's tip (715.3), leaning 1.2 m east over 42 m)
+    # arm's tip (715.3))
     cable((XA, 714.8), (XA, 757.4))
-    cable((-199.1, 715.3), (XB, 757.4))
+    cable((XB, 715.2), (XB, 757.4))  # (12-16: plumb, so weight B rides it: it leaned 1.2 m and the weight stood beside it; the arm reaches out to its foot)
     # The level plates on the frame's west leg (in the gap between the columns): one at each height where two
     # tops stand level, and at the foot and top of the ride (made 1.0 x 0.3 x 0.05, origin its foot).
     # (12-09 look-around: seated on the frame's west leg (x -198.6 .. -198.3) at 0.4 of its made size, not jutting 0.6 m
@@ -756,7 +767,10 @@ def dress(A):
     skin("tele_head_p3", -205.6, -201.5, 748.6, 750.2, tone=WOOD, z_back=-1.8)
     streamer(-205.2, HEAD3, -1.6)
     # Pylon 3's wind engine on its top, 3 m back, its belt down to the girder's shaft.
-    engine(-203.7, 761.6, 758.4)
+    # (12-16: the mast's foot is down behind the girder and a strut closes the tower's top in front of it: it stood in the air
+    # between the tower's legs)
+    engine(-203.7, 761.6, 754.6)
+    cap(-203.7, 758.4, 2.6)
     belt((-203.7, 761.6), (-203.7, 755.8), z=-2.6)
 
     # ============================================================ 8.9 La Gondola Rota
@@ -765,6 +779,7 @@ def dress(A):
     # east end an arm with a buffer (made 1.8 x 0.6 x 0.3, x -218.7 .. -216.9) and a greyed guide wheel where
     # the cable turns down.
     bays(-220.2, 17, foot=709.0)
+    cap(-220.2, 777.0, 3.0)
     for (gx, gy), w in zip(EX_E, EX_ARM_WHEELS):
         A.deco("tele_express_arm", -217.8, round(gy - 0.65, 2), z=ARM_Z, size=(1.8, 0.6, 0.3), tone=STEEL)
         guide(w)
@@ -820,9 +835,10 @@ def dress(A):
     A.deco("tele_dock_ice", -278.6, 777.0, z=-3.65, size=(14.44, 15.33, 5.85), tone=ICE)
     # The deck's two lattice brackets from under the deck back to the face, half sunk in the ice (made in
     # place: (-270.4, 785.3) to (-279.4, 777.8) and (-274.9, 785.3) to (-279.9, 781.1)).
-    A.deco("tele_deck_bracket", -275.65, 777.5, z=-1.5, size=(9.5, 7.5, 0.3), tone=STEEL)
+    A.deco("tele_deck_bracket", -275.4, 777.5, z=-1.5, scale=1.053, size=(9.5, 7.5, 0.3), tone=STEEL)
     # The upper pair's bull wheel on the front of the house at its east end, under the roof, greyed and frosted.
     A.deco("tele_bull_wheel_frosted", -269.0, 788.2, z=WHEEL_Z, size=(4.4, 4.4, 0.3), tone=STEEL)  # origin: its hub
+    A.deco("tele_bull_wheel_bearing", -270.05, 788.2, z=-2.5, rot=-90.0, size=(1.04, 1.3, 0.74), tone=STEEL)  # (12-16: what holds it, bolted to the house wall's end)
     # The frozen wind engine on the roof's open east end, white with frost, snow in its cups, stopped.
     engine(-269.5, 796.3, 791.5, frozen=True)
     # The last pennants, frozen stiff and white with frost, still pointing east, to the frozen engine's mast.
