@@ -22,28 +22,28 @@ def dress(A):
     # ------------------------------------------------ THE TEMPLE, 494 .. 384
     put("chute_well_templo_east", -290.0, 384.0, size=(9.0, 90.0, 5.0))
     # the great face, 457 .. 463, east
-    put("pug_mask_b", -290.6, 457.2, 1.95, scale=6.6)
-    for x in (-293.5, -287.75):
-        put("torch_wall", x, 458.6, 2.1, scale=1.6)
-    lit(-290.6, 461.0, FIRE, 2.2, 11.0, 5.0, flicker=True)
+    put("chute_well_great_face", -291.1, 459.5)
+    put("torch_wall", -293.4, 452.2, 1.9, scale=1.6)
+    lit(-291.0, 461.0, FIRE, 2.0, 11.0, 5.6, flicker=True)
     # the banners behind the fall
     for stem, x, y, s in (("temple_banner", -304.4, 462.5, 1.5), ("temple_banner_b", -295.5, 445.5, 1.5), ("temple_banner", -304.3, 415.5, 1.5)):
         put(stem, x, y, -1.45, scale=s)
         lit(x, y + 4.0, FIRE, 1.3, 8.0, 2.0, flicker=True)
     # the idol, 427 .. 439, east
-    put("templo_campeon_a", -291.15, 427.35, -1.3, scale=0.9)
+    put("templo_campeon_a", -291.0, 427.3, -0.55, scale=0.82)
     lit(-290.4, 430.5, "#FFB050", 2.4, 11.0, 3.6, flicker=True)
     lit(-290.4, 433.0, "#FFB050", 1.2, 6.0, 1.0, flicker=True)
     # the carved stack, 429 .. 444, west, the kit's two faces on it
     put("chute_well_totem", -307.5, 430.0)
     put("pug_mask_b", -307.5, 430.85, 1.5, scale=3.1)
-    put("pug_mask_b", -307.5, 437.45, 1.5, scale=3.1)
     lit(-307.0, 436.0, FIRE, 1.8, 9.0, flicker=True)
     # west: an offering, 464; the serpent looking out, 404; torches between
     put("templo_sacrifice_niche", -307.5, 462.4, 1.9, scale=0.95)
     put("templo_pug_shelves", -307.5, 463.0, 1.75, scale=1.0)
     put("templo_incense_jars", -307.0, 462.5, 2.2, scale=0.8)
-    put("torch_wall", -308.5, 468.0, 1.55, scale=1.5)
+    put("chute_well_belt_relief", -307.5, 471.0)
+    lit(-307.5, 472.0, FIRE, 1.3, 9.0, 4.6, flicker=True)
+    lit(-309.0, 489.5, FIRE, 1.0, 9.0, flicker=True)
     put("torch_wall", -306.6, 451.0, 1.55, scale=1.5)
     put("chute_well_serpent_hole", -307.5, 405.0)
     put("serpent_head", -307.15, 404.1, 1.9, scale=1.15)
@@ -56,12 +56,12 @@ def dress(A):
     lit(-290.5, 411.0, "#FFB040", 1.3, 9.0, 3.8, flicker=True)
 
     # ------------------------------------------------ THE GARDEN, 384 .. 262
-    put("chute_well_back_jardin", -300.0, 262.0, size=(12.4, 129.0, 4.7), tone="back3")
+    put("chute_well_back_jardin", -300.0, 256.0, size=(12.4, 129.0, 4.7), tone="back3")
     lit(-290.6, 391.0, GREEN, 1.3, 11.0)
-    put("chute_well_seam_west", -307.5, 385.0)
+    put("chute_well_breach", -307.5, 391.0)
     lit(-307.5, 391.5, GREEN, 1.5, 9.0)
     put("chute_well_jardin_east", -290.0, 284.0, size=(9.0, 78.0, 2.4))
-    for x, y, e in ((-291.0, 353.0, 1.5), (-290.5, 324.0, 1.3), (-290.4, 293.0, 1.8), (-309.5, 336.0, 1.1), (-309.0, 304.0, 1.1), (-309.0, 358.0, .9)):
+    for x, y, e in ((-291.0, 353.0, 1.5), (-290.5, 324.0, 1.3), (-290.4, 293.0, 1.8), (-309.5, 336.0, 1.1), (-309.0, 304.0, 1.1), (-309.0, 358.0, .9), (-289.8, 386.0, 1.5), (-309.2, 283.0, 1.2)):
         lit(x, y, GREEN, e, 10.0)
     # the great eye, 350, west: it watches you by
     put("chute_well_eye", -309.9, 349.6, 0.0)
@@ -73,20 +73,27 @@ def dress(A):
     put("chute_well_bells", -290.4, 334.0)
     lit(-290.4, 339.0, "#8CF0C8", 2.0, 11.0)
     # the frogs' hollow, 315 .. 325, west
-    put("jardin_frog_hut", -309.7, 316.35, -2.0, scale=1.0)
+    put("chute_well_hut", -309.8, 316.4)
     put("jardin_pod_lamp", -308.1, 323.4, -0.4, scale=1.9)
     put("jardin_pod_lamp", -312.3, 322.6, -0.4, scale=1.5)
-    lit(-309.7, 319.5, "#FFD28A", 2.0, 8.0, 0.6)
+    lit(-309.7, 318.0, "#FFD28A", 1.7, 7.0, 2.6)
+    put("jardin_big_bug", -290.2, 318.95, 2.5, scale=1.9, rot=4.0)
+    lit(-290.8, 322.0, "#8CF0C8", 2.0, 9.0, 5.0)
     lit(-309.7, 320.5, GREEN, 1.5, 10.0)
     # the pod, 302 .. 310, east
     put("chute_well_pod", -290.4, 306.0)
-    lit(-290.4, 306.0, "#D6FF8A", 2.2, 11.0, 5.0)
+    lit(-290.4, 306.0, "#E6F0B0", 1.7, 11.0, 5.0)
     # the snail, 289, west
-    put("jardin_snail_asleep", -309.6, 288.5, 1.5, scale=2.3)
+    put("jardin_snail_asleep", -310.2, 288.5, 1.5, scale=2.1)
+    put("chute_well_snail_head", -308.1, 288.35, 2.3, scale=1.15)
     lit(-309.6, 291.5, GREEN, 1.6, 10.0)
 
     # ------------------------------------------------ THE CRYSTAL CAVE, 262 .. 176
     put("chute_well_back_gruta", -300.0, 168.0, size=(12.4, 94.0, 4.7), tone="back3")
+    put("chute_well_seam_gruta", -300.0, 268.0)
+    put("chute_well_gruta_dress", -300.0, 215.0, size=(28.0, 62.0, 3.0))
+    lit(-309.4, 229.0, "#E2D6FF", 1.6, 8.0)
+    lit(-290.4, 201.4, "#E2D6FF", 1.6, 8.0, 4.8)
     put("chute_well_gruta_east", -290.0, 176.0, size=(9.4, 80.0, 4.0))
     lit(-290.0, 252.0, VIOLET, 1.8, 11.0)
     lit(-290.8, 223.0, "#C9B4FF", 1.9, 11.0, 4.6)
@@ -111,15 +118,19 @@ def dress(A):
     lit(-290.4, 150.0, TEAL, 1.3, 9.0)
     put("chute_well_back_aguas", -300.0, 140.0, size=(12.3, 31.0, 5.0), tone="back3")
     put("chute_well_spout", -291.2, 136.5, 0.5)
-    put("chute_well_basins", -300.0, 107.0, size=(23.0, 47.0, 3.0))
+    put("chute_well_spillways", -300.0, 105.0, size=(25.0, 48.0, 3.0))
+    put("chute_well_mosaic", -291.6, 107.4)
+    put("aguas_works_lantern_wall", -296.2, 110.6, 2.0, scale=2.2)
+    lit(-292.0, 108.5, "#C8F4EA", 2.0, 10.0, 5.4)
+    lit(-308.4, 86.5, TEAL, 1.7, 9.0, 5.0)
     A.effect("waterfall", (-292.2, 128.6, -290.2, 134.2), x=-291.2, head=0.4, width=2.0, z=2.7)
-    put("chute_well_pipes", -309.4, 135.0)
+    put("chute_well_pipes", -309.4, 135.0, 0.75)
     put("aguas_works_lantern_wall", -312.6, 136.8, 2.2, scale=2.0)
-    for x, y, e in ((-309.4, 135.5, 1.8), (-304.6, 157.0, 1.0), (-295.6, 148.0, 1.0), (-309.0, 168.5, 1.2), (-309.0, 119.5, 1.3), (-291.0, 123.0, 1.2)):
+    for x, y, e in ((-309.4, 135.5, 1.8), (-304.6, 157.0, 1.0), (-295.6, 148.0, 1.0), (-309.0, 168.5, 1.2), (-309.0, 119.5, 1.3), (-308.5, 112.0, 1.2), (-291.0, 123.0, 1.2)):
         lit(x, y, TEAL, e, 10.0)
     lit(-291.2, 136.5, "#8CF0C8", 2.0, 10.0, 6.0)
     put("chute_well_aguas_low", -300.0, 83.0, size=(29.0, 27.0, 4.0))
-    A.effect("waterfall", (-309.5, 86.9, -307.3, 98.4), x=-308.4, head=0.4, width=2.2, z=3.1)
+    A.effect("waterfall", (-309.5, 84.3, -307.3, 98.4), x=-308.4, head=0.4, width=2.2, z=3.1)
     lit(-308.4, 99.5, TEAL, 1.9, 11.0, 5.5)
     put("aguas_frog_door", -291.2, 95.4, 1.5, scale=2.2)
     put("aguas_presa_frog", -293.0, 96.4, 2.3, scale=1.7)
@@ -137,6 +148,12 @@ def dress(A):
     lit(-309.8, 54.5, "#FFD27A", 1.8, 10.0)
     put("chute_well_mine_cart", -309.5, 33.0)
     put("chute_well_mine_signs", -309.5, 0.0)
+    put("chute_well_mine_more", -309.4, 20.0, size=(8.0, 108.0, 2.0))
+    put("dsc_shrine", -309.3, -9.6, 1.75, scale=1.75)
+    lit(-309.3, -7.6, "#FFC070", 1.4, 9.0, flicker=True)
+    for x, y in ((-306.9, 23.2), (-312.2, 12.4), (-307.2, -32.4)):
+        put("gruta_camp_lantern", x, y, 2.3, scale=2.0)
+        lit(x, y + 0.6, "#FFB868", 1.9, 8.0, 4.0, flicker=True)
     put("minecart", -309.2, 30.6, 2.9, scale=1.4, rot=62.0)
     for x, y, e in ((-309.5, 63.5, 1.0), (-309.5, 43.0, 1.2), (-309.5, 20.0, 1.1), (-309.5, -6.0, 1.2), (-309.5, -33.0, 1.0)):
         lit(x, y, "#FFC68A", e, 11.0)
