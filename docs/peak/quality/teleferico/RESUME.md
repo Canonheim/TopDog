@@ -18,7 +18,7 @@ sheet of the final looks is `LOOK_1216_SHEET.jpg` here; the full sheets are `Top
 | 8.8 | 8.5 | 8.5 | |
 | 8.9 | 8.5 | 8.5 | |
 | 8.10 | 8.5 | 8.5 | |
-| 8.11 | @AS@ | @OWN@ | @HOLD@ |
+| 8.11 | 8.5 | 8.5 |  |
 
 The Director re-shoots 8.1 to 8.3 when a7's four pieces land. Reviews: REVIEW_LOG "a8 look r5", "r9", "r11" (12-16).
 
