@@ -1339,8 +1339,9 @@ func _tick_body_emit(b: Dictionary, delta: float) -> void:
 ##   swing  swings on its origin (a sign's ring, a lamp's hook) toward a lean of `amp` (10) and rings down on a spring,
 ##          so each gust sets it going and it settles between
 ##   sock   placed streaming the wind's way: between gusts it droops `amp` degrees (60) and shortens, in the warning it
-##          starts to lift, in the gust it streams
-## With no wind there it stays as placed.
+##          starts to lift, in the gust it streams; hanging, it stirs a little (note 302: never a frozen one). It droops
+##          DOWN whichever way it is placed, and with no wind there it hangs and stirs all the time
+## With no wind there the other two stay as placed.
 func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	if not how.has("_w"):
 		var at := Peak.v2(how.zone) if how.has("zone") else Vector2(n.position.x, n.position.y)
@@ -1355,12 +1356,12 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 		how["_sx"] = n.scale.x
 		how["_p0"] = n.position
 	var z: Dictionary = how._w
-	if z.is_empty():
+	if z.is_empty() and str(how.get("mode", "lean")) != "sock":
 		return
-	var k := peak.zones._gust(z)
-	if peak.zones._gust_warn(z):
+	var k := peak.zones._gust(z) if not z.is_empty() else 0.0
+	if not z.is_empty() and peak.zones._gust_warn(z):
 		k = maxf(k, 0.3)  # (it stirs before the gust: the warning you can see)
-	var side := -signf(Peak.v2(z.accel).x)  # (a wind blowing east turns a thing's top east: the clock's way)
+	var side := -signf(Peak.v2(z.get("accel", [0.0, 0.0])).x)  # (a wind blowing east turns a thing's top east: the clock's way)
 	var t := peak.clock
 	var rest := float(f[3])
 	match str(how.get("mode", "lean")):
@@ -1375,7 +1376,10 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 			n.rotation.z = rest + float(how._a)
 		"sock":
 			var droop := deg_to_rad(float(how.get("amp", 60.0))) * (1.0 - k)
-			n.rotation.z = rest + side * droop + 0.06 * k * sin(t * 9.0)
+			var down := signf(float(how._sx))  # (the model streams west, or east flipped: either way the turn that takes it down)
+			var own := (f[2] as Vector3).x * 1.7
+			var stir := (1.0 - k) * (0.07 * sin(t * 1.3 + own) + 0.03 * sin(t * 2.9 + own * 1.3))
+			n.rotation.z = rest + down * droop + stir + 0.06 * k * sin(t * 9.0)
 			n.scale.x = float(how._sx) * lerpf(0.75, 1.0, k)
 	if how.has("pivot"):  # (12-09, a8's E4 ask: a sock's eye stays on its post. `pivot` [dx, dy] is in the deco's own
 		# metres; the follower turns and scales about it, not the origin. Flip-aware: the rest scale's sign carries it.)
@@ -2682,6 +2686,7 @@ const CRUNCH_IN := 0.62  # the ball's size against the part's own (a circle's ra
 const CRUNCH_S := 0.08  # s: held so long
 const WAKE_S := 0.8  # s: a waking gear comes up to speed (and goes back to sleep) over this (note 246)
 const SLAM_CRUSH_S := 0.25  # s: a slab that has just slammed into its stop is still "moving" this long (note 243)
+const FLAP_SLOW_FROM := 15.0  # degrees: a flap closes slowly from here (its motion's `slow`; note 300)
 const CRUNCH_GRACE := 0.04  # s: a squeeze that lets up no longer than this still counts as held
 const CRUNCH_MOVING := 0.15  # m/s or rad/s: a piece moving this much is moving
 const CRUNCH_APART := 120.0  # degrees: two contacts' normals at least this far apart press from opposite sides
@@ -2719,12 +2724,12 @@ func _crunch_side(o: Object) -> String:
 	return "still"
 
 
-## The part squeezed from opposite sides by what it touches (note 208), or "" if it isn't.
-func _crunch_contacts(b: RigidBody3D) -> String:
+## What a part touches, as the crunch reads it: [its normal, is it moving, the thing's name], ropes and the like left out.
+func _contact_sides(b: RigidBody3D) -> Array:
+	var sides: Array = []
 	var st := PhysicsServer3D.body_get_direct_state(b.get_rid())
 	if st == null:
-		return ""
-	var sides: Array = []  # [normal, moving, the thing]
+		return sides
 	for j in st.get_contact_count():
 		var o: Object = st.get_contact_collider_object(j)
 		var kind := _crunch_side(o)
@@ -2735,6 +2740,32 @@ func _crunch_contacts(b: RigidBody3D) -> String:
 		if n.length() < 0.2:
 			continue
 		sides.append([n.normalized(), kind == "moving", _crunch_name(o)])  # (one mover is one thing, however many bodies)
+	return sides
+
+
+## Is any part of the climber, a hand or a foot too, caught between mover `m` and something else pressing from the other
+## side? (The crunch's own test of "opposite sides", whatever the speed: a mover that asks can stop before it is a crunch.)
+func _pinched_by(m: Dictionary) -> bool:
+	var c := peak.player
+	if c == null or c.state != Climber.State.LIVE:
+		return false
+	var apart := cos(deg_to_rad(CRUNCH_APART))
+	for b: RigidBody3D in c.bodies.values():
+		if not is_instance_valid(b) or b.global_position.distance_to((m.nodes[0] as Node3D).global_position) > 8.0:
+			continue
+		var sides := _contact_sides(b)
+		for one: Array in sides:
+			if one[2] != str(m.id):
+				continue
+			for two: Array in sides:
+				if two[2] != str(m.id) and (one[0] as Vector2).dot(two[0]) <= apart:
+					return true
+	return false
+
+
+## The part squeezed from opposite sides by what it touches (note 208), or "" if it isn't.
+func _crunch_contacts(b: RigidBody3D) -> String:
+	var sides := _contact_sides(b)  # [normal, moving, the thing]
 	var apart := cos(deg_to_rad(CRUNCH_APART))
 	for i in sides.size():
 		for k in range(i + 1, sides.size()):
@@ -3682,20 +3713,39 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 			# A FLAP THE WIND BLOWS OPEN (note 268, Parker 12-05, a6 6.7: "make it so it opens when the wind blows it"): on
 			# its pin (the mover's at), on the same clock as its gust (`gust`: on, off, phase, warn, as the wind's): it
 			# rattles in the warning, swings `open` degrees in the gust, juddering, and falls shut after with a bang.
+			# (Note 300, the plate the window's whole size: it meets a stop on the frame, so it is never past shut, on either
+			# side: the rattle lifts it toward its open side; its last FLAP_SLOW_FROM degrees of closing are at `slow`
+			# degrees a second (25), so what lies on the sill is pushed clear, not cut; and it never closes on anyone: while
+			# a part of the climber is caught between it and something solid it holds where it is.)
 			var gu: Dictionary = mo.gust
 			var g_on := float(gu.get("on", 1.5))
 			var g_off := float(gu.get("off", 3.5))
 			var cyc := fposmod(t + float(gu.get("phase", 0.0)), g_on + g_off)
 			var open_a := deg_to_rad(float(mo.get("open", 75.0)))
-			var want := 0.0
+			var way := -1.0 if open_a < 0.0 else 1.0
+			var most := absf(open_a)
+			var want := 0.0  # (from here on: how far open, 0 shut)
+			var rattling := false
 			if cyc < g_on:
-				want = open_a * clampf(minf(cyc, g_on - cyc) / 0.25, 0.0, 1.0) + deg_to_rad(3.0) * sin(t * 40.0)
+				want = most * clampf(minf(cyc, g_on - cyc) / 0.25, 0.0, 1.0) + deg_to_rad(3.0) * sin(t * 40.0)
 			elif cyc > g_on + g_off - float(gu.get("warn", 0.8)):
 				want = deg_to_rad(2.5) * absf(sin(t * 34.0))  # (the rattle on its pin)
-			var was := float(m.angle)
-			m.angle = lerpf(was, want, clampf(delta * 14.0, 0.0, 1.0))
-			if absf(was) > deg_to_rad(10.0) and absf(float(m.angle)) <= deg_to_rad(10.0) and absf(want) < 0.1:
-				peak.audio.play("stone_clap", _mover_at(m), -2.0, 0.7)  # (the bang as it falls shut)
+				rattling = true
+			var was := clampf(float(m.angle) * way, 0.0, most + deg_to_rad(3.0))
+			var now := clampf(lerpf(was, want, clampf(delta * 14.0, 0.0, 1.0)), 0.0, most + deg_to_rad(3.0))
+			if now < was:
+				var from := deg_to_rad(FLAP_SLOW_FROM)
+				if not rattling and now < from:
+					now = maxf(move_toward(minf(was, from), 0.0, deg_to_rad(float(mo.get("slow", 25.0))) * delta), want if cyc < g_on else 0.0)
+				if _pinched_by(m):
+					now = was
+					m["yields"] = int(m.get("yields", 0)) + 1  # (for the probes: ticks it has held for someone)
+			m.angle = now * way
+			if now > deg_to_rad(10.0):
+				m["flap_open"] = true
+			elif bool(m.get("flap_open", false)) and now < deg_to_rad(1.0):
+				m["flap_open"] = false
+				peak.audio.play("stone_clap", _mover_at(m), -2.0, 0.7)  # (the bang as it meets its stop)
 		"cycle":
 			var t_out := float(mo.get("t_out", 0.5))
 			var h_out := float(mo.get("hold_out", 1.0))

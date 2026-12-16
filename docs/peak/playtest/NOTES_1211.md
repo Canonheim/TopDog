@@ -187,6 +187,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
 4. **Check:** the burst again (no flickering pixels in the box), a5's sweeps, and the look-around frames at 5.10/5.11.
 
 **State:** NOTED, not started. Parker: "we gotta fix that soon", so it goes first when the fixes start.
+**Engine (12-16):** plan step 3's NEAR check is built: `python tools/peak/sweeps.py near a5`.
 
 ## 298. 6.4's cam wheels (about 513 m): the bolted-on sticks are still there (note 261 not finished)
 
@@ -297,6 +298,8 @@ A growing icicle stops growing while someone is under it. Test: `--peakrules` (s
    close frame and the zoom-out.
 
 **State:** NOTED, not started.
+**Engine (12-16), BUILT, not tested:** the `flap` motion never passes shut, closes its last 15 degrees at 25 a second (`slow`), holds
+while a part of the climber is caught between it and something solid, and bangs when it meets its stop.
 
 ## 301. 6.9 La Luz (573 m): the top step out, a slope under the broken steps, and an art pass on the brown slab
 
@@ -366,4 +369,7 @@ A growing icicle stops growing while someone is under it. Test: `--peakrules` (s
 3. **No pole with two flags:** check in frames that each pole shows exactly one flag (the moving one), at a7, a8, a9 and a10.
 4. **Check:** lint, `--peak`, and frames of a7's and a9's flags, a10's socks in a gust and out of it.
 
-**State:** NOTED, not started (on the to-do with 292-301).
+**State:** BUILT 12-16 (the engine's part), not tested. Every `streamer_pole` flies one moving flag, wind box or not, and its
+modelled streamer is never drawn (`peak_zones.gd` `_streamers_in`/`_frame_streamers`, `peak.gd` `_deco`). Two old causes of
+double flags went too: a pole in two wind boxes flew two, and a pole dressed late kept its frozen one. A hanging sock stirs a
+little instead of holding still, and always droops down. a10's eight socks still need their follower (its layout).

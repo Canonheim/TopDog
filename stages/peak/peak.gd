@@ -1016,6 +1016,11 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 	if d.has("follow"):
 		# it moves with its mover; its own place, turn and length are its rest
 		things.followers.append([n, d.follow, n.position, n.rotation.z, n.scale.y])
+	if PeakZones.STREAMER_POLES.has(model) and not n.has_meta("standin"):
+		# ONE MOVING FLAG A POLE (note 302): the model's own frozen streamer is never drawn; the zones fly the moving one
+		var own := n.find_child("streamer", true, false) as Node3D
+		if own != null:
+			own.visible = false
 	if d.has("cut_below") and not n.has_meta("standin"):
 		_cut_at(n, 1, float(d.cut_below))
 	if d.has("cut_west") and not n.has_meta("standin"):

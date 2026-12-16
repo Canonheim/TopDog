@@ -71,6 +71,7 @@ func build_late() -> void:
 
 func build_area(a: Dictionary, root: Node3D) -> void:
 	var body_of := _build_bodies(a, root)
+	_streamers_in(a, root)  # (wind or none: note 302)
 	var zi := -1
 	for z in a.get("zones", []):
 		zi += 1
@@ -3004,8 +3005,7 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	if str(z.get("look", "wind")) == "flags":
 		# A WIND YOU SEE ONLY IN WHAT IT BLOWS (E4, 12-09: a7-8 "the station's sock and the pennants pointing east without a
 		# break, no wavy lines"; a8 "pennants and wind socks streaming east"): `look: "flags"` draws no lines and pushes no
-		# one; its poles still fly streamers, and decos following it (how "wind") still move with it.
-		_streamers_in(a, z, root)
+		# one; its poles' streamers stream in it, and decos following it (how "wind") still move with it.
 		return null
 	if acc.length() < 0.1 or str(z.get("look", "wind")) == "none":
 		return null  # (`look: "none"`: a pull you feel and don't see, the temple void's draw)
@@ -3025,39 +3025,40 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3((float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5, 0.6)
 	root.add_child(mi)
-	_streamers_in(a, z, root)
 	return mi
 
 
-## ...AND THE WORLD STREAMS IN IT (note 89, "the flag"): every pole of the area standing in a
-## wind's box flies a streamer from its top, which streams the wind's way while it blows
-## and hangs slack between gusts. A chain of short painted pieces on the one material,
-## laid out every frame (frame()).
-const STREAMER_POLES := ["streamer_pole", "flag_pole", "pole_flag", "wind_sock", "cane_flag", "tormenta_wind_sock"]
+## ...AND THE WORLD STREAMS IN IT (note 89, "the flag"): every pole flies one streamer from its top. In a wind's box it
+## streams the wind's way while it blows and hangs slack between gusts. ONE MOVING FLAG A POLE, ANYWHERE (note 302, Parker
+## 12-14: "Fix the flags so there is only the windsock that moves instead of one doesnt move and one that does"): a pole in
+## no wind flies the same streamer in a still-air drift, mostly slack, lifting and falling slowly with a small flutter; a
+## pole in two winds' boxes flies one, in whichever blows harder; and the pole's own modelled streamer is never drawn
+## (peak.gd _deco hides it as the pole is placed). A chain of short painted pieces on the one material, laid out every
+## frame (frame()). A wind sock turns by its own follower (how "wind", mode "sock"): no streamer on top of it, note 270.
+const STREAMER_POLES := ["streamer_pole", "flag_pole", "pole_flag", "cane_flag"]
 const STREAMER_COLS := [Color("#D8262E"), Color("#FFD23F"), Color("#2FA37C"), Color("#EFE3C6")]
 const STREAMER_N := 6
-const STREAMER_SEG := 0.26  # m a piece
-var streamers: Array = []  # {"at": Vector2, "z", "pieces": [Node3D], "wind": the wind's zone def, "area", "phase"}
+const STREAMER_SEG := 0.26  # m a piece, on a pole at 0.75 or more; a smaller pole's is shorter with it (it never lies on the ground)
+var streamers: Array = []  # {"at": Vector2, "z", "seg", "side", "pieces": [Node3D], "area", "phase", "winds": [zone defs], once known}
 
 
-func _streamers_in(a: Dictionary, z: Dictionary, root: Node3D) -> void:
+func _streamers_in(a: Dictionary, root: Node3D) -> void:
 	for d in a.get("decos", []):
-		var model := str(d.get("model", ""))
-		if not STREAMER_POLES.has(model) or model.ends_with("wind_sock"):
-			continue  # (a sock turns with the wind by itself: no streamer on top of it, note 270)
-		# (note 270, Parker 12-06: "floating flags above prop flags": the pole's real height is its size times its scale)
-		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * float(d.get("scale", 1.0)) * 0.96)
-		if not Peak.rect_has(z.rect, top):
+		if not STREAMER_POLES.has(str(d.get("model", ""))):
 			continue
+		# (note 270, Parker 12-06: "floating flags above prop flags": the pole's real height is its size times its scale)
+		var s := float(d.get("scale", 1.0))
+		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * s * 0.96)
+		var seg := STREAMER_SEG * minf(1.0, s / 0.75)
 		var pieces: Array = []
 		var col: Color = STREAMER_COLS[streamers.size() % STREAMER_COLS.size()]
 		for i in STREAMER_N:
-			var p := LuchaKit.box(Vector3(STREAMER_SEG * 1.08, lerpf(0.16, 0.08, float(i) / STREAMER_N), 0.02), col)
+			var p := LuchaKit.box(Vector3(seg * 1.08, lerpf(0.16, 0.08, float(i) / STREAMER_N), 0.02), col)
 			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(p)
 			pieces.append(p)
-		streamers.append({"at": top, "z": float(d.at[2]) if (d.at as Array).size() > 2 else 0.0, "pieces": pieces,
-			"wind": z, "area": str(a.id), "phase": randf() * TAU, "hide": [model, Peak.v2(d.at), root]})
+		streamers.append({"at": top, "z": float(d.at[2]) if (d.at as Array).size() > 2 else 0.0, "pieces": pieces, "seg": seg,
+			"side": -1.0 if bool(d.get("flip", false)) else 1.0, "area": str(a.id), "phase": randf() * TAU})
 
 
 func _frame_streamers() -> void:
@@ -3065,30 +3066,39 @@ func _frame_streamers() -> void:
 	for st: Dictionary in streamers:
 		if not bool(peak._area_active.get(st.area, true)):
 			continue
-		if st.has("hide"):
-			# ONE STREAMER A POLE (note 270): the pole's own drawn streamer (its `streamer` object) is hidden, so the one
-			# that moves with the wind is the only one
-			var hd: Array = st.hide
-			st.erase("hide")
-			var r3: Node3D = hd[2]
-			if is_instance_valid(r3):
-				for ch in r3.get_children():
-					if ch is Node3D and str((ch as Node).get_meta("deco", "")) == str(hd[0]) 							and Vector2((ch as Node3D).position.x, (ch as Node3D).position.y).distance_to(hd[1]) < 0.05:
-						var own := (ch as Node3D).find_child("streamer", true, false) as Node3D
-						if own != null:
-							own.visible = false
-		var z: Dictionary = st.wind
-		var k := _gust(z)
-		var acc := Peak.v2(z.accel)
-		var hang := -PI * 0.5
-		var blow := acc.angle()
-		var base := lerp_angle(hang + 0.25 * signf(acc.x), blow, clampf(k, 0.0, 1.0))
+		if not st.has("winds"):
+			# the winds whose box its top stands in (any area's), but for those felt and never seen
+			var on: Array = []
+			for row: Dictionary in winds:
+				var w: Dictionary = row.def
+				if str(w.get("look", "wind")) != "none" and Peak.v2(w.accel).length() >= 0.1 and Peak.rect_has(w.rect, st.at):
+					on.append(w)
+			st["winds"] = on
+		var ph := float(st.phase)
+		var k := 0.0
+		var base := 0.0
+		var still: bool = (st.winds as Array).is_empty()
+		var lift := 0.0
+		if still:
+			lift = float(st.side) * (0.28 + 0.2 * sin(t * 0.45 + ph) + 0.1 * sin(t * 0.83 + ph * 1.7))
+		else:
+			var z: Dictionary = st.winds[0]
+			k = _gust(z)
+			for w: Dictionary in st.winds:
+				if _gust(w) > k:
+					z = w
+					k = _gust(w)
+			var acc := Peak.v2(z.accel)
+			base = lerp_angle(-PI * 0.5 + 0.25 * signf(acc.x), acc.angle(), clampf(k, 0.0, 1.0))
 		var p: Vector2 = st.at
 		for i in (st.pieces as Array).size():
 			var u := float(i) / STREAMER_N
-			var flutter := (sin(t * 11.0 - float(i) * 0.95 + float(st.phase)) * 0.32 * k + sin(t * 2.1 + float(i) + float(st.phase)) * 0.07) * (0.3 + u)
-			var ang := base + flutter
-			var step := Vector2(cos(ang), sin(ang)) * STREAMER_SEG
+			var ang := 0.0
+			if still:
+				ang = -PI * 0.5 + lift * (0.5 + 0.8 * u) + (sin(t * 1.9 - float(i) * 0.8 + ph) * 0.12 + sin(t * 4.7 - float(i) * 1.3 + ph) * 0.04) * (0.3 + u)
+			else:
+				ang = base + (sin(t * 11.0 - float(i) * 0.95 + ph) * 0.32 * k + sin(t * 2.1 + float(i) + ph) * 0.07) * (0.3 + u)
+			var step := Vector2(cos(ang), sin(ang)) * float(st.seg)
 			var piece: Node3D = st.pieces[i]
 			piece.position = Vector3(p.x + step.x * 0.5, p.y + step.y * 0.5, float(st.z) + 0.05)
 			piece.rotation = Vector3(0, 0, ang)

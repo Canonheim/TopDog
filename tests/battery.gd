@@ -4180,6 +4180,8 @@ func _run_peakrules() -> void:
 	t("peak rules: one limb each, going the other ways: still the lower one", int(res[2][1]) == 0 and int(res[2][3]) == 1, str(res[2]))
 	t("peak rules: one thing still: the grip on the still thing lets go (the moving thing wins)", int(res[3][3]) == 1 and int(res[3][1]) == 0, str(res[3]))
 	await _rules_come_back(pk)
+	await _rules_flap(pk)
+	_rules_flags(pk)
 
 
 ## ---- note 299: nothing comes back inside anyone. A climber hangs from two bars with their chest on the spot of a blown
@@ -4245,6 +4247,120 @@ func _rules_come_back(pk: Peak) -> void:
 		if other != null:
 			other.remove()
 		await psec(pk, 0.3)
+
+
+## ---- note 300: the forge's flap (a6's flap67) never swings past shut, closes its last 15 degrees slowly, and crunches nobody:
+## a hand, a foot, then a body lying on the sill as it closes.
+func _rules_flap(pk: Peak) -> void:
+	if not pk.things.movers.has("flap67"):
+		t("peak rules: the flap (note 300)", false, "no mover flap67")
+		return
+	var hz := Engine.physics_ticks_per_second
+	var m: Dictionary = pk.things.movers["flap67"]
+	var mo: Dictionary = m.mo
+	var gu: Dictionary = mo.gust
+	var loop := float(gu.on) + float(gu.off)
+	var way := signf(float(mo.open))
+	var lo := INF  # the plate's lowest point under its pin
+	for sh in (m.def as Dictionary).shapes:
+		for q in sh.pts:
+			lo = minf(lo, float(q[1]))
+	var sill: Vector2 = (m.home as Vector2) + Vector2(0.0, lo)
+	# a whole turn of its clock with nobody there
+	var c := _peak_climber(pk, sill.x + 2.5, sill.y - 6.0)
+	_free(c)
+	m.active = true
+	var past := 0.0
+	var top := 0.0
+	var slow_from := -1.0
+	var slow_s := -1.0
+	for i in int(loop * 2.0 * hz):
+		await pticks(pk, 1)
+		var a := rad_to_deg(float(m.angle)) * way
+		past = minf(past, a)
+		top = maxf(top, a)
+		var cyc := fposmod(pk.clock + float(gu.get("phase", 0.0)), loop)
+		if a > 15.0:
+			slow_from = pk.clock
+			slow_s = -1.0
+		elif a < 1.0 and slow_from >= 0.0 and slow_s < 0.0 and cyc > float(gu.on):
+			slow_s = pk.clock - slow_from
+	t("peak rules: the flap opens, and never swings past shut (note 300)", past >= -0.01 and top > 60.0, "from %.2f to %.1f degrees open" % [past, top])
+	t("peak rules: ...and its last 15 degrees of closing are slow", slow_s >= 0.4 and slow_s < float(gu.off) - float(gu.get("warn", 0.8)), "%.2f s" % slow_s)
+	c.remove()
+	for case: String in ["a hand", "a foot", "a lying body"]:
+		c = _peak_climber(pk, sill.x + 2.5, sill.y + 0.5)
+		_free(c)
+		# the gust is just over and the flap stands open: whoever is on the sill is in its way
+		pk.clock += fposmod(float(gu.on) - 0.02 - fposmod(pk.clock + float(gu.get("phase", 0.0)), loop), loop)
+		m.angle = deg_to_rad(float(mo.open))
+		var p := c.pose()
+		var by := sill + Vector2(0.0, 0.25)
+		if case == "a lying body":
+			var mid := pk.local_of(c.centre_of_mass())
+			for k in range(0, p.size(), 3):
+				var q := (pk.local_of(Vector2(p[k], p[k + 1])) - mid).rotated(PI / 2.0) + by + Vector2(0.0, 0.2)
+				var w := pk.world_of(q)
+				p[k] = w.x
+				p[k + 1] = w.y
+				p[k + 2] += PI / 2.0
+			c.apply_pose(p)
+		else:
+			_put_hand(c, 0 if case == "a hand" else 2, pk.world_of(by))
+		var before: int = pk.things.crunches
+		var held := int(m.get("yields", 0))
+		var shut := -1.0
+		var gap := 0.0
+		for i in int((float(gu.off) - float(gu.get("warn", 0.8)) - 0.1) * hz):
+			await pticks(pk, 1)
+			gap = maxf(gap, c.worst_joint_gap())
+			past = minf(past, rad_to_deg(float(m.angle)) * way)
+			if shut < 0.0 and absf(rad_to_deg(float(m.angle))) < 1.0:
+				shut = float(i) / hz
+		held = int(m.get("yields", 0)) - held
+		t("peak rules: the flap closing on %s on the sill crunches nobody (note 300)" % case,
+			pk.things.crunches == before and past >= -0.01 and finite_body(c) and (shut >= 0.0 or held > 0),
+			"crunches %d (%s), shut after %.2f s, held for them %d ticks, joints opened %.2f m, knocked out %s" % [pk.things.crunches - before, pk.things.last_crunch, shut, held, gap, c.knockout_left > 0.0])
+		c.remove()
+		await psec(pk, 0.3)
+
+
+## ---- note 302: every streamer pole on the mountain flies one flag, the moving one.
+func _rules_flags(pk: Peak) -> void:
+	var poles := 0
+	for a: Dictionary in pk.areas:
+		for d in a.get("decos", []):
+			if PeakZones.STREAMER_POLES.has(str(d.model)):
+				poles += 1
+	var frozen := 0
+	for n in pk.find_children("*", "Node3D", true, false):
+		if PeakZones.STREAMER_POLES.has(str(n.get_meta("deco", ""))):
+			var own := n.find_child("streamer", true, false) as Node3D
+			frozen += 1 if own != null and own.visible else 0
+	var was_on: Dictionary = pk._area_active.duplicate()
+	var clock := pk.clock
+	for id in pk._area_active:
+		pk._area_active[id] = true
+	var lo: Array = []
+	var hi: Array = []
+	for i in 60:
+		pk.clock += 0.1
+		pk.zones._frame_streamers()
+		for k in pk.zones.streamers.size():
+			var tip: Vector3 = (pk.zones.streamers[k].pieces as Array)[-1].position
+			if i == 0:
+				lo.append(tip)
+				hi.append(tip)
+			lo[k] = (lo[k] as Vector3).min(tip)
+			hi[k] = (hi[k] as Vector3).max(tip)
+	var least := INF
+	for k in lo.size():
+		least = minf(least, (lo[k] as Vector3).distance_to(hi[k]))
+	pk.clock = clock
+	for id in was_on:
+		pk._area_active[id] = was_on[id]
+	t("peak rules: every streamer pole flies one flag and it moves (note 302)", poles > 0 and pk.zones.streamers.size() == poles and frozen == 0 and least > 0.05,
+		"%d poles, %d flags, %d frozen ones still drawn, the stillest tip moves %.2f m in 6 s" % [poles, pk.zones.streamers.size(), frozen, least])
 
 
 func _rule_box(size: Vector3, moving: bool) -> CollisionObject3D:
