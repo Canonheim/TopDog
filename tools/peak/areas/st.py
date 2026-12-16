@@ -186,6 +186,10 @@ for x0, x1, spans in (
         # chimney: it wears the cave's rock, `gruta_well_wall_west`, placed by a3_dress. The crystal cave's pass, 11-25:
         # drawn plain it was brown planks over half the screen on the chimney.)
         skin = "gruta_well_wall_west" if (x0, y0) == (-310.0, 176) else None
+        # (12-16, COURSE-a4: the east wall's three spans, 176 .. 474, wear one skin, `jardin_well_wall_east`, placed by
+        # a4_dress at (-292, 176); its three parts stand exactly on these three spans' faces.)
+        if x0 == -294.0 and y0 < 400.0:
+            skin = "jardin_well_wall_east"
         top = [(xe, y1), (x0, y1)]
         if (x0, y0) == (-294.0, 280):
             # (its top runs under a4's diving-board sill: the fitted kit laid its pale ground cap along that open top
@@ -283,9 +287,14 @@ A.wall([(-150, 322), (-130, 260), (-90, 150), (-60, 60), (-34, 5.5)], default="s
 for s in A.solids:
     s["pts"] = [[-36.0, 7.4] if abs(q[0] + 38.504) < 0.05 and abs(q[1] - 3.329) < 0.05 else q for q in s["pts"]]
 # The face from El Balcon's foot down into La Garganta.
-A.wall([(-230, 574), (-180, 400)], default="scree", thick=5.0, rock_on="right")
+# (12-16, note 301's "big brown hershy bar": drawn by the fitted kit, this chute was a board of ruled brown planks from 6.9's
+# door and under El Balcon. It wears the mountain's broken rock now, its top run up into El Balcon's own rock. The solid, the
+# slick slide, is as it was.)
+A.wall([(-230, 574), (-180, 400)], default="scree", thick=5.0, rock_on="right", skins={0: "st_garganta_scree"})
+A.deco("st_garganta_scree", -205.0, 486.0, z=0.0, size=(60.0, 184.0, 5.8), tone="slick", skin=True)
 # El Colmillo's lower half: the fang standing on the slope. Its west side is the throat's other wall.
-A.solid([(-174, 400), (-150, 322), (-158, 684), (-172, 684)], "scree")
+A.solid([(-174, 400), (-150, 322), (-158, 684), (-172, 684)], "scree", skin="st_colmillo_low")
+A.deco("st_colmillo_low", -162.0, 503.0, z=0.0, size=(32.0, 368.0, 5.8), tone="slick", skin=True)
 
 # ---------------------------------------------------------------- La Boca and El Tobogan
 # The mouth at the throat's foot, x -180 to -174, and the tube down to the river's roof.
