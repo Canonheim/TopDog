@@ -10,6 +10,58 @@ The brief: `docs/peak/playtest/AREA_PASS_1209.md` "THE LOOK FIRST". The look: `C
 11.5d:-366,1022.5 11.6b:-357.75,1032.9 11.7b:-400.45,1027.1 11.8b:-402.7,1046.5 11.8c:-409.3,1058 11.9b:-398.5,1061.6 11.10b:-409.5,1066.3
 11.11a:-420,1040 11.11b:-452,997.2 11.mz:-388,1017 11.mf:-361,997 (each as `--stand name:x,y`).
 
+## THE OASIS, 12-16 (11.11 made new: CHUTES_1216.md section 1)
+Parker: "design the frog oasis now and do the art pass on it. It should be a good looking place, not just a box." The old bath house is gone (its
+frog, arch and tiles live on in the new one). **The models are landed in the kit and placed in the draft; nothing is wired or tested.**
+
+**The design.** One focal point: the great frog in its red arch, in the daylight that falls from the crack. Warm (lanterns, stone, green) against the cold navy
+rock, with ice and snow at the crack's lip and green just under it. Three depths: the rim, the banks and hanging green (z -1.3 .. 1.2); the terraces, the frog and the two palms (z -1.9 .. -6);
+a pale hazy garden behind (to z -8). West: the waterslide under its lantern arch. East: the hammock and the champions' trunk. The layout drawing: `OASIS_1216_LAYOUT.jpg`.
+
+| Stem (zero at x -427, y 1006) | What | Triangles |
+|---|---|---|
+| `cumbre_bath_grotto` (z -1.25) | the deep hollow: wet rock, the far garden, the painted daylight, the green in the cable's hole | 7,900 |
+| `cumbre_bath_terraces` (z 0) | ten travertine bowls running over, the great frog and its broken arch, the garden's ground | 24,900 |
+| `cumbre_bath_pool` (z 0.05) | the two HELD banks (tops y 2.4), the HELD bowl of the bed, boulders, lilies, the rubber pug | 14,300 |
+| `cumbre_bath_slide` (z 0) | the glazed chute to s 12.7 (then `chute_frog_flank`, the FROG thread's), the lantern arch, the frogs' sign | 10,900 |
+| `cumbre_bath_rim` (z 0) | ice, icicles, hanging leaves, strands and flowers on the cave's own edge; the snow bank over the crack | 18,600 |
+| `cumbre_bath_souvenirs`, `frog_wave`, `frog_dive`, `frog_coco`, `frog_towel`, `frog_hammock` | the champions' trunk; the frogs' life | 1,800 to 3,100 each |
+| `cumbre_rock_west` | the same slabs, the cave, the bowl and the slide's broken roof cut out of it (`cumbre_rock_build.py` OASIS, BOWL, CHIPS) | 10,800 |
+
+Sources: `Top Dog Kit\source\<stem>_design.py` (all on `cumbre_oasis_lib.py`; the frogs on `cumbre_oasis_frogs.py`); the old ones are kept as `*_landed1*`.
+**The cave's outline is in three places and must match:** a11.py `OASIS`, `cumbre_rock_build.py` `OASIS`, `cumbre_oasis_lib.py` `OP` (the bed: a11.py `BED`, the pool's `BED`, the rock's `BOWL`).
+
+**The gate: every view at 8.5 or more** (a fresh reviewer, r15; the sheet, `OASIS_1216_SHEET.jpg`, is r16: the same with the daylight run up to the crack and a box
+corner off the crest, the review's two touches).
+
+| View | Close | Zoom | Left | Right | Up | Down |
+|---|---|---|---|---|---|---|
+| on the west bank (11.11) | 8.8 | 8.6 | 8.5 | 8.5 | 8.5 | 8.5 |
+| in the pool (11.11p) | 9.0 | 8.7 | 8.5 | 8.5 | 8.5 | 8.5 |
+| over the cable's hole (11.11a) | 8.5 | 8.6 | 8.5 | 8.5 | 8.5 | 8.8 |
+| on the slide (11.11b) | 8.5 | 8.6 | 8.5 | 8.5 | 8.5 | 8.5 |
+| wide | 8.7 | 8.5 | 8.5 | 8.5 | 8.5 | 8.5 |
+
+Touches left: the far palm right of the arch reads as bits of leaf; the east palm's bark bands are even (the kit's `palm_b`).
+Sweeps: FLOAT 0; NEAR finds nothing of the oasis that blinks; z-fight 0 in all twelve models. To shoot it again: `--set 11.11 --stand 11.11p:-426.5,1008.2
+--stand 11.11b:-440.5,1001.5 --stand 11.11a:-423,1023`, and `--at -430,1010 --half 18` for the wide one (the viewer draws no water).
+
+**Play changes, to test after the wiring**
+1. The cave's air is bigger: west over the slide's start (to x -440.6), up round the crack's foot. All slick rock, out of reach of the banks.
+2. The pool's bed is a bowl: 1005.4 at its deepest (was flat at 1006.6), rising in the last metre at each end to 1007.5 (west) and 1007.3 (east). **The brief said
+   1006.6 or lower all the way; it is higher within 0.6 m of each bank.** Test the drop from the cable's hole (x -424.3 .. -421.7) into the east end, and climbing out on both sides.
+3. The oasis's camera sits 0.7 m higher (bias y 1.0 to 1.7). The room's dark is 0.12 (was 0.25). The drawn water runs back to z -3.3.
+4. Unchanged: the cable, the hole, the crack's width, both banks' tops and edges, the water's level and reach, the slide's line.
+
+**What the viewer can't show: look in the game**
+- the pool's real water: over the lilies (y 1008.2), the rubber pug and the soaking frog; the tint on the bed; its back edge (z -3.3) under the bowls;
+- the steam (pool, terraces, the hole), the gold motes in the daylight, the drips at the crack; the keeper frog's wave (`sway`), the second croak (x -436.7);
+- the lights' warmth together: the crack, the great frog, the lanterns west and east, the glow up the cable's hole;
+- the painted waterfalls stand still. If that reads as ice beside the moving pool, lay `waterfall` ribbons over them.
+
+**For the FROG thread / the Director:** `chute_frog_flank` lies 11 mm off `cumbre_rock_west` at x -463 .. -451, y 959 .. 993, and will blink (sweeps.py near a11): move the flank's piece 3 cm.
+The seam between the two threads: my chute's rim and gutter end at s 12.7 (about x -446.7, y 1000.2), theirs starts there; its painted back runs on behind theirs to the flank.
+
 ## The sets
 | Set | Maker | State |
 |---|---|---|
@@ -41,7 +93,7 @@ The sets: `LOOK_1216_SHEET.jpg` (a row a place: close, zoom, left, right, up, do
 | 11.8 the trophy tower | **8.5** | the same |
 | 11.9 the announcer's box | 8 | **9** |
 | 11.10 the winners' stand | **9** | the same |
-| 11.11 the cable, the baths, the slide | 8 (rock only) | **8.5** (the baths 9) |
+| 11.11 the cable, the baths, the slide | 8 (rock only) | **8.5** (the baths 9); made new since: "THE OASIS, 12-16" |
 
 **Touches left** (none a holder): 5 m of level join with the ridge east of the last slab (11.1); the east ramp's chains have no ring plates at the deck, the
 lift's sheave is a plain disc (11.4); twin weight stacks, the rope beam's end is pale (11.5); one square cut in the drift at the first stilt (the saddle); the

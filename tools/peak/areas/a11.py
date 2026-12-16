@@ -610,8 +610,9 @@ OASIS = [(-13.6, -0.3), (-13.6, 0.9), (-13.1, 2.6), (-13.3, 4.2), (-12.2, 5.9), 
 air_poly([(round(x + OX, 3), round(y + OY, 3)) for x, y in OASIS])
 air_box(-429.75, 1018.0, -429.4, 1025.0)  # the crack the daylight comes down
 POOL_Y = 1008.2
-BED = [(-432.0, 1006.5), (-430.2, 1006.0), (-427.5, 1005.5), (-424.0, 1005.4), (-422.2, 1005.9), (-421.0, 1006.5)]   # the pool's bed, a bowl (it was flat, at 1006.6)
-air_poly([(-432.0, 1006.05)] + [(x, round(y - 0.6, 3)) for x, y in BED] + [(-421.0, 1006.05)])
+BED = [(-432.0, 1007.5), (-431.35, 1006.65), (-430.2, 1006.0), (-427.5, 1005.5), (-424.0, 1005.4), (-422.2, 1005.85), (-421.5, 1006.4),
+       (-421.0, 1007.3)]   # the pool's bed, a bowl with a boulder's step at each end (it was flat, at 1006.6)
+air_poly([(-432.0, 1006.05)] + [(x, round(min(y - 0.6, 1006.04), 3)) for x, y in BED] + [(-421.0, 1006.05)])
 A.ledge(-436.0, -435.2, 1008.4, "wet", t=2.4, skin="cumbre_bath_pool")   # the slide's wet lip (12-16: slick, as it is painted)
 A.ledge(-435.2, -432.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the west bank
 for (_x0, _y0), (_x1, _y1) in zip(BED, BED[1:]):
@@ -621,7 +622,9 @@ A.water((-432.0, 1005.4, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool", 
 A.zones[-1].update({"front": 1.1, "fade": 1.6, "dark": 0.1})
 air_line([(-435.0, 1008.9), (-438.0, 1007.3), (-449.5, 999.7), (-452.2, 997.9)], 1.1)  # the slide out through the west face
 A.light(-428.6, 1015.0, color="#FFF0CC", rng=13.0, energy=1.5, z=-2.5)                    # the daylight through the crack
+A.light(-429.5, 1019.0, color="#FFF4D8", rng=5.5, energy=1.8, z=-0.9)                     # ... strongest at the crack itself
 A.light(-426.2, 1011.6, color="#FFE9C0", rng=7.0, energy=0.6, z=0.6)                      # on the great frog
+A.light(-423.0, 1018.6, color="#D8E8A0", rng=4.5, energy=0.9, z=0.4)                      # the garden's glow up through the cable's hole
 A.light(-437.6, 1010.4, color="#FFB45E", rng=5.5, energy=1.5, z=0.9, flicker=True)        # the lanterns over the slide
 A.light(-421.0, 1010.6, color="#FFB45E", rng=5.0, energy=1.5, z=0.2, flicker=True)        # the lanterns by the souvenirs
 A.dark((GROTTO[0], GROTTO[1], GROTTO[2], GROTTO[3]), level=0.12)

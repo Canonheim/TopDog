@@ -93,8 +93,7 @@ Laps: each skin runs 8 cm or more past the joint at x -372 and x -418 with a sla
 ## Set 9. The cable and the frogs' baths (11.11)
 | Stem | What |
 |---|---|
-| `cumbre_bath_grotto` | zero (x -427, y 1006), at z -1.25: the cave's back, warm pale rock, candle niches, tiled fountain with a frog, the daylight crack |
-| `cumbre_bath_pool` | the two held banks and the pool's floor and back edge, worn tile and stone |
+| `cumbre_bath_*`, `frog_wave`, `frog_dive`, `frog_coco`, `frog_towel`, `frog_hammock` | THE FROGS' OASIS (12-16): the list is in RESUME.md, "THE OASIS, 12-16" |
 | `cumbre_cable_post`, `cumbre_spring_cable`, `cumbre_cable_trolley` | the anchor post, the cable, the handle you ride |
 
 **From the kit as it is:** `podium` (x1.6), `champion_belt`, `cumbre_bell`, `gondola_broken`, `gondola_dead`, `cumbre_cloud_bank_*`,
