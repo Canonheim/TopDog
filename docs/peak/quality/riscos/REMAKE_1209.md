@@ -31,7 +31,7 @@ the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the 
 Worked by `AREA_PASS_1209.md` "THE LOOK FIRST": the layout is `Top Dog Viewer\drafts\a7.json` (run `a7.py` with `PEAK_DRAFT`), the
 models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jpg` (before), `*_r4.jpg` (after); 7.10, z10, zout and a8's in `*_r6.jpg`.
 
-**Every place is at 8.5 or more, no holders.** So are a8's 8.1, 8.2, 8.3, 8.5, 8.6, 8.7 and 8.11, scored with them (the upper fang and
+**Every place is at 8.5 or more, no holders.** So are a8's 8.1, 8.2, 8.3, 8.5, 8.6 and 8.7, scored with them (8.11 only compared: unchanged) (the upper fang and
 `tele_face`'s foot were this thread's on the Director's word).
 
 | Place | r1 | r3/r4 |

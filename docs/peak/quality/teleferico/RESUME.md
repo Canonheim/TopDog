@@ -3,7 +3,7 @@
 
 > **12-16, by the a7 thread (the Director's word):** `tele_colmillo` and `tele_fang_horn` re-made (8.5), `tele_face`'s foot re-drawn
 > (`st_rock_gen.py`, `FOOT_SEED`), the haul rope dark, the backboard out, the pylon's east foot on rock (`riscos_horn_saddle`). a8.py and
-> a8_dress.py are untouched. 8.1, 8.2, 8.3, 8.5, 8.6, 8.7 and 8.11: 8.5, no holders. The table is in `../riscos/REMAKE_1209.md`, "THE LOOK PASS".
+> a8_dress.py are untouched. 8.1, 8.2, 8.3, 8.5, 8.6 and 8.7: 8.5, no holders (8.11 compared: unchanged). The table is in `../riscos/REMAKE_1209.md`, "THE LOOK PASS".
 
 ## The look first (12-16): DONE in draft, not wired, not tested
 
