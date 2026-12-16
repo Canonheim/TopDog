@@ -47,6 +47,7 @@ more efficient. We will do the tests all at once, instead of after each step. So
 **3. The tests (the Director, once, after that):** lint, all the peak batteries, the probes, and game frames for what the viewer
 can't show. Then fixes, then the build on Parker's word.
 
+Scratch files: your own subfolder of the scratchpad (`scratchpad\aN\`), and `<stem>\` for each maker. Never a loose `go.sh` there.
 Commit your area files and records as you go, by path (`git commit -m "..." -- <paths>`), saying "not wired, not tested". New
 PARTS.md rows: `python "../Top Dog Kit/tools/parts_add.py" "<row>"`. Keep your RESUME current: a usage cap may stop you any time.
 
