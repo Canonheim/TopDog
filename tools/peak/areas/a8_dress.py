@@ -418,6 +418,7 @@ def dress(A):
     def pennants(p0, p1, z=PENNANT_Z, stem="pennant_line"):
         """A pennant line between two fixings, the kit's 6 m unit (made 6.0 x 0.68 x 0.02, its cord's ends
         at x +-3, y 0.68 above its origin) tiled and scaled along the cord; every pennant points east."""
+        p0, p1 = sorted((p0, p1))  # (12-16: from its west end always: a line given east to west turned over, its pennants standing up like teeth)
         rot = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
         L = math.dist(p0, p1)
         n = max(1, round(L / 6.0))
@@ -810,8 +811,8 @@ def dress(A):
     crest(-244.0, 758.7, ARM_Z, 1.4)
     # The one line of pennants above the top cable (the lower one goes), streaming east down the lines: tied to
     # the express tower's top and to the middle tower as it passes, and on west (item 7g).
-    pennants((-221.7, 773.5), (-242.5, 783.56), z=-2.1)
-    pennants((-245.5, 785.0), (-259.75, 791.9), z=-2.1)
+    pennants((-221.6, 773.5), (-242.65, 783.56), z=-2.1)
+    pennants((-245.3, 785.0), (-259.75, 791.9), z=-2.1)
 
     # ============================================================ 8.11 La Estacion Alta (the join to the glacier)
     # The high station's roof (skin, note 77: real): the same striped tin on timber as below, 13.4 m, its top
@@ -838,6 +839,7 @@ def dress(A):
     A.deco("tele_deck_bracket", -275.4, 777.5, z=-1.5, scale=1.053, size=(9.5, 7.5, 0.3), tone=STEEL)
     # The upper pair's bull wheel on the front of the house at its east end, under the roof, greyed and frosted.
     A.deco("tele_bull_wheel_frosted", -269.0, 788.2, z=WHEEL_Z, size=(4.4, 4.4, 0.3), tone=STEEL)  # origin: its hub
+    A.deco("tele_bull_wheel_cable", -269.0, 788.2, z=-2.0, size=(2.3, 4.33, 0.15), tone=CABLE)  # (12-16: line 4's cable on round the wheel to line 3's; still, the wheel turns behind it)
     A.deco("tele_bull_wheel_bearing", -270.05, 788.2, z=-2.5, rot=-90.0, size=(1.04, 1.3, 0.74), tone=STEEL)  # (12-16: what holds it, bolted to the house wall's end)
     # The frozen wind engine on the roof's open east end, white with frost, snow in its cups, stopped.
     engine(-269.5, 796.3, 791.5, frozen=True)

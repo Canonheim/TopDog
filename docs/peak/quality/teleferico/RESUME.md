@@ -1,6 +1,60 @@
-# El Teleférico (a8) art pass: where it stands (12-04 night)
+# El Teleférico (a8) art pass: where it stands (12-16 night)
 
-## Look-around pass (12-09)
+## The look first (12-16): DONE in draft, not wired, not tested
+
+The way of working is `AREA_PASS_1209.md`, "12-16: THE LOOK FIRST": Sculta, the Top Dog Viewer, the draft layout, no game runs. The
+sheet of the final looks is `LOOK_1216_SHEET.jpg` here; the full sheets are `Top Dog Kit\previews\view\a8\*_r10.jpg` (8.10 and 8.11: `_r11`).
+
+| Place | As it stands | a8's own work | What holds it |
+|---|---|---|---|
+| 8.1 | 7.5 | 8.5 | a7's: the white haul rope, the white chalk lip, the bull wheel's board, `riscos_shoulder_d`'s kraft edge |
+| 8.2 | 8 | 8.5 | a7's: the same kraft edge and rope |
+| 8.3 | 8 | 8.5 | a7's: the same |
+| 8.4 | 9 | 9 | |
+| 8.5 | 9 | 9 | |
+| z3 | 9 | 9 | |
+| 8.6 | 8.5 | 8.5 | |
+| 8.7 | 8.5 | 8.5 | |
+| 8.8 | 8.5 | 8.5 | |
+| 8.9 | 8.5 | 8.5 | |
+| 8.10 | 8.5 | 8.5 | |
+| 8.11 | @AS@ | @OWN@ | @HOLD@ |
+
+The Director re-shoots 8.1 to 8.3 when a7's four pieces land. Reviews: REVIEW_LOG "a8 look r5", "r9", "r11" (12-16).
+
+**What was done, from the first look to the last:**
+1. **8.11:** the six high-deck skins wired; `tele_dock_ice` re-made as a frozen fall (tips at every height, no level underside);
+   `tele_deck_blackice` and `tele_snow_lip` re-made to match it; the deck's lattice brackets brought forward, half sunk in the ice.
+2. **The pennants:** `pennant_line` in parts (a true drop-in), the follows on every line. Three high lines ran east to west and hung
+   upside down: `pennants()` now sorts its ends.
+3. **The wheels (notes 261, 298; `SPINNERS_1216.md`):** `tele_bull_wheel_frosted` re-made, no snow cap, rime painted all round;
+   `tele_top_wheel`'s follower turns the wheel alone (`node=`); both have a visible bearing (`tele_top_wheel_bearing`,
+   `tele_bull_wheel_bearing`); the express cable goes round the high wheel (`tele_bull_wheel_cable`, still).
+4. **Things that floated:** rust flakes in the air round `tele_bull_wheel_grey` and `tele_end_frame` (now on the metal only); weight B beside
+   its leaning cable (the cable is plumb, the span arm reaches out to its foot); pylon 3's engine mast (its foot is behind the girder);
+   open tower tops (a strut across, `cap()`); the belt at pylon 1 (on its wheel).
+5. **The fang:** the thirteen chalk holds no longer read as hex nuts (`tele_chalk_block_v1..v4`); three scooped "bites" out of
+   `tele_colmillo`; the frayed cable ends no longer a rake (`tele_cable_snapped`).
+6. **Sweeps:** ZFIGHT 0, BUTT 0, FLOAT 1 (the dead car's door, which FLOAT_OK covers).
+
+**Play changes (solids, movers, holds): none moved.** The deck's, the black ice's and the holds' solids are where they were; only skins
+changed. The chalk lumps are within 4 cm of the held hexagon, the black ice within 0.15 m of its slick solids.
+
+**To test once wired (with the area's batteries):** the skinned ice ledges still let go after 2 s and read as ice; the chalk holds still take a
+hand; lint's skin rows.
+
+**To look at in the game once wired (the viewer can't show them):**
+- the pennants streaming, on the sloped lines too: their tops on the cord, their tails east;
+- `tele_top_wheel` turning under its still cable, `tele_bull_wheel_frosted` turning inside `tele_bull_wheel_cable`, both on their bearings;
+- the two `tele_cable_snapped` still swaying about their tops; weight B riding its plumb cable the whole way;
+- the first flakes and the frost puff at 8.11 over the new ice; the dock ice under the deck's cool light;
+- the mountain shoulder's joins at y 702 and 770 (a strip behind them now): no blinking line.
+
+**Touches left (not holders):** `tele_face_body_a`'s lit plane is one flat field (8.1 left); the fang's top and lowest blocks are big flat planes;
+the black ice on the high roof is a ruled box; the snow drift on the high house ends plumb at its west; weight B hangs by its corner
+strap. `st_colmillo_low` and `tele_colmillo` overlap 14 mm apart at y 684 (told to the Director).
+
+## Look-around pass (12-09): HISTORY, closed by the section above
 
 The brief is `docs/peak/playtest/AREA_PASS_1209.md`: note 291 (build every never-built row) and note 245 (judge every set at
 the zoom-out and the stick's full reach), in one visit. It folds in what the w4 pass (12-05, below) left open where the
@@ -94,7 +148,7 @@ look-around shows it: the face and the shoulder's strata, the level plates, the 
 8. **Sounds not yet heard:** `tin_boom_01/02` and `frog_croak_01..03` (none of them listened to; frog_croak isn't used in
    a8). The cars' hum, the clacks and the creaks are untuned by ear.
 
-### PARTS.md lines for the stems landed in this pass (makers may not write PARTS.md: add them)
+### PARTS.md lines for the stems landed in the 12-09 pass (all added to PARTS.md 12-16)
 
 | Stem | Size (w x h x d m) | Origin | What it is | Tris | Status |
 |---|---|---|---|---|---|
