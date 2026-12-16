@@ -553,6 +553,9 @@ def dress(A):
     # origin (docs/peak/quality/riscos/MAKERS_1209.md; the sizes are each model's measured extents)
     for stem, x, y, size in REMAKE_SKINS:
         A.deco(stem, x, y, z=SKIN_Z.get(stem, 0.0), size=size, tone=SLICK, skin=True)
+    # (12-16) the seat of a8's pylon foot on the horn's head, and the rock that the gully's last flint grows out of
+    A.deco("riscos_horn_saddle", -186.0, 650.0, z=-2.65, size=(2.12, 5.4, 1.3), tone=SLICK, skin=True)
+    A.deco("riscos_knob_root", -238.0, 643.5, z=0.0, size=(1.09, 1.18, 0.89), tone=SLICK, skin=True)
     never_built(A)
 
 
