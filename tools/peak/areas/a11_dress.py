@@ -23,10 +23,13 @@ def dress(A, g):
     skin("cumbre_rock_saddle", -395.0, 962.05, size=(46.0, 59.6, 2.4))     # x -418 .. -372: the machine room in it, the saddle on top
     skin("cumbre_rock_west", -441.0, 957.0, size=(46.0, 66.0, 2.4))        # x -464 .. -418: the crown, the frogs' cave and slide in it
     skin("cumbre_rock_foot", -414.0, 925.0, z=-1.3, size=(112.0, 37.6, 1.2))   # behind, under it all: the mountain going down
-    for stem, x, y, z in (("cumbre_cloud_bank_far", -355.0, 932.0, -22.1), ("cumbre_cloud_bank_mid", -349.0, 930.0, -10.1),
-                          ("cumbre_cloud_bank_far", -478.0, 930.0, -22.4), ("cumbre_cloud_bank_mid", -473.0, 931.0, -10.4),
+    # The clouds (a10's ask, 12-16): the storm ridge's sky below and east of the station stays dark, so nothing white shows there
+    # under y 955. The kit's great banks stand only in the west, their east ends (x -413, -408, -403) far behind the mountain;
+    # the seam has its own low bank, rounded at both ends and underneath: you climb out of the storm through it into the clear.
+    for stem, x, y, z in (("cumbre_cloud_bank_far", -478.0, 930.0, -22.4), ("cumbre_cloud_bank_mid", -473.0, 931.0, -10.4),
                           ("cumbre_cloud_bank_near", -468.0, 921.0, -5.1)):
-        A.deco(stem, x, y, z=z, size=(130.0, 23.0, 0.2), tone=CLOUD, flip=x < -400.0, skin=True)
+        A.deco(stem, x, y, z=z, size=(130.0, 23.0, 0.2), tone=CLOUD, flip=True, skin=True)
+    skin("cumbre_cloud_seam", -312.0, 956.5, z=-9.0, size=(56.0, 9.0, 0.3))
 
     # ---------------------------------------------------------------- 11.1 the station
     skin("cumbre_station_platform", -353.75, 964.0, size=(27.5, 1.0, 3.6))
@@ -97,7 +100,7 @@ def dress(A, g):
     skin("cumbre_stands_back", -357.75, 1032.0, z=-6.0, size=(30.0, 11.0, 4.0))
     for x, f in ((-344.0, False), (-371.5, True)):
         A.deco("cumbre_floodlight", x, 1036.8, z=-0.9, size=(2.8, 7.2, 0.8), skin=True, flip=f)
-    A.deco("papel_string", -357.75, 1040.2, z=-1.3, size=(27.0, 1.0, 0.02))
+    A.deco("papel_string", -357.75, 1041.6, z=-1.3, size=(27.0, 1.0, 0.02))
 
     # ---------------------------------------------------------------- 11.7 the broken bridge
     B0, B1 = g["B0"], g["B1"]

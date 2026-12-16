@@ -490,7 +490,7 @@ A.cam((-404.0, 1018.0, -372.0, 1044.0), half_h=12.5, bias=(-4.0, -1.0), close=8.
 
 # ================================================================ 11.8 La Torre de los Trofeos
 # The champions' trophy hall: 30 m of shaft, 8 m wide. Cups and medals tip off the broken top cases and fall down its
-# middle in a written rhythm (the mine shaft's rocks; plain rocks until the art); seven display alcoves, left then
+# middle in a written rhythm (the spawner's kind "trophy": cumbre_trophy_cup, _medal, _belt, dealt across the lanes); seven display alcoves, left then
 # right, are safe; cross between waves on the two case-top holds. A fall lands on the heap at the bottom, inside.
 TX0, TX1 = -411.0, -401.0
 SH0, SH1 = 1031.0, 1061.0
@@ -525,7 +525,7 @@ A.ledge(-409.5, -408.5, 1059.8, "wood", t=0.25, skin="cumbre_tower_top_cases")  
 TOWER_MOVES += [["reach", [-409.4, 1058.0], [-409.0, 1059.8]], ["reach", [-409.0, 1059.8], [-408.6, 1061.6]]]
 times, loop = A.rhythm([0.8, 0.8, 3.4, 0.7, 0.7, 3.6, 0.6, 0.01, 1.2, 3.8], "ABCCBABACB")
 for who, x in (("A", -407.8), ("B", -406.0), ("C", -404.2)):   # (note 288: three clear lanes, nothing stands in them)
-    A.spawner("rock", (x, 1059.2), r=0.3, life=7.0, warn=1.2, mass=3.0, times=times[who], loop=loop)
+    A.spawner("trophy", (x, 1059.2), r=0.3, life=7.0, warn=1.2, mass=3.0, times=times[who], loop=loop)
     A.spawners[-1]["rest_break"] = True   # (note 288: one that comes to rest anywhere breaks up)
 A.card([(TX0 + 1.0, SH0), (TX1 - 1.0, SH0), (TX1 - 1.0, SH1), (TX0 + 1.0, SH1)], z=-3.0, tone="#3A2A22", edge=False)  # the shaft's back
 for y in (1036.0, 1044.0, 1052.0, 1058.5):
