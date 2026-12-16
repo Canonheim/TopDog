@@ -103,7 +103,7 @@ def gondola(mid, pts, speed, mode, wr=1.6, eb=2.4, wait=0.0):
 # within 11 m of it but the two stations: what falls from above keeps falling.
 FACE = [(-251.0, 684.0), (-256.6, 704.0), (-263.6, 727.0), (-270.8, 752.0), (-281.0, 784.0)]
 A.wall(FACE, default="scree", thick=8.0, rock_on="left",
-       skins={0: "tele_face_a", 1: "tele_face_b", 2: "tele_face_c", 3: "tele_face_d"})
+       skins={0: "tele_face", 1: "tele_face", 2: "tele_face", 3: "tele_face"})  # (12-16, the ST thread: one piece for the four, and the two bodies behind)
 
 # ---------------------------------------------------------------- the dock (a7 built the deck, top 688, x -250..-236)
 A.ledge(-240.0, -236.7, 688.7, "plank", t=0.7, skin="tele_gangway")  # the boarding gangway, on the deck's east end
@@ -403,7 +403,7 @@ for x0, x1, kind, sk, fl in ((-271.0, -268.0, "ice", "tele_deck_ice_3", False), 
 # Black ice under its east end: the deck can only be taken from above, off line 4.
 # The face behind the deck's west end, where our wall's top meets a9's first slab: one plug of
 # scree on the face's own line, so no crack is left under the boards.
-A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face_d")
+A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face")
 A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice", skin="tele_deck_blackice")  # (its top the deck's underside, 785.4: at 785.42 it
 # overlapped the board 2 cm and their east ends flickered in one plane, ZFIGHT, 11-29)
 A.box(-267.93, 784.44, 0.14, 3.08, "blackice", skin="tele_deck_blackice")  # and up its east edge, to 2 cm under the top

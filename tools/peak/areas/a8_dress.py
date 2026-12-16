@@ -336,15 +336,6 @@ def _sx(y):
     return e[0][1] if y < e[0][0] else e[-1][1]
 
 
-def _face_slab_box(i, thick=8.0):
-    """The bounding box of the face's slab on edge i (a8.py A.wall: 8 m of rock to the west of the line)."""
-    (xa, ya), (xb, yb) = FACE[i], FACE[i + 1]
-    L = math.hypot(xb - xa, yb - ya)
-    nx, ny = -(yb - ya) / L, (xb - xa) / L          # the left of travel, up the face: west
-    pts = [(xa, ya), (xb, yb), (xb + nx * thick, yb + ny * thick), (xa + nx * thick, ya + ny * thick)]
-    return min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
-
-
 def dress(A):
     # ------------------------------------------------------------ helpers
     def skin(stem, x0, x1, y0, y1, tone=RED, z_front=1.2, z_back=-1.2, flip=False):
@@ -494,24 +485,13 @@ def dress(A):
     A.deco("tele_shoulder_backing", -277.7, 770.0, z=-12.81, size=(9.6, 0.7, 0.03), tone=SHOULDER)
 
     # ============================================================ the mountain's face (every page west of the lines)
-    # The face between the stations (skins, the course's slick scree, a8.py line 97 by edge, and the plug at
-    # the high deck): dark brown in a few large slanted planes polished to a gloss, the beds painted as long
-    # wavy lines and bands in three or four browns running the length of the face, a few big breaks (a brow
-    # with its shadow painted under it at about 715, one ledge at about 740, a notch in the outline at about
-    # 765 where a block has gone); nothing on it is a hold, so nothing on it is pale or dry. Four pieces, one
-    # for each edge (20 to 33 m tall), the faces where they meet the air exactly the course's.
-    for i in range(4):
-        x0, x1, y0, y1 = _face_slab_box(i)
-        if i == 3:
-            x0, y1 = min(x0, -289.0), max(y1, 785.4)     # and the plug behind the high deck's west end (line 379)
-        skin("tele_face_" + "abcd"[i], round(x0, 2), round(x1, 2), round(y0, 2), round(y1, 2), tone=SLICK)
-    # The face's body behind it (the cliffs' `riscos_face_body` carried on up, from 690 where that one ends):
-    # the same rock a step duller and cooler, ONE big form in two or three slanted planes, its beds as thin
-    # darker lines carrying on the face's, a metre proud of the face line (outline (-250.5, 690), (-254.5,
-    # 700), (-255.6, 704), (-262.6, 727), (-265.8, 738); then (-269.8, 752), (-277.8, 777); from 777 to 786
-    # its edge runs 0.3 inside the face, where the swallowed docks' ice stands in front).
-    back("tele_face_body_a", -300.0, -250.5, 690.0, 738.0, -1.25, -3.0)
-    back("tele_face_body_b", -310.0, -265.8, 738.0, 786.0, -1.25, -3.0)
+    # 12-16 (the ST thread, on the Director's word): ONE piece, `tele_face`, for the course's slick slab (a8.py FACE and the plug
+    # behind the high deck) and the mountain's body behind it, drawn by rule from those solids (Top Dog Kit, source/st_rock_gen.py:
+    # if FACE moves, run it again). It stands for tele_face_a .. _d and tele_face_body_a / _b, whose rows of even blocks read as a
+    # stack of boards under the high deck (8.11; note 301's "hershey bar" look). Its tones climb from the cliffs' brown to the
+    # glacier bed's slate. Nothing on it is a hold. Its body stops short of the glacier's pool room (x -310 .. -289 over 752),
+    # where the old body showed through the end of the frogs' slide.
+    A.deco("tele_face", -270.0, 735.0, z=0.0, size=(60.0, 107.0, 4.4), tone=SLICK, skin=True)
 
     # ============================================================ 8.1 Abordar (and the join from the cliffs)
     # The gangway (skin): 3.3 m of honey planks 0.7 m above the deck on a steel frame, its east lip and its
