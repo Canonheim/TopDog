@@ -4179,6 +4179,72 @@ func _run_peakrules() -> void:
 	t("peak rules: one limb each: the lower held thing's grip lets go", int(res[1][1]) == 0 and int(res[1][3]) == 1, str(res[1]))
 	t("peak rules: one limb each, going the other ways: still the lower one", int(res[2][1]) == 0 and int(res[2][3]) == 1, str(res[2]))
 	t("peak rules: one thing still: the grip on the still thing lets go (the moving thing wins)", int(res[3][3]) == 1 and int(res[3][1]) == 0, str(res[3]))
+	await _rules_come_back(pk)
+
+
+## ---- note 299: nothing comes back inside anyone. A climber hangs from two bars with their chest on the spot of a blown
+## dynamite stick, then of a crumbled rung, its time long up: it stays away. They go: it is back. The one hanging there is
+## NOT the local player the second time round (any climber counts: the host decides for everyone).
+func _rules_come_back(pk: Peak) -> void:
+	for case in [["dynamite", {"type": "dynamite", "fuse": 1.0, "respawn": 10.0}, true], ["crumble", {"type": "crumble", "t": 1.0, "respawn": 8.0}, true],
+			["crumble, another player's climber", {"type": "crumble", "t": 1.0, "respawn": 8.0}, false]]:
+		var c := _peak_climber(pk, -5.0, 7.0)
+		_free(c)
+		var bars := [bar_at(c.limb_end(0)), bar_at(c.limb_end(1))]
+		c.attach(0, bars[0])
+		c.attach(1, bars[1])
+		var other: Climber = null
+		if not bool(case[2]):
+			other = _peak_climber(pk, 5.0, 2.5)
+		await psec(pk, 1.5)
+		var at := pk.local_of(Climber.pos2(c.bodies["chest"]))
+		var pts := PackedVector2Array([at + Vector2(-0.4, -0.11), at + Vector2(0.4, -0.11), at + Vector2(0.4, 0.11), at + Vector2(-0.4, 0.11)])
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 0
+		sb.collision_mask = 0
+		pk._add_shapes(sb, pts, -Peak.HALF, Peak.HALF)
+		sb.set_meta("peak_pts", pts)
+		var look := Node3D.new()
+		sb.add_child(look)
+		pk.add_child(sb)
+		Climber.sync_server(sb)
+		pk.things.add_hold(sb, case[1], look, Color.WHITE, Color.WHITE, pk.areas[0])
+		var h: Dictionary = sb.get_meta("peak_hold")
+		h["layer"] = Climber.LAYER_WORLD
+		look.visible = false
+		h["back_at"] = pk.clock + 0.3
+		var crunches: int = pk.things.crunches
+		var came := false
+		var drift := 0.0
+		for i in int(2.0 * Engine.physics_ticks_per_second):
+			await pticks(pk, 1)
+			came = came or sb.collision_layer != 0
+			drift = maxf(drift, pk.local_of(Climber.pos2(c.bodies["chest"])).distance_to(at))
+		var clean: bool = c.knockout_left <= 0.0 and pk.things.crunches == crunches
+		c.release_all()
+		for l in c.limbs:
+			l.regrip = 99.0
+		var p := c.pose()
+		for k in range(0, p.size(), 3):
+			p[k] -= 5.0
+		c.apply_pose(p)
+		var took := -1.0
+		for i in int(1.0 * Engine.physics_ticks_per_second):
+			await pticks(pk, 1)
+			if sb.collision_layer != 0:
+				took = float(i) / Engine.physics_ticks_per_second
+				break
+		t("peak rules: a hold doesn't come back inside a climber (note 299): %s" % str(case[0]), not came and clean and drift < 0.3,
+			"came back %s, the climber moved %.2f m, knocked out %s" % [came, drift, not clean])
+		t("peak rules: ...and is back once they have gone: %s" % str(case[0]), took >= 0.0, "after %.2f s" % took)
+		pk.things.holds.erase(h)
+		sb.queue_free()
+		for b in bars:
+			b.queue_free()
+		c.remove()
+		if other != null:
+			other.remove()
+		await psec(pk, 0.3)
 
 
 func _rule_box(size: Vector3, moving: bool) -> CollisionObject3D:

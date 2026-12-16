@@ -262,7 +262,9 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    - the same with a crumble rung;
    - the current batteries stay green.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not tested. `_spot_clear` in `peak_things.gd`: every `back_at` road (dynamite, crumbled, rotten and
+brittle holds, hanging rungs, the growing icicles) waits while any live climber's part is inside the outline grown by 0.4 m.
+A growing icicle stops growing while someone is under it. Test: `--peakrules` (six new lines, "note 299").
 
 ## 300. 6.7's flap in the baffle window (about 545 m): bigger, to cover the hole, with the hinge in the right spot
 

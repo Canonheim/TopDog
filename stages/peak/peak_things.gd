@@ -2457,7 +2457,7 @@ func _tick_dynamite(h: Dictionary, t: float) -> void:
 	var def: Dictionary = h.def
 	var lit := float(h.get("lit_at", -1.0))
 	if float(h.get("back_at", -1.0)) >= 0.0:
-		if t >= float(h.back_at):
+		if t >= float(h.back_at) and _spot_clear(h):
 			h.back_at = -1.0
 			body.collision_layer = int(h.layer)
 			stick.visible = true
@@ -5473,6 +5473,65 @@ func _tick_stands() -> void:
 		row[3] = on
 
 
+## NOTHING COMES BACK INSIDE ANYONE (Parker 12-11, note 299, of the dynamite rung: "make this dynamite not respawn if you are
+## right there, it is respawning and bisecting us"). A hold whose time is up (dynamite, a crumbled or rotten step, a brittle
+## ledge, a hanging rung: every `back_at`) waits till no climber's body part, anyone's, is inside its outline grown by
+## BACK_ROOM; it looks again every tick, then grows in as ever. The ones who tried are frozen: they don't count.
+const BACK_ROOM := 0.4  # m
+var _back_q: PhysicsShapeQueryParameters3D = null
+
+
+func _spot_clear(h: Dictionary) -> bool:
+	var body: CollisionObject3D = h.body
+	if not is_instance_valid(body) or not body.is_inside_tree():
+		return true
+	if not h.has("back_room"):
+		h["back_room"] = _grown_shapes(body)
+	if _back_q == null:
+		_back_q = PhysicsShapeQueryParameters3D.new()
+		_back_q.collision_mask = Climber.LAYER_LIVE | Climber.LAYER_FROZEN
+	var space := body.get_world_3d().direct_space_state
+	_back_q.transform = body.global_transform
+	for shape: Shape3D in h.back_room:
+		_back_q.shape = shape
+		for hit: Dictionary in space.intersect_shape(_back_q, 64):
+			var o = hit.get("collider")
+			if o == null or not (o is Node) or not (o as Node).has_meta("climber"):
+				continue
+			var who = (o as Node).get_meta("climber")
+			if is_instance_valid(who) and (who as Climber).state != Climber.State.FROZEN:
+				return false
+	return true
+
+
+## A body's outlines grown by BACK_ROOM all round, as convex shapes the depth of the climb, in the body's own metres.
+func _grown_shapes(body: CollisionObject3D) -> Array:
+	var outlines: Array = []
+	if body.has_meta("peak_pts"):
+		outlines.append(body.get_meta("peak_pts"))
+	else:
+		var m = _mover_of.get(body.get_instance_id())
+		if m != null:
+			for sh in (m as Dictionary).def.shapes:
+				outlines.append(peak._pts(sh.pts))
+	var out: Array = []
+	for pts: PackedVector2Array in outlines:
+		for big: PackedVector2Array in Geometry2D.offset_polygon(pts, BACK_ROOM):
+			var parts: Array = Geometry2D.decompose_polygon_in_convex(big)
+			if parts.is_empty():
+				big.reverse()
+				parts = Geometry2D.decompose_polygon_in_convex(big)
+			for part: PackedVector2Array in (parts if not parts.is_empty() else [big]):
+				var p3 := PackedVector3Array()
+				for p in part:
+					p3.append(Vector3(p.x, p.y, -Peak.HALF))
+					p3.append(Vector3(p.x, p.y, Peak.HALF))
+				var cv := ConvexPolygonShape3D.new()
+				cv.points = p3
+				out.append(cv)
+	return out
+
+
 ## Where a growing hold grows from (E16): its def's `collar`, or the top of its outline over its middle.
 func _collar_of(h: Dictionary) -> Vector2:
 	var def: Dictionary = h.def
@@ -5627,6 +5686,8 @@ func _tick_holds(delta: float) -> void:
 					# IT GROWS BACK FROM ITS COLLAR (E16, a9.2: "a new big icicle growing from its collar"): a breakable whose
 					# def has `grow` s is drawn growing for its respawn's last `grow` s, down from `collar` [x, y] (the top
 					# of its outline, over its middle), long before it can be held: thin and short, then whole.
+					if not _spot_clear(h):
+						h.back_at = float(h.back_at) + delta  # (someone is in its place: it stops growing till they go, note 299)
 					var gv: Node3D = h.vis
 					gv.visible = true
 					var col := _collar_of(h)
@@ -5635,7 +5696,7 @@ func _tick_holds(delta: float) -> void:
 					var sy := maxf(0.02, g)
 					gv.scale = Vector3(sx, sy, 1.0)
 					gv.position = Vector3(col.x * (1.0 - sx), col.y * (1.0 - sy), 0.0)
-				elif float(h.back_at) >= 0.0 and t >= float(h.back_at):
+				elif float(h.back_at) >= 0.0 and t >= float(h.back_at) and _spot_clear(h):
 					h.back_at = -1.0
 					body.collision_layer = int(h.layer)
 					var v: Node3D = h.vis
