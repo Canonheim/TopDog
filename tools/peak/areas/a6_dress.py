@@ -777,7 +777,7 @@ def dress(A):
     tuft(-251.5, 571.5)
     # Foreground: a rough fin of basalt in front of the pillar's foot (it covers only the pillar).
     A.deco("forja_basalt_fin", -241.75, 554.0, z=1.6, size=(3.1, 4.8, 0.6), tone=BASALT)
-    skin("forja_pillar", -243.4, -240.0, 554.0, 575.0, tone="slick")
+    skin("forja_pillar", -243.4, -240.0, 554.0, 572.5, tone="slick")  # (note 301: its top is one slope)
     # The pillar's root (11-30, a6 art pass, eeea2c6c): its foot hung 5 m over L7 on nothing; a buttress of the same
     # wet basalt carries it back into the far wall and down behind L7, behind the play space (nothing floats).
     back("forja_pillar_root", -244.65, -239.15, 544.62, 569.00, -1.15, -4.45, tone=BASALT)
@@ -800,17 +800,16 @@ def dress(A):
     # skin is cut through over it).
     back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE, -2.45, tone="back")
     # (12-02 solo test: the steps are rotten now and each goes on its own, so the one model is worn as two pieces, cut at
-    # the joint -241.7, each named for its own step; a third copy, its east step only, is step 3 out of the east wall)
+    # the joint -241.7, each named for its own step)
     skin("forja_crack_steps", -243.4, -240.0, 573.5, 575.5, tone=BASALT)
     A.decos[-1].update({"cut_east": -241.7, "skin_at": [-242.55, 573.75]})
     skin("forja_crack_steps", -243.4, -240.0, 573.5, 575.5, tone=BASALT)
     A.decos[-1].update({"cut_west": -241.7, "skin_at": [-240.85, 575.25]})
-    skin("forja_crack_steps", -240.5, -237.1, 576.4, 578.4, tone=BASALT)
-    A.decos[-1].update({"cut_west": -238.8, "skin_at": [-237.95, 578.15]})
+    # (note 301: the third copy, step 3 out of the east wall, went with its step)
     skin("forja_chalk_sill", -237.2, -231.0, 579.4, 580.0, tone=CHALK)
-    # Foreground: the same basalt fin (at 0.9) in front of the pillar under the steps; a dark chalk
-    # overhang in front of the roof over the opening, so the opening is the brightest shape.
-    A.deco("forja_basalt_fin", -241.75, 568.0, z=1.6, scale=0.9, size=(3.1, 4.8, 0.6), tone=BASALT)
+    # Foreground: a dark chalk overhang in front of the roof over the opening, so the opening is the brightest shape.
+    # (Note 301: the second basalt fin stood in front of the pillar under the steps, 568 .. 572.3; the slope runs there
+    # now, and a fin before it would hide whoever slides down it. Gone.)
     A.deco("forja_chalk_overhang", -236.1, 584.8, z=1.65, size=(2.88, 4.1, 1.04), tone="back2")  # (remade 11-30, 034afcd2: its back buried in the crack roof)
     # (Through the opening: the Peak's own far layers. The chockstone, the nubs and the climber are
     # a6.py's.)
