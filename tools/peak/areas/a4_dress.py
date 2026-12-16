@@ -372,7 +372,7 @@ def dress(A):
     # Its body carried back: the belly level at 288 for 6 m (4.2: "the roof you hang under carries
     # on 6 m back") then rising to the far wall; its west face; its top, the terrace, carried back to
     # the far wall, where the boulders and young bells stand.
-    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.29, BACK - 0.04, tone="back2")  # (12-16: 4 cm further back: the island's skin reaches -1.35 now, and the two faces blinked 9 mm apart)  # (12-09, note 245: re-made, a loft of the island's grown solid; its made size 41.94 x 46.39 x 9.5, inside the game's quarter, origin unchanged)
+    back("jardin_island_back", -266.0, -225.0, 288.0, TERRACE, -1.25, BACK, tone="back2")  # (12-09, note 245: re-made, a loft of the island's grown solid; its made size 41.94 x 46.39 x 9.5, inside the game's quarter, origin unchanged)
 
     # ============================================================ 4.1 Sombreros
     # Two stands of bell mushrooms far back on the floor (6 to 13.5 m), a snail asleep on a boulder
