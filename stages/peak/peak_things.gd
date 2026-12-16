@@ -1345,7 +1345,10 @@ func _tick_body_emit(b: Dictionary, delta: float) -> void:
 ##   sock   placed streaming the wind's way: between gusts it droops `amp` degrees (60) and shortens, in the warning it
 ##          starts to lift, in the gust it streams; hanging, it stirs a little (note 302: never a frozen one). It droops
 ##          DOWN whichever way it is placed, and with no wind there it hangs and stirs all the time
-## With no wind there the other two stay as placed.
+##   pennants  (12-16, a8) a line of flags on a cord (`pennant_line`: parts `pennant_1`.. , each pivoted on the cord): every
+##          pennant is SHEARED, not turned, its top edge staying sewn along the cord, its tail hanging straight down in the
+##          world (not square to a sloping cord) and streaming `amp` degrees (35) downwind in the gust, fluttering
+## With no wind there the first two stay as placed.
 func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	if not how.has("_w"):
 		var at := Peak.v2(how.zone) if how.has("zone") else Vector2(n.position.x, n.position.y)
@@ -1360,7 +1363,7 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 		how["_sx"] = n.scale.x
 		how["_p0"] = n.position
 	var z: Dictionary = how._w
-	if z.is_empty() and str(how.get("mode", "lean")) != "sock":
+	if z.is_empty() and not str(how.get("mode", "lean")) in ["sock", "pennants"]:
 		return
 	var k := peak.zones._gust(z) if not z.is_empty() else 0.0
 	if not z.is_empty() and peak.zones._gust_warn(z):
@@ -1369,6 +1372,9 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var t := peak.clock
 	var rest := float(f[3])
 	match str(how.get("mode", "lean")):
+		"pennants":
+			_frame_pennants(n, how, side, k, t)
+			return
 		"lean":
 			var amp := deg_to_rad(float(how.get("amp", 12.0)))
 			n.rotation.z = rest + side * amp * k * (1.0 + 0.15 * sin(t * 7.0 + (f[2] as Vector3).x * 1.7))
@@ -1393,6 +1399,44 @@ func _frame_wind(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 		var now := (pl * Vector2(n.scale.x, n.scale.y)).rotated(n.rotation.z)
 		var p0: Vector3 = how._p0
 		n.position = Vector3(p0.x + at_rest.x - now.x, p0.y + at_rest.y - now.y, p0.z)
+
+
+const PENNANT_FAR := Vector2(60.0, 40.0)  # m: a line further than this from the climber is out of any view
+
+
+func _frame_pennants(n: Node3D, how: Dictionary, side: float, k: float, t: float) -> void:
+	if not how.has("_flags"):
+		var flags: Array = []  # [pennant, its rest x axis, its parent's axes undone, its own beat]
+		for c in n.find_children("pennant_*", "Node3D", true, false):
+			var num := str(c.name).trim_prefix("pennant_")
+			if not num.is_valid_int():
+				continue  # (the cord)
+			var up := Basis()  # its parent's axes in the area's frame: the deco's turn, size and flip, all told
+			var p: Node = c.get_parent()
+			while p is Node3D:
+				up = (p as Node3D).basis * up
+				if p == n:
+					break
+				p = p.get_parent()
+			flags.append([c, (c as Node3D).basis.x, up.inverse(), float(num) * 1.9 + n.position.x + (c as Node3D).position.x + flags.size() * 0.37])
+		how["_flags"] = flags
+	if (how._flags as Array).is_empty():
+		return  # (an old copy of the model, in one piece)
+	if peak.player != null:
+		var off := peak.player_at() - Vector2(n.position.x, n.position.y)
+		if absf(off.x) > PENNANT_FAR.x or absf(off.y) > PENNANT_FAR.y:
+			return
+	var lean := side * deg_to_rad(float(how.get("amp", 35.0))) * k
+	var beat := deg_to_rad(6.0) * (0.35 + 0.65 * k)
+	for row: Array in how._flags:
+		var c: Node3D = row[0]
+		if not is_instance_valid(c):
+			continue
+		var ph: float = row[3]
+		var a := lean + beat * (sin(t * 8.0 + ph) * 0.7 + sin(t * 5.3 + ph * 1.7) * 0.3)
+		# (up from its tail, in the world: the tail goes the other way, downwind; then in the pennant's own frame)
+		var y: Vector3 = ((row[2] as Basis) * Vector3(sin(a), cos(a), 0.05 * sin(t * 7.1 + ph * 2.3))).normalized()
+		c.basis = Basis(row[1], y, Vector3.BACK)
 
 
 ## A DECO THAT HANGS ON A BODY, A BEAT BEHIND (E9, 12-09: a8.9 "its door swinging a beat behind" the dead gondola). A

@@ -4182,6 +4182,7 @@ func _run_peakrules() -> void:
 	await _rules_come_back(pk)
 	await _rules_flap(pk)
 	_rules_flags(pk)
+	_rules_pennants(pk)
 
 
 ## ---- note 299: nothing comes back inside anyone. A climber hangs from two bars with their chest on the spot of a blown
@@ -4361,6 +4362,46 @@ func _rules_flags(pk: Peak) -> void:
 		pk._area_active[id] = was_on[id]
 	t("peak rules: every streamer pole flies one flag and it moves (note 302)", poles > 0 and pk.zones.streamers.size() == poles and frozen == 0 and least > 0.05,
 		"%d poles, %d flags, %d frozen ones still drawn, the stillest tip moves %.2f m in 6 s" % [poles, pk.zones.streamers.size(), frozen, least])
+
+
+## ---- 12-16: a line of pennants streams downwind in the world, whatever way its cord slopes or is flipped, and hangs
+## straight down in none (made of plain parts here, so it doesn't wait on the model).
+func _rules_pennants(pk: Peak) -> void:
+	var z := {"type": "wind", "rect": [-1.0, -1.0, 1.0, 1.0], "accel": [3.0, 0.0], "look": "flags"}
+	var out: Array = []
+	for case in [[0.0, 1.0, 3.0], [-12.0, 1.0, 3.0], [-12.0, -1.0, 3.0], [8.0, 1.0, -3.0], [-12.0, 1.0, 0.0]]:
+		var n := Node3D.new()
+		n.rotation.z = deg_to_rad(float(case[0]))
+		n.scale = Vector3(float(case[1]), 1.0, 1.0)
+		var flag := Node3D.new()
+		flag.name = "pennant_1"
+		n.add_child(flag)
+		pk.add_child(n)
+		z.accel = [case[2], 0.0]
+		var how := {"how": "wind", "mode": "pennants", "amp": 35.0}
+		if absf(float(case[2])) > 0.0:
+			how["_w"] = z
+		else:
+			how["_w"] = {}
+		for key in ["_a", "_v"]:
+			how[key] = 0.0
+		how["_sx"] = n.scale.x
+		how["_p0"] = n.position
+		var player = pk.player
+		pk.player = null
+		var sum := Vector2.ZERO
+		for i in 40:
+			pk.clock += 0.05
+			pk.things._frame_wind(n, [n, how, n.position, n.rotation.z, 1.0], how, 0.05)
+			var tail := n.basis * (flag.basis * Vector3(0, -1, 0))
+			sum += Vector2(tail.x, tail.y) / 40.0
+		pk.player = player
+		pk.clock -= 2.0
+		var want := 35.0 * signf(float(case[2]))
+		var got := rad_to_deg(atan2(sum.x, -sum.y))
+		out.append([case, snappedf(got, 0.1), absf(got - want) < 3.0])
+		n.queue_free()
+	t("peak rules: a pennant line's tails stream downwind, and hang down in no wind", out.all(func(r): return r[2]), str(out))
 
 
 func _rule_box(size: Vector3, moving: bool) -> CollisionObject3D:

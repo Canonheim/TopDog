@@ -968,6 +968,8 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 		var ls := float(d.get("scale", 1.0))
 		row.scale = Vector3(ls, ls, ls)
 		row.name = model
+		if d.has("follow"):
+			things.followers.append([row, d.follow, row.position, row.rotation.z, row.scale.y])  # (12-16: a line of units never moved)
 		return row
 	if n == null:
 		var size := Vector3(0.6, 0.6, 0.3)
