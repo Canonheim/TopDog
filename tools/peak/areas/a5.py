@@ -87,8 +87,8 @@ A.solid([(-310, 380.3), (-309, 380.3), (-309, 384.2), (-310, 384.2)], "stone", s
 # banner still hangs from the beam behind the climb, and its pug boss keeps its empty ring. a4's 4.10 throw comes down
 # through the east chain at y 375.9 before it reaches x -303, so the one chain still catches it, or the sill does.)
 A.rope("banner_chain_2", (-301.5, 379.0), 11.3, kind="chain")
-A.deco("temple_banner", -303.0, 374.0, z=-1.3, size=(1.1, 11.0, 0.05), tone="accent")  # (just behind the play space: page 4.10)
-A.deco("temple_banner", -301.5, 374.0, z=-1.5, size=(1.1, 11.0, 0.05), tone="gold")
+A.deco("temple_banner", -303.0, 374.82, z=-1.3, size=(1.58, 4.96, 0.11), tone="accent")  # (just behind the play space: page 4.10; hung from the beam's foot, 12-16: at 11 m it ran on 5 m over the beam)
+# (The second banner, half behind the first at x -301.5, is out, 12-16: the two overlapped and read as a doubled picture.)
 # The hood over the door: keeps what comes down the drain from bouncing out into the well.
 A.solid([(-313, 384), (-309, 384), (-309, 414), (-313, 408)], "wet", skin="templo_hood")
 # ---- the exit door: lintel (to the structure's wall at y 488) and the sill block

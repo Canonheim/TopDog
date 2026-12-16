@@ -344,10 +344,10 @@ def rocks(A):
         A.deco("templo_rock_" + v, x, y, z=z, flip=fl, size=ROCK_SIZE[v], tone="#2C221C")
     # IN FRONT of the temple's west walls, over their cut sides (where no one climbs). The west wall's: turned over (its narrow
     # place at the frog's room: note 296, "the frog's zone got covered a bit": nothing of it east of x -369 from 453 to 460, so
-    # the shrine, the shelves and the frog show whole); its foot on a shelf of rock over the gear room's roof. The gear wall's:
-    # never east of -375.2.
+    # the shrine, the shelves and the frog show whole). The gear wall's: never east of -375.2. Between them, one long mass
+    # sitting on the gear room's roof.
     A.deco("templo_rock_lap", -371.9, 461.4, z=1.35, rot=180.0, flip=True, size=ROCK_SIZE["lap"], tone="#2C221C")
-    A.deco("templo_rock_c", -373.8, 439.6, z=1.05, scale=0.3, size=ROCK_SIZE["c"], tone="#2C221C")
+    A.deco("templo_rock_c", -390.2, 443.6, z=-0.8, size=ROCK_SIZE["c"], tone="#2C221C")
     A.deco("templo_rock_lap", -379.2, 426.0, z=1.35, size=ROCK_SIZE["lap"], tone="#2C221C")
 
 
@@ -450,14 +450,15 @@ def dress(A):
     skin("templo_shaft_wall_low", -377.3, -372.0, 399.6, 411.4, tone="slick")    # with the rock behind the west sockets (the old
     # templo_shaft_wall_west ran down to 385.5 over the chute: a new one for the shaft that ends at 399.6, 11-27)
     # (the remade lower hall's: the dock's face down into the void, the hall's west wall and roof, the
-    # shaft's stub over the plunger's mouth; the void's floor is never seen)
+    # shaft's stub over the plunger's mouth)
     skin("templo_dock_face", -342.0, -339.0, 345.0, 363.0, tone="slick")   # (the shell slab behind edge 1 is on the dock side, x -342 .. -339)
+    skin("templo_void_floor", -432.0, -342.0, 345.0, 348.0, tone="slick", dz=-0.1, dx=0.06)   # (12-16: its plain front showed as a ruled bar at 5.1's look down)
     skin("templo_salon_wall_west", -435.0, -432.0, 345.0, 407.0, tone="slick", dz=-0.17, dx=0.06)
     skin("templo_salon_roof", -432.0, -377.3, 404.0, 407.0, tone="slick", dx=0.04, dz=-0.05)
     skin("templo_gear_wall_west", -377.5, -371.99, 409.24, 434.02, tone="slick")
     skin("templo_gear_roof", -374.52, -365.98, 434.0, 437.0, tone="slick")
     skin("templo_west_wall", -369.0, -366.0, 433.98, 466.52, tone="slick")      # the frog's room cut in it (item 6c)
-    skin("templo_serpent_roof", -369.0, -340.98, 466.5, 469.5, tone="slick", dz=-0.06, dy=0.03)
+    skin("templo_serpent_roof", -369.0, -340.98, 466.5, 469.5, tone="slick", dz=-0.06, dy=0.03, dx=-0.04)
     skin("templo_stair_roof", -344.0, -323.48, 466.48, 476.0, tone="slick")
     skin("templo_altar_roof", -326.5, -308.98, 472.98, 487.0, tone="slick", dz=-0.06, dy=-0.03)
     skin("templo_east_wall", -309.0, -306.0, 381.98, 479.02, tone="slick")
