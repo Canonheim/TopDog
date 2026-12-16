@@ -28,8 +28,11 @@ more efficient. We will do the tests all at once, instead of after each step. So
   yet, `--full` for the six frames at full size. It draws your draft and every neighbour's newest draft, so seams are real.
 - **What the viewer doesn't show** (never a holder; checked after the wiring): ropes, vines, water, particles, motion, `cut_*`
   trims, the far valley and ranges behind the open-air areas (you see plain sky), and pieces the game draws in code (bounce caps
-  show as bright stand-in blocks). A bare solid with no skin shows as a plain flat block: in the game it gets generic panels, which
-  don't pass either, so give it a skin.
+  show as bright stand-in blocks).
+- **Bare solids (changed at 00:40):** the viewer now dresses held ledges, planks, bars, poles and small holds with the kit's fitted
+  pieces, as the game does: if they look right, they need NO skin. Walls, masses and slick pieces with no skin still show as
+  plain flat blocks: the game gives those generic panels, which don't pass, so skin those. If a neighbour's view looks broken
+  round a piece someone is re-making (an old model in a new layout), that's work in progress, not a holder.
 - **Reviews:** one fresh reviewer a round for the whole area, given the sheets and the biome's reviewer brief. **The gate is 8.5
   for every place and every piece.** Stop there; don't chase 9. Re-review only what changed, with the same scale.
 - **Before your last review, the flicker check:** `python tools/peak/sweeps.py near aN` (15 to 60 s; it reads your draft). Fix its BLINKS
