@@ -29,7 +29,7 @@ def dress(A, g):
     for stem, x, y, z in (("cumbre_cloud_bank_far", -478.0, 930.0, -22.4), ("cumbre_cloud_bank_mid", -473.0, 931.0, -10.4),
                           ("cumbre_cloud_bank_near", -468.0, 921.0, -5.1)):
         A.deco(stem, x, y, z=z, size=(130.0, 23.0, 0.2), tone=CLOUD, flip=True, skin=True)
-    skin("cumbre_cloud_seam", -312.0, 956.5, z=-9.0, size=(56.0, 9.0, 0.3))
+    skin("cumbre_cloud_seam", -312.0, 956.5, z=-10.2, size=(56.0, 9.0, 0.3))
 
     # ---------------------------------------------------------------- 11.1 the station
     skin("cumbre_station_platform", -353.75, 964.0, size=(27.5, 1.0, 3.6))
@@ -52,7 +52,7 @@ def dress(A, g):
 
     # ---------------------------------------------------------------- 11.3 the fallen sign
     skin("cumbre_lift_landing", -343.6, 980.3, size=(9.8, 2.6, 2.4))
-    skin("cumbre_lift_shaft", -342.4, 980.3, z=-1.6, size=(5.6, 31.4, 1.2))
+    skin("cumbre_lift_shaft", -342.4, 980.3, z=-1.6, size=(5.6, 31.4, 1.2), tint="#C4C0C6")   # (a step greyer than the chains in front)
     for (x, y), tilt, who in zip(g["LETTERS"], g["LETTER_TILT"], "est"):
         A.deco("cumbre_letter_" + who, x, y - 0.75, z=0.0, rot=tilt, size=(1.7, 1.5, 2.0), skin=True)
         up = g["_b0"][1] + g["_k"] * (x - g["_b0"][0])     # the beam's height over it
@@ -72,6 +72,7 @@ def dress(A, g):
         L = math.hypot(x1 - x0, y1 - y0)
         A.deco("hanger_chain", (x0 + x1) / 2, (y0 + y1) / 2, z=-0.6, rot=math.degrees(math.atan2(y1 - y0, x1 - x0)) - 90.0,
                size=(0.17, L, 0.17), tone="iron")
+    skin("cumbre_chain_beam", -346.0, 1011.4, z=-0.6, size=(4.6, 0.5, 0.5))     # what the west ramp's two chains hang from
     skin("cumbre_ticket_booth", -337.7, 1012.0, size=(3.2, 3.6, 2.6))
     A.deco("frog_ticket", -337.7, 1013.05, z=1.0, scale=1.6)
     skin("cumbre_old_stairs", -339.5, 1012.0, z=-2.2, size=(9.0, 25.0, 1.6))
@@ -100,7 +101,7 @@ def dress(A, g):
     skin("cumbre_stands_back", -357.75, 1032.0, z=-6.0, size=(30.0, 11.0, 4.0))
     for x, f in ((-344.0, False), (-371.5, True)):
         A.deco("cumbre_floodlight", x, 1036.8, z=-0.9, size=(2.8, 7.2, 0.8), skin=True, flip=f)
-    A.deco("papel_string", -357.75, 1041.6, z=-1.3, size=(27.0, 1.0, 0.02))
+    A.deco("papel_string", -357.75, 1042.4, z=-1.3, size=(27.0, 1.0, 0.02))
 
     # ---------------------------------------------------------------- 11.7 the broken bridge
     B0, B1 = g["B0"], g["B1"]
@@ -130,7 +131,7 @@ def dress(A, g):
     skin("cumbre_spring_cable", -412.8, 1065.25, z=-0.2, size=(10.3, 37.0, 0.1))
     skin("cumbre_cable_post", -424.65, 1019.2, z=-0.95, size=(2.2, 9.9, 0.6))
     skin("cumbre_bath_grotto", -427.0, 1006.0, z=-1.25, size=(19.0, 13.2, 3.0))
-    skin("cumbre_bath_pool", -427.0, 1006.0, size=(18.0, 2.4, 4.0))
+    skin("cumbre_bath_pool", -427.0, 1006.0, z=0.03, size=(18.0, 2.4, 4.0))
     for stem, x, y, z in (("frog_soak", -429.4, 1008.15, -0.9), ("frog_soak_b", -424.6, 1008.15, -1.5), ("frog_asleep", -435.0, 1008.4, -0.95),
                           ("frog_sit", -419.6, 1008.4, -0.9)):
         A.deco(stem, x, y, z=z, scale=1.6)

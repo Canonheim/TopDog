@@ -314,7 +314,7 @@ boards(-344.5, -339.4, LANDING, 3)                                 # (note 280: 
 A.ledge(-339.4, -335.2, LANDING, "plank", t=0.4)
 A.box(-337.7, LANDING + 1.35, 3.0, 2.7, "paint", skin="cumbre_ticket_booth")
 RUNGS_T = [1007.6, 1008.4, 1009.2, 1010.0, 1010.8]
-A.ladder(-341.2, RUNGS_T, w=0.7, kind="wood")
+A.ladder(-341.2, RUNGS_T, w=0.7, kind="wood", skin="cumbre_ladder_booth")
 A.challenge("11.4", "Los Torniquetes", list(LETTERS[2]), 3, "X", moves=[
     ["fling", list(LETTERS[2]), [TURN[0][0] - 1.1, TURN[0][1] + 0.4], "F4"],          # THE LONG FLING: 14 m east
     ["fling", [TURN[0][0] - 1.06, TURN[0][1] + 1.06], [TURN[1][0] + 1.06, TURN[1][1] - 1.06], "F3"],
@@ -373,7 +373,7 @@ A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wet", sk
 for k, x in enumerate((-365.0, -358.0, -351.0)):
     A.rope("costal_%d" % (k + 1), (x, F3 - (0.32 if k == 1 else 0.5)), 1.9, kind="chain", seg=0.4,
            bob={"w": 0.9, "h": 1.9, "mass": 30.0, "kind": "gill", "model": "cumbre_heavy_bag"})
-A.ladder(-346.2, [round(F2 + 0.6 + 0.75 * i, 2) for i in range(4, 7)], w=0.8, kind="wood")   # its top hangs from floor 3 (note 281)
+A.ladder(-346.2, [round(F2 + 0.6 + 0.75 * i, 2) for i in range(4, 7)], w=0.8, kind="wood", skin="cumbre_ladder_floor3")   # its top hangs from floor 3 (note 281)
 ghost(box_pts(-346.2, F2 + 1.6, 0.6, 2.4), "wood", z=GHOST_FAR, skin="cumbre_gym_back_lo")   # its broken-off foot, drawn behind
 # floor 3: over the bay on the one joist left to the PRACTICE RING on the west: its canvas launches you 6 m up to the
 # first of the fixed iron rings (not on ropes: Parker 11-28), ring to ring east to the hanging ladder.
@@ -390,7 +390,7 @@ for x in RINGS:
 ghost([(GX0, 1027.0), (GX0 + 2.6, 1027.0), (GX0 + 3.1, 1026.75), (GX0 + 2.4, 1026.5), (GX0, 1026.5)], "wood", skin="cumbre_gym_back_hi")
 HANG_X = -346.4
 RUNGS_G = [1027.4, 1028.2, 1029.0, 1029.8, 1030.6]   # (note 284: no rung in the hatch)
-A.ladder(HANG_X, RUNGS_G, w=0.7, kind="wood")
+A.ladder(HANG_X, RUNGS_G, w=0.7, kind="wood", skin="cumbre_ladder_hatch")
 # (no card behind the hall, 12-16: its back wall's broken windows and torn foot open onto the sky)
 for x, y in ((-358.0, 1014.5), (-358.0, 1019.5), (-358.0, 1027.0), (-350.0, 1014.5)):
     A.light(x, y, color="#FFD08A", rng=9.0, energy=1.1, z=0.8)
@@ -562,7 +562,7 @@ ghost(box_pts(BELL_PIN[0], 1065.4, 0.25, 0.8), "iron", skin="cumbre_palco")     
 DECK = 1066.3
 A.ledge(TX0 - 1.4, TX1 + 0.2, DECK, "plank", t=0.5, skin="cumbre_winners_deck")                    # the winners' stand (the tower's roof)
 RUNGS_B = [1062.3, 1063.1, 1063.9, 1064.7, 1065.5]
-A.ladder(TX1 + 0.85, RUNGS_B, w=0.6, kind="wood")                      # the ladder from the balcony
+A.ladder(TX1 + 0.85, RUNGS_B, w=0.6, kind="wood", skin="cumbre_ladder_stand")                      # the ladder from the balcony
 for rx in (TX0 - 1.3, TX1 + 0.1):
     ghost(box_pts(rx, DECK + 0.55, 0.1, 1.1), "iron", skin="cumbre_winners_deck")                  # the stand's rail posts
 # (12-16: the kit's own podium, the results screen's, at 1.6: its three steps are the solids)
@@ -607,7 +607,8 @@ air_poly([(-436.0, 1006.0), (-418.0, 1006.0), (-418.0, 1010.6), (-418.9, 1012.4)
           (-434.2, 1014.2), (-435.9, 1012.9), (-436.0, 1010.6)])
 air_box(-429.75, 1018.0, -429.4, 1025.0)  # the crack the daylight comes down
 POOL_Y = 1008.2
-A.ledge(-436.0, -432.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the west bank
+A.ledge(-436.0, -435.2, 1008.4, "wet", t=2.4, skin="cumbre_bath_pool")   # the slide's wet lip (12-16: slick, as it is painted)
+A.ledge(-435.2, -432.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the west bank
 A.ledge(-432.0, -421.0, 1006.6, "rock", t=0.6, skin="cumbre_bath_pool")   # the pool's floor
 A.ledge(-421.0, -418.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the east bank
 A.water((-432.0, 1006.6, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool")
