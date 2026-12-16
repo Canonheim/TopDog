@@ -359,6 +359,26 @@ Never-built count: 19
 
 Never-built count: 15
 
+**Verdicts (12-16, the look pass; in the draft, not wired, not tested):**
+
+| Spot | Row | Verdict |
+|---|---|---|
+| 9.0 | steam from the frog's kettle | BUILT: a thin `steam` effect over the kettle |
+| 9.0 | a few flakes the height of the cave | BUILT: `snow` at 0.12 |
+| 9.1, 9.3 | snow sifting from the bridges, more from the one you are on | BUILT: `snow` under the bridges, and a `take` snow burst on each piece you hold (E2) |
+| 9.2 | frost dust down the lit gap | BUILT |
+| 9.2 | a new icicle growing from its collar | BUILT: `grow` 2.5 s on all five (E16) |
+| 9.4 | the cold draught west along the balcony | BUILT AS DRAWN DRIFT: frost blowing west along the snow. It does not push, so the balcony plays as before |
+| 9.5 | snow sliding off the serac's cap as it tips | BUILT: E1 `tip`, a snow burst at its cap |
+| 9.5 | a white crack along its foot | BUILT: `glaciar_serac_crack`, keys `crack`, `crack_at` |
+| 9.5 | the layers creeping as the next one grows | BUILT: `creep` on the new bare tower `glaciar_serac_rise` (nodes `layer_1` to `layer_4`) |
+| 9.6 | snow smoking off the kicker's lip | BUILT |
+| 9.6 | frost off the rope | BUILT |
+| 9.7 | snow off the brow and the niche's edge, the way the wind goes | BUILT: two snow jets at each, on the two gusts' clocks |
+| 9.8 | snow dust down the roofed chute after each burst | BUILT: a snow jet on the slabs' 5.5 s (its phase, 3.2 s, is to be checked in the game) |
+| 9.9 | frost from a nub as it lets go | LEFT: E17 is Parker's call |
+| 9.9 | fine snow off the cornice's lip | BUILT |
+
 ---
 
 ## a10 La Tormenta (from `a10_dress.py` lines 209-238, plus item 7 f/g at about 190-205; checked 12-08)

@@ -525,8 +525,8 @@ def dress(A):
 
     # ============================================================ THE BIG MASSES (the art pass, 12-16: few large models)
     # Each is the skin of the solids that name it, cut to OUT's outlines, with its snow on it (Top Dog Kit/source/glaciar_pieces.py).
-    mass("glaciar_west_mass", -350.0, 757.0, -371.0, -331.0, 757.0, 886.0)       # dark wet rock, ice frozen to its edge
-    mass("glaciar_bed_mass", -306.0, 752.0, -372.0, -282.0, 752.0, 786.0)        # the beds, the tunnel's snow, the falls' rock
+    mass("glaciar_west_mass", -350.0, 757.0, -369.0, -331.0, 768.0, 886.0)       # dark wet rock, ice frozen to its edge
+    mass("glaciar_bed_mass", -306.0, 752.0, -333.0, -282.0, 761.0, 786.0)        # the beds, the tunnel's snow, the falls' rock
     mass("glaciar_corner_ledge", -329.25, 796.0, -331.4, -327.4, 796.0, 798.5)   # R1
     mass("glaciar_shelf_mass", -325.0, 802.3, -331.4, -318.9, 802.3, 804.0)      # R2
     mass("glaciar_roof_mass", -317.0, 808.5, -331.4, -302.9, 808.5, 812.0)       # the crack's roof, the balcony
