@@ -315,9 +315,15 @@ Round r5 (frames `_r4`), re-reviewed at r6 (frames `_r6`) where a set went again
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 9 | 9 | 9 | 9 | 9 | 9 | 8.5 | 8.5 | 9 | 9 | 9 | 9 | 8.5 | 8.5 | 9 | 8.5 | 8.5 |
 
+### After the report: a5's two asks (12-16)
+
+- **Card 0** (z -6) starts at x -295.8, not -297: it poked through `templo_well_back` as a dark red strip at 5.11.
+- **`forja_body_rock`** (r3 8.5): its foot hangs in broken slabs 2 to 6 m under the old level line at y 452
+  (`source\forja_body_rock_foot.py`; land it with a budget of 26000). Checked at 5.7, 5.10, 5.11, z15 and 6.0w, 6.0e, 6.1, 6.2.
+
 ### At the wiring
 
-Sync these ten: `forja_cam_wheel`, `forja_steam_wheel`, `forja_bellows_bracket`, `forja_flap`, `forja_baffle`, `forja_pillar`,
+Sync these eleven: `forja_body_rock`, `forja_cam_wheel`, `forja_steam_wheel`, `forja_bellows_bracket`, `forja_flap`, `forja_baffle`, `forja_pillar`,
 `forja_chockstone`, `forja_crack_back_wall`, `forja_east_wall`, and `st_garganta_scree` (ST's). Then run `a6.py` without PEAK_DRAFT.
 
 ### To test (step 3)
