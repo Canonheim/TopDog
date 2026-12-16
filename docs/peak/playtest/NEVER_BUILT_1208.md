@@ -281,7 +281,7 @@ items in `ENGINE_PASS_1209.md`; record `docs/peak/quality/riscos/REMAKE_1209.md`
 | 7.9 a thin run of water | BUILT (E11 path down the chimney's east wall, quiet) |
 | 7.9 a drip from each band | BUILT (five drips) |
 | 7.10 the scaffold's creaks | BUILT (two E7 `plank_creak` every-zones) |
-| 7.10 the haul cable running | MODEL LANDED, NOT WIRED: `riscos_haul_tag` landed; the cable's own sheave arcs miss `pylon_head_low`'s sheaves (11 of 36 belt points pass through the pylon head), so the belt waits for the cable to be re-cut onto them |
+| 7.10 the haul cable running | BUILT 12-16 (2f7502de, in draft: not wired, not tested): the rope re-cut tangent to its wheels (`riscos_haul_cable_path.py`), six `riscos_haul_tag` buckets riding it (E5 `belt`, path `a7_dress.HAUL`, 0.7 m/s) |
 | 7 to 8 the station's sock and pennants pointing east | BUILT (a push-free look="flags" wind over the station; E4 sock and swing followers; the porch sock fills in 7.8's gust too) |
 
 Never-built count after the remake: **2** (both have their models; one waits on an engine ask, one on the haul cable's re-cut).

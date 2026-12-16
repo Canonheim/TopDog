@@ -17,7 +17,7 @@ step 4b. The old pass (the 12-03 to 12-05 `RISCOS_*` rules, `RESUME.md`, `W1..W7
 | 2. The geometry | **DONE.** `a7.py` run (the course file written): the route check 8/8 on the built course; ZFIGHT 0, FLOAT 0, SEAM 0 (DEPTH 1: the west deck stub's skin; SKIN 14, the old pass's 18); lint 419 scripts 0 failed; `--peak --peakrules` 33 PASS, RESULT fails=0; the boulder probe (`tests/peak_a7_boulders.tscn`) true. |
 | 3. The models | **DONE.** All twelve rock models landed at 8.5 (table below), synced stem by stem and wired (`a7_dress.REMAKE_SKINS`, one skin deco each at its origin); the never-built models landed too (`riscos_vulture_shadow` 8.5 AGAIN on two engine-side holders, `riscos_haul_tag`, `riscos_rope_tail`, `riscos_deck_stub` and `riscos_bridge_post` re-landed without their baked ends, `burro` with rig nodes). |
 | 4. The dressing | **DONE but the fence frame.** Every parked prop placed again on the landed rock (`a7_dress.RESEAT`, each seat found by `tests/peak_a7_seat.py`); the 18 never-built rows built (`never_built()`: 16 built, 2 wait, see `docs/peak/playtest/NEVER_BUILT_1208.md`); note 270's flags checked (R4's flag moved into its wind). Still parked: `riscos_fence_frame` (fitted to the old counter-slope: it floats 0.4 to 1.1 m over the remade one; needs a refit by a maker) and the two boards in the brim's crown. Sweeps: ZFIGHT 0, FLOAT 0, SEAM 0 (a7 and a8; the low and high faces sit 1.5 cm back for the seams). |
-| 5. The scenes to 9 | **PAUSED 12-09 before the first review (Parker: usage at 90%).** `tests/peak_a7_look.tscn` shot all 87 frames with steps 3 and 4 in (contact sheet `REMAKE_FRAMES_1209.jpg`); no reviewer has scored them yet. |
+| 5. The scenes to 8.5 | **DONE 12-16 in draft (the look pass below).** Before it, 12-09: `tests/peak_a7_look.tscn` shot all 87 frames with steps 3 and 4 in (contact sheet `REMAKE_FRAMES_1209.jpg`); no reviewer has scored them yet. |
 
 **Step 2's findings (the boulder probe):** on the remade gully the boulders first stopped dead behind tread 1's first knob (they
 drop off lip 1 nearly straight down onto it), then, with the knobs moved up the tread, flew flat across El Ojo under the
@@ -26,7 +26,70 @@ under 1.9 m), and El Ojo's east lip hangs a tooth of flint to 627.4, so every bo
 course's boulders reached x -223.2 (the counter-slope's foot) and fell; the remade ones reach -224.7: the danger under rail c is
 the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the boulders' path).
 
-## STOPPED HERE (12-09, paused by Parker at 90% usage): what's next, in order
+## THE LOOK PASS (12-16): done in draft, NOT WIRED, NOT TESTED
+
+Worked by `AREA_PASS_1209.md` "THE LOOK FIRST": the layout is `Top Dog Viewer\drafts\a7.json` (run `a7.py` with `PEAK_DRAFT`), the
+models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jpg` (before), `*_r4.jpg` (after).
+
+| Place | r1 | r3/r4 |
+|---|---|---|
+| 7.1 | 7 | 8.5 |
+| 7.2 | 8 | 8.5 |
+| 7.3 | 7 | 8.5 |
+| 7.4 | 8 | 8.5 |
+| 7.5 | 7.5 | 8.5 |
+| 7.6 | 7.5 | 8.5 |
+| 7.7 | 7.5 | 8.5 |
+| 7.8 | 7 | 8.5 |
+| 7.9 | 7.5 | 8.5 |
+| 7.10 | 7 | 8.5 |
+| z5 La Cornisa's nose (-195, 627) | 7 | 8.5 |
+| z6 the lower pocket (-233.4, 635.1) | 7.5 | 8.5 |
+| z8 the horn (-183.5, 654) | 7 | 8.5 |
+| z10 the stage (-226, 677) | 7.5 | 8, held by a8's `tele_face` foot: re-drawn since, see below |
+| zout the deck (-240, 688) | 7.5 | 8, the same |
+| ztree the dead tree (-231, 616) | 8 | 8.5 |
+| zgully the upper pocket (-239.5, 642.7) | 7.5 | 8.5 |
+
+**Landed (kit only):**
+
+| Stem | Score | What changed |
+|---|---|---|
+| `riscos_shoulder_a` .. `_d` | 8.5 | one receding far cliff in Sculta (`riscos_shoulder_a_pieces.py` writes all four); a's foot goes down behind the stack to 533, d's head stands in front of `tele_shoulder_a`'s foot (702 .. 708). New sizes in a7_dress |
+| `riscos_stack_mid`, `_top` | 8.5 | dug backs in the window, the stair tunnel, R7, the shaft, the chimney; the east bulge broken; the bands rough lumps; the straw stars out. Then every cave back pressed behind z -0.5 (cover_check: they stood in the climber's room) |
+| `riscos_stack_low` | 8.5 | R1's back dug, the cracks vary; the same pressing |
+| `riscos_face_low` | 8.5 | grey-tan cliff, R2 one carved block, the browns in real blocks, the cliff cut away west of x -234 under y 590 (a6's pale wedge: gone at 6.8 and 6.9) |
+| `riscos_face_high` | 8.5 | the plug a carved block, the browns in real blocks (`riscos_face_high_relief.py` goes with both faces); a 1 cm bevel out (dotted ink at 7.7) |
+| `riscos_brim`, `riscos_shelf` | 8.5 | the bodies grey-tan, nothing clipped |
+| `riscos_arch_west` | 8.5 | no cream skirts; the pocket blocks and the tea floor re-drawn |
+| `riscos_spire` | 8.5 | its drums turn; deeper (z -5.0) |
+| `riscos_grass_tuft` | 8.5 | a real clump, 0.27 deep (Sculta) |
+| `riscos_haul_cable` | in scene | dark, matte, tangent to its wheels (Sculta, written by `riscos_haul_cable_path.py`) |
+| `riscos_fence_frame` | in scene | three posts refitted to the remade slope (Sculta); the rails are unchanged |
+| `riscos_horn_saddle`, `riscos_knob_root` | in scene | new: the rock under a8's pylon foot on the horn; the rock round the gully's last flint |
+| `tele_face` (a8's) | in scene | only its foot: a strip, a tongue and a chip out, two blocks with broken feet in (`st_rock_gen.py`, `FOOT_SEED`) |
+
+**Layout:** `riscos_wheel_backboard` is out (a flat ruled square); `pylon_head_low` at 0.75 on the platform, clear of the stack, its
+sheaves in the rope's plane; the two middle scaffold legs stand on needle b's back (their shoes hung in the air); the short front post
+runs up into the deck; six haul tags ride the rope; the pennants take `mode="pennants"`. The two boards parked in La Cornisa's crown
+stay out for good: the remade crown is solid there.
+
+**Play changes to test** (solids): the two `pocket_step` blocks (`a7.STEPS`; their held top stays at floor + 0.45, at F + 0.2) and the tea
+cave's floor (its top uneven by 5 cm). `tests/peak_a7_route.py`: 0 failed. Sweeps: ZFIGHT 0, DEPTH 0, CARD 0, FLOAT 0 (STANDIN counts the
+stems not synced yet).
+
+**To check in the game after the wiring:** the six tags riding the rope round the drum and sheaves; the boulders past the new blocks
+(`tests/peak_a7_boulders.tscn`); the five tufts leaning in the gust; the pennants; the vulture shadows showing only over the slab; the rails'
+slings on the new posts; a8's far line (`tele_far_line`): its feet end in plain sky in the viewer at 7.8 to 7.10, so see that the ranges cover them.
+
+**cover_check's rows that are fine:** `riscos_front_post`, `_short`, `riscos_trail_post` (thin posts in front on purpose),
+`riscos_vulture_shadow` (shown only over the slab), `riscos_brim` (lumps between the knobs, z under -0.4), `riscos_stack_mid` (0.7 m2 of
+crumbs at the cave jambs).
+
+**Touches left (none holds a place):** the brim's white nose has a plumb west edge; needle a's neck has a few ink crumbs; the last
+flint's hook is an even ring; the porch jamb's even strips.
+
+## STOPPED HERE (12-09): history, all done above
 
 1. **a6's seam ask: HALF LANDED.** `riscos_face_high` r6 8.5 PASS (12-09, synced and wired, size 59.89 x 105.2 x 4.6): its body's
    foot now runs at y 589.4 .. 591.2 west of the faces, so a6's dark back rock `forja_flue_back_west` shows again at 6.8 and
