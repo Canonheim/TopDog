@@ -394,16 +394,20 @@ A.challenge("8.10", "Vía Rápida", (-220.2, 746.5), 5, "X",
 # takes you again 0.6 s later) with three dry patches. Line 4's car stops for 1.5 s with its
 # west rail tip (-267.9, 786.2) on the deck's east edge and 0.15 m above it.
 # (page 8.11: "all three [dry patches] are plank": two had the rock's colour)
-for x0, x1, kind in ((-271.0, -268.0, "ice"), (-272.6, -271.0, "plank"), (-276.4, -272.6, "ice"), (-277.6, -276.4, "plank"),
-                     (-280.6, -277.6, "ice"), (-282.0, -280.6, "plank")):
-    A.ledge(x0, x1, 786.0, kind, t=0.6)
+# (12-16: each wears its own skin, the kit's `tele_deck_*`: no game-drawn cyan ice or honey planks)
+for x0, x1, kind, sk, fl in ((-271.0, -268.0, "ice", "tele_deck_ice_3", False), (-272.6, -271.0, "plank", "tele_deck_plank_16", False),
+                             (-276.4, -272.6, "ice", "tele_deck_ice_38", False), (-277.6, -276.4, "plank", "tele_deck_plank_12", False),
+                             (-280.6, -277.6, "ice", "tele_deck_ice_3", True), (-282.0, -280.6, "plank", "tele_deck_plank_14", False)):
+    A.ledge(x0, x1, 786.0, kind, t=0.6, skin=sk)
+    A.deco(sk, round((x0 + x1) / 2, 3), 785.4, z=0.0, size=(round(x1 - x0, 2), 0.6, 2.4), tone="ice" if kind == "ice" else "wood", skin=True, flip=fl)
 # Black ice under its east end: the deck can only be taken from above, off line 4.
 # The face behind the deck's west end, where our wall's top meets a9's first slab: one plug of
 # scree on the face's own line, so no crack is left under the boards.
 A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face_d")
-A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice")  # (its top the deck's underside, 785.4: at 785.42 it
+A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice", skin="tele_deck_blackice")  # (its top the deck's underside, 785.4: at 785.42 it
 # overlapped the board 2 cm and their east ends flickered in one plane, ZFIGHT, 11-29)
-A.box(-267.93, 784.44, 0.14, 3.08, "blackice")  # and up its east edge, to 2 cm under the top
+A.box(-267.93, 784.44, 0.14, 3.08, "blackice", skin="tele_deck_blackice")  # and up its east edge, to 2 cm under the top
+A.deco("tele_deck_blackice", -268.88, 782.9, z=0.0, size=(2.04, 3.08, 2.4), tone="#3A4A62", skin=True)
 wire((-270.4, 785.3), (-279.4, 777.8), z=-0.7, t=0.3, tone=STEEL)  # its strut to the face: a card (a solid one would make a slick pocket against the face)
 # THE HIGH STATION'S ROOF IS REAL (note 77; page 8.11): tin on timber, 0.3 m thick, x -281.4
 # .. -268.0, its top 790.8, 4.8 m over the deck. West of x -271.5 the glacier's lip lies on it,
@@ -489,9 +493,9 @@ A.follow("tele_shaft_pulley", (-192.5, 713.0), "sheave1", "spin")
 # ================================================================ the never-built rows (12-09, note 291; AREA_PASS_1209)
 # Each one an effect from something you can see, soft and sparse; none of them changes how a challenge plays.
 # The wind (E4): steady east over 8.0 to 8.10, look "flags": no lines and no push, only the three streamer poles fly
-# the game's streamers in it (pylon 1's top, the fang's horn, pylon 3's head). The socks and pennant lines stay as
-# modelled, streaming east; the two socks stream in it, turning about their eyes (the Director's `pivot`, 2db7584a). The
-# pennant lines are one mesh each: they stay as modelled until a model has each pennant as its own node (FLAGGED).
+# the game's streamers in it (pylon 1's top, the fang's horn, pylon 3's head). The two socks stream in it, turning about
+# their eyes (the Director's `pivot`, 2db7584a), and every pennant line's pennants stream on their cord (12-16: `pennant_line`
+# in parts, the follower's mode "pennants", put on by a8_dress.pennants()).
 A.wind((-262.0, 684.0, -150.0, 800.0), (3.0, 0.0), look="flags")
 for _sx, _sy in ((-214.9, 709.0), (-199.5, 715.3)):  # (a8_dress sock(): the post's foot; the sock hung from its top, flipped)
     A.follow("wind_sock", (_sx + 0.45, _sy + 1.6 - 1.44), None, "wind", mode="sock", amp=60, pivot=(0.45, 1.44))

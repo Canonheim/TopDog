@@ -427,6 +427,8 @@ def dress(A):
             mx, my = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
             ox, oy = mx + math.sin(rot) * 0.68 * s, my - math.cos(rot) * 0.68 * s
             A.deco(stem, round(ox, 3), round(oy, 3), z=z, rot=round(math.degrees(rot), 2), scale=round(s, 3), size=(6.0, 0.68, 0.02), tone=ACCENT)
+            if stem == "pennant_line":  # (12-16, note 302: each pennant its own part, streaming east on the cord; the frozen line stays stiff)
+                A.follow(stem, (round(ox, 3), round(oy, 3)), None, "wind", mode="pennants", amp=35)
 
     def streamer(x, y, z):
         """The kit's streamer_pole at 0.75 (3 m), its streamer flying east."""
@@ -811,13 +813,14 @@ def dress(A):
     # On the house's wall: the pug sign, and the cold lantern by the ticket window.
     A.deco("station_sign_pug", -277.3, 788.6, z=round(HOUSE_FRONT + 0.05, 2), size=(2.4, 1.4, 0.1), tone=ACCENT)
     cold_lantern_on_wall(-274.32, 789.08, HOUSE_FRONT)
-    # The swallowed docks: blue-black glacier ice, glossy, filling the two lower docks from the face out to the
-    # deck's east end, 1.3 m and more back, two frost-rimmed holes where lines 1 and 2 run in ((-273.0, 777.9),
-    # (-270.2, 781.7)); the black ice under the deck's east end in the play space is its near edge.
-    back("tele_dock_ice", -289.0, -268.2, 777.0, 785.4, -1.3, -6.0, tone=ICE)
+    # The swallowed docks (re-made 12-16, Sculta): a frozen fall of blue ice hanging from under the deck, its tips at every
+    # height from 783.6 at the east end to 770.6 against the face, 1.38 m and more back; lines 1 and 2 run into crusts of
+    # frost on it ((-273.0, 777.9), (-270.2, 781.7)), the stubs of the two dock floors stick out of it; the black ice
+    # under the deck's east end in the play space is its near edge. (Its origin is as the old piece's, above its lowest tip.)
+    A.deco("tele_dock_ice", -278.6, 777.0, z=-3.65, size=(14.44, 15.33, 5.85), tone=ICE)
     # The deck's two lattice brackets from under the deck back to the face, half sunk in the ice (made in
     # place: (-270.4, 785.3) to (-279.4, 777.8) and (-274.9, 785.3) to (-279.9, 781.1)).
-    A.deco("tele_deck_bracket", -275.15, 777.8, z=TOWER_Z, size=(9.5, 7.5, 0.3), tone=STEEL)
+    A.deco("tele_deck_bracket", -275.65, 777.5, z=-1.5, size=(9.5, 7.5, 0.3), tone=STEEL)
     # The upper pair's bull wheel on the front of the house at its east end, under the roof, greyed and frosted.
     A.deco("tele_bull_wheel_frosted", -269.0, 788.2, z=WHEEL_Z, size=(4.4, 4.4, 0.3), tone=STEEL)  # origin: its hub
     # The frozen wind engine on the roof's open east end, white with frost, snow in its cups, stopped.
