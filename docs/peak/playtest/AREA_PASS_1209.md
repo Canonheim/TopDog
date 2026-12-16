@@ -10,28 +10,39 @@ So each area is opened ONCE: its never-built rows, its look-around fixes and its
 and reviewed once. The order is in `CHANGE_PASS_1205.md` ("THE ORDER AFTER PARKER'S CALLS"). **You are one area's thread.
 The Second Director briefed you and gets your report.**
 
-## 12-16: THE LOOK FIRST, THEN THE WIRING, THEN THE TESTS (this overrides anything below that says otherwise)
+## 12-16: THE LOOK FIRST, THEN THE WIRING, THEN THE TESTS (this overrides anything below or in older briefs)
 
 Parker: "we can wait until each piece and area is looking above 8.5 before we wire it in game, as doing all at once should be much
 more efficient. We will do the tests all at once, instead of after each step. So we get the look, then do all tests".
 
-1. **The look (you, now).** No `--import`, no game frames, no batteries, no lint, no `sync_kit.py`, nothing written to
-   `stages/peak/course/` or `kit/models/`.
-   - Pieces: makers work in Sculta (`Top Dog Kit\docs\SCULTA.md`) and land in the kit only.
-   - The area: edit your `aN.py` / `aN_dress.py`, then write a DRAFT layout: `PEAK_DRAFT="../Top Dog Viewer/drafts" python
-     tools/peak/areas/aN.py`. It still prints the sweeps (ZFIGHT, FLOAT, SEAM): keep them 0, they cost nothing.
-   - See it in the Top Dog Viewer, about 5 s a place, close + zoom + the four looks in one go: `python "../Top Dog Viewer/view.py"
-     --area aN --at x,y --name 4.3 --half <the zone's close half> --zoom <its half_h> --course "../Top Dog Viewer/drafts/aN.json"`
-     (`--draft stem,stem` also shows pieces not landed yet). It draws models, cards, lights and bare solids, standing still:
-     not ropes, water, effects or model cuts. Judge those after the wiring.
-   - Reviews score those sheets. **Every piece and every place must reach 8.5 or more.**
-2. **The wiring (the Director, once, when every area is there):** all areas written to the game, all models synced, one
-   `--import`.
-3. **The tests (the Director, once, after that):** lint, all the peak batteries, the probes, and game frames to check what the
-   viewer can't show (ropes, water, effects, motion). Then fixes, then the build on Parker's word.
+**1. The look (you, now).** No `--import`, no game frames, no batteries, no lint, no `sync_kit.py`. Write nothing to
+`stages/peak/course/` or `kit/models/`.
+- **Pieces:** makers work in Sculta (`Top Dog Kit\docs\SCULTA.md`) and land in the kit only (`land.sh`). Small edits to a piece
+  that has a script stay in that script. At most two makers at a time, 8.5 gate, six rounds; if a piece is stuck after three,
+  change the approach, not the details.
+- **The layout:** edit your `aN.py` / `aN_dress.py` and write a DRAFT (from TopYourPals):
+  `PEAK_DRAFT="../Top Dog Viewer/drafts" python tools/peak/areas/aN.py`. It prints the sweeps (ZFIGHT, FLOAT, SEAM): keep them 0.
+- **See it** (from TopYourPals; about 1 s a challenge): `python "../Top Dog Viewer/view.py" --area aN --set all --tag _r1`. One sheet
+  a challenge (close, zoom, four looks, the game's own camera sums) in `Top Dog Kit\previews\view\aN\`. `--set 4.3,4.4` for some,
+  `--stand 4.e:-293.6,264` for a camera zone with no challenge, `--at x,y --half h` by hand, `--draft stem,stem` for pieces not landed
+  yet, `--full` for the six frames at full size. It draws your draft and every neighbour's newest draft, so seams are real.
+- **What the viewer doesn't show** (never a holder; checked after the wiring): ropes, vines, water, particles, motion, `cut_*`
+  trims, the far valley and ranges behind the open-air areas (you see plain sky), and pieces the game draws in code (bounce caps
+  show as bright stand-in blocks). A bare solid with no skin shows as a plain flat block: in the game it gets generic panels, which
+  don't pass either, so give it a skin.
+- **Reviews:** one fresh reviewer a round for the whole area, given the sheets and the biome's reviewer brief. **The gate is 8.5
+  for every place and every piece.** Stop there; don't chase 9. Re-review only what changed, with the same scale.
+- **Play changes** (solids, movers, holds) are made now with their notes, checked against the reach rules by hand, and tested in
+  step 3. Say plainly in your record what must be tested.
+- **Models you want the engine to move or the stage file (`st.py`) to change:** message `main`; they have their own threads.
 
-Code and play changes still get made in step 1, but are tested in step 3. Commit your area files and records as you go; say
-"not wired, not tested" in the message.
+**2. The wiring (the Director, once, when every area is there):** every layout into the game, every model synced, one `--import`.
+
+**3. The tests (the Director, once, after that):** lint, all the peak batteries, the probes, and game frames for what the viewer
+can't show. Then fixes, then the build on Parker's word.
+
+Commit your area files and records as you go, by path (`git commit -m "..." -- <paths>`), saying "not wired, not tested". New
+PARTS.md rows: `python "../Top Dog Kit/tools/parts_add.py" "<row>"`. Keep your RESUME current: a usage cap may stop you any time.
 
 ## Read first
 
