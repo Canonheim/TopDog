@@ -78,6 +78,9 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
+- **PARKER'S ANSWERS, 12-16 (midday):** push and build: "not yet". E17, frost puff on cold holds: NO. The plaza's look-down camera: leave it. a8's hazy
+  far line: YES, it suits. The new sounds: he'll listen later today.
+- **RUNNING, 12-16: THE FROGS' OASIS AND THE CHUTES** (`CHUTES_1216.md`): five threads, drafts first, then one wiring and one round of tests.
 - **THE OVERNIGHT RUN IS DONE, 12-16 (every area 8.5 or more, notes 292-302 in, one wiring, one round of tests).** Not pushed, not built.
   - **The wiring:** 461652a8, all thirteen layouts (each the same file as the reviewed draft) and 288 models. **The fixes:** 790e1b68.
   - **The tests:** lint 429/0; `--peak --peakrules --peakrope --peakride` fails=0 (twice: after the wiring and after the fixes); sweeps `near` no
@@ -149,13 +152,13 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   which reads as "random". Keep the crush? (Either way, E18 makes the rattle shake and sound as its vertebra rises.)
 - **258: SETTLED (Parker 12-09):** "You can easily make the jump if you are a human, it doesn't need changing", then "Remove the knob". The last knob and its carving are gone. The route is the beam, then the arm's head, then a jump (F2) to the sill. The bot's let-go flings never reach it (COURSE-a5's probes), so it is a human jump.
 - **The burros (7.7):** SKIPPED, Parker 12-09: "dont add donkey animations yet since it will get a new model eventually".
-- **E17, the cold hold's tell:** frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
+- **E17, the cold hold's tell: SETTLED, NO (Parker 12-16).** It was: frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
   cableway and the glacier.
 - **`palette/house_atlas.png.import`:** the working copy has a new UID (`gwdf3oxagk4i`, the tracked one is `1ltgo5qqksei`) and
   different import settings. It is one of his four files and is never committed, but CLAUDE.md asks that a build keeps the
   tracked UID and settings. Restore it for the build?
 
-- **The plaza's look-down (found by a0's pass):** zoomed out with the stick down, the camera goes about 5.6 m under the
+- **The plaza's look-down: SETTLED, leave it (Parker 12-16).** It was: zoomed out with the stick down, the camera goes about 5.6 m under the
   plaza. The new earth (`stn_ground_section`) fills the view but hides the climber, so only his grip markers show. Clamp the
   look-down at the ground in that zone (a camera change in `game/main.gd`), or leave it?
 
