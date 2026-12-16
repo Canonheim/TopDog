@@ -162,8 +162,10 @@ for x0, x1, spans in (
         skin = "gruta_well_wall_west" if (x0, y0) == (-310.0, 176) else None
         # (12-16, COURSE-a4: the east wall's three spans, 176 .. 474, wear one skin, `jardin_well_wall_east`, placed by
         # a4_dress at (-292, 176); its three parts stand exactly on these three spans' faces.)
+        # (Later that day: a4 breaks its wall off at about 395, which read violet in the temple's light and ended in a sawn top; the span from
+        # 380 up wears st's own, in a grey that firelight leaves alone, its foot lapping in front of a4's.)
         if x0 == -294.0 and y0 < 400.0:
-            skin = "jardin_well_wall_east"
+            skin = "st_well_wall_east" if y0 == 380 else "jardin_well_wall_east"
         top = [(xe, y1), (x0, y1)]
         if (x0, y0) == (-294.0, 280):
             # (its top runs under a4's diving-board sill: the fitted kit laid its pale ground cap along that open top
@@ -244,6 +246,7 @@ for _s in A.solids:
 # 0.15 m of the line, 0.4 on the open slopes), so if a solid here moves, run its stem again.
 _SKINS = [  # (the stem, its origin, its size for the stand-in, and the boxes its solids lie in)
     ("st_well_wall_west", (-308.0, 278.0), (4.4, 85.5, 2.4), [(-310.1, 277.9, -305.9, 362.1)]),
+    ("st_well_wall_east", (-292.0, 385.0), (4.8, 93.5, 2.7), []),  # (named in the walls table above)
     ("st_shaft", (-306.0, 488.0), (66.0, 292.0, 9.6), [(-310.1, 487.9, -293.9, 780.1)]),
     ("st_tobogan_low", (-215.0, 285.0), (102.0, 232.0, 4.8), [(-267.7, 171.5, -165.3, 399.2)]),
     ("st_outer_slope", (-95.0, 165.0), (126.0, 320.0, 5.8), [(-155.0, 4.0, -33.0, 322.2)]),
@@ -267,7 +270,9 @@ for _x, _y, _z, _k, _f in ((-296.0, 184.0, -6.15, 1.0, False),                  
                            (-400.0, 846.0, -6.2, 1.0, True), (-336.5, 845.0, -6.6, 1.0, True),   # round the frogs' slide, 769 to 925
                            (-403.0, 774.0, -7.0, 1.0, False), (-467.0, 774.0, -7.3, 1.0, False),
                            (-409.0, 702.0, -7.7, 1.0, False)):                            # and under its lower run
-    A.deco("st_rock_deep", _x, _y, z=_z, scale=_k, size=(68.0 * _k, 80.0 * _k, 2.4 * _k), tone="back3", flip=_f, skin=True)
+    # (over the garden's roof and under the temple it stands in firelight, where its slate goes violet: greyed there)
+    A.deco("st_rock_deep", _x, _y, z=_z, scale=_k, size=(68.0 * _k, 80.0 * _k, 2.4 * _k), tone="back3", flip=_f, skin=True,
+           tint="#D9FFCC" if _y in (384.0, 325.2, 289.5) else None)
 
 # ---------------------------------------------------------------- the world's edges (unseen)
 A.box(-116.0, 675.0, 4.0, 690.0, "void")  # the sky's east wall, above the slope
