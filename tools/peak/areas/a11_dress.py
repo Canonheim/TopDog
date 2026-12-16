@@ -20,7 +20,7 @@ def dress(A, g):
 
     # ---------------------------------------------------------------- the mountain
     skin("cumbre_rock_face", -351.0, 962.05, size=(42.0, 46.5, 2.4))       # x -372 .. -330: the east face, the station and hallway in it
-    skin("cumbre_rock_saddle", -395.0, 962.05, size=(46.0, 59.6, 2.4))     # x -418 .. -372: the machine room in it, the saddle on top
+    skin("cumbre_rock_saddle", -395.0, 962.05, size=(46.0, 59.6, 2.4))     # (z 0: any other depth makes the laps blink) x -418 .. -372: the machine room in it, the saddle on top
     skin("cumbre_rock_west", -441.0, 957.0, size=(46.0, 66.0, 2.4))        # x -464 .. -418: the crown, the frogs' cave and slide in it
     skin("cumbre_rock_foot", -414.0, 925.0, z=-1.3, size=(112.0, 37.6, 1.2))   # behind, under it all: the mountain going down
     # The clouds (a10's ask, 12-16): the storm ridge's sky below and east of the station stays dark, so nothing white shows there

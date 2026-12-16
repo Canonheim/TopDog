@@ -5,7 +5,7 @@ A11 LA CUMBRE v3: THE SLIM SUMMIT, the champions' stadium reached by a dead gond
 THE BLOCK-OUT TO PLAY (Parker 12-07: "get that in game, the art pass can wait until we get there though"). The layout is
 the drawing agreed on 11-28, docs/peak/playtest/design/summit_gym/SUMMIT_SLIM.png (tools/peak/summit_slim.py and
 make_summit_gym_layout.py hold its geometry; the gym and the tower are drawn there 34 m west of where they stand here).
-Plain shapes in the course's own kinds and a few kit pieces: no art yet, no new models. The v2 summit (the tea house,
+THE ART (12-16): every wall, floor and prop wears a model of the kit, placed by a11_dress.py; docs/peak/quality/cumbre/RESUME.md. The v2 summit (the tea house,
 the hung arches, the prayer wheels, the terraces, the library, the bell tower) is gone; its file is in git (1e0235b9).
 
 THE ONE RULE OUTSIDE, as before: the mountain is one slick skin. A miss outside slides down the east face, off the prow
@@ -735,7 +735,10 @@ def _back_cards():
 _back_cards()
 
 # ================================================================ the picture
-A.effect("clouds", (-466, 952, -316, 966), z=-6.0)
+A.effect("clouds", (-336, 958, -290, 966), z=-8.0)                       # (12-16: nothing white under y 955 in the storm's sky, a10's ask)
+A.effect("steam", (-431.5, 1008.3, -421.5, 1010.4), density=0.35, speed=0.3, size=0.9, z=-0.7)   # off the frogs' pool
+A.effect("steam", (-424.2, 1019.0, -421.8, 1020.6), density=0.25, speed=0.4, size=0.7, z=-0.8)   # and up out of their hole
+A.sound("frog_croak", (-419.6, 1008.8), "every", per=11.0, db=-10.0)
 A.effect("dust", (-426, 1020, -330, 1070), tone="gold", density=0.3)
 A.light(-335.0, 975.0, color="#FFD98A", rng=12.0, energy=1.0)
 A.light(-352.0, 990.0, color="#FFD98A", rng=12.0, energy=1.0)
