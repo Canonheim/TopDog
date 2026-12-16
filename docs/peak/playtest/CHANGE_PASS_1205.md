@@ -80,7 +80,7 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/gruta/RESUME.md`.
 - **RUNNING AGAIN, the night of 12-16 (Parker: "lets get started on the overnight run ... do everything on our to do list").**
   Dan's 0.3.171 merged first (ed4705d6). Nine threads: a1+a2, a4, a5 (with notes 293-297), a6 (298, 300, 301), a7, a8, a9, the
-  ENGINE (299, 302, the NEAR sweep, the spinner audit) and ST (`st.py`). a10 and the summit start as these finish. Each writes
+  ENGINE (299, 302, the NEAR sweep, the spinner audit: DONE, untested) and ST (`st.py`); a10 and the summit started after it. Each writes
   a draft layout and its RESUME; the Director wires everything once and tests once at the end. No push, no build without Parker.
 - **Was PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Every thread stopped clean, committed, and wrote
   where it stopped in its biome's RESUME. Nothing is running. Where each stands:
