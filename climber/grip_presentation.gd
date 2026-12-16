@@ -4,6 +4,9 @@ var actor: Climber
 var wraps := {}
 var elapsed := 0.0
 var reset_seen := 0
+# Only these wrappers need restoring on the next draw, including on release/freeze.
+var _shifted: Array[Node3D] = []
+var _shook := false
 func _ready() -> void:
  for name in actor.bodies:
   var body: RigidBody3D=actor.bodies[name]
@@ -15,7 +18,12 @@ func _ready() -> void:
 func draw(dt: float) -> void:
  if not is_instance_valid(actor) or actor.removed or actor.bodies.is_empty():return
  elapsed+=dt/maxf(.001,Engine.time_scale)
- for wrapper in wraps.values():wrapper.transform=Transform3D.IDENTITY
+ if _shook:
+  for wrapper: Node3D in wraps.values():wrapper.transform=Transform3D.IDENTITY
+  _shook=false
+ else:
+  for wrapper in _shifted:wrapper.transform=Transform3D.IDENTITY
+ _shifted.clear()
  for i in actor.limbs.size():
   var l: Dictionary=actor.limbs[i]
   var other: Object=l.grab_other
@@ -43,7 +51,9 @@ func draw(dt: float) -> void:
    if is_instance_valid(reverse.body) and reverse.body==end and rival.bodies.get(rival.limbs[reverse_i].def.end)==other:reciprocal=true
   if reciprocal:gap*=.5
   gap=gap.limit_length(Feel.get_k("grapple_visual_reach")*actor.body_scale)
-  if wraps.has(l.def.end):wraps[l.def.end].position=end.global_basis.inverse()*gap
+  if wraps.has(l.def.end):
+   _shifted.append(wraps[l.def.end])
+   wraps[l.def.end].position=end.global_basis.inverse()*gap
   if wraps.has(l.def.lo):
    var lower: RigidBody3D=actor.bodies[l.def.lo]
    var mid: Dictionary=Climber.Layout.JOINTS[l.def.mid]
@@ -55,9 +65,12 @@ func draw(dt: float) -> void:
    if v.length_squared()>.0001:
     var n:=v/v.length_squared()
     var basis:=Basis(Vector3.RIGHT+shift*n.x,Vector3.UP+shift*n.y,Vector3.BACK+shift*n.z)
+    _shifted.append(wraps[l.def.lo])
     wraps[l.def.lo].transform=Transform3D(basis,a-basis*a)
  var charge:=actor.reset_charge
  if actor.state==Climber.State.PUPPET and Time.get_ticks_msec()-reset_seen>400:charge=0
+ if charge<=0:return
+ _shook=true
  var offset:=shake_offset(charge,elapsed)
  for name in wraps:
   wraps[name].position+=actor.bodies[name].global_basis.inverse()*offset

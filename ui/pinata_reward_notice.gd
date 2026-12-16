@@ -57,6 +57,19 @@ func enqueue_xp(title: String, amount: int, player_name := "") -> void:
 			return
 	_push({"name":title,"amount":amount,"player":player_name,"kind":"xp","age":0.0,"left":LIFE})
 
+func clear_xp() -> void:
+	for i in range(active.size() - 1, -1, -1):
+		if active[i].kind == "xp":
+			if active[i].has("card"):
+				active[i].card.queue_free()
+			active.remove_at(i)
+	if outgoing.get("kind") == "xp":
+		if outgoing.has("card"):
+			outgoing.card.queue_free()
+		outgoing.clear()
+	showing = not active.is_empty() or not outgoing.is_empty()
+
+
 func _xp_text(entry: Dictionary) -> String:
 	return "%s  +%s XP" % [entry.name,preload("res://core/player_progression.gd").number(int(entry.amount))]
 

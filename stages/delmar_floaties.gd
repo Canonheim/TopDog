@@ -46,6 +46,7 @@ const SQUASH_DEEP := 0.42  # how flat at the bottom of the squash
 const DUNK := 0.26  # m pushed under at the squash
 
 var water_y := -1.8
+var _highest_face := -INF
 var x_min := 104.5  # the open water's span, from the pier's end out
 var x_max := 135.0
 var _items: Array = []  # {node, kind, home, amp, freq, phase, x, squash_t}
@@ -67,6 +68,7 @@ func setup(seed_value: int, p_water_y: float, p_x_min: float, p_x_max: float) ->
 	rng.seed = seed_value
 	for i in COUNT:
 		var kind: Array = KINDS[i % KINDS.size()]
+		_highest_face = maxf(_highest_face, water_y + float(kind[2]))
 		var model := LuchaKit.kit_model(str(kind[0]))
 		var node := Node3D.new()  # the drifting pivot at the waterline; the model sits in it
 		if model != null:
@@ -122,6 +124,38 @@ func setup(seed_value: int, p_water_y: float, p_x_min: float, p_x_max: float) ->
 		x += GAP + spare * float(cuts[k]) / maxf(total, 0.001) + float(it.kind[1])
 		it.x = x
 		x += float(it.kind[1])
+	tick(0.0)
+
+
+# The seed fixes the initial order. Different load times or stalls can still
+# leave peers on opposite sides of a bounce. Keep local hit cooldowns intact.
+func drift_snapshot() -> PackedFloat64Array:
+	var state := PackedFloat64Array([_t])
+	for item: Dictionary in _items:
+		state.append(item.x)
+		state.append(item.v)
+	return state
+
+
+func apply_drift(state: PackedFloat64Array) -> void:
+	if state.size() != 1 + _items.size() * 2:
+		return
+	for value in state:
+		if not is_finite(value):
+			return
+	# Ignore tiny timing differences so packet jitter cannot shake the scenery.
+	if absf(_t - state[0]) < 0.025:
+		var aligned := true
+		for i in _items.size():
+			if absf(_items[i].x - state[1 + 2*i]) > 0.02 or absf(_items[i].v - state[2 + 2*i]) > 0.01:
+				aligned = false
+				break
+		if aligned:
+			return
+	_t = state[0]
+	for i in _items.size():
+		_items[i].x = state[1 + 2*i]
+		_items[i].v = state[2 + 2*i]
 	tick(0.0)
 
 
@@ -217,25 +251,35 @@ func bounce(c: Climber) -> int:
 		_peak[c.climber_id] = maxf(float(_peak[c.climber_id]), com.y)
 	if _cooldown.has(c.climber_id) or c.sinking:
 		return -1
+	# Above the water, reject the entire row in one pass. Near the water
+	# keep the original floatie-first, then piece-first contact priority.
+	var pieces := c.bodies.values()
+	var near_surface := false
+	for piece: RigidBody3D in pieces:
+		var y := piece.global_position.y
+		if y <= _highest_face + 0.3 and y >= water_y - 0.12:
+			near_surface = true
+			break
+	if not near_surface:
+		return -1
 	for i in _items.size():
 		var it: Dictionary = _items[i]
 		var half: float = it.kind[1]
 		var top: float = water_y + float(it.kind[2])
-		for b in c.bodies.values():
-			var rb := b as RigidBody3D
+		for rb: RigidBody3D in pieces:
 			var p := rb.global_position
 			if absf(p.x - float(it.x)) > half or p.y > top + 0.3 or p.y < water_y - 0.12 or rb.linear_velocity.y > -0.5:
 				continue
 			# The whole climber turns round, as the ring ropes throw (Climber.rope_throw):
 			# a fall becomes a throw up, plus the push back toward the tower.
 			var v := Vector2.ZERO
-			for o in c.bodies.values():
+			for o in pieces:
 				v += Vector2((o as RigidBody3D).linear_velocity.x, (o as RigidBody3D).linear_velocity.y) * (o as RigidBody3D).mass
 			v /= maxf(c.total_mass, 0.001)
 			var fall := maxf(0.0, float(_peak[c.climber_id]) - com.y)
 			var rise := clampf(fall * RISE_MARGIN + RISE_EXTRA, MIN_RISE, MAX_RISE)
 			var want := Vector2(minf(v.x, 0.0) - LEFT_PUSH, maxf(maxf(-v.y, MIN_UP), up_speed_for(rise, rb)))
-			for o in c.bodies.values():
+			for o in pieces:
 				var ob := o as RigidBody3D
 				ob.linear_velocity.x += want.x - v.x
 				ob.linear_velocity.y += want.y - v.y

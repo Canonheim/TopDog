@@ -1804,7 +1804,7 @@ func _run_chair() -> void:
 	if g.chair.holder == c.climber_id:
 		d.set_limb(2, true, Vector2(-1, 1).normalized())
 		await frames(30)
-		t("chair: held without mass or collision load", foot.mass == piece_mass and not g.chair.freeze and g.chair.collision_mask == Climber.SOLID_MASK and g.chair.get_collision_exceptions().has(foot))
+		t("chair: held without mass or collision load", foot.mass == piece_mass and not g.chair.freeze and g.chair.collision_mask == (Climber.LAYER_WORLD | Climber.LAYER_FROZEN) and g.chair.get_collision_exceptions().has(foot))
 		var head: RigidBody3D = npc.bodies["head"]
 		# Independently rotating a wrist/ankle in place must never flip the prop.
 		for tick in 100:
@@ -3080,6 +3080,12 @@ func _run_waitingroom() -> void:
 	g._rpc_waiting_room([expanded[1]], {})
 	t("lobby: leaving guest is removed", g.climbers.size() == 1 and not g.live.has(32))
 	g._rpc_start({"mode": "scramble", "stage": "plaza", "base": "barrel"}, expanded)
+	t("lobby: match load clears waiting actors", g.phase == "loading" and g.climbers.is_empty())
+	# The two synthetic guests never send effect-ready packets. Simulate leaving
+	# during loading and check that the remaining machine can finish its warmup.
+	g._on_peer_left(2)
+	g._on_peer_left(3)
+	await wait_phase(g, "between", 5.0)
 	t("lobby: match start clears waiting actors and button", g.phase == "between" and g.climbers.is_empty())
 	g.end_match()
 	g.queue_free()
@@ -3717,6 +3723,54 @@ func _run_ropesides() -> void:
 	await frames(2)
 
 
+func _check_practice_camera(g: Game, mode_id: String) -> void:
+	var main = load("res://game/main.gd").new()
+	main.game = g
+	main.cam = Camera3D.new()
+	add_child(main.cam)
+	main.line_bar = MeshInstance3D.new()
+	add_child(main.line_bar)
+	main.screen = "hud"
+	var player: Climber = g.climbers[g.live[0]]
+	player.local_slot = 0
+	main._tick_camera(1.0)
+	var shared: Vector3 = main._cam_target
+	var original_line := g.line
+	g.line += 30.0
+	main._tick_camera(1.0)
+	t(mode_id + ": practice ignores buoy movement", main._cam_target.is_equal_approx(shared))
+	g.line = original_line
+	main._set_camera_mode(1)
+	main._tick_camera(1.0)
+	var personal: Vector3 = main._cam_target
+	t(mode_id + ": practice follows player", absf(personal.x - player.centre_of_mass().x) < 0.1)
+	var loot := preload("res://game/cosmetic_pinata.gd").new()
+	loot.contact_enabled = false
+	loot.position = Vector3(personal.x, personal.y + 14, 0)
+	world.add_child(loot)
+	g.pinata_director.current = loot
+	main._set_camera_mode(2)
+	main._tick_camera(1.0)
+	t(mode_id + ": practice includes loot", main._cam_target.z > personal.z and main._cam_target.y > personal.y + 5)
+	loot.taken = true
+	main._set_camera_mode(0)
+	for body: RigidBody3D in g.partner.bodies.values():
+		body.global_position.y += 40
+	main._tick_camera(1.0)
+	t(mode_id + ": distant NPC leaves player in focus", main._personal_camera and main._cam_target.is_equal_approx(personal))
+	for body: RigidBody3D in g.partner.bodies.values():
+		body.global_position.y -= 40
+	g.effect_camera_subject = player
+	main.follow_lock_effect(loot)
+	g.effect_camera_subject = null
+	t(mode_id + ": practice holds lock effect", main._current_lock_subject() == player and main._lock_camera_until_ms - Time.get_ticks_msec() > 2900)
+	g.pinata_director.current = null
+	loot.queue_free()
+	main.cam.queue_free()
+	main.line_bar.queue_free()
+	main.free()
+
+
 func _run_practicesettings() -> void:
 	for game_type in ["scramble", "tower", "delmar"]:
 		var g: Game = GameScript.new()
@@ -3752,6 +3806,11 @@ func _run_practicesettings() -> void:
 		t("practice setup: NPC opt-in creates standard climber", npc != null and npc.bodies.size() == 16 and npc.driver is Drivers.ScriptDriver)
 		t("practice setup: stationary NPC uses passive inputs", npc.driver != null and npc.active_limb() == -1)
 		var c: Climber = g.live_climbers()[0]
+		_check_practice_camera(g, game_type)
+		if g.chair != null:
+			g.chair.pick_up(npc, 0)
+			npc.limb_selected.emit(-1, Vector3.ZERO)
+			t(game_type + ": NPC releases chair immediately", g.chair.holder == -1)
 		t("practice setup: NPC mass matches player", is_equal_approx(npc.total_mass, c.total_mass))
 		npc.attach(0, c.bodies.chest)
 		t("practice setup: NPC can grip a player", npc.limbs[0].grab_other == c.bodies.chest)
@@ -5064,9 +5123,19 @@ func _dev_npc_profile(latency: float,jitter: float,loss: float,neutral:=false) -
 	t("dev NPC: displayed actor is a remote puppet",visible.state==Climber.State.PUPPET)
 	t("dev NPC: excludes test match from XP",not g.xp_tracker.eligible)
 	if neutral:
-		for c in [owner,g.climbers[g.live[0]]]:
-			c.bodies.pelvis.freeze=true;c.bodies.chest.freeze=true
+		# Set up a real hand-to-hand contact in clear space. Keep the limbs still
+		# while the starting pose travels through both simulated network buffers.
+		for c: Climber in [owner,g.climbers[g.live[0]]]:
+			c.release_all()
+			for body: RigidBody3D in c.bodies.values():
+				body.freeze = true
+				body.global_position.y += 5.0
+				body.linear_velocity = Vector3.ZERO
+				body.angular_velocity = Vector3.ZERO
+				Climber.sync_server(body)
 			for l in c.limbs:l.regrip=1000
+		arm_out(owner,"arm_l")
+		arm_out(g.climbers[g.live[0]],"arm_r")
 	await frames(180)
 	t("dev NPC: delayed quantized poses delivered",sim.sent>0 and sim.delivered>0 and g._puppet_buf.has(g.dev_npc_cid))
 	var player: Climber=g.climbers[g.live[0]]
@@ -5079,7 +5148,15 @@ func _dev_npc_profile(latency: float,jitter: float,loss: float,neutral:=false) -
 	player.release_all()
 	for piece: RigidBody3D in player.bodies.values():
 		piece.global_position+=offset;piece.linear_velocity=Vector3.ZERO;piece.angular_velocity=Vector3.ZERO;Climber.sync_server(piece)
-	if neutral:await frames(90)  # Let the placement reach both owners before catching.
+	if neutral:
+		await frames(90)
+		var start_gap := player.limb_end(1).distance_to(visible.limb_end(0))
+		var contact_distance: float = player.limbs[1].end_r + visible.limbs[0].end_r
+		t("neutral network test starts at hand contact", absf(start_gap - contact_distance) < 0.002, start_gap)
+		for c: Climber in [owner,player]:
+			for piece in c.bodies:
+				if piece != "pelvis" and piece != "chest":
+					c.bodies[piece].freeze = false
 	player.attach(1,visible.bodies.hand_l)  # (the tie is at the hand's own middle: Climber.attach, 12-02)
 	var peak_gap:=0.0
 	var peak_spin:=0.0
@@ -5453,3 +5530,100 @@ func _run_thrownbodyhit() -> void:
 		t("thrown chair: body moves without knockout",target.linear_velocity.x>0 and victim.knockout_left<=0)
 		g.queue_free()
 	victim.remove();chair.queue_free();await frames(2)
+
+func _run_airchair() -> void:
+	var carrier := spawn(Vector2(-4, 10))
+	carrier.make_puppet()
+	var rival := spawn(Vector2(4, 10))
+	rival.driver.set_limb(0, true)
+	var chair := preload("res://game/arena_chair.gd").new()
+	chair.setup(false, Vector2i(9,12))
+	world.add_child(chair)
+	var hand: RigidBody3D = carrier.bodies.hand_r
+	var centre := hand.global_position + Vector3.RIGHT * 0.48
+	chair.global_transform = Transform3D(Basis(Vector3.BACK, PI/2), centre)
+	chair.pick_up(carrier, 1)
+	var shift: Vector3 = centre + Vector3(0.24, 0.25 + rival.limbs[0].end_r, 0) - rival.bodies.hand_l.global_position
+	for body: RigidBody3D in rival.bodies.values():
+		body.global_position += shift
+		Climber.sync_server(body)
+	var start := rival.centre_of_mass().y
+	t("chair: second player reaches the same airborne chair", chair.can_reach(rival, 0))
+	await seconds(1.0)
+	var fallen := start - rival.centre_of_mass().y
+	t("chair: a remote grip cannot suspend the other player", fallen > 1.0, fallen)
+	chair.clear_grip()
+
+
+func _run_matchfeedback() -> void:
+	var g := make_game("delmar", 2, 60, "plaza")
+	await wait_phase(g, "round")
+	var main = load("res://game/main.gd").new()
+	main.game = g
+	main.cam = Camera3D.new()
+	add_child(main.cam)
+	main.line_bar = MeshInstance3D.new()
+	add_child(main.line_bar)
+	main.screen = "hud"
+	var mine: Climber = g.climbers[g.live[0]]
+	mine.local_slot = 0
+	var other: Climber = g.climbers[g.live[1]]
+	other.owner_peer = 2
+	main._tick_camera(1.0)
+	var shared_target: Vector3 = main._cam_target
+	var original_line := g.line
+	g.line += 30.0
+	main._tick_camera(1.0)
+	t("Del Mar: moving the buoy cannot pan or zoom Players view", main._cam_target.is_equal_approx(shared_target))
+	g.line = original_line
+	var slots := Players.slots
+	var old_input := Net.steam_input
+	var old_focus := Players.focused
+	Players.focused = true
+	Players.slots = [{"device":3000}]
+	var steam := preload("res://core/steam_input.gd").new()
+	Net.steam_input = steam
+	steam.devices[3000] = {"buttons":{"zoom":true}}
+	main._tick_camera_controls()
+	t("camera: Steam full LT enters personal", main._camera_mode == 1)
+	steam.devices[3000].buttons = {"camera_players":true}
+	main._tick_camera_controls()
+	t("camera: easing off LT does not advance twice", main._camera_mode == 1)
+	Players.slots = slots
+	Net.steam_input = old_input
+	Players.focused = old_focus
+	steam.free()
+	main._set_camera_mode(1)
+	main._tick_camera(1.0)
+	t("Del Mar: personal view centers on climber", absf(main._cam_target.x - mine.centre_of_mass().x) < 0.1, main._cam_target)
+	# Also exercise the second roster position with a remote climber first.
+	mine.owner_peer = 2
+	other.owner_peer = g.me()
+	other.local_slot = 0
+	main._tick_camera(1.0)
+	t("Del Mar: second player follows their own climber", absf(main._cam_target.x - other.centre_of_mass().x) < 0.1)
+	var loot := preload("res://game/cosmetic_pinata.gd").new()
+	loot.contact_enabled = false
+	loot.position = Vector3(other.centre_of_mass().x + 12, 6, 0)
+	g.world.add_child(loot)
+	g.pinata_director.current = loot
+	main._set_camera_mode(2)
+	main._tick_camera(1.0)
+	t("Del Mar: loot framing follows the player and pinata", absf(main._cam_target.x - other.centre_of_mass().x - 6.5) < 0.1)
+	var notices := preload("res://ui/pinata_reward_notice.gd").new()
+	add_child(notices)
+	g.xp_achievement.connect(notices.enqueue_xp)
+	g.match_over.connect(notices.clear_xp.unbind(1))
+	notices.enqueue("Test", 1)
+	notices.enqueue_xp("Climb", 5)
+	notices._process(0.1)
+	g._rpc_over({"winner":0,"xp":{0:{"rows":{"VICTORY":10}}}})
+	g._rpc_xp_notice(0, "Late", 10)
+	t("results: only loot remains after late XP", notices.active.size() == 1 and notices.active[0].kind == "loot")
+	notices.queue_free()
+	main.cam.queue_free()
+	main.line_bar.queue_free()
+	main.free()
+	g.end_match()
+	g.queue_free()
+	await frames(2)

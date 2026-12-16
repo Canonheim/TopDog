@@ -594,7 +594,7 @@ func _e9() -> void:
 	pk.things.followers = pk.things.followers.filter(func(f): return f[0] != door)
 	pk.things.bodies.erase("probe_car")
 	if rb.has_meta("peak_joint"):
-		PhysicsServer3D.free_rid(rb.get_meta("peak_joint"))
+		pk.things._release_joint(rb.get_meta("peak_joint"))
 	rb.queue_free()
 	verdict("e9", ok)
 

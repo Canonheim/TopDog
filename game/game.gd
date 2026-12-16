@@ -44,6 +44,7 @@ const ChairScript := preload("res://game/arena_chair.gd")
 const PartnerScript := preload("res://climber/practice_partner.gd")
 var pinata_director: Node
 var chair: ChairScript
+var _chair_serial := 0
 var _chair_sent: Array = []  # [state, transform, time] of the last chair pose sent (host)
 var _chair_loose_at := -INF  # when this machine's copy of the chair was last let go of
 var chair_debris: Node3D
@@ -137,6 +138,9 @@ var _last_lock_at := -INF
 ## The climber the camera stays on through this between-turns pause, or -1 (LOCK_LINGER_S).
 var lock_linger_cid := -1
 var _clock_t := 0.0
+var _sync_enabled := false
+var _phase_id := 0
+var _clock_serial := 0
 var _stream_t := 0.0
 var _seq := 0
 var _freeze_tries := {}  # cid -> how many times the host asked its owner for a final pose at time-up
@@ -160,7 +164,7 @@ const SINK_MAX_S := 3.5
 var _partner_sink := -1.0
 var _chair_wet := false  # the chair's splash, once a dunk
 var _pulls := {}  # cid -> {piece: [Vector2, time]}
-var _remote_grabs := {}  # "cid:limb" -> [target_cid, piece]
+var _remote_grabs := {}  # "cid:limb" -> [target_cid, piece, last acknowledged stream tick]
 var _round_fail_tops := {}  # pid -> top (scramble: who failed this round, how high)
 var _fart_fuel := {}  # Seconds remaining, by player across respawns.
 var _fart_down := {}
@@ -199,6 +203,13 @@ func host_start(p_settings: Dictionary, p_roster: Array) -> bool:
 		return false
 	var match_settings := p_settings.duplicate(true)
 	match_settings.xp_match_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	# Use optional snapshot fields only when the whole lobby supports them.
+	match_settings.state_sync = true
+	if Net.online:
+		for peer in multiplayer.get_peers():
+			if not Net.members.get(peer, {}).get("state_sync", false):
+				match_settings.state_sync = false
+				break
 	match_settings.seed = randi()  # one seed per match: Del Mar's floaties drift the same everywhere
 	var choice := str(match_settings.get("base", "random"))
 	match_settings.resolved_base = Modes.STARTING_BASES.pick_random() if choice == "random" else choice
@@ -223,6 +234,9 @@ func prebuild_peak(progress := Callable()) -> void:
 func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 	_clear_arena_props()
 	settings = p_settings
+	_sync_enabled = settings.get("state_sync", false)
+	_phase_id = 0
+	_clock_serial = 0
 	partner_last_lock = Vector2(INF, INF)
 	partner_attempt = 0
 	# Nothing of the last match carries over (the code review, 11-23: a Classic match's failed tops
@@ -363,6 +377,10 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# A disconnected ENet peer can remain installed until the next frame.
+	# There is no match or lobby state to replicate after end_match().
+	if phase == "idle" and climbers.is_empty():
+		return
 	if phase in ["loading","load_failed"]:
 		effect_load_wait+=delta/maxf(.001,Engine.time_scale)
 		if phase=="loading" and is_host() and effect_load_wait>120.0:_rpc_effects_failed.rpc(effect_load_token)
@@ -445,7 +463,14 @@ func _physics_process(delta: float) -> void:
 			_clock_t -= real_delta
 			if _clock_t <= 0.0:
 				_clock_t = 1.0 / CLOCK_HZ
-				_rpc_clock.rpc(clock, line)
+				if _sync_enabled and multiplayer.get_peers().size() > 0:
+					_clock_serial += 1
+					var water := PackedFloat64Array()
+					if stage.floaties != null:
+						water = stage.floaties.drift_snapshot()
+					_rpc_clock.rpc(clock, line, settings.seed, _phase_id, _clock_serial, water)
+				elif not _sync_enabled:
+					_rpc_clock.rpc(clock, line)
 			_check_bounds()
 			if clock <= 0.0:
 				_overtime += real_delta
@@ -572,6 +597,7 @@ func _game_decided(still: Array) -> bool:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_phase(p: String, p_clock: float, p_line: float, p_round: int, pid: int) -> void:
+	_phase_id += 1
 	phase = p
 	clock = p_clock
 	line = p_line
@@ -590,11 +616,17 @@ func _rpc_phase(p: String, p_clock: float, p_line: float, p_round: int, pid: int
 
 
 @rpc("authority", "call_local", "unreliable")
-func _rpc_clock(p_clock: float, p_line: float) -> void:
-	# A late packet from the last round must not put its clock back (the code review, 11-23).
-	if not is_host() and phase in ["turn", "round"]:
-		clock = p_clock
-		line = maxf(line, p_line)
+func _rpc_clock(p_clock: float, p_line: float, match_seed := -1, phase_id := -1, serial := -1, water := PackedFloat64Array()) -> void:
+	if is_host() or phase not in ["turn", "round"]:
+		return
+	if _sync_enabled:
+		if match_seed != settings.seed or phase_id != _phase_id or serial <= _clock_serial:
+			return
+		_clock_serial = serial
+		if stage != null and stage.floaties != null:
+			stage.floaties.apply_drift(water)
+	clock = p_clock
+	line = maxf(line, p_line)
 
 
 ## Resolve on the host before broadcasting. Read body poses directly so a climber
@@ -783,6 +815,7 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 		c.release_contact.connect(func(at: Vector3):
 			_rpc_slap.rpc(cid, at, Sound.pick_grab(), randf_range(0.92, 1.08)))
 		c.grab_made.connect(_on_grab_made)
+		c.grip_anchor_changed.connect(_send_grip_anchor)
 		c.grab_made.connect(func(_c: Climber, limb: int, other: Object):
 			# THE BELL (Parker 11-10): a hand or foot sticking to the metal bell rings it.
 			if other is Node and (other as Node).has_meta("bell_ring") and _bell_wait.get("%d:%d" % [cid, limb], 0) <= Time.get_ticks_msec():
@@ -810,6 +843,34 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 	climber_spawned.emit(c)
 
 
+# A reset or freeze from the host can arrive before the owner's release.
+# Remove both directions of each remote grip while its bodies still exist.
+func _clear_network_grips(c: Climber) -> void:
+	var cid := c.climber_id
+	for other: Climber in climbers.values():
+		for limb in other.remote_grip_targets.keys():
+			if other == c or other.remote_grip_targets[limb] == c:
+				other.set_remote_grip(limb, null, "")
+		for limb in other.visual_grips.keys():
+			var body = other.visual_grips[limb].body
+			if other == c or not is_instance_valid(body) or Climber.climber_of(body) == c:
+				other.visual_grips.erase(limb)
+	for target_id in _pulls.keys():
+		var target: Climber = climbers.get(target_id)
+		var pulls: Dictionary = _pulls[target_id]
+		for key: Vector2i in pulls.keys():
+			if key.x == cid or target_id == cid:
+				pulls.erase(key)
+				if target != null:
+					target.remote_pulls.erase(key)
+		if target != null:
+			target.remote_grabbed = pulls.size()
+			if pulls.is_empty():
+				target.remote_support = false
+		if pulls.is_empty():
+			_pulls.erase(target_id)
+
+
 func _drop_climber(cid: int) -> void:
 	_sinking.erase(cid)
 	_lock_want.erase(cid)
@@ -817,6 +878,7 @@ func _drop_climber(cid: int) -> void:
 		return
 	var c: Climber = climbers[cid]
 	remote_chair_limbs.erase(cid)
+	_clear_network_grips(c)
 	climbers.erase(cid)
 	_landing_trackers.erase(cid)
 	# Anyone holding it lets go first: never leave a joint on a freed body.
@@ -826,7 +888,9 @@ func _drop_climber(cid: int) -> void:
 			if oc.limbs[i].grab_climber == c:
 				oc.release(i)
 	_puppet_buf.erase(cid)
+	_scratch_poses.erase(cid)
 	_last_seq.erase(cid)
+	_clock_off.erase(cid)
 	_pulls.erase(cid)
 	_last_sent.erase(cid)
 	_puppet_at.erase(cid)
@@ -993,23 +1057,17 @@ func _tick_owned(real_delta: float) -> void:
 			_send_contact_loads(c)
 		# (the grow-in plays on every machine by itself: nothing is streamed during it)
 		if send and not c.growing() and multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
-			# STANDING STILL SENDS LITTLE: a pose within a millimetre of the last one sent
-			# goes out as a keepalive twice a second (a full waiting room of idle climbers
-			# was thousands of identical packets a second through the host).
+			# Still bodies send just two snapshots per second. Include all 16 pieces:
+			# losing the last moving packet must not strand a limb until it moves again.
 			var now_pose := c.pose()
 			var on_support := c.touches_solid()
 			var airborne := not c.is_attached()
 			var last: Array = _last_sent.get(cid, [])
-			if not last.is_empty() and bool(last[2]) == on_support and bool(last[3]) == airborne and _now - float(last[1]) < STREAM_KEEPALIVE_S and _same_pose(last[0], now_pose):
+			var unchanged := not last.is_empty() and bool(last[2]) == on_support and bool(last[3]) == airborne and _same_pose(last[0], now_pose)
+			if unchanged and _now - float(last[1]) < STREAM_KEEPALIVE_S:
 				continue
 			var flags := (1 if on_support else 0) | (2 if airborne else 0)
 			var t_ms := int(_now * 1000.0)
-			if not last.is_empty() and bool(last[2]) == on_support and bool(last[3]) == airborne and _same_pose(last[0], now_pose):
-				# STILL: a few bytes of "where it was" instead of the whole pose (the code review,
-				# 11-23: an idle waiting room cost the host about 180 KB/s in full keepalive poses).
-				_last_sent[cid] = [last[0], _now, on_support, airborne]
-				_rpc_still.rpc(cid, t_ms, flags)
-				continue
 			_last_sent[cid] = [now_pose, _now, on_support, airborne]
 			_rpc_pose_q.rpc(cid, t_ms, PoseWire.pack(now_pose), flags)
 	_refresh_remote_pulls()
@@ -1021,7 +1079,7 @@ func _tick_owned(real_delta: float) -> void:
 		var same: bool = _chair_sent.size() == 3 and _chair_sent[0] == state and (_chair_sent[1] as Transform3D).is_equal_approx(xf)
 		if not same or _now - float(_chair_sent[2]) >= STREAM_KEEPALIVE_S:
 			_chair_sent = [state, xf, _now]
-			_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, xf, chair.hit_count, chair.in_bubble, _chair_grip_basis())
+			_send_chair_transition()
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_lock_request(cid: int, pose: PackedFloat32Array, welded: bool) -> void:
 	if not is_host() or not climbers.has(cid):
@@ -1272,12 +1330,20 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 	if grounded:
 		if c.state == Climber.State.FROZEN:
 			c.state = Climber.State.LIVE  # re-pose a body its owner froze early
+		_clear_network_grips(c)
 		c.apply_pose(pose)
 		c.freeze()
 		_snap_static(c)
 		_free_locked_overlaps(c)
 		tower.append(cid)
 		_puppet_buf.erase(cid)
+		_scratch_poses.erase(cid)
+		_puppet_at.erase(cid)
+		_clock_off.erase(cid)
+		_last_seq.erase(cid)
+		_last_sent.erase(cid)
+		_landing_trackers.erase(cid)
+		remote_chair_limbs.erase(cid)
 	else:
 		if why == "sea" and stage != null and stage.sea != null:
 			# Del Mar: the splash was its going in; gone under, a last bubble.
@@ -1366,12 +1432,6 @@ func _rpc_over(res: Dictionary) -> void:
 	phase_changed.emit(phase)
 	var w := int(res.get("winner", -1))
 	announce.emit(("%s tops their pals!" % player_name(w)) if w >= 0 else "Game over", true)
-	for entry in roster:
-		if int(entry.peer)!=me(): continue
-		var reward: Dictionary=res.get("xp",{}).get(int(entry.pid),{})
-		for title in ["MATCH COMPLETE","VICTORY"]:
-			var amount:int=reward.get("rows",{}).get(title,0)
-			if amount>0: xp_achievement.emit(title,amount,player_name(int(entry.pid)))
 	match_over.emit(res)
 
 
@@ -1469,8 +1529,16 @@ func bar_y(x: float) -> float:
 
 ## Del Mar: the rope as it hangs (its eyes, its sag) laid on the plane: points as
 ## (u, w) = (x - y, x + y), along the line and across it, in order of u.
+var _rope_line_height := NAN
+var _rope_line_points := PackedVector2Array()
+
+
 func _rope_line() -> PackedVector2Array:
-	var ends: Array = stage.rope_ends(lock_line())
+	# Both eyes and the sag depend only on this height and Stage constants.
+	var height := lock_line()
+	if height == _rope_line_height:
+		return _rope_line_points
+	var ends: Array = stage.rope_ends(height)
 	var a: Vector3 = ends[0]
 	var b: Vector3 = ends[1]
 	var sag := Stage.ROPE_SAG * (b - a).length()
@@ -1482,6 +1550,8 @@ func _rope_line() -> PackedVector2Array:
 		out.append(Vector2(q.x - q.y, q.x + q.y))
 	if out[0].x > out[out.size() - 1].x:
 		out.reverse()
+	_rope_line_height = height
+	_rope_line_points = out
 	return out
 
 
@@ -1563,13 +1633,13 @@ func _rpc_pose_q(cid: int, t_ms: int, data: PackedByteArray, flags: int) -> void
 	_take_pose(cid, t_ms, pose, flags & 1 != 0, flags & 2 != 0, t_ms)
 
 
-## Its owner says it hasn't moved: the flags and the clock, no pose.
+## Older peers send flags only when idle.
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_still(cid: int, t_ms: int, flags: int) -> void:
 	var c: Climber = climbers.get(cid)
 	if c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id():
 		return
-	if t_ms <= int(_last_seq.get(cid, -1)):
+	if _sync_enabled or t_ms <= int(_last_seq.get(cid, -1)):
 		return
 	_last_seq[cid] = t_ms
 	c.puppet_on_support = flags & 1 != 0
@@ -1616,8 +1686,15 @@ func _store_pose(cid: int,seq: int,pose: PackedFloat32Array,on_support: bool,air
 	var buf: Array = _puppet_buf[cid]
 	# The same pose again (a pause, an older keepalive): nothing new to play (the code review,
 	# 11-23: identical samples kept idle puppets re-posed every tick).
-	if not buf.is_empty() and _same_pose(buf.back()[1], pose):
-		return
+	if not buf.is_empty():
+		if _same_pose(buf.back()[1], pose):
+			return
+		# Preserve the idle interval instead of stretching the first motion over it.
+		# A clock correction may also map two samples onto the same local tick.
+		var step := 1.0 / stream_hz()
+		at = maxf(at, float(buf.back()[0]) + 0.000001)
+		if at - float(buf.back()[0]) > 3.0 * step:
+			buf.append([at - step, buf.back()[1]])
 	buf.append([at, pose])
 	while buf.size() > 12:
 		buf.pop_front()
@@ -1625,6 +1702,8 @@ func _store_pose(cid: int,seq: int,pose: PackedFloat32Array,on_support: bool,air
 
 ## Puppets play back the stream Feel "puppet_delay" seconds behind, interpolated.
 func _tick_puppets() -> void:
+	if _puppet_buf.is_empty():
+		return
 	var delay := maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz())  # never less than a sample and a bit
 	for cid in _puppet_buf.keys():
 		var c: Climber = climbers.get(cid)
@@ -1634,42 +1713,45 @@ func _tick_puppets() -> void:
 		if buf.is_empty():
 			continue
 		var t := _now - delay
-		var a: Array = buf[0]
-		var b: Array = buf[-1]
-		for i in range(buf.size() - 1):
-			if float(buf[i][0]) <= t and float(buf[i + 1][0]) >= t:
-				a = buf[i]
-				b = buf[i + 1]
-				break
-		if t >= float(buf[-1][0]):
-			a = buf[-1]
-			b = buf[-1]
-		var span := float(b[0]) - float(a[0])
-		var f := 0.0 if span <= 0.0 else clampf((t - float(a[0])) / span, 0.0, 1.0)
 		var at_newest := t >= float(buf[-1][0])
 		if at_newest and float(_puppet_at.get(cid, -1.0)) == float(buf[-1][0]):
-			continue  # already standing on the newest sample: 16 transforms a tick saved per idle puppet
+			continue  # Idle puppet: no need to search the interpolation history.
+		# Keep the last crossed interval even if a slow frame passed its end.
+		# A teleport still needs to release grips and reset interpolation in that case.
+		var jumped := false
+		while buf.size() > 2 and float(buf[1][0]) < t:
+			jumped = jumped or _pose_jump(buf[0][1], buf[1][1])
+			buf.pop_front()
+		var a: Array = buf[0]
+		var b: Array = buf[1] if buf.size() > 1 else a
+		var span := float(b[0]) - float(a[0])
+		var f := 0.0 if span <= 0.0 else clampf((t - float(a[0])) / span, 0.0, 1.0)
 		# A JUMP IS A JUMP (the code review, 11-23): a big correction by its owner (a respawn, a shove
 		# out of a frozen climber) was blended over one sample, sweeping the kinematic puppet through
 		# everything at 90 m/s and flinging whoever held it. Over PUPPET_JUMP_M it is placed outright
 		# and anything this machine runs lets go of it.
 		var pa: PackedFloat32Array = a[1]
 		var pb: PackedFloat32Array = b[1]
-		var k := _pelvis_i * 3
-		if Vector2(pb[k] - pa[k], pb[k + 1] - pa[k + 1]).length() > PUPPET_JUMP_M:
-			if f > 0.0:
-				_let_go_of(c)
-				c.apply_pose(pb)
-				for body in c.bodies.values():
-					(body as RigidBody3D).reset_physics_interpolation()
-					Climber.sync_server(body)
-				buf.erase(a)
-		else:
-			c.apply_pose(_lerp_pose(pa, pb, f, _scratch(cid)))
+		if f > 0.0 and _pose_jump(pa, pb):
+			jumped = true
+			f = 1.0
+			buf.pop_front()
+		if jumped:
+			_let_go_of(c)
+		c.apply_pose(_lerp_pose(pa, pb, f, _scratch(cid)))
+		if jumped:
+			for body: RigidBody3D in c.bodies.values():
+				body.reset_physics_interpolation()
+				Climber.sync_server(body)
 		if at_newest:
 			_puppet_at[cid] = float(buf[-1][0])
 		else:
 			_puppet_at.erase(cid)
+
+
+func _pose_jump(a: PackedFloat32Array, b: PackedFloat32Array) -> bool:
+	var k := _pelvis_i * 3
+	return Vector2(b[k] - a[k], b[k + 1] - a[k + 1]).length_squared() > PUPPET_JUMP_M * PUPPET_JUMP_M
 
 
 const PUPPET_JUMP_M := 0.6
@@ -1908,21 +1990,31 @@ func _rpc_fart(cid: int, take: int, pitch: float, budget: float) -> void:
 
 # ================================================================ grabbing across machines
 
+# A reciprocal grip can move to its own anchor without releasing the limb.
+func _send_grip_anchor(c: Climber, limb: int, target: Climber) -> void:
+	var grip: Dictionary = c.limbs[limb]
+	_rpc_grip_visual.rpc(c.climber_id, limb, target.climber_id, grip.grab_piece, grip.end_offset, grip.contact_offset)
+
+
 func _on_grab_made(c: Climber, limb: int, other: Object) -> void:
 	if not (other is RigidBody3D and other.has_meta("climber")):
 		return
 	var oc := Climber.climber_of(other)
 	if oc != null and oc.state != Climber.State.FROZEN:
-		var grip: Dictionary=c.limbs[limb]
-		_rpc_grip_visual.rpc(c.climber_id,limb,oc.climber_id,str(other.get_meta("piece")),grip.end_offset,grip.contact_offset)
+		_send_grip_anchor(c, limb, oc)
 	if is_instance_valid(dev_network_npc) and oc != null and oc.climber_id==dev_npc_cid:
 		_remote_grabs["%d:%d" % [c.climber_id,limb]]=[oc.climber_id,str(other.get_meta("piece"))]
 		dev_network_npc.load_from(c,limb,true)
 		return
 	if oc == null or oc.state != Climber.State.PUPPET or oc.owner_peer == me():
 		return
-	_remote_grabs["%d:%d" % [c.climber_id, limb]] = [oc.climber_id, str(other.get_meta("piece"))]
-	_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true, str(other.get_meta("piece")))
+	# First valid sample is the next stream tick. Regrabbing the same body
+	# must not allow a delayed pull or reply from the old contact.
+	_remote_grabs["%d:%d" % [c.climber_id, limb]] = [oc.climber_id, str(other.get_meta("piece")), _seq]
+	if _sync_enabled:
+		_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true, str(other.get_meta("piece")), _seq)
+	else:
+		_rpc_grabbed.rpc_id(oc.owner_peer, oc.climber_id, c.climber_id, limb, true, str(other.get_meta("piece")))
 
 
 func _on_grab_lost(c: Climber, limb: int) -> void:
@@ -1941,7 +2033,7 @@ func _on_grab_lost(c: Climber, limb: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: String = "") -> void:
+func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: String = "", after_seq := -1) -> void:
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= 4:
@@ -1950,8 +2042,10 @@ func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: S
 	if not _pulls.has(cid):
 		_pulls[cid] = {}
 	if connected:
+		if source.state != Climber.State.PUPPET or c.state == Climber.State.FROZEN or not c.bodies.has(piece):
+			return
 		source.set_remote_grip(limb,c,piece)
-		_pulls[cid][key] = {}
+		_pulls[cid][key] = {"seq": after_seq, "piece": piece}
 	else:
 		source.set_remote_grip(limb,null,"")
 		if cid==dev_npc_cid and is_instance_valid(dev_network_npc):dev_network_npc.enqueue("load",{"key":key,"connected":false},true)
@@ -2001,7 +2095,10 @@ func _send_contact_loads(c: Climber) -> void:
 			dev_network_npc.load_from(c,i,true)
 			continue
 		if is_instance_valid(target) and target.state == Climber.State.PUPPET:
-			_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset)
+			if _sync_enabled:
+				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset, _seq)
+			else:
+				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset)
 	# My word on each grip another machine has on this climber (Climber.hold_out): whether it hangs by it,
 	# and, where its piece follows the hand there, what is left of its pull.
 	for key: Vector2i in c.hold_out:
@@ -2012,12 +2109,16 @@ func _send_contact_loads(c: Climber) -> void:
 		if is_instance_valid(dev_network_npc) and key.x == dev_npc_cid:
 			dev_network_npc.hold_from(key.y, c.climber_id, word)
 		elif holder.state == Climber.State.PUPPET and holder.owner_peer != me():
-			_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain)
+			if _sync_enabled:
+				var ack: int = _pulls.get(c.climber_id, {}).get(key, {}).get("seq", -1)
+				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain, ack)
+			else:
+				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain)
 
 
 
 @rpc("any_peer", "call_remote", "unreliable")
-func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vector3, force: Vector3, supported: bool, directly_supported: bool = false, lead: Vector3 = Vector3.INF, hanging: bool = false, mode: int = Climber.GRIP_SOFT, end: Vector3 = Vector3.INF) -> void:
+func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vector3, force: Vector3, supported: bool, directly_supported: bool = false, lead: Vector3 = Vector3.INF, hanging: bool = false, mode: int = Climber.GRIP_SOFT, end: Vector3 = Vector3.INF, seq := -1) -> void:
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	var key := Vector2i(source_id, limb)
@@ -2025,15 +2126,21 @@ func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vecto
 		return
 	if not _pulls.has(cid) or not _pulls[cid].has(key) or not c.bodies.has(piece) or not offset.is_finite() or not force.is_finite():
 		return
+	var previous: Dictionary = _pulls[cid][key]
+	if source.state != Climber.State.PUPPET or previous.get("piece") != piece:
+		return
+	if _sync_enabled and seq <= int(previous.get("seq", -1)):
+		return
 	source.set_remote_grip(limb,c,piece)
 	var cap := Feel.get_k("pull_cap") * c.total_mass * 9.8
 	if cid==dev_npc_cid and is_instance_valid(dev_network_npc):
+		previous.seq = seq
 		var npc_load := {"key":key,"piece":piece,"offset":offset,"force":force.limit_length(cap),"supported":supported,"directly_supported":directly_supported,"connected":true,"hanging":hanging,"mode":clampi(mode,Climber.GRIP_TIGHT,Climber.GRIP_IDLE)}
 		if end.is_finite():npc_load["end"]=end
 		if lead.is_finite():npc_load["lead"]=lead
 		dev_network_npc.enqueue("load",npc_load)
 		return
-	var sample := {"piece": piece, "offset": offset, "force": force.limit_length(cap), "supported": supported, "directly_supported": directly_supported, "time": _now, "hanging": hanging, "mode": clampi(mode, Climber.GRIP_TIGHT, Climber.GRIP_IDLE)}
+	var sample := {"seq": seq, "piece": piece, "offset": offset, "force": force.limit_length(cap), "supported": supported, "directly_supported": directly_supported, "time": _now, "hanging": hanging, "mode": clampi(mode, Climber.GRIP_TIGHT, Climber.GRIP_IDLE)}
 	if end.is_finite() and end.length() < 3.0:
 		sample["end"] = end  # (where on its hand the grip is: a piece that follows it needs both ends)
 	if lead.is_finite():
@@ -2130,6 +2237,9 @@ func _rpc_spawn_chair(generation: int, top: Vector2, dent_hits: Vector2i) -> voi
 	_clear_chair()
 	_chair_wet = false
 	chair_generation = generation
+	_chair_serial = 0
+	_chair_sent.clear()
+	_chair_loose_at = -INF
 	chair_spawn_top = top
 	chair = ChairScript.new()
 	if is_host():
@@ -2230,6 +2340,8 @@ func _spawn_partner() -> void:
 	add_child(partner)
 	partner.build(feet, world, PRACTICE_PARTNER_MODEL if dress else null)
 	partner.configure(self, str(settings.get("practice_ai", "stationary")))
+	var npc := partner
+	npc.limb_selected.connect(func(i: int, velocity: Vector3): _chair_selection_changed(npc, i, velocity))
 	partner.rope_bounced.connect(_play_rope)
 	partner.release_contact.connect(func(at: Vector3): Sound.play_grab(Sound.pick_grab(), at, randf_range(0.92, 1.08), world))
 	# The pause menu cannot advance a physics-driven grow animation. Build at
@@ -2246,7 +2358,10 @@ func _chair_selection_changed(c: Climber, selected: int, hand_velocity: Vector3)
 	if chair == null: return
 	var releasing := chair.holder == c.climber_id and selected != chair.limb
 	if not is_host():
-		_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing)
+		if _sync_enabled:
+			_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing,chair_generation)
+		else:
+			_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing)
 		return
 	if not releasing: return
 	chair.drop(c,get_physics_process_delta_time())
@@ -2261,13 +2376,20 @@ func _chair_grip_basis() -> Basis:
 
 
 func _send_chair_transition() -> void:
-	if chair != null and multiplayer.get_peers().size()>0:
-		_rpc_chair_pose.rpc(chair_generation,chair.holder,chair.limb,chair.grip_point,chair.global_transform,chair.hit_count,chair.in_bubble,_chair_grip_basis())
+	if chair == null or multiplayer.get_peers().is_empty():
+		return
+	if _sync_enabled:
+		_chair_serial += 1
+		_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis(), _chair_serial, chair.float_time)
+	else:
+		_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis())
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_chair_limb(cid: int, selected: int, release_velocity: Vector3, flight := Vector3.ZERO, spin := Vector3.ZERO, has_motion := false) -> void:
+func _rpc_chair_limb(cid: int, selected: int, release_velocity: Vector3, flight := Vector3.ZERO, spin := Vector3.ZERO, has_motion := false, generation := -1) -> void:
+	if _sync_enabled and generation != chair_generation:
+		return
 	var c: Climber = climbers.get(cid)
-	if not is_host() or c == null or c.owner_peer != multiplayer.get_remote_sender_id() or selected < -1 or selected >= 4:
+	if not is_host() or c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id() or selected < -1 or selected >= 4:
 		return
 	remote_chair_limbs[cid] = selected
 	if chair != null and chair.holder == cid and selected != chair.limb:
@@ -2301,8 +2423,12 @@ func _tick_chair(dt: float) -> void:
 			var end: RigidBody3D = carrier.bodies[carrier.limbs[chair.limb].def.end]
 			chair.follow_replica(end, dt)
 			return
-		if not chair.in_bubble:
-			chair.global_transform = chair.global_transform.interpolate_with(chair.loose_target, 1.0 - exp(-30.0 * dt))
+		if not chair.in_bubble and chair.global_transform != chair.loose_target:
+			# Finish exactly at the host transform instead of stalling a few ULPs short.
+			var next := chair.global_transform.interpolate_with(chair.loose_target, 1.0 - exp(-30.0 * dt))
+			if next.origin.distance_squared_to(chair.loose_target.origin) < 0.000001 and next.basis.is_equal_approx(chair.loose_target.basis):
+				next = chair.loose_target
+			chair.global_transform = next
 		return
 	if chair.holder != -1:
 		if carrier == null or carrier.state == Climber.State.FROZEN or _chair_limb(carrier) != chair.limb:
@@ -2337,6 +2463,7 @@ func _tick_chair(dt: float) -> void:
 			var selected := _chair_limb(c)
 			if selected >= 0 and chair.can_reach(c, selected):
 				chair.pick_up(c, selected)
+				_send_chair_transition()
 				break
 
 
@@ -2423,21 +2550,29 @@ func _rpc_chair_impact(cid: int, piece: String, local_offset: Vector3, impulse: 
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis := Basis.IDENTITY) -> void:
+func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis := Basis.IDENTITY, serial := -1, bubble_time := 0.0) -> void:
 	if chair == null or generation != chair_generation:
 		return
-	# Capture the old floating bubble position before applying the carried pose.
+	if _sync_enabled:
+		if serial <= _chair_serial:
+			return
+		_chair_serial = serial
+	# A dropped pickup can leave a replica going directly from bubble to thrown.
+	# It must still start hitless and inherit the host's release transform.
+	var grip_changed: bool = chair.holder != cid or chair.limb != limb or chair.in_bubble != in_bubble
 	chair.in_bubble = in_bubble
-	var grip_changed: bool = chair.holder != cid or chair.limb != limb
+	if in_bubble:
+		chair.global_transform = pose
+		if _sync_enabled and absf(chair.float_time - bubble_time) > 0.04:
+			chair.float_time = bubble_time
+			chair._pose_pickup()
 	if grip_changed:
 		var was_mine: bool = chair.holder >= 0 and climbers.has(chair.holder) and (climbers[chair.holder] as Climber).owner_peer == me()
-		chair.clear_grip()
-		chair.freeze = true  # loose replicas follow the host snapshots
 		# My own throw glides on from where my hand let go (the code review, 11-23: the host's
 		# pose, a round trip behind, snapped it back about a metre); others' are placed.
 		if not (was_mine and cid == -1):
 			chair.global_transform = pose
-		if cid == -1:
+		if cid == -1 and not in_bubble:
 			_chair_loose_at = _now
 		if cid >= 0 or in_bubble:
 			chair.set_carrier(climbers.get(cid))
@@ -2448,7 +2583,7 @@ func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose:
 	chair.grip_point = point
 	chair.replica_grip_basis = grip_basis
 	chair.clear_grip()
-	chair.freeze = true
+	chair.freeze = true  # replicas follow the host snapshots
 	var carrier: Climber = partner if cid == -2 else climbers.get(cid)
 	if grip_changed and carrier != null and limb >= 0:
 		var end: RigidBody3D = carrier.bodies[carrier.limbs[limb].def.end]
@@ -2533,6 +2668,7 @@ func _clear_climbers() -> void:
 	_puppet_buf.clear()
 	_last_seq.clear()
 	_pulls.clear()
+	_remote_grabs.clear()
 	_pending_freeze.clear()
 	_freeze_tries.clear()
 	_last_sent.clear()
@@ -2558,6 +2694,7 @@ func end_match() -> void:
 		stage.set_base(world, str(Net.settings.get("base", "barrel")))
 	_clear_arena_props()
 	_clear_climbers()
+	_sync_enabled = false
 	phase = "idle"
 	phase_changed.emit(phase)
 
@@ -2593,6 +2730,7 @@ func sync_waiting_room() -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 	if phase != "lobby":
+		_sync_enabled = false
 		_clear_arena_props()
 		_clear_climbers()
 		settings = {"mode": "practice", "stage": "plaza", "spawn": "alternate"}
@@ -2658,18 +2796,23 @@ func _on_xp_achievement(pid: int, title: String, amount: int) -> void:
 
 @rpc("authority","call_local","reliable")
 func _rpc_xp_notice(pid: int, title: String, amount: int) -> void:
-	if int(roster_entry(pid).get("peer",-1))!=me() or amount<=0: return
+	if phase not in ["turn", "round", "between"] or int(roster_entry(pid).get("peer",-1))!=me() or amount<=0: return
 	xp_achievement.emit(title,amount,player_name(pid))
 
 ## The held climber's machine answers a grip (Climber.accept_hold).
 @rpc("any_peer", "call_remote", "unreliable")
-func _rpc_hold(cid: int, limb: int, holder_id: int, force: Vector3, lead: Vector3, hanging: bool, following: bool, strain: float) -> void:
+func _rpc_hold(cid: int, limb: int, holder_id: int, force: Vector3, lead: Vector3, hanging: bool, following: bool, strain: float, ack := -1) -> void:
 	var c: Climber = climbers.get(cid)
 	var held: Climber = climbers.get(holder_id)
 	if c == null or held == null or c.owner_peer != me() or c.state != Climber.State.LIVE or held.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= c.limbs.size():
 		return
 	if c.limbs[limb].grab_climber != held or not force.is_finite() or not is_finite(strain):
 		return
+	if _sync_enabled:
+		var grip: Array = _remote_grabs.get("%d:%d" % [cid, limb], [])
+		if grip.size() < 3 or grip[0] != holder_id or ack <= int(grip[2]) or ack > _seq:
+			return
+		grip[2] = ack
 	c.accept_hold(limb, {"force": force.limit_length(Feel.get_k("pull_cap") * c.total_mass * 9.8), "lead": lead, "hanging": hanging, "following": following, "strain": maxf(0.0, strain)})
 
 
@@ -2708,13 +2851,15 @@ func _rpc_grip_visual(cid: int, limb: int, target_id: int, piece: String, end: V
 	if c==null or c.owner_peer!=multiplayer.get_remote_sender_id() or limb<0 or limb>=4:return
 	if target_id==-1:c.visual_grips.erase(limb);return
 	var target: Climber=climbers.get(target_id)
-	if target==null or not target.bodies.has(piece) or not end.is_finite() or not contact.is_finite() or end.length()>3 or contact.length()>3:return
+	if c.state != Climber.State.PUPPET or target == null or target.state == Climber.State.FROZEN:
+		return
+	if not target.bodies.has(piece) or not end.is_finite() or not contact.is_finite() or end.length()>3 or contact.length()>3:return
 	c.visual_grips[limb]={"body":target.bodies[piece],"end":end,"contact":contact}
 
 @rpc("any_peer","call_remote","unreliable_ordered")
 func _rpc_reset_charge(cid: int, amount: float) -> void:
 	var c: Climber=climbers.get(cid)
-	if c==null or c.owner_peer!=multiplayer.get_remote_sender_id() or not is_finite(amount):return
+	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id() or not is_finite(amount):return
 	c.reset_charge=clampf(amount,0,1)
 	if is_instance_valid(c.presentation):c.presentation.reset_seen=Time.get_ticks_msec()
 

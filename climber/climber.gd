@@ -70,6 +70,7 @@ enum State { LIVE, PUPPET, FROZEN }
 signal froze(climber: Climber)
 signal limb_selected(index: int, release_velocity: Vector3)
 signal grab_lost(climber: Climber, limb: int)
+signal grip_anchor_changed(climber: Climber, limb: int, target: Climber)
 signal push_load_requested(source_id: int, limb: int, pressure: float)
 signal rope_bounced(at: Vector3, speed: float)
 signal grab_made(climber: Climber, limb: int, other: Object)
@@ -92,6 +93,8 @@ var driver: Object = null
 
 var body_scale := 0.9
 var bodies := {}  # piece name -> RigidBody3D
+# Same build order as bodies.values(), without allocating a copy for every physics read.
+var _pieces: Array[RigidBody3D] = []
 ## LIVE CLIMBERS GRAB EACH OTHER (Parker's call 10; taken out in 0.3.30, put back
 ## 11-08: "Dan took out grabbing people. Put it back in").
 var grabbed_by := 0  # grabs other climbers hold on me (local joints)
@@ -279,6 +282,7 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 		root.add_child(body)
 		sync_server(body)
 		bodies[pname] = body
+		_pieces.append(body)
 		if visual != null:
 			var mesh: Node3D = visual.find_child(p.mesh, true, false)
 			if mesh != null:
@@ -1472,6 +1476,7 @@ func _tick_live_contact(i: int, dt: float) -> void:
 		l.live_joint = _make_live_spring(end, l.end_offset, other, l.contact_offset)
 		l.built_end = l.end_offset
 		l.built_contact = l.contact_offset
+		grip_anchor_changed.emit(self, i, rival)
 	var weight := total_mass * 9.8
 	l.contact_age = float(l.contact_age) + dt
 	var ramp := clampf(float(l.contact_age) / maxf(dt, Feel.get_k("grapple_catch_ramp")), 0.0, 1.0)
@@ -1983,8 +1988,7 @@ func _tick_slip(dt: float) -> void:
 			continue
 		var wj: Dictionary = joints[l.end_joint]
 		var stop: float = wj.hi
-		var grabbed_limb := _limb_has_incoming_grip(l)
-		if l.held and not grabbed_limb:
+		if l.held and not _limb_has_incoming_grip(l):
 			if wj.stop_on:
 				wj.stop_on = false
 				PhysicsServer3D.hinge_joint_set_flag(wj.rid, PhysicsServer3D.HINGE_JOINT_FLAG_USE_LIMIT, false)
@@ -2091,7 +2095,7 @@ var _drag_total := 0.0
 
 
 func _touching_solid() -> bool:
-	for body: RigidBody3D in bodies.values():
+	for body in _pieces:
 		if body.get_contact_count() == 0:
 			continue  # (no Array built for a piece touching nothing: the code review, 11-23)
 		for other in body.get_colliding_bodies():
@@ -2111,13 +2115,15 @@ func _tick_joints(attached: bool, dt: float) -> void:
 	var passive_grip_ends := {}
 	var passive_grip_mids := {}
 	for l in limbs:
-		if not (l.held and aim != null) and (_limb_has_incoming_grip(l) or (is_instance_valid(l.grab_climber) and l.grab_climber.state != State.FROZEN)):
+		var steering: bool = l.held and aim != null
+		var incoming := not steering and _limb_has_incoming_grip(l)
+		if not steering and (incoming or (is_instance_valid(l.grab_climber) and l.grab_climber.state != State.FROZEN)):
 			passive_grip_ends[l.end_joint] = true
 			passive_grip_mids[l.def.mid] = true
-		if l.held and attached and not (aim == null and _limb_has_incoming_grip(l)):
+		if l.held and attached and not incoming:
 			held_joints[l.def.root] = true
 			held_joints[l.def.mid] = true
-			held_joints["wrist_l" if l.def.end == "hand_l" else ("wrist_r" if l.def.end == "hand_r" else ("ankle_l" if l.def.end == "foot_l" else "ankle_r"))] = true
+			held_joints[l.end_joint] = true
 	# A centered stick holds joint angles relative to the body. Pulling toward
 	# the old world-space cursor here makes a bent wrist or ankle chase it.
 	if aim != null or held_joints.is_empty():
@@ -2136,11 +2142,16 @@ func _tick_joints(attached: bool, dt: float) -> void:
 	var neck_w := Feel.get_k("neck_spring") * 20.0
 	for jn in joints:
 		var j: Dictionary = joints[jn]
-		var rel := wrapf(angle_of(j.b) - angle_of(j.a), -PI, PI)
+		# Root and end joints use friction alone unless holding a neutral pose.
+		var neutral := _neutral_angles.has(jn)
+		var kind: String = j.kind
+		var rel := 0.0
+		if neutral or (kind != "root" and kind != "end"):
+			rel = wrapf(angle_of(j.b) - angle_of(j.a), -PI, PI)
 		var ie: float = j.ieff
 		var want_w := 0.0  # rel spin the motor asks for (rad/s, CCW); 0 = friction
 		var torque := 0.0  # its torque cap (N m)
-		match j.kind:
+		match kind:
 			"spine":
 				want_w = -spine_w * rel
 				torque = ie * spine_w * spine_w * absf(rel) + ie * spine_w
@@ -2177,7 +2188,7 @@ func _tick_joints(attached: bool, dt: float) -> void:
 			torque=maxf(torque,Feel.get_k("grapple_idle_friction")*weight*.5)
 		if passive_grip_ends.has(jn):
 			torque = maxf(torque, Feel.get_k("grapple_idle_friction") * weight * 0.5)
-		if _neutral_angles.has(jn):
+		if neutral:
 			want_w = 30.0 * angle_difference(rel, _neutral_angles[jn])
 			torque = f_root
 		# On a loose landing, let gravity lower the limbs into a passive grip.
@@ -2823,6 +2834,33 @@ func pose_reach(p: PackedFloat32Array, d: Vector2) -> float:
 	return best
 
 
+## Screen occlusion only. Read the same standing transforms during grow-in
+## as pose(), without serializing a pose or rotating every piece four times.
+func hud_bounds() -> Rect2:
+	var low := Vector2.INF
+	var high := -Vector2.INF
+	for i in Layout.ORDER.size():
+		var b := _pieces[i]
+		var xf: Transform3D = _grow_full[b] if _grow_t >= 0.0 and _grow_full.has(b) else b.global_transform
+		var centre := Vector2(xf.origin.x, xf.origin.y)
+		var axis := Vector2(xf.basis.x.x, xf.basis.x.y).normalized()
+		var g: Array = _shape_geo[Layout.ORDER[i]]
+		var extent := Vector2.ZERO
+		match g[0]:
+			"circle":
+				extent = Vector2.ONE * float(g[1])
+			"capsule":
+				# Capsule endpoints are symmetric about the origin.
+				var tip: Vector2 = g[2]
+				extent = (axis * tip.x + Vector2(-axis.y, axis.x) * tip.y).abs() + Vector2.ONE * float(g[3])
+			"box":
+				var half: Vector2 = g[1]
+				extent = axis.abs() * half.x + Vector2(axis.y, axis.x).abs() * half.y
+		low = low.min(centre - extent)
+		high = high.max(centre + extent)
+	return Rect2(low, high - low)
+
+
 ## Axis-aligned bounds of all collision pieces in a submitted pose.
 func pose_bounds(p: PackedFloat32Array) -> Rect2:
 	var bounds := Rect2(Vector2(p[0], p[1]), Vector2.ZERO)
@@ -2847,14 +2885,15 @@ func pose_top(p: PackedFloat32Array) -> float:
 
 func centre_of_mass() -> Vector2:
 	var acc := Vector2.ZERO
-	for b in bodies.values():
-		acc += pos2(b) * b.mass
+	for b in _pieces:
+		var p := b.global_position
+		acc += Vector2(p.x, p.y) * b.mass
 	return acc / maxf(total_mass, 0.001)
 
 
 func linear_speed() -> float:
 	var acc := Vector3.ZERO
-	for b in bodies.values():
+	for b in _pieces:
 		acc += b.linear_velocity * b.mass
 	return (acc / maxf(total_mass, 0.001)).length()
 
@@ -2862,7 +2901,7 @@ func linear_speed() -> float:
 ## The whole body's velocity (m/s): its centre of mass's.
 func velocity() -> Vector2:
 	var acc := Vector3.ZERO
-	for b in bodies.values():
+	for b in _pieces:
 		acc += b.linear_velocity * b.mass
 	acc /= maxf(total_mass, 0.001)
 	return Vector2(acc.x, acc.y)
@@ -3035,19 +3074,22 @@ func remove() -> void:
 	for b in bodies.values():
 		b.queue_free()
 	bodies.clear()
+	_pieces.clear()
 	queue_free()
 
 ## Incoming live grips on any segment of this limb, local or remotely simulated.
 func _limb_has_incoming_grip(limb: Dictionary) -> bool:
+	if held_by.is_empty() and incoming_grip_pieces.is_empty() and remote_pulls.is_empty():
+		return false
 	var names: Array = [limb.def.up, limb.def.lo, limb.def.end]
 	for holder in held_by:
 		if not is_instance_valid(holder): continue
 		for grip in holder.limbs:
 			if grip.grab_climber == self and grip.grab_piece in names: return true
-	for piece in incoming_grip_pieces.values():
-		if piece in names:return true
-	for sample in remote_pulls.values():
-		if sample.get("piece", "") in names: return true
+	for key in incoming_grip_pieces:
+		if incoming_grip_pieces[key] in names: return true
+	for key in remote_pulls:
+		if remote_pulls[key].get("piece", "") in names: return true
 	return false
 
 ## Read-only feedback: zero encodes no live grip; 1..255 encodes its release progress.
