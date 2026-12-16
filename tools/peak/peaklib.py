@@ -1326,7 +1326,7 @@ class Area:
         self._apply_shift()
         self._sweeps()
         errs = self.check()
-        folder = folder or COURSE_DIR
+        folder = folder or os.environ.get("PEAK_DRAFT") or COURSE_DIR  # (PEAK_DRAFT: a draft layout for the viewer; the game's stays as it is, 12-16)
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, self.id + ".json")
         with open(path, "w", encoding="utf-8", newline="\n") as f:

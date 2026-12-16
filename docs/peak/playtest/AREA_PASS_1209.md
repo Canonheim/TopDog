@@ -10,6 +10,29 @@ So each area is opened ONCE: its never-built rows, its look-around fixes and its
 and reviewed once. The order is in `CHANGE_PASS_1205.md` ("THE ORDER AFTER PARKER'S CALLS"). **You are one area's thread.
 The Second Director briefed you and gets your report.**
 
+## 12-16: THE LOOK FIRST, THEN THE WIRING, THEN THE TESTS (this overrides anything below that says otherwise)
+
+Parker: "we can wait until each piece and area is looking above 8.5 before we wire it in game, as doing all at once should be much
+more efficient. We will do the tests all at once, instead of after each step. So we get the look, then do all tests".
+
+1. **The look (you, now).** No `--import`, no game frames, no batteries, no lint, no `sync_kit.py`, nothing written to
+   `stages/peak/course/` or `kit/models/`.
+   - Pieces: makers work in Sculta (`Top Dog Kit\docs\SCULTA.md`) and land in the kit only.
+   - The area: edit your `aN.py` / `aN_dress.py`, then write a DRAFT layout: `PEAK_DRAFT="../Top Dog Viewer/drafts" python
+     tools/peak/areas/aN.py`. It still prints the sweeps (ZFIGHT, FLOAT, SEAM): keep them 0, they cost nothing.
+   - See it in the Top Dog Viewer, about 5 s a place, close + zoom + the four looks in one go: `python "../Top Dog Viewer/view.py"
+     --area aN --at x,y --name 4.3 --half <the zone's close half> --zoom <its half_h> --course "../Top Dog Viewer/drafts/aN.json"`
+     (`--draft stem,stem` also shows pieces not landed yet). It draws models, cards, lights and bare solids, standing still:
+     not ropes, water, effects or model cuts. Judge those after the wiring.
+   - Reviews score those sheets. **Every piece and every place must reach 8.5 or more.**
+2. **The wiring (the Director, once, when every area is there):** all areas written to the game, all models synced, one
+   `--import`.
+3. **The tests (the Director, once, after that):** lint, all the peak batteries, the probes, and game frames to check what the
+   viewer can't show (ropes, water, effects, motion). Then fixes, then the build on Parker's word.
+
+Code and play changes still get made in step 1, but are tested in step 3. Commit your area files and records as you go; say
+"not wired, not tested" in the message.
+
 ## Read first
 
 1. `CHANGE_PASS_1128_THREADS.md` (this folder), word for word. It covers the one-Godot lock (`gdl.sh` in the Director's
