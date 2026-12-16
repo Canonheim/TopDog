@@ -62,7 +62,7 @@ def climber(x, y, pose, flip=False, rot=0.0, grips=True, card=False):
 POOL_X = (-331.0, -303.0)
 POOL_BED, POOL_S = 781.4, 784.0     # the pool's bed and its surface (st.py FALLS_HEAD)
 FLOOR = 786.0                       # the tunnel's floor, the bridge's boards and its west landing
-A.solid([(POOL_X[0], 780), (POOL_X[1], 780), (POOL_X[1], POOL_BED), (POOL_X[0], POOL_BED)], ICE, skin="glaciar_bed_mass")  # the pool's bed
+A.solid(O("bed"), ICE, skin="glaciar_bed_mass")  # the pool's bed
 A.solid([(-297, 780), (-289, 780), (-289, 785.4), (-297, 785.4)], ICE, skin="glaciar_bed_mass")  # the tunnel's bed (east of x -289 the
 # cableway's face, a8's tele_face_d, is the rock under the floor: the old bed's model lay over it)
 A.solid(O("west"), ICE, skin="glaciar_west_mass")  # the west wall (rock under ice)
@@ -193,7 +193,8 @@ for i, k in enumerate(K91):
         A.hold(x, y, r=0.24, kind="rock", skin="glaciar_knob_stone")
     else:
         A.box(x, y, 0.66, 0.34, "ice", rot=(18 if i % 2 else -14), skin="glaciar_knob_long")
-A.solid(O("corner"), "snow", skin="glaciar_corner_ledge")  # R1
+A.solid([q for q in O("corner") if q[1] < 798.4] + [(-327.5, 798.15), (-331.0, 798.15)], ICE, skin="glaciar_corner_ledge")  # (R1's wedge of old ice: no hand holds it)
+A.ledge(-331.0, -327.5, 798.5, "snow", t=0.35, skin="glaciar_corner_ledge")  # R1
 m91 = [["reach", list(H91[i]), list(H91[i + 1])] for i in range(len(H91) - 1)]
 m91.append(["reach", list(H91[-1]), [-327.5, 798.5]])
 A.challenge("9.1", "Hielo Azul", (-306.6, 786.0), 3, "B", moves=m91)
