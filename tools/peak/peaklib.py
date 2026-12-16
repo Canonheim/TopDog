@@ -764,7 +764,8 @@ class Area:
 
     def spawner(self, kind, at, period=None, vel=(0.0, 0.0), phase=0.0, r=0.45, life=8.0, warn=1.2, mass=30.0, hit=None,
                 times=None, loop=None):
-        """Things that fall or roll on a timer. kind: rock | icicle | boulder | slab.
+        """Things that fall or roll on a timer. kind: rock | icicle | boulder | slab | book | scroll | trophy
+        (a rock in all but its look: the kit's cumbre_trophy_cup / _medal / _belt in turn, drawn 2 r wide).
         A hit at speed knocks a climber out. hit: how near its middle must come to your
         head, chest or hips to knock you out (the game's own is r + 0.32).
         Either a steady `period`, or a WRITTEN RHYTHM: `times`, the seconds of a `loop`-second

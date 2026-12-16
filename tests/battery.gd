@@ -4183,6 +4183,7 @@ func _run_peakrules() -> void:
 	await _rules_flap(pk)
 	_rules_flags(pk)
 	_rules_pennants(pk)
+	await _rules_trophies(pk)
 
 
 ## ---- note 299: nothing comes back inside anyone. A climber hangs from two bars with their chest on the spot of a blown
@@ -4402,6 +4403,51 @@ func _rules_pennants(pk: Peak) -> void:
 		out.append([case, snappedf(got, 0.1), absf(got - want) < 3.0])
 		n.queue_free()
 	t("peak rules: a pennant line's tails stream downwind, and hang down in no wind", out.all(func(r): return r[2]), str(out))
+
+
+## ---- 12-16 (note 288's art): a "trophy" fall is a rock in all but its look: the same ball, weight and fall; cup, medal and
+## belt in turn over every source; drawn as wide as its ball (or as a rock until its model lands); it breaks up at its end.
+func _rules_trophies(pk: Peak) -> void:
+	var at := Vector2(-5.0, 9.0)
+	var def := {"kind": "rock", "at": [at.x, at.y], "period": 99.0, "vel": [0.0, 0.0], "r": 0.3, "life": 7.0, "warn": 1.2, "mass": 3.0}
+	var tdef := def.duplicate()
+	tdef["kind"] = "trophy"
+	var rock := {"def": def, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1}
+	var two := [{"def": tdef, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1},
+		{"def": tdef, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1}]
+	pk.things._spawn_faller(rock, def, at)
+	var a: RigidBody3D = rock.live[0][0]
+	var order: Array = []
+	var same := true
+	var wide: Array = []
+	var landed := 0
+	for i in 7:
+		var sp: Dictionary = two[i % 2]
+		pk.things._spawn_faller(sp, tdef, at + Vector2(1.5 * (i + 1), 0.0))
+		var b: RigidBody3D = sp.live[-1][0]
+		order.append(str(b.get_meta("trophy", "?")))
+		var sa := (a.get_child(0) as CollisionShape3D).shape as SphereShape3D
+		var sb := (b.get_child(0) as CollisionShape3D).shape as SphereShape3D
+		same = same and sb != null and is_equal_approx(sa.radius, sb.radius) and a.mass == b.mass and a.gravity_scale == b.gravity_scale \
+			and a.collision_layer == b.collision_layer and a.collision_mask == b.collision_mask and b.angular_velocity == a.angular_velocity
+		if b.has_meta("trophy_look"):
+			landed += 1
+			var box := Peak._model_box(b.get_meta("trophy_look"))
+			wide.append(snappedf(maxf(box.size.x, box.size.y), 0.01))
+	var alike := 0
+	for i in range(1, order.size()):
+		alike += 1 if order[i] == order[i - 1] else 0
+	t("peak rules: a falling trophy is a rock in all but its look", same)
+	t("peak rules: ...dealt in turn over every source, two alike never in a row", alike == 0 and not order.has("?"), str(order))
+	t("peak rules: ...drawn as wide as what hits you", wide.all(func(w): return absf(w - 0.6) < 0.02), "%d of 7 wear a landed model; widths %s" % [landed, wide])
+	var bits: int = pk.things._debris.size()
+	pk.things._break_faller(two[0].live[0][0], 0.3)
+	t("peak rules: ...and it breaks up", pk.things._debris.size() == bits + 6)
+	for sp: Dictionary in [rock] + two:
+		for row: Array in sp.live:
+			if is_instance_valid(row[0]):
+				(row[0] as Node).queue_free()
+	await psec(pk, 0.2)
 
 
 func _rule_box(size: Vector3, moving: bool) -> CollisionObject3D:

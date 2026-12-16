@@ -6178,7 +6178,7 @@ func _tick_spawners(delta: float) -> void:
 		var near := c != null and peak.player_at().distance_to(at) < 45.0
 		if near and int(sp.warned) != n and float(drops[1]) < warn:
 			sp.warned = n
-			peak.audio.play("dust_trickle" if str(def.kind) in ["rock", "boulder"] else "ice_tick", at, 2.0)
+			peak.audio.play("dust_trickle" if str(def.kind) in ["rock", "boulder", "trophy"] else "ice_tick", at, 2.0)
 		if int(sp.n) == -1:
 			sp.n = n  # (the first tick only takes its place in the rhythm: every source used to drop at once on a load)
 		if n != int(sp.n):
@@ -6202,6 +6202,10 @@ func _tick_spawners(delta: float) -> void:
 				continue
 			var rb: RigidBody3D = row[0]
 			var fp := Vector2(rb.position.x, rb.position.y)
+			if rb.has_meta("trophy_look"):
+				# (its tumble is the drawing's own, on top of the body's turn, so it falls and bounces exactly as a rock does;
+				# it dies as the body slows, and lying still it lies still)
+				(rb.get_meta("trophy_look") as Node3D).rotation.z += float(rb.get_meta("trophy_spin")) * delta * clampf((rb.linear_velocity.length() - 0.35) / 2.0, 0.0, 1.0)
 			if has_board:
 				# (a slab is a long box: it meets a board with its end, half its length from its middle)
 				var board := _board_under(str(sp.area), fp, r * 3.0 if str(def.kind) == "slab" else r)
@@ -6221,7 +6225,7 @@ func _tick_spawners(delta: float) -> void:
 			elif t > float(row[1]):
 				if str(def.kind) == "icicle":
 					_shatter_ice(rb, r)
-				elif str(def.kind) in ["rock", "boulder"]:
+				elif str(def.kind) in ["rock", "boulder", "trophy"]:
 					_break_faller(rb, r)  # (12-02: a rock at the end of its life breaks up where it is, never blinks out)
 				else:
 					rb.queue_free()
@@ -6510,6 +6514,7 @@ func _shatter_ice(rb: RigidBody3D, r: float) -> void:
 func _break_faller(rb: RigidBody3D, r: float) -> void:
 	var root: Node3D = rb.get_parent()
 	var at := rb.position
+	var gold := rb.has_meta("trophy_look")  # (a trophy breaks in its own colour)
 	rb.queue_free()
 	for i in 6:
 		var ch := RigidBody3D.new()
@@ -6523,8 +6528,8 @@ func _break_faller(rb: RigidBody3D, r: float) -> void:
 		bx.size = size
 		cs.shape = bx
 		ch.add_child(cs)
-		var bit := _shard("boulder_chunk", size)  # (12-02: the boulder's own broken pieces, not grey boxes)
-		ch.add_child(bit if bit != null else LuchaKit.box(size, Color("#8C7B6C").darkened(randf_range(0.0, 0.2))))
+		var bit: Node3D = null if gold else _shard("boulder_chunk", size)  # (12-02: the boulder's own broken pieces, not grey boxes)
+		ch.add_child(bit if bit != null else LuchaKit.box(size, (TROPHY_GOLD if gold else Color("#8C7B6C")).darkened(randf_range(0.0, 0.2))))
 		ch.position = at + Vector3(randf_range(-r, r) * 0.5, randf_range(-r, r) * 0.5, randf_range(-0.3, 0.3))
 		ch.rotation = Vector3(randf_range(-PI, PI), randf_range(-PI, PI), randf_range(-PI, PI))  # (each piece turned its own way: one model, six pieces)
 		ch.linear_velocity = Vector3(randf_range(-1.6, 1.6), randf_range(0.4, 2.2), randf_range(-0.6, 0.6))
@@ -6536,6 +6541,33 @@ func _break_faller(rb: RigidBody3D, r: float) -> void:
 
 ## The library's books (spawner kind "book"): their covers, old leather and cloth.
 const BOOK_COVERS := [Color("#7A2E24"), Color("#2F4A6B"), Color("#3E5E3A"), Color("#8A5A22"), Color("#5B3A5E"), Color("#9C7A3C")]
+
+
+## THE TROPHY TOWER'S FALLS (11.8; note 288's "the art later": "cups, medals and belts instead of rocks"; spawner kind
+## "trophy"): a rock in all it does (its ball, weight, warning, hits, its end), wearing one of the kit's trophies. They are
+## dealt in turn over every trophy source together, so two alike never fall one after the other. Each is drawn as wide as
+## the ball that hits you, and breaks up in gold. One that hasn't landed in the kit falls as a plain rock.
+const TROPHIES := ["cumbre_trophy_cup", "cumbre_trophy_medal", "cumbre_trophy_belt"]
+const TROPHY_GOLD := Color("#D9A22B")
+var _trophy_n := 0
+
+
+func _trophy_look(rb: RigidBody3D, r: float) -> Node3D:
+	var stem: String = TROPHIES[_trophy_n % TROPHIES.size()]
+	_trophy_n += 1
+	rb.set_meta("trophy", stem)
+	var made := LuchaKit.kit_model(stem)
+	if made == null:
+		return null
+	var box := Peak._model_box(made)
+	var wide := maxf(box.size.x, box.size.y)
+	made.scale = Vector3.ONE * (2.0 * r / wide if wide > 0.01 else r / 0.3)
+	var holder := Node3D.new()
+	holder.add_child(made)
+	holder.rotation.z = randf_range(-PI, PI)
+	rb.set_meta("trophy_look", holder)
+	rb.set_meta("trophy_spin", randf_range(2.5, 4.5) * (1.0 if randf() < 0.5 else -1.0))
+	return holder
 
 
 func _spawn_faller(sp: Dictionary, def: Dictionary, at: Vector2) -> void:
@@ -6596,10 +6628,14 @@ func _spawn_faller(sp: Dictionary, def: Dictionary, at: Vector2) -> void:
 			var sph := SphereShape3D.new()
 			sph.radius = r
 			cs.shape = sph
-			vis = LuchaKit.kit_model("boulder")
+			if kind == "trophy":
+				vis = _trophy_look(rb, r)
+			var dressed := vis != null
+			if not dressed:
+				vis = LuchaKit.kit_model("boulder")
 			if vis == null:
 				vis = LuchaKit.ball(r, col)
-			else:
+			elif not dressed:
 				vis.scale = Vector3.ONE * (r / 0.6)
 	rb.add_child(cs)
 	rb.add_child(vis)
