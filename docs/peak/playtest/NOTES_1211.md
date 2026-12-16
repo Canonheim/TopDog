@@ -231,7 +231,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    Fix each the same way.
 4. **Check:** the 6.4 frames mid-turn, a6's sweeps, and 6.3/6.4 still play the same (nothing solid changes).
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. His sticks were the still bearing's two struts and their bolted feet. `forja_cam_wheel` (8.5) has one compact wall bearing now; `forja_steam_wheel` beside it had the same struts and got the same bearing (8.5); `forja_bellows_bracket`'s deep knees, which would have read as sticks next, are shallow corbels on wall plates (8.5). Step 3's audit of every spinner is `SPINNERS_1216.md`. To check in the game: 6.4 mid-turn.
 **261's audit (12-16), DONE:** `SPINNERS_1216.md` (this folder). Two models turn something that should stand still, both a8's
 (`tele_top_wheel`'s cable, `tele_bull_wheel_frosted`'s snow); `forja_steam_wheel` has the same bolted struts as the cam wheels.
 
@@ -299,7 +299,7 @@ A growing icicle stops growing while someone is under it. Test: `--peakrules` (s
 4. **Check:** a6's sweeps, the 6.7 route (the window is still passed through in the gust, as now), and the 6.7 frames at the
    close frame and the zoom-out.
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. `forja_flap` (8.5) covers the whole window, its foot cut on the sill's slope 3 cm over it, hung from a pin in two lugs under the lintel (`forja_baffle`, 8.5) and shut against stops on the frame; pin (-241.25, 545.92), scale 1. The engine's part (f518a6f8): never past shut, the last 15 degrees slow, it yields to a climber. To test: a hand, a foot and a lying body on the sill as it closes.
 **Engine (12-16), BUILT, not tested:** the `flap` motion never passes shut, closes its last 15 degrees at 25 a second (`slow`), holds
 while a part of the climber is caught between it and something solid, and bangs when it meets its stop.
 
@@ -339,7 +339,7 @@ while a part of the climber is caught between it and something solid, and bangs 
 4. **Check:** a6's sweeps, 6.9's route check (the moves without step 3), a probe that drops a climber on the slope (they
    slide, never stick), and the 6.9 frames again (a6's 6.9 and 6.9z are still under 9 from the look-around pass).
 
-**State:** NOTED, not started.
+**State:** BUILT 12-16, not wired, not tested. Step 3 is out. Under steps 1 and 2 `forja_pillar` (8.5) is one slick slope of 49 degrees into the crack, the steps on rock stubs of the back wall. The chockstone (`forja_chockstone`, 8.5) climbs east to 577.9, so the sill's end is 1.7 m from its top (it was 2.45). The brown slab was the stage file's `st 74`: ST's part, done (`st_garganta_scree`, 8.5). To test: nobody can stay on the slope; chockstone to sill inside its 1.2 s, without step 3.
 
 ## 302. The flags (12-14, no picture): one moving flag only, never a still one beside it
 

@@ -358,7 +358,8 @@ A.cam((-252, 547, -241.6, 575), half_h=12.0, bias=(0.0, -4.0))
 # slippery staircase you can get soft locked on": the pillar's two flat slick treads under steps 1 and 2 are one slick slope
 # now, 49 degrees, from L8's east edge down east into the crack. Nobody can be left standing on it. The steps hang where
 # they were, each on a corbel of the crack's wall behind the play space, forja_pillar's.)
-A.solid([(-243.4, 554.0), (-240.0, 554.0), (-240.0, 568.6), (-243.4, 572.5)], "wet", skin="forja_pillar")
+# (The solid follows the drawn rock: its foot to 553.3 and its sides out 0.15 and 0.2 m, so nobody is hidden behind a drawn edge: cover_check.)
+A.solid([(-243.55, 553.3), (-239.8, 553.3), (-239.8, 568.37), (-243.4, 572.5), (-243.55, 571.9)], "wet", skin="forja_pillar")
 # (12-02 solo test, Parker: "replace the safe steps here with all broken steps": both steps are rotten now, as the
 # chockstone is: 1.2 s and they go, back in 8 s)
 A.ledge(-243.4, -241.7, 574.0, "rotten", t=0.5, skin="forja_crack_steps")  # step 1

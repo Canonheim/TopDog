@@ -447,6 +447,8 @@ def dress(A):
     # pier's head (535.6), and the pier's stone carried up round the last stair door and its pug to
     # 540.2 at x -241 .. -236.5 (6.7: the last cut stone).
     back("forja_hall_wall_high", -291.0, -236.0, 508.0, 541.0, WALL_FACE, -4.6, tone=SOOT)
+    # (12-16, the BUTT check: the two walls only meet, end to end, on y 508. A dark card just inside them closes the hairline.)
+    A.card([(-291.0, 507.4), (-236.0, 507.4), (-236.0, 508.6), (-291.0, 508.6)], z=-3.72, tone=SOOT, edge=False)
     # The flue's far wall (6.7, 6.8, 6.9's foot): basalt from where the temple stone stops, in a few
     # big leaning planes, one leaning slab standing out of it, dull red in the shaft's lowest cracks,
     # paler and drier up to a dry pale grey; the shaft of daylight painted down it from the crack
@@ -489,7 +491,7 @@ def dress(A):
         A.deco("iron_ring_pin", x, 481.52, z=HUT_FACE, size=(0.5, 0.55, 0.37), tone=IRON)
     # The hearth against the east wall: a block of temple stone, a bed of coals, a small iron hood; its
     # ribbed pipe (the kit's vent_pipe at 0.24: 0.53 across) up the wall and out through the roof.
-    A.deco("forja_hearth", -236.55, 479.15, z=-1.85, size=(1.15, 2.35, 1.1), tone=SOOT)
+    A.deco("forja_hearth", -236.55, 479.15, z=-1.83, size=(1.15, 2.35, 1.1), tone=SOOT)
     A.deco("vent_pipe", -236.575, 481.39, z=-1.85, scale=0.24, size=(2.2, 21.0, 2.2), tone=IRON)  # (12-01: onto the hearth hood's collar; it stood 0.275 m east of it, its foot in the air)
     # The little bellows on its stand beside the hearth, worked by a treadle and a rod.
     A.deco("forja_bellows_small", -237.8, 479.17, z=-1.85, size=(1.4, 0.95, 0.7), tone=IRON)
@@ -517,7 +519,7 @@ def dress(A):
     skin("forja_landing", -295.5, -290.9, 474.0, 480.0, tone=SOOT)
     # The door seen from inside: the stepped arch's reveal through the well's wall and its stepped
     # lintel blocks (-291 .. -289.2 at 487.2 .. 488.8); a small iron pug over it; the last torch.
-    back("forja_door_head", -294.0, -289.2, 480.0, 489.0, DOOR_FACE, WALL_FACE, tone=SOOT)
+    back("forja_door_head", -294.0, -289.2, 479.97, 488.97, DOOR_FACE - 0.05, WALL_FACE - 0.05, tone=SOOT)  # (12-16: 3 cm down and 5 cm back, so it laps the floor and never only meets it)
     pug(-290.0, 488.95, 1.5, DOOR_FACE)
     torch(-290.0, 485.0, DOOR_FACE)
     # The great iron mask, remade 8 x 11 (Parker 11-13): cast plates riveted, on a pier of the back
@@ -582,7 +584,7 @@ def dress(A):
     # The smiths' hoist on the east end of the loft's lip (at 0.5: post 3.45, arm 1.95): the ring is the
     # eye at its arm's end. The grilled stair door in the wall behind the lip.
     jib(-263.71, 512.0, s=0.459)  # (12-01, the jib remade b61f39be: moved and scaled so ring c63's pin roots in its sheave lug; its post stands on forja_loft_floor)
-    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE - 0.01, 3), size=(2.0, 3.0, 0.4), tone=SOOT)  # (its back is the model's z 0: 1 cm into the wall, not 0.2 m off it, 11-30)
+    A.deco("forja_stair_door", -266.0, 512.0, z=round(WALL_FACE - 0.04, 3), size=(2.0, 3.0, 0.4), tone=SOOT)  # (its back is the model's z 0: 1 cm into the wall, not 0.2 m off it, 11-30)
     skin("forja_loft_lip", -267.6, -263.5, 511.4, 512.0)
     # The loft's floor behind L3, back to the hall wall on two stepped corbels (12-01, a7daff91): the jib's post and the stair door's sill stand on it.
     back("forja_loft_floor", -267.6, -263.5, 510.2, 512.0, -1.2, -3.62, tone=SOOT)
@@ -621,7 +623,7 @@ def dress(A):
     # through a slot in the plate), its cam wheel under it on an axle from the wall (origin its hub),
     # one coupling rod joining the three, a long rod from the third to the steam wheel (also 6.3's).
     for bx, by in _SMALL:
-        A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.84, 1.56, 4.46), tone=IRON)  # (12-08: re-landed, its knees clear of the cam and the coupling rod)
+        A.deco("forja_bellows_bracket", bx, round(by - 2.05, 2), z=-2.425, size=(2.84, 0.98, 4.46), tone=IRON)  # (12-08: re-landed, its knees clear of the cam and the coupling rod)
         A.deco("forja_cam_wheel", bx, round(by - 3.0, 2), z=-2.6, size=(2.2, 2.2, 2.0), tone=IRON)
         A.follow("forja_cam_wheel", (bx, round(by - 3.0, 2)), "", "turn", within=0.05, node="forja_cam_wheel", **CAM)
     cam1 = dict(CAM, hx=_SMALL[0][0], hy=round(_SMALL[0][1] - 3.0, 2))
@@ -725,7 +727,7 @@ def dress(A):
     # where the roof meets the flue, against the far wall (the kit's papel_tatters, 5 m).
     A.deco("papel_tatters", -259.6, 540.0, z=-3.5, rot=-7.1, size=(5.0, 1.0, 0.05), tone="accent")
     # The last grilled stair door behind the pier's head (2.8 tall) and over it the last iron pug.
-    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE - 0.01, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)  # (the same: it floated 0.19 m off the wall, the flue far wall's maker 11-30)
+    A.deco("forja_stair_door", -238.8, 535.6, z=round(WALL_FACE - 0.04, 3), scale=0.933, size=(2.0, 3.0, 0.4), tone=SOOT)  # (the same: it floated 0.19 m off the wall, the flue far wall's maker 11-30)
     pug(-238.8, 538.68, 1.1, WALL_FACE)
     skin("forja_pier_head", -242.4, -236.0, 535.0, 535.6)  # (12-01, 5a8cbb07: its back carried to -3.59 onto the pier's head coping; the stair door and the flue wall's foot stand on it)
 
@@ -780,7 +782,7 @@ def dress(A):
     skin("forja_pillar", -243.4, -240.0, 554.0, 572.5, tone="slick")  # (note 301: its top is one slope)
     # The pillar's root (11-30, a6 art pass, eeea2c6c): its foot hung 5 m over L7 on nothing; a buttress of the same
     # wet basalt carries it back into the far wall and down behind L7, behind the play space (nothing floats).
-    back("forja_pillar_root", -244.65, -239.15, 544.62, 569.00, -1.15, -4.45, tone=BASALT)
+    back("forja_pillar_root", -244.65, -239.15, 544.62, 569.00, -1.23, -4.53, tone=BASALT)  # (12-16: 8 cm back, clear of the pillar's foot and the baffle: the ink blinked)
     skin("forja_doorstep", -247.4, -243.4, 571.9, 572.5, tone=BASALT)
 
     # ============================================================ 6.9 La Luz (6 to 7)
@@ -789,7 +791,7 @@ def dress(A):
     # -236.5, 568 .. 575.6), worn smooth; the flint band slanting from the second step to the opening.
     # (Remade 11-30, the a6 art pass, af97090a: leaning basalt slabs and blocky worn chalk, no painted light: the
     # crack's lights and the daylight do it.)
-    back("forja_crack_back_wall", -250.5, -234.0, 568.0, 590.0, CRACK_FACE, -1.8, tone=CHALK)
+    back("forja_crack_back_wall", -250.5, -234.0, 568.0, 590.0, CRACK_FACE - 0.01, -1.81, tone=CHALK)
     # Eight knobs of the flint band sitting flush in the chalk, either side of the three you hold.
     # (12-01, 8a0d848c: off the old ruled line by uneven amounts, each sunk so only its slate face shows; seats checked
     # against the back wall in Top Dog Kit\sourceorja_flint_knob_seats.json)
@@ -798,7 +800,7 @@ def dress(A):
         A.deco("forja_flint_knob", x, y, z=z, size=(0.4, 0.4, 0.4), tone="bone")
     # The split in the roof over the chockstone, packed with chalk blocks waiting to fall (the roof's
     # skin is cut through over it).
-    back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE, -2.45, tone="back")
+    back("forja_roof_split", -240.1, -237.5, 582.5, 585.9, CRACK_FACE + 0.22, -2.23, tone="back")  # (12-16: 0.22 m nearer, in front of the back of a7's riscos_face_low, which showed through the split as a lit tan patch)
     # (12-02 solo test: the steps are rotten now and each goes on its own, so the one model is worn as two pieces, cut at
     # the joint -241.7, each named for its own step)
     skin("forja_crack_steps", -243.4, -240.0, 573.5, 575.5, tone=BASALT)
