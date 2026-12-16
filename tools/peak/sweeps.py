@@ -698,6 +698,8 @@ def sweep_float(aid, c, extra=None):
 # THE NEAR SWEEP (Parker 12-11, note 297: "this line here flickers like crazy still"). Deliberate pairs: two names (a model's
 # stem, a solid's kind or a card's tone), or (area, name, name) for one area only; each with its reason.
 NEAR_OK = {
+    ("a0", frozenset(("rail_straight", "dsc_bed_a"))),  # 12-16: the rail climbs out of the ballast at x -45, so some tie always crosses the bed
+    ("a3", frozenset(("gruta_agujas_back_wall", "gruta_pendulo_back_wall"))),  # 12-16: 0.03 m2 at (-372, 204); shifting the wall drew a plumb ink line at 3.7
 }
 NEAR_LO, NEAR_HI = 0.0001, 0.0295  # m: the depth between the two faces (closer is ZFIGHT's; parts set 3 cm apart on purpose pass)
 NEAR_CELL = 0.02    # m: the grid the faces are drawn on

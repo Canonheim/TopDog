@@ -5,14 +5,14 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | Biome | ZFIGHT | DEPTH | SKIN | STANDIN | CARD | FLOAT | SEAM |
 |---|---|---|---|---|---|---|---|
 | a0 La Estación | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| a1 La Mina Vieja | 0 | 19 | 19 | 0 | 1 | 0 | 0 |
+| a1 La Mina Vieja | 0 | 19 | 21 | 0 | 1 | 0 | 0 |
 | a2 Las Aguas Negras | 0 | 19 | 5 | 0 | 1 | 0 | 0 |
 | a3 La Gruta de Cristal | 0 | 0 | 27 | 0 | 0 | 0 | 1 |
 | a4 El Jardín de Hongos | 0 | 0 | 18 | 0 | 0 | 0 | 0 |
 | a5 El Templo del Primer Perro | 0 | 19 | 12 | 0 | 3 | 0 | 0 |
-| a6 La Chimenea | 0 | 0 | 9 | 0 | 2 | 0 | 0 |
-| a7 Los Riscos del Viento | 0 | 0 | 24 | 0 | 0 | 0 | 1 |
-| a8 El Teleférico | 0 | 14 | 16 | 0 | 0 | 0 | 1 |
+| a6 La Chimenea | 0 | 0 | 10 | 0 | 2 | 0 | 0 |
+| a7 Los Riscos del Viento | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
+| a8 El Teleférico | 0 | 14 | 19 | 0 | 0 | 0 | 0 |
 | a9 El Glaciar | 0 | 8 | 0 | 0 | 0 | 0 | 2 |
 | a10 La Cresta de la Tormenta | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | a11 La Cumbre | 0 | 0 | 0 | 9 | 10 | 0 | 0 |
@@ -54,7 +54,7 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a1 deco 357 | deco `cold_lantern` with deco `mine_upper_works_body` (a1 deco 69) | -285.2, 55.2 (z -2.0 .. -1.8) | 0.48 m apart in depth, overlapping on screen |
 | a1 deco 369 | deco `mina_iron_ladder_1_12` with deco `esclusa_crane` (a1 deco 389) | -295.4, 76.2 (z -0.3 .. 0.0) | 0.91 m apart in depth, overlapping on screen |
 
-### SKIN (19)
+### SKIN (21)
 
 | Where | Pieces | Position | Why |
 |---|---|---|---|
@@ -77,6 +77,8 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a1 deco 370 | deco `esclusa_lower_gate` | -244.9, 82.4 (z -2.2 .. 1.2) | drawn -245.9 .. -244.0 x 75.7 .. 89.0, its solid -245.0 .. -244.0 x 75.7 .. 89.0 (0.86 m off) |
 | a1 deco 367 | deco `esclusa_coping_l1` | -238.9, 82.1 (z -2.1 .. 1.3) | drawn -239.6 .. -238.2 x 81.3 .. 83.0, its solid -239.6 .. -238.2 x 82.5 .. 83.0 (1.15 m off) |
 | a1 deco 368 | deco `esclusa_coping_l2` | -228.8, 80.1 (z -2.1 .. 1.3) | drawn -229.6 .. -228.0 x 79.3 .. 81.0, its solid -229.6 .. -228.0 x 80.5 .. 81.0 (1.15 m off) |
+| a1 deco 391 | deco `mina_rock_over_roof` | -240.1, 57.5 (z -1.2 .. 1.1) | drawn -275.2 .. -205.0 x 42.0 .. 73.0, its solid -273.5 .. -205.0 x 42.0 .. 73.0 (1.70 m off) |
+| a1 deco 392 | deco `mina_rock_west` | -328.2, 16.2 (z -1.2 .. 1.2) | drawn -351.0 .. -305.4 x -53.0 .. 85.3, its solid -351.0 .. -307.0 x -53.0 .. 83.0 (2.30 m off) |
 
 ### CARD (1)
 
@@ -214,8 +216,8 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a5 deco 141 | deco `templo_axle_cheeks` with deco `templo_sun_stone` (a5 deco 140) | -318.0, 474.4 (z -2.5 .. -1.3) | 0.07 m apart in depth, overlapping on screen |
 | a5 deco 144 | deco `templo_column` with deco `templo_upper_back_wall` (a5 deco 95) | -331.0, 470.9 (z -2.5 .. -1.4) | 0.11 m apart in depth, overlapping on screen |
 | a5 deco 145 | deco `templo_column_b` with deco `templo_upper_back_wall` (a5 deco 95) | -324.2, 470.9 (z -2.5 .. -1.4) | 0.11 m apart in depth, overlapping on screen |
-| a5 deco 166 | deco `templo_chain_boss` with deco `templo_well_back` (a5 deco 163) | -303.0, 493.4 (z -0.7 .. 0.2) | 0.58 m apart in depth, overlapping on screen |
-| a5 deco 167 | deco `templo_chain_boss` with deco `templo_well_back` (a5 deco 163) | -297.1, 493.4 (z -0.7 .. 0.2) | 0.58 m apart in depth, overlapping on screen |
+| a5 deco 165 | deco `templo_chain_boss` with deco `templo_well_back` (a5 deco 162) | -303.0, 493.4 (z -0.7 .. 0.2) | 0.58 m apart in depth, overlapping on screen |
+| a5 deco 166 | deco `templo_chain_boss` with deco `templo_well_back` (a5 deco 162) | -297.1, 493.4 (z -0.7 .. 0.2) | 0.58 m apart in depth, overlapping on screen |
 
 ### SKIN (12)
 
@@ -231,8 +233,8 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a5 deco 82 | deco `templo_campeon_b` | -344.7, 416.5 (z -9.4 .. 0.4) | drawn -347.7 .. -341.7 x 395.6 .. 437.4, its solid -346.3 .. -341.7 x 434.9 .. 437.3 (39.28 m off) |
 | a5 deco 83 | deco `templo_campeon_c` | -331.0, 418.4 (z -9.4 .. 0.4) | drawn -335.1 .. -326.9 x 395.6 .. 441.1, its solid -333.8 .. -328.3 x 438.8 .. 441.1 (43.20 m off) |
 | a5 deco 99 | deco `templo_engranaje_riel` | -337.6, 452.2 (z -3.4 .. -1.3) | drawn -362.4 .. -312.8 x 451.4 .. 452.9, its solid -362.4 .. -312.8 x 452.2 .. 452.6 (0.80 m off) |
-| a5 deco 166 | deco `templo_chain_boss` | -303.0, 493.4 (z -0.7 .. 0.2) | drawn -303.6 .. -302.4 x 492.8 .. 494.0, its solid -303.6 .. -302.4 x 493.2 .. 494.0 (0.42 m off) |
-| a5 deco 167 | deco `templo_chain_boss` | -297.1, 493.4 (z -0.7 .. 0.2) | drawn -297.7 .. -296.4 x 492.8 .. 494.0, its solid -297.7 .. -296.4 x 493.2 .. 494.0 (0.42 m off) |
+| a5 deco 165 | deco `templo_chain_boss` | -303.0, 493.4 (z -0.7 .. 0.2) | drawn -303.6 .. -302.4 x 492.8 .. 494.0, its solid -303.6 .. -302.4 x 493.2 .. 494.0 (0.42 m off) |
+| a5 deco 166 | deco `templo_chain_boss` | -297.1, 493.4 (z -0.7 .. 0.2) | drawn -297.7 .. -296.4 x 492.8 .. 494.0, its solid -297.7 .. -296.4 x 493.2 .. 494.0 (0.42 m off) |
 
 ### CARD (3)
 
@@ -244,10 +246,11 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 
 ## a6 La Chimenea
 
-### SKIN (9)
+### SKIN (10)
 
 | Where | Pieces | Position | Why |
 |---|---|---|---|
+| a6 deco 19 | deco `forja_east_wall` | -234.2, 521.1 (z -1.2 .. 1.2) | drawn -236.0 .. -232.3 x 476.2 .. 566.0, its solid -236.0 .. -233.0 x 476.2 .. 566.0 (0.68 m off) |
 | a6 deco 20 | deco `forja_crack_east` | -233.7, 572.3 (z -1.2 .. 1.1) | drawn -237.2 .. -230.2 x 565.3 .. 579.4, its solid -237.2 .. -231.0 x 565.3 .. 579.4 (0.80 m off) |
 | a6 deco 74 | deco `forja_hopper_front` | -262.5, 501.1 (z -3.6 .. 1.2) | drawn -266.4 .. -258.6 x 498.8 .. 503.5, its solid -265.9 .. -258.6 x 500.6 .. 503.5 (1.85 m off) |
 | a6 deco 84 | deco `forja_bellows_deck` | -283.6, 518.9 (z -1.2 .. 1.2) | drawn -288.0 .. -279.2 x 518.3 .. 519.5, its solid -288.0 .. -279.2 x 518.9 .. 519.5 (0.65 m off) |
@@ -273,7 +276,7 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 |---|---|---|---|
 | a7 deco 156 | deco `riscos_shelf` | -219.6, 582.8 (z -5.0 .. 1.2) | drawn -235.8 .. -203.4 x 569.3 .. 596.2, its solid -232.9 .. -203.5 x 569.4 .. 578.2 (18.00 m off) |
 | a7 deco 157 | deco `riscos_face_low` | -247.2, 608.0 (z -3.2 .. 1.2) | drawn -265.9 .. -228.6 x 568.2 .. 647.9, its solid -265.9 .. -230.1 x 568.2 .. 647.9 (1.49 m off) |
-| a7 deco 158 | deco `riscos_face_high` | -262.5, 630.2 (z -3.4 .. 1.2) | drawn -292.4 .. -232.5 x 565.7 .. 694.6, its solid -266.7 .. -243.5 x 646.0 .. 688.0 (80.25 m off) |
+| a7 deco 158 | deco `riscos_face_high` | -262.5, 642.0 (z -3.4 .. 1.2) | drawn -292.4 .. -232.5 x 589.4 .. 694.6, its solid -266.7 .. -243.5 x 646.0 .. 688.0 (56.60 m off) |
 | a7 deco 159 | deco `riscos_stack_low` | -203.8, 583.3 (z -3.6 .. 1.2) | drawn -218.2 .. -189.3 x 539.8 .. 626.9, its solid -212.0 .. -204.0 x 577.4 .. 624.1 (37.65 m off) |
 | a7 deco 160 | deco `riscos_stack_mid` | -205.7, 639.0 (z -3.6 .. 1.2) | drawn -216.3 .. -195.0 x 623.9 .. 654.1, its solid -216.3 .. -203.8 x 626.2 .. 654.1 (8.82 m off) |
 | a7 deco 161 | deco `riscos_stack_top` | -206.3, 663.8 (z -3.6 .. 1.2) | drawn -217.4 .. -195.3 x 644.1 .. 683.6, its solid -212.3 .. -202.5 x 656.8 .. 677.2 (12.67 m off) |
@@ -296,12 +299,6 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a7 mover burro3 | mover `burro` | -223.3, 652.9 (z -0.3 .. 0.3) | model -0.9 .. 0.9 x -0.0 .. 1.5 against its shapes -1.1 .. 0.7 x 0.0 .. 1.2 (0.30 m off) |
 | a7 mover vulture3 | mover `vulture_flying` | -203.2, 656.2 (z -0.2 .. 0.4) | model -1.4 .. 1.4 x -0.5 .. 1.0 against its shapes -0.6 .. 0.6 x -0.5 .. 0.7 (0.89 m off) |
 
-### SEAM (1)
-
-| Where | Pieces | Position | Why |
-|---|---|---|---|
-| a7 deco 157 | deco `riscos_face_low` with deco `forja_crack_roof` (a6 deco 21) | -247.2, 608.0 (z -3.2 .. 1.2) | front faces both at z 1.16, overlapping 0.05 m2 |
-
 ## a8 El Teleférico
 
 ### DEPTH (14)
@@ -323,11 +320,14 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a8 deco 212 | deco `tele_cable` with deco `tele_lattice_bay` (a8 deco 204) | -197.1, 741.4 (z -2.1 .. -1.9) | 0.39 m apart in depth, overlapping on screen |
 | a8 deco 214 | deco `tele_cable` with deco `wind_sock` (a8 deco 142) | -199.2, 720.6 (z -2.1 .. -1.9) | 0.12 m apart in depth, overlapping on screen |
 
-### SKIN (16)
+### SKIN (19)
 
 | Where | Pieces | Position | Why |
 |---|---|---|---|
-| a8 deco 5 | deco `tele_face_a` | -257.7, 694.0 (z -1.2 .. 1.2) | drawn -264.3 .. -251.0 x 684.0 .. 704.0, its solid -264.3 .. -251.0 x 681.8 .. 704.0 (2.20 m off) |
+| a8 deco 5 | deco `tele_face_a` | -259.0, 695.1 (z -1.2 .. 1.1) | drawn -266.0 .. -252.1 x 686.0 .. 704.1, its solid -264.3 .. -251.0 x 681.8 .. 704.0 (4.15 m off) |
+| a8 deco 6 | deco `tele_face_b` | -264.4, 715.5 (z -1.2 .. 1.1) | drawn -272.1 .. -256.6 x 703.9 .. 727.1, its solid -271.3 .. -256.6 x 701.7 .. 727.0 (2.21 m off) |
+| a8 deco 7 | deco `tele_face_c` | -272.3, 740.2 (z -1.2 .. 1.1) | drawn -281.1 .. -263.4 x 726.3 .. 754.1, its solid -278.5 .. -263.6 x 724.8 .. 752.0 (2.62 m off) |
+| a8 deco 8 | deco `tele_face_d` | -280.1, 768.7 (z -1.1 .. 1.1) | drawn -289.0 .. -271.2 x 752.0 .. 785.4, its solid -289.0 .. -270.8 x 749.6 .. 785.4 (2.49 m off) |
 | a8 deco 11 | deco `tele_gangway` | -238.0, 688.9 (z -1.2 .. 1.2) | drawn -240.0 .. -236.0 x 688.0 .. 689.9, its solid -240.0 .. -236.7 x 688.0 .. 689.9 (0.70 m off) |
 | a8 deco 12 | deco `tele_roof_low` | -244.3, 692.9 (z -5.6 .. 1.2) | drawn -251.0 .. -237.6 x 691.5 .. 694.3, its solid -251.0 .. -237.6 x 692.5 .. 692.8 (1.55 m off) |
 | a8 deco 180 | deco `tele_fang_anchor` | -165.3, 726.2 (z -2.2 .. 1.3) | drawn -166.6 .. -164.0 x 724.2 .. 728.2, its solid -166.6 .. -164.0 x 725.0 .. 728.1 (0.80 m off) |
@@ -343,12 +343,6 @@ Written by `python tools/peak/sweeps.py` (the five sweeps of QUALITY_TO_9_PLAN p
 | a8 mover cw_b1 | mover `counterweight_hung_tele` | -200.3, 734.3 (z -2.1 .. 0.5) | model -0.8 .. 0.8 x -1.2 .. 0.9 against its shapes -0.8 .. 0.8 x -1.2 .. 0.5 (0.40 m off) |
 | a8 mover cw_a2 | mover `counterweight_hung_tele` | -197.1, 734.3 (z -2.1 .. 0.5) | model -0.8 .. 0.8 x -1.2 .. 0.9 against its shapes -0.8 .. 0.8 x -1.2 .. 0.5 (0.40 m off) |
 | a8 mover cw_b2 | mover `counterweight_hung_tele` | -200.3, 748.3 (z -2.1 .. 0.5) | model -0.8 .. 0.8 x -1.2 .. 0.9 against its shapes -0.8 .. 0.8 x -1.2 .. 0.5 (0.40 m off) |
-
-### SEAM (1)
-
-| Where | Pieces | Position | Why |
-|---|---|---|---|
-| a8 deco 9 | deco `tele_face_body_a` with deco `riscos_face_high` (a7 deco 158) | -275.2, 714.0 (z -3.0 .. -1.4) | front faces both at z -1.38, overlapping 0.92 m2 |
 
 ## a9 El Glaciar
 
