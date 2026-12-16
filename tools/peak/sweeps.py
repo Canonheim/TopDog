@@ -56,6 +56,7 @@ SKIN_TOL = 0.3      # m: a skin's edge further than this from its solid's is a m
 # triangle filed by its first vertex) names them falsely: a long, slightly tilted triangle of one spans the other's
 # height. The resolve must not part them: parting them IS the fault (each pair: why, and the maker's own check).
 PAIR_OK = {
+    frozenset(("jardin_terrace", "jardin_island_back")),  # 12-16, a4: the terrace's back edge feathers 15 mm under the body's top on purpose (one lawn); the resolve lifted the terrace 12 mm and the game inked a dashed line across 4.6
     # 11-30, note 212: the hood's seam skins lie 8 mm proud on the east wall's beds (Top Dog Kit
     # source/templo_hood_sweep.py); the resolve moved the hood 1.5 cm forward and the game inked that step full height.
     frozenset(("templo_hood", "templo_east_wall")),
