@@ -4,6 +4,12 @@ as the game draws it, run on every course build (peaklib.Area.save prints that a
 whole mountain by hand:
   python tools/peak/sweeps.py            -> docs/peak/quality/SWEEPS.md (every hit, by biome)
   python tools/peak/sweeps.py a2 a3      -> those areas only, printed
+  python tools/peak/sweeps.py near a5    -> sweep 8 alone, its rows printed (seconds an area; no area: all of them).
+                                            It reads an area's draft (Top Dog Viewer\\drafts) when that is the newer,
+                                            as the viewer does, and the kit's landed models; --game: the game's only.
+                                            `near a5 -320,470,-300,490`: the rows touching that box (x0,y0,x1,y1).
+                                            Rows marked BLINKS (a step under 12 mm) first: the ink line on them comes and
+                                            goes. Part the two faces by 10 cm, or end one before the other begins
 
 Every drawn piece is placed in the course's metres (x, y) and depth (z) as the game draws it:
   - a solid: its prism (z -1.2 .. 1.2; the slim-bar rule's -0.2 .. 0.2 and -0.3 .. 0.3; a ghost's
@@ -12,7 +18,7 @@ Every drawn piece is placed in the course's metres (x, y) and depth (z) as the g
     does (peak.gd _deco: a size more than a quarter off rescales it), mirrored if flipped;
   - a deco whose model has not landed: its stand-in card (none in front of the play space or 10 m back);
   - a card: a plane at its z.
-The seven sweeps:
+The eight sweeps:
   1. ZFIGHT   two pieces' flat faces in one plane, facing the same way (both at the camera, both up, or both down),
               overlapping: they flicker (notes 109, 119). Read from the meshes' own faces.
   2. DEPTH    a real thing near the climb (a model, z -2.6 .. 1.3, under 30 m2) that overlaps another piece
@@ -28,6 +34,9 @@ The seven sweeps:
               with nothing at its top, any other deco touching nothing (sweep_float's docstring; FLOAT_OK lists what
               floats on purpose).
   7. SEAM     ZFIGHT across the seam with the area before (the two files' pieces near each other: note 158).
+  8. NEAR     two pieces' drawn faces looking the same way, overlapping in the picture, 0.1 mm to 3 cm apart in depth,
+              one ending on the other where the camera sees it: the ink outline blinks on that step as the camera moves
+              (note 297). Not the same plane (ZFIGHT's). sweep_near's docstring; NEAR_OK lists the deliberate ones.
 A model's bounds stand for it in sweeps 2, 3 and 6: a hit there is a place to look, and the frame decides.
 """
 import json, math, os, struct, sys
@@ -65,13 +74,18 @@ FALLBACK = {"vulture_flying": "vulture", "tele_gondola_express": "gondola", "bel
             "tormenta_vane": "anemometer", "tormenta_kite": "kite", "tormenta_balloon": "weather_balloon",
             "tormenta_wind_sock": "wind_sock", "cumbre_bell": "summit_bell"}
 STRETCH = {"hanger_chain", "counterweight_chain", "forja_chain_heavy", "balloon_tether", "forja_drive_rod", "mina_hoist_cable"}
-_glb, _bounds, _faces = {}, {}, {}
+_glb, _bounds, _faces, _tris = {}, {}, {}, {}
+KIT = os.path.normpath(os.path.join(ROOT, "..", "Top Dog Kit", "models"))  # (the landed models, synced or not)
+DRAFTS = os.path.normpath(os.path.join(ROOT, "..", "Top Dog Viewer", "drafts"))
+# Where a model is read from, the newest first. A draft layout (PEAK_DRAFT, 12-16: the look first) may wear models that have
+# landed in the kit and are not synced into the game yet: without the kit's folder each would be swept as a stand-in.
+MODEL_DIRS = [MODELS] + ([KIT] if os.environ.get("PEAK_DRAFT") else [])
 
 
 def _path(name):
-    p = os.path.join(MODELS, name + ".glb")
-    if os.path.exists(p):
-        return p
+    found = [p for p in (os.path.join(f, name + ".glb") for f in MODEL_DIRS) if os.path.exists(p)]
+    if found:
+        return max(found, key=os.path.getmtime)
     alt = FALLBACK.get(name) or (name[:-5] if name.endswith("_jade") else None)
     return _path(alt) if alt else None
 
@@ -679,6 +693,353 @@ def sweep_float(aid, c, extra=None):
     return hits
 
 
+# THE NEAR SWEEP (Parker 12-11, note 297: "this line here flickers like crazy still"). Deliberate pairs: two names (a model's
+# stem, a solid's kind or a card's tone), or (area, name, name) for one area only; each with its reason.
+NEAR_OK = {
+}
+NEAR_LO, NEAR_HI = 0.0001, 0.0295  # m: the depth between the two faces (closer is ZFIGHT's; parts set 3 cm apart on purpose pass)
+NEAR_CELL = 0.02    # m: the grid the faces are drawn on
+NEAR_AREA = 0.02    # m2: overlapping at least this much in the picture
+NEAR_EDGE = 0.10    # m: and one ends on the other along at least this much (no end, no step: nothing to ink)
+NEAR_BLINK = 0.012  # m: a step under this is on the ink's own threshold (outline_edges.glsl: 0.18 to 0.54 of a pixel's width in
+#                     the world, 5 mm at the close frame, 11 at the zoom-out), so its line comes and goes: these are fixed first
+NEAR_SIDE = 0.97    # the two faces' normals: within about 14 degrees
+
+
+def model_tris(name):
+    """A model's triangles as the game draws them (the glb's own node places applied), (n, 3, 3), or None."""
+    if name in _tris:
+        return _tris[name]
+    import numpy as np
+    g, out = _read(name), []
+    if g:
+        j, b, bin0 = g
+
+        def acc(i):
+            a = j["accessors"][i]
+            bv = j["bufferViews"][a["bufferView"]]
+            t = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "<u1"}[a["componentType"]]
+            nc = {"SCALAR": 1, "VEC2": 2, "VEC3": 3}[a["type"]]
+            sz = np.dtype(t).itemsize * nc
+            stride = bv.get("byteStride") or sz
+            raw = np.frombuffer(b, np.uint8, count=stride * (a["count"] - 1) + sz, offset=bin0 + bv.get("byteOffset", 0) + a.get("byteOffset", 0))
+            rows = np.lib.stride_tricks.as_strided(raw, (a["count"], sz), (stride, 1))
+            return np.ascontiguousarray(rows).view(t).reshape(a["count"], nc)
+
+        def local(nd):
+            if "matrix" in nd:
+                return np.array(nd["matrix"], float).reshape(4, 4).T
+            M = np.eye(4)
+            x, y, z, w = nd.get("rotation", (0, 0, 0, 1))
+            M[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+            M[:3, :3] *= np.array(nd.get("scale", (1, 1, 1)), float)
+            M[:3, 3] = nd.get("translation", (0, 0, 0))
+            return M
+
+        def walk(i, M):
+            nd = j["nodes"][i]
+            M = M @ local(nd)
+            if "mesh" in nd:
+                for p in j["meshes"][nd["mesh"]]["primitives"]:
+                    V = acc(p["attributes"]["POSITION"]).astype(float) @ M[:3, :3].T + M[:3, 3]
+                    I = acc(p["indices"]).reshape(-1).astype(np.int64) if "indices" in p else np.arange(len(V))
+                    out.append(V[I[:len(I) // 3 * 3]].reshape(-1, 3, 3))
+            for k in nd.get("children", []):
+                walk(k, M)
+        for r in j["scenes"][j.get("scene", 0)]["nodes"]:
+            walk(r, np.eye(4))
+    _tris[name] = np.concatenate(out).astype(np.float32) if out else None
+    return _tris[name]
+
+
+def _near_tris(aid, c):
+    """[(piece, its triangles in the course's metres, its cuts)] for every still thing an area draws."""
+    import numpy as np
+    from shapely.geometry import Polygon
+    from shapely import constrained_delaunay_triangles as cdt
+    out = []
+
+    def flat(pts, z):
+        g = Polygon(pts).buffer(0)
+        t = [list(q.exterior.coords)[:3] for q in cdt(g).geoms] if g.area > 1e-4 else []
+        return np.array([[(x, y, z) for x, y in q] for q in t], np.float32) if t else None
+    for i, s in enumerate(c.get("solids", [])):
+        if s["kind"] == "void" or (s.get("skin") and model_bounds(s["skin"]) is not None):
+            continue
+        z0, z1 = solid_z(s)
+        T = flat(s["pts"], z1)
+        if T is not None:
+            xs, ys = [p[0] for p in s["pts"]], [p[1] for p in s["pts"]]
+            out.append((Piece("solid", s["kind"], min(xs), max(xs), min(ys), max(ys), z0, z1, "%s solid %d" % (aid, i)), T, None))
+    for i, cd in enumerate(c.get("cards", [])):
+        z = float(cd.get("z", -4.0))
+        T = flat(cd["pts"], z)
+        if T is not None:
+            xs, ys = [p[0] for p in cd["pts"]], [p[1] for p in cd["pts"]]
+            out.append((Piece("card", cd.get("tone", "?"), min(xs), max(xs), min(ys), max(ys), z, z, "%s card %d" % (aid, i), card=True), T, None))
+    for i, d in enumerate(c.get("decos", [])):
+        if d.get("follow") and d["follow"].get("how") not in (None, "wind"):
+            continue  # (it moves with its mover: no still step)
+        T = model_tris(d["model"])
+        b = model_bounds(d["model"])
+        if T is None or b is None:
+            continue  # (not landed: STANDIN's)
+        s, size, (lo, hi) = float(d.get("scale", 1.0)), d.get("size"), b
+        sy = s
+        if size and d["model"] in STRETCH:
+            sy = float(size[1]) / max(hi[1] - lo[1], 1e-4)
+        elif size and not d.get("skin"):
+            bx, by = hi[0] - lo[0], hi[1] - lo[1]
+            if bx > 0.05 and by > 0.05:
+                ratio = size[0] / bx if size[0] > size[1] * 2.0 else size[1] / by
+                if ratio > 1.3 or ratio < 0.75:
+                    s *= ratio
+                    sy = s
+        W = T * np.array((-s if d.get("flip") else s, sy, s), np.float32)
+        if d.get("flip"):
+            W = W[:, ::-1]  # (mirrored: the game keeps its fronts its fronts)
+        t = math.radians(float(d.get("turn", 0.0)))
+        if t:
+            W = np.stack((W[..., 0] * math.cos(t) + W[..., 2] * math.sin(t), W[..., 1], W[..., 2] * math.cos(t) - W[..., 0] * math.sin(t)), -1)
+        t = math.radians(float(d.get("rot", 0.0)))
+        if t:
+            W = np.stack((W[..., 0] * math.cos(t) - W[..., 1] * math.sin(t), W[..., 0] * math.sin(t) + W[..., 1] * math.cos(t), W[..., 2]), -1)
+        W = W + np.array((d["at"][0], d["at"][1], d["at"][2] if len(d["at"]) > 2 else -0.8), np.float64)
+        a, z = W.min((0, 1)), W.max((0, 1))
+        cuts = {k: d[k] for k in ("cut_west", "cut_east", "cut_below", "cut_notch") if k in d}
+        out.append((Piece("deco", d["model"], float(a[0]), float(z[0]), float(a[1]), float(z[1]), float(a[2]), float(z[2]), "%s deco %d" % (aid, i)), W, cuts))
+    return out
+
+
+def _near_draw(T, cuts, box, shear):
+    """A piece's front as the camera sees it, on the grid: (ix0, iy0, depth (-inf: none), normal x, normal y), or None.
+    shear: the look's slant (x and y moved by this much a metre of depth): straight on, and from the sides."""
+    import numpy as np
+    G = NEAR_CELL
+    X = (T[..., 0] - box[0] - shear[0] * T[..., 2]) / G
+    Y = (T[..., 1] - box[1] - shear[1] * T[..., 2]) / G
+    Z = T[..., 2]
+    area = (X[:, 1] - X[:, 0]) * (Y[:, 2] - Y[:, 0]) - (X[:, 2] - X[:, 0]) * (Y[:, 1] - Y[:, 0])
+    ix0, ix1 = np.ceil(X.min(1) - 0.5).astype(np.int64), np.floor(X.max(1) - 0.5).astype(np.int64)
+    iy0, iy1 = np.ceil(Y.min(1) - 0.5).astype(np.int64), np.floor(Y.max(1) - 0.5).astype(np.int64)
+    W, H = int(math.ceil((box[2] - box[0]) / G)), int(math.ceil((box[3] - box[1]) / G))
+    ix0, iy0, ix1, iy1 = np.maximum(ix0, 0), np.maximum(iy0, 0), np.minimum(ix1, W - 1), np.minimum(iy1, H - 1)
+    ok = (area > 1e-7) & (ix1 >= ix0) & (iy1 >= iy0)
+    if not ok.any():
+        return None
+    T, X, Y, Z, area, ix0, ix1, iy0, iy1 = (q[ok] for q in (T, X, Y, Z, area, ix0, ix1, iy0, iy1))
+    E1, E2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    N = np.cross(E1, E2)
+    N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
+    ox, oy = int(ix0.min()), int(iy0.min())
+    w, h = int(ix1.max()) - ox + 1, int(iy1.max()) - oy + 1
+    depth = np.full(w * h, -np.inf, np.float32)
+    who = np.zeros(w * h, np.int32)
+    # each triangle's rows, each row's run of cells between its edges (its corners run anticlockwise on the grid: an edge
+    # going up bounds it on the right, one going down on the left)
+    rows = iy1 - iy0 + 1
+    done = np.cumsum(rows)
+    for part in np.split(np.arange(len(rows)), np.searchsorted(done, np.arange(1000000, int(done[-1]), 1000000))):
+        if not len(part):
+            continue
+        tri = np.repeat(part, rows[part])
+        py = np.arange(len(tri)) - np.repeat(np.cumsum(rows[part]) - rows[part], rows[part]) + iy0[tri]
+        cy = py + 0.5
+        left, right = ix0[tri].astype(np.float64), ix1[tri].astype(np.float64)
+        for e in range(3):
+            f = (e + 1) % 3
+            dy = (Y[:, f] - Y[:, e])[tri]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                xe = X[tri, e] + (cy - Y[tri, e]) * (X[:, f] - X[:, e])[tri] / dy - 0.5
+            right = np.where(dy > 0, np.minimum(right, xe + 1e-5), right)
+            left = np.where(dy < 0, np.maximum(left, xe - 1e-5), left)
+        left, right = np.ceil(left).astype(np.int64), np.floor(right).astype(np.int64)
+        run = right - left + 1
+        ok = run > 0
+        tri, py, left, run = tri[ok], py[ok], left[ok], run[ok]
+        if not len(tri):
+            continue
+        # (depth along a row is a straight line: its value at the row's start, and its slope)
+        A = 1.0 / area[tri]
+        ax, ay = X[tri, 0], Y[tri, 0]
+        dz1, dz2 = Z[tri, 1] - Z[tri, 0], Z[tri, 2] - Z[tri, 0]
+        zx = ((Y[tri, 2] - ay) * dz1 - (Y[tri, 1] - ay) * dz2) * A
+        zy = ((X[tri, 1] - ax) * dz2 - (X[tri, 2] - ax) * dz1) * A
+        z_at = Z[tri, 0] + (left + 0.5 - ax) * zx + (py + 0.5 - ay) * zy
+        upto = np.cumsum(run)
+        for q in np.split(np.arange(len(run)), np.searchsorted(upto, np.arange(4000000, int(upto[-1]), 4000000))):
+            if not len(q):
+                continue
+            r = np.repeat(q, run[q])
+            along = np.arange(len(r)) - np.repeat(np.cumsum(run[q]) - run[q], run[q])
+            px, yy, z, who_ = left[r] + along, py[r], z_at[r] + along * zx[r], tri[r]
+            if cuts:
+                wx = box[0] + (px + 0.5) * G + shear[0] * z
+                wy = box[1] + (yy + 0.5) * G + shear[1] * z
+                keep = np.ones(len(z), bool)
+                if "cut_west" in cuts:
+                    keep &= wx >= float(cuts["cut_west"])
+                if "cut_east" in cuts:
+                    keep &= wx <= float(cuts["cut_east"])
+                if "cut_below" in cuts:
+                    keep &= wy >= float(cuts["cut_below"])
+                if "cut_notch" in cuts:
+                    keep &= ~((wx > float(cuts["cut_notch"][0])) & (wy < float(cuts["cut_notch"][1])))
+                px, yy, z, who_ = px[keep], yy[keep], z[keep], who_[keep]
+            at_px = (yy - oy) * w + (px - ox)
+            z = z.astype(np.float32)
+            np.maximum.at(depth, at_px, z)
+            top = z >= depth[at_px]
+            who[at_px[top]] = who_[top]
+    n = N[who]
+    return ox, oy, depth.reshape(h, w), n[:, 0].astype(np.float32).reshape(h, w), n[:, 1].astype(np.float32).reshape(h, w)
+
+
+def sweep_near(aid, c, others=(), shears=((0.0, 0.0),), all_rows=False):
+    """NEAR-FLUSH FACES (note 297). Every still piece's front is drawn on a 2 cm grid from its real faces (a skin's or a
+    deco's own mesh, a card's plane, a bare solid's face at its front), straight on, or along each of `shears`. A pair is a
+    hit when, where one of them is what the camera sees, both faces look the same way and lie NEAR_LO .. NEAR_HI apart over
+    NEAR_AREA, and the front one ENDS on the other along NEAR_EDGE: that end is the step the ink blinks on. (Two faces that
+    only cross have no step, and what a third piece hides is never seen: neither is a hit.) Only different pieces count:
+    a model's own cracks and skirts are its maker's. Movers and what moves with them are left out: they have no still step.
+    `others`: [(area, course)] either side, for the pairs across a seam (at least one of a pair is this area's)."""
+    import numpy as np
+    from concurrent.futures import ThreadPoolExecutor
+    G = NEAR_CELL
+    P = _near_tris(aid, c)
+    mine = len(P)
+    pad = 1.0
+    if not P:
+        return []
+    box = [min(p.x0 for p, _, _ in P) - pad, min(p.y0 for p, _, _ in P) - pad, max(p.x1 for p, _, _ in P) + pad, max(p.y1 for p, _, _ in P) + pad]
+    r = c["region"]
+    box = [max(box[0], r[0] - 25.0), max(box[1], r[1] - 25.0), min(box[2], r[2] + 25.0), min(box[3], r[3] + 25.0)]
+    for oid, oc in others:
+        P += [q for q in _near_tris(oid, oc) if q[0].x1 > box[0] and q[0].x0 < box[2] and q[0].y1 > box[1] and q[0].y0 < box[3]]
+    W, H = int(math.ceil((box[2] - box[0]) / G)), int(math.ceil((box[3] - box[1]) / G))
+    best = {}
+    for shear in shears:
+        front = np.full((H, W), -np.inf, np.float32)
+        with ThreadPoolExecutor(6) as pool:
+            D = list(pool.map(lambda q: _near_draw(q[1], q[2], box, shear), P))
+        for d in D:
+            if d is not None:
+                ox, oy, z = d[0], d[1], d[2]
+                v = front[oy:oy + z.shape[0], ox:ox + z.shape[1]]
+                np.maximum(v, z, out=v)
+        idx = sorted([i for i in range(len(P)) if D[i] is not None], key=lambda i: D[i][0])
+        for n, i in enumerate(idx):
+            ax, ay, az, anx, any_ = D[i]
+            ah, aw = az.shape
+            for k in idx[n + 1:]:
+                bx, by, bz, bnx, bny = D[k]
+                if bx >= ax + aw:
+                    break
+                bh, bw = bz.shape
+                if (i >= mine and k >= mine) or by >= ay + ah or ay >= by + bh:
+                    continue
+                pa, pb = P[i][0], P[k][0]
+                if pb.z0 > pa.z1 + NEAR_HI or pa.z0 > pb.z1 + NEAR_HI:
+                    continue
+                if pa.kind == "solid" and pb.kind == "solid":
+                    continue  # (two bare solids: the game draws them as one mesh at fixed steps)
+                x0, x1, y0, y1 = bx, min(ax + aw, bx + bw), max(ay, by), min(ay + ah, by + bh)
+                if (x1 - x0) * (y1 - y0) * G * G < NEAR_AREA:
+                    continue
+                sa = (slice(y0 - ay, y1 - ay), slice(x0 - ax, x1 - ax))
+                sb = (slice(y0 - by, y1 - by), slice(x0 - bx, x1 - bx))
+                za, zb = az[sa], bz[sb]
+                with np.errstate(invalid="ignore"):
+                    gap = np.abs(za - zb)
+                    m = (gap >= NEAR_LO) & (gap <= NEAR_HI)
+                    if m.sum() * G * G < NEAR_AREA:
+                        continue
+                    m &= np.maximum(za, zb) >= front[y0:y1, x0:x1] - 1e-4
+                if m.sum() * G * G < NEAR_AREA:
+                    continue
+                nax, nay, nbx, nby = anx[sa], any_[sa], bnx[sb], bny[sb]
+                dot = nax * nbx + nay * nby + np.sqrt(np.maximum(0, 1 - nax ** 2 - nay ** 2)) * np.sqrt(np.maximum(0, 1 - nbx ** 2 - nby ** 2))
+                m &= dot >= NEAR_SIDE
+                over = float(m.sum()) * G * G
+                if over < NEAR_AREA:
+                    continue
+                # where the front one ends on the other: its neighbour cell is not there (or far behind), the other's goes on
+                full = np.full((y1 - y0 + 2, x1 - x0 + 2), -np.inf, np.float32)
+                fa, fb = full.copy(), full
+                for f, z, oy_, ox_ in ((fa, az, ay, ax), (fb, bz, by, bx)):
+                    yy0, yy1, xx0, xx1 = max(y0 - 1, oy_), min(y1 + 1, oy_ + z.shape[0]), max(x0 - 1, ox_), min(x1 + 1, ox_ + z.shape[1])
+                    f[yy0 - y0 + 1:yy1 - y0 + 1, xx0 - x0 + 1:xx1 - x0 + 1] = z[yy0 - oy_:yy1 - oy_, xx0 - ox_:xx1 - ox_]
+                end = np.zeros_like(m)
+                with np.errstate(invalid="ignore"):
+                    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                        na = fa[1 + dy:1 + dy + m.shape[0], 1 + dx:1 + dx + m.shape[1]]
+                        nb = fb[1 + dy:1 + dy + m.shape[0], 1 + dx:1 + dx + m.shape[1]]
+                        end |= m & (za > zb) & (na < zb - 0.05) & (np.abs(nb - zb) < 0.05)
+                        end |= m & (zb > za) & (nb < za - 0.05) & (np.abs(na - za) < 0.05)
+                edge = float(end.sum()) * G
+                if edge < NEAR_EDGE and not all_rows:
+                    continue
+                yy, xx = np.nonzero(end if end.any() else m)
+                where = end if end.any() else m
+                g = gap[where]
+                # (a slanted look moves the picture: back to the course's x and y by the depth)
+                zz = np.maximum(za, zb)[where]
+                wx, wy = box[0] + (xx + x0 + 0.5) * G + shear[0] * zz, box[1] + (yy + y0 + 0.5) * G + shear[1] * zz
+                # (named where the step shows most: the middle of the longest run, not the mean of two far ends)
+                row = (edge, over, float(np.median(g)), float(wx.min()), float(wx.max()), float(wy.min()), float(wy.max()), float(np.median(zz)))
+                if (i, k) not in best or best[(i, k)][0] < edge:
+                    best[(i, k)] = row
+    hits = []
+    for (i, k), (edge, over, g, x0, x1, y0, y1, z) in sorted(best.items(), key=lambda q: (q[1][2] >= NEAR_BLINK, -q[1][0])):
+        a, b = P[i][0], P[k][0]
+        names = frozenset((a.name, b.name))
+        if not all_rows and (names in NEAR_OK or (aid, names) in NEAR_OK):
+            continue
+        a2 = Piece(a.kind, a.name, x0, x1, y0, y1, z, z, a.where)  # (the row's place is the step's, not the whole piece's)
+        hits.append((a2, b, "%s%.1f mm apart at x %.2f .. %.2f, y %.2f .. %.2f; a step %.1f m long, overlapping %.2f m2" % (
+            "BLINKS: " if g < NEAR_BLINK else "", g * 1000, x0, x1, y0, y1, edge, over)))
+    return hits
+
+
+NEAR_LOOKS = ((0.0, 0.0), (0.35, 0.0), (-0.35, 0.0), (0.0, 0.3), (0.0, -0.3))  # (straight on, and toward the picture's four sides)
+
+
+def newest(aid, game_only=False):
+    """An area's layout file: its draft when that is the newer (as the viewer reads it), else the game's."""
+    g, d = os.path.join(COURSE, aid + ".json"), os.path.join(DRAFTS, aid + ".json")
+    return d if not game_only and os.path.exists(d) and os.path.getmtime(d) >= os.path.getmtime(g) else g
+
+
+def near_main(args):
+    import time
+    game_only = "--game" in args
+    box = next((([float(v) for v in a.split(",")]) for a in args if a.count(",") == 3), None)
+    if not game_only and KIT not in MODEL_DIRS:
+        MODEL_DIRS.append(KIT)
+    order = AREAS + ["st"]
+    want = [a for a in args if a in order] or order
+    files = {a: newest(a, game_only) for a in order}
+    C = {a: json.load(open(files[a], encoding="utf-8")) for a in order}
+    total = 0
+    for aid in want:
+        t = time.time()
+        k = order.index(aid)
+        # (a seam's pair is the later area's, as SEAM's: the area before and the stage file are its others)
+        others = [(o, C[o]) for o in ([order[k - 1]] if 0 < k < len(AREAS) else []) + (["st"] if aid != "st" else [])]
+        hits = sweep_near(aid, C[aid], others, NEAR_LOOKS, all_rows="--all" in args)
+        if box:
+            hits = [h for h in hits if h[0].x1 >= box[0] and h[0].x0 <= box[2] and h[0].y1 >= box[1] and h[0].y0 <= box[3]]
+        total += len(hits)
+        print("%s: NEAR %d, %d of them on the ink's threshold  (%s, %.0f s)" % (aid, len(hits), sum(h[2].startswith("BLINKS") for h in hits), "draft" if files[aid].startswith(DRAFTS) else "the game's layout", time.time() - t))
+        for a, b, why in hits:
+            print("  %s (%s) with %s (%s): %s" % (a.label(), a.where, b.label(), b.where, why))
+        sys.stdout.flush()
+    if len(want) > 1:
+        print("NEAR %d in all" % total)
+
+
 def resolve(aid, c, grips, keep_decos=False):
     """THE BUILD'S OWN FIXES (peaklib.Area.save calls this): two pieces flickering in one plane are parted, the
     smaller deco moved 1.5 cm toward the camera (front faces), up (tops) or down (undersides: it sinks 1.2 cm into
@@ -815,6 +1176,9 @@ def write_report(res, path=REPORT, head=""):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["near"]:
+        near_main(sys.argv[2:])
+        sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     res = run(args or AREAS)
     for aid, r in res.items():
