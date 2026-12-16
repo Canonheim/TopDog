@@ -25,13 +25,13 @@ The ST thread owns `tools/peak/areas/st.py`, the `st_*` models and, since 12-16,
 | `st_garganta_scree` | st 74, note 301's "hershey bar" | r3 8.5 PASS; its back cut for a6's crack after, score stands |
 | `st_colmillo_low` | st 75 | r3 8.5 PASS |
 | `st_well_wall_west` | the well's west wall, 278..362 | r1 8.5 PASS |
-| `st_well_wall_east` | the well's east wall, 385..476 (a4's `jardin_well_wall_east` below) | r1 7.5; r2 in review |
+| `st_well_wall_east` | the well's east wall, 385..476 (a4's `jardin_well_wall_east` below) | r2 8.5 PASS; one stretch 16 cm forward after, off a6's `forja_body_rock` |
 | `st_well_back` | the well behind the fall, 168..390, for `gruta_well_back` and the inside-out `jardin_well_back` | r2 8.5 PASS; regreyed above 350, stands |
 | `st_shaft` | the falls' cap, throat and shaft, the rock round them, 488..780 | r2 8.5 PASS |
 | `st_rock_deep` | the rock between the rooms, placed 9 times | r4 8.5 PASS |
 | `st_tobogan_low` | El Tobogan, its back, the rock round it (not the garden's stretch, `tobogan_wall`) | r5 8.5 PASS |
 | `st_outer_slope` | the slope from La Boca to the trailhead | r2 8.5 PASS |
-| `st_frog_slide` | the frogs' slide and its catch wall | r4 8.5 PASS below y 925; look again when a11's rock lands |
+| `st_frog_slide` | the frogs' slide and its catch wall | r4 8.5 PASS below y 925. a11's rock has landed round its upper run since: seen by me (frogmouth_s6, frog940_s6), not reviewed |
 | `tele_face` | a8's `tele_face_a` .. `_d` and both bodies | r3 8.5 PASS; 8.1, 8.2, 8.11 stay at 8.5 |
 
 ## What changed in the layouts
@@ -47,7 +47,8 @@ The ST thread owns `tools/peak/areas/st.py`, the `st_*` models and, since 12-16,
 - `st_tobogan_low`: a hairline by the east wall, x -170.5, y 383..386; a black wedge west of the west wall at the mouth.
 - `st_outer_slope`: one brown block's level lip at about y 60.
 - `tele_face`: two pale flakes on a dark facet, seen only from the air.
-- NEAR sweep: no st piece was on the ink's threshold at the last run; `st_colmillo_low` crosses `riscos_spire`'s and
+- NEAR sweep: re-run it when a neighbour lands (two pairs reached the ink's threshold when a6's and a11's new rock came in, and were moved
+  apart); `st_colmillo_low` crosses `riscos_spire`'s and
   `tele_colmillo`'s faces at a shallow angle (15 to 19 mm apart along the crossing).
 
 ## To check in the game after the wiring
