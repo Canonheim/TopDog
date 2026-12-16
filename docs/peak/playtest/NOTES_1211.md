@@ -27,7 +27,10 @@ says. The numbers carry on from NOTES_1205.md (last: 291).
 2. Wire it in `a4.py`'s `spore_button` mover (`model="jardin_button_toadstool"`). The frog keeps the cream stool.
 3. Check: a4's sweeps (ZFIGHT 0, FLOAT 0), and a frame of the button up and pressed.
 
-**State:** NOTED, not started.
+**State:** DONE 12-16. `jardin_button_toadstool` (r3 8.5 PASS, first review): red cap, pale spots (Parker 12-15: "it can have
+the spots its fine, its small"), cream stem, on the stool's outline. The first piece made in Sculta. Wired in a4.py; the frog
+keeps the cream stool. Stood on in the game: it sinks and the wind starts. Lint 427/0; `--peak --peakrules --peakride` fails=0;
+a4's sweeps all 0.
 
 ## 293. The temple serpent's tail (5.8, 459 m): remove the lump
 
