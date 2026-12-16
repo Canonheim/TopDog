@@ -707,12 +707,12 @@ def dress(A):
     # it below): the back half of the round shaft, black wet rock with thin white runs of water and
     # no ledges, the darkest thing in the cave; far up it the one small pale dot of its mouth with a
     # faint grey shaft of light under it, gone before it reaches you.
-    A.deco("gruta_well_back", -300.0, FLOOR, z=-3.875, size=(12.0, 114.0, 5.25), tone="back3")
+    # (12-16: the shaft's back is st_well_back's now, the stage file's own new rock; gruta_well_back is out.)
     # Its west wall, the hall's east wall from the floor to the door (st.py's wet solid, x -310 .. -306, y 176 .. 264,
     # its skin named there): the cave's violet plates in shadow, a step darker than the rock behind the chimney's
     # nubs, slanted inked joints, a dim wet sheen in short vertical runs, nothing pale (the crystal cave's pass,
     # 11-25: drawn plain it was brown planks beside the chimney climb, w27).
-    skin("gruta_well_wall_west", -310.0, -306.0, FLOOR, 264.0, tone="back3")
+    skin("gruta_well_wall_west", -310.012, -306.012, FLOOR, 264.0, tone="back3")  # (12 mm west: its end and aguas_charco_roof's lay in one plane)
     # (The change pass, 11-29: the dot of the well's mouth, `gruta_well_dot` at z -6.4, is gone: with `gruta_well_back`
     # dropped it stood on nothing, behind st's near-black well card at z -5, where it could not be seen.)
     # East rim (the garden's side; the root that sticks out into the well, the three roots you
