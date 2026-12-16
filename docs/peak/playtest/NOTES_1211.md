@@ -232,6 +232,8 @@ bottoms of the five eastern vertebrae, 5 to 9.)
 4. **Check:** the 6.4 frames mid-turn, a6's sweeps, and 6.3/6.4 still play the same (nothing solid changes).
 
 **State:** NOTED, not started.
+**261's audit (12-16), DONE:** `SPINNERS_1216.md` (this folder). Two models turn something that should stand still, both a8's
+(`tele_top_wheel`'s cable, `tele_bull_wheel_frosted`'s snow); `forja_steam_wheel` has the same bolted struts as the cam wheels.
 
 ## 299. 6.4's dynamite rung (525 m): don't respawn into a climber
 
