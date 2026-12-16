@@ -75,12 +75,12 @@ A.patch((-296.72, 889.6), (-296.72, 892.1), "rock", t=0.36, skin="tormenta_filo"
 FILO = [(-296.85, 892.0)]
 for i, y in enumerate((893.2, 894.4, 895.6, 896.8, 898.0, 899.2, 900.4)):
     x = -295.55 if i % 2 == 0 else -296.85  # east, west, east ...
-    A.hold(x, y, r=0.24, skin="tormenta_quartz_knob")
+    A.hold(x, y, r=0.24, skin=a10_dress.KNOBS[a10_dress.knob_kind(x, y)])
     FILO.append((x, y))
 A.solid([(-297.6, 902.0), (-294.8, 902.0), (-294.8, 902.6), (-297.6, 902.6)], "rock", skin="tormenta_filo")  # its top: the rest, 2.8 m
 # (The small slick patches that stood on this area's rest ledges are gone, every one. Parker 11-12: "remove them all they feel like bugs".)
 FILO.append((-296.9, 901.55))
-A.hold(-296.9, 901.55, r=0.24, skin="tormenta_quartz_knob")
+A.hold(-296.9, 901.55, r=0.24, skin=a10_dress.KNOBS[a10_dress.knob_kind(-296.9, 901.55)])
 A.challenge("10.1", "El Filo", (-304.0, 886.0), 3, "X", moves=(
     [["fling", [-301.85, 888.8], [-296.72, 890.9], "F2"]]
     + [["reach", list(FILO[i]), list(FILO[i + 1])] for i in range(len(FILO) - 1)]
@@ -124,6 +124,8 @@ P = [913.5, 917.5, 921.5, 925.5]  # the wood: deck, east crossarm, west crossarm
 A.ledge(MX + 0.15, MX + 1.8, P[1], "wood", t=0.3, skin="tormenta_mast_timber")  # crossarm 1, east
 A.ledge(MX - 1.8, MX - 0.15, P[2], "wood", t=0.3, skin="tormenta_mast_timber")  # crossarm 2, west
 A.ledge(MX - 1.3, MX + 1.3, P[3], "wood", t=0.3, skin="tormenta_mast_timber")  # the nest, both sides
+for y in P[1:3]:  # (12-16: the mast went through these two crossarms as a hole 0.3 m square; it is timber there now)
+    A.box(MX, y - 0.15, 0.3, 0.3, "wood", skin="tormenta_mast_core")
 RAYO = []
 for i in range(3):
     A.box(MX, P[i] + 0.95, 0.6, 1.9, "wood", skin="tormenta_mast_timber")  # the sleeve
@@ -188,8 +190,8 @@ for (kid, cx, cy, a, rev), reel in zip((("papalote1", -291.9, 936.6, 2.5, False)
     km["string"] = [round(v, 3) for v in reel]  # (a10_dress 6e: its string, a dark thread from its back to its reel)
     A.rope(kid + "_cola", (pts[0][0], pts[0][1] - 0.72), 6.0, kind="banner", anchor=kid)
 A.patch((-287.52, 937.5), (-287.52, 940.5), "rock", t=0.36, skin="tormenta_torre")  # the needle's catch band
-A.hold(-287.65, 941.6, r=0.24, skin="tormenta_quartz_knob")
-A.hold(-287.65, 942.7, r=0.24, skin="tormenta_quartz_knob")
+A.hold(-287.65, 941.6, r=0.24, skin=a10_dress.KNOBS[a10_dress.knob_kind(-287.65, 941.6)])
+A.hold(-287.65, 942.7, r=0.24, skin=a10_dress.KNOBS[a10_dress.knob_kind(-287.65, 942.7)])
 A.ledge(-287.5, -285.0, 943.5, "rock", t=0.4, skin="tormenta_torre")  # the needle's top: the rest (2.5 m), in W8a's lane
 A.challenge("10.5", "El Papalote", (-289.5, 932.5), 5, "X", moves=[
     ["reach", [-287.52, 940.5], [-287.65, 941.6]], ["reach", [-287.65, 941.6], [-287.65, 942.7]],
@@ -240,7 +242,7 @@ A.cam((-328, 943.4, -318, 946.4), half_h=12.0, bias=(2.0, -3.0))
 # resumes, and the last stone is a reach from the balloon's ladder.
 NUBE = [(-326.72, 945.9), (-325.6, 947.0), (-324.6, 948.0), (-323.6, 949.0), (-323.9, 950.6), (-322.9, 951.6)]
 for x, y in NUBE[1:]:
-    A.hold(x, y, r=0.28, skin="tormenta_quartz_knob")
+    A.hold(x, y, r=0.28, skin=a10_dress.KNOBS[a10_dress.knob_kind(x, y)])
 A.challenge("10.7", "La Nube", (-326.2, 944.4), 4, "X",
             moves=[["reach", list(NUBE[i]), list(NUBE[i + 1])] for i in range(len(NUBE) - 1)]
             + [["reach", [-322.9, 951.6], [-321.5, 951.0]]])
@@ -309,7 +311,7 @@ A.solid([(-341, 884.6), (-312, 884.6), (-312, 886.0), (-341, 886.0)], "rock", sk
 
 A.statue(-311.25, 914.05, pose="sit", flip=True)  # one of them, in the lee of the hut, facing the mast
 # Light: cold on the rests, white on the mast, warm at the top. The cabin's amber is the porch's light.
-for x, y in ((-296.2, 904.6), (-309.0, 915.6), (-289.3, 934.6), (-286.2, 945.6), (-298.3, 946.2),
+for x, y in ((-296.2, 904.6), (-306.0, 916.2), (-289.3, 934.6), (-286.2, 945.6), (-298.3, 946.2),
              (-311.9, 946.6), (-330.4, 957.6)):
     A.light(x, y, color="#C6CFDC", rng=11.0, energy=0.55)  # (12-16: low and wide, no pool of light on the rock where no lamp is)
 for x, y, z, col, rng, en in a10_dress.CABIN_LIGHTS:
@@ -347,7 +349,7 @@ A.effect("snow", (-296.0, 876.0, -281.0, 883.5), density=0.35, vel=(3.0, 0.3), l
 # The strike leaves a wisp of smoke at the tip and on the burnt planks, and for its instant the one who sits there is lit white.
 A.jet((-310.0, 929.6), "smoke", per=6.0, on=1.4, ph=0.4, dir=(0.2, 1.0), scale=0.4, sound=None, z=0.1, every=0.3)
 A.jet((-310.6, 913.55), "smoke", per=6.0, on=1.0, ph=0.4, dir=(0.0, 1.0), scale=0.3, sound=None, z=0.7, every=0.3)
-A.light(-311.0, 914.9, color="#FFFFFF", rng=2.6, energy=2.2, z=1.0, pulse={"per": 6.0, "lo": 0.0, "hi": 1.0, "ph": 0.0, "on": 0.4})
+A.light(-311.5, 914.9, color="#FFFFFF", rng=1.5, energy=2.2, z=0.9, pulse={"per": 6.0, "lo": 0.0, "hi": 1.0, "ph": 0.0, "on": 0.4})
 # Rain thrown off each cup of the vane as it comes over the top (a cup stands 30 degrees short of it at every third of a turn).
 A.emit("veleta", "tooth", (-2.5, 4.33), burst="drops", scale=0.6, dir=(0.87, 0.5), pitch_deg=120.0, near=24.0)
 # The kites' paper rattles.
