@@ -133,8 +133,9 @@ A.ledge(-285.5, -282.5, 846.0, "snow", t=0.4, skin="glaciar_upper_body")  # R7: 
 # 7 m down. Missed: the race takes you over the lip, and the falls take you down the mountain (st.py's ride).
 POOL_FLOW, RACE_FLOW = 0.45, 1.2
 RACE_X = -307.0
-A.water((POOL_X[0], POOL_BED, POOL_X[1], POOL_S), POOL_S, flow=(POOL_FLOW, 0.0), look="river", back=-2.4)
-A.water((RACE_X, POOL_BED, POOL_X[1], POOL_S), POOL_S, flow=(RACE_FLOW, 0.0), look="river", back=-2.4)
+# (12-16: 0.9 under the bed's line, as the ragged bed dips that far: its low spots stood dry under the water's box)
+A.water((POOL_X[0], POOL_BED - 0.9, POOL_X[1], POOL_S), POOL_S, flow=(POOL_FLOW, 0.0), look="river", back=-2.4)
+A.water((RACE_X, POOL_BED - 0.9, POOL_X[1], POOL_S), POOL_S, flow=(RACE_FLOW, 0.0), look="river", back=-2.4)
 BLOCK = 1.6                             # the kit's ice_block (2 m, its origin the middle of its foot) at 0.8
 BLOCK_Y = round(POOL_S - 1.1, 2)        # a block's foot: 0.5 m of it over the water
 BLOCK_X0, BLOCK_X1 = -328.6, -301.6     # out of the cave .. over the falls

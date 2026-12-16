@@ -33,7 +33,8 @@ void fragment() {
 	float s = UV.y;
 	float across = UV.x;
 	// the time a drop took to get here: streaks drawn in it stretch as they fall
-	float tf = (sqrt(v0 * v0 + 2.0 * fall_g * s) - v0) / fall_g;
+	// (a trickle down a line runs at one speed, fall_g 0: the sum under it was 0 / 0 and drew solid black, 12-16)
+	float tf = fall_g > 0.001 ? (sqrt(v0 * v0 + 2.0 * fall_g * s) - v0) / fall_g : s / max(v0, 0.05);
 	float q = tf - TIME;
 	float cols = max(3.0, floor(width_m / 0.07));
 	float ci = floor(across * cols);

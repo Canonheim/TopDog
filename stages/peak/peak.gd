@@ -975,7 +975,7 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 		var size := Vector3(0.6, 0.6, 0.3)
 		if d.has("size"):
 			size = Vector3(float(d.size[0]), float(d.size[1]), float(d.size[2]))
-		if at.z > HALF:
+		if at.z > HALF and not model.ends_with("_veil"):  # (a black veil over a dark room is meant to cover it: note 276)
 			# NOTHING STANDS IN FRONT OF WHERE A CLIMBER CAN BE (Parker 11-12): a foreground piece
 			# (a snow fringe, a lip, a kerb) is made as a thin strip that misses the holds; its
 			# stand-in would be its whole box in front of the climb. Until it lands it is not drawn.

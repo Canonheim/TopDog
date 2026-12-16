@@ -4203,3 +4203,90 @@ func _w_bellows263(_a: Array) -> void:
 	await secs(0.5)
 	await shot("263_bellows_wide")
 	print("WATCH bellows263: frames pumped %d" % [pk.things.pumps - p0])
+
+
+## THE TOUR (12-16, one round of tests after the look pass): every challenge of the mountain (or of the areas named, or the
+## challenges named) in the real game: its own close view, then zoomed out, a picture of each, and the frame's time with
+## vsync off at both. tour[:a11[:5.4...]]
+func _w_tour(a: Array) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var pad := {"stick": Vector2.ZERO, "buttons": {}, "look": Vector2.ZERO}
+	Players.fake[1000] = pad
+	for ar: Dictionary in pk.areas:
+		for ch: Dictionary in ar.get("challenges", []):
+			var id := str(ch.id)
+			if not a.is_empty() and not (str(ar.get("id", "")) in a) and not (id in a):
+				continue
+			pk.warp(id)
+			_free_cam = false
+			pad.buttons["zoom"] = false
+			await secs(1.6)
+			var t: Array = []
+			for zoom in [false, true]:
+				pad.buttons["zoom"] = zoom
+				await secs(0.9)
+				var t0 := Time.get_ticks_usec()
+				var n := 0
+				var worst := 0.0
+				var last := t0
+				while Time.get_ticks_usec() - t0 < 700000:
+					await get_tree().process_frame
+					var now := Time.get_ticks_usec()
+					worst = maxf(worst, float(now - last) / 1000.0)
+					last = now
+					n += 1
+				t.append_array([float(last - t0) / 1000.0 / n, worst])
+				await shot("tour_%s_%s" % [id.replace(".", "_"), "zoom" if zoom else "close"])
+			print("TOUR %s close %.2f ms (worst %.1f) zoom %.2f ms (worst %.1f) tris %d draws %d at %s %s" % [id, t[0], t[1], t[2], t[3],
+				int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)),
+				int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), where(), holds()])
+	Players.fake.erase(1000)
+
+
+## Several pictures of one spot, a while apart: burst:NAME:STANDX:STANDY:LOOKX:LOOKY:HALF:N:EVERY_S[:DRIFT] (DRIFT m: the camera
+## slides that far east over the burst, slowly, as a follower's does: an edge on the ink's threshold flickers only then).
+func _w_burst(a: Array) -> void:
+	stand(Vector2(float(a[1]), float(a[2])))
+	look(Vector2(float(a[3]), float(a[4])), float(a[5]))
+	await secs(1.5)
+	stand(Vector2(float(a[1]), float(a[2])))
+	var n := int(a[6])
+	var drift := float(a[8]) if a.size() > 8 else 0.0
+	for i in n:
+		look(Vector2(float(a[3]) + drift * i / maxf(1.0, n - 1.0), float(a[4])), float(a[5]))
+		await secs(float(a[7]))
+		await shot("%s_%02d" % [a[0], i])
+
+
+## WHAT DRAWS THIS PIXEL: whatis:CHALLENGE:X:Y[:HALF] looks at a point of the course, reads the colour in the middle of the
+## picture, then hides every drawn thing whose box holds the point, one at a time, and prints the ones that change it.
+func _w_whatis(a: Array) -> void:
+	pk.warp(str(a[0]))
+	await secs(2.0)
+	var at := Vector2(float(a[1]), float(a[2]))
+	look(at, float(a[3]) if a.size() > 3 else 2.0)
+	await secs(1.0)
+	await shot("whatis")
+	var was := await _mid_pixel()
+	print("WATCH whatis %s: %s" % [at, was])
+	var g := Vector2(at.x + Peak.ORIGIN.x, at.y + Peak.ORIGIN.y)
+	for n: Node in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if not gi.is_visible_in_tree():
+			continue
+		var b: AABB = gi.global_transform * gi.get_aabb()
+		if g.x < b.position.x - 0.3 or g.x > b.end.x + 0.3 or g.y < b.position.y - 0.3 or g.y > b.end.y + 0.3 or b.size.x > 600.0:
+			continue
+		gi.visible = false
+		var now := await _mid_pixel()
+		gi.visible = true
+		var d := absf(now.r - was.r) + absf(now.g - was.g) + absf(now.b - was.b)
+		print("WATCH whatis %s %s z %.2f .. %.2f: %s%s" % ["CHANGES" if d > 0.02 else "  same ", str(pk.get_path_to(gi)).right(90), b.position.z, b.end.z, now, ""])
+
+
+func _mid_pixel() -> Color:
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	return img.get_pixel(img.get_width() / 2, img.get_height() / 2)

@@ -182,7 +182,7 @@ A.dark((-407.0, 940.0, -367.5, 964.0), level=0.9)                             # 
 A.ride((-408.0, 938.0, -366.0, 964.0))                                        # (the void is not a fall: it spits you out)
 A.card([(-407.0, 940.0), (-367.5, 940.0), (-367.5, 962.1), (-407.0, 962.1)], z=-4.3, tone="#07050A", edge=False)
 # THE BLACK VEIL (note 276): the room is black from outside while the door is shut; it blinks out as the door opens
-A.deco("cumbre_room_veil", -385.5, 961.0, z=1.15, size=(43.0, 21.4, 0.04), tone="#050307")   # (its foot at 961)
+A.deco("cumbre_room_veil", -385.5, 961.0, z=1.26, size=(43.0, 21.4, 0.04), tone="#050307")   # (its foot at 961; z 1.26 since 12-16: the station floor's held lip stood in front of it)
 A.decos[-1]["follow"] = {"mover": "puerta", "how": "veil", "r": 0.5}
 for lx in (-400.5, -389.5, -378.5, -368.5):  # the lamps under the roof
     A.light(lx, 979.5, color="#FFE9A8", rng=9.0, energy=1.3, z=0.6, flicker=True)
