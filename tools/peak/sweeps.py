@@ -990,13 +990,13 @@ def sweep_near(aid, c, others=(), shears=((0.0, 0.0),), all_rows=False, butts=No
     import numpy as np
     from concurrent.futures import ThreadPoolExecutor
     G = NEAR_CELL
-    P = _near_tris(aid, c)
+    r = c["region"]
+    P = [q for q in _near_tris(aid, c) if q[0].x1 > r[0] - 25.0 and q[0].x0 < r[2] + 25.0 and q[0].y1 > r[1] - 25.0 and q[0].y0 < r[3] + 25.0]
     mine = len(P)
     pad = 1.0
     if not P:
         return []
     box = [min(p.x0 for p, _, _ in P) - pad, min(p.y0 for p, _, _ in P) - pad, max(p.x1 for p, _, _ in P) + pad, max(p.y1 for p, _, _ in P) + pad]
-    r = c["region"]
     box = [max(box[0], r[0] - 25.0), max(box[1], r[1] - 25.0), min(box[2], r[2] + 25.0), min(box[3], r[3] + 25.0)]
     for oid, oc in others:
         P += [q for q in _near_tris(oid, oc) if q[0].x1 > box[0] and q[0].x0 < box[2] and q[0].y1 > box[1] and q[0].y0 < box[3]]
@@ -1096,6 +1096,36 @@ def newest(aid, game_only=False):
     return d if not game_only and os.path.exists(d) and os.path.getmtime(d) >= os.path.getmtime(g) else g
 
 
+NEAR_TILE = 60.0  # m: the most that is drawn at once (the stage file's region is the whole mountain: 30 to 60 GB in one go)
+
+
+def near_tiles(aid, c, others, box, all_rows, butts):
+    """sweep_near over `box` (or the whole region) in tiles of NEAR_TILE at most, each drawn with 25 m round it: a hit is the
+    tile's that holds its middle, so none is told twice."""
+    r = c["region"]
+    if box:
+        r = [max(r[0], box[0]), max(r[1], box[1]), min(r[2], box[2]), min(r[3], box[3])]
+        if r[2] <= r[0] or r[3] <= r[1]:
+            return []
+    nx, ny = (max(1, int(math.ceil((r[k + 2] - r[k]) / NEAR_TILE))) for k in (0, 1))
+    if nx * ny == 1 or (not box and aid != "st"):
+        return sweep_near(aid, dict(c, region=r), others, NEAR_LOOKS, all_rows=all_rows, butts=butts)
+    w, h = (r[2] - r[0]) / nx, (r[3] - r[1]) / ny
+    hits = []
+    for j in range(ny):
+        for i in range(nx):
+            t = [r[0] + i * w, r[1] + j * h, r[0] + (i + 1) * w, r[1] + (j + 1) * h]
+
+            def own(q):
+                x, y = (q[0].x0 + q[0].x1) / 2, (q[0].y0 + q[0].y1) / 2
+                return (t[0] <= x < t[2] or (i == 0 and x < t[0]) or (i == nx - 1 and x >= t[2])) and \
+                    (t[1] <= y < t[3] or (j == 0 and y < t[1]) or (j == ny - 1 and y >= t[3]))
+            b = []
+            hits += [q for q in sweep_near(aid, dict(c, region=t), others, NEAR_LOOKS, all_rows=all_rows, butts=b) if own(q)]
+            butts += [q for q in b if own(q)]
+    return hits
+
+
 def near_main(args):
     import time
     game_only = "--game" in args
@@ -1113,7 +1143,7 @@ def near_main(args):
         # (a seam's pair is the later area's, as SEAM's: the area before and the stage file are its others)
         others = [(o, C[o]) for o in ([order[k - 1]] if 0 < k < len(AREAS) else []) + (["st"] if aid != "st" else [])]
         butts = []
-        hits = sweep_near(aid, C[aid], others, NEAR_LOOKS, all_rows="--all" in args, butts=butts)
+        hits = near_tiles(aid, C[aid], others, box, "--all" in args, butts)
         if box:
             hits = [h for h in hits if h[0].x1 >= box[0] and h[0].x0 <= box[2] and h[0].y1 >= box[1] and h[0].y0 <= box[3]]
             butts = [h for h in butts if h[0].x1 >= box[0] and h[0].x0 <= box[2] and h[0].y1 >= box[1] and h[0].y0 <= box[3]]
