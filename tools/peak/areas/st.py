@@ -266,7 +266,7 @@ for _x, _y, _z, _k, _f in ((-296.0, 184.0, -6.15, 1.0, False),                  
                            (-308.4, 325.2, -6.2, 0.5, True), (-309.0, 289.5, -6.8, 0.5, True),   # west of the well: x -342.4 .. -308.4, its side in behind the temple's dock (west of that is the temple's lower hall, open down into its own dark)
                            (-400.0, 846.0, -6.2, 1.0, True), (-336.5, 845.0, -6.6, 1.0, True),   # round the frogs' slide, 769 to 925
                            (-403.0, 774.0, -7.0, 1.0, False), (-467.0, 774.0, -7.3, 1.0, False),
-                           (-409.0, 697.0, -7.7, 1.0, False)):                            # and under its lower run
+                           (-409.0, 702.0, -7.7, 1.0, False)):                            # and under its lower run
     A.deco("st_rock_deep", _x, _y, z=_z, scale=_k, size=(68.0 * _k, 80.0 * _k, 2.4 * _k), tone="back3", flip=_f, skin=True)
 
 # ---------------------------------------------------------------- the world's edges (unseen)
