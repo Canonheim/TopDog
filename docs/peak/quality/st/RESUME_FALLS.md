@@ -56,6 +56,14 @@ chain made shorter, its ring clear of the bulbs.)
 - Two `A.open_air`: 735..779.5 (the ice in cool light, not the cableway's amber) and 592..676 (the chalk keeps its daylight to the first brick). The forge's light takes over at 597 to 592.
 - 24 or so lights, snow, drips, dust, feathers, embers, four jets. All beside the fall.
 
+## Checks (on the draft and the landed models)
+
+- `cover_check.py st`: none of these pieces over the ride's air. The sweeps' ZFIGHT: none of them; FLOAT: a few rows on kit props (the axe, the
+  counterweight, the vulture, a tuft, the cheering frog) that do touch these walls: the sweep doesn't count a skin as a holder.
+- `sweeps.py near st` in six windows (always pass one of about 40 x 60 m, one at a time): one row on the ink's threshold, a 12 cm sliver
+  at x -297, y 583 to 585, behind the fall's film, never seen. The walls behind the fall lie 22 cm apart by turns, so that no two lap flush.
+  (These backs, and the lower forge's west wall 28 cm further back, were moved after the last review; looked at by me only.)
+
 ## What touches the neighbours
 
 - **Over a9's `glaciar_bed_mass`** (its dark rock stands at z 1.9 west and 1.45 east, down to y 762): blue ice in front of it, to z 2.5 (2.0 east), beside the air. Nothing of a9's changed.
