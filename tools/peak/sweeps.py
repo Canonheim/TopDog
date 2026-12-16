@@ -34,6 +34,7 @@ The eight sweeps:
               with nothing at its top, any other deco touching nothing (sweep_float's docstring; FLOAT_OK lists what
               floats on purpose).
   7. SEAM     ZFIGHT across the seam with the area before (the two files' pieces near each other: note 158).
+  BUTT (with `near`): two pieces that only meet end to end on one line, nothing close behind: _butts' docstring.
   8. NEAR     two pieces' drawn faces looking the same way, overlapping in the picture, 0.1 mm to 3 cm apart in depth,
               one ending on the other where the camera sees it: the ink outline blinks on that step as the camera moves
               (note 297). Not the same plane (ZFIGHT's). sweep_near's docstring; NEAR_OK lists the deliberate ones.
@@ -897,13 +898,90 @@ def _near_draw(T, cuts, box, shear):
     return ox, oy, depth.reshape(h, w), n[:, 0].astype(np.float32).reshape(h, w), n[:, 1].astype(np.float32).reshape(h, w)
 
 
-def sweep_near(aid, c, others=(), shears=((0.0, 0.0),), all_rows=False):
+BUTT_GAP, BUTT_LEN, BUTT_STEP, BUTT_BACK = 0.005, 1.0, 0.10, 0.5  # m
+
+
+def _butts(P, D, mine, box, cams):
+    """PIECES THAT ONLY BUTT (note 297's line, 12-16: the altar's niche ended exactly where the exit door's side began, with
+    the wall 2 m behind): two different pieces, each the front of the picture on its side, whose ends meet on one upright or
+    level line (a gap or a lap under BUTT_GAP) for BUTT_LEN or more, their faces within BUTT_STEP in depth, and nothing
+    behind the joint for BUTT_BACK: a crack thinner than a pixel opens and shuts along it as the camera moves. Lap one 5 cm
+    or more behind the other. (Ends are read from the pieces' bounds: a joint inside a ragged outline is not seen.)"""
+    import numpy as np
+    G = NEAR_CELL
+    hits = []
+
+    def line(i, axis, at, lo, hi):
+        """piece i's depth along the cells just inside `at` (a column's or a row's), from lo to hi (cells); -inf: not there"""
+        out = np.full(hi - lo, -np.inf, np.float32)
+        ox, oy, z = D[i][0], D[i][1], D[i][2]
+        k, o, n = (at - ox, oy, z.shape[0]) if axis == 0 else (at - oy, ox, z.shape[1])
+        a, b = max(lo, o), min(hi, o + n)
+        if 0 <= k < z.shape[1 - axis] and b > a:
+            out[a - lo:b - lo] = z[a - o:b - o, k] if axis == 0 else z[k, a - o:b - o]
+        return out
+    live = [i for i in range(len(P)) if D[i] is not None]
+    for axis in (0, 1):
+        end = [(P[i][0].x0, P[i][0].x1, P[i][0].y0, P[i][0].y1) if axis == 0 else (P[i][0].y0, P[i][0].y1, P[i][0].x0, P[i][0].x1) for i in live]
+        starts = sorted((e[0], n) for n, e in enumerate(end))
+        keys = [q[0] for q in starts]
+        import bisect
+        for n, e in enumerate(end):
+            for _, m in starts[bisect.bisect_left(keys, e[1] - BUTT_GAP):bisect.bisect_right(keys, e[1] + BUTT_GAP)]:
+                i, k = live[n], live[m]
+                pa, pb = P[i][0], P[k][0]
+                if i == k or (i >= mine and k >= mine) or pa.kind == pb.kind != "deco" or (pa.card and pb.card):
+                    continue
+                lo, hi = max(e[2], end[m][2]), min(e[3], end[m][3])
+                if hi - lo < BUTT_LEN:
+                    continue
+                o = box[1 - axis]
+                c0, c1 = int((lo - o) / G), int((hi - o) / G)
+                seam = (e[1] + end[m][0]) / 2
+                at = (seam - box[axis]) / G
+                # (two cells off the line either side: an end's bevel and the cell the line itself runs through are passed over)
+                ia, ib = int(math.floor(at - 1.5)), int(math.floor(at + 1.5))
+                za, zb = line(i, axis, ia, c0, c1), line(k, axis, ib, c0, c1)
+                with np.errstate(invalid="ignore"):
+                    za, zb = np.where(np.isfinite(za), za, -1e6), np.where(np.isfinite(zb), zb, -2e6)
+                    ok = np.abs(za - zb) < BUTT_STEP
+                    if ok.sum() * G < BUTT_LEN:
+                        continue
+                    top = np.minimum(za, zb)
+                    for j in live:
+                        q = P[j][0]
+                        if j in (i, k) or (q.x1 < seam - 0.05 or q.x0 > seam + 0.05 if axis == 0 else q.y1 < seam - 0.05 or q.y0 > seam + 0.05):
+                            continue
+                        over = np.maximum(line(j, axis, ia, c0, c1), line(j, axis, ib, c0, c1))
+                        ok &= ~(over > top - BUTT_BACK)  # (something in front of the joint, or close behind it)
+                        if ok.sum() * G < BUTT_LEN:
+                            break
+                if ok.sum() * G < BUTT_LEN:
+                    continue
+                # (the longest unbroken run of it, a chip of four cells forgiven: a lattice mast's legs meet its next bay's in
+                # many short touches, never a line)
+                runs = np.split(np.flatnonzero(ok), np.flatnonzero(np.diff(np.flatnonzero(ok)) > 5) + 1)
+                where = max(runs, key=len)
+                if (where[-1] - where[0] + 1) * G < BUTT_LEN:
+                    continue
+                u0, u1 = o + (c0 + where[0]) * G, o + (c0 + where[-1] + 1) * G
+                x0, x1, y0, y1 = (seam, seam, u0, u1) if axis == 0 else (u0, u1, seam, seam)
+                if not any(x1 > r["rect"][0] - 1.5 * r["half_h"] and x0 < r["rect"][2] + 1.5 * r["half_h"] and y1 > r["rect"][1] - r["half_h"] and y0 < r["rect"][3] + r["half_h"] for r in cams):
+                    continue
+                a2 = Piece(pa.kind, pa.name, x0, x1, y0, y1, float(top[where].mean()), float(top[where].mean()), pa.where)
+                hits.append((a2, pb, "they only butt, on the %s line %s %.2f, %.2f .. %.2f (%.1f m), a step of %.0f mm between their faces, nothing behind for %.1f m" % (
+                    "upright" if axis == 0 else "level", "xy"[axis], seam, u0, u1, u1 - u0, 1000 * float(np.median(np.abs(za - zb)[where])), BUTT_BACK)))
+    return sorted(hits, key=lambda h: -max(h[0].x1 - h[0].x0, h[0].y1 - h[0].y0))
+
+
+def sweep_near(aid, c, others=(), shears=((0.0, 0.0),), all_rows=False, butts=None):
     """NEAR-FLUSH FACES (note 297). Every still piece's front is drawn on a 2 cm grid from its real faces (a skin's or a
     deco's own mesh, a card's plane, a bare solid's face at its front), straight on, or along each of `shears`. A pair is a
     hit when, where one of them is what the camera sees, both faces look the same way and lie NEAR_LO .. NEAR_HI apart over
     NEAR_AREA, and the front one ENDS on the other along NEAR_EDGE: that end is the step the ink blinks on. (Two faces that
     only cross have no step, and what a third piece hides is never seen: neither is a hit.) Only different pieces count:
     a model's own cracks and skirts are its maker's. Movers and what moves with them are left out: they have no still step.
+    `butts`: a list that takes the pieces that only butt (_butts), found on the same drawing.
     `others`: [(area, course)] either side, for the pairs across a seam (at least one of a pair is this area's)."""
     import numpy as np
     from concurrent.futures import ThreadPoolExecutor
@@ -929,6 +1007,8 @@ def sweep_near(aid, c, others=(), shears=((0.0, 0.0),), all_rows=False):
                 ox, oy, z = d[0], d[1], d[2]
                 v = front[oy:oy + z.shape[0], ox:ox + z.shape[1]]
                 np.maximum(v, z, out=v)
+        if butts is not None and shear == (0.0, 0.0):
+            butts += _butts(P, D, mine, box, c.get("cams", []))
         idx = sorted([i for i in range(len(P)) if D[i] is not None], key=lambda i: D[i][0])
         for n, i in enumerate(idx):
             ax, ay, az, anx, any_ = D[i]
@@ -1028,13 +1108,17 @@ def near_main(args):
         k = order.index(aid)
         # (a seam's pair is the later area's, as SEAM's: the area before and the stage file are its others)
         others = [(o, C[o]) for o in ([order[k - 1]] if 0 < k < len(AREAS) else []) + (["st"] if aid != "st" else [])]
-        hits = sweep_near(aid, C[aid], others, NEAR_LOOKS, all_rows="--all" in args)
+        butts = []
+        hits = sweep_near(aid, C[aid], others, NEAR_LOOKS, all_rows="--all" in args, butts=butts)
         if box:
             hits = [h for h in hits if h[0].x1 >= box[0] and h[0].x0 <= box[2] and h[0].y1 >= box[1] and h[0].y0 <= box[3]]
+            butts = [h for h in butts if h[0].x1 >= box[0] and h[0].x0 <= box[2] and h[0].y1 >= box[1] and h[0].y0 <= box[3]]
         total += len(hits)
-        print("%s: NEAR %d, %d of them on the ink's threshold  (%s, %.0f s)" % (aid, len(hits), sum(h[2].startswith("BLINKS") for h in hits), "draft" if files[aid].startswith(DRAFTS) else "the game's layout", time.time() - t))
+        print("%s: NEAR %d, %d of them on the ink's threshold; BUTT %d  (%s, %.0f s)" % (aid, len(hits), sum(h[2].startswith("BLINKS") for h in hits), len(butts), "draft" if files[aid].startswith(DRAFTS) else "the game's layout", time.time() - t))
         for a, b, why in hits:
             print("  %s (%s) with %s (%s): %s" % (a.label(), a.where, b.label(), b.where, why))
+        for a, b, why in butts:
+            print("  BUTT %s (%s) with %s (%s): %s" % (a.label(), a.where, b.label(), b.where, why))
         sys.stdout.flush()
     if len(want) > 1:
         print("NEAR %d in all" % total)
