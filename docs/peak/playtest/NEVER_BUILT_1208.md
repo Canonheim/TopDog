@@ -293,7 +293,7 @@ Note 270's flags: R4's flag moved into the crosswind's box so it flies; 7.2's (R
 
 | Spot | Never built | Verdict (the area pass, 12-09) |
 |---|---|---|
-| area (8.0 to 8.10) | pennants and wind socks streaming east | **BUILT, the socks and streamers** (a3f694be): a steady `A.wind(..., look="flags")` over 8.0 to 8.10 (no lines, no push), so the three streamer poles (pylon 1's top, the fang's horn, pylon 3's head) fly the game's streamers east; the two socks follow it (`how="wind"`, mode `sock`, about their eyes: the Director's `pivot`, 2db7584a). **The pennant lines are FLAGGED:** `pennant_line` is one mesh, so it can only stream once a model has each pennant as its own node (a model owed). |
+| area (8.0 to 8.10) | pennants and wind socks streaming east | **BUILT, the socks and streamers** (a3f694be): a steady `A.wind(..., look="flags")` over 8.0 to 8.10 (no lines, no push), so the three streamer poles (pylon 1's top, the fang's horn, pylon 3's head) fly the game's streamers east; the two socks follow it (`how="wind"`, mode `sock`, about their eyes: the Director's `pivot`, 2db7584a). **The pennant lines: BUILT 12-16** (not tested): `pennant_line` is in parts (`pennant_cord`, `pennant_1` .. `_9`, the same geometry), and every a8 line follows the wind with mode "pennants" (a8_dress `pennants()`); the frozen line stays stiff. |
 | 8.0 | the frog blinking and turning its head to each car | **BUILT** (a3f694be): `frog_cheer_tele` re-landed in parts, wired with E10's `rig`: `frog_head` turns (amp 28) to the zip trolley (the one car that passes the fang house) within 30 m, and `frog_lids` blink every 4 s (default blink). |
 | 8.0 | the grating humming as a car turns under it | **BUILT** (a3f694be): a `gondola_hum_loop` riding each line 1 car (E7, `ride`), quiet (-17 dB, 18 m), heard loudest as it turns under pylon 1's grating. |
 | 8.1 | a car's long shadow sliding over the low roof | **FLAGGED** (the Director's call, 12-09): `tele_car_shadow` did not pass (r3 7: an opaque shadow reads as a mat over the roof's laps; only a Decal would pass), and line 1's cars never pass over the low roof anyway; only the express lines do. |
@@ -365,19 +365,27 @@ Never-built count: 15
 
 **Moving parts:** the planned followers are built (the dial's hand, the three kite reels, the balloon's cable). Two follow-ups from item 7 are not: the sock's own slack/lift and a cable that stretches to the ring. Nearly all of item 9 is never built; the wind bands, rain, mist and lights are built.
 
-| Spot | Never built |
-|---|---|
-| 9 to 10, 10.0 (porch and cabin) | the cabin's smoke streaming east from the cowl in a gust and standing straight between gusts; the kettle's steam; the frog's cup's steam; the lamp swinging a little in each gust; the frog's croak when you land |
-| 10.1 (El Alero) | rain falling off the brink in a thin broken line 2 m east of the porch's end, dry under the prow |
-| 9 to 10 / glacier | snow blowing off the glacier's top |
-| area | the rain leaning with each wind band, straight where two winds meet (marked "proposed"); the papers snapping and lifting 0.8 s before a gust (the engine does not move ropes in wind) |
-| 10.7 (La Nube) | rain running round each knob and leaving it dry; the far cloud flickering pale now and then |
-| 10.3 (strike) | a wisp of smoke from the tip after each strike; a wisp from the burnt star; the frozen climber's mask lit white |
-| 10.4 (vane) | rain thrown off each cup as it comes over the top |
-| 10.5 (kites) | the kites' paper rattling |
-| 10.5 to 10.6 (socks, item 7f) | the sock itself hanging slack between gusts and lifting before one (the model is static and now carries a second game-drawn streamer) |
-| 10.8 | the balloon's skin steaming in the sun; the drum's pawl clicking as the cable goes tight and slack (the engine's pawl click is the winch mover's, peak_things.gd:1700s; a10 has none) ; the cable stretching to the ring (item 7g: it only rides at half the bob, `ride` scale 0.5, so its top is 1 m off the ring at the top of the bob) |
-| 10.9 (above 953 m) | water running down the face in thin bright lines |
+| Spot | Never built | 12-16 (a10's look pass; none of it wired or tested) |
+|---|---|---|
+| 9 to 10, 10.0 (porch and cabin) | the cabin's smoke streaming east from the cowl in a gust and standing straight between gusts; the kettle's steam; the frog's cup's steam | **BUILT**: a thin steady thread, a smoke `jet` east on W1's gust clock, two small `steam` effects |
+| 10.0 | the lamp swinging a little in each gust | **BUILT**: `lantern_hang` follows the wind (`swing`, 9 degrees) |
+| 10.0 | the frog's croak when you land | **BUILT**: `A.sound("frog_croak", "enter")` over the cabin's floor |
+| 10.1 (El Alero) | rain falling off the brink in a thin broken line, dry under the prow | **BUILT**: a narrow rain at the brink; no rain box reaches under the prow now |
+| 9 to 10 / glacier | snow blowing off the glacier's top | **BUILT**: a `snow` effect blowing east |
+| area | the rain leaning with each wind band, straight where two winds meet | **BUILT**: one rain a band, and a metre of straight rain at each meeting |
+| area | the papers snapping and lifting 0.8 s before a gust | **BUILT**: `ropes=0.35` on W1 to W4 (the prayer lines only, not the kites' tails). It pushes held ropes: test 10.1 and 10.2 |
+| 10.7 (La Nube) | rain running round each knob and leaving it dry | **BUILT**, near enough: each lump drips from its underside |
+| 10.7 | the far cloud flickering pale now and then | **BUILT**: a pale light behind the horn, 0.2 s every 8.5 s (the painted cloud is gone; it lights the rock) |
+| 10.3 (strike) | a wisp of smoke from the tip after each strike; a wisp from the burnt star; the frozen climber's mask lit white | **BUILT**: two smoke `jet`s and a light pulsed on the strike's clock |
+| 10.4 (vane) | rain thrown off each cup as it comes over the top | **BUILT**: an emitter on `veleta`, every third of a turn |
+| 10.5 (kites) | the kites' paper rattling | **BUILT**: a flutter loop riding kites 1 and 3 |
+| 10.5 to 10.6 (socks, item 7f; note 302) | the sock itself hanging slack between gusts and lifting before one | **BUILT**: the sock re-made, and all eight follow the wind about their eyes |
+| 10.8 | the balloon's skin steaming in the sun | **BUILT**: a thin `steam` over the envelope |
+| 10.8 | the drum's pawl clicking as the cable goes tight and slack | **BUILT**: two sound-only jets at the bob's two ends |
+| 10.8 | the cable stretching to the ring (item 7g) | **BUILT**: `tormenta_balloon_cable`, made along its own y, follows with `reach` |
+| 10.9 (above 953 m) | water running down the face in thin bright lines | **BUILT**: three quiet ribbons on the headwall, west of the climb |
+
+Also from "Partly" below: the two bad rungs now shed rust flakes as a hand takes them (`take`).
 
 **Built:**
 - item 8 FOLLOWS (a10_dress.py:300-304, run at a10.py:360): the dial's hand spins with `veleta` (a10.py:168), each kite's reel rolls with `papalote1..3` (r 1.0), the cable rides the balloon `globo` at half its bob;
