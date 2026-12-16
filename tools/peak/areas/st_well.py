@@ -211,9 +211,7 @@ def dress(A):
     lit(-293.4, 86.4, TEAL, 2.0, 8.0)
     lit(-290.2, 63.2, "#FFB868", 1.8, 9.0, 3.4, flicker=True)    # a1's own lanterns, 62.9 and 71.6
     lit(-294.4, 71.6, "#FFB868", 1.3, 7.0, 3.0, flicker=True)
-    # THE RAMP TO THE LIFEBUOY is a1's bare slick solid, and drew as one blank board. Its look is here; for the solid to give way to it, a1 must name
-    # the skin (RESUME_WELL.md, "For the wiring").
-    put("chute_well_ramp", -292.85, 48.2)
+    # (the ramp to the lifebuoy is a1's own slick solid: a1.py wears it with chute_well_ramp)
     put("gruta_camp_lantern", -288.95, 56.6, -0.9, scale=1.8)
     lit(-290.2, 53.8, "#FFB868", 2.2, 12.0, 3.4, flicker=True)
 

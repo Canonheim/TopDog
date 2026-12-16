@@ -449,7 +449,8 @@ A.ledge(-230.012, -218.5, 57.4, "rock", t=0.5)  # the upper gallery's floor (1.2
 # slid west off its tip (x -237.8) into the fall, and so to the Sump.
 # (MINE_PASS C7b, 11-18: a plank roof, 0.15 thick, with an eave lip hanging 0.45 at its tip, in place of the 0.55 slab;
 # its top, the slide, exactly as it was. The awning's model, row 38, wears it.)
-A.solid([(-229.9, 68.2), (-237.8, 62.22), (-237.8, 61.77), (-237.62, 61.77), (-237.62, 62.206), (-229.9, 68.05)], "wet")
+A.solid([(-229.9, 68.2), (-237.8, 62.22), (-237.8, 61.77), (-237.62, 61.77), (-237.62, 62.206), (-229.9, 68.05)], "wet", skin="chute_well_ramp")
+A.deco("chute_well_ramp", -233.85, 65.2, z=0.0, size=(8.0, 8.0, 2.0), tone="slick", skin=True)  # (greased boards: the well's art, 12-16)
 A.challenge("1.9", "La Polea Grande", (-232.6, 52.45), 2, "B", moves=[
     ["reach", [-234.2, 52.45], [-234.2, 54.31]]])
 
