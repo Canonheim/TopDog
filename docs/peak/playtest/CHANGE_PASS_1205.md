@@ -78,7 +78,22 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
-- **RUNNING AGAIN, the night of 12-16 (Parker: "lets get started on the overnight run ... do everything on our to do list").**
+- **THE OVERNIGHT RUN IS DONE, 12-16 (every area 8.5 or more, notes 292-302 in, one wiring, one round of tests).** Not pushed, not built.
+  - **The wiring:** 461652a8, all thirteen layouts (each the same file as the reviewed draft) and 288 models. **The fixes:** 790e1b68.
+  - **The tests:** lint 429/0; `--peak --peakrules --peakrope --peakride` fails=0 (twice: after the wiring and after the fixes); sweeps `near` no
+    blinks; inside_out clean; cover_check nothing over a route. Probes PASS: gears, roller, serpent (no knock-out at any spot; its run hits the
+    900 s cap), hoist, boulders, summit, a4 eyes (7 of 7), lock, drip, torn (0 of 100). `peak_falls --everywhere` (new: a ball on
+    all 1,558 slick tops) against the old course: no new softlock. Real climbers rode the frogs' slide and the whole falls (994 m) and slid off the
+    summit's saddle (note 287).
+  - **Out of date, not faults:** `peak_a5_pegs_probe` (its pegs are gone, note 258), `cross` (Parker: fine as it is), `peak_engine_probe` e6, e12, e15
+    (the areas use pulses and rope wind now, only the pore turns), `things` crunch gears (asleep until the lever) and wrap, `calls` rakes (counts 9,
+    the balloon made it 10), `pipes` (the summit's have no jaw), `a4_ojos` 6 of 8 (its two 0.15 m misses, as before), `a5_falls` (a foot brushes a censer
+    now and then; the shaft is unchanged).
+  - **The game's frames:** `peak_watch --watch=tour` (new) shot all 119 challenges close and zoomed: 3.5 to 7.6 ms a frame everywhere, the summit included.
+    297's line holds still over a moving camera at x -306 and -309. Found and fixed there: a trickle at one speed drew black (0/0), the veil under the floor's lip.
+  - **Not tried by a climber:** 6.9's chockstone (1.2 s to the sill), the podium's new steps, the ring's upright ropes: for Parker's hands.
+  - **A touch left:** 9.10's falling snow slab (`glaciar_snow_slab`) is still the plain box it always was.
+- **Was: running again, the night of 12-16 (Parker: "lets get started on the overnight run ... do everything on our to do list").**
   Dan's 0.3.171 merged first (ed4705d6). Nine threads: a1+a2, a4, a5 (with notes 293-297), a6 (298, 300, 301), a7, a8, a9, the
   ENGINE (299, 302, the NEAR sweep, the spinner audit: DONE, untested) and ST (`st.py`); a10 and the summit started after it. Each writes
   a draft layout and its RESUME; the Director wires everything once and tests once at the end. No push, no build without Parker.
@@ -110,7 +125,7 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
     (`tools/sync_kit.py glaciar_serac_bare`; the working-tree copy was reverted 12-11 for the push). Then the summit, then the build.
   - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
     Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
-- **TO DO: Parker's notes 292-302 (12-11/14, build 0.3.170, `NOTES_1211.md`).** Parker: "add it to the to do list, we will
+- **TO DO: Parker's notes 292-302 (12-11/14, build 0.3.170, `NOTES_1211.md`): ALL DONE 12-16.** Parker: "add it to the to do list, we will
   do it when we have the tokens". Folded into each area's pass, so each area is opened once:
   - **First (Parker: "we gotta fix that soon"):** 297, the altar room's flickering line (5.11; note 259 back). Plus the
     sweeps' new NEAR check (faces under 3 cm apart), run on every area.

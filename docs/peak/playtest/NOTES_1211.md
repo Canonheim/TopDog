@@ -55,7 +55,7 @@ end, so it is the tail, not the neck):**
    reaches in 5.8's moves (up the tail, over its tip, onto vertebra 1) are each under 1.9 m, and nothing floats.
 3. Check: a5's sweeps, lint, `--peak --peakrules`, `tests/peak_a5_probe --part=serpent`, and 5.8's route check.
 
-**State:** BUILT 12-16, not wired, not tested. `templo_serpent_tail` re-made in Sculta without the lump (r3 8.5): an open curl of fourteen vertebrae, its tip lying on the ledge. `SERPENT_TAIL` is its new 36-point held outline, 0.91 m clear of vertebra 1; every reach in 5.8 is 1.62 m or less. To test: the climb up the thinner tail, and `tests/peak_a5_probe --part=serpent`.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). `templo_serpent_tail` re-made in Sculta without the lump (r3 8.5): an open curl of fourteen vertebrae, its tip lying on the ledge. `SERPENT_TAIL` is its new 36-point held outline, 0.91 m clear of vertebra 1; every reach in 5.8 is 1.62 m or less. To test: the climb up the thinner tail, and `tests/peak_a5_probe --part=serpent`.
 
 ## 294. The serpent's rattles (5.8, 461 m): remove them
 
@@ -83,7 +83,7 @@ end, so it is the tail, not the neck):**
    check. Then a frame of 5.8 at the close frame and the zoom-out.
 4. Mark call 256 settled in `CHANGE_PASS_1205.md`.
 
-**State:** BUILT 12-16, not wired, not tested. The three rattles, their skins and their `rattle` followers are out; the roof shows no sockets. Call 256 is settled with them.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). The three rattles, their skins and their `rattle` followers are out; the roof shows no sockets. Call 256 is settled with them.
 
 ## 295. The serpent's east end (5.8, 460 m): the brick out, slick bellies, the neck back in line
 
@@ -125,7 +125,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    frame and the zoom-out with the bellies showing.
 6. Note 294 (the rattles) lands in the same change, so the serpent's back is opened once.
 
-**State:** BUILT 12-16, not wired, not tested. The ram is out and vertebra 9 rises 3 m with the rest. Vertebrae 5 to 9 have a `wet` strip, their bottom 0.3 m, drawn by `serpent_segment_jade_belly`, `_b_belly` and `_c_belly` (8.5 each): dark, polished, damp. 1 to 4 hold all over. At its lowest, vertebra 9's top is level with the head's ledge (460.2): step across. The gap by the ledge is accepted (Parker); the old probe crush there is not a fault.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). The ram is out and vertebra 9 rises 3 m with the rest. Vertebrae 5 to 9 have a `wet` strip, their bottom 0.3 m, drawn by `serpent_segment_jade_belly`, `_b_belly` and `_c_belly` (8.5 each): dark, polished, damp. 1 to 4 hold all over. At its lowest, vertebra 9's top is level with the head's ledge (460.2): step across. The gap by the ledge is accepted (Parker); the old probe crush there is not a fault.
 
 ## 296. The frog's room (5.8's west end, 455 m): the rock covers it
 
@@ -150,7 +150,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    so the shrine, the shelves and the frog show whole. The rock keeps covering the void beyond the room.
 3. Check: a5's sweeps, and the frames again (close, zoom and the four looks), so nothing opens onto the void.
 
-**State:** BUILT 12-16, not wired, not tested. It was the front rock over the west wall's cut side (z 1.3). That rock is one model now (`templo_rock_lap`), narrow at the room: nothing of it east of x -369 from 453 to 460. The shrine, the shelves and the frog show whole at every look.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). It was the front rock over the west wall's cut side (z 1.3). That rock is one model now (`templo_rock_lap`), narrow at the room: nothing of it east of x -369 from 453 to 460. The shrine, the shelves and the frog show whole at every look.
 
 ## 297. The altar room's east edge (5.11, 480 m): the line still flickers (note 259 is back)
 
@@ -186,7 +186,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    (notes 27, 48 and 207 were this kind).
 4. **Check:** the burst again (no flickering pixels in the box), a5's sweeps, and the look-around frames at 5.10/5.11.
 
-**State:** BUILT 12-16, not wired, not tested. **Two causes, both fixed.** (1) The circled line is at x -306.0 (measured off his picture against the sill), not -309: the west edge of `templo_well_back` comes forward to z -1.250 there, 11 mm in front of `templo_exit_door_side` (-1.261), so a thread of the well's wall poked through the doorway's side. The side now stands at -1.10, 15 cm in front. (2) At x -309.0 that side only butted `templo_sacrifice_niche` (the engine thread's find); it laps it by 0.15 m now. The near-flush pairs round it (the exit's lintel with the roof, sill and peg wall; the altar with its niche) are 10 cm apart or more. `sweeps.py near a5`: no BLINKS, no BUTT left. To check in the game: a moving camera at 5.11.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). **Two causes, both fixed.** (1) The circled line is at x -306.0 (measured off his picture against the sill), not -309: the west edge of `templo_well_back` comes forward to z -1.250 there, 11 mm in front of `templo_exit_door_side` (-1.261), so a thread of the well's wall poked through the doorway's side. The side now stands at -1.10, 15 cm in front. (2) At x -309.0 that side only butted `templo_sacrifice_niche` (the engine thread's find); it laps it by 0.15 m now. The near-flush pairs round it (the exit's lintel with the roof, sill and peg wall; the altar with its niche) are 10 cm apart or more. `sweeps.py near a5`: no BLINKS, no BUTT left. To check in the game: a moving camera at 5.11.
 
 ## 298. 6.4's cam wheels (about 513 m): the bolted-on sticks are still there (note 261 not finished)
 
@@ -230,7 +230,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    Fix each the same way.
 4. **Check:** the 6.4 frames mid-turn, a6's sweeps, and 6.3/6.4 still play the same (nothing solid changes).
 
-**State:** BUILT 12-16, not wired, not tested. His sticks were the still bearing's two struts and their bolted feet. `forja_cam_wheel` (8.5) has one compact wall bearing now; `forja_steam_wheel` beside it had the same struts and got the same bearing (8.5); `forja_bellows_bracket`'s deep knees, which would have read as sticks next, are shallow corbels on wall plates (8.5). Step 3's audit of every spinner is `SPINNERS_1216.md`. To check in the game: 6.4 mid-turn.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). His sticks were the still bearing's two struts and their bolted feet. `forja_cam_wheel` (8.5) has one compact wall bearing now; `forja_steam_wheel` beside it had the same struts and got the same bearing (8.5); `forja_bellows_bracket`'s deep knees, which would have read as sticks next, are shallow corbels on wall plates (8.5). Step 3's audit of every spinner is `SPINNERS_1216.md`. To check in the game: 6.4 mid-turn.
 **261's audit (12-16), DONE:** `SPINNERS_1216.md` (this folder). Two models turn something that should stand still, both a8's
 (`tele_top_wheel`'s cable, `tele_bull_wheel_frosted`'s snow); `forja_steam_wheel` has the same bolted struts as the cam wheels.
 
@@ -264,7 +264,7 @@ bottoms of the five eastern vertebrae, 5 to 9.)
    - the same with a crumble rung;
    - the current batteries stay green.
 
-**State:** BUILT 12-16, not tested. `_spot_clear` in `peak_things.gd`: every `back_at` road (dynamite, crumbled, rotten and
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). `_spot_clear` in `peak_things.gd`: every `back_at` road (dynamite, crumbled, rotten and
 brittle holds, hanging rungs, the growing icicles) waits while any live climber's part is inside the outline grown by 0.4 m.
 A growing icicle stops growing while someone is under it. Test: `--peakrules` (six new lines, "note 299").
 
@@ -298,7 +298,7 @@ A growing icicle stops growing while someone is under it. Test: `--peakrules` (s
 4. **Check:** a6's sweeps, the 6.7 route (the window is still passed through in the gust, as now), and the 6.7 frames at the
    close frame and the zoom-out.
 
-**State:** BUILT 12-16, not wired, not tested. `forja_flap` (8.5) covers the whole window, its foot cut on the sill's slope 3 cm over it, hung from a pin in two lugs under the lintel (`forja_baffle`, 8.5) and shut against stops on the frame; pin (-241.25, 545.92), scale 1. The engine's part (f518a6f8): never past shut, the last 15 degrees slow, it yields to a climber. To test: a hand, a foot and a lying body on the sill as it closes.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). `forja_flap` (8.5) covers the whole window, its foot cut on the sill's slope 3 cm over it, hung from a pin in two lugs under the lintel (`forja_baffle`, 8.5) and shut against stops on the frame; pin (-241.25, 545.92), scale 1. The engine's part (f518a6f8): never past shut, the last 15 degrees slow, it yields to a climber. To test: a hand, a foot and a lying body on the sill as it closes.
 **Engine (12-16), BUILT, not tested:** the `flap` motion never passes shut, closes its last 15 degrees at 25 a second (`slow`), holds
 while a part of the climber is caught between it and something solid, and bangs when it meets its stop.
 
@@ -338,7 +338,7 @@ while a part of the climber is caught between it and something solid, and bangs 
 4. **Check:** a6's sweeps, 6.9's route check (the moves without step 3), a probe that drops a climber on the slope (they
    slide, never stick), and the 6.9 frames again (a6's 6.9 and 6.9z are still under 9 from the look-around pass).
 
-**State:** BUILT 12-16, not wired, not tested. Step 3 is out. Under steps 1 and 2 `forja_pillar` (8.5) is one slick slope of 49 degrees into the crack, the steps on rock stubs of the back wall. The chockstone (`forja_chockstone`, 8.5) climbs east to 577.9, so the sill's end is 1.7 m from its top (it was 2.45). The brown slab was the stage file's `st 74`: ST's part, done (`st_garganta_scree`, 8.5). To test: nobody can stay on the slope; chockstone to sill inside its 1.2 s, without step 3.
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). Step 3 is out. Under steps 1 and 2 `forja_pillar` (8.5) is one slick slope of 49 degrees into the crack, the steps on rock stubs of the back wall. The chockstone (`forja_chockstone`, 8.5) climbs east to 577.9, so the sill's end is 1.7 m from its top (it was 2.45). The brown slab was the stage file's `st 74`: ST's part, done (`st_garganta_scree`, 8.5). To test: nobody can stay on the slope; chockstone to sill inside its 1.2 s, without step 3.
 
 ## 302. The flags (12-14, no picture): one moving flag only, never a still one beside it
 
@@ -370,7 +370,7 @@ while a part of the climber is caught between it and something solid, and bangs 
 3. **No pole with two flags:** check in frames that each pole shows exactly one flag (the moving one), at a7, a8, a9 and a10.
 4. **Check:** lint, `--peak`, and frames of a7's and a9's flags, a10's socks in a gust and out of it.
 
-**State:** BUILT 12-16 (the engine's part), not tested. Every `streamer_pole` flies one moving flag, wind box or not, and its
+**State:** DONE 12-16, in the game (461652a8) and tested (790e1b68). Every `streamer_pole` flies one moving flag, wind box or not, and its
 modelled streamer is never drawn (`peak_zones.gd` `_streamers_in`/`_frame_streamers`, `peak.gd` `_deco`). Two old causes of
 double flags went too: a pole in two wind boxes flew two, and a pole dressed late kept its frozen one. A hanging sock stirs a
 little instead of holding still, and always droops down. a10's eight socks still need their follower (its layout).
