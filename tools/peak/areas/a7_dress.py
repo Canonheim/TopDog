@@ -204,7 +204,7 @@ FOR THE AREA FILE (tools/peak/areas/a7.py; the fix thread's). Line numbers are a
      pile shaking and a puff before each wave (7.6); steam from the pot, the brazier's thread of
      smoke up the crack and out on the top tread between two knobs (7.0, 7.7); a burro flicking an
      ear and stamping within 3 m, the kick's puff of dust and straw (7.7); feathers and chalk dust
-     carried west in the tail gust (7.8); a thin run of water and a drip from each band (7.9); the
+     carried west in the tail gust (7.8); a drip from each band (7.9); the
      scaffold's creaks (7.10); the sock and the pennants pointing east without a break, no wavy
      lines (7 to 8).
 """
@@ -588,9 +588,7 @@ def never_built(A):
     # 7.8 feathers and chalk dust carried west off the horn in the tail gust (2.5 on of 7 from 0)
     A.jet((-183.6, 655.6), "feather", per=7.0, on=0.5, ph=0.1, dir=(-1.0, 0.15), scale=1.0, sound=None, every=0.35)
     A.jet((-184.2, 654.4), "chalk", per=7.0, on=0.6, ph=0.0, dir=(-1.0, 0.1), scale=0.8, sound=None, tone="#FFFFFF", every=0.12)
-    # 7.9 a thin run of water down the chimney's east wall, and a drip from each band
-    A.effect("waterfall", (-206.2, 657.0, -205.9, 676.0), path=[(-206.05, 676.0), (-206.0, 671.2), (-206.08, 666.3),
-                                                            (-206.02, 657.2)], width=0.2, speed=1.2, through=True, mist=False, quiet=True)
+    # 7.9 Separate drips from each band
     for x0, x1, y in ((-206.12, -205.88, 665.75), (-206.12, -205.88, 668.2), (-206.12, -205.88, 670.7), (-208.32, -208.08, 666.8),
                       (-208.32, -208.08, 669.4)):
         A.effect("drips", (x0, y - 1.6, x1, y), tone="#CFE6F0")

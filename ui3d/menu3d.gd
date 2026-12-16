@@ -28,6 +28,8 @@ var item_spacing := STEP
 var header_tilt := 0.0
 var _header_home := Vector3.ZERO
 var _header_tween: Tween = null
+var _entrance: Tween
+var _restart_drop := false
 var column_x := MENU_COLUMN_X
 var top_y := MENU_TOP_Y
 var _open_t := 0.0
@@ -104,6 +106,9 @@ func refresh() -> void:
 		if it.node != null:
 			it.node.position = it.node.get_meta("home")
 	no_shadows_here()
+	# A network refresh can replace the moving nodes before they land.
+	if _restart_drop and visible:
+		_drop_buttons()
 
 
 func no_shadows_here() -> void:
@@ -119,6 +124,8 @@ func add_spacer() -> void:
 
 
 func clear_items() -> void:
+	_restart_drop = _dropping()
+	_cancel_drop()
 	for it in items:
 		if it.node != null:
 			it.node.queue_free()
@@ -229,21 +236,47 @@ func _layout() -> void:
 
 # ---------------------------------------------------------------- show / hide
 
+# All staggered buttons share one timeline. Its lifetime includes the last
+# bounce, even when the first belt is already sitting at its home position.
+func _dropping() -> bool:
+	return _entrance != null and _entrance.is_valid()
+
+
+func _cancel_drop() -> void:
+	if _dropping():
+		_entrance.kill()
+	_entrance = null
+
+
+func _drop_piece(piece: Node3D, home: Vector3, delay: float, duration: float) -> void:
+	if not _dropping():
+		_entrance = create_tween().set_parallel()
+	_entrance.tween_property(piece, "position", home, duration).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func open() -> void:
+	_cancel_drop()
 	visible = true
 	_set_pickable(true)
 	_open_t = 0.0
 	focus = _next_live(-1, 1)
+	_drop_buttons()
+	_drop_header()
+
+
+func _drop_buttons() -> void:
+	_restart_drop = false
 	var k := 0
 	for it in items:
 		if it.node == null:
 			continue
 		var home: Vector3 = it.node.get_meta("home")
 		it.node.position = home + Vector3(0, 3.5, 0)
-		var tw := create_tween()
-		tw.tween_interval(0.05 * k)
-		tw.tween_property(it.node, "position", home, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_drop_piece(it.node, home, 0.05 * k, 0.45)
 		k += 1
+
+
+func _drop_header() -> void:
 	if header != null:
 		# From its true home: read mid-drop (pause, resume, pause) it settled higher each time.
 		var hp := _header_home
@@ -261,6 +294,7 @@ func open() -> void:
 
 ## The title waiting on a press: the logo big, the press line, no belts.
 func open_attract() -> void:
+	_cancel_drop()
 	visible = true
 	attract = true
 	_set_pickable(false)
@@ -318,15 +352,15 @@ func leave_attract() -> void:
 		var home: Vector3 = n.get_meta("home")
 		n.visible = true
 		n.position = Vector3(home.x, maxf(top, home.y + 3.5), home.z)
-		var tw2 := create_tween()
-		tw2.tween_interval(0.12 + 0.045 * k)
-		tw2.tween_property(n, "position", home, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_drop_piece(n, home, 0.12 + 0.045 * k, 0.32)
 		k += 1
 	if cursor != null and _live(focus):
 		cursor.position = (items[focus].node.get_meta("home") as Vector3) + Vector3(-BELT_W * 0.5 - 0.55, 0, 0.1)
 
 
 func close() -> void:
+	_restart_drop = false
+	_cancel_drop()
 	visible = false
 	_set_pickable(false)
 	if attract:
@@ -353,7 +387,7 @@ func _set_pickable(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not is_visible_in_tree():
 		return
-	if attract or Time.get_ticks_msec() < _quiet_until:
+	if attract or _dropping() or Time.get_ticks_msec() < _quiet_until:
 		if not event is InputEventMouseMotion:
 			get_viewport().set_input_as_handled()
 		return
@@ -557,7 +591,7 @@ func _punch(i: int) -> void:
 
 
 func _pick(screen_pos: Vector2) -> int:
-	if cam == null:
+	if cam == null or _dropping():
 		return -1
 	var from := cam.project_ray_origin(screen_pos)
 	var to := from + cam.project_ray_normal(screen_pos) * 60.0

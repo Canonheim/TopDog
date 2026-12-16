@@ -418,8 +418,6 @@ func _fill_lobby() -> void:
 			_mode_card.visible = str(Net.settings.get("mode", "scramble")) == "delmar"
 		if leave_shown:
 			m.add_button("LEAVE", main._leave_lobby)
-		if not m.visible:
-			m.open()
 	m.refresh()
 	m.focus = clampi(keep, 0, m.items.size() - 1) if host else m.items.size() - 1
 	_place_boards("lobby")

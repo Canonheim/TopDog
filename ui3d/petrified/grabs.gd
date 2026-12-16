@@ -30,11 +30,12 @@ func on_grab(source: Climber, _limb: int, other: Object) -> void:
  if ref==null:return
  var effect: Node=ref.get_ref()
  if is_instance_valid(effect):
-  effect.on_grab(source.bodies[source.limbs[_limb].def.end].global_position)
+  var touch:Vector3=source.bodies[source.limbs[_limb].def.end].global_position
+  dispatch_grab(effect,other,touch)
   if multiplayer.has_multiplayer_peer() and source.owner_peer==multiplayer.get_unique_id():
-   remote_grab.rpc(source.climber_id,target.climber_id,_limb,str(other.get_meta("piece","")))
+   remote_grab.rpc(source.climber_id,target.climber_id,_limb,str(other.get_meta("piece","")),other.to_local(touch))
 @rpc("any_peer","call_remote","reliable")
-func remote_grab(source_id: int,target_id: int,limb: int,piece: String) -> void:
+func remote_grab(source_id: int,target_id: int,limb: int,piece: String,offset:=Vector3.ZERO) -> void:
  var sender:=multiplayer.get_remote_sender_id()
  if sender<=0 or limb<0 or limb>=4:return
  var source: Climber
@@ -49,7 +50,13 @@ func remote_grab(source_id: int,target_id: int,limb: int,piece: String) -> void:
  var ref: WeakRef=effects.get(target.get_instance_id())
  if ref==null:return
  var effect: Node=ref.get_ref()
- if is_instance_valid(effect):effect.on_grab(target.bodies[piece].global_position)
+ if not offset.is_finite() or offset.length_squared()>1.:return
+ if is_instance_valid(effect):dispatch_grab(effect,target.bodies[piece],target.bodies[piece].to_global(offset))
+
+func dispatch_grab(effect:Node,body:Node3D,touch:Vector3)->void:
+ if effect.has_method("on_piece_grab"):effect.on_piece_grab(body,touch)
+ else:effect.on_grab(touch)
+
 func unwatch(effect: Node) -> void:
  for key in effects.keys():
   var node=effects[key].get_ref()

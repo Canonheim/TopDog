@@ -99,10 +99,10 @@ func _release_joint(joint: RID) -> void:
 		PhysicsServer3D.free_rid(joint)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		for joint: RID in _owned_joints:
-			PhysicsServer3D.free_rid(joint)
+func release_joints() -> void:
+	for joint: RID in _owned_joints:
+		PhysicsServer3D.free_rid(joint)
+	_owned_joints.clear()
 
 
 func _init(p: Peak) -> void:
@@ -288,6 +288,20 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var m := {"id": str(def.id), "def": def, "area": str(a.id), "home": home, "nodes": nodes, "vis": vis, "mo": mo, "type": str(mo.type),
 		"offset": Vector2.ZERO, "angle": 0.0, "lo": lo, "hi": hi, "run": false, "dist": 0.0, "v": 0.0, "arrived": -1.0,
 		"board_t": 0.0, "tip_t": -1.0, "prog": 0.0, "prev": home, "speed": 0.0, "active": true}
+	if def.get("model") == "aguas_turbine":
+		var stand := Peak.kit("aguas_trestle")
+		stand.position = Vector3(home.x, home.y, -0.8)
+		root.add_child(stand)
+		m.mount = stand
+		m.beads = peak.zones.make_beads(root, 4)
+	if def.get("model") == "riscos_condor":
+		m.wings = []
+		for side in [-1.0, 1.0]:
+			var wing := Peak.kit("riscos_wing")
+			wing.position = Vector3(side * 0.22, 0.42, -0.05)
+			wing.rotation.y = PI if side < 0 else 0.0
+			vis.add_child(wing)
+			m.wings.append(wing)
 	if not teeth.is_empty():
 		m["teeth"] = teeth
 	if vis != null and str(def.get("model", "")) == "bellows_forja":
@@ -652,15 +666,14 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 				mi.mesh = bm
 				CelPass.paint(mi, col)
 			if def.has("ladder"):
-				# A HANGING HALF OF A ROPE BRIDGE (page 7.4): two side ropes 0.3 m apart as the camera
-				# sees them, a honey board across every piece but the missing ones (plain boards
-				# until riscos_bridge_half lands)
-				var lw := float(def.ladder.get("w", 0.3))
+				# Two continuous ropes remain even across the missing treads.
 				mi.visible = false
-				for sx in [-lw * 0.5, lw * 0.5]:
-					rb.add_child(LuchaKit.box(Vector3(0.06, seg_len + 0.02, 0.06), col, Vector3(sx, 0.0, 0.0)))
-				if not (def.ladder.get("missing", []) as Array).has(i):
-					rb.add_child(LuchaKit.box(Vector3(lw + 0.08, 0.07, 0.3), Color("#C89048"), Vector3(0.0, 0.0, 0.0)))
+				var missing := (def.ladder.get("missing", []) as Array).has(float(i))
+				var tread := Peak.kit("riscos_frayed" if missing else "riscos_tread")
+				# The severed decks hang edge-on, with the two cables running in depth.
+				tread.rotation.y = PI * 0.5 if def.id == "bridge_w" else -PI * 0.5
+				tread.scale = Vector3(1.55, (seg_len + 0.07) / 0.56, 1.0)
+				rb.add_child(tread)
 		rb.add_child(cs)
 		rb.add_child(plank_vis if plank_vis != null else mi)
 		if planks and bool(def.get("cords", false)):
@@ -3045,6 +3058,7 @@ func _tick_rope_tethers(dt: float) -> void:
 	if holds.is_empty():
 		return
 	var whole: Array = c.bodies.values()
+	var speed_before := c.velocity().length()
 	var highest: Array = holds[0]
 	for hold: Array in holds:
 		var end: RigidBody3D = hold[0]
@@ -3068,10 +3082,20 @@ func _tick_rope_tethers(dt: float) -> void:
 	var rise := c.velocity().dot(up)
 	var room := (highest[0] as RigidBody3D).global_position.y - com.y
 	var most := lerpf(ROPE_RISE_SLACK, ROPE_RISE, smoothstep(0.0, ROPE_RISE_ROOM, room))
+	if c.active_limb() < 0:
+		most = minf(most, 0.6)  # Absorb a passive catch without springing back up.
 	if rise > most:
 		var off := Vector3(up.x, up.y, 0.0) * (most - rise)
 		for b: RigidBody3D in whole:
 			b.linear_velocity += off
+	# A wrist moving away from the anchor can be travelling opposite the
+	# torso. Keep the tether's direction change, but trim any added speed.
+	# Allow 0.01 m/s per 120 Hz tick for the solver, scaled with the step.
+	var corrected := c.velocity()
+	var trim := corrected.limit_length(speed_before + 1.2 * dt) - corrected
+	if not trim.is_zero_approx():
+		for part: RigidBody3D in whole:
+			part.linear_velocity += Vector3(trim.x, trim.y, 0.0)
 
 
 ## Where a rope is hung from, now (its top; `far`: the other end of a line strung between two points).
@@ -3417,10 +3441,39 @@ func _speed_along(m: Dictionary, mo: Dictionary, d: float) -> float:
 	return lerpf(float(sp[mini(i - 1, sp.size() - 1)]), float(sp[mini(i, sp.size() - 1)]), f)
 
 
+# Twelve paddles share four reusable drops. Track the last paddle to clear the race,
+# then detach successive beads at its tangential speed and let gravity take over.
+func _wheel_drips(m: Dictionary) -> void:
+	const SURFACE := 98.2
+	const RADIUS := 2.085
+	var hub: Vector2 = m.home
+	var omega := float(m.mo.rpm) * TAU / 60.0
+	var exit_angle := asin((SURFACE - hub.y) / RADIUS)
+	var elapsed := fposmod(float(m.angle) - exit_angle, TAU / 12.0) / omega
+	for i: int in m.beads.size():
+		var bead: MeshInstance3D = m.beads[i]
+		var release := 0.29 + 0.20 * i
+		var t := maxf(elapsed - release, 0.0)
+		var offset := Vector2.from_angle(exit_angle + omega * minf(elapsed, release)) * RADIUS
+		var p := hub + offset + offset.orthogonal() * omega * t + Vector2(0, -4.9 * t * t)
+		p.y -= 0.04
+		bead.visible = elapsed > release - 0.16 and p.y > SURFACE
+		if bead.visible:
+			bead.position = Vector3(p.x, p.y, 0.34)
+			var r := 0.062 * smoothstep(release - 0.16, release, elapsed)
+			bead.set_instance_shader_parameter("lobe0", Vector4(0, 0, 0, r))
+			bead.set_instance_shader_parameter("shape0", Vector2(0.85, 1.2 + t))
+
+
 func _tick_mover(m: Dictionary, delta: float) -> void:
 	var mo: Dictionary = m.mo
 	var t := peak.clock
 	var jumped := false
+	if m.has("wings"):
+		var phase := t * 5.6 + float(m.mo.get("phase", 0.0))
+		var flap := 0.12 + 0.42 * sin(phase) + 0.075 * sin(2.0 * phase)
+		for wing: Node3D in m.wings:
+			wing.basis = Basis(Vector3.BACK, signf(wing.position.x) * flap) * Basis(Vector3.UP, PI if wing.position.x < 0.0 else 0.0)
 	if (m.def as Dictionary).has("toll"):
 		_tick_toll(m)
 	if bool((m.def as Dictionary).get("hide_in", false)) and m.vis != null:
@@ -3777,6 +3830,8 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 	m["prev_ang"] = m.angle
 	for node: AnimatableBody3D in m.nodes:
 		node.transform = Transform3D(Basis(Vector3.BACK, float(m.angle)), Vector3(pos.x, pos.y, float(m.get("zoff", 0.0))))
+	if m.has("beads"):
+		_wheel_drips(m)
 	if m.has("teeth"):
 		_tick_teeth(m, delta)
 	if bool((m.def as Dictionary).get("ko", false)):
@@ -5488,6 +5543,31 @@ func _collar_of(h: Dictionary) -> Vector2:
 	return mid
 
 
+const STAPLE_SHADER := preload("res://stages/peak/staple.gdshader")
+var _staple_materials := {}
+
+func _staple_fade(h: Dictionary, elapsed: float, duration: float) -> void:
+	if not h.has("staples"):
+		var meshes := (h.vis as Node).find_children("*", "MeshInstance3D", true, false)
+		if meshes.is_empty():
+			return  # The decoration may still be streaming.
+		for mesh: MeshInstance3D in meshes:
+			var source := mesh.get_active_material(0) as ShaderMaterial
+			if source == null:
+				continue
+			if not _staple_materials.has(source):
+				var material := source.duplicate() as ShaderMaterial
+				material.shader = STAPLE_SHADER
+				_staple_materials[source] = material
+			mesh.material_override = _staple_materials[source]
+		h.staples = meshes
+	var amount := smoothstep(0.0, 0.2, elapsed) * (1.0 - smoothstep(duration - 0.3, duration, elapsed))
+	if h.get("amount", -1.0) != amount:
+		h.amount = amount
+		for mesh: MeshInstance3D in h.staples:
+			mesh.set_instance_shader_parameter("wetness", amount)
+
+
 func _tick_holds(delta: float) -> void:
 	var t := peak.clock
 	var c := peak.player
@@ -5508,6 +5588,12 @@ func _tick_holds(delta: float) -> void:
 			var h: Dictionary = (o as Node).get_meta("peak_hold")
 			var def: Dictionary = h.def
 			var at := peak.local_of(c.limb_end(i))
+			if h.type == "kick":
+				# The model faces +X unless mirrored. Only the hind leg and hip react.
+				var rear := signf(float(def.v[0]))
+				var local_hand: Vector3 = o.to_local(c.bodies[l.def.end].global_position)
+				if rear * local_hand.x < 0.24:
+					continue
 			if def.has("take"):
 				_take_event(h, def.take, at, fresh)
 			match str(h.type):
@@ -5574,11 +5660,13 @@ func _tick_holds(delta: float) -> void:
 						peak.audio.play("sizzle", at, 2.0)
 				"kick":
 					if fresh:
-						var v := Peak.v2(def.v)
+						var launch := Peak.v2(def.v)
+						var v := Vector2(signf(launch.x), 1.0).normalized() * launch.length()
 						c.release_all()
 						for lm in c.limbs:
 							lm.regrip = 0.45
 						for b: RigidBody3D in c.bodies.values():
+							b.angular_velocity = Vector3.ZERO
 							b.linear_velocity = Vector3(v.x, v.y, 0)
 						peak.audio.play("kick_thwack", at, 2.0)
 						Sound.play_at("donkey", Vector3(c.limb_end(i).x, c.limb_end(i).y, 0), -2.0)
@@ -5670,7 +5758,11 @@ func _tick_holds(delta: float) -> void:
 			"wet":
 				var def: Dictionary = h.def
 				var on := float(def.get("on", 2.0))
-				var wet := fposmod(t + float(def.get("phase", 0.0)), on + float(def.get("off", 3.0))) < on
+				var elapsed := fposmod(t + float(def.get("phase", 0.0)), on + float(def.get("off", 3.0)))
+				var wet := elapsed < on
+				var staple: bool = h.area == "a1" and def.get("look") == "water"
+				if staple and bool(peak._area_active.get(h.area, true)):
+					_staple_fade(h, elapsed, on)
 				var showy: bool = def.has("look")  # (it drips, and says so)
 				var near_me: bool = showy and peak.player != null and peak.player_at().distance_to(_hold_at(h)) < 16.0
 				if wet != bool(h.wet):
@@ -5682,6 +5774,10 @@ func _tick_holds(delta: float) -> void:
 						body.remove_meta("no_weld")
 					peak.shine_for(str(h.area))
 					var cls := str(def.get("look", body.get_meta("slick_class", "mud")))
+					if staple:
+						if near_me and wet:
+							peak.audio.play("drip", _hold_at(h), -4.0)
+						continue
 					if (h.vis as Node).has_meta("fitted"):
 						PeakFit.set_wet(h.vis, cls if wet else "")
 					elif h.vis is GeometryInstance3D:

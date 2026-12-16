@@ -136,6 +136,8 @@ var support_extra: bool:
 var _shape_geo := {}  # piece -> [kind, data...] for height reads (local, m)
 var _grunt_wait := 2.0
 var _active_limb := -1
+var _rope_reach_time := 0.0
+var _rope_reach_limb := -1
 var _neutral_angles := {}
 var _buttons_down := [false, false, false, false]
 var _gravity_scale := -1.0
@@ -2132,6 +2134,33 @@ func _tick_joints(attached: bool, dt: float) -> void:
 		for jn in held_joints:
 			var j: Dictionary = joints[jn]
 			_neutral_angles[jn] = angle_of(j.b) - angle_of(j.a)
+	# Keep a single rope grip slightly open even before the lift begins.
+	# Blend in extra support when the free limb is steered upward.
+	var brace_joint := ""
+	var brace := 0.0
+	var extend_grip := 0.0
+	var upward_pull := 0.0
+	if attached and stuck_count() == 1:
+		for support: Dictionary in limbs:
+			if not support.pivot or support.grab_other == null:
+				continue
+			brace_joint = support.def.mid
+			brace = 0.25
+			if aim != null and limbs[_active_limb].grab_other == null:
+				var moving: Dictionary = limbs[_active_limb]
+				var steer: Vector2
+				if aim.has("dir"):
+					steer = aim.dir * aim.mag
+				else:
+					steer = ((aim.point - limb_root(_active_limb)) / (moving.l1 + moving.l2)).limit_length(1.0)
+				brace += 0.75 * smoothstep(0.2, 0.75, steer.y)
+				# Measure outward input before adding the automatic reach arc.
+				# A sideways pull opens the joint without adding vertical lift.
+				var anchor := pos2(bodies[support.def.end])
+				var away := (limb_end(_active_limb) - anchor).normalized()
+				upward_pull = smoothstep(0.35, 0.9, steer.y)
+				extend_grip = maxf(upward_pull, smoothstep(0.1, 0.85, steer.dot(away)))
+			break
 	var f_root := Feel.get_k("joint_friction") * weight * 0.5
 	var f_mid := Feel.get_k("bend_friction") * weight * 0.5
 	var f_held := Feel.get_k("held_friction") * weight * 0.5
@@ -2172,6 +2201,13 @@ func _tick_joints(attached: bool, dt: float) -> void:
 				# THE SOFT FOLD: deep in a fold the joint pushes back toward straight
 				# (and past 180, on through), capped so a strong swing still carries.
 				var bend := rad_to_deg(absf(rel))
+				if jn == brace_joint:
+					# Upward or outward steering opens the planted elbow/knee during the pull.
+					# Blend back to ordinary fold protection as soon as steering stops.
+					var support_depth := smoothstep(110.0, 145.0, bend) * brace
+					var opening := smoothstep(2.0, 30.0, bend) * extend_grip
+					want_w = -signf(rel) * maxf(4.0 * support_depth, 6.5 * opening)
+					torque = maxf(torque, f_fold * maxf(support_depth, 0.85 * opening))
 				if bend > FOLD_START_DEG:
 					var depth := smoothstep(FOLD_START_DEG, 180.0, bend)
 					want_w = -signf(rel) * 6.0
@@ -2200,6 +2236,7 @@ func _tick_joints(attached: bool, dt: float) -> void:
 	for l in limbs:
 		l.driving = l.held and attached
 	if not attached or aim == null:
+		_rope_reach_limb = -1
 		return
 	# The cap is in body-weights at FULL gravity, so turning gravity down (Feel
 	# gravity_scale) never weakens the hands (Parker 11-07: more force, less gravity).
@@ -2215,6 +2252,21 @@ func _tick_joints(attached: bool, dt: float) -> void:
 	# moves the body on the rope and never the body through the air.
 	var on_ropes := _all_ropes(loose)
 	var rope_lift := 1.0
+	if on_ropes and aim.has("dir") and aim.dir.y > 0.8 and aim.mag > 0.2 and absf(aim.dir.x) < 0.35:
+		# Lead a straight upward reach around the body, then follow the stick
+		# exactly. Keep the player's chosen strength and deliberate diagonals.
+		if _rope_reach_limb != _active_limb:
+			_rope_reach_limb = _active_limb
+			_rope_reach_time = 0.0
+		var arc := 0.4 * (1.0 - smoothstep(0.65, 1.1, _rope_reach_time))
+		arc *= 1.0 - smoothstep(0.05, 0.35, absf(aim.dir.x))
+		_rope_reach_time += dt
+		if arc > 0.0:
+			var side := -1.0 if _active_limb in [0, 2] else 1.0
+			var direction: Vector2 = aim.dir
+			aim = {"dir": (direction + Vector2(side * arc, 0)).normalized(), "mag": aim.mag}
+	else:
+		_rope_reach_limb = -1
 	if on_ropes:
 		cap = Feel.get_k("rope_pull") * weight
 		# A ROPE HOLDS YOU UP ONLY FROM ABOVE: an upward pull lifts the body (through the
@@ -2237,6 +2289,10 @@ func _tick_joints(attached: bool, dt: float) -> void:
 		if not l.held:
 			continue
 		var target := _aim_target(i, aim)
+		if on_ropes and loose.size() == 1 and stuck_count() == 1 and l.grab_other == null:
+			var steer: Vector2 = aim.dir * aim.mag if aim.has("dir") else ((target - limb_root(i)) / (l.l1 + l.l2)).limit_length(1.0)
+			if steer.y > 0.35:
+				_rope_curl(1.2 * weight * smoothstep(0.35, 0.9, steer.y), upward_pull)
 		_try_exertion(i, aim)
 		var end: RigidBody3D = bodies[l.def.end]
 		var p := pos2(end)
@@ -2308,6 +2364,47 @@ func _tick_joints(attached: bool, dt: float) -> void:
 				f = f.limit_length(total_mass * 9.8 * 0.5)  # (the scramble: it drags, it never lifts)
 		_drag_total += f.length() + swing_force.length()
 		end.apply_central_force(Vector3(f.x, f.y, 0.0))
+
+
+## Curl the far end of the torso toward a single rope grip. The grip takes
+## the opposite force. Ease off as the torso catches up or rises quickly.
+func _rope_curl(weight: float, upward_pull: float) -> void:
+	for gi in limbs.size():
+		var grip: Dictionary = limbs[gi]
+		if grip.grab_other == null:
+			continue
+		var mount: RigidBody3D = bodies[grip.def.end]
+		var core: RigidBody3D = bodies["pelvis" if gi < 2 else "chest"]
+		var gap := pos2(mount).y - pos2(core).y
+		var closing := core.linear_velocity.y - mount.linear_velocity.y
+		var lift := clampf((gap + 0.32 + 0.37 * upward_pull) * 4.0 - closing * 0.85, 0.0, 1.5 + 0.45 * upward_pull)
+		# A hand-to-leg reach needs the same leverage as a foot-to-hand reach.
+		# Keep lifting through horizontal while the torso is out to the side.
+		var leg_reach := gi < 2 and _active_limb >= 2
+		if (gi >= 2 or leg_reach) and upward_pull > 0.0:
+			var span := pos2(core) - pos2(mount)
+			var leverage := smoothstep(0.1, 0.55, absf(span.x) / body_scale)
+			leverage *= 1.0 - smoothstep(0.15, 0.55, gap / body_scale)
+			var target := 0.69 + 0.52 * body_scale
+			var sit_up := clampf((target + gap) * 4.0 - closing * 0.85, 0.0, 2.1)
+			lift = lerpf(lift, maxf(lift, sit_up), upward_pull * leverage)
+		lift *= 1.0 - smoothstep(0.7, 1.25, velocity().y)
+		# Let the supporting shoulder rise with the pelvis instead of
+		# leaving the straight arm pointing sideways below the grip.
+		if leg_reach and upward_pull > 0.0:
+			var shoulder: RigidBody3D = bodies["chest"]
+			var offset := pos2(mount) - limb_root(gi)
+			var speed := shoulder.linear_velocity.y - mount.linear_velocity.y
+			var drive := clampf((offset.y + 0.44 * body_scale) * 2.0 - 0.65 * speed, 0.0, 0.85)
+			drive *= smoothstep(0.05, 0.4, absf(offset.x) / body_scale)
+			drive *= 1.0 - smoothstep(0.7, 1.25, velocity().y)
+			var push := Vector3.UP * weight * drive * upward_pull
+			shoulder.apply_central_force(push)
+			mount.apply_central_force(-push)
+		var curl := Vector3.UP * weight * lift
+		core.apply_central_force(curl)
+		mount.apply_central_force(-curl)
+		return
 
 
 ## Use part of the active limb's budget to turn the whole body about its sole grip.

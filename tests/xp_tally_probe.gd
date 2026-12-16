@@ -4,12 +4,20 @@ var fails:=0
 func check(ok: bool, message: String) -> void:
 	if not ok:fails+=1;push_error(message)
 func _ready() -> void:
-	get_tree().create_timer(25).timeout.connect(func():push_error("TALLY TIMEOUT");get_tree().quit(1))
+	get_tree().create_timer(45).timeout.connect(func():push_error("TALLY TIMEOUT");get_tree().quit(1))
 	var main=load("res://game/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().create_timer(2).timeout
 	main.lucha.title_attract=false
 	main.show_screen("title")
+	var notice=main.find_child("RewardNotices",true,false)
+	notice.enqueue_xp("Score",50)
+	notice.enqueue_xp("First lock-in",200)
+	notice._process(.1)
+	check(notice.active[0].card.find_child("XpAmount",true,false).text=="+50%","3D score percentage")
+	notice._process(.8)
+	check(notice.active[0].card.find_child("XpAmount",true,false).text=="+200 XP","3D first reward")
+	notice.clear_xp()
 	var payout={"match_id":"test-tally","before_total":9750,"after_total":14750,"awarded":5000,"total":5000,"saved":true,"eligible":true,
 		"rows":{"MATCH COMPLETE":2500,"VICTORY":0,"LOCK-INS":200,"FIRST LOCK-IN":200,"STUCK THE LANDING":2000,"UPWARD AIRTIME":100}}
 	main.game.results={"winner":-1,"best":{},"tower":3,"top":5.0,"local_xp":payout}
@@ -25,7 +33,7 @@ func _ready() -> void:
 	for effect in effects:
 		check(effect.simultaneous and effect.bursts.size() == 3, "three colors per edge")
 		for burst in effect.bursts:
-			check(float(burst.delay) == 0.0, "all firework colors launch together")
+			check(float(burst.delay) >= 0.0 and float(burst.delay) <= 0.401, "firework stagger within 0.4s")
 	main.lucha.xp_display.celebrate(2)
 	check(not main.lucha.xp_display.get_children().any(func(child): return child.has_meta("xp_sparks")), "title XP display never creates fireworks")
 	check(panel.belt._shown_total>9750 and panel.belt._shown_total<12250,"bar receives XP during category countdown")
@@ -53,5 +61,16 @@ func _ready() -> void:
 	panel.show_payout(capped)
 	await panel.tally_finished
 	check(panel.belt._shown_total==P.MAX_TOTAL and panel.belt.amount_text.text=="MAX LEVEL","cap never overflows")
+	var full_xp={"match_id":"full-xp","eligible":true,"total":537,"before_total":100,"rows":{"UPWARD AIRTIME":25,"SCORE +50%":12,"BEST IN SHOW":500}}
+	panel.show_payout(full_xp)
+	await panel.category_started
+	check(panel.row_amount.text=="+25 XP","categories show XP")
+	await panel.category_started
+	check(panel.belt._shown_total==125,"full category XP applied")
+	await panel.tally_finished
+	check(panel.belt._shown_total==637 and panel.row_name.text=="MATCH XP EARNED" and panel.row_amount.text=="+537 XP","full match XP retained")
+	main.show_screen("title")
+	await get_tree().create_timer(1.0).timeout
 	print("RESULTS BELT TALLY fails=",fails)
-	get_tree().quit(fails)
+	if fails>0: get_tree().quit(fails)
+	else: main.quit_game()

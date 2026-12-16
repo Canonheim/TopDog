@@ -259,6 +259,7 @@ var built := false
 
 # the tally (saved)
 var time_s := 0.0
+var spawn_warming := false
 var falls := 0
 var best_m := 0.0
 var summits := 0
@@ -332,6 +333,13 @@ func _breathe() -> void:
 		_slice_t0 = Time.get_ticks_msec()
 
 
+# Free pins before the course's child bodies and physics world are torn down.
+# A retained RefCounted may otherwise finalize after PhysicsServer3D shuts down.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and things != null:
+		things.release_joints()
+
+
 func setup(p_game, sliced := false) -> void:
 	game = p_game
 	position = ORIGIN
@@ -380,10 +388,10 @@ func setup(p_game, sliced := false) -> void:
 	# NEAR THINGS FIRST (Parker 11-28: "Maybe load only the things around you first?"): four fifths of the build
 	# is placing the props, about 3,000 models. Built in slices, every area's rock, holds, movers and zones are
 	# made here, but only the areas around where the climb starts are dressed; the rest are dressed a few props a
-	# tick while you climb (_dress_some), the nearest first, long before you can reach them.
+	# frame while you climb (_dress_some), the nearest first, long before you can reach them.
 	var start := start_point()
 	for id in _undressed.keys():
-		if rect_has(_undressed[id][0].region, start, ACTIVE_PAD) or str(id) == "st":
+		if rect_has(_undressed[id][0].region, start, PREFETCH_PAD) or str(id) == "st":
 			await _dress_area(str(id))
 	_slicing = false
 
@@ -630,7 +638,8 @@ func _build_area(a: Dictionary, dress := true) -> void:
 var _skin_pieces: Array = []
 ## The areas whose props are not placed yet: area id -> [the area, its root, its skinned holds, the next prop].
 var _undressed := {}
-const DRESS_MS := 5  # a tick's worth of placing props behind the play
+const DRESS_US := 1000
+const PREFETCH_PAD := ACTIVE_PAD + 90.0
 
 
 ## Models are loaded through LuchaKit's retained scene cache as each area is dressed.
@@ -675,7 +684,7 @@ func _dress_step(id: String) -> void:
 	_undressed.erase(id)
 
 
-## Behind the play: a few props of the nearest undressed area each tick (an area in view first, all at once).
+## Stream only approaching areas, once per rendered frame. Physics catch-up must never multiply loading work.
 func _dress_some(p: Vector2) -> void:
 	if _undressed.is_empty():
 		return
@@ -687,10 +696,13 @@ func _dress_some(p: Vector2) -> void:
 		if d < best_d:
 			best_d = d
 			best = str(id)
-	var t0 := Time.get_ticks_msec()
-	var near := best_d <= ACTIVE_PAD  # (it is switched on, in view or about to be: finish it now)
-	while _undressed.has(best) and (near or Time.get_ticks_msec() - t0 < DRESS_MS):
+	if best_d > PREFETCH_PAD:
+		return
+	var deadline := Time.get_ticks_usec() + DRESS_US
+	while _undressed.has(best):
 		_dress_step(best)
+		if Time.get_ticks_usec() >= deadline:
+			break
 
 
 static func _centre(pts: PackedVector2Array) -> Vector2:
@@ -950,6 +962,11 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 	if model == "temple_banner" and d.has("size") and float(d.size[1]) > 8.0:
 		model = "temple_banner_long"
 	var n := kit(model)
+	if model == "aguas_flume_weir_lip" and n != null:
+		# Keep the stonework. The flume's continuous surface replaces the baked water.
+		var baked := n.find_child("weir_sheet", true, false) as Node3D
+		if baked != null:
+			baked.visible = false
 	var at := Vector3(float(d.at[0]), float(d.at[1]), float(d.at[2]))
 	if n == null and bool(d.get("skin", false)):
 		return null  # (a skin not landed yet: its solids are drawn instead)
@@ -1409,10 +1426,9 @@ func tick(delta: float) -> void:
 			(_roots[a.id] as Node3D).visible = on
 	things.tick(delta)
 	zones.tick(delta)
-	_dress_some(p)
 	if player == null:
 		return
-	if not finished:
+	if not finished and not spawn_warming:
 		time_s += delta
 	_tick_fall(delta, p)
 	_tick_softlock(delta)
@@ -1438,6 +1454,8 @@ var _spinners: Array = []  # [node, rad a second]: the decos' turning parts
 func frame(delta: float, cam: Camera3D) -> void:
 	if not active:
 		return
+	if player != null and not _undressed.is_empty():
+		_dress_some(player_at())
 	for row: Array in _spinners:
 		if is_instance_valid(row[0]):
 			(row[0] as Node3D).rotate_y(float(row[1]) * delta)

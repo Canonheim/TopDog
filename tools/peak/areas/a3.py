@@ -422,7 +422,7 @@ rest(-350.8, -340.8, 231.8, h=1.6, skin="gruta_rest_r7")  # R7
 A.solid([(-349.15, 231.8), (-348.85, 231.8), (-348.8, 232.45), (-348.55, 232.7), (-348.7, 233.0), (-349.3, 233.0),
          (-349.45, 232.6), (-349.2, 232.4)], "crystal", skin="gruta_bonsai")
 A.box(-349.0, 242.9, 0.6, 12.2, "glass", skin="gruta_roof_fin")   # and a glass fin from the roof above it
-A.challenge("3.7", "Péndulo de Cuarzo", (-371.0, 231.8), 3, "A", moves=[
+A.challenge("3.7", "PÃ©ndulo de Cuarzo", (-371.0, 231.8), 3, "A", moves=[
     ["reach", [-369.6, 231.8], [-368.4, 232.5]],
     ["reach", [-351.5, 232.5], [-350.3, 231.8]]])
 A.cam((-372, 226, -349.5, 246), 12.5, bias=(0.0, -6.0))
@@ -722,10 +722,6 @@ A.drips((-425.2, 182.1), (-425.2, 176.05), speed=2.5, gap=20.0, phase=1.3)
 for i, (x, L) in enumerate(CH):
     ay = roof_w(x)
     A.drips((x, round(ay - 0.45, 3)), (x, round(ay - L + 0.55, 3)), speed=1.5, gap=15.0, phase=3.3 * i)
-# 3.4: the run of water down the nest's west side, behind the geode's rim: a thin sheet in the ring between the rind
-# (r 3.05) and the nest's lip (r 3.5), just in front of the bowl (its face -3.1 .. -3.4 there), into the gap behind the
-# geode (its drip off the bottom lip is above). `quiet`: a trickle, not a fall: no waterfall roar (the engine, 12-09).
-A.effect("waterfall", (-423.85, 209.0, -423.55, 211.4), x=-423.7, width=0.2, z=-3.0, through=True, mist=False, quiet=True)
 # 3.6: THE PRISM'S RAINBOW (Parker 12-05, PLAYTEST_NOTES line 438: "Keep the Prism's rainbow"): painted into
 # `gruta_agujas_back_wall`'s own plates (the maker's touch, 12-09), flush, under the cracks, fanned east from the bright
 # cluster over R5 behind the lower leaves, rose lowest, violet highest. (Seven cards in front of the wall were tried first:

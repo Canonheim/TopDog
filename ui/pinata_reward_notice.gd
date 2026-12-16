@@ -42,8 +42,13 @@ func _ready() -> void:
 func enqueue(reward_name: String, rarity: int, player_name := "") -> void:
 	_push({"name":reward_name,"rarity":clampi(rarity,1,4),"player":player_name,"kind":"loot","age":0.0,"left":LIFE})
 
+var _pending_first: Array[Dictionary] = []
+
 func enqueue_xp(title: String, amount: int, player_name := "") -> void:
 	if amount<=0: return
+	if title=="First lock-in":
+		_pending_first.append({"amount":amount,"player":player_name,"delay":0.75})
+		return
 	# Frequent airtime ticks update one notice, move it to the top and restart its lifetime.
 	for entry in active:
 		if title=="Upward airtime" and entry.kind=="xp" and entry.name==title and entry.player==player_name:
@@ -58,6 +63,7 @@ func enqueue_xp(title: String, amount: int, player_name := "") -> void:
 	_push({"name":title,"amount":amount,"player":player_name,"kind":"xp","age":0.0,"left":LIFE})
 
 func clear_xp() -> void:
+	_pending_first.clear()
 	for i in range(active.size() - 1, -1, -1):
 		if active[i].kind == "xp":
 			if active[i].has("card"):
@@ -71,7 +77,11 @@ func clear_xp() -> void:
 
 
 func _xp_text(entry: Dictionary) -> String:
-	return "%s  +%s XP" % [entry.name,preload("res://core/player_progression.gd").number(int(entry.amount))]
+	return "%s  %s" % [entry.name,_amount_text(entry)]
+
+func _amount_text(entry: Dictionary) -> String:
+	if entry.name=="Score": return "+%d%%" % int(entry.amount)
+	return "+%s XP" % preload("res://core/player_progression.gd").number(int(entry.amount))
 
 func _three_d() -> bool:
 	return lucha != null and is_instance_valid(lucha) and lucha.get("cam") != null \
@@ -143,6 +153,11 @@ func _make_xp_card(entry: Dictionary) -> Control:
 	return panel
 
 func _process(dt: float) -> void:
+	for entry in _pending_first.duplicate():
+		entry.delay-=dt / maxf(Engine.time_scale,0.001)
+		if entry.delay<=0.0:
+			_pending_first.erase(entry)
+			_push({"name":"First lock-in","amount":entry.amount,"player":entry.player,"kind":"xp","age":0.0,"left":LIFE})
 	if (_layer != null and is_instance_valid(_layer)) or _three_d():
 		_process_3d(dt)
 		return
@@ -399,7 +414,7 @@ func _write_xp_3d(node: Node3D, entry: Dictionary) -> void:
 	what.text = str(entry.name).to_upper()
 	_fit(what, .095, 1.18)
 	LuchaKit.center_digits(what)
-	amount.text = "+%s XP" % preload("res://core/player_progression.gd").number(int(entry.amount))
+	amount.text = _amount_text(entry)
 	_fit(amount, .12, .56)
 	LuchaKit.center_digits(amount)
 

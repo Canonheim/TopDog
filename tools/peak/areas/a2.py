@@ -116,8 +116,11 @@ cap(-255.4, -253.5, Q1Y, "stone", out=(CAP_OUT, CAP_OUT))  # Q1
 A.water((-253.5, RB, -229, RS), RS, flow=(1.4, 0.0), look="race")
 
 # ---------------------------------------------------------------- 2.2 La Rueda
-WHEEL = (-251.3, 100.8)
-A.wheel("rueda", WHEEL, 2.0, -4.0, spokes=6, kind="wood", hub=0.45, model="mill_wheel")
+WHEEL = (-251.3, 100.14)
+A.wheel("rueda", WHEEL, 1.75, 4.0, spokes=6, kind="wood", hub=0.5, rim=0.20, model="aguas_turbine")
+for i in range(12):
+    angle = math.radians(i * 30)
+    A.movers[-1]["shapes"].append({"kind": "wood", "pts": box_pts(1.92 * math.cos(angle), 1.92 * math.sin(angle), 0.33, 0.24, i * 30)})
 A.challenge("2.2", "La Rueda", (-254.4, Q1Y), 2, "B")
 
 # ---------------------------------------------------------------- 2.3 El Acueducto
@@ -321,7 +324,7 @@ route29 = [(-349.0, 118.2), COOL[0]] + HOT[0:3] + [(-352.6, 124.6), (-359.0, 124
           [(-363.0, 130.1), (-369.0, 130.1)] + HOT[7:11] + [(-372.9, 135.4), (-377.3, 135.4), COOL[1], (-378.0, 138.0)]
 moves29 = [["reach", list(a), list(b)] for a, b in zip(route29, route29[1:])
            if not (a[1] == b[1] and abs(a[0] - b[0]) > 2)]  # the cool runs are hand over hand
-A.challenge("2.9", "Tubería", (-347.0, 118.2), 3, "B", moves=moves29)
+A.challenge("2.9", "TuberÃƒÆ’Ã‚Â­a", (-347.0, 118.2), 3, "B", moves=moves29)
 # (the pipe between the joints is the dress's lagged steam pipe, at the back)
 
 # ================================================================ LA CASCADA CHICA
@@ -489,11 +492,11 @@ A.effect("waterfall", (-244, 89.4, -238, RIV_S), through=True, mist=False)
 # foam. The cascade's mist effect over 2.10 is out for the same reason.)
 A.effect("waterfall", (-232.6, RS, -230.8, MS), density=1.0, width=0.6, mist=False)  # the mill channel's drain, into the race (note 22)
 A.effect("waterfall", (-229.0, 90.0, -226.0, RS), density=1.0, width=0.8, mist=False)  # the race's drain, onto the lip ledge (a spout, not a thin line by 2.1's climber)
-A.effect("waterfall", (-320.5, 115.0, -318.6, 116.0), mist=False, ribbon=False)  # the flume spills a metre into the pool (El Charco del Pozo). NOTE 166: its sheet is the modelled weir lip's (aguas_flume_weir_lip, a2_dress): no ribbon, the churn and sound kept
-A.effect("waterfall", (-288, RIV_S, -284.5, 115), lip_depth=0.35, width=0.9, mist=False)  # the first cascade (its top 0.35 m over the basin's lip, as a weir: q36; 12-09, the look-around pass: it thinned to a 0.13 m pale line 20 m long in 2.2's left look, so it keeps 0.9 m of body)
+A.effect("waterfall", (-320.5, 115.0, -318.6, 116.0), mist=False, flush=True, width=0.82)  # the flume flows over the stone sill
+A.effect("waterfall", (-288, RIV_S, -284.5, 115), flush=True, width=0.9, mist=False)  # full basin depth, tight to the shaft wall
 A.effect("waterfall", (-380.6, 116, -379, 136), width=0.7, mist=False)  # the spill into the pipe hall (12-09: 0.7 m of body, not a thin pale line in 2.9's and 2.10's looks)
-A.effect("waterfall", (-392, 136, -389.5, 151), mist=False)  # LA CASCADA CHICA
-A.effect("waterfall", (-430, 152, -425.5, 170), density=1.0, width=0.85, mist=False)  # the dam's leak (a spout, not a thin line by the climb: 2.11), from the roof's soffit (12-09: from 166 it began in mid-air in 2.11's zoom and looks)
+A.effect("waterfall", (-392, 136, -389.5, 151), mist=False, width_scale=1.5)  # LA CASCADA CHICA
+A.effect("waterfall", (-430, 152, -425.5, 170), density=1.0, width=0.85, mist=False, landing=152.2)  # the dam's leak (a spout, not a thin line by the climb: 2.11), from the roof's soffit (12-09: from 166 it began in mid-air in 2.11's zoom and looks)
 # (Two mists over La Esclusa, x -292 .. -280 at 89 .. 98 and -250 .. -234 at 86 .. 94, are out: phase 0's floating spray
 # balls, seen in the mine's frames over the flume and the lock: the reviewer's q27, 11-18, as MINE_PASS F-C11 did in a1.)
 A.effect("drips", (-232, 90, -226, T0C))  # the race's drain drips on the lip ledge

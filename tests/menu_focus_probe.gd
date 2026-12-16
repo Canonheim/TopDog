@@ -1,5 +1,14 @@
 extends Node
 var failures := 0
+var presses := 0
+
+func try_press(menu: Menu3D) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = menu.cam.unproject_position(menu.items[0].node.global_position)
+	menu._unhandled_input(click)
+
 func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
 	if not ok:
@@ -17,10 +26,50 @@ func _ready() -> void:
 	var main = load("res://game/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().create_timer(1.0).timeout
-	main.show_screen("pause")
-	await get_tree().create_timer(0.9).timeout
 	Players._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	var menu: Menu3D = main.lucha.menus.pause
+	main.show_screen("pause")
+	menu.items[0].cb = func(): presses += 1
+	var accept := InputEventAction.new()
+	accept.action = "ui_accept"
+	accept.pressed = true
+	menu._unhandled_input(accept)
+	await get_tree().create_timer(0.5).timeout
+	try_press(menu)
+	check(menu._dropping() and presses == 0, "First belt blocked while the last one falls")
+	menu.close()
+	menu.open()
+	await get_tree().create_timer(0.25).timeout
+	menu._unhandled_input(accept)
+	check(menu._dropping() and presses == 0, "Reopening restarts the input guard")
+	await get_tree().create_timer(0.65).timeout
+	check(not menu._dropping() and presses == 0, "Early presses never replay")
+	try_press(menu)
+	check(presses == 1, "Click works after landing")
+	var title: Menu3D = main.lucha.menus.title
+	main.show_screen("title")
+	title.open_attract()
+	title.leave_attract()
+	await get_tree().create_timer(0.5).timeout
+	check(title._dropping(), "Title waits beyond the initial press delay")
+	await get_tree().create_timer(0.4).timeout
+	check(not title._dropping(), "Title unlocks after the last belt")
+	main.show_screen("friends")
+	var friends: Menu3D = main.lucha.menus.friends
+	check(friends._dropping(), "Online rows participate in the entrance")
+	main.lucha.online._fill_friends()
+	check(friends._dropping(), "Refreshing mid-drop keeps replacement rows locked")
+	await get_tree().create_timer(0.9).timeout
+	main.lucha.online._fill_friends()
+	check(not friends._dropping(), "Ordinary refresh remains immediate")
+	var settings: LuchaSettings = main.lucha.settings
+	for id in ["options", "controls"]:
+		main.show_screen(id)
+		check(settings._dropping(), id + " blocks input during entry")
+		await get_tree().create_timer(1.5).timeout
+		check(not settings._dropping(), id + " unlocks after landing")
+	main.show_screen("pause")
+	await get_tree().create_timer(0.9).timeout
 	var at: Vector2 = main.cam.unproject_position(menu.items[0].node.global_position)
 	point_at(menu, at)
 	check(menu._pick(at) == 0 and menu.cursor.visible, "Star appears over a real menu option")
@@ -54,4 +103,8 @@ func _ready() -> void:
 			await get_tree().create_timer(0.8).timeout
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(arg.get_slice("=", 1))
-	get_tree().quit(failures)
+	print("RESULT ", failures)
+	if DisplayServer.get_name() == "headless" or failures > 0:
+		get_tree().quit(failures)
+	else:
+		main.quit_game()

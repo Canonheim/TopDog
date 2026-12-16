@@ -3,7 +3,18 @@ const Layout=preload("res://climber/body_layout.gd")
 const Lod=preload("res://ui3d/lock_effect_lod.gd")
 const MATERIAL=preload("res://ui3d/magma/coal.tres")
 const DURATION=2.2
+const AUDIO=preload("res://ui3d/petrified/audio.gd")
 const SIZZLES=[preload("res://audio/sfx/peak/sizzle_01.wav"),preload("res://audio/sfx/peak/sizzle_02.wav")]
+const HISSES=[preload("res://audio/sfx/peak/steam_hiss_01.wav"),preload("res://audio/sfx/peak/steam_hiss_02.wav")]
+const LOOP_PATH="res://audio/sfx/peak/steam_loop.wav"
+static var loop_stream:AudioStream
+const STEAM_GAIN=.8
+const GRIP_STEAM_SIZE=.05
+var steam_hits:=0
+var grip_puff:CPUParticles3D
+var grip_loop:AudioStreamPlayer3D
+var release_voice:AudioStreamPlayer3D
+var heat_time:=-1.
 const STEAM=preload("res://ui3d/magma/steam.tres")
 const COAL=preload("res://ui3d/magma/rock.tres")
 var steam: MultiMeshInstance3D
@@ -41,7 +52,10 @@ static func prepare() -> void:
  fx.create_steam();fx.update_steam(3.0)
  dust.rocks.material_override=COAL
  var muted:=AudioStreamPlayer3D.new();muted.volume_db=-80;view.add_child(muted)
- for sound in SIZZLES:
+ fx.prepare_grip()
+ fx.grip_puff.global_position=Vector3(0,1,.5)
+ fx.grip_puff.restart()
+ for sound in SIZZLES+HISSES+AUDIO.ENCASING+[loop_stream]:
   muted.stream=sound;muted.play()
   await RenderingServer.frame_post_draw
  muted.stop()
@@ -60,7 +74,8 @@ func begin(owner_node: Node,animate: bool) -> void:
  debris=DEBRIS.new();add_child(debris)
  if owner_node is Climber:grab_watch=GRABS.watch(self,owner_node)
  debris.rocks.material_override=COAL
- voice=AudioStreamPlayer3D.new();voice.bus="Effects";voice.unit_size=6.0;voice.max_distance=30;add_child(voice)
+ prepare_grip()
+ debris.dust.hide()
  create_steam();set_process(true);set_meta("ready",true)
  setup_us=Time.get_ticks_usec()-begin_start
 func setup(owner_node: Node,animate: bool) -> void:
@@ -81,6 +96,7 @@ func setup(owner_node: Node,animate: bool) -> void:
   entry.node.set_instance_shader_parameter("stone_pattern",pattern)
   entry.node.set_instance_shader_parameter("stone_progress",0.0 if animate else 1.0)
   entry.node.material_override=MATERIAL
+ if animate and not skins.is_empty():AUDIO.play(self,center/skins.size(),true).volume_db=linear_to_db(.7)
  if owner_node is Climber:Lod.register(self,Lod.LEGENDARY_GROUP,center/maxi(1,skins.size()),owner_node)
  set_meta("persistent_lock_effect",true);tick(0.0 if animate else DURATION)
  setup_us=Time.get_ticks_usec()-start
@@ -93,7 +109,57 @@ func tick(t: float) -> void:
  steam_clock+=get_process_delta_time()
  if steam_clock>=Lod.interval(self,Lod.LEGENDARY_GROUP,1.0/15.0):
   steam_clock=0;update_steam(age)
-func _process(dt: float) -> void:tick(age+dt)
+func _process(dt: float) -> void:
+ tick(age+dt)
+ if heat_time<0.:return
+ heat_time+=dt
+ var used:=minf(1.,heat_time/.5)
+ grip_loop.volume_db=lerpf(-20.,-1.,used)+4.+linear_to_db(STEAM_GAIN)
+ grip_loop.pitch_scale=lerpf(.75,1.7,used*used)
+ if used>=1.:
+  heat_time=-1.
+  grip_loop.stop()
+  release_voice.stream=HISSES[rng.randi_range(0,1)]
+  release_voice.pitch_scale=rng.randf_range(.96,1.04)
+  release_voice.play()
+
+func prepare_grip():
+ # Use the Forge hot hold's own particle factory and PeakAudio's spatial settings.
+ grip_puff=PeakZones.new(null).burst_node(Vector2.ZERO,"steam",1.5)
+ grip_puff.emitting=false
+ grip_puff.scale_amount_min*=GRIP_STEAM_SIZE
+ grip_puff.scale_amount_max*=GRIP_STEAM_SIZE
+ # Keep the Solo Climb puff and its soft falloff at a hand-sized scale.
+ var vapor:=grip_puff.material_override as StandardMaterial3D
+ vapor.billboard_keep_scale=true
+ var quad:=grip_puff.mesh as QuadMesh
+ quad.size*=5.5
+ grip_puff.emission_shape=CPUParticles3D.EMISSION_SHAPE_POINT
+ grip_puff.explosiveness=.58
+ grip_puff.lifetime_randomness=.24
+ grip_puff.direction=Vector3.UP
+ grip_puff.initial_velocity_min=.16
+ grip_puff.initial_velocity_max=.49
+ grip_puff.gravity*=GRIP_STEAM_SIZE
+ add_child(grip_puff)
+ if not loop_stream:loop_stream=PeakAudio._looped(LOOP_PATH)
+ grip_loop=AudioStreamPlayer3D.new()
+ grip_loop.stream=loop_stream
+ grip_loop.bus="Effects"
+ grip_loop.unit_size=6.
+ grip_loop.max_distance=45.
+ add_child(grip_loop)
+ voice=AudioStreamPlayer3D.new()
+ release_voice=AudioStreamPlayer3D.new()
+ for player in [voice,release_voice]:
+  player.bus="Effects"
+  player.unit_size=9.
+  player.max_distance=70.
+  player.attenuation_model=AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+  add_child(player)
+ voice.volume_db=6.+linear_to_db(STEAM_GAIN)
+ release_voice.volume_db=3.+linear_to_db(STEAM_GAIN)
+
 func create_steam() -> void:
  if skins.is_empty():return
  steam=MultiMeshInstance3D.new();steam.multimesh=MultiMesh.new()
@@ -111,7 +177,25 @@ func update_steam(t: float) -> void:
  var start:=Time.get_ticks_usec()
  if is_instance_valid(steam):steam.set_instance_shader_parameter("steam_age",t)
  steam_update_max_us=maxi(steam_update_max_us,Time.get_ticks_usec()-start)
-func on_grab(point: Vector3) -> bool:
+# Aim out of the touched surface, including the sides of long rotated limbs.
+func on_piece_grab(body:Node3D,point:Vector3)->bool:
+ var actor:Climber=owner_ref.get_ref()
+ var shape:Array=actor._shape_geo.get(body.get_meta("piece"),[])
+ var local:=body.to_local(point)
+ var offset:=Vector2(local.x,local.y)
+ var outward:=offset
+ if not shape.is_empty():
+  match shape[0]:
+   "capsule":outward-=Geometry2D.get_closest_point_to_segment(offset,shape[1],shape[2])
+   "box":
+    var half_size:Vector2=shape[1]
+    outward-=offset.clamp(-half_size,half_size)
+ if outward.is_zero_approx():outward=offset
+ var direction:=body.global_basis*Vector3(outward.x,outward.y,0)
+ direction.z=0
+ return on_grab(point,direction)
+
+func on_grab(point:Vector3,direction:=Vector3.UP)->bool:
  if not is_instance_valid(debris) or age<DURATION:return false
  var nearest:=point;var distance:=INF
  for entry in skins:
@@ -122,8 +206,21 @@ func on_grab(point: Vector3) -> bool:
   if d<distance:
    distance=d;nearest=candidate
    nearest.z=box.end.z+.012
+ # As in Ruined, discard repeat latches while the debris is active.
  if not debris.burst(nearest):return false
- voice.global_position=nearest;voice.stream=SIZZLES[rng.randi_range(0,1)];voice.play()
+ steam_hits+=1
+ grip_puff.global_position=Vector3(point.x,point.y,maxf(.5,nearest.z))
+ grip_puff.direction=Vector3.UP if direction.is_zero_approx() else direction.normalized()
+ grip_puff.restart()
+ for player in [voice,release_voice,grip_loop]:
+  player.global_position=Vector3(nearest.x,nearest.y,0)
+ heat_time=0.
+ grip_loop.volume_db=-16.+linear_to_db(STEAM_GAIN)
+ grip_loop.pitch_scale=.75
+ grip_loop.play(rng.randf()*maxf(0.,loop_stream.get_length()-.1))
+ voice.stream=SIZZLES[rng.randi_range(0,1)]
+ voice.pitch_scale=rng.randf_range(.96,1.04)
+ voice.play()
  return true
 func _exit_tree() -> void:
  var actor: Node=owner_ref.get_ref() if owner_ref!=null else null
