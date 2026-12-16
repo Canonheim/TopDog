@@ -44,6 +44,9 @@ ball (below) | 769 the koi (above), 760 a frog's own puddle (below) | 757 SPLASH
 
 - `cover_check.py st`: 0 pieces over a ride. `sweeps.py near st`, in windows: nothing blinks in ours.
 - z-fight: 0 on 18 of the 20 stems; `chute_frog_storm` 0.027 m2 (the tip of one small vein) and `chute_frog_ice` 0.001 m2.
+- **The seam with a11's rock (after the oasis re-cut `cumbre_rock_west`):** `near a11 -470,955,-425,1010` is the sweep that sees it (`near st` does not). The
+  mouth's front rock ends on its own edge (x -452.9 .. -450.5, y 960 .. 947), 15 cm or more proud; east of it only a low layer (z -0.47) goes in behind a11's
+  foot (`under_a11` and `Piece.cutout` in the generator: the other blocks are unchanged). The flank's tiles sit 25 cm in from a11's edge. Neither pair is listed.
 - About 93,000 triangles of our own (the old slide was 9,100), about 114,000 more in 49 kit props, over 250 m. The biggest model is the cellar, 17,440.
 
 ## To check in the game after the wiring
