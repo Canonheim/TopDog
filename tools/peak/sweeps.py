@@ -765,6 +765,7 @@ def _near_tris(aid, c):
     def flat(pts, z):
         g = Polygon(pts).buffer(0)
         t = [list(q.exterior.coords)[:3] for q in cdt(g).geoms] if g.area > 1e-4 else []
+        t = [q if (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) > (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]) else q[::-1] for q in t]  # (its front to the camera: _near_draw drops backs)
         return np.array([[(x, y, z) for x, y in q] for q in t], np.float32) if t else None
     for i, s in enumerate(c.get("solids", [])):
         if s["kind"] == "void" or (s.get("skin") and model_bounds(s["skin"]) is not None):
