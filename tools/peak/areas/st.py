@@ -208,7 +208,8 @@ A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 504.0], "funnel": {"x"
 # jardin_well_back 290 .. 390, templo_well_back 390 .. 494), and these cards (three flat tones with ruled edges, and 46 glints) stood in
 # front of them: the "black strip beside the fall" of every look from the garden, the cave and the temple. They are gone but for
 # one dark backstop behind the models, for the two ends where none stands.
-A.card([(-306, 168), (-294, 168), (-294, 500), (-306, 500)], z=-7.2, tone="#0B0A10", edge=False)  # (the well's own width: wider, it stood in front of the garden's far wall at its door)
+# (12-16, a4: cut back to x -297 beside the garden's two doors, y 255 .. 290 and 360 .. 392, where the garden's far wall runs on behind)
+A.card([(-306, 168), (-294, 168), (-294, 255), (-297, 255), (-297, 290), (-294, 290), (-294, 360), (-297, 360), (-297, 392), (-294, 392), (-294, 500), (-306, 500)], z=-7.2, tone="#0B0A10", edge=False)  # (the well's own width: wider, it stood in front of the garden's far wall at its door)
 
 # ---------------------------------------------------------------- the outer slope, slick scree
 # Below La Boca's east rim: the bare slope down to the trailhead (a body flung far east ends there).
