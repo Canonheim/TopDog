@@ -70,9 +70,9 @@ passes on the late fixes are his, not a new pair of eyes.
 ## To check in the game after the wiring
 - A ride down each at speed: nothing hides the rider. Nothing solid changed.
 - The garden to crystal stretch, 264 to 231: the game's light there is still the garden's green. The frames used it.
-- Lights: 22 in the throat and tube, 6 on the slope. Frame time in the tube, where a4's lights are near too.
+- Lights: 29 in the throat and tube, 5 on the slope. Frame time in the tube, where a4's lights are near too.
 - Drawn still, as models: the outlet's two falls, the pipe at 192, the trickles at 175. Make them move if wanted (`waterfall` with a path).
-- The spores (two `A.effect` boxes), and three pulsing lights: not seen in the viewer.
+- The spores (two `A.effect` boxes), and four pulsing lights: not seen in the viewer.
 - **The forge looks out on the throat:** in a6's 6.7 and 6.8, zoomed out or looking right, its east edge now shows pale chalk, a
   vulture's cave and the masked dog where brown rock was. Its light turns them tan. a6 has not been reviewed again with it.
 - The slope's foot at y 31 to 26 under a0's `dsc_rock_mass_over`.
