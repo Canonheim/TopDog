@@ -333,7 +333,7 @@ A.cam((-327.6, 829, -310, 842), half_h=9.5, bias=(3.0, -4.0))
 # The draught also gives a good slide about 1.5 m/s more.
 _fx, _fy = BOWL_END[0] + 1.1, BOWL_END[1] - 0.25
 LIP = (_fx + 1.8 * math.cos(math.radians(32)), _fy + 1.8 * math.sin(math.radians(32)))
-A.solid([(_fx, _fy), LIP, (LIP[0], LIP[1] - 0.8), (_fx + 0.5, _fy - 1.55), (_fx, _fy - 1.55)], ICE, skin="glaciar_flake")  # the flake
+A.solid(a9_dress.FLAKE, ICE, skin="glaciar_flake")  # the flake
 # The draught stops 0.3 m short of the crack (the engine's zones reach 0.4 m past their
 # rect): it must push a stalled body INTO the crack, never across it onto the flake.
 A.wind((-307.2, BOWL_END[1] - 0.4, BOWL_END[0] - 0.7, BOWL_END[1] + 2.9), (3.6, 0.0))

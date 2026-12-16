@@ -309,7 +309,7 @@ for _ang, _len in ((82, 5.93), (72, 0.9), (62, 0.9), (52, 0.9), (42, 0.9), (32, 
     _RAMP.append((_RAMP[-1][0] + math.cos(math.radians(_ang)) * _len, _RAMP[-1][1] - math.sin(math.radians(_ang)) * _len))
 _FX, _FY = _RAMP[-1][0] + 1.1, _RAMP[-1][1] - 0.25
 _LIP = (_FX + 1.8 * math.cos(math.radians(32)), _FY + 1.8 * math.sin(math.radians(32)))
-FLAKE = [(_FX, _FY), _LIP, (_LIP[0], _LIP[1] - 0.8), (_FX + 0.5, _FY - 1.55), (_FX, _FY - 1.55)]
+FLAKE = [(_FX, _FY), _LIP, (_LIP[0] + 0.02, _LIP[1] - 0.55), (_FX + 1.05, _FY - 0.45), (_FX + 0.92, _FY - 1.25), (_FX + 0.42, _FY - 1.55), (_FX + 0.16, _FY - 0.95)]
 TOBOGAN = [(-318.8, 817), (_RAMP[-1][0], 817)] + _RAMP[::-1] + [(-312.96, 834.15), (-312.96, 828.5), (-318.8, 824.5)]
 # 9.7: the six holds up the wall and the three plates on the brow (a9.py 275-280).
 H97 = [(-282.25, 837.8), (-282.25, 839.3), (-282.25, 840.8), (-282.25, 842.3), (-282.25, 843.8), (-282.25, 845.2)]
@@ -424,7 +424,7 @@ OUT = {
     # nose and the face of 9.7, and R7's niche
     "upper": _rag((-331.0, 842.0), (-311.6, 842.0), 1.9, 1.3, 15, 1) + _rag((-311.2, 841.9), (-300.4, 834.9), 1.7, 1.0, 16, 1) +
              _rag((-300.0, 834.7), (-293.8, 834.7), 1.5, 0.7, 17, 1) + [(-293.4, 834.65), (-292.5, 834.6)] +
-             _rag((-292.0, 834.8), (-286.0, 834.7), 1.5, 0.7, 18, 1) + [(-285.5, 834.7), (-281.0, 834.7), (-279.5, 834.5), (-279.5, 834.75), (-282.5, 836.8), (-282.5, 845.6),
+             _rag((-292.0, 834.8), (-286.0, 834.7), 1.5, 0.7, 18, 1) + [(-285.5, 834.7), (-281.0, 834.7), (-279.5, 834.5), (-279.5, 834.75), (-282.5, 836.8), (-282.5, 837.9), (-282.8, 838.5), (-282.52, 839.3), (-282.85, 840.1), (-282.5, 840.9), (-282.75, 841.6), (-282.5, 842.3), (-282.9, 843.1), (-282.52, 843.8), (-282.7, 844.5), (-282.5, 845.6),
              (-285.5, 845.6), (-285.5, 847.2), (-285.75, 848.6), (-285.4, 849.9), (-283.2, 850.12), (-278.8, 850.2)] + _CHUTE + [(-302.5, 884.6), (-331.0, 884.6)],
     # the tower: its top (the slide), its roof (9.9's holds) and both niches' floors are where they were
     "tower": [(-280.0, 859.2)] + _rag((-280.0, 860.2), (-280.0, 869.8), 1.6, 0.4, 19, 1, False) + [(-280.0, 870.53), (-295.7, 881.0), (-295.9, 880.7), (-295.9, 877.3),
@@ -536,7 +536,7 @@ def dress(A):
     mass("glaciar_upper_body", -305.0, 834.4, -331.0, -278.8, 834.5, 884.6)      # everything over it, the brow, R7
     mass("glaciar_tower_mass", -288.0, 859.2, -295.9, -279.9, 859.2, 881.0)      # the top, R8, R9
     mass("glaciar_sill_mass", -283.8, 829.4, -286.6, -280.9, 829.4, 830.2)       # R6
-    mass("glaciar_flake", round(FLAKE[0][0], 3), round(FLAKE[4][1], 3), FLAKE[0][0], FLAKE[1][0], FLAKE[4][1], FLAKE[1][1])   # 9.6's kicker
+    mass("glaciar_flake", round(FLAKE[0][0], 3), round(FLAKE[0][1] - 1.55, 3), FLAKE[0][0], FLAKE[1][0], FLAKE[0][1] - 1.55, FLAKE[1][1])   # 9.6's kicker
     mass("glaciar_wedged_a", -314.5, 804.0, -314.5, -313.3, 802.9, 804.0)
     mass("glaciar_wedged_b", -310.0, 804.0, -310.0, -308.8, 802.8, 804.0)
     mass("glaciar_landing", -306.85, 785.5, -308.4, -305.3, 785.5, 786.0)        # 9.0's west landing
@@ -609,10 +609,7 @@ def dress(A):
     # And again just behind the play space over the falls' head and the pool's east end (its face 2 cm behind the
     # solids' backs): the cableway's face body (a8_dress tele_face_body_b, x -310 .. -266 up to 786, z -1.25) stands
     # there, and with the bed cut it showed tan between the water and the bridge.
-    # The meltwater cave, where the ice blocks come out: a dark arch in the far wall at the pool's west end, from under
-    # the water to 1.9 m over it (the blocks come forward out of it, from z -3.4).
-    A.card([(-329.9, POOL_S - 0.4), (-327.3, POOL_S - 0.4), (-327.3, POOL_S + 0.9), (-327.7, POOL_S + 1.45),
-            (-328.6, POOL_S + 1.8), (-329.5, POOL_S + 1.45), (-329.9, POOL_S + 0.9)], z=-2.3, tone="#0E1626", edge=False)
+    # (The meltwater cave, where the ice blocks come out of the far wall, is let into glaciar_wall_low.)
     # The shelf's other half (9.1's page): its two blocks lie in the pool now, under the shelf's broken end, behind
     # where you swim, their tops out of the water.
     # The bridge's posts, one at each end on the side away from you, their brackets reaching over the boards.
@@ -712,7 +709,7 @@ def dress(A):
     # upright grooves (paint, three at x -330.55, -329.3, -328.05), paler in its upper half where the ice is thin.
     # The ice at the six climbers' backs (note 87): each frozen to its front and standing whole out of it.
     for i, (x, y) in enumerate(C94):
-        climber_back(x, y, -0.07 * (i % 2))
+        climber_back(x, y, -0.19 * (i % 2))
     # The chimney's four knuckles (skins, lines 189-195) and its stone (193).
     for x, y, rot in K94:
         turned("glaciar_knob_long", x, y, 0.66, 0.34, 0.6, rot=rot)
@@ -783,7 +780,6 @@ def dress(A):
     # The window, seen edge-on (item 7d): its reveal behind the gap between the sill and the brow, the ice of its
     # jambs and lintel receding, pale with white daylight, a white frost rim 0.3 m round its outline.
     # The town's torn paper along the window's top, 0.6 m back from today (3 m; its cord at 834.3), blowing out.
-    A.deco("glaciar_paper_tatters", -283.0, 833.33, z=-1.5, size=(3.0, 0.97, 0.03), tone=ACCENT)
     # The lit lantern on the window's outer side, on the flank under the brow (the kit's lantern_hang, origin its
     # hook, its spike in the flank's face; light: item 2).
     A.deco("lantern_hang", -280.4, 834.0, z=-1.4, size=(0.28, 0.52, 0.31), tone="gold")
