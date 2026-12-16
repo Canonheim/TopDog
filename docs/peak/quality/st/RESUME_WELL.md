@@ -61,7 +61,7 @@ Seven reviews by fresh reviewers (r1, r5, r8, r11, r13, r15, r22) and re-checks 
   ours in the mine wears the holds' orange, no ladders, no loose nuggets or pegs.
 
 ## The numbers
-- 50 stems (`chute_well_*`), about 177,000 triangles over 540 m, plus 125,000 of kit pieces placed again. The biggest: `templo_east` 18,572.
+- 50 stems (`chute_well_*`), about 180,000 triangles over 540 m, plus 125,000 of kit pieces placed again. The biggest: `templo_east` 18,572.
 - 104 lights in this stretch; at most 21 within the 34 m where the game keeps them lit.
 - Sweeps (windows of 30 x 60 m): BLINKS 0, BUTT 0. Over the air in front of z -0.45: nothing.
 
