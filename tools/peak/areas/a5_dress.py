@@ -313,109 +313,53 @@ _PW = [401.2, 403.6, 406.0, 408.4, 410.8]
 _PE = [402.4, 404.8, 407.2, 409.6]
 # 5.4: the heights of the three meshes (all at x -366.58).
 _MESH = [418.38, 422.34, 426.3]
-# 5.8: the vertebrae's middles and the fangs.
+# 5.8: the vertebrae's middles.
 # (the serpent closed up to the stair, 1.95 m apart, notes 254 and 256: a5.py's SERP)
 _SERP = [round(-344.03 - 0.95 - 1.95 * (8 - i), 3) for i in range(9)]
-_FANGS = [_SERP[1], _SERP[4], _SERP[7]]
 # 5.10: the joints of the bridge's seven pieces (wall to wall since note 258: a5.py's _bx).
 _BX = [-323.5 + (11.0 / 7.0) * k for k in range(8)]
 
 
-# THE ROCK AROUND THE TEMPLE (note 245, the look-around pass, 12-09): at the zoom and the stick's reach the frames showed the
-# backstop's flat dark west of the temple, over its roofs and under the dock, with the rooms' box edges against it. The
-# temple is cut into the mountain: a dark rock mass behind everything there, broken into big irregular slabs that share
-# their corners (no ruled rows), three close dark browns, in front of the backstop (z -11.6) and behind every back wall (the far wall is -10).
-ROCK_Z = -11.3   # (just in front of the backstop, behind everything else; the flat-card sweep leaves the far dark be: z under -11)
-ROCK_FIELD = (-462.0, 340.0, -305.0, 502.0)
-ROCK_KEEP_OUT = [(-432.0, 344.0, -342.0, 366.0),     # the void's pit (its black is meant)
-                 (-432.0, 366.0, -357.2, 404.0),     # the platform hall's back wall
-                 (-366.0, 366.0, -309.0, 453.0),     # the great hall's far wall
-                 (-374.5, 408.5, -352.5, 437.0),     # the gear room's back wall
-                 (-374.5, 399.6, -354.0, 412.0),     # the piston shaft's back wall
-                 (-366.0, 450.0, -344.0, 470.0),     # the upper works' back wall (its broken top over the serpent's roof:
-                 (-344.0, 450.0, -323.5, 473.0),     #   the rock comes down behind it to 470, 12-09)
-                 (-333.5, 453.0, -326.3, 480.0),     # the altar chamber's back wall (its broken top-west corner: the
-                 (-326.3, 453.0, -309.0, 484.0)]     #   rock comes down behind it to 480, 12-09)
-ROCK_TONES = ("#2C221C", "#382C23", "#45362B", "#3F3226")
+# THE ROCK AROUND THE TEMPLE (note 245, 12-09; re-made 12-16): the temple is cut into the mountain. West of it, over its
+# roofs the bigger camera sees dark mountain rock: a few large models (Top Dog Kit templo_rock_a, _b, _c,
+# _lap; 12-16, 8.5 each) overlapping at different depths, so every seam is a rock's own ragged edge. They took the place of
+# about 1,100 cards, each its own mesh. Origin: the middle of the box in x and y, z = the back plane.
+#   Behind the salon's back wall (z -7, y under 404) and the great hall's (z -10); in front of the mountain's own card (st's,
+#   z -9) wherever that card shows: over y 499. Neighbours' back planes 0.7 m or more apart.
+ROCKS = [  # (stem, x, y, z, flip)
+    # west of the gears and the serpent
+    ("b", -376.5, 450.0, -8.95, False), ("b", -377.0, 423.5, -10.2, True), ("c", -398.0, 411.0, -8.7, False),
+    ("a", -398.0, 433.0, -9.6, False), ("c", -402.0, 448.5, -10.75, True), ("a", -399.0, 465.0, -8.9, True),
+    # over the roofs
+    ("b", -383.0, 485.0, -10.4, False), ("c", -352.0, 477.0, -7.3, False), ("a", -350.0, 493.0, -8.95, False),
+    ("b", -330.0, 495.5, -8.1, True), ("c", -328.0, 494.5, -7.1, True),
+    # west of the platform hall and its void
+    ("b", -441.0, 392.0, -8.95, False), ("a", -450.0, 368.0, -7.5, True), ("a", -467.0, 391.0, -8.1, False), ("c", -440.0, 413.0, -7.3, True)]
+    # (under the dock the mountain's own deep rock, st's, shows)
+ROCK_SIZE = {"a": (34.0, 26.0, 1.73), "b": (24.0, 34.0, 1.6), "c": (42.0, 17.0, 1.66), "lap": (8.0, 40.0, 0.71)}
 
 
-# Where the mountain's own card (st's, z -9.0) stands in front of the far rock (west of x -440 and over 499, outside the
-# temple's window in it), the rock is carried on IN FRONT of that card, in slabs small enough to be no flat panel.
-# Each: (the box, its depth, how far its edges may wander in (m), which edges stay put). r3 (12-09): a lap with plumb and level
-# edges read as a flat board: every edge now wanders in and out (never a straight run of 2 m), except where it must keep
-# off the play space (`keep`: "e" its east edge never east of the box's).
-ROCK_NEAR = [((-458.0, 350.0, -435.05, 414.0), -8.8, 1.2, ""), ((-332.0, 498.0, -305.0, 512.0), -8.8, 1.0, ""),
-             # (12-09, r2: where the temple's west walls meet the rock, their bare west sides and straight seams showed at the
-             # look-left: rock laps over them IN FRONT of the play space, where no one climbs: over the walls' outer parts,
-             # never past their room faces: the west wall's at -366, the gear wall's at -372)
-             ((-374.0, 432.0, -367.4, 472.0), 1.32, 1.4, "e"), ((-382.0, 408.0, -375.2, 436.5), 1.32, 1.4, "e"),
-             # (the far wall's west end at x -366 read as a gap beside the west wall: a return of rock just in front of it)
-             ((-370.0, 429.0, -365.0, 453.5), -8.85, 1.0, "")]
-# (the altar back wall's top-west corner is broken stone by stone since its re-make, 12-09: the far rock comes down behind it)
-
-
-def _ragged(x0, y0, x1, y1, rr, amp, keep=""):
-    """the box's outline walked every 0.9 to 1.6 m, each point moved in by up to amp (never out: it stays inside the box);
-    edges in `keep` ("n" "s" "e" "w") may still wander in but their straight runs are broken too"""
-    pts = []
-    def walk(a, b, inward):
-        L = math.dist(a, b)
-        t = 0.0
-        while t < L:
-            f = t / L
-            d = rr.uniform(0.15, 1.0) * amp
-            pts.append((a[0] + (b[0] - a[0]) * f + inward[0] * d, a[1] + (b[1] - a[1]) * f + inward[1] * d))
-            t += rr.uniform(0.9, 1.6)
-    walk((x0, y0), (x1, y0), (0, 1))
-    walk((x1, y0), (x1, y1), (-1, 0))
-    walk((x1, y1), (x0, y1), (0, -1))
-    walk((x0, y1), (x0, y0), (1, 0))
-    return pts
-
-
-def rock_mass(A, cell=6.0, seed=245, field_rect=None, keep_out=None, z=None, ragged=0.0, keep=""):
-    import random
-    from shapely.geometry import Polygon, box
-    from shapely.ops import unary_union
-    rr = random.Random(seed)
-    x0, y0, x1, y1 = field_rect or ROCK_FIELD
-    ko = ROCK_KEEP_OUT if keep_out is None else keep_out
-    base = Polygon(_ragged(x0, y0, x1, y1, rr, ragged, keep)).buffer(0) if ragged else box(x0, y0, x1, y1)
-    field = base.difference(unary_union([box(*k) for k in ko])) if ko else base
-    nx, ny = int((x1 - x0) / cell) + 2, int((y1 - y0) / cell) + 2
-    # a jittered lattice: each corner moved its own way, shared by the four slabs round it (so no gaps and no ruled lines)
-    P = {}
-    for i in range(nx + 1):
-        for j in range(ny + 1):
-            jx = rr.uniform(-0.32, 0.32) * cell if 0 < i < nx else 0.0
-            jy = rr.uniform(-0.32, 0.32) * cell if 0 < j < ny else 0.0
-            P[(i, j)] = (x0 + i * cell + jx, y0 + j * cell + jy + (cell * 0.5 if i % 2 else 0.0) * 0.0)
-    n = 0
-    for i in range(nx):
-        for j in range(ny):
-            q = Polygon([P[(i, j)], P[(i + 1, j)], P[(i + 1, j + 1)], P[(i, j + 1)]]).buffer(0)
-            g = q.intersection(field)
-            for part in getattr(g, "geoms", [g]):
-                if part.geom_type != "Polygon" or part.area < 0.8 or part.interiors:
-                    continue
-                pts = [(round(x, 2), round(y, 2)) for x, y in list(part.exterior.coords)[:-1]]
-                # (r3: each slab its own small step in depth, so the game inks the joints between them; tones wider apart)
-                zz = (ROCK_Z if z is None else z) + rr.uniform(0.0, 0.22)
-                A.card(pts, z=round(zz, 3), tone=ROCK_TONES[rr.randrange(len(ROCK_TONES))], edge=True)
-                n += 1
-    return n
+def rocks(A):
+    for v, x, y, z, fl in ROCKS:
+        A.deco("templo_rock_" + v, x, y, z=z, flip=fl, size=ROCK_SIZE[v], tone="#2C221C")
+    # IN FRONT of the temple's west walls, over their cut sides (where no one climbs). The west wall's: turned over (its narrow
+    # place at the frog's room: note 296, "the frog's zone got covered a bit": nothing of it east of x -369 from 453 to 460, so
+    # the shrine, the shelves and the frog show whole); its foot on a shelf of rock over the gear room's roof. The gear wall's:
+    # never east of -375.2.
+    A.deco("templo_rock_lap", -371.9, 461.4, z=1.35, rot=180.0, flip=True, size=ROCK_SIZE["lap"], tone="#2C221C")
+    A.deco("templo_rock_c", -373.8, 439.6, z=1.05, scale=0.3, size=ROCK_SIZE["c"], tone="#2C221C")
+    A.deco("templo_rock_lap", -379.2, 426.0, z=1.35, size=ROCK_SIZE["lap"], tone="#2C221C")
 
 
 def dress(A):
     TORCHES.clear()
-    rock_mass(A)
-    for _k, (_r, _z, _amp, _keep) in enumerate(ROCK_NEAR):
-        rock_mass(A, cell=1.9, seed=246 + _k, field_rect=_r, keep_out=[], z=_z, ragged=_amp, keep=_keep)
+    rocks(A)
 
     # ------------------------------------------------------------ helpers
-    def skin(stem, x0, x1, y0, y1, tone=STONE):
-        """The look of course solids, filling them (z -1.2 .. 1.2)."""
-        A.deco(stem, round((x0 + x1) / 2, 3), y0, z=0.0, size=(round(x1 - x0, 2), round(y1 - y0, 2), 2.4), tone=tone, skin=True)
+    def skin(stem, x0, x1, y0, y1, tone=STONE, dz=0.0, dx=0.0, dy=0.0):
+        """The look of course solids, filling them (z -1.2 .. 1.2). dz, dx, dy: a nudge, so a piece laps its neighbour with a real
+        step instead of lying a few mm off it or only butting it (note 297: those lines blink; `sweeps.py near a5`)."""
+        A.deco(stem, round((x0 + x1) / 2 + dx, 3), round(y0 + dy, 3), z=dz, size=(round(x1 - x0, 2), round(y1 - y0, 2), 2.4), tone=tone, skin=True)
 
     def back(stem, x0, x1, y0, y1, z_near, z_far, tone="back2"):
         """A piece behind the play space, from z_near back to z_far (origin: the middle of its foot)."""
@@ -424,7 +368,7 @@ def dress(A):
     def torch(x, y, face):
         """The kit's torch in a bronze bracket (made 0.4 x 1.4 x 0.4) on a wall whose face is at z
         `face` (origin: the middle of its foot, its back on the wall). The game lights its fire."""
-        z = round(face + 0.2, 3)
+        z = round(face + 0.24, 3)   # (its back on the mounting stone's face: 12-16, its plate stood 2 cm off the stone and blinked)
         A.deco("torch_wall", x, y, z=z, size=(0.4, 1.4, 0.4), tone=GOLD)
         TORCHES.append((x, y, z))
         # ITS MOUNTING STONE (note 245, the look-around review 12-09: torches "stand on the open field with no mounting
@@ -508,14 +452,14 @@ def dress(A):
     # (the remade lower hall's: the dock's face down into the void, the hall's west wall and roof, the
     # shaft's stub over the plunger's mouth; the void's floor is never seen)
     skin("templo_dock_face", -342.0, -339.0, 345.0, 363.0, tone="slick")   # (the shell slab behind edge 1 is on the dock side, x -342 .. -339)
-    skin("templo_salon_wall_west", -435.0, -432.0, 345.0, 407.0, tone="slick")
-    skin("templo_salon_roof", -432.0, -377.3, 404.0, 407.0, tone="slick")
+    skin("templo_salon_wall_west", -435.0, -432.0, 345.0, 407.0, tone="slick", dz=-0.17, dx=0.06)
+    skin("templo_salon_roof", -432.0, -377.3, 404.0, 407.0, tone="slick", dx=0.04, dz=-0.05)
     skin("templo_gear_wall_west", -377.5, -371.99, 409.24, 434.02, tone="slick")
     skin("templo_gear_roof", -374.52, -365.98, 434.0, 437.0, tone="slick")
     skin("templo_west_wall", -369.0, -366.0, 433.98, 466.52, tone="slick")      # the frog's room cut in it (item 6c)
-    skin("templo_serpent_roof", -369.0, -340.98, 466.5, 469.5, tone="slick")
+    skin("templo_serpent_roof", -369.0, -340.98, 466.5, 469.5, tone="slick", dz=-0.06, dy=0.03)
     skin("templo_stair_roof", -344.0, -323.48, 466.48, 476.0, tone="slick")
-    skin("templo_altar_roof", -326.5, -308.98, 472.98, 487.0, tone="slick")
+    skin("templo_altar_roof", -326.5, -308.98, 472.98, 487.0, tone="slick", dz=-0.06, dy=-0.03)
     skin("templo_east_wall", -309.0, -306.0, 381.98, 479.02, tone="slick")
 
     # ============================================================ EL SALON DE LAS LOSAS (5.1, 5.2)
@@ -554,19 +498,19 @@ def dress(A):
     # at each chain; and one thick root of the garden's lying in the joints of the first blocks
     # (a4's flat root at 0.45, origin its top).
     back("templo_door_side", -309.0, -305.5, ENTRY, 382.0, -1.25, -3.0, tone=STONE)
-    skin("templo_door_sill", -309.1, -304.0, 362.0, ENTRY)
+    skin("templo_door_sill", -309.1, -304.0, 362.0, ENTRY, dz=0.08)
     skin("templo_banner_beam", -310.0, -301.0, 379.7, 384.2)   # (re-cut 12-09, note 290: its end at -301.0)
     boss(-303.0, 379.7, z=-0.17)   # (forward to the chains: each ring on the play plane at the chain's top, 379.0: note 212)
     boss(-301.5, 379.7, z=-0.17)
     # (the garden's flat root in the door's joints is gone: at the zoom it showed as two fragments, clipped by the door's
     # side, joined to nothing: the look-around review, 12-09)
     # The hood over the door (skin): polished black, the drain's east side.
-    skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick")
+    skin("templo_hood", -313.0, -309.0, 384.0, 414.0, tone="slick", dz=-0.07)
     # The great hall's east side wall (note 212, scene review): one face at x -309.006 from the east
     # wall's arris back to z -9.5 behind the far wall, closing the dark strip at the hall's east end;
     # a 6 mm skin over the east wall's plain west side from the hood's top to the peg wall's foot.
     # (Carried down to 365.5 under the dock floor behind templo_door_side, z -2.99 .. -9.5, with st's cards cut to 366: the dock frames.)
-    A.deco("templo_hall_east_return", -308.75, 365.5, z=-6.245, size=(0.5, 91.5, 10.65), tone="back2")
+    A.deco("templo_hall_east_return", -308.79, 365.5, z=-6.245, size=(0.5, 91.5, 10.65), tone="back2")
     # Foreground: the low balustrade along the paving's front edge, a step down, its top below the floor.
     A.deco("templo_balustrade", -321.0, 364.9, z=1.45, size=(20.0, 0.8, 0.3), tone=STONE)
 
@@ -585,7 +529,7 @@ def dress(A):
     # The walls (skins: edge 2's and the pier's) are the only polished black in the shaft; the pier
     # and its cornice, the shaft's last step.
     skin("templo_pier", -366.5, -357.2, 400.0, 429.0, tone="slick")
-    skin("templo_pier_cornice", -368.2, -360.2, 411.1, 412.0)
+    skin("templo_pier_cornice", -368.2, -360.2, 411.1, 412.0, dz=0.07)
     # Torches: one over the throat, one under the pier, one at the head of the shaft; none between
     # the tracks.
     for x, y in ((-370.4, 396.8), (-359.0, 397.2)):
@@ -710,7 +654,7 @@ def dress(A):
     # small carved pugs east of the niche (dozens, each different, some with a jade bead or a scrap of
     # cut paper: the offerings of everyone who came this far).
     A.deco("templo_offering_table", -367.9, LEDGE, z=-1.9, size=(1.2, 0.8, 0.6), tone=STONE)
-    niche(-367.9, 455.8, -2.4, s=1.67)
+    niche(-367.9, 455.8, -2.35, s=1.67)
     A.deco("frog_sit", -367.9, 455.8, z=-1.9, size=(0.26, 0.26, 0.27), tone="accent")
     for x, y in FROG_LAMPS:
         A.deco("templo_lamp_small", x, 455.8, z=-1.9, size=(0.2, 0.25, 0.2), tone=GOLD)
@@ -726,9 +670,7 @@ def dress(A):
     for _ri, cx in enumerate(_SERP):   # (three heads dealt A C B A B C B A C west to east, 11-28)
         A.deco("templo_ram_slot" + ("", "_c", "_b", "", "_b", "_c", "_b", "", "_c")[_ri], cx, 458.8, z=-1.85, size=(0.6, 4.7, 1.0), tone=BRONZE)
     # (The three small serpent heads looking down out of the wall under the roof are gone: note 253, Parker 12-05, "remove
-    # these snake faces".) The rattles are skins.
-    for fx in _FANGS:
-        skin("templo_fang", fx - 0.8, fx + 0.8, 463.5, 466.6, tone="slick")
+    # these snake faces". The three rattles under the roof too: note 294.)
     # The serpent's own head on the ledge at the east end (also 5.9's), against the back wall,
     # looking back down its spine with jade eyes (the kit's at 1.1, its top under the drum's shelf).
     # (Note 254: the head and its ledge 1.5 m lower, the ledge 3 m now (its model re-landed 12-08); the head 0.17 m east so it
@@ -736,17 +678,17 @@ def dress(A):
     A.deco("serpent_head", -342.63, 460.2, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
     A.deco("templo_head_ledge", -342.5, 459.6, z=0.0, scale=1.0, size=(3.0, 0.6, 2.4), tone=STONE, skin=True)
     # (The tail's boss, its chain and the tail ledge are gone: notes 250, 251.) The serpent's tail: the skin of a5.py's
-    # SERPENT_TAIL solid, standing on the exit ledge (origin: the middle of its foot; made 2.3 x 5.0 x 1.48, never rescaled).
-    A.deco("templo_serpent_tail", -363.35, 455.0, z=0.0, size=(2.3, 5.0, 1.48), tone=STONE, skin=True)
+    # SERPENT_TAIL solid, standing on the exit ledge (origin: its old foot's middle; re-made without the lump 12-16, note 293).
+    A.deco("templo_serpent_tail", -363.35, 455.0, z=0.0, size=(2.03, 5.0, 1.27), tone=STONE, skin=True)
     # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
-    for x, y in ((-357.3, 463.1), (-345.4, 464.5)):
+    for x, y in ((-357.65, 463.1), (-345.4, 464.5)):
         torch(x, y, UPPER_FACE)
 
     # ============================================================ 5.9 Bloques Fantasma
     # The spine of the upper works (skin): the head's ledge, the stair's ramp polished black with pale
     # scrapes and the five block sockets drawn on its face (carved pale frames round dark mouths), the
     # big face under the stair the same black in tight fitted blocks, and the threshold's body.
-    skin("templo_stair_ramp", -344.0, -323.5, 457.5, 467.7, tone="slick")
+    skin("templo_stair_ramp", -344.0, -323.5, 457.5, 467.7, tone="slick", dz=-0.05, dy=0.02)
     skin("templo_threshold", -331.5, -323.5, 467.7, THRESHOLD)          # the ring of jade paw prints drawn on it (note 54)
     # It carried back: the head's ledge, the stair and the threshold to the back walls.
     back("templo_spine_back", -344.0, -323.5, 457.5, THRESHOLD, -1.25, ALTAR_FACE, tone="back")
@@ -787,7 +729,7 @@ def dress(A):
         A.deco("templo_bracket" + v, round(bx + dx, 3), 467.9, z=-1.6, flip=fl, size=(0.5, 0.5, 1.1), tone=STONE)
     # The peg wall (skin): polished black and bare (note 258: the ladder of knobs and cracked pegs is gone, and Parker
     # 12-09 took the last knob too: the sill is a jump from the cross's arm).
-    skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick")
+    skin("templo_peg_wall", -312.5, -309.0, 457.0, 479.3, tone="slick", dz=-0.13, dx=0.04)
     # One banner, whole and bright, high in the west corner, far from the pegs.
     banner(-322.4, 483.6, ALTAR_FACE)
     for x, y in ((-313.9, 470.4), (-313.2, 476.6), (-322.7, 469.6), (-318.0, 463.0)):   # (476.6's off the sun stone's edge, 12-09)
@@ -808,19 +750,24 @@ def dress(A):
     # The two great chain bosses, the same boss at its large size (1.29 m), brought forward so each ring is at its
     # censer's pivot (y 493, z 0), the plate under the cap at 494 (note 221). Solid and held since note 260: the skins of
     # a5.py's two boss solids.
-    boss(-303.0, 494.0, z=-0.243, s=1.429, held=True)
-    boss(-297.075, 494.0, z=-0.243, s=1.429, held=True)
+    boss(-303.0, 493.97, z=-0.243, s=1.429, held=True)
+    boss(-297.075, 493.97, z=-0.243, s=1.429, held=True)
     # The temple's side: the sill (skin: pale carved stone, a worn notch at its very end where the
     # first tassel comes to hand, the ring of jade paw prints before the stone), carried back; the
     # exit's sill block and lintel (skin); the doorway's side through the well's wall behind them.
     skin("templo_sill", -312.5, -305.6, 479.2, SILL)
     back("templo_sill_back", -312.5, -305.6, 479.2, SILL, -1.25, -4.0, tone=STONE)
-    skin("templo_exit_door", -309.1, -306.0, 474.0, 488.2, tone="slick")
-    back("templo_exit_door_side", -309.0, -305.5, SILL, 484.0, -1.25, -4.0, tone=STONE)
+    # THE LINE THAT FLICKERED (notes 259, 297; found 12-16 in the models' own faces): the well's round back comes forward to z
+    # -1.250 at its west edge, x -306.0, and this side's face stood at -1.261: 1 cm of the well poked out through the doorway's
+    # side, a thread 4 m tall that came and went as the camera moved. And its west end only butted the sacrifice niche at x
+    # -309.0. Now its face stands at -1.10, 15 cm in front of the well's edge, and it laps 0.15 m over the niche's end. The
+    # exit's lintel and sill block (1.5 to 2 cm off the roof, the sill and the peg wall) sit 0.1 m or more back from them all.
+    A.deco("templo_exit_door", -307.55, 474.0, z=-0.26, size=(3.1, 14.2, 2.4), tone="slick", skin=True)
+    A.deco("templo_exit_door_side", -307.4, SILL, z=-2.475, size=(3.5, 4.0, 2.75), tone=STONE)
     # The sacrifice stone, the temple's second altar: a low stone 2.2 m wide with a bronze bowl, in a
     # stepped niche on the sill (the kit's `altar` at 0.733: it counts for note 54).
     A.deco("templo_sacrifice_niche", -310.5, SILL, z=-2.0, size=(3.0, 3.4, 1.4), tone="back3")
-    A.deco("altar", -310.5, SILL, z=-1.85, scale=0.733, size=(3.0, 1.5, 1.5), tone=STONE)
+    A.deco("altar", -310.5, SILL, z=-1.72, scale=0.733, size=(3.0, 1.5, 1.5), tone=STONE)
     torch(-312.7, 481.2, ALTAR_FACE)
     # (The foreground column base in front of the peg wall is gone: standing on nothing and under nothing, it read as
     # floating on screen, the maker's and the reviewer's read with note 218's well room.)
