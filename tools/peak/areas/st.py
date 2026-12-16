@@ -76,7 +76,7 @@ def _tube_air(centre, width):
 
 
 # Its inside is dark (the tube's own back, 3 m behind the climb: the snow cap's white card stood behind its air).
-A.card(_tube_air(FROG_SLIDE, FROG_W + 0.4), z=-3.0, tone="#120F17", edge=False)
+# (12-16: that back is st_frog_slide's own faceted rock now; the flat card is out)
 # THE OLD WAY OUT, FROZEN SHUT (note 143): the slide's old last leg, east through the storm ridge's foot (y 886.1 ..
 # 888.7) onto the ridge's first ledge, is kept as it was where it lies inside the ridge's mass (a10 cuts its mass for it,
 # and the mass's skin is made with the tunnel in it: a10_dress 7b; its slabs wear that skin), and a plug of black ice
@@ -260,13 +260,13 @@ for _stem, _at, _size, _boxes in _SKINS:
 A.deco("st_well_back", -300.0, 168.0, z=0.0, size=(12.8, 222.5, 4.7), tone="back3", skin=True)
 # THE ROCK BETWEEN THE ROOMS, one mesh, placed again and again, in front of the mountain's inside card: under the garden, its broken top up
 # behind the garden's floor; over the garden's roof; and west of the well under the temple.
-A.deco("st_rock_deep", -290.0, 184.0, z=-6.15, size=(62.0, 78.0, 2.4), tone="back3", skin=True)
-A.deco("st_rock_deep", -229.5, 385.0, z=-6.5, size=(62.0, 78.0, 2.4), tone="back3", flip=True, skin=True)
-# (and the rock round the frogs' slide, 769 to 925, where the pale card stood bare behind its riders; a11's own rock carries on above)
-for _x, _y, _f in ((-402.0, 769.0, False), (-340.0, 847.0, True), (-402.0, 847.0, True), (-464.0, 768.0, False)):
-    A.deco("st_rock_deep", _x, _y, z=-6.2, size=(62.0, 78.0, 2.4), tone="back3", flip=_f, skin=True)
-for _y in (323.6, 286.0):  # (at half size, x -341.5 .. -310.5: west of that is the temple's lower hall, open down into its own dark)
-    A.deco("st_rock_deep", -310.5, _y, z=-6.2, scale=0.5, size=(31.0, 39.0, 1.2), tone="back3", flip=True, skin=True)
+# (its broken sides go in behind what stands beside it, and where two copies meet one laps 4 m behind the other)
+for _x, _y, _z, _k, _f in ((-296.0, 184.0, -6.15, 1.0, False),                            # under the garden
+                           (-229.0, 384.0, -6.5, 1.0, True),                              # over its roof
+                           (-307.0, 325.2, -6.2, 0.5, True), (-307.6, 289.5, -6.8, 0.5, True),   # west of the well: x -341 .. -307 (west of that is the temple's lower hall, open down into its own dark)
+                           (-400.0, 846.0, -6.2, 1.0, True), (-336.5, 845.0, -6.6, 1.0, True),   # round the frogs' slide, 769 to 925
+                           (-403.0, 770.0, -7.0, 1.0, False), (-467.0, 771.0, -7.3, 1.0, False)):
+    A.deco("st_rock_deep", _x, _y, z=_z, scale=_k, size=(68.0 * _k, 80.0 * _k, 2.4 * _k), tone="back3", flip=_f, skin=True)
 
 # ---------------------------------------------------------------- the world's edges (unseen)
 A.box(-116.0, 675.0, 4.0, 690.0, "void")  # the sky's east wall, above the slope
@@ -314,7 +314,7 @@ BODY_WINDOWS = [((-134.0, -13.0, -122.5, -4.0), -128.0),   # a0, 0.3c's gap
 
 def _body_with_window():
     from shapely.geometry import Polygon, box
-    _INSIDE = Polygon([(-710, -60), (-207, -60), (-207, 90), (-192, 150), (-176, 250), (-178, 330), (-194, 400), (-226, 510), (-242, 566), (-300, 566), (-320, 930), (-710, 930)])  # (566 up: the rock the frogs' slide runs down through)
+    _INSIDE = Polygon([(-710, -60), (-207, -60), (-207, 90), (-192, 150), (-150, 235), (-145, 262), (-158, 322), (-180, 402), (-226, 510), (-242, 566), (-300, 566), (-320, 930), (-710, 930)])  # (566 up: the rock the frogs' slide runs down through)
     whole = Polygon(body).buffer(0).difference(_open_cut())
     for w, _ in BODY_WINDOWS:
         whole = whole.difference(box(*w))
