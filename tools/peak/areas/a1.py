@@ -1024,7 +1024,7 @@ A.deco("esclusa_gauge_board", -230.8, 75.7, z=-1.75, size=(1.2, 13.3, 0.28), ton
 # a spare navy oilskin on its peg, the lever's pit and the toothed quadrant his catch rides (the keeper, frog and lever,
 # is esclusa_keeper_lever, hung at the lock's pivot by peak_zones.gd). Origin the floor's back edge; the floor at 79.40.
 A.deco("esclusa_keeper_booth", -253.5, 79.4, z=-2.6, size=(3.96, 3.68, 1.25), tone="back")
-A.deco("esclusa_mass_low", -255.0, 73.0, z=0.0, size=(73.0, 16.4, 2.4), tone="rock2", skin=True)  # the floors (F5)
+A.deco("esclusa_mass_low", -255.0, 73.0, z=0.0, size=(73.5, 16.4, 2.82), tone="rock2", skin=True)  # the floors (F5)
 if _cope("esclusa_mass_west"):
     A.deco("esclusa_mass_west", -305.0, 73.0, z=0.0, size=(4.0, 10.0, 2.35), tone="rock2", skin=True)  # the falls' west bank (F4)
 # The roof over the flume (quality run, MINE_PASS F6, reviewer 8.5, 11-18): five brick vaults springing from the arcade's

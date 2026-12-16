@@ -236,9 +236,9 @@ def dress(A):
     # head's west end at -176.)
     A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(18.60, 74.32, 4.42), tone="rock2", skin=True)
     A.deco("mine_east_mass", -169.988, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
-    A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 37.7, 2.4), tone="rock2", skin=True)
+    A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 38.9, 2.51), tone="rock2", skin=True)
     A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(26.40, 35.0, 2.53), tone="rock2", skin=True)  # (where it was: moved, it met the chamber roof's underside or the stubs' sockets; the floor and the pier's coping moved off it)
-    A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(8.0, 127.0, 2.4), tone="rock2", skin=True)
+    A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(14.55, 127.9, 2.7), tone="rock2", skin=True)
     if _sw.model_bounds("mine_frog_mouth") is not None:  # (origin: the middle of its foot)
         A.deco("mine_frog_mouth", -254.7, -31.5, z=0.0, size=(5.4, 10.7, 2.4), tone="rock2", skin=True)
     # Their bodies carried on behind (in place of today's flat cards). (El Diente's is part of it now;
@@ -247,8 +247,8 @@ def dress(A):
     # The cavern's own hand-cut wall, 1.7 m behind the walk (1.3, 1.4, 1.5, 1.6, 1.0b): three
     # pieces made to meet, low (the landing), middle (the walk) and high (the lift and the ribs).
     A.deco("mine_cavern_wall_low", -184.95, SUMP_FLOOR, z=CAVE_WALL_Z, size=(25.9, 27.0, 4.18), tone="back")  # (quality run, reviewer 8.5) origin on its face
-    A.deco("mine_cavern_wall_mid", -186.45, -6.0, z=CAVE_WALL_Z, size=(30.9, 24.0, 6.36), tone="back")  # (quality run, E2) origin on its face
-    A.deco("mine_cavern_wall_high", -186.45, 18.0, z=-2.9, size=(32.4, 38.2, 3.12), tone="back")  # (quality run, E3) origin on its face (12-09, note 245: re-made, 1.5 m wider east over the stopes' set)
+    A.deco("mine_cavern_wall_mid", -186.45, -6.0, z=CAVE_WALL_Z, size=(30.9, 30.85, 6.36), tone="back")  # (quality run, E2) origin on its face
+    A.deco("mine_cavern_wall_high", -186.45, 18.0, z=-2.9, size=(32.39, 38.2, 3.21), tone="back")  # (quality run, E3) origin on its face (12-09, note 245: re-made, 1.5 m wider east over the stopes' set)
     # The cavern's east end over the ladder head (quality run, reviewer 8.5, 11-17): old stopes cut
     # along their beds, the lagged raise to the high gallery (sets, rails, a cart, papel, a lit drift),
     # flush with E2 and E3 at x -171; its lantern hangs on the mid stope's iron seat.

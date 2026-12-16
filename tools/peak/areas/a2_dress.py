@@ -384,6 +384,7 @@ def dress(A):
     # Foreground: one riser pipe in front of the solid rock east of the ledge, and the near
     # bank's broken brick lip below the river's bed, stopping short of the weir.
     A.deco("aguas_riser", -225.35, 84.0, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
+    A.deco("aguas_riser_elbow", -225.35, 98.5, z=1.45, rot=180.0, size=(0.52, 0.71, 0.78), tone="accent")  # (12-16: its top ended on nothing)
     A.deco("aguas_bank_lip_borde", -252.35, 86.1, z=1.65, size=(15.3, 1.15, 0.7), tone="back2")
 
     # ============================================================ 2.2 La Rueda
@@ -444,6 +445,7 @@ def dress(A):
     for x in (-234.55, -231.9):
         A.deco("aguas_tank", x, 109.95, z=-2.9, size=(2.5, 2.2, 2.5), tone="iron")
         A.deco("aguas_tank_pipe", x, 112.15, z=-2.9, size=(0.22, 3.45, 0.22), tone="accent")
+        A.deco("aguas_tank_pipe", x, 115.5, z=-2.9, size=(0.22, 3.45, 0.22), tone="accent")  # (12-16: on up behind the roof; it stopped short of it)
     # The filler pipe's wall end (NOTE 163, Parker 11-28: "this pipe is not connected to the pipe in the background"):
     # the held pipe's own elbow, in its orange, from the beam's east end straight back into the wall (z 0 to -4.42),
     # through a teal valve wheel on its run back; two cast hangers from the roof carry it out over the drain, their
@@ -538,12 +540,15 @@ def dress(A):
     # The well's own rock above the hall's roof: the back half of the round shaft, black and
     # wet, up to where the mountain's well takes over (176), and the pale stone collar the
     # company put round its mouth, the back half of a 12 m ring.
+    # (12-16, the look-around: what stands under 2.8's west deck; and the rock teeth along a3's floor over La Presa)
+    A.deco("aguas_charco_landing_pier", -317.7, 113.0, z=-0.8, size=(5.11, 3.46, 0.74), tone="brick")
+    A.deco("aguas_floor_teeth", -420.0, 173.0, z=0.0, size=(42.37, 4.50, 0.94), tone="rock")
     A.deco("aguas_well_back", -300.0, 128.0, z=-3.875, size=(13.0, 48.0, 5.25), tone="back3")
     # (Round three, n166: the falls are see-through, and the collar's pale stone showed through them as a bar. It is
     # drawn twice, each cut back to its side of the falls, x -303 and -297: where the water crosses, nothing pale.)
-    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(11.94, 0.8, 5.6), tone="stone")
     A.decos[-1]["cut_notch"] = [-303.0, 129.0]
-    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(11.94, 0.8, 5.6), tone="stone")
     A.decos[-1]["cut_west"] = -297.0
     # What has fallen: on a shelf of rock at the back of the pool, under the well, far behind
     # the barrels, a broken crystal point, a rotted mushroom cap, a carved block with a pug's
@@ -649,6 +654,7 @@ def dress(A):
     # Foreground: a riser in front of the solid rock above the flume (two lengths, flanged
     # where they meet).
     A.deco("aguas_riser", -345.45, 123.0, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
+    A.deco("aguas_riser_elbow", -345.45, 123.0, z=1.45, size=(0.52, 0.71, 0.78), tone="accent")  # (12-16: its foot hung open over 2.9)
     A.deco("aguas_riser", -345.45, 137.5, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
 
     # ============================================================ 2.10 La Cascada Chica
