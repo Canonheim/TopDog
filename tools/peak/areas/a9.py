@@ -379,9 +379,9 @@ def P(s, n=0.0):
 def island(s0):
     # (both solids wear one skin: the long stone and its glaze, one piece for each island)
     A.solid([P(s0 + 3.4, -0.1), P(s0, -0.1), P(s0, 0.55), P(s0 - 0.6, 0.68), P(s0 - 0.6, 0.9), P(s0, 0.9)], "rock",
-            skin="glaciar_chute_stone")
+            skin="glaciar_chute_stone" if s0 < 5 else "glaciar_chute_stone_b")
     A.solid([P(s0 + 3.7, 0.0), P(s0 + 3.7, 0.12), P(s0 + 0.02, 1.04), P(s0 - 0.78, 1.04), P(s0 - 0.78, 0.64),
-             P(s0 - 0.6, 0.64), P(s0 - 0.6, 0.88), P(s0, 0.88)], ICE, skin="glaciar_chute_stone")
+             P(s0 - 0.6, 0.64), P(s0 - 0.6, 0.88), P(s0, 0.88)], ICE, skin="glaciar_chute_stone" if s0 < 5 else "glaciar_chute_stone_b")
 
 
 
