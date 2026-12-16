@@ -25,7 +25,7 @@ def mesh():
     if _MESH is None:
         parts = []
         for stem, x, y, _size in a7_dress.REMAKE_SKINS:
-            sc = trimesh.load(os.path.join(ROOT, "kit", "models", stem + ".glb"), force="scene")
+            sc = trimesh.load(os.path.join(ROOT, "..", "Top Dog Kit", "models", stem + ".glb"), force="scene")
             m = sc.dump(concatenate=True) if hasattr(sc, "dump") else sc
             m = m.copy()
             m.apply_translation([x, y, 0.0])

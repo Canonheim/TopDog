@@ -391,6 +391,17 @@ _TR, _TD = (-243.0, 599.8), (0.6, 0.8)
 # 7.5: the cornice's pegs (a7.py PEGS).
 _PEGS = [(x, 629.7 + 0.839 * (-195.0 - x)) for x in (-196.3, -197.6, -198.9, -200.2, -201.5, -202.8)]
 # 7.7 / 7.10: the scaffold's four legs: (post x at the catwalk, foot x, foot y).
+# The haul rope's road (Top Dog Kit source/riscos_haul_cable_path.py prints it): the tags ride it
+HAUL = [(-233.264, 688.223), (-233.345, 688.296), (-233.407, 688.385), (-233.446, 688.487), (-233.46, 688.595), (-233.448, 688.703),
+        (-233.411, 688.806), (-233.352, 688.897), (-233.272, 688.971), (-233.177, 689.024), (-233.072, 689.054), (-232.964, 689.059),
+        (-232.857, 689.037), (-232.758, 688.991), (-211.277, 675.717), (-211.181, 675.641), (-211.105, 675.544), (-211.054, 675.433),
+        (-211.029, 675.313), (-211.033, 675.191), (-211.066, 675.073), (-211.125, 674.966), (-211.207, 674.875), (-211.307, 674.806),
+        (-211.422, 674.762), (-219.597, 672.656), (-220.165, 672.58), (-220.736, 672.64), (-221.277, 672.833), (-221.757, 673.147),
+        (-222.15, 673.566), (-222.432, 674.066), (-222.59, 674.618), (-222.612, 675.191), (-222.5, 675.754), (-222.257, 676.274),
+        (-221.899, 676.723), (-221.446, 677.075), (-220.922, 677.31), (-220.358, 677.415), (-219.785, 677.384), (-219.235, 677.219),
+        (-218.739, 676.929), (-215.994, 674.851), (-215.892, 674.791), (-215.779, 674.755), (-215.66, 674.745), (-215.542, 674.763),
+        (-215.432, 674.806), (-215.334, 674.873), (-215.253, 674.961), (-215.194, 675.064), (-215.161, 675.178), (-215.153, 675.297),
+        (-215.173, 675.414), (-215.218, 675.524), (-215.287, 675.621), (-215.376, 675.7)]
 STRUTS = [(-237.0, -236.5, 649.2), (-229.2, -226.5, 649.5), (-220.7, -222.2, 650.0), (-213.0, -211.3, 654.0)]
 
 
@@ -490,7 +501,7 @@ RESEAT = {
     ("plank", -216.48, 578.36): (-216.48, 578.328, -2.1),
     ("plank", -210.95, 617.4): (-210.95, 613.001, -1.55),
     ("riscos_bearer_strut", -204.0, 652.53): (-204.1, 652.535, 0.0),
-    ("riscos_cable_coil", -225.2, 652.2): (-225.2, 651.818, -2.2),
+    ("riscos_cable_coil", -225.2, 652.2): (-224.2, 651.93, -2.2),
     ("riscos_hitch_peg", -246.6, 647.6): (-246.6, 647.583, -0.85),
     ("riscos_hitch_peg", -232.9, 650.0): (-232.9, 649.86, -1.7),
     ("riscos_hitch_peg", -222.9, 652.2): (-222.9, 652.322, -1.7),
@@ -553,9 +564,9 @@ def never_built(A):
     # 7.1 white dust out of the door behind you, blown back in by the shelf's gust
     A.effect("dust", (-231.4, 578.2, -229.2, 581.5), density=1.2, tone="#FFFFFF", vel=(-1.0, 0.0))
     # 7.1 the shelf's dry tufts leaning west in the gust (its east slab's lip top, the walk's back)
-    for x, y, z in ((-220.6, 584.467, -1.6), (-219.9, 584.583, -1.6), (-217.5, 584.059, -1.8), (-215.0, 588.583, -1.6),
-                    (-213.0, 588.193, -1.5)):
-        A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.01), tone=STRAW)
+    for x, y, z in ((-220.6, 584.467, -1.6), (-219.9, 584.583, -1.6), (-217.5, 584.059, -1.8), (-215.0, 588.583, -1.4),
+                    (-213.0, 588.193, -1.36)):
+        A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.27), tone=STRAW, flip=int(-x * 10) % 2 == 0, scale=round(0.8 + (int(-x * 7) % 5) * 0.09, 2))
         A.follow("riscos_grass_tuft", (x, y), None, "wind", within=0.05, mode="lean", amp=14, zone=(-215.0, 584.0))
     # 7.2 the vulture's shadow across the low face's body plane under R2, shown only while the bird is over the slab
     # (vulture2's sits 1.2 m higher on the same plane, its z by the plane's lean, so the two never share a plane at home)
@@ -601,7 +612,7 @@ def never_built(A):
     A.wind((-256.0, 686.0, -224.0, 697.0), (3.0, 0.0), look="flags")
     A.follow("wind_sock", (-248.75, 689.56), None, "wind", within=0.05, mode="sock", amp=60)
     for x, y in ((-233.072, 692.276), (-227.122, 690.976)):
-        A.follow("pennant_line", (x, y), None, "wind", within=0.05, mode="swing", amp=5)
+        A.follow("pennant_line", (x, y), None, "wind", within=0.05, mode="pennants", amp=35)
     # (and the porch's sock filling west in 7.8's tail gust)
     A.follow("wind_sock", (-204.05, 664.96), None, "wind", within=0.05, mode="sock", amp=60, zone=(-200.0, 665.0))
 
@@ -627,7 +638,7 @@ def _dress(A):
 
     def tuft(x, y, z):
         """The cliffs' own dry grass, one flat painted card (made 0.75 x 0.6, 1 cm thick)."""
-        A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.01), tone=STRAW)
+        A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.27), tone=STRAW)
 
     def shrub(x, y, z):
         """The cliffs' own dry shrub, one flat painted card (made 1.0 x 0.7, 1 cm thick)."""
@@ -681,13 +692,11 @@ def _dress(A):
     # tree cut into that edge on each section. WEST OF ITS EDGE ONLY: east of it there is nothing of
     # ours (sky and the far view that is given). Four sections 34 m tall from the Balcon to the
     # station; each runs west to x -280 so its end never shows past the near rock at any camera.
-    for k, (y0, y1) in enumerate(SHOULDER_SECTIONS):
-        y, east, i = y0, -1e9, 0
-        while y < y1 - 0.01:
-            yn = min(y + 4.0, y1)
-            east = max(east, _sx((y + yn) / 2) + (0.5 if i % 2 else -0.4))
-            y, i = yn, i + 1
-        back("riscos_shoulder_" + "abcd"[k], SHOULDER_WEST, round(east, 2), y0, y1, -12.75, -13.25, tone=SHOULDER)
+    # (12-16: re-made in Sculta as one receding cliff, its foot going down behind the sea stack to y 533, its head in front of
+    # a8's tele_shoulder_a; the sizes are the models' own.)
+    for stem, x, y, size in (("a", -250.815, 566.0, (82.52, 68.67, 7.36)), ("b", -253.5, 600.0, (65.29, 37.65, 6.98)),
+                             ("c", -256.65, 634.0, (58.13, 37.18, 6.99)), ("d", -260.165, 668.0, (57.32, 42.09, 7.68))):
+        A.deco("riscos_shoulder_" + stem, x, y, z=-13.0, size=size, tone=SHOULDER, skin=True)
 
     # ============================================================ 7.1 El Balcon
     # The shelf (skin): one hard bed of chalk standing out of the face, dry white on top with the
@@ -984,8 +993,8 @@ def _dress(A):
     # the 7.7 leg upright on the arch's top with a knee brace from its own shoe (Parker: "make it connect to something,
     # like it is bolted onto rock"). Placed as their maker measured them: Top Dog Kit source/riscos_scaffold_wire.json.)
     for m, at, rot, sc, size in (("riscos_scaffold_strut", (-237.1, 649.99), -0.46, 0.968, (0.65, 12.88, 0.64)),
-                                 ("riscos_scaffold_strut", (-226.42, 649.5), 12.18, 1.029, (0.65, 12.88, 0.64)),
-                                 ("riscos_scaffold_strut", (-222.15, 650.0), -6.68, 0.974, (0.65, 12.88, 0.64)),
+                                 ("riscos_scaffold_strut", (-225.5, 651.77), 19.24, 0.877, (0.65, 12.88, 0.64)),
+                                 ("riscos_scaffold_strut", (-222.3, 652.45), -9.15, 0.786, (0.65, 12.88, 0.64)),
                                  ("riscos_scaffold_strut_short", (-212.1, 654.0), 6.13, 1.003, (0.65, 8.48, 0.64))):
         A.deco(m, at[0], at[1], z=-2.3, rot=rot, scale=sc, size=size, tone="#C8962E")
     A.deco("riscos_scaffold_knee", -238.3, 649.94, z=-2.3, size=(1.74, 2.86, 0.59), tone="#C8962E")
@@ -1048,12 +1057,12 @@ def _dress(A):
     # its ledger (z -1.25 .. -2.6). Its legs are 7.7's struts.
     back("riscos_scaffold", -237.4, -208.2, 662.2, DECK, -1.25, -2.8, tone="#C8962E")
     # The pylon head, moved back out of the play space onto the west fin's body (the kit's; item 7f).
-    A.deco("pylon_head_low", -212.2, 672.0, z=-1.75, size=(8.3, 4.98, 0.89), tone="#B8352A")
+    A.deco("pylon_head_low", -214.2, 672.0, z=-2.0, scale=0.75, size=(8.3, 4.98, 0.89), tone="#B8352A")  # (12-16: clear of the stack, standing on the platform, its sheaves in the rope's plane)
     # The wheel's bay closed at the back with plain ochre boards, so the red rim reads against one
     # flat colour; in front of them on the wheel's axle, 2 m behind it, a plain grey drum 5 m across
     # with the haul cable round it (why the wheel turns: item 8, it follows the wheel); the axle in an
     # iron bearing under a pug plate on the scaffold's third post.
-    back("riscos_wheel_backboard", -225.2, -215.2, 670.4, 679.6, -2.6, -2.8, tone="#C8962E")
+    # (12-16: the backboard is out: a flat ruled square; the red rim reads against the sky and the open frame)
     A.deco("riscos_wheel_drum", -220.2, 675.0, z=-2.0, size=(5.0, 5.0, 0.6), tone=IRON)      # origin: its axle
     A.deco("riscos_axle_bearing", -220.2, 674.5, z=-2.45, size=(1.0, 1.0, 0.3), tone=IRON)
     # The haul cable (one piece, made in place): black, greased, 0.15 m thick and taut, 2 m behind
@@ -1064,7 +1073,19 @@ def _dress(A):
     # the brace, the short ones 2.5 m over the platform. Corners of its road: (-233.2, 688.25) -
     # (-213.4, 677.5) - (-220, 677.5) / drum / (-220, 672.5) - (-211.4, 676.5) - (-211.0, 677.5) -
     # (-232.8, 688.95) (pages 7.10, 7 to 8 and 8.1).
-    A.deco("riscos_haul_cable", -224.7, 672.35, z=-2.0, size=(23.0, 16.65, 0.15), tone="back3")  # (12-03, a7 art pass: at its own origin, x -224.7; back() centred it at -221.85, 2.85 m east, through the drum)
+    # (12-16: re-cut, dark and matte, tangent to each wheel: the pulley, the pylon's east sheave, the drum, the pylon's west sheave)
+    A.deco("riscos_haul_cable", -224.7, 672.35, z=-2.0, size=(22.54, 16.58, 0.12), tone="back3")
+    # 7.10's running tags (never built till now): six on the loop, riding it (E5 belt)
+    run = [math.dist(a, b) for a, b in zip(HAUL, HAUL[1:] + HAUL[:1])]
+    for i in range(6):
+        left, k = (i + 0.35) / 6.0 * sum(run), 0
+        while left > run[k]:
+            left, k = left - run[k], k + 1
+        (xa, ya), (xb, yb) = HAUL[k], HAUL[(k + 1) % len(HAUL)]
+        t = left / run[k]
+        x, y = round(xa + (xb - xa) * t, 3), round(ya + (yb - ya) * t, 3)
+        A.deco("riscos_haul_tag", x, y, z=-2.0, size=(0.31, 0.465, 0.61), tone=WOOD)
+        A.follow("riscos_haul_tag", (x, y), None, "belt", within=0.05, path=HAUL, speed=0.7, at=round((i + 0.35) / 6.0, 4))
     # Along the back of the old catwalk: the trail's handrail of lashed poles, 1.1 m high, unpainted,
     # one rag of bunting; against it a stack of ochre posts carried up and never used; and the
     # platform's missing board lying on the catwalk below the gap.
@@ -1123,4 +1144,4 @@ def _dress(A):
         A.deco("pennant_line", round(ox, 3), round(oy, 3), z=-2.3, rot=round(math.degrees(rot), 2), scale=round(s, 3), size=(6.0, 0.68, 0.02), tone=ACCENT)
     # Foreground: one painted post in front of the deck's west end, from below the frame up to just
     # under the deck's top, in front of the air under the deck where nobody is (biome 8 counts on it).
-    A.deco("riscos_front_post_short", -249.4, 681.0, z=0.5, rot=-21.19, scale=1.006, size=(0.65, 6.68, 0.64), tone="#C8962E")  # (12-03, 0b8bc02e: a raking prop on the west face's step; it hung over 32 m of air)
+    A.deco("riscos_front_post_short", -249.4, 681.0, z=0.5, rot=-21.19, scale=1.07, size=(0.65, 6.68, 0.64), tone="#C8962E")  # (12-03, 0b8bc02e: a raking prop on the west face's step; it hung over 32 m of air)
