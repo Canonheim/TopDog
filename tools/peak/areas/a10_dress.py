@@ -420,7 +420,7 @@ def dress(A):
     # THE CREST: the blades the towers grow out of, one comb of leaning slate behind the whole climb, its foot behind the
     # cabin and behind the glacier's top (a9's glaciar_gap_mass and flank close it below).
     mass("tormenta_crest_west", -308.0, 884.0, -328.1, -291.6, 882.6, 943.9, -1.95, -5.3, False)
-    mass("tormenta_crest_east", -288.0, 884.0, -304.6, -270.6, 864.0, 943.0, -1.33, -5.5, False)
+    mass("tormenta_crest_east", -288.0, 884.0, -304.6, -270.0, 835.0, 943.0, -1.33, -5.7, False)
     mass("tormenta_crest_nube", -322.0, 936.0, -330.0, -317.0, 922.0, 955.4, -1.4, -4.5, False)
     # THE PORCH (skin, the ledge at 886): the last of the ridge's dry rock under firm snow, back under the cabin.
     mass("tormenta_porch", -307.0, PORCH, -312.2, -301.9, 884.3, PORCH, 1.4, NOOK, True, tone=SNOW)
