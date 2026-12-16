@@ -1044,6 +1044,11 @@ class Area:
         self.boards.append(b)
         return b
 
+    def open_air(self, pts):
+        """Out in the open: inside this outline the light and the sky are the day's, whatever area is near (12-16: the chutes
+        down the mountain's outside pass the caves' heights, and their black sky stood over the valley)."""
+        self.zones.append({"type": "open", "poly": [[_f(x), _f(y)] for x, y in pts]})
+
     def ride(self, rect):
         """A RIDE, NOT A FALL (note 102: the drop into the frogs' spring and its slide are the
         summit's reward): a drop that passes through `rect` is not counted as a fall (no card,

@@ -1670,7 +1670,19 @@ func look() -> Dictionary:
 		return {"sky": Color("#8FD0FF"), "amb": Color(0.85, 0.85, 0.85), "sun": 1.25, "inside": 0.0}
 	var dark: float = zones.darkness(player_at())
 	var flash: float = zones.flash
-	var out := {"sky": sky / total, "amb": amb / total, "sun": sun / total, "inside": maxf(inside / total, dark)}
+	sky /= total
+	amb /= total
+	sun /= total
+	inside /= total
+	# OUT ON THE MOUNTAIN'S FACE the daylight is the desert's at the foot and the cliffs' by El Balcon, whatever cave is near.
+	var open: float = zones.open_at(player_at())
+	if open > 0.0:
+		var high := clampf(player_at().y / 578.0, 0.0, 1.0)
+		sky = sky.lerp(Color("#8FD0FF").lerp(Color("#58A8F0"), high), open)
+		amb = amb.lerp(Color("#D9D7DA").lerp(Color("#D5DCE6"), high), open)
+		sun = lerpf(sun, 1.27, open)
+		inside = lerpf(inside, 0.0, open)
+	var out := {"sky": sky, "amb": amb, "sun": sun, "inside": maxf(inside, dark)}
 	out.sun = lerpf(float(out.sun), 0.12, dark) + flash * 0.9  # (a flash lights the scene: it must not white it out)
 	out.amb = (out.amb as Color).lerp(Color(0.05, 0.05, 0.07), dark * 0.8) + Color(1, 1, 1) * flash * 0.25
 	out.sky = (out.sky as Color).lerp(Color(0.02, 0.02, 0.03), dark * 0.9) + Color(1, 1, 1) * flash * 0.3
@@ -1684,7 +1696,7 @@ func inside_now() -> float:
 		var w: float = float(weights.get(str(a.id), 0.0))
 		inside += float(palette_of(a).inside) * w
 		total += w
-	return maxf(inside / maxf(total, 0.001), zones.darkness(player_at()))
+	return maxf(inside / maxf(total, 0.001) * (1.0 - zones.open_at(player_at())), zones.darkness(player_at()))
 
 
 ## The camera's frame at the climber: [half height, bias, is it a zone an author drew].

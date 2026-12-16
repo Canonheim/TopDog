@@ -19,6 +19,7 @@ var bounces: Array = []
 var puffs: Array = []
 var strikes: Array = []
 var darks: Array = []
+var opens: Array = []  # {def, area, poly}: open air by an area that is inside the mountain (the chutes down its face)
 var finishes: Array = []
 var jets: Array = []
 var sounds: Array = []  # sound zones (E7): loops and one-shots placed by an area, near, on entering, now and then
@@ -142,6 +143,12 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				strikes.append(row)
 			"dark":
 				darks.append(row)
+			"open":
+				var ring := PackedVector2Array()
+				for q in z.poly:
+					ring.append(Vector2(float(q[0]), float(q[1])))
+				row["poly"] = ring
+				opens.append(row)
 			"hold":
 				hold_zones.append(row)
 			"jet":
@@ -271,6 +278,23 @@ func in_ride(p: Vector2) -> bool:
 
 func darkness(_p: Vector2) -> float:
 	return _dark
+
+
+## How far a point is out in the open air, 0 .. 1 (12-16: a fall down the mountain's outside passes the caves' heights, and
+## their black sky stood over the valley at midday). It comes on over OPEN_FADE_M inside the outline, so it never jumps.
+const OPEN_FADE_M := 5.0
+
+func open_at(p: Vector2) -> float:
+	var best := 0.0
+	for row in opens:
+		var ring: PackedVector2Array = row.poly
+		if not Geometry2D.is_point_in_polygon(p, ring):
+			continue
+		var d := INF
+		for i in ring.size():
+			d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, ring[i], ring[(i + 1) % ring.size()])))
+		best = maxf(best, smoothstep(0.0, OPEN_FADE_M, d))
+	return best
 
 
 ## How dark a point is by the boxes alone, before easing.

@@ -58,7 +58,9 @@ _n0 = len(A.solids)
 tube(FROG_SLIDE, FROG_W)
 # (its corner filler at the mouth's top corner stood 0.27 m into the shaft's wall, two faces in one place: out)
 A.solids[_n0:] = [_s for _s in A.solids[_n0:] if min(p[0] for p in _s["pts"]) < -306.05]
-A.solid([(-469.6, 957.02), (-466.6, 957.02), (-466.6, 1003.0), (-469.6, 1003.0)], "wet")  # the catch wall west of the mouth
+A.solid([(-469.6, 957.02), (-466.6, 957.02), (-466.6, 1003.0), (-469.6, 1003.0)], "void")  # the catch wall west of the mouth
+# (Parker 12-16: "there is a giant cliff that helps funnel you to the final drop chute on the far left of the mountain, make that an invisible
+# wall instead of modeled geometry": the same wall, never drawn. Sky stands there.)
 # (12-07: the slim summit (a11 v3) ends 34 m further east, so the slide's mouth and its catch wall came 34 m east with it)
 
 
@@ -225,6 +227,9 @@ for s in A.solids:
 # slick slide, is as it was.)
 A.wall([(-230, 574), (-180, 400)], default="scree", thick=5.0, rock_on="right", skins={0: "st_garganta_scree"})
 A.deco("st_garganta_scree", -205.0, 486.0, z=0.0, size=(60.0, 184.0, 5.8), tone="slick", skin=True)
+# THE DAY OUTSIDE (12-16): from the trailhead's slope up the throat to El Balcon's foot it is the open air, though the caves are near by height.
+A.open_air([(-40.0, 14.0), (-62.0, 62.0), (-92.0, 152.0), (-132.0, 262.0), (-152.0, 324.0), (-160.0, 420.0), (-176.0, 404.0), (-182.0, 404.0),
+            (-230.0, 572.0), (-226.0, 600.0), (90.0, 600.0), (90.0, 14.0)])
 # El Colmillo's lower half: the fang standing on the slope. Its west side is the throat's other wall.
 A.solid([(-174, 400), (-150, 322), (-158, 684), (-172, 684)], "scree", skin="st_colmillo_low")
 A.deco("st_colmillo_low", -162.0, 503.0, z=0.0, size=(32.0, 368.0, 5.8), tone="slick", skin=True)
@@ -245,18 +250,30 @@ for _s in A.solids:
 # Every slick wall of st's was bare, and the game's fitted kit drew it as ruled brown planks ("the timber cards", "the scree drawn
 # as planks"). Each wears broken rock now, drawn by rule from these very solids (Top Dog Kit, source/st_rock_gen.py: its edges within
 # 0.15 m of the line, 0.4 on the open slopes), so if a solid here moves, run its stem again.
-_SKINS = [  # (the stem, its origin, its size for the stand-in, and the boxes its solids lie in)
+# THE CHUTES' ART (Parker 12-16: "we need to do art passes on all the Chutes ... The chutes should indicate what biome you are falling through"): each
+# stretch's look is its own module (docs/peak/playtest/CHUTES_1216.md): SKINS, rows as below, put on before these (a solid wears the first row that
+# takes it); DROP, the stems of st's own that it replaces whole; dress(A), everything else it places.
+_CHUTES = []
+for _m in ("st_falls", "st_well", "st_frog", "st_garganta", "st_slope"):
+    try:
+        _CHUTES.append(__import__(_m))
+    except Exception as _e:
+        if not os.environ.get("PEAK_DRAFT"):
+            raise
+        print("ST: %s.py DOES NOT LOAD, left out of this draft: %r" % (_m, _e))
+_DROP = set().union(*[set(getattr(_m, "DROP", ())) for _m in _CHUTES]) if _CHUTES else set()
+_SKINS = [_row for _m in _CHUTES for _row in getattr(_m, "SKINS", [])] + [_row for _row in [  # (the stem, its origin, its size for the stand-in, and the boxes its solids lie in)
     ("st_well_wall_west", (-308.0, 278.0), (4.4, 85.5, 2.4), [(-310.1, 277.9, -305.9, 362.1)]),
     ("st_well_wall_east", (-292.0, 385.0), (4.8, 93.5, 2.7), []),  # (named in the walls table above)
     ("st_shaft", (-306.0, 488.0), (66.0, 292.0, 9.6), [(-310.1, 487.9, -293.9, 780.1)]),
     ("st_tobogan_low", (-215.0, 285.0), (102.0, 232.0, 4.8), [(-267.7, 171.5, -165.3, 399.2)]),
     ("st_outer_slope", (-95.0, 165.0), (126.0, 320.0, 5.8), [(-155.0, 4.0, -33.0, 322.2)]),
     ("st_frog_slide", (-388.0, 880.0), (193.0, 254.0, 4.7), [(-469.8, 754.0, -304.9, 1003.2)]),
-]
+] if _row[0] not in _DROP]
 for _stem, _at, _size, _boxes in _SKINS:
     for _s in A.solids:
         _xs, _ys = [q[0] for q in _s["pts"]], [q[1] for q in _s["pts"]]
-        if not _s.get("skin") and any(min(_xs) >= b[0] and max(_xs) <= b[2] and min(_ys) >= b[1] and max(_ys) <= b[3] for b in _boxes):
+        if not _s.get("skin") and _s["kind"] != "void" and any(min(_xs) >= b[0] and max(_xs) <= b[2] and min(_ys) >= b[1] and max(_ys) <= b[3] for b in _boxes):
             _s["skin"] = _stem
     A.deco(_stem, _at[0], _at[1], z=0.0, size=_size, tone="slick", skin=True)
 # THE WELL'S BACK, 168 .. 390 (the temple's own back stands above it): the garden's, jardin_well_back, is modelled inside out, so nothing
@@ -358,6 +375,10 @@ for i in range(34):
     if y >= 560.0:
         continue  # (none from the wind cliffs to the summit: "no cloud of our own" there; the far layers carry the banks. a7_dress 7b, a8_dress 7c, a9_dress 7a, a11_dress 7c)
     A.deco("cloud_" + "abcde"[i % 5], x, y, z=_z, scale=_s, size=(8, 3, 0.2), tone="#FFFFFF")
+
+for _m in _CHUTES:
+    if hasattr(_m, "dress"):
+        _m.dress(A)
 
 if __name__ == "__main__":
     save_meta()

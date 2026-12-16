@@ -4290,3 +4290,33 @@ func _mid_pixel() -> Color:
 		await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	return img.get_pixel(img.get_width() / 2, img.get_height() / 2)
+
+
+## DOWN A CHUTE, as the one falling sees it: chute:NAME:STEP:HALF:X:Y:X:Y... a picture every STEP metres along the line, the
+## climber put there limp and let go (so the game's own ride, areas and camera light are on), the camera on him.
+func _w_chute(a: Array) -> void:
+	var step := float(a[1])
+	var half := float(a[2])
+	var pts: Array = []
+	for i in range(3, a.size() - 1, 2):
+		pts.append(Vector2(float(a[i]), float(a[i + 1])))
+	var n := 0
+	var left := 0.0
+	for k in pts.size() - 1:
+		var p: Vector2 = pts[k]
+		var q: Vector2 = pts[k + 1]
+		var d := p.distance_to(q)
+		while left <= d:
+			var at := p.lerp(q, left / maxf(d, 0.01))
+			me().release_all()
+			me().apply_pose(me().standing_pose(pk.world_of(at) + Vector2(0.0, -0.9)))
+			still()
+			look(at, half)
+			await secs(0.6)
+			me().apply_pose(me().standing_pose(pk.world_of(at) + Vector2(0.0, -0.9)))
+			still()
+			await ticks(4)
+			await shot("%s_%02d_y%d" % [a[0], n, int(at.y)])
+			n += 1
+			left += step
+		left -= d
