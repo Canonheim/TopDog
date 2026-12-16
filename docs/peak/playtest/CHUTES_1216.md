@@ -104,8 +104,9 @@ Outside, in daylight (the sky there is fixed: it went black beside the caves). T
 | The Director | `st.py`, the engine, the wiring, the tests | |
 
 **How the modules work:** `st.py` loads each one. `SKINS` rows are `(stem, origin, stand-in size, [(x0, y0, x1, y1), ...])`: a slick solid that lies
-WHOLLY inside a box wears the stem, so cut a long wall into biomes by asking the Director to split its solid at your heights (say the y's; the
-air stays the same). `DROP` names the st stems you replace. `dress(A)` places the rest: `A.deco`, `A.light`, `A.effect`, `A.card`, `A.sound`, as in
+WHOLLY inside a box wears the stem. A skin only HIDES the game's own panels on that solid, so a 250 m wall needs ONE stem named on it (any of yours),
+and the drawing can be many pieces: place each biome's piece with `A.deco(stem, x, y, z=0.0, size=..., tone="slick", skin=True)`. **Never ask for a
+wall's solid to be split: a limp rider sliding over the join would catch on it.** `DROP` names the st stems you replace. `dress(A)` places the rest: `A.deco`, `A.light`, `A.effect`, `A.card`, `A.sound`, as in
 any area's dress file. Run `PEAK_DRAFT="../Top Dog Viewer/drafts" python tools/peak/areas/st.py`; if another thread's module fails it is left
 out of that draft and says so. Only st.py's run writes `drafts/st.json`, and all four of you run it: re-run it before you shoot.
 
