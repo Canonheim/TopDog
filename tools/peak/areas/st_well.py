@@ -21,7 +21,9 @@ def dress(A):
 
     # ------------------------------------------------ THE TEMPLE, 494 .. 384
     put("chute_well_templo_east", -290.0, 384.0, size=(9.0, 90.0, 5.0))
-    put("pug_mask_b", -290.7, 446.6, 1.8, scale=2.6)
+    put("chute_well_jade_hole", -290.8, 446.6)
+    put("templo_jade_eye", -290.8, 445.5, 1.85, scale=3.2)
+    lit(-290.8, 446.6, "#7CF0C8", 1.2, 4.5, 4.2)
     lit(-290.4, 436.2, "#FFB050", 2.0, 7.0, -0.6, flicker=True)
     # the great face, 457 .. 463, east
     put("chute_well_great_face", -291.1, 459.5)
@@ -51,7 +53,7 @@ def dress(A):
     lit(-309.0, 489.5, FIRE, 1.0, 9.0, flicker=True)
     put("torch_wall", -306.6, 451.0, 1.55, scale=1.5)
     put("chute_well_serpent_hole", -307.5, 405.0)
-    put("serpent_head", -307.15, 404.1, 1.9, scale=1.15)
+    put("serpent_head", -307.35, 404.1, 1.9, scale=1.15)
     put("torch_wall", -308.4, 412.0, 1.55, scale=1.6)
     for x, y, e in ((-307.5, 466.0, 1.8), (-307.0, 452.5, 1.5), (-307.3, 409.0, 2.0), (-291.0, 448.0, 1.5), (-291.0, 470.0, 1.0)):
         lit(x, y, FIRE, e, 10.0, flicker=True)
@@ -101,7 +103,7 @@ def dress(A):
     # ------------------------------------------------ THE CRYSTAL CAVE, 262 .. 176
     put("chute_well_back_gruta", -300.0, 168.0, size=(12.4, 94.0, 4.7), tone="back3")
     put("chute_well_seam_gruta", -300.0, 268.0)
-    put("chute_well_seam_break", -300.0, 266.0)
+    put("chute_well_seam_break", -300.0, 266.0, 0.045)
     put("chute_well_skull", -309.6, 229.0)
     lit(-304.6, 247.5, VIOLET, 1.4, 7.0, 0.8)
     put("chute_well_gruta_dress", -300.0, 215.0, size=(28.0, 62.0, 3.0))
@@ -120,11 +122,15 @@ def dress(A):
     lit(-290.8, 223.0, "#C9B4FF", 1.9, 11.0, 4.6)
     lit(-290.2, 192.5, VIOLET, 2.0, 11.0)
     put("chute_well_gruta_fan", -309.5, 208.0)
-    put("chute_well_gruta_more", -300.0, 215.0, size=(28.0, 62.0, 4.0))
+    put("chute_well_gruta_more", -300.0, 215.0, -0.05, size=(28.0, 62.0, 4.0))
     for x, y, e in ((-290.5, 238.0, 1.5), (-290.5, 208.0, 1.6), (-308.0, 227.0, 1.5), (-308.6, 194.5, 1.6), (-308.0, 254.0, 1.0), (-308.0, 240.0, .8)):
         lit(x, y, VIOLET, e, 10.0)
     lit(-309.6, 208.5, VIOLET, 2.0, 11.0)
-    lit(-310.0, 184.0, VIOLET, 1.5, 9.0)
+    put("chute_well_shrooms", -309.8, 182.0)
+    put("gruta_crystal_mushroom_a", -310.6, 182.05, 2.5, scale=2.3)
+    put("gruta_crystal_mushroom_b", -308.0, 182.0, 2.95, scale=2.2)
+    put("gruta_crystal_mushroom_b", -312.6, 182.3, 2.2, scale=1.5, flip=True)
+    lit(-310.0, 185.0, "#E0CCFF", 1.4, 8.0)
     for x, y in ((-304.0, 251.0), (-296.0, 243.0), (-304.0, 232.0), (-304.0, 217.5), (-296.0, 209.0), (-296.0, 188.0)):
         lit(x, y, VIOLET, 1.2, 7.0, 1.6)
 
@@ -139,7 +145,7 @@ def dress(A):
     lit(-290.4, 150.0, TEAL, 1.3, 9.0)
     put("chute_well_back_aguas", -300.0, 140.0, size=(12.3, 31.0, 5.0), tone="back3")
     put("chute_well_spout", -291.2, 136.5, 0.5)
-    put("chute_well_spillways", -300.0, 105.0, size=(25.0, 48.0, 3.0))
+    put("chute_well_spillways", -300.0, 105.0, 0.015, size=(25.0, 48.0, 3.0))
     put("chute_well_foam", -300.0, 106.0)
     put("chute_well_works_more", -300.0, 130.0)
     lit(-310.0, 170.6, "#8CF0D8", 1.7, 8.0, 4.6)
@@ -172,8 +178,9 @@ def dress(A):
     put("gruta_camp_lantern", -307.15, 72.6, 3.0, scale=2.2)
     lit(-308.6, 73.0, "#FFC68A", 1.8, 10.0, flicker=True)
     put("chute_well_mine_trough", -309.4, 65.0)
-    put("mina_tool_rack", -308.1, 48.4, 1.65, scale=1.25)
-    lit(-308.4, 50.4, "#FFC68A", 1.2, 6.5)
+    put("mina_tool_rack", -308.75, 47.5, 1.7, scale=1.85)
+    put("gruta_camp_lantern", -306.75, 47.55, 2.4, scale=2.0)
+    lit(-308.2, 49.6, "#FFC68A", 1.8, 7.0, 4.8)
     put("chute_well_mine_fall", -309.4, -36.0)
     put("dsc_mouth_pug_board", -310.8, -37.3, 2.75, scale=2.3, rot=-7.0, tint="#E2D2B4")
     lit(-309.2, -35.6, "#FFC68A", 0.9, 7.0, 5.0)
