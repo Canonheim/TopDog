@@ -29,7 +29,7 @@ The ST thread owns `tools/peak/areas/st.py`, the `st_*` models and, since 12-16,
 | `st_well_back` | the well behind the fall, 168..390, for `gruta_well_back` and the inside-out `jardin_well_back` | r2 8.5 PASS; regreyed above 350, stands |
 | `st_shaft` | the falls' cap, throat and shaft, the rock round them, 488..780 | r2 8.5 PASS |
 | `st_rock_deep` | the rock between the rooms, placed 9 times | r4 8.5 PASS |
-| `st_tobogan_low` | El Tobogan, its back, the rock round it (not the garden's stretch, `tobogan_wall`) | r5 8.5 PASS |
+| `st_tobogan_low` | El Tobogan, its back, the rock round it (not the garden's stretch, `tobogan_wall`) | r5 8.5 PASS; after it, its rock over the garden's east end run down behind a4's `jardin_roof_back_east` crest (seen by me, not reviewed) |
 | `st_outer_slope` | the slope from La Boca to the trailhead | r2 8.5 PASS |
 | `st_frog_slide` | the frogs' slide and its catch wall | r4 8.5 PASS below y 925. a11's rock has landed round its upper run since: seen by me (frogmouth_s6, frog940_s6), not reviewed |
 | `tele_face` | a8's `tele_face_a` .. `_d` and both bodies | r3 8.5 PASS; 8.1, 8.2, 8.11 stay at 8.5 |
