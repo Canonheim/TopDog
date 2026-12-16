@@ -1238,11 +1238,11 @@ func _frame_follows(delta: float) -> void:
 			"rattle":
 				_frame_rattle(n, how, m)
 			"spin":
-				n.rotation.z = float(f[3]) + float(m.get("angle", 0.0))
+				_turning_part(n, how).rotation.z = float(how._r0) + float(m.get("angle", 0.0))
 			"ride":
 				n.position = (f[2] as Vector3) + Vector3(off.x, off.y, 0.0) * sc
 			"roll":
-				n.rotation.z = float(f[3]) - (off.x + off.y) / maxf(0.05, float(how.r))
+				_turning_part(n, how).rotation.z = float(how._r0) - (off.x + off.y) / maxf(0.05, float(how.r))
 			"tip":
 				# a balance beam over two linked pans: its east end `rise` above its west at rest,
 				# the mover's pan going down by off.y and the other coming up by as much
@@ -1721,6 +1721,12 @@ func _frame_veil(n: Node3D, how: Dictionary) -> void:
 
 
 func _frame_turn(n: Node3D, how: Dictionary) -> void:
+	_turning_part(n, how).rotation.z = float(how._r0) + _wheel_angle(how, "")
+
+
+## What a `turn`, `spin` or `roll` follower turns: its `node` (a part of the model: what it leaves out stands still, as a
+## wheel's bracket or the cable laid over it should), or the whole model. Its rest turn goes in how._r0.
+func _turning_part(n: Node3D, how: Dictionary) -> Node3D:
 	var part: Node3D = how.get("_n")
 	if part == null:
 		part = n
@@ -1737,7 +1743,7 @@ func _frame_turn(n: Node3D, how: Dictionary) -> void:
 				push_warning("turn: no node %s in %s; the whole model turns" % [str(how.node), n.name])
 		how["_n"] = part
 		how["_r0"] = part.rotation.z
-	part.rotation.z = float(how._r0) + _wheel_angle(how, "")
+	return part
 
 
 ## A ROD BETWEEN TWO PINS THAT MOVE (how "link"): its ends a_ and b_ (see _pin_at). part 0 is the bar: put between the

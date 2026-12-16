@@ -1062,7 +1062,8 @@ class Area:
         """A DECO THAT MOVES WITH A MOVER (the dress files' 'things that would move'): the deco
         of `model` nearest `near` (within `within` m) follows mover `mover`: how="spin" turns
         it with the mover's angle, "ride" carries it by the mover's offset, "roll" turns it as
-        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line).
+        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line). "spin", "roll" and "turn" take
+        node="<object>": only that object of the model turns, the rest stands still (a bracket, a cable over the wheel).
         ON THE CLOCK, no mover (E5, 12-09: pass mover=None): how="sway" (amp degrees), "tremble" (amp m, warn s:
         give it a spawner's period and phase), "pulse" (amp a share, tint "#hex"), "slide" (to=(dx, dy)), "belt"
         (path=[(x, y), ...] a closed loop, speed m/s, at 0..1), each with period and phase s. E.g.
