@@ -29,7 +29,10 @@ the same. Also: rail c is back at its old height (lowered 0.2 m it stood in the 
 ## THE LOOK PASS (12-16): done in draft, NOT WIRED, NOT TESTED
 
 Worked by `AREA_PASS_1209.md` "THE LOOK FIRST": the layout is `Top Dog Viewer\drafts\a7.json` (run `a7.py` with `PEAK_DRAFT`), the
-models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jpg` (before), `*_r4.jpg` (after).
+models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jpg` (before), `*_r4.jpg` (after); 7.10, z10, zout and a8's in `*_r6.jpg`.
+
+**Every place is at 8.5 or more, no holders.** So are a8's 8.1, 8.2, 8.3, 8.5, 8.6, 8.7 and 8.11, scored with them (the upper fang and
+`tele_face`'s foot were this thread's on the Director's word).
 
 | Place | r1 | r3/r4 |
 |---|---|---|
@@ -46,8 +49,8 @@ models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jp
 | z5 La Cornisa's nose (-195, 627) | 7 | 8.5 |
 | z6 the lower pocket (-233.4, 635.1) | 7.5 | 8.5 |
 | z8 the horn (-183.5, 654) | 7 | 8.5 |
-| z10 the stage (-226, 677) | 7.5 | 8, held by a8's `tele_face` foot: re-drawn since, see below |
-| zout the deck (-240, 688) | 7.5 | 8, the same |
+| z10 the stage (-226, 677) | 7.5 | 8.5 (r6) |
+| zout the deck (-240, 688) | 7.5 | 8.5 (r6) |
 | ztree the dead tree (-231, 616) | 8 | 8.5 |
 | zgully the upper pocket (-239.5, 642.7) | 7.5 | 8.5 |
 
@@ -68,6 +71,8 @@ models are landed in the kit only. Sheets: `Top Dog Kit\previews\view\a7\*_r1.jp
 | `riscos_fence_frame` | in scene | three posts refitted to the remade slope (Sculta); the rails are unchanged |
 | `riscos_horn_saddle`, `riscos_knob_root` | in scene | new: the rock under a8's pylon foot on the horn; the rock round the gully's last flint |
 | `tele_face` (a8's) | in scene | only its foot: a strip, a tongue and a chip out, two blocks with broken feet in (`st_rock_gen.py`, `FOOT_SEED`) |
+| `tele_colmillo` (a8's) | 8.5 | the upper fang re-made: twelve big leaning slabs in `st_colmillo_low`'s tones, the same played outline, the 13 holds seated at their old depths (`tele_colmillo_design.py`) |
+| `tele_fang_horn` (a8's) | 8.5 | its east side three leaning ranks, no card edge |
 
 **Layout:** `riscos_wheel_backboard` is out (a flat ruled square); `pylon_head_low` at 0.75 on the platform, clear of the stack, its
 sheaves in the rope's plane; the two middle scaffold legs stand on needle b's back (their shoes hung in the air); the short front post
