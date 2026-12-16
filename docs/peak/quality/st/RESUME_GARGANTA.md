@@ -3,6 +3,10 @@
 The GARGANTA thread: CHUTES_1216.md sections 5 and 6. **Done as drafts: not wired, not tested.** All 44 scored frames at 8.5 or more.
 Sheets: `CHUTE_GARGANTA.jpg`, `CHUTE_SLOPE.jpg` (this folder), one frame each 10 to 16 m and each 20 m.
 
+## Where it stands (stopped 12-16, Parker needed the PC)
+- **At 8.5 or more: all 44 scored frames of both strips** (list below). None is under. All 13 models are landed, none half-written. Nothing of this thread is running.
+- **Next step:** none here. The Director wires it, then goes through "To check in the game" at the end. The one open look is a6's 6.7 and 6.8.
+
 ## How the pieces are made
 - `Top Dog Kit\source\chute_kit.py`: the shapes (roots, crystals, moss that lies on a block's own tilted face, masonry, arches,
   caps, caves, painted blocks), on `st_rock_gen.py`'s blocks. World metres in, `<stem>_shapes.json` out, then `land.sh <stem> 25000`.
