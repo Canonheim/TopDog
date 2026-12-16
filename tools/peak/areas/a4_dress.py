@@ -346,6 +346,8 @@ def dress(A):
     # (the ramp's bed only to the pocket's back wall east of x -244); the east garden carried back.
     back("jardin_floor_back", -291.0, -255.1, 260.97, FLOOR - 0.03, -1.25, BACK, tone="rock2")  # (11-29: 3 cm under the floor skin's top, which reaches back to z -4.3 over it: one top, no flicker)
     back("jardin_ramp_back", -255.1, -215.2, 261.0, 291.93, -1.25, BACK, tone="back")
+    # (12-16: the bank under 4.1's floor, so the looks down and left see grown rock there, not the mountain's bare cards)
+    back("jardin_under_floor_west", -290.50, -233.17, 242.0, 262.43, -1.25, -8.45, tone="back2")
     back("jardin_garden_back", -215.2, -190.0, 315.0, GARDEN, -1.25, BACK, tone="rock2")
     # Under the east garden's floor, east of the pocket wall (note 189, scene review r5): a dark earth-and-root bank
     # receding to meet the floor carried back's underside, roots out of the seam and hanging, rocks, clods, moss, seeps,
@@ -411,8 +413,8 @@ def dress(A):
     pod_lamp(-274.648, 268.3, z=-1.07)  # (note 189: on cap C's stalk where it stands now)
     pod_lamp(-268.2, 273.9)
     # Foreground: a fern clump and one small dark bell at the bottom right corner, below the floor.
-    fern(-265.8, 260.0, z=1.32)
-    bell_card(-263.1, 260.0, z=1.36)
+    fern(-260.4, 261.3, z=1.32)
+    bell_card(-263.6, 261.55, z=1.36)
 
     # ============================================================ 4.2 Lianas
     # Two stands of bell mushrooms far back, one on the floor and one on the back of the ramp, their
@@ -692,13 +694,13 @@ def dress(A):
     # to -1.25. In its face seven round hollows 1.9 across, one behind each puffball (_EYES), each
     # with the puffball's short neck coming out of its middle toward you; when one bursts its neck
     # stays. It is the dimmest place in the garden (note 45: dim, not black).
-    A.deco("jardin_brow", -272.6, 356.2, z=-2.325, size=(21.2, 15.8, 2.15), tone="back3")
+    # (12-16: re-made as hanging rock masses running back into the far wall; the root down its face (jardin_root_flat) and the dome's root
+    # knot (jardin_root_knot_roof) were buried in it and in the roof's plate: both out.)
+    A.deco("jardin_brow", -272.6, 356.2, z=-2.325, size=(36.46, 20.74, 9.75), tone="back3")
     outcrop(-265.6, 357.8, -2.2)
     # A thick root running down the brow's face between the sockets, flat on the rock (the other,
     # hanging free as a loop, is 4.8's L8). In the dome, the knot of root as big as a cart wheel that
     # the two catching roots hang from (origin of each: its top).
-    A.deco("jardin_root_flat", -270.1, 365.0, z=-2.0, size=(0.7, 8.5, 0.4), tone=ROOT_TONE)
-    A.deco("jardin_root_knot_roof", -273.75, 372.0, z=-1.8, size=(2.3, 2.3, 1.0), tone=ROOT_TONE)
     # The way out: past the brow the roof goes up again; the garden's last wall far and mossy with
     # the green glow on it (4.10's piece), one mossy stalactite hanging clear of the two roots you
     # catch there, and a thick root down the far wall under the high roof.
@@ -709,7 +711,11 @@ def dress(A):
     # The well (the mountain's shared structure, this stretch of it, 290 to 390; a3_dress.py has it
     # below): the back half of the round shaft curving from rim to rim, 7 m back at the middle, slick
     # black rock with pale runs, lit green from the east and gold from the west (colour) so it shows.
-    A.deco("jardin_well_back", -300.0, 290.0, z=-4.125, size=(12.0, 100.0, 5.75), tone="back3")
+    # (12-16: `jardin_well_back`, modelled inside out, never showed; st.py's `st_well_back` draws this stretch now.)
+    # The well's own east wall, 176 .. 474, the garden's west wall (12-16, landed 12-09 r4 8.5): one skin over the three
+    # solids of st.py's walls table (they name it there) and a4.py's notch filler over the exit door.
+    A.deco("jardin_well_wall_east", -292.0, 176.0, z=0.0, size=(4.0, 298.0, 2.4), tone="slick", skin=True)
+    A.deco("jardin_root_beam", -293.95, 279.0, z=0.0, size=(10.04, 2.0, 2.4), tone="root", skin=True)  # the entry's root beam (12-16)
     # The band of thick roots that leaves the garden's rim, follows a crack round the back of the
     # well and reaches the temple's doorstep, three small pale bell mushrooms on it: far back, below
     # the chains' ends: how the garden got across (made in place along the shaft's curve).
@@ -717,7 +723,7 @@ def dress(A):
     # The garden's last wall: rounded mossy rock behind the cave mouth, nothing cut; the mouth's floor
     # carried back from the sill and the high roof's underside forward to -1.25 (also 4.9's way out).
     # Shelf fungus on it in three steps, glow moss at its foot (4.9's too).
-    A.deco("jardin_door_back_wall", -286.95, 364.0, z=-3.625, size=(14.1, 17.0, 4.75), tone="back2")
+    A.deco("jardin_door_back_wall", -286.95, 364.0, z=-3.625, size=(14.1, 18.53, 4.75), tone="back2")
     A.deco("jardin_shelf_steps", -286.3, 367.0, z=-5.4, size=(2.4, 2.8, 1.2), tone="#B5A27A")   # origin: the middle of its back's foot, on the wall
     glow(-286.4, 364.0, 2.4, -3.0)
     outcrop(-282.8, 371.5, -6.0)

@@ -205,14 +205,14 @@ A.solid(ROOF_OJOS, "wet", skin="jardin_roof_ojos")
 A.solid(ROOF_WEST, "wet", skin="jardin_roof_west")
 # (a4_dress 7a: over the exit door the roof slab stopped at x -291 and the well's wall begins at
 # y 380: the notch x -294 .. -291, y 378 .. 380 was open. Filled.)
-A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet")
+A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet", skin="jardin_well_wall_east")
 A.opening(-295, 262, -291, 280)  # the entry, onto El Pozo
 A.opening(-295, 364, -291, 380)  # the exit, onto El Pozo
 
 # ---------------------------------------------------------------- the entry: what a3's fling catches
 # a3's horn tip is at about (-304.6, 271.5), 9 m across the well. Three root ropes hang in the
 # well's east side from a root beam; the sill below them is grip.
-A.beam((-291.4, 279.0), (-296.5, 279.0), t=0.45, kind="root")  # the root beam, out into the well
+A.beam((-291.4, 279.0), (-296.5, 279.0), t=0.45, kind="root", skin="jardin_root_beam")  # the root beam, out into the well
 for i, x in enumerate((-296.0, -295.2, -294.4)):
     A.rope("root_in%d" % i, (x, 279.0), 12.0, kind="vine")  # y 267 .. 279
 A.ledge(-295.0, -288.0, 264.0, "root", t=2.0, skin="jardin_entry_sill")  # the sill: fills the wall's foot from y 262, 1 m into the well
@@ -423,8 +423,13 @@ A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 # The way back is a root arm over its west lip: hang from its end and drop-fling to L4 (9.4 m across,
 # 10.5 m down: 3.2 m/s).
 A.ledge(-215.2, -212.0, 318.02, "rock", t=0.3, skin="jardin_floor_garden")  # (the far wall's slab ends a hair above the floor: cover its top with moss; 11-26: it wears the east garden floor's skin, not the fitted kit's plank; 11-29: its top down from 318.08 to the slab's own 318.02, as the floor's model stops at 318.0 and the climber stood 8 cm over it: note 189's maker)
-A.box(-214.4, 319.9, 0.5, 3.8, "root", skin="jardin_root_arm")
-A.beam((-214.4, 321.5), (-218.6, 321.5), t=0.36, kind="root", skin="jardin_root_arm")
+# (12-16, the look pass: the arm is one bowed living root now, its maker's held outline: the same hold line, y 321.32 .. 321.68, and the
+# same tip, x -218.6; only the square corner at its elbow went. Not yet tested in play.)
+A.solid([(-218.6, 321.32), (-217.075, 321.32), (-216.575, 321.36), (-216.075, 321.43), (-215.575, 321.42), (-215.325, 321.36), (-215.075, 321.22),
+          (-214.825, 320.94), (-214.575, 320.42), (-214.495, 320.1), (-214.515, 319.6), (-214.615, 319.1), (-214.745, 318.6), (-214.825, 318),
+          (-214.035, 318), (-214.055, 318.6), (-214.095, 319.1), (-213.995, 319.6), (-214.015, 320.1), (-214.055, 320.6), (-214.405, 321.1),
+          (-214.575, 321.34), (-214.825, 321.55), (-215.075, 321.67), (-215.325, 321.76), (-215.825, 321.81), (-216.325, 321.75), (-217.075, 321.68),
+          (-218.6, 321.68)], "root", skin="jardin_root_arm")
 # THE FROG'S HUT HAS A REAL ROOF (note 41; Parker 11-13: "its roof is solid"): moss on the old
 # stalk's cap, a low dome, kind "rock" (it grips; it does not throw). Hollow underneath: the hut's
 # room has 2.6 m of headroom (318 .. 320.6); its eaves 2.1 m over the floor, reached from outside
