@@ -615,8 +615,7 @@ def dress(A):
     glow(-241.7, TERRACE, 2.6, -3.0)
     # Foreground: a fern clump and one small dark bell at the bottom left, in front of the island's
     # rock, below the terrace's floor.
-    fern(-243.7, 330.0)
-    bell_card(-240.6, 330.0)
+    # (12-16: the fern and the dark bell card that hung here in front of the island, their feet on nothing, are out.)
 
     # ============================================================ 4.7 Trampolin en Cadena
     # Three bell mushrooms on the terrace below the spur, their caps just under it.
@@ -712,9 +711,9 @@ def dress(A):
     # below): the back half of the round shaft curving from rim to rim, 7 m back at the middle, slick
     # black rock with pale runs, lit green from the east and gold from the west (colour) so it shows.
     # (12-16: `jardin_well_back`, modelled inside out, never showed; st.py's `st_well_back` draws this stretch now.)
-    # The well's own east wall, 176 .. 474, the garden's west wall (12-16, landed 12-09 r4 8.5): one skin over the three
+    # The well's own east wall, 176 .. 397 (its ragged top; st.py's piece stands over it from there), the garden's west wall (12-16, landed 12-09 r4 8.5): one skin over the three
     # solids of st.py's walls table (they name it there) and a4.py's notch filler over the exit door.
-    A.deco("jardin_well_wall_east", -292.0, 176.0, z=0.0, size=(4.0, 298.0, 2.4), tone="slick", skin=True)
+    A.deco("jardin_well_wall_east", -292.0, 176.0, z=0.0, size=(4.0, 221.1, 2.4), tone="slick", skin=True)
     A.deco("jardin_root_beam", -293.95, 279.0, z=0.0, size=(10.04, 2.0, 2.4), tone="root", skin=True)  # the entry's root beam (12-16)
     # The band of thick roots that leaves the garden's rim, follows a crack round the back of the
     # well and reaches the temple's doorstep, three small pale bell mushrooms on it: far back, below
