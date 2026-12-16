@@ -670,15 +670,18 @@ def nose_y(F, rise):
     return F[1] + min(rise - 0.35, 2.25)
 
 
+# (12-16: the two blocks as their model draws them, riscos_arch_west: chipped, a tilted top; they read as rolls)
+STEPS = [[(-233.72, 634.906), (-233.689, 634.872), (-233.111, 634.915), (-233.02, 635.0), (-233.045, 635.24), (-233.125, 635.3),
+          (-233.15, 635.535), (-233.6, 635.6), (-233.64, 635.49), (-233.72, 635.45)],
+         [(-238.12, 641.337), (-238.067, 641.294), (-237.526, 641.334), (-237.43, 641.42), (-237.455, 641.7), (-237.55, 641.79),
+          (-237.6, 642.015), (-238.03, 641.965), (-238.06, 641.83), (-238.12, 641.79)]]
 T1, T2, T3 = tread(G0, 0, gap=1.45, start=1.9), tread(L1, 1, gap=1.2, start=0.8), tread(L2, 2, n=4, gap=1.4, start=0.8)
 route = [(-210.2, 639.6), RAIL[0][0]]
 moves76 = chain(route) + [["reach", list(RAIL[0][1]), list(RAIL[1][0])], ["reach", list(RAIL[1][1]), list(RAIL[2][0])]]
 moves76 += chain([RAIL[2][1]] + T1 + [(F1[0] + 0.3, F1[1] + 0.1)])
 for F, L, KN, end, rise in ((F1, L1, T2, (F2[0] + 0.3, F2[1] + 0.1), RISES[0]), (F2, L2, T3, GT, RISES[1])):
     top_strip("pocket", F[0] - 1.67, F[0] + 0.2, F[1] + 0.1, 793 + int(F[1]), t=0.3, skin="riscos_arch_west")  # the pocket's floor
-    rock("pocket_step", [(F[0] - 0.12, F[1] - 0.25), (F[0] + 0.55, F[1] - 0.2), (F[0] + 0.5, F[1] + 0.2), (F[0] + 0.32, F[1] + 0.45),
-                         (F[0] + 0.02, F[1] + 0.46), (F[0] - 0.12, F[1] + 0.3)], 799 + int(F[1]), kind="rock",
-         skin="riscos_arch_west", amp=0.04, chamfer=0.06, pins=False)  # a block at its mouth (top + 0.45)
+    A.solid(STEPS[F is F2], "rock", skin="riscos_arch_west")  # a chipped block at its mouth (held top + 0.45 at F + 0.2)
     flint(F[0] + 0.02, nose_y(F, rise), r=0.25)  # the lip's nose
     moves76 += chain([(F[0] + 0.2, F[1] + 0.45), (F[0] + 0.02, nose_y(F, rise))] + KN + [end])
 for _x, _y in T1 + T2 + T3:
@@ -885,9 +888,10 @@ def _part_overlaps():
     A.solids[:] = out
 
 
-top_strip("tea_floor", -245.55 + TEA_DX, -240.34 + TEA_DX, 641.37 + TEA_DY, 829, t=0.25, skin="riscos_arch_west", beds=False)  # its floor, level with the pocket's
-A.solid([(-244.96, 641.62), (-244.7, 641.64), (-244.6, 641.38), (-244.93, 641.36)], "rock", skin="riscos_arch_west")  # (the tea
-# floor's west tip, as its model draws it to the room's west wall)
+A.solid([(-244.93, 641.36), (-239.7, 641.38), (-239.736, 641.64), (-240.1, 641.644), (-240.45, 641.612), (-240.9, 641.662), (-241.2, 641.668),
+         (-241.75, 641.624), (-242.2, 641.638), (-242.75, 641.666), (-243.1, 641.658), (-243.45, 641.62), (-243.85, 641.612),
+         (-244.3, 641.662), (-244.7, 641.645), (-244.96, 641.62)], "rock", skin="riscos_arch_west")  # its floor, level with the
+# pocket's and worn uneven, as its model draws it (12-16: it read as a board)
 _part_overlaps()
 
 # ================================================================ the bodies behind (the big silhouettes: a7_dress.BODY_CTRL)

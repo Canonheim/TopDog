@@ -436,7 +436,7 @@ OLD_ROCK = {"riscos_balcon", "riscos_tower_low", "riscos_balcon_back", "riscos_t
 # Props parked until step 4 places them on the new rock (the sweeps found each floating or clashing in depth with the
 # remade outlines: they stood on the old bodies' floors and faces); the tea cave's furniture with them (its room's back is a
 # model still to be made).
-PARKED = [('riscos_fence_frame', -219.795, 630.173), ('plank', -198.9, 633.47), ('plank', -201.5, 635.65),
+PARKED = [('plank', -198.9, 633.47), ('plank', -201.5, 635.65),
           ('riscos_hoist_fallen', -215.6, 578.0), ('bone_pile', -239.3, 600.0),
           ('bone_pile', -208.6, 590.0),
           ('bone_pile', -206.2, 654.0),
@@ -471,7 +471,7 @@ PARKED = [('riscos_fence_frame', -219.795, 630.173), ('plank', -198.9, 633.47), 
           ('vulture_nest', -205.0, 654.0)]
 REMAKE_SKINS = [
     ("riscos_shelf", -219.53, 569.4, (32.44, 26.88, 6.2)),
-    ("riscos_face_low", -247.18, 568.2, (37.3, 79.7, 4.4)),
+    ("riscos_face_low", -247.18, 568.2, (37.29, 79.7, 4.4)),
     ("riscos_face_high", -262.32, 565.73, (59.89, 105.2, 4.6)),  # (12-09 r6: its foot raised out of a6's back rock's view)
     ("riscos_stack_low", -204.52, 539.75, (28.86, 87.18, 4.8)),
     ("riscos_stack_mid", -205.64, 623.89, (21.31, 30.21, 4.8)),
@@ -481,7 +481,7 @@ REMAKE_SKINS = [
     ("riscos_arch_west", -236.08, 625.17, (18.6, 26.5, 5.12)),
     ("riscos_arch_east", -217.27, 627.55, (15.1, 16.198, 4.52)),
     ("riscos_needles", -228.46, 633.14, (18.68, 19.61, 4.57)),
-    ("riscos_spire", -177.8, 544.73, (19.32, 109.28, 4.2)),
+    ("riscos_spire", -177.8, 544.73, (19.26, 109.28, 6.2)),
 ]
 # STEP 4 (12-09): each parked prop placed again on the landed rock, its seat found by tests/peak_a7_seat.py (the rock's
 # top under its x and z): (model, old x, old y) -> (x, y, z). R6's floor is not carried back behind the play plane, so its
@@ -565,7 +565,7 @@ def never_built(A):
     A.effect("dust", (-231.4, 578.2, -229.2, 581.5), density=1.2, tone="#FFFFFF", vel=(-1.0, 0.0))
     # 7.1 the shelf's dry tufts leaning west in the gust (its east slab's lip top, the walk's back)
     for x, y, z in ((-220.6, 584.467, -1.6), (-219.9, 584.583, -1.6), (-217.5, 584.059, -1.8), (-215.0, 588.583, -1.4),
-                    (-213.0, 588.193, -1.36)):
+                    (-213.0, 588.12, -1.36)):
         A.deco("riscos_grass_tuft", x, y, z=z, size=(0.75, 0.6, 0.27), tone=STRAW, flip=int(-x * 10) % 2 == 0, scale=round(0.8 + (int(-x * 7) % 5) * 0.09, 2))
         A.follow("riscos_grass_tuft", (x, y), None, "wind", within=0.05, mode="lean", amp=14, zone=(-215.0, 584.0))
     # 7.2 the vulture's shadow across the low face's body plane under R2, shown only while the bird is over the slab
@@ -905,7 +905,7 @@ def _dress(A):
     # (the kit's; item 7d): its posts, the torn netting and the heap at its foot.
     # (12-03, a7 art pass: the cliffs' own frame, built in place at rot 0: four leaning posts, chock stones, lashings and
     # the netting's heap; the torn netting hangs from rail a's skin. The kit's rock_fence_frame at rot -33 ran downhill.)
-    A.deco("riscos_fence_frame", -219.795, 630.173, z=-1.667, rot=0.0, size=(19.755, 11.941, 0.76), tone=WOOD)
+    A.deco("riscos_fence_frame", -219.795, 630.173, z=-1.667, size=(12.53, 6.58, 1.3), tone=WOOD, skin=True)  # (12-16: refitted to the remade slope)
     skin("riscos_fence_rail_a", -216.557, -210.343, 638.089, 641.411, tone=WOOD)
     skin("riscos_fence_rail_b", -222.669, -217.831, 633.796, 637.104, tone=WOOD)  # (12-09: the rail hangs 0.4 m lower, over the
     # counter-slope's sag, so the feet stay in the boulders' road)
