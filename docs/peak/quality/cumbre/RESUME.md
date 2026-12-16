@@ -18,10 +18,10 @@ The brief: `docs/peak/playtest/AREA_PASS_1209.md` "THE LOOK FIRST". The look: `C
 | 3 winners' stand, announcer, bridge | a11-winners | LANDED 12-16, all 8.5 |
 | 4 trophy tower | a11-tower | LANDED 12-16, all 13 at 8.5 |
 | 5 station | a11-station | LANDED 12-16, all 9 at 8.5 (with `cumbre_exit_door`) |
-| 6 machine room | | |
-| 7 sign, turnstiles, booth | | |
-| 8 gym | | practice ring LANDED 8.5 |
-| 9 cable, frogs' baths | | |
+| 6 machine room | a11-machine | LANDED 12-16, all 10 at 8.5 |
+| 7 sign, turnstiles, booth | a11-sign | LANDED 12-16, all at 8.5 (with the frogs' cable, post and trolley) |
+| 8 gym | a11-gym | LANDED 12-16, all 10 at 8.5, and the practice ring |
+| 9 frogs' baths, the rope's beam | a11-baths | being made |
 
 ## Play changes made with the art (to test after the wiring)
 1. **The ring's bounces (11.6)** are upright lines just inside each post (they were slanted): the ropes drawn are the ropes that throw.

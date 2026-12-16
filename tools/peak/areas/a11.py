@@ -50,13 +50,22 @@ def rot(pts, cx, cy, deg):
     return [(round(cx + (x - cx) * c - (y - cy) * s, 3), round(cy + (x - cx) * s + (y - cy) * c, 3)) for x, y in pts]
 
 
+def landed(skin):
+    kit = os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4, "Top Dog Kit", "models")
+    return bool(skin) and os.path.exists(os.path.join(kit, skin + ".glb"))
+
+
 def ghost(pts, kind="wood", z=GHOST_BACK, skin=None):
-    """Drawn only. skin: the art pass's model that takes its place (12-16: every ghost has one; a11_dress places them)."""
+    """Drawn only: the block-out's stand-in for a piece behind the climb. skin: the art pass's model that takes its place
+    (12-16: every ghost has one, placed by a11_dress); once that has landed there is nothing to write at all."""
+    if landed(skin):
+        return
     A.solid(pts, kind, ghost=True, z=z, skin=skin)
 
 
 def ghost_line(p0, p1, t=0.12, kind="iron", z=GHOST_BACK, skin=None):
-    A.beam(p0, p1, t=t, kind=kind, ghost=True, z=z, skin=skin)
+    if not landed(skin):
+        A.beam(p0, p1, t=t, kind=kind, ghost=True, z=z, skin=skin)
 
 
 def floor(x0, x1, y, t=0.5, kind="wood", skin=None):
@@ -306,8 +315,6 @@ A.ledge(-339.4, -335.2, LANDING, "plank", t=0.4)
 A.box(-337.7, LANDING + 1.35, 3.0, 2.7, "paint", skin="cumbre_ticket_booth")
 RUNGS_T = [1007.6, 1008.4, 1009.2, 1010.0, 1010.8]
 A.ladder(-341.2, RUNGS_T, w=0.7, kind="wood")
-for x, y, tilt in ((-342.3, 1003.9, 71.0), (-340.6, 999.6, -58.0), (-345.9, 990.4, 38.0), (-334.2, 995.4, -80.0)):
-    ghost(rot(box_pts(x, y, 1.9, 0.2), x, y, tilt), "plank", z=(-1.4, -1.1), skin="cumbre_old_stairs")  # boards hanging, and fallen on the face
 A.challenge("11.4", "Los Torniquetes", list(LETTERS[2]), 3, "X", moves=[
     ["fling", list(LETTERS[2]), [TURN[0][0] - 1.1, TURN[0][1] + 0.4], "F4"],          # THE LONG FLING: 14 m east
     ["fling", [TURN[0][0] - 1.06, TURN[0][1] + 1.06], [TURN[1][0] + 1.06, TURN[1][1] - 1.06], "F3"],
@@ -361,7 +368,7 @@ for bx in (-366.0, -350.0):
         ghost(ngon(bx + dx, F1 + 1.6, 0.45, 12), "iron", z=(-1.55, -1.25), skin="cumbre_gym_rack")
 ghost(box_pts(-361.6, F1 + 0.45, 1.8, 0.25), "wood", z=GHOST_FAR, skin="cumbre_gym_rack")                  # the bench
 A.rope("cuerda_trepa", (-369.0, F2 + 1.4), 6.6, kind="rope", seg=0.5)   # the climbing rope, from its beam by the west wall
-A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wet")   # its beam (an anchor, not a floor: slick)
+A.beam((GX0, F2 + 1.4 + 0.12), (-368.2, F2 + 1.4 + 0.12), t=0.25, kind="wet", skin="cumbre_rope_beam")   # its beam (an anchor, not a floor: slick)
 # floor 2: LOS COSTALES. Three heavy bags on chains over the bay: swing east, bag to bag.
 for k, x in enumerate((-365.0, -358.0, -351.0)):
     A.rope("costal_%d" % (k + 1), (x, F3 - (0.32 if k == 1 else 0.5)), 1.9, kind="chain", seg=0.4,
@@ -384,7 +391,7 @@ ghost([(GX0, 1027.0), (GX0 + 2.6, 1027.0), (GX0 + 3.1, 1026.75), (GX0 + 2.4, 102
 HANG_X = -346.4
 RUNGS_G = [1027.4, 1028.2, 1029.0, 1029.8, 1030.6]   # (note 284: no rung in the hatch)
 A.ladder(HANG_X, RUNGS_G, w=0.7, kind="wood")
-A.card([(GX0, F1), (GX1, F1), (GX1, ROOF), (GX0, ROOF)], z=-3.4, tone="#4A3A2C", edge=False)   # the hall's back wall
+# (no card behind the hall, 12-16: its back wall's broken windows and torn foot open onto the sky)
 for x, y in ((-358.0, 1014.5), (-358.0, 1019.5), (-358.0, 1027.0), (-350.0, 1014.5)):
     A.light(x, y, color="#FFD08A", rng=9.0, energy=1.1, z=0.8)
 GYM_MOVES = [["reach", [-341.8, LANDING], [-343.6, F1]]]
@@ -721,7 +728,7 @@ def _back_cards():
         else:
             cuts.append(LineString(v[0]).buffer(v[1], cap_style=2, join_style=2))
     # (east of x -446 only: past it the slide's mouth opens through the mountain's edge, and the rock's own model closes it)
-    card(unary_union(cuts).buffer(0.4).intersection(mass).intersection(box(-446.0, 900.0, -300.0, 1100.0)), -4.6, "#1B1719")
+    card(unary_union(cuts).buffer(0.4).intersection(mass).intersection(unary_union([box(-446.0, 900.0, -418.0, 1017.8), box(-418.0, 900.0, -300.0, 1100.0)])), -4.6, "#1B1719")
 
 
 _back_cards()

@@ -33,7 +33,7 @@ def dress(A, g):
 
     # ---------------------------------------------------------------- 11.1 the station
     skin("cumbre_station_platform", -353.75, 964.0, size=(27.5, 1.0, 3.6))
-    skin("cumbre_station_hall", -349.75, 964.0, z=-1.25, size=(20.9, 7.1, 2.6))
+    skin("cumbre_station_hall", -349.75, 964.0, z=-1.28, size=(20.9, 7.1, 2.6))
     skin("cumbre_station_gate", -338.0, 964.0, z=-0.95, size=(6.8, 4.4, 1.2))
     A.deco("gondola_broken", -347.6, 969.05, z=-2.3, rot=-4.0)                 # in the bay, still on the cable
 
@@ -45,9 +45,9 @@ def dress(A, g):
         skin("cumbre_gear_hanger", c[0], c[1], z=-1.0, size=(2.2, 13.0, 0.7))
     for k, (x, y, d) in enumerate(((-395.2, 974.6, -1.0), (-400.4, 967.0, 1.0))):
         for dx in (-0.7, 0.7):
-            A.deco("hanger_chain", x + dx, y + 1.5 + 8.0, z=0.0, size=(0.17, 16.0, 0.17), tone="iron")
-            A.follow("hanger_chain", (x + dx, y + 9.5), "contrapeso_%d" % (k + 1), "ride")
-    skin("cumbre_service_back", -355.6, 979.6, z=-1.25, size=(17.4, 3.0, 1.2))
+            A.deco("hanger_chain", x + dx, y + 1.6 + 7.1, z=-0.4, size=(0.17, 14.2, 0.17), tone="iron")
+            A.follow("hanger_chain", (x + dx, y + 8.7), "contrapeso_%d" % (k + 1), "ride")
+    skin("cumbre_service_back", -355.6, 979.6, z=-1.29, size=(17.4, 3.0, 1.2))
     skin("cumbre_service_floor", -355.9, 980.3, size=(16.2, 0.7, 2.4))
 
     # ---------------------------------------------------------------- 11.3 the fallen sign
@@ -87,6 +87,7 @@ def dress(A, g):
         A.deco("cumbre_weight_stack", x, 1012.0, z=0.0, size=(1.2, 0.9, 1.2), skin=True, flip=f)
     A.deco("cumbre_gym_rack", -367.0, 1012.0, z=-1.75, size=(5.0, 2.2, 0.9), skin=True)
     A.deco("cumbre_gym_rack", -351.0, 1012.0, z=-1.75, size=(5.0, 2.2, 0.9), skin=True, flip=True)
+    skin("cumbre_rope_beam", -371.0, 1018.52, size=(2.8, 0.4, 2.0))            # what the climbing rope hangs from
     skin("cumbre_practice_ring", -366.3, 1022.0, size=(6.8, 1.6, 2.4))
     for x in g["RINGS"]:
         skin("cumbre_gym_argolla", x, g["RING_Y"], size=(0.7, 3.2, 0.4))
@@ -107,7 +108,7 @@ def dress(A, g):
     # (cumbre_bridge_hang is placed by A.ladder: its zero the lowest plank's top)
 
     # ---------------------------------------------------------------- 11.8 the trophy tower
-    skin("cumbre_tower_base", -406.0, 1021.0, size=(10.6, 10.0, 2.6))
+    skin("cumbre_tower_base", -406.0, 1021.0, z=0.02, size=(10.6, 10.0, 2.6))
     skin("cumbre_tower_wall_w", -411.0, 1030.4, size=(1.0, 30.6, 2.4))
     skin("cumbre_tower_wall_e", -401.0, 1034.2, size=(1.0, 26.8, 2.4))
     for y, side in g["NICHES"]:
