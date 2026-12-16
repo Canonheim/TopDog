@@ -76,7 +76,7 @@ def _tube_air(centre, width):
 
 
 # Its inside is dark (the tube's own back, 3 m behind the climb: the snow cap's white card stood behind its air).
-A.card(_tube_air(FROG_SLIDE[3:], FROG_W + 0.4), z=-3.0, tone="#120F17", edge=False)
+A.card(_tube_air(FROG_SLIDE, FROG_W + 0.4), z=-3.0, tone="#120F17", edge=False)
 # THE OLD WAY OUT, FROZEN SHUT (note 143): the slide's old last leg, east through the storm ridge's foot (y 886.1 ..
 # 888.7) onto the ridge's first ledge, is kept as it was where it lies inside the ridge's mass (a10 cuts its mass for it,
 # and the mass's skin is made with the tunnel in it: a10_dress 7b; its slabs wear that skin), and a plug of black ice
@@ -89,7 +89,7 @@ A.solids[_n0:] = [_s for _s in A.solids[_n0:]
                   if min(p[0] for p in _s["pts"]) >= -361.5 and max(p[1] for p in _s["pts"]) <= 892.0]
 for _s in A.solids[_n0:]:
     _s["skin"] = "tormenta_ridge_mass"
-A.solid([(-318.0, 886.22), (-315.2, 886.22), (-315.2, 888.68), (-318.0, 888.68)], "blackice")  # the plug
+A.solid([(-318.0, 886.22), (-315.2, 886.22), (-315.2, 888.68), (-318.0, 888.68)], "blackice", skin="tormenta_ridge_mass")  # the plug
 # ("the celebratory drop all the way down": a ride, not a fall, wherever it lands)
 A.ride((-471.0, 884.0, -360.0, 1004.0))  # down the summit's west flank and under it (28 degrees since 12-03)
 A.ride((-381.0, 768.0, -360.0, 964.0))  # down the mountain's west side, behind the storm ridge and the glacier
@@ -130,38 +130,12 @@ for (x0, x1), spans in (((-306.0, -303.0), [(498.0, FROG_MOUTH[0]), (FROG_MOUTH[
         A.solid([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "wet")
 # (its back at z -1.21, just behind the play space: from 690 up the cableway's face body, a8_dress's, stands at z -1.25
 # behind the shaft and showed through the falls, tan)
-A.card([(-306.0, 499.5), (-294.0, 499.5), (-294.0, 781.1), (-306.0, 781.1)], z=-1.21, tone="#0B0A10", edge=False)
+# (12-16: that back is st_shaft's own rock now, at z -1.21 to -1.37; the flat black card is out)
 
 
-def _dark_rock(x0, y0, x1, y1, seed, bands=True):
-    """The well's and the shaft's dark rock, painted: a dark card with long wavy bands across it, a step lighter and a
-    step darker by turns (in place of the mountain's flat card where no area stands beside the well). bands=False: the
-    dark card alone (12-09, COURSE-a4's look-around pass: over the garden's roof the bands read as stripes, the house
-    look's "no stripes, no strata", in every look up from 4.7 to 4.10)."""
-    import random as _r
-    rr = _r.Random(seed)
-    A.card([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z=-6.6, tone="#1C1823", edge=False)
-    if not bands:
-        return
-    y, k = y0 + rr.uniform(1.0, 3.0), 0
-    while y < y1 - 1.5:
-        h = rr.uniform(0.5, 1.2)
-        tilt = rr.uniform(-1.2, 1.2) / (x1 - x0)  # (at most 1.2 m of fall across the card)
-        n = max(2, int((x1 - x0) / 6.0))
-        xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
-        bot = [(x, max(y0, y + tilt * (x - x0) + rr.uniform(-0.15, 0.15))) for x in xs]
-        top = [(x, min(y1, y + h + tilt * (x - x0) + rr.uniform(-0.15, 0.15))) for x in xs[::-1]]
-        A.card([(round(a, 3), round(b, 3)) for a, b in bot + top], z=-6.55,
-               tone=("#262030" if k % 2 == 0 else "#15121A"), edge=False)
-        y, k = y + h + rr.uniform(2.5, 6.0), k + 1
-
-
-_dark_rock(-345.0, 498.0, -306.0, SHAFT_TOP, 21)    # west of the shaft
-_dark_rock(-294.0, 544.5, -280.3, 701.5, 22)        # east of it, over the forge's roof, to the mountain card's open edge
-_dark_rock(-294.0, 702.0, -282.0, SHAFT_TOP, 26)    # and on up beside the cableway (its face body stands in front)
-_dark_rock(-380.0, 284.5, -311.0, 361.5, 23)        # beside the well: west, between the crystal cave and the temple
-_dark_rock(-289.0, 188.5, -232.0, 257.5, 24)        # east, between the black waters and the garden
-_dark_rock(-289.0, 384.0, -238.0, 469.5, 25, bands=False)  # east, between the garden and the forge (12-09, COURSE-a4: from 384, the garden's body window's top, so the body card's 0.5 m strip under it no longer shows pale over the roof; no bands)
+# (THE DARK ROCK CARDS, _dark_rock, are out, 12-16. They were flat dark cards with long wavy bands at z -6.6, beside the shaft, beside the
+# well, under the garden and over it: ruled stripes in every look. st_shaft's own rock and three st_rock_deep stand there now, in front of
+# the mountain's inside card.)
 
 # ---------------------------------------------------------------- El Pozo del Diablo
 # Its walls where no area stands beside it, with the six doors left open.
@@ -228,55 +202,11 @@ A.zones.append({"type": "ride", "rect": [_tw, 494.0, _te, 504.0], "funnel": {"x"
 # (The mushroom garden's pass, 11-26, a4_dress 7b: east of the well's east wall (x -294), the well's cards stood 6 m
 # into the garden's west hall, in front of its own walls, and read at 4.10 as a flat dark slab. The garden's stretch
 # (y 280 .. 390, where `jardin_well_back` draws the well and the garden's walls stand behind) is cut out of them.)
-def _well_card(pts, **kw):
-    from shapely.geometry import Polygon, box
-    g = Polygon(pts).buffer(0).difference(box(-294.0, 258.0, -287.0, 390.0)).difference(box(-313.0, 176.0, -310.0, 279.0)).difference(box(-306.0, 390.0, -294.0, 494.0)).difference(box(-313.0, 366.0, -309.0, 453.0)).difference(box(-291.0, 476.0, -287.0, 498.0))  # (12-09, COURSE-a4's look-around pass: the garden's cut from 258, its far wall's foot, not 280: below 280 the -3.2 card stood 2 m into the garden's hall and through its entry door, flat, with a plumb inked edge against the far wall at -288; and the forge hall's west end, x -291 .. -288, y 476 .. 498, where the cards stood in front of forja_hall_wall_low's west pier at 6.1 and the way in: the a6 art pass, 11-30; and the cave's stretch west of its wall's face: note 186, the R8 band; and the temple's well, where templo_well_back is the well now: note 218; and the temple hall's east end west of its east wall's face, x -312 .. -309, where the cards stood in front of the hall's far wall as a near-black column from the hood's top to the keeper's balcony: 11-30, the early frames; carried down to the dock floor, 366, with templo_hall_east_return, the dock frames)
-    # A card is drawn from its outline only, so a cut wholly inside it (a hole) would not show: split any part with a
-    # hole along the holes' sides, so every cut is a notch (note 218: the well's cut was a hole and the card stayed whole)
-    parts = []
-    for part in getattr(g, "geoms", [g]):
-        if part.geom_type != "Polygon":
-            continue
-        if part.interiors:
-            xs = sorted({round(c[0], 3) for ring in part.interiors for c in ring.coords})
-            cuts = [min(xs), max(xs)]
-            x0, y0, x1, y1 = part.bounds
-            edges = [x0 - 1.0] + cuts + [x1 + 1.0]
-            for k in range(len(edges) - 1):
-                piece = part.intersection(box(edges[k], y0 - 1.0, edges[k + 1], y1 + 1.0))
-                parts += [q for q in getattr(piece, "geoms", [piece]) if q.geom_type == "Polygon"]
-        else:
-            parts.append(part)
-    for part in parts:
-        if part.area > 0.01:
-            assert not part.interiors, "a card part still has a hole"
-            A.card([(round(x, 3), round(y, 3)) for x, y in list(part.exterior.coords)[:-1]], **kw)
-
-_well_card([(-312, 170), (-288, 170), (-288, 500), (-312, 500)], z=-5.0, tone="#0B0A10")
-# THE WELL'S DARK IS MEANT, AND LOOKS IT (Parker 11-12, of flat black beside the garden's
-# great cap: "another one of those weird black spots"). The well had one flat near-black
-# card: it read as a piece missing. Now its sides step back into the depth, lighter near
-# you and darker further in, ragged like old masonry, with a slot of black down the
-# middle and a few far glints in it.
-import random as _rnd
-_w = _rnd.Random(11)
-for _z, _tone, _reach in ((-3.2, "#2B2634", 2.0), (-4.1, "#1B1722", 3.3)):
-    for _side in (-1, 1):
-        _wall = -306.0 if _side < 0 else -294.0
-        _pts = [(_wall + (-6.0 if _side < 0 else 6.0), 172.0)]
-        _y = 172.0
-        _in = []
-        while _y < 498.0:
-            _in.append((_wall - _side * (_reach + _w.uniform(-0.5, 0.5)), _y))
-            _y += _w.uniform(5.0, 11.0)
-            _in.append((_wall - _side * (_reach + _w.uniform(-0.5, 0.5)), min(_y, 498.0)))
-        _pts += _in + [(_wall + (-6.0 if _side < 0 else 6.0), 498.0)]
-        _well_card(_pts, z=_z, tone=_tone, edge=False)
-for _i in range(46):
-    _gx, _gy, _gs = _w.uniform(-301.6, -298.4), _w.uniform(180.0, 492.0), _w.uniform(0.07, 0.16)
-    if 390.0 <= _gy <= 494.0:
-        continue  # (the temple's well: its own back is drawn there now, note 218; the draw above keeps the others where they were)
-    A.card([(_gx - _gs, _gy), (_gx, _gy - _gs * 1.6), (_gx + _gs, _gy), (_gx, _gy + _gs * 1.6)], z=-4.9, tone="#7E789C", edge=False)
+# 12-16, THE LOOK: the well has had its own models behind it all the way up since 11-27 (gruta_well_back 176 .. 290,
+# jardin_well_back 290 .. 390, templo_well_back 390 .. 494), and these cards (three flat tones with ruled edges, and 46 glints) stood in
+# front of them: the "black strip beside the fall" of every look from the garden, the cave and the temple. They are gone but for
+# one dark backstop behind the models, for the two ends where none stands.
+A.card([(-306, 168), (-294, 168), (-294, 500), (-306, 500)], z=-7.2, tone="#0B0A10", edge=False)  # (the well's own width: wider, it stood in front of the garden's far wall at its door)
 
 # ---------------------------------------------------------------- the outer slope, slick scree
 # Below La Boca's east rim: the bare slope down to the trailhead (a body flung far east ends there).
@@ -308,6 +238,36 @@ for _s in A.solids:
     if min(_xs) >= -182.51 and max(_xs) <= -173.49 and min(_ys) >= 279.72 and max(_ys) <= 379.92:
         _s["skin"] = "tobogan_wall"
 
+# ---------------------------------------------------------------- THE SKINS (12-16, the look first)
+# Every slick wall of st's was bare, and the game's fitted kit drew it as ruled brown planks ("the timber cards", "the scree drawn
+# as planks"). Each wears broken rock now, drawn by rule from these very solids (Top Dog Kit, source/st_rock_gen.py: its edges within
+# 0.15 m of the line, 0.4 on the open slopes), so if a solid here moves, run its stem again.
+_SKINS = [  # (the stem, its origin, its size for the stand-in, and the boxes its solids lie in)
+    ("st_well_wall_west", (-308.0, 278.0), (4.4, 85.5, 2.4), [(-310.1, 277.9, -305.9, 362.1)]),
+    ("st_shaft", (-306.0, 488.0), (66.0, 292.0, 9.6), [(-310.1, 487.9, -293.9, 780.1)]),
+    ("st_tobogan_low", (-215.0, 285.0), (102.0, 232.0, 4.8), [(-267.7, 171.5, -165.3, 399.2)]),
+    ("st_outer_slope", (-95.0, 165.0), (126.0, 320.0, 5.8), [(-155.0, 4.0, -33.0, 322.2)]),
+    ("st_frog_slide", (-388.0, 880.0), (165.0, 250.0, 2.4), [(-469.8, 754.0, -304.9, 1003.2)]),
+]
+for _stem, _at, _size, _boxes in _SKINS:
+    for _s in A.solids:
+        _xs, _ys = [q[0] for q in _s["pts"]], [q[1] for q in _s["pts"]]
+        if not _s.get("skin") and any(min(_xs) >= b[0] and max(_xs) <= b[2] and min(_ys) >= b[1] and max(_ys) <= b[3] for b in _boxes):
+            _s["skin"] = _stem
+    A.deco(_stem, _at[0], _at[1], z=0.0, size=_size, tone="slick", skin=True)
+# THE WELL'S BACK, 168 .. 390 (the temple's own back stands above it): the garden's, jardin_well_back, is modelled inside out, so nothing
+# of it ever showed, and the cave's, gruta_well_back, is near black. Both read as a black slot once st's cards were gone.
+A.deco("st_well_back", -300.0, 168.0, z=0.0, size=(12.8, 222.5, 4.7), tone="back3", skin=True)
+# THE ROCK BETWEEN THE ROOMS, one mesh, placed again and again, in front of the mountain's inside card: under the garden, its broken top up
+# behind the garden's floor; over the garden's roof; and west of the well under the temple.
+A.deco("st_rock_deep", -290.0, 184.0, z=-6.15, size=(62.0, 78.0, 2.4), tone="back3", skin=True)
+A.deco("st_rock_deep", -229.5, 385.0, z=-6.5, size=(62.0, 78.0, 2.4), tone="back3", flip=True, skin=True)
+# (and the rock round the frogs' slide, 769 to 925, where the pale card stood bare behind its riders; a11's own rock carries on above)
+for _x, _y, _f in ((-402.0, 769.0, False), (-340.0, 847.0, True), (-402.0, 847.0, True), (-464.0, 768.0, False)):
+    A.deco("st_rock_deep", _x, _y, z=-6.2, size=(62.0, 78.0, 2.4), tone="back3", flip=_f, skin=True)
+for _y in (323.6, 286.0):  # (at half size, x -341.5 .. -310.5: west of that is the temple's lower hall, open down into its own dark)
+    A.deco("st_rock_deep", -310.5, _y, z=-6.2, scale=0.5, size=(31.0, 39.0, 1.2), tone="back3", flip=True, skin=True)
+
 # ---------------------------------------------------------------- the world's edges (unseen)
 A.box(-116.0, 675.0, 4.0, 690.0, "void")  # the sky's east wall, above the slope
 A.box(-300.0, 1080.0, 420.0, 4.0, "void")  # the lid (over the summit v2's spire, 1069)
@@ -338,7 +298,7 @@ OPEN_EDGE = [(-224.0, 560.0), (-280.0, 566.0), (-280.0, 702.0), (-310.0, 702.0),
 
 def _open_cut():
     from shapely.geometry import Polygon
-    return Polygon(OPEN_EDGE + [(-100.0, 1100.0), (-100.0, 560.0)])
+    return Polygon(OPEN_EDGE + [(-100.0, 1100.0), (-100.0, 560.0)]).union(Polygon([(-800.0, 925.0), (0.0, 925.0), (0.0, 1100.0), (-800.0, 1100.0)]))  # (12-16: nothing above 925: a11's own rock carries the summit's west flank from there)
 
 
 BODY_WINDOWS = [((-134.0, -13.0, -122.5, -4.0), -128.0),   # a0, 0.3c's gap
@@ -354,6 +314,7 @@ BODY_WINDOWS = [((-134.0, -13.0, -122.5, -4.0), -128.0),   # a0, 0.3c's gap
 
 def _body_with_window():
     from shapely.geometry import Polygon, box
+    _INSIDE = Polygon([(-710, -60), (-207, -60), (-207, 90), (-192, 150), (-176, 250), (-178, 330), (-194, 400), (-226, 510), (-242, 566), (-300, 566), (-320, 930), (-710, 930)])  # (566 up: the rock the frogs' slide runs down through)
     whole = Polygon(body).buffer(0).difference(_open_cut())
     for w, _ in BODY_WINDOWS:
         whole = whole.difference(box(*w))
@@ -364,23 +325,20 @@ def _body_with_window():
         for g in getattr(part, "geoms", [part]):
             if g.geom_type == "Polygon" and g.area > 1.0:
                 assert not g.interiors, "a body piece with a hole"
-                A.card([(round(x, 3), round(y, 3)) for x, y in list(g.exterior.coords)[:-1]], z=-9.0, tone="#8C8273", edge=True)
+                # (12-16: the windows above cut it only behind the far walls' own spans, so wherever an area's rock stops short a
+                # strip of it showed, tan in the dark: under the garden's floor, beside its door, over its roof. What lies INSIDE
+                # the mountain is the inside's dark now, and only the outer flank is the pale rock.)
+                for part, tone in ((g.intersection(_INSIDE), "#14111A"), (g.difference(_INSIDE), "#8C8273")):
+                    for q in getattr(part, "geoms", [part]):
+                        if q.geom_type == "Polygon" and q.area > 0.5:
+                            assert not q.interiors, "a body piece with a hole"
+                            A.card([(round(x, 3), round(y, 3)) for x, y in list(q.exterior.coords)[:-1]], z=-9.0, tone=tone, edge=tone != "#14111A")
 
 
 _body_with_window()
 
 
-def _snow_cap():
-    from shapely.geometry import Polygon
-    cap = Polygon([(-281, 784), (-307, 884), (-334, 962), (-350, 1000), (-372, 950), (-430, 800), (-380, 770), (-330, 800)])
-    part = cap.difference(_open_cut())
-    for g in getattr(part, "geoms", [part]):
-        if g.geom_type == "Polygon" and g.area > 1.0:
-            assert not g.interiors
-            A.card([(round(x, 3), round(y, 3)) for x, y in list(g.exterior.coords)[:-1]], z=-8.8, tone="#F4F7FA")
-
-
-_snow_cap()
+# (THE SNOW CAP, a flat white card at z -8.8, x -430 .. -310, is out, 12-16: the glacier's own rock and snow stand there now.)
 
 # ---------------------------------------------------------------- the sky outside: cardboard clouds, far and near
 import random
