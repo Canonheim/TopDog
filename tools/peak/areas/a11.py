@@ -600,27 +600,35 @@ ghost_line((CABLE_TOP[0], CABLE_TOP[1] + 0.05), (CABLE_FOOT[0], CABLE_FOOT[1] + 
 ghost(box_pts(-424.65, (1019.2 + 1028.8) / 2, 0.3, 1028.8 - 1019.2), "wood", skin="cumbre_cable_post")   # its anchor post on the hole's west lip
 ghost_line((-424.65, 1028.55), (CABLE_FOOT[0], CABLE_FOOT[1] + 0.05), t=0.12, kind="wood", skin="cumbre_cable_post")
 air_box(-424.3, 1017.5, -421.7, 1027.5)  # the hole, down into the grotto
-GROTTO = (-436.0, 1006.0, -418.0, 1018.5)
-# (12-16: a cave, not a box: its roof and walls ragged, the pool, the banks and the holes where they were)
-air_poly([(-436.0, 1006.0), (-418.0, 1006.0), (-418.0, 1010.6), (-418.9, 1012.4), (-418.4, 1014.0), (-420.0, 1016.1), (-420.4, 1017.4),
-          (-421.7, 1018.2), (-424.3, 1018.2), (-426.3, 1017.6), (-427.6, 1018.4), (-430.3, 1018.1), (-431.6, 1016.6), (-433.6, 1016.0),
-          (-434.2, 1014.2), (-435.9, 1012.9), (-436.0, 1010.6)])
+GROTTO = (-441.0, 1004.6, -418.0, 1020.0)
+# (12-16, THE FROGS' OASIS, CHUTES_1216.md section 1: the cave grown west over the slide's start and up round the crack, whose foot
+# opens like a funnel; the hole, the crack's own width, the banks, the water's level and reach and the slide's line are where they were)
+OX, OY = -427.0, 1006.0                                                      # the oasis's models' zero
+OASIS = [(-13.6, -0.3), (-13.6, 0.9), (-13.1, 2.6), (-13.3, 4.2), (-12.2, 5.9), (-11.6, 7.6), (-10.0, 9.2), (-9.2, 10.9), (-7.2, 12.2),
+         (-5.6, 13.4), (-3.6, 13.0), (-2.75, 14.6), (-2.4, 14.6), (-1.6, 12.9), (0.0, 13.2), (1.4, 12.3), (2.7, 12.2), (5.3, 12.2),
+         (6.6, 11.4), (7.0, 10.1), (8.6, 8.0), (8.1, 6.4), (9.0, 4.6), (9.0, 0.0), (-9.0, 0.0), (-9.0, 2.7)]
+air_poly([(round(x + OX, 3), round(y + OY, 3)) for x, y in OASIS])
 air_box(-429.75, 1018.0, -429.4, 1025.0)  # the crack the daylight comes down
 POOL_Y = 1008.2
+BED = [(-432.0, 1006.5), (-430.2, 1006.0), (-427.5, 1005.5), (-424.0, 1005.4), (-422.2, 1005.9), (-421.0, 1006.5)]   # the pool's bed, a bowl (it was flat, at 1006.6)
+air_poly([(-432.0, 1006.05)] + [(x, round(y - 0.6, 3)) for x, y in BED] + [(-421.0, 1006.05)])
 A.ledge(-436.0, -435.2, 1008.4, "wet", t=2.4, skin="cumbre_bath_pool")   # the slide's wet lip (12-16: slick, as it is painted)
 A.ledge(-435.2, -432.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the west bank
-A.ledge(-432.0, -421.0, 1006.6, "rock", t=0.6, skin="cumbre_bath_pool")   # the pool's floor
+for (_x0, _y0), (_x1, _y1) in zip(BED, BED[1:]):
+    A.solid([(_x0, _y0), (_x1, _y1), (_x1, round(_y1 - 0.6, 3)), (_x0, round(_y0 - 0.6, 3))], "rock", skin="cumbre_bath_pool")
 A.ledge(-421.0, -418.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the east bank
-A.water((-432.0, 1006.6, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool")
-A.zones[-1].update({"front": 1.1, "fade": 0.8, "dark": 0.2})
+A.water((-432.0, 1005.4, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool", back=-3.3)
+A.zones[-1].update({"front": 1.1, "fade": 1.6, "dark": 0.1})
 air_line([(-435.0, 1008.9), (-438.0, 1007.3), (-449.5, 999.7), (-452.2, 997.9)], 1.1)  # the slide out through the west face
-A.light(-429.6, 1016.5, color="#FFE6B0", rng=9.0, energy=1.8, z=0.5)
-A.light(-425.0, 1010.0, color="#FFB070", rng=8.0, energy=1.6, z=0.8, flicker=True)
-A.dark((GROTTO[0], GROTTO[1], GROTTO[2], GROTTO[3]), level=0.25)
+A.light(-428.6, 1015.0, color="#FFF0CC", rng=13.0, energy=1.5, z=-2.5)                    # the daylight through the crack
+A.light(-426.2, 1011.6, color="#FFE9C0", rng=7.0, energy=0.6, z=0.6)                      # on the great frog
+A.light(-437.6, 1010.4, color="#FFB45E", rng=5.5, energy=1.5, z=0.9, flicker=True)        # the lanterns over the slide
+A.light(-421.0, 1010.6, color="#FFB45E", rng=5.0, energy=1.5, z=0.2, flicker=True)        # the lanterns by the souvenirs
+A.dark((GROTTO[0], GROTTO[1], GROTTO[2], GROTTO[3]), level=0.12)
 A.ride((-470.0, 956.0, -410.0, 1066.5))  # the cable, the drop, the pool, the slide (st.py's ride carries on below)
 A.challenge("11.11", "Los Baños de las Ranas", (-433.0, 1008.4), 1, "", moves=[])
 A.cam((-426.0, 1026.0, -410.0, 1066.0), half_h=10.0, bias=(-2.0, -3.0))  # the cable
-A.cam((-437.0, 1005.0, -410.0, 1027.0), half_h=6.5, bias=(0.0, 1.0))     # the spring
+A.cam((-437.0, 1005.0, -410.0, 1027.0), half_h=6.5, bias=(0.0, 1.7))     # the oasis (12-16: 0.7 m higher, for the light and the green over the water)
 A.cam((-466.0, 955.0, -436.0, 1005.0), half_h=8.0, bias=(0.0, -2.0))     # the slide out
 
 # ================================================================ the misses
@@ -717,8 +725,7 @@ def _back_cards():
                                z=z, tone=tone, edge=False)
     for room, tone in (((-360.5, 962.5, -339.0, 971.5), "#3A2A22"),      # the passengers' hall
                        ((-407.5, 962.0, -363.5, 983.0), "#241C26"),      # the machine room
-                       ((-364.5, 979.5, -347.5, 982.9), "#2E2420"),      # the maintenance hallway
-                       ((-437.0, 1005.5, -417.0, 1019.0), "#2C2A30")):   # the frogs' grotto
+                       ((-364.5, 979.5, -347.5, 982.9), "#2E2420")):     # the maintenance hallway (the frogs' oasis has its own deep back)
         card(box(*room).intersection(mass), -4.2, tone)   # (behind the rooms' own back walls, a11_dress)
     cuts = []
     for kind, v in AIR:
@@ -729,7 +736,7 @@ def _back_cards():
         else:
             cuts.append(LineString(v[0]).buffer(v[1], cap_style=2, join_style=2))
     # (east of x -446 only: past it the slide's mouth opens through the mountain's edge, and the rock's own model closes it)
-    card(unary_union(cuts).buffer(0.4).intersection(mass).intersection(unary_union([box(-446.0, 900.0, -418.0, 1017.8), box(-418.0, 900.0, -300.0, 1100.0)])), -4.6, "#1B1719")
+    card(unary_union(cuts).buffer(0.4).intersection(mass).intersection(box(-418.0, 900.0, -300.0, 1100.0)), -4.6, "#1B1719")   # (none behind the oasis: it is 7 m deep)
 
 
 _back_cards()
@@ -737,8 +744,12 @@ _back_cards()
 # ================================================================ the picture
 A.effect("clouds", (-336, 958, -290, 966), z=-8.0)                       # (12-16: nothing white under y 955 in the storm's sky, a10's ask)
 A.effect("steam", (-431.5, 1008.3, -421.5, 1010.4), density=0.35, speed=0.3, size=0.9, z=-0.7)   # off the frogs' pool
+A.effect("steam", (-429.5, 1009.4, -423.5, 1013.0), density=0.3, speed=0.35, size=1.0, z=-3.4)   # off the hot terraces
+A.effect("dust", (-430.5, 1009.0, -424.5, 1018.0), tone="gold", density=0.35, z=-3.0)            # motes in the daylight
+A.effect("drips", (-431.0, 1008.3, -427.0, 1018.5), density=0.2)                                  # the icicles at the crack, melting
 A.effect("steam", (-424.2, 1019.0, -421.8, 1020.6), density=0.25, speed=0.4, size=0.7, z=-0.8)   # and up out of their hole
 A.sound("frog_croak", (-419.6, 1008.8), "every", per=11.0, db=-10.0)
+A.sound("frog_croak", (-436.7, 1009.8), "every", per=17.0, db=-12.0)
 A.effect("dust", (-426, 1020, -330, 1070), tone="gold", density=0.3)
 A.light(-335.0, 975.0, color="#FFD98A", rng=12.0, energy=1.0)
 A.light(-352.0, 990.0, color="#FFD98A", rng=12.0, energy=1.0)

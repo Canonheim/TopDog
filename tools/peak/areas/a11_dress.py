@@ -130,9 +130,18 @@ def dress(A, g):
     # ---------------------------------------------------------------- 11.11 the cable and the frogs' baths
     skin("cumbre_spring_cable", -412.8, 1065.25, z=-0.2, size=(10.3, 37.0, 0.1))
     skin("cumbre_cable_post", -424.65, 1019.2, z=-0.95, size=(2.2, 9.9, 0.6))
-    skin("cumbre_bath_grotto", -427.0, 1006.0, z=-1.25, size=(19.0, 13.2, 3.0))
-    skin("cumbre_bath_pool", -427.0, 1006.0, z=0.03, size=(18.0, 2.4, 4.0))
-    for stem, x, y, z in (("frog_soak", -429.4, 1008.15, -0.9), ("frog_soak_b", -424.6, 1008.15, -1.5), ("frog_asleep", -435.0, 1008.4, -0.95),
-                          ("frog_sit", -419.6, 1008.4, -0.9)):
-        A.deco(stem, x, y, z=z, scale=1.6)
-    A.deco("cumbre_towels", -420.6, 1008.4, z=-0.85)
+    OX, OY = -427.0, 1006.0
+    skin("cumbre_bath_grotto", OX, OY, z=-1.25, size=(23.6, 14.7, 8.6))      # the deep hollow: the far garden in haze, the daylight
+    skin("cumbre_bath_terraces", OX, OY, size=(21.5, 10.2, 5.3))             # the terraces, the great frog in its arch
+    skin("cumbre_bath_pool", OX, OY, z=0.03, size=(18.0, 3.4, 4.0))
+    skin("cumbre_bath_slide", OX, OY, size=(17.4, 15.6, 2.9))                # the waterslide and its arch of lanterns
+    skin("cumbre_bath_rim", OX, OY, size=(19.5, 8.0, 3.2))                   # snow and icicles at the crack's lip, the green under it
+    for stem, x, y, z, k, rot, flip in (("palm_b", 7.95, 2.45, -2.55, 1.35, 0.0, True), ("palm", -7.4, 2.5, -2.9, 1.5, -4.0, False)):
+        A.deco(stem, OX + x, OY + y, z=z, scale=k, rot=rot, flip=flip)
+    # the frogs' life
+    for stem, x, y, z, k, rot in (("frog_wave", -9.75, 3.4, -2.15, 1.25, 0.0), ("frog_dive", -5.2, 2.95, -1.8, 1.0, 0.0), ("frog_coco", -2.75, 2.27, -1.5, 1.1, 0.0),
+                                  ("frog_towel", 2.0, 2.9, -2.85, 1.2, 0.0), ("frog_hammock", 4.3, 2.42, -2.35, 1.2, 0.0), ("cumbre_bath_souvenirs", 7.85, 2.4, -1.75, 1.0, 0.0),
+                                  ("frog_soak", 3.5, 2.15, -1.0, 1.9, 0.0), ("frog_soak_b", -3.35, 3.28, -3.3, 1.9, 0.0), ("frog_asleep", 0.8, 9.62, -5.15, 1.9, 0.0), ("frog_sit", 6.35, 2.4, -0.95, 1.9, 0.0)):
+        A.deco(stem, OX + x, OY + y, z=z, scale=k, rot=rot)
+    A.deco("cumbre_sign_frog_slide", OX - 16.25, OY - 2.74, z=-0.76, rot=-5.0, scale=1.35, flip=True)      # on its stake, down the slide
+    A.follow("frog_wave", (OX - 9.75, OY + 3.4), None, "sway", amp=5, period=1.5)      # he waves you off
