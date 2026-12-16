@@ -31,7 +31,7 @@ The ST thread owns `tools/peak/areas/st.py`, the `st_*` models and, since 12-16,
 | `st_rock_deep` | the rock between the rooms, placed 9 times | r4 8.5 PASS |
 | `st_tobogan_low` | El Tobogan, its back, the rock round it (not the garden's stretch, `tobogan_wall`) | r5 8.5 PASS; after it, its rock over the garden's east end run down behind a4's `jardin_roof_back_east` crest (seen by me, not reviewed) |
 | `st_outer_slope` | the slope from La Boca to the trailhead | r2 8.5 PASS |
-| `st_frog_slide` | the frogs' slide and its catch wall | r4 8.5 PASS below y 925. a11's rock has landed round its upper run since: seen by me (frogmouth_s6, frog940_s6), not reviewed |
+| `st_frog_slide` | the frogs' slide; its catch wall (x -469.6..-466.6, 957..1003) is a leaning spire, its play side on the solid | r8 8.5 PASS, whole length; holds none of 11.10, 11.11, 11.11b |
 | `tele_face` | a8's `tele_face_a` .. `_d` and both bodies | r3 8.5 PASS; 8.1, 8.2, 8.11 stay at 8.5 |
 
 ## What changed in the layouts
@@ -44,6 +44,7 @@ The ST thread owns `tools/peak/areas/st.py`, the `st_*` models and, since 12-16,
 
 ## Touches left (none holds a place)
 
+- `st_frog_slide`: the head's snow and the upper drift show a thin underside (sink them 0.2 m); the spire's upper shaft is its plainest part.
 - `st_tobogan_low`: a hairline by the east wall, x -170.5, y 383..386; a black wedge west of the west wall at the mouth.
 - `st_outer_slope`: one brown block's level lip at about y 60.
 - `tele_face`: two pale flakes on a dark facet, seen only from the air.
