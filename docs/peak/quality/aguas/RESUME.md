@@ -3,6 +3,39 @@
 Every scene passed at 9 at the FIXED camera on 11-21 (`AGUAS_AT_9.jpg`, REVIEW_LOG 8288273a). Rules:
 `Top Dog Kit\docs\AGUAS_MASONRY_RULES.md`.
 
+## THE LOOK FIRST (12-16): DONE, every place at 8.5 or more (draft only: not wired, not tested)
+
+Shot and judged in the Top Dog Viewer from the draft layout, three scene reviews by fresh reviewers (r5, r7, r8). This
+replaces every "next" below. Contact sheet: `LOOK_1216_r11.jpg` (this folder).
+
+| Place | r5 | r7 | r8 | | Place | r5 | r7 | r8 |
+|---|---|---|---|---|---|---|---|---|
+| 2.1 | 7.9 | 8.2 | 8.5 | | 2.8 | 7.0 | 8.0 | 8.5 |
+| 2.2 | 8.3 | 8.6 | 8.6 | | 2.9 | 7.2 | 8.2 | 8.5 |
+| 2.3 | 8.4 | 8.6 | 8.6 | | 2.10 | 8.2 | 8.6 | 8.6 |
+| 2.4 | 7.8 | 8.3 | 8.5 | | 2.11 | 8.0 | 8.2 | 8.5 |
+| 2.5 | 8.2 | 8.6 | 8.6 | | z4 | 7.5 | 8.4 | 8.6 |
+| 2.6 | 7.3 | 8.3 | 8.6 | | z10 | 8.2 | 8.1 | 8.5 |
+| 2.7 | 7.2 | 8.3 | 8.5 | | | | | |
+
+**Models landed in the kit (each 8.5 at its maker's gate; NOT in `kit/models`):** the roofs `aguas_flume_roof`,
+`aguas_charco_roof`, `aguas_desague_mass`, `aguas_presa_roof`, `aguas_lake_vault`, `aguas_works_roof`, `aguas_tuberia_roof`,
+`aguas_reach_roof`; the beds `aguas_borde_bed`, `aguas_race_bed`, `aguas_tail_bed`, `aguas_charco_bed`; `aguas_presa_dam`,
+`aguas_well_back`, `aguas_well_collar`, `aguas_lift_shaft`, `aguas_exit_shaft_lining`, `aguas_pipe_mouth`,
+`aguas_cadenas_back_wall`; new: `aguas_east_deep_wall`, `aguas_charco_landing_pier`, `aguas_riser_elbow`, `aguas_floor_teeth`.
+Generators: `Top Dog Kit\source\aguas_roofs_design.py`, `aguas_deep_design.py`.
+
+**Course:** the four new stems placed; the pipes' loose ends closed (two elbows; the tank pipes run on behind the roof); the
+three hopper plates out (modelled inside out, never seen; turned round they read as books).
+
+**To check in the game after the wiring:** the pier under 2.8's west deck (drawn only, z -1.2 .. -0.4: a swimmer passes in front of
+it); `cut_below` on 2.1's pier and east wall (the viewer draws their feet, the tub's water and the cut hide them); the falls
+past the well's collar.
+
+**Touches left (hold nothing):** `aguas_charco_bed` x -305 .. -297, y 109 .. 113, three smooth facets in a V (2.7's zoom, low
+left); `aguas_reach_bed`'s west end below y 137, old flat bedrock; a navy panel right of 2.7's pool. (The
+two small red ends at (-314.2, 115.45) and (-314.2, 116.25) are the iron rungs up to the deck: holds, they stay red.)
+
 ## Look-around pass (12-09)
 
 The area pass of `docs/peak/playtest/AREA_PASS_1209.md` (note 245): a2 has no never-built rows, so this is the look-around

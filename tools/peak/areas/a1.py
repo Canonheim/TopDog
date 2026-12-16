@@ -1023,7 +1023,7 @@ A.deco("esclusa_gauge_board", -230.8, 75.7, z=-1.75, size=(1.2, 13.3, 0.28), ton
 # its round head open, the lining warm under his lantern, a stool, the kettle shelf, the window turned to the chamber,
 # a spare navy oilskin on its peg, the lever's pit and the toothed quadrant his catch rides (the keeper, frog and lever,
 # is esclusa_keeper_lever, hung at the lock's pivot by peak_zones.gd). Origin the floor's back edge; the floor at 79.40.
-A.deco("esclusa_keeper_booth", -253.5, 79.4, z=-2.6, size=(3.96, 3.68, 1.25), tone="back")
+A.deco("esclusa_keeper_booth", -253.5, 79.4, z=-2.57, size=(3.96, 3.68, 1.25), tone="back")
 A.deco("esclusa_mass_low", -255.0, 73.0, z=0.0, size=(73.5, 16.4, 2.82), tone="rock2", skin=True)  # the floors (F5)
 if _cope("esclusa_mass_west"):
     A.deco("esclusa_mass_west", -305.0, 73.0, z=0.0, size=(4.0, 10.0, 2.35), tone="rock2", skin=True)  # the falls' west bank (F4)
@@ -1129,7 +1129,13 @@ if _sw.model_bounds("mina_rock_over_roof") is not None:  # (its maker: r7 8.5 PA
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
 _rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]), "mina_rock_west")
 if _sw.model_bounds("mina_rock_west") is not None:
-    A.deco("mina_rock_west", -329.0, -53.0, z=0.0, size=(45.59, 138.3, 2.4), tone="rock2", skin=True)  # (its maker: r8 8.5 PASS, landed 12-09, note 245)
+    A.deco("mina_rock_west", -329.0, -53.0, z=0.03, size=(45.59, 138.3, 2.4), tone="rock2", skin=True)  # (its maker: r8 8.5 PASS, landed 12-09, note 245)
+
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+for _x, _y0, _y1, _z in ((-258.5, 79.39, 82.95, -2.32),):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()

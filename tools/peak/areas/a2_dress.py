@@ -542,7 +542,7 @@ def dress(A):
     # company put round its mouth, the back half of a 12 m ring.
     # (12-16, the look-around: what stands under 2.8's west deck; and the rock teeth along a3's floor over La Presa)
     A.deco("aguas_charco_landing_pier", -317.7, 113.0, z=-0.8, size=(5.11, 3.46, 0.74), tone="brick")
-    A.deco("aguas_floor_teeth", -420.0, 173.0, z=0.0, size=(42.37, 4.50, 0.94), tone="rock")
+    A.deco("aguas_floor_teeth", -420.0, 173.0, z=0.03, size=(42.37, 4.50, 0.94), tone="rock")
     A.deco("aguas_well_back", -300.0, 128.0, z=-3.875, size=(13.0, 48.0, 5.25), tone="back3")
     # (Round three, n166: the falls are see-through, and the collar's pale stone showed through them as a bar. It is
     # drawn twice, each cut back to its side of the falls, x -303 and -297: where the water crosses, nothing pale.)

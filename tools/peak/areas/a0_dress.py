@@ -193,7 +193,7 @@ def dress(A):
     # on it an old copy of the fangs, sun-bleached, its lower third torn away. Origins: the
     # middle of each one's BACK face (the posters' own rule).
     A.deco("dsc_poster_board", -35.5, 3.75, z=-1.62, size=(0.7, 0.9, 0.04), tone="wood2")
-    A.deco("missing_poster_b_old", -35.5, 3.867, z=-1.58, size=(0.5, 0.47, 0.02), tone="back")
+    A.deco("missing_poster_b_old", -35.5, 3.867, z=-1.56, size=(0.5, 0.47, 0.02), tone="back")
 
     # ------------------------------------------------------------ on the bed, flush: the sill where the dock meets the rock
     # A timber sill shod with iron, worn hollow in the middle by wheels, across the track.
@@ -233,7 +233,7 @@ def dress(A):
     for model, mx, y0, w, h in (("dsc_bed_a", -48.78, -6.42, 26.22, 8.633), ("dsc_bed_b", -83.12, -9.91, 42.378, 7.145),
                                 ("dsc_bed_c", -119.72, -14.64, 32.662, 7.693), ("dsc_bed_d", -143.97, -15.0, 12.58, 3.05),
                                 ("dsc_roof_a", -49.38, 1.54, 26.8, 8.63), ("dsc_roof_b", -83.44, -1.96, 42.92, 7.27),
-                                ("dsc_roof_c", -120.15, -6.65, 32.34, 7.65), ("dsc_roof_d", -144.03, -7.0, 12.42, 3.09)):
+                                ("dsc_roof_c", -120.15, -6.67, 32.34, 7.65), ("dsc_roof_d", -144.03, -7.0, 12.42, 3.09)):
         A.deco(model, mx, y0, z=0.0, size=(w, h, 4.0), tone="rock", skin=True)
     # The new stretch's bed and roof (quality run, MINE_PASS F14, reviewer 8.5, 11-18), in the game's numbers (not moved):
     # dark mine rock in beds and hand-cut facets, ballast in clumps between the sleepers with the odd sawn tie end, broken
@@ -314,12 +314,12 @@ def dress(A):
     # From the crest (x -90) to -93.5: both rails gone, bare sleepers; the near rail's stub
     # bent up at the crest like the lip of a ramp (0.45 high); the far rail lying loose
     # beside the sleepers.
-    A.deco("dsc_rail_torn", -91.75, -3.2875, z=0.0, rot=17.074, size=(3.66, 0.45, 1.2), tone="iron")
+    A.deco("dsc_rail_torn", -91.75, -3.2575, z=0.0, rot=17.074, size=(3.66, 0.45, 1.2), tone="iron")
     # x -97 .. -100.5: where the cart comes down. Rails scraped bright, sleepers doubled side
     # by side, pale dust thick between them.
-    A.deco("dsc_rail_landing", -98.75, -5.4375, z=0.0, rot=17.074, size=(3.66, 0.25, 1.2), tone="iron")
+    A.deco("dsc_rail_landing", -98.75, -5.4075, z=0.0, rot=17.074, size=(3.66, 0.25, 1.2), tone="iron")
     # x -100.5 .. -104: laid banked, the far rail 0.2 higher, so the sleepers' tops show.
-    A.deco("dsc_rail_banked", -102.25, -6.5125, z=0.0, rot=17.074, size=(3.66, 0.45, 1.2), tone="iron")
+    A.deco("dsc_rail_banked", -102.25, -6.4825, z=0.0, rot=17.074, size=(3.66, 0.45, 1.2), tone="iron")
 
     # ================================================================ 0.3c: the wet tunnel and the gap
     # A boarded side passage: boards nailed right across it, flush, no dark opening.

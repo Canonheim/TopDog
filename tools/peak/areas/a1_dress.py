@@ -234,19 +234,19 @@ def dress(A):
     # (El Diente and the east mass 1.2 cm east, 11-29: the sweeps' ZFIGHT found their faces in one plane
     # with the ends of the grip laid on them: the pillar's top and the shoulder's landing at x -208.9 and -197.9, the ladder
     # head's west end at -176.)
-    A.deco("mine_el_diente", -203.388, -25.5, z=0.0, size=(18.60, 74.32, 4.42), tone="rock2", skin=True)
+    A.deco("mine_el_diente", -203.4, -25.512, z=0.0, size=(18.60, 74.32, 4.42), tone="rock2", skin=True)
     A.deco("mine_east_mass", -169.988, -37.0, z=0.0, size=(44.0, 58.3, 2.4), tone="rock2", skin=True)
     A.deco("mine_chamber_roof", -181.25, 21.3, z=0.0, size=(66.5, 38.9, 2.51), tone="rock2", skin=True)
     A.deco("mine_upper_works_mass", -226.25, 55.0, z=0.0, size=(26.40, 35.0, 2.53), tone="rock2", skin=True)  # (where it was: moved, it met the chamber roof's underside or the stubs' sockets; the floor and the pier's coping moved off it)
-    A.deco("mine_throat_west", -248.0, -37.0, z=0.0, size=(14.55, 127.9, 2.7), tone="rock2", skin=True)
+    A.deco("mine_throat_west", -248.0, -36.988, z=0.0, size=(14.55, 127.9, 2.7), tone="rock2", skin=True)
     if _sw.model_bounds("mine_frog_mouth") is not None:  # (origin: the middle of its foot)
         A.deco("mine_frog_mouth", -254.7, -31.5, z=0.0, size=(5.4, 10.7, 2.4), tone="rock2", skin=True)
     # Their bodies carried on behind (in place of today's flat cards). (El Diente's is part of it now;
     # its flat top at y 40 is still the ground the second cart and the back rail stand on, 1.7.)
-    A.deco("mine_upper_works_body", -222.25, 55.0, z=-3.0, size=(15.5, 35.0, 1.0), tone="back")
+    A.deco("mine_upper_works_body", -222.25, 55.0, z=-3.03, size=(15.5, 35.0, 1.0), tone="back")
     # The cavern's own hand-cut wall, 1.7 m behind the walk (1.3, 1.4, 1.5, 1.6, 1.0b): three
     # pieces made to meet, low (the landing), middle (the walk) and high (the lift and the ribs).
-    A.deco("mine_cavern_wall_low", -184.95, SUMP_FLOOR, z=CAVE_WALL_Z, size=(25.9, 27.0, 4.18), tone="back")  # (quality run, reviewer 8.5) origin on its face
+    A.deco("mine_cavern_wall_low", -184.95, SUMP_FLOOR, z=CAVE_WALL_Z - 0.03, size=(25.9, 27.0, 4.18), tone="back")  # (quality run, reviewer 8.5) origin on its face
     A.deco("mine_cavern_wall_mid", -186.45, -6.0, z=CAVE_WALL_Z, size=(30.9, 30.85, 6.36), tone="back")  # (quality run, E2) origin on its face
     A.deco("mine_cavern_wall_high", -186.45, 18.0, z=-2.9, size=(32.39, 38.2, 3.21), tone="back")  # (quality run, E3) origin on its face (12-09, note 245: re-made, 1.5 m wider east over the stopes' set)
     # The cavern's east end over the ladder head (quality run, reviewer 8.5, 11-17): old stopes cut
@@ -529,7 +529,7 @@ def dress(A):
     # (skins of the rib solids; the two wide ones carry a row of old drill holes).
     for top, proud in ((27.0, 0.6), (28.6, 0.9), (30.2, 0.6), (32.15, 1.2), (33.75, 0.6), (35.35, 0.9), (37.3, 1.2), (38.8, 0.6)):
         stem = {0.6: "mine_rib_short", 0.9: "mine_rib", 1.2: "mine_rib_wide"}[proud]
-        A.deco(stem, round(XF + (proud - 0.3) / 2, 3), round(top - 0.42, 2), z=0.0, size=(proud + 0.3, 0.42, 0.9), tone="rock", skin=True)  # (0.9 m deep, as the solids: quality run 11-18)
+        A.deco(stem, round(XF + (proud - 0.3) / 2, 3), round(top - 0.42, 2), z=0.03 if top == 33.75 else 0.0, size=(proud + 0.3, 0.42, 0.9), tone="rock", skin=True)  # (0.9 m deep, as the solids: quality run 11-18)
 
     # ============================================================ 1.7 El Carrito Loco (note 103)
     # The chain rib (quality run, E4): one piece from the bench under the incline to the roof,

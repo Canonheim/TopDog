@@ -599,5 +599,13 @@ A.card([(-472, 76), (-216, 76), (-216, 194), (-472, 194)], z=-11.6, tone="back3"
 # on this dark and not on the grey-tan, under its foot in 2.1's zoom and past its end in 2.3's: its review r2.)
 A.card([(-222.6, 76), (-178, 76), (-178, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)  # (12-09, the look-around pass: east to -178, past what 2.1's and 2.4's right looks reach; at -200 the body's grey-tan stood as a strip at their right edge)
 
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+for _x, _y0, _y1, _z in ((-425.5, 83.0, 149.5, 0.96), (-392.0, 83.0, 134.5, 0.98), (-320.5, 128.0, 176.0, 0.98), (-346.0, 142.0, 176.0, 0.98), (-380.0, 83.0, 114.5, 0.97), (-380.0, 158.0, 176.0, 0.95), (-425.5, 170.0, 176.0, 1.02),):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
+for _y, _x0, _x1, _z in ((86.0, -284.0, -259.1, 0.97), (116.9, -319.5, -314.0, 0.98), (115.6, -226.0, -223.0, 0.94), (137.7, -380.8, -378.0, 0.99), (92.6, -257.2, -255.1, 0.99),):
+    A.card([(_x0, _y - 0.04), (_x1, _y - 0.04), (_x1, _y + 0.04), (_x0, _y + 0.04)], z=_z, tone="back3", edge=False)
+
 if __name__ == "__main__":
     A.save()
