@@ -2086,6 +2086,9 @@ func _body_vis(a: Dictionary, zs: Array, root: Node3D) -> Dictionary:
 			cols[1] = Color((cols[1] as Color).r, (cols[1] as Color).g, (cols[1] as Color).b, float(z.murk))
 		if z.has("deep_dark"):
 			cols[1] = _deep_darkened(cols[1], float(z.deep_dark))
+		if z.has("colors"):
+			# (`colors`: [shallow, deep], a pool with its own water: the frogs' oasis is turquoise, 12-16)
+			cols = [Color(Color(str(z.colors[0])), 0.5), Color(Color(str(z.colors[1])), 0.62)]
 	pm.size = Vector2(w, front_z - back)
 	top.mesh = pm
 	top.position = Vector3(mid_x, surface, (front_z + back) * 0.5)

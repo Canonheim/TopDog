@@ -4275,7 +4275,8 @@ func _rules_flap(pk: Peak) -> void:
 	var past := 0.0
 	var top := 0.0
 	var slow_from := -1.0
-	var slow_s := -1.0
+	var slow_s := -1.0  # (the last whole closing seen: the two turns may end with it open again, by where its clock began)
+	var closing := false
 	for i in int(loop * 2.0 * hz):
 		await pticks(pk, 1)
 		var a := rad_to_deg(float(m.angle)) * way
@@ -4284,9 +4285,10 @@ func _rules_flap(pk: Peak) -> void:
 		var cyc := fposmod(pk.clock + float(gu.get("phase", 0.0)), loop)
 		if a > 15.0:
 			slow_from = pk.clock
-			slow_s = -1.0
-		elif a < 1.0 and slow_from >= 0.0 and slow_s < 0.0 and cyc > float(gu.on):
+			closing = true
+		elif a < 1.0 and closing and cyc > float(gu.on):
 			slow_s = pk.clock - slow_from
+			closing = false
 	t("peak rules: the flap opens, and never swings past shut (note 300)", past >= -0.01 and top > 60.0, "from %.2f to %.1f degrees open" % [past, top])
 	t("peak rules: ...and its last 15 degrees of closing are slow", slow_s >= 0.4 and slow_s < float(gu.off) - float(gu.get("warn", 0.8)), "%.2f s" % slow_s)
 	c.remove()
@@ -4799,9 +4801,14 @@ func _run_peakdetails() -> void:
 				inward += 1
 	t("peak custom: both broken decks face the gap without end panels", inward == 2, inward)
 	var falls := 0
+	var chute_water := 0
 	var joined_count := 0
 	var wall_flows := 0
 	for stream in pk.zones.fall_sheets:
+		# (the chutes' own water, 12-16, is not one of these: the frogs' slide runs down its line, and the well has three thin falls)
+		if stream.area == "st" and absf(stream.x + 300.0) > 0.5:
+			chute_water += 1
+			continue
 		if stream.mat.get_shader_parameter("joined") == true:
 			joined_count += 1
 		if stream.mat.get_shader_parameter("flush_lip") == true:
@@ -4825,7 +4832,8 @@ func _run_peakdetails() -> void:
 			t("peak custom: mill spill blends at pool level and mists", is_equal_approx(stream.mat.get_shader_parameter("landing_y"), 98.2 + Peak.ORIGIN.y) and stream.has("steam") and stream.steam.emitting)
 		if stream.node.mesh.get_aabb().size.z > 0.1:
 			falls += 1
-	t("peak custom: every rendered fall has depth", falls == pk.zones.fall_sheets.size() and falls == 11, falls)
+	t("peak custom: every rendered fall has depth", falls == pk.zones.fall_sheets.size() - chute_water and falls == 14, falls)  # (Dan's eleven and the storm's three runs of water, 10.9)
+	t("peak custom: the chutes' water: five runs down the slide, three falls in the well", chute_water == 8, chute_water)
 	t("peak custom: seven flowing channels and two flush spills", joined_count == 7 and wall_flows == 2, [joined_count, wall_flows])
 	for h in things.holds:
 		if h.area != "a1" or h.type != "wet":

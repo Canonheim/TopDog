@@ -820,7 +820,7 @@ def _dress(A):
     # with a strut under it (made 1.5 x 1.42 x 0.2; origin the strut's foot on the rock, the pole
     # running +x: the east one flipped).
     A.deco("riscos_bridge_post", -220.325, R4, z=-1.35, size=(0.8, 1.6, 0.25), tone=WOOD)     # origin: the post's foot; the tassel reaches 0.6 east
-    A.deco("riscos_bridge_post", -209.675, R4, z=-1.35, size=(0.8, 1.6, 0.25), tone=WOOD, flip=True)
+    A.deco("riscos_bridge_post", -209.675, R4, z=-1.32, size=(0.8, 1.6, 0.25), tone=WOOD, flip=True)
     A.deco("riscos_bearer_strut", -220.0, 622.2, z=-1.35, size=(1.5, 1.42, 0.2), tone=WOOD)
     A.deco("riscos_bearer_strut", -210.0, 622.2, z=-1.35, size=(1.5, 1.42, 0.2), tone=WOOD, flip=True)
     # Two boards from the middle of the bridge caught on their way down: one in a joint of the tower's

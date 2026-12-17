@@ -619,7 +619,7 @@ for (_x0, _y0), (_x1, _y1) in zip(BED, BED[1:]):
     A.solid([(_x0, _y0), (_x1, _y1), (_x1, round(_y1 - 0.6, 3)), (_x0, round(_y0 - 0.6, 3))], "rock", skin="cumbre_bath_pool")
 A.ledge(-421.0, -418.0, 1008.4, "rock", t=2.4, skin="cumbre_bath_pool")   # the east bank
 A.water((-432.0, 1005.4, -421.0, POOL_Y), POOL_Y, flow=(0.0, 0.0), look="pool", back=-3.3)
-A.zones[-1].update({"front": 1.1, "fade": 1.6, "dark": 0.1})
+A.zones[-1].update({"front": 1.1, "fade": 2.2, "colors": ["#5CE6D2", "#1FA898"]})
 air_line([(-435.0, 1008.9), (-438.0, 1007.3), (-449.5, 999.7), (-452.2, 997.9)], 1.1)  # the slide out through the west face
 A.light(-428.6, 1015.0, color="#FFF0CC", rng=13.0, energy=1.5, z=-2.5)                    # the daylight through the crack
 A.light(-429.5, 1019.0, color="#FFF4D8", rng=5.5, energy=1.8, z=-0.9)                     # ... strongest at the crack itself

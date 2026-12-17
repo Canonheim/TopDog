@@ -81,7 +81,7 @@ def dress(A):
     for y in (388, 372, 352, 331, 303, 276):
         A.light(tx(y) - 6.5, y, "#A8D890", rng=14.0, energy=1.1 if y == 388 else 2.0, z=4.5)
     for y0, y1 in ((334, 378), (270, 330)):
-        A.effect("spores", (-181.0, y0, -165.0, y1), density=0.5)
+        A.effect("spores", (-181.0, y0, -165.0, y1), density=0.5, tone="#C4F09A")
 
     # ---- THE CRYSTAL CAVE, 264 to 204
     for (x, y), c, rg, e, z in ((run(238.5, -8.1), "#B79CFF", 8.5, 2.8, 0.8), (run(219.0, 8.2), "#D8C0FF", 9.5, 3.2, 0.2), ((-166.0, 250.0), "#B498FF", 16.0, 0.7, 6.0),
