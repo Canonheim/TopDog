@@ -48,6 +48,9 @@ const ROWS := 7  # odd, so a middle row runs along the ridge
 ## Build the foothill ranges and the Peak under `parent`, standing on ground_y.
 static func build(parent: Node3D, ground_y: float) -> Array:
 	var out: Array = []
+	var land := _country(ground_y)
+	parent.add_child(land)
+	out.append([land, land.position.y, 0.0])  # (it only hides for Del Mar: it doesn't sink)
 	for i in RANGES.size():
 		var r: Array = RANGES[i]
 		var at := Vector3(float(r[0]), ground_y - 0.6, float(r[1]))
@@ -236,6 +239,8 @@ static func peak_flag(on: bool) -> void:
 static func peak_shown(on: bool) -> void:
 	if is_instance_valid(_peak):
 		_peak.visible = on
+	if _land != null and is_instance_valid(_land):
+		_land.visible = on
 
 
 ## A point of the course (local x, y) on the model, z metres toward the camera.
@@ -266,6 +271,48 @@ static func _front_z(lx: float, ly: float) -> float:
 ## A point on the face, `out` metres proud of it.
 static func _on_face(lx: float, ly: float, out := 1.0) -> Vector3:
 	return _pm(lx, ly, _front_z(lx, ly) + out)
+
+
+## THE COUNTRY BEHIND THE TOWN (12-17, Parker: "once the tower gets big, the ground behind the buildings looks super
+## unfinished, you can see just a blank tan plane"): the kit's painted sheet `plaza_land`, from the back of the town to the
+## foot of the Peak, with a village, farms and trees standing on it. Hidden for Del Mar and on the real Peak.
+static var _land: Node3D = null
+const VILLAGE := [["plaza_house_b", 20.0, 128.0, -14.0], ["plaza_house_a", 48.0, 129.0, 16.0], ["plaza_house_c", 14.0, 141.0, -24.0], ["plaza_house_e", 52.0, 142.0, 22.0], ["plaza_house_d_tan", 34.0, 150.0, 0.0],
+	["delmar_hacienda", -64.0, 112.0, 12.0], ["delmar_hacienda", 96.0, 148.0, -14.0], ["delmar_hacienda", -196.0, 128.0, 8.0], ["delmar_chapel", -52.0, 182.0, -6.0],
+	["delmar_hacienda", -120.0, 330.0, 10.0, 1.6], ["delmar_hacienda", 60.0, 360.0, -12.0, 1.6], ["delmar_chapel", -60.0, 440.0, 8.0, 1.8]]
+const GROVES := [Vector3(-20, 12, 108), Vector3(70, 12, 112), Vector3(-92, 14, 168), Vector3(-160, 14, 108), Vector3(120, 12, 172), Vector3(6, 12, 178), Vector3(-230, 16, 160), Vector3(-104, 8, 144),
+	Vector3(-60, 26, 320), Vector3(-200, 28, 380), Vector3(40, 28, 420), Vector3(-320, 30, 460), Vector3(-120, 28, 520), Vector3(130, 28, 350), Vector3(-420, 34, 600), Vector3(-200, 30, 620)]
+
+
+static func _country(ground_y: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Country"
+	_land = root
+	root.position.y = DelMarScenery.GROUND_Y + 0.03
+	var sheet := LuchaKit.kit_model("plaza_land")
+	if sheet == null:
+		return root
+	root.add_child(sheet)
+	for v: Array in VILLAGE:
+		var k := LuchaKit.kit_model(str(v[0]))
+		if k != null:
+			k.position = Vector3(float(v[1]), 0.0, -float(v[2]))
+			k.rotation.y = deg_to_rad(float(v[3]))
+			k.scale = Vector3.ONE * (float(v[4]) if v.size() > 4 else 1.1)
+			root.add_child(k)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	var trees := {"far_tree": [], "far_cypress": []}
+	for g: Vector3 in GROVES:
+		for i in rng.randi_range(6, 10):
+			var a := rng.randf() * TAU
+			var d := g.y * sqrt(rng.randf())
+			var s := rng.randf_range(0.9, 1.5) * (1.0 if g.z < 250.0 else 1.9)
+			(trees["far_cypress" if rng.randf() < 0.3 else "far_tree"] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(g.x + cos(a) * d, -0.1, -g.z + sin(a) * d * 0.5)))
+	for stem in trees:
+		DelMarScenery._many(root, stem, trees[stem])
+	_no_shadow(root)
+	return root
 
 
 ## THE CARD'S GONDOLAS (Parker 12-17: "redo the gondolas a bit"): they ride the line painted on `plaza_peak`, up

@@ -131,10 +131,12 @@ const DELMAR_MODELS := [
 	"beach_bar", "beach_chair_a", "beach_chair_b", "beach_house_a", "beach_house_b", "beach_hut_a", "beach_hut_b", "beach_hut_c",
 	"beach_umbrella_a", "beach_umbrella_b", "beach_umbrella_c", "beach_umbrella_d", "beach_umbrella_e", "boardwalk", "cabana_a", "cabana_b",
 	"delmar_buoy", "delmar_rope_seg", "delmar_streamer_a", "delmar_streamer_b", "delmar_streamer_c", "festoon_bulb", "festoon_wire_seg",
-	"float_beachball", "float_duck", "float_innertube", "float_lifesaver", "isle_band_raft", "isle_lighthouse", "isle_palm_hammock",
+	"float_beachball", "float_duck", "float_innertube", "float_lifesaver", "delmar_ring_raft", "isle_lighthouse", "isle_palm_hammock",
 	"isle_pinata_tree", "life_ring", "lifeguard_tower", "light_post", "lighthouse_spit", "pier", "pier_mast_base", "pier_mast_head",
 	"pier_mast_section", "pier_mast_winch", "ship_brigantine", "ship_party_boat", "ship_sloop", "stall_coco", "stall_paletas", "surf_rack",
 	"el_faro", "plant_pot_a", "plant_pot_b", "plant_pot_c",
+	"delmar_land", "delmar_range", "delmar_arch", "beach_rock", "delmar_mural", "delmar_arena", "delmar_chapel", "delmar_fountain", "delmar_hacienda", "malecon_wall", "beach_volley", "beach_castle",
+	"beach_panga_a", "beach_panga_b", "beach_towels_a", "beach_towels_b", "cabana_lounge", "stall_coco_set", "stall_paletas_set",
 ]
 static var _warming: Array = []
 static var _warm: Dictionary = {}  # path -> PackedScene: held, so the cache keeps them

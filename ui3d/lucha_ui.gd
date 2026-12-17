@@ -187,6 +187,9 @@ func _wait_title_press() -> void:
 
 # ================================================================ the sky and the plaza
 
+const CLOUD_FAR := 9.0
+
+
 ## 2D swirl clouds, far back, drifting. Flat cards facing the camera.
 func _build_sky() -> void:
 	var sky := Node3D.new()
@@ -195,10 +198,12 @@ func _build_sky() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	for i in 9:
-		var w := rng.randf_range(9.0, 18.0)
+		# Nine times as far as they used to be, and as big: the same sky from the ring, but they no longer hang in front
+		# of the land once a tower is high (12-17).
+		var w := rng.randf_range(9.0, 18.0) * CLOUD_FAR
 		var c := LuchaKit.swirl_cloud(w, i)
-		c.position = Vector3(rng.randf_range(-70.0, 70.0), rng.randf_range(9.0, 26.0), rng.randf_range(-95.0, -70.0))
-		c.set_meta("speed", rng.randf_range(0.4, 1.0))
+		c.position = Vector3(rng.randf_range(-70.0, 70.0) * CLOUD_FAR, 2.0 + maxf(rng.randf_range(7.0, 24.0), 10.5) * CLOUD_FAR, rng.randf_range(-95.0, -86.0) * CLOUD_FAR)
+		c.set_meta("speed", rng.randf_range(0.4, 1.0) * CLOUD_FAR)
 		c.set_meta("half_w", w * 0.5)
 		sky.add_child(c)
 		_clouds.append(c)
@@ -357,6 +362,10 @@ func mountains_down(on: bool, delta: float) -> void:
 		if is_instance_valid(n):
 			n.position.y = float(m[1]) - e * float(m[2])
 			n.visible = t < 1.0
+	# The plaza's clouds go too (12-17): low and near, they hung in front of Del Mar's land from high up; it has its own.
+	for c in _clouds:
+		if is_instance_valid(c):
+			(c as Node3D).visible = t < 1.0
 
 
 ## A flat ground piece on an (x, z) outline at height y.
@@ -2186,7 +2195,7 @@ func _process(delta: float) -> void:
 		if not n.is_visible_in_tree():
 			continue  # (the code review, 12-17: the plaza's clouds and flags were moved every frame on the Peak, where they are hidden)
 		# (It jumped from x 80 to -80 in plain view: it wraps only off screen now.)
-		LuchaKit.drift_cloud(n, float(n.get_meta("speed")) * delta, float(n.get_meta("half_w")), -80.0, 80.0)
+		LuchaKit.drift_cloud(n, float(n.get_meta("speed")) * delta, float(n.get_meta("half_w")), -80.0 * CLOUD_FAR, 80.0 * CLOUD_FAR)
 	_tick_hud_occlusion(delta)
 	_tick_line_poles()
 	for f in _flags:

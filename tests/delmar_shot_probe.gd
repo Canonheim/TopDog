@@ -14,6 +14,9 @@ const PLAZA_CAMS := [
 	["plaza_wide", Vector3(14.0, 3.0, 32.0), Vector3(14.0, 2.5, 0.0)],
 	["plaza_high", Vector3(0.0, 15.0, 10.47), Vector3(0.0, 14.7, 0.0)],
 	["plaza_left", Vector3(-14.0, 3.0, 32.0), Vector3(-14.0, 2.5, 0.0)],
+	["play_35m", Vector3(0.0, 35.0, 14.0), Vector3(0.0, 34.7, 0.0)],
+	["play_55m", Vector3(0.0, 55.0, 18.0), Vector3(0.0, 54.7, 0.0)],
+	["play_35m_side", Vector3(12.0, 35.0, 20.0), Vector3(12.0, 34.7, 0.0)],
 	["play_20m", Vector3(0.0, 20.27, 6.71), Vector3(0.0, 19.97, 0.0)],
 	# the Peak of DeGayo through a long lens (fov 11), to review its detail
 	["peak_tele", Vector3(-5.5, 5.85, 31.0), Vector3(-290.0, 92.0, -700.0), 14.0],

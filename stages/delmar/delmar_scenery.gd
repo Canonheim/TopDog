@@ -5,13 +5,15 @@ extends Node3D
 ## DEL_MAR_DISTRICT_PLAN.md, del_mar_plan.py, delmar_placements.csv). The game owns
 ## what climbers touch (the pier's collision, the base, the buoy, the line, the
 ## mast's growth: Stage); this owns the rest:
-## - the ground: the land between the district line and the shore, the beach falling
-##   to the waterline, and the sea to the horizon (the land ends at z -300);
+## - the ground: ONE painted sheet (the kit's `delmar_land`, 12-17: Parker, "once the tower
+##   gets big, the ground behind the buildings looks super unfinished, you can see just a
+##   blank tan plane"): the beach, the seaside walk, the road, the town's lots, the river,
+##   the fields to the hills; and the sea to the horizon (the land ends at z -300);
 ## - the headland that closes the plaza's terraces, its cliff stair, El Faro on top;
 ## - the boardwalk, its light posts and festoons, La Cantinita, the lifeguard tower,
 ##   umbrellas and chairs on the sand;
-## - the beach town: one row of the Building Maker's pieces along the bay to the spit
-##   and its lighthouse, palms between;
+## - the beach town: huts, stalls and little scenes on the sand, the seaside walk's wall,
+##   two streets of houses across the road, the arena, the chapel and a farm inland;
 ## - the drifting ships, the islands, the band raft and the clouds over the sea.
 ## Stage instances it in `delmar_root` when a Del Mar match starts and frees it when the
 ## match ends: that is the load boundary. Everything stands right of the district line
@@ -21,20 +23,16 @@ extends Node3D
 ## stand-in is built in its place, so the scene is whole at every stage.
 
 const GROUND_Y := -0.92  # the plaza land's top: the town's ground meets it exactly
-const BEACH_MAX := 16.0  # the beach, from the land's edge down to the waterline, where there's room
+const BEACH_W := 16.0  # the beach, from the waterline up to the seaside walk (the painted sheet's own: delmar_plan.py)
+const LAND_Y := -0.89  # the painted sheet's top inland: 3 cm over the plaza's land, which it covers
 const WET_W := 2.6  # the wet sand band above the waterline
 const WET_TOP := -1.32  # the wet sand's top edge
-const HILL_Z0 := -44.0  # the hillside behind the town starts here (past the headland)
-const HILL_MAX := 9.5
-const BERM_MAX := 1.2  # the beach's top above the plaza's ground level, behind the town
-const HILL_PEAK := 0.14  # its crest, as a fraction of the way from the district line to the beach
 const WATER_Y := -1.8  # Stage.WATER_Y
 const FAR_SHORE_Z := -300.0  # the land ends here, behind the plaza's mountains
 const HORIZON := 2500.0
 ## The waterline (land to the left and back, sea to the right and front), from the plan.
 const COAST := [Vector2(84, 60), Vector2(86, 0), Vector2(90, -40), Vector2(108, -100), Vector2(150, -170),
 	Vector2(190, -230), Vector2(225, -270), Vector2(240, -300)]
-const LAND := Color("#C9BE92")
 const SAND := Color("#E6D1A0")
 const WET_SAND := Color("#A99873")
 const DUNE := Color("#EBD9A8")
@@ -46,7 +44,6 @@ const BEACH_GRASS_DARK := Color("#6E8A3A")
 const SEA := Color("#2F7FD0")
 const SHALLOWS := Color("#3FA9DC")
 const SEA_MID := Color("#3792D6")
-const HILL_FAR := Color("#86A77C")
 ## The far hills' rows, front to back: [lit, mid, shade], stepping toward the sky's haze.
 const HILL_ROWS := [
 	[Color("#8DB257"), Color("#6F9744"), Color("#4F7339")],
@@ -54,7 +51,6 @@ const HILL_ROWS := [
 	[Color("#9DB6AE"), Color("#839FA4"), Color("#66809A")],
 ]
 const HAZE_ISLE := [Color("#8FA3C2"), Color("#778BB0"), Color("#5E6F99")]  # darker than the clouds, so they read as land
-const HILL_DARK := Color("#6E8A4A")
 const STONE := Color("#C2A878")
 const BRICK := Color("#8A7662")  # the mortar behind the bricks
 const PARAPET := Color("#D6C3A0")
@@ -64,24 +60,38 @@ const BOARD := Color("#B98A5A")
 const POST := Color("#6A4128")
 const BULBS := [Color("#E0287A"), Color("#FFC928"), Color("#1FB8AE"), Color("#7CC83A"), Color("#F28A1E"), Color("#8A3FC0")]
 
-## The shore row and the near pieces: [kit stem, x, z, yaw (degrees)], from the CSV.
 const PIECES := [
-	["lifeguard_tower", 79.0, 7.0, 0], ["beach_bar", 78.2, -7.4, 0],
-	["beach_house_b", 78.4, -14.9, 41], ["beach_hut_a", 79.2, -22.4, 33], ["cabana_a", 79.7, -27.7, 29],
-	["beach_hut_c", 80.3, -33.7, 25], ["beach_house_a", 80.9, -39.5, 22], ["cabana_b", 83.4, -49.2, 17],
-	["stall_coco", 85.2, -55.4, 14], ["beach_hut_b", 87.2, -62.0, 12], ["stall_paletas", 89.0, -67.9, 9],
-	["beach_house_b", 90.9, -74.4, 8], ["beach_hut_a", 93.4, -82.7, 5], ["cabana_a", 95.2, -88.6, 4],
-	["beach_hut_c", 97.8, -95.1, 2], ["beach_house_a", 102.8, -100.9, 0], ["beach_hut_b", 107.8, -111.2, -2],
-	["cabana_b", 111.9, -117.5, -4], ["beach_hut_c", 116.1, -124.4, -6], ["beach_house_b", 121.0, -130.5, -7],
-	["beach_hut_a", 125.7, -140.1, -9], ["cabana_a", 130.0, -146.4, -10], ["beach_hut_b", 134.4, -153.8, -11],
-	["cabana_b", 138.7, -160.5, -12], ["beach_hut_c", 143.2, -167.9, -13], ["beach_house_b", 148.6, -174.8, -14],
-	["beach_hut_a", 153.8, -185.4, -14], ["cabana_a", 158.5, -192.4, -15], ["beach_hut_b", 163.2, -200.6, -16],
-	["cabana_b", 168.0, -208.1, -16], ["beach_hut_c", 172.9, -216.2, -17], ["beach_house_b", 178.5, -223.6, -18],
-	["beach_hut_a", 184.8, -235.9, -18], ["cabana_a", 190.4, -244.2, -19], ["beach_hut_b", 197.8, -252.6, -20],
-	["cabana_b", 204.7, -260.5, -20], ["beach_hut_c", 212.1, -268.9, -21], ["beach_house_b", 217.6, -275.3, -22],
-	["beach_hut_a", 223.2, -286.5, -22], ["lighthouse_spit", 222.0, -268.0, 0],
-	["surf_rack", 62.0, 6.0, 15], ["surf_rack", 83.0, -3.0, -20],  # dressing on the sand
+	["lifeguard_tower", 79.0, 7.0, 0], ["lighthouse_spit", 222.0, -268.0, 0],
+	["surf_rack", 62.0, 6.0, 15],
 ]
+## The back of the beach, from the headland to the point: [kit stem, metres along the bay (-z), metres up from the
+## waterline]. They stand on the sand in front of the seaside walk; gaps at the steps, the square and the river.
+const SAND_ROW := [
+	["beach_bar", 8.0, 10.4], ["beach_hut_a", 17.0, 12.6], ["cabana_a", 23.6, 11.6], ["beach_hut_c", 30.6, 12.8], ["stall_coco", 37.0, 11.6], ["beach_hut_b", 43.0, 12.8],
+	["cabana_b", 49.4, 11.2], ["surf_rack", 66.5, 13.2], ["stall_paletas", 71.4, 12.4], ["beach_hut_a", 83.0, 12.8], ["cabana_a", 88.2, 11.4], ["beach_hut_c", 97.4, 12.9],
+	["stall_coco", 103.6, 12.0], ["beach_hut_b", 108.4, 12.8], ["cabana_b", 115.0, 11.2], ["beach_hut_a", 134.0, 12.8], ["cabana_a", 139.6, 11.4], ["beach_hut_b", 149.0, 12.8],
+	["beach_hut_c", 155.0, 12.9], ["stall_paletas", 166.0, 12.2], ["cabana_b", 171.0, 11.2], ["beach_hut_a", 181.5, 12.8], ["beach_hut_c", 198.0, 12.9], ["cabana_a", 234.0, 11.4],
+	["beach_hut_b", 246.0, 12.8], ["beach_hut_a", 258.0, 12.8], ["cabana_b", 264.0, 11.2], ["beach_hut_c", 276.0, 12.9],
+]
+## Little scenes lower on the sand: [kit stem, along the bay, up from the waterline, turn (degrees off the sea)].
+const SAND_SCENES := [
+	["beach_castle", 13.4, 6.0, -30.0], ["beach_panga_a", 20.6, 5.4, 62.0], ["beach_panga_b", 26.4, 6.0, 74.0], ["beach_towels_a", 34.6, 7.2, -20.0],
+	["beach_towels_b", 47.4, 5.8, -35.0], ["beach_towels_a", 76.0, 7.4, -10.0], ["beach_panga_b", 95.0, 5.6, 66.0], ["beach_towels_b", 106.0, 7.0, -25.0],
+	["beach_panga_a", 136.0, 5.6, 70.0], ["beach_panga_b", 142.0, 5.8, 60.0], ["beach_towels_a", 158.0, 7.0, -15.0], ["beach_panga_a", 196.0, 5.6, 68.0], ["beach_panga_b", 240.0, 5.6, 64.0],
+]
+## Umbrellas with a chair beside each: [along the bay, up from the waterline, which colours].
+const SAND_UMBRELLAS := [[38.6, 6.6, 0], [44.0, 8.4, 1], [67.0, 7.0, 2], [72.4, 5.6, 3], [80.4, 7.6, 4], [86.6, 6.0, 0], [100.6, 7.4, 1], [112.0, 6.4, 2],
+	[129.0, 6.6, 3], [146.6, 7.4, 4], [152.6, 6.0, 0], [164.0, 7.2, 1], [174.0, 6.2, 2], [186.0, 7.0, 3]]
+const VOLLEY := Vector2(86.7, -57.0)  # the painted court's middle (x, z); its net runs across it
+## The town's houses, on the lots painted for them: along the bay, then the turn of styles. The front street looks over
+## the road to the sea, the second stands behind it.
+const HOUSE_ROW_1 := [52.8, 62.4, 72.0, 81.4, 91.1, 100.7, 110.0, 138.4, 148.1, 157.9, 167.3, 176.5, 185.6, 194.9, 233.1, 242.2, 251.9, 262.2, 272.0, 281.7]
+const HOUSE_ROW_2 := [72.5, 83.0, 92.7, 102.3, 112.6, 134.0, 144.9, 155.6, 165.8, 187.2, 238.6, 258.5, 268.9, 279.2]
+const HOUSES_1 := ["beach_house_a", "plaza_house_b", "beach_house_b", "plaza_house_e", "plaza_house_a", "plaza_house_d_tan", "plaza_house_c"]
+const HOUSES_2 := ["plaza_house_d", "plaza_house_c", "plaza_house_b", "plaza_house_d_tan", "plaza_house_a"]
+## Inland: [kit stem, x, z, turn (degrees), scale].
+const LANDMARKS := [["delmar_arena", 26.0, -163.0, 14.0, 1.0], ["delmar_chapel", 92.0, -252.0, 10.0, 1.5], ["delmar_fountain", 89.6, -125.0, 0.0, 1.0],
+	["delmar_hacienda", -38.0, -176.0, 22.0, 1.15], ["delmar_hacienda", -128.0, -214.0, -8.0, 1.2]]
 ## Stand-in sizes [w, h, d] and colours for pieces that haven't landed.
 const STAND_IN := {
 	"lifeguard_tower": [2.9, 5.7, 2.9, "#F2E6C8"], "beach_bar": [7.0, 3.75, 3.6, "#1FB8AE"], "beach_house_a": [5.0, 7.8, 4.4, "#F2EEE4"],
@@ -90,8 +100,7 @@ const STAND_IN := {
 	"stall_coco": [3.5, 3.0, 1.8, "#A8D05A"], "stall_paletas": [3.2, 2.9, 1.8, "#9DC3E6"], "lighthouse_spit": [4.0, 14.0, 4.0, "#F2EEE4"],
 	"el_faro": [3.2, 17.0, 3.2, "#F2EEE4"], "surf_rack": [2.0, 2.0, 0.8, "#E8B14A"],
 }
-const PALMS := [Vector2(84.6, -10.8), Vector2(82.7, -22.5), Vector2(84.7, -41.6), Vector2(91.3, -63.6), Vector2(99.1, -89.6),
-	Vector2(114.1, -120.8), Vector2(133.3, -152.8), Vector2(158.8, -193.1), Vector2(185.9, -233.6), Vector2(62.0, -3.0), Vector2(56.0, -16.0)]
+const PALMS := [Vector2(62.0, -3.0), Vector2(56.0, -16.0)]  # by the boardwalk; the rest grow along the bay (_palms)
 const UMBRELLAS := [Vector3(70, 2, 0), Vector3(74, 9, 1), Vector3(82, 15, 2), Vector3(66, 10, 3), Vector3(60, 4, 4)]
 const POSTS := [45.0, 52.0, 59.0, 66.0, 73.0]  # on the boardwalk's back edge
 const PIER_ROOT := 74.0  # Stage.PIER_ROOT
@@ -119,13 +128,12 @@ const SHIPS := [
 ]
 ## The islands and the raft: [kit stem, x, z, width, colour].
 const ISLES := [["isle_palm_hammock", 165.6, -125.0, 10.0, "#7CC83A"], ["isle_lighthouse", 307.8, -240.0, 14.0, "#F2EEE4"],
-	["isle_pinata_tree", 516.0, -280.0, 12.0, "#E0287A"], ["isle_band_raft", 106.3, -45.0, 6.0, "#E8B14A"]]
+	["isle_pinata_tree", 516.0, -280.0, 12.0, "#E0287A"], ["delmar_ring_raft", 106.3, -46.0, 7.6, "#E8B14A"]]
 const CAM := Vector2(102.5, 13.1)  # the Del Mar camera (x, z): cut-outs and fronts turn to it
-## Clouds over the sea: [x, y, z, width] (each outside the plaza cameras' reach).
-const CLOUDS := [Vector4(122, 20, -110, 22), Vector4(152, 26, -150, 30), Vector4(232, 28, -175, 26),
-	Vector4(205, 34, -200, 40), Vector4(212, 44, -260, 36), Vector4(262, 48, -330, 52),
-	# a high, small, thin layer up in the empty top of the sky
-	Vector4(160, 58, -180, 13), Vector4(196, 66, -232, 17), Vector4(232, 52, -205, 10), Vector4(150, 42, -128, 9)]
+## The clouds stand far out past the hills (12-17): nearer in they hung in front of the land as soon as the camera climbed.
+## [x, y, z, width].
+const CLOUDS := [Vector4(-260, 172, -790, 130), Vector4(-30, 232, -820, 165), Vector4(215, 168, -780, 120), Vector4(395, 222, -840, 180),
+	Vector4(590, 150, -800, 120), Vector4(800, 205, -860, 170), Vector4(90, 312, -840, 70), Vector4(300, 298, -850, 85), Vector4(520, 305, -820, 60), Vector4(-170, 318, -820, 75)]
 
 var water: MeshInstance3D = null  # the sea, for the game's splashes
 var _foam: MeshInstance3D = null
@@ -176,21 +184,17 @@ static func plaza_land_outline() -> PackedVector2Array:
 	return pts
 
 
-## The beach's width at depth z: up to BEACH_MAX, never past the district line.
-static func beach_w(z: float) -> float:
-	return clampf(coast_x(z) - (district_line(-z) + 0.5), 4.0, BEACH_MAX)
-
-
 ## The shore's profile: the ground's height `u` metres in from the waterline (minus is
 ## under the water): under the water it shelves away, the wet sand rises from the
-## waterline, then the dry sand rises gently to meet the land at GROUND_Y.
-static func shore_y(u: float, w: float, z := 0.0) -> float:
+## waterline, then the dry sand rises evenly to the seaside walk. (The painted sheet was
+## built to these sums: Top Dog Kit\source\delmar_plan.py. Keep the two in step.)
+static func shore_y(u: float, z := 0.0) -> float:
 	var wet := wet_w(z)
 	if u <= 0.0:
-		return lerpf(WATER_Y, WATER_Y - 0.7, clampf(-u / 4.0, 0.0, 1.0))
+		return lerpf(WATER_Y, WATER_Y - 0.7, clampf(-u / 4.0, 0.0, 1.0)) - 5.0 * maxf(-u - 4.0, 0.0) / 9.0
 	if u <= wet:
 		return lerpf(WATER_Y, WET_TOP, u / wet)
-	return lerpf(WET_TOP, GROUND_Y + berm(z), smoothstep(0.0, 1.0, (u - wet) / maxf(w - wet, 0.1)))
+	return lerpf(WET_TOP, LAND_Y, clampf((u - wet) / (BEACH_W - wet), 0.0, 1.0))
 
 
 ## The wet band's width, wider and narrower along the shore.
@@ -198,39 +202,21 @@ static func wet_w(z: float) -> float:
 	return WET_W * (1.0 + 0.32 * sin(z * 0.17) + 0.18 * sin(z * 0.41 + 0.8))
 
 
-## The berm: how far the beach's top stands above GROUND_Y. Nothing by the pier and the
-## boardwalk, up to BERM_MAX behind the town, and nothing where the land behind is too
-## narrow to come back down to the plaza's level at the district line.
-static func berm(z: float) -> float:
-	var strip := (coast_x(z) - beach_w(z)) - district_line(-z)
-	return BERM_MAX * smoothstep(-14.0, -30.0, z) * clampf((strip - 1.0) / 5.0, 0.0, 1.0)
-
-
-## The land's rise above GROUND_Y behind the beach: a hillside behind the town, past
-## the headland (z < HILL_Z0). Zero at the district line, so it meets the plaza's flat
-## land exactly; it climbs steeply just inside the line (that face is never seen) and
-## falls gently to the beach's top, the side the pier looks at.
-static func land_h(x: float, z: float) -> float:
-	var x0 := district_line(-z)
-	var x1 := coast_x(z) - beach_w(z)
-	if x1 - x0 < 1.0:
-		return 0.0
-	var f := clampf((x - x0) / (x1 - x0), 0.0, 1.0)
-	if z > HILL_Z0:
-		return berm(z) * smoothstep(0.45, 1.0, f)
-	var ramp := smoothstep(HILL_Z0, HILL_Z0 - 10.0, z)
-	var amp := minf(HILL_MAX, (x1 - x0) * 0.5) * (0.78 + 0.16 * sin(z * 0.21) + 0.1 * sin(z * 0.47 + 1.7))
-	var profile := smoothstep(0.0, HILL_PEAK, f) if f < HILL_PEAK else pow(1.0 - (f - HILL_PEAK) / (1.0 - HILL_PEAK), 1.25)
-	return ramp * amp * profile + berm(z) * smoothstep(0.45, 1.0, f)
-
-
 ## The ground's height at (x, z).
 static func ground_y(x: float, z: float) -> float:
-	var w := beach_w(z)
-	var u := coast_x(z) - x
-	if u >= w:
-		return GROUND_Y + land_h(x, z)
-	return shore_y(u, w, z)
+	return shore_y(coast_x(z) - x, z)
+
+
+## A place by the shore: `along` the bay (-z), `up` from the waterline.
+static func shore_at(along: float, up: float) -> Vector3:
+	var x := coast_x(-along) - up
+	return Vector3(x, shore_y(up, -along), -along)
+
+
+## The turn that faces straight out to sea across the shore at depth z.
+static func sea_yaw(z: float) -> float:
+	var t := Vector2(coast_x(z - 2.0) - coast_x(z + 2.0), -4.0).normalized()
+	return atan2(-t.y, t.x)
 
 
 # ---------------------------------------------------------------- build and tick
@@ -262,9 +248,9 @@ func tick(delta: float) -> void:
 		n2.position.y = float(b[1]) + sin(_t * 0.9 + float(b[2])) * 0.08
 	for c in _clouds:
 		var cn: Node3D = c[0]
-		# Drift right 60 m, then back to where the plan placed it, only ever off screen
+		# Drift right 300 m, then back to where the plan placed it, only ever off screen
 		# (it jumped back 60 m in plain view every 100 s).
-		LuchaKit.drift_cloud(cn, 0.6 * delta, float(c[2]), float(c[1]), float(c[1]) + 60.0)
+		LuchaKit.drift_cloud(cn, 3.0 * delta, float(c[2]), float(c[1]), float(c[1]) + 300.0)
 	if _foam != null:
 		# The foam line breathes in and out a little with the swell.
 		_foam.position.x = sin(_t * 0.8) * 0.18
@@ -278,55 +264,12 @@ func water_node() -> Node3D:
 # ---------------------------------------------------------------- the ground and the sea
 
 func _build_ground() -> void:
-	# Rows across the shore every 2.5 m from the front (z +60) to the far shore, each of
-	# the same 14 points: six over the land from the district line (on the plaza's flat,
-	# GROUND_Y) over the hillside to the beach's top, three down the dry sand, then the
-	# wet sand's top, its middle, the waterline, and two under the water.
-	var rows: Array = []
-	var z := 60.0
-	while z >= FAR_SHORE_Z - 0.01:
-		var cx := coast_x(z)
-		var w := beach_w(z)
-		var x0 := district_line(-z) if z < 0.0 else district_line(0.0)
-		var x1 := cx - w
-		var row := PackedVector3Array()
-		for f in [0.0, HILL_PEAK, 0.34, 0.56, 0.78, 1.0]:
-			var x := lerpf(x0, x1, f)
-			row.append(Vector3(x, GROUND_Y + land_h(x, z), z))
-		var wet := wet_w(z)
-		for u in [wet + (w - wet) * 0.72, wet + (w - wet) * 0.44, wet + (w - wet) * 0.18, wet, wet * 0.5, 0.0, -1.5, -4.0]:
-			row.append(Vector3(cx - u, shore_y(u, w, z), z))
-		rows.append(row)
-		z -= 2.5
-	# Surfaces: 0 land, 1 the hillside's grass, 2 dry sand, 3 wet sand.
-	var sts: Array = []
-	for i in 4:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		sts.append(st)
-	for r in rows.size() - 1:
-		var a: PackedVector3Array = rows[r]
-		var b: PackedVector3Array = rows[r + 1]
-		for k in 13:
-			var surf := 3
-			if k <= 4:
-				surf = 1 if (a[k].y + a[k + 1].y + b[k].y + b[k + 1].y) * 0.25 > GROUND_Y + 0.8 else 0
-			elif k <= 8:
-				surf = 2
-			_face(sts[surf], a[k], a[k + 1], b[k + 1])
-			_face(sts[surf], a[k], b[k + 1], b[k])
-	var ground := MeshInstance3D.new()
-	ground.name = "Ground"
-	var mesh := ArrayMesh.new()
-	var cols := [LAND, GRASS, SAND, WET_SAND]
-	for i in 4:
-		var before := mesh.get_surface_count()
-		(sts[i] as SurfaceTool).commit(mesh)
-		if mesh.get_surface_count() > before:
-			mesh.surface_set_material(mesh.get_surface_count() - 1, LuchaKit.mat(cols[i]))
-	ground.mesh = mesh
-	CelPass.unify(ground)  # its tones as atlas UVs, on the one material
-	add_child(ground)
+	# The land and the beach: one painted sheet, in the world's own place.
+	var land := LuchaKit.kit_model("delmar_land")
+	if land != null:
+		land.name = "Ground"
+		_no_shadow(land)
+		add_child(land)
 	# The foam line: a thin wavy band lying on the water just off the waterline.
 	var fst := SurfaceTool.new()
 	fst.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -462,6 +405,14 @@ func _build_far_shore() -> void:
 	mi.mesh = mesh
 	CelPass.unify(mi)  # its two tones as atlas UVs, on the one material
 	root.add_child(mi)
+	# The high range inland, behind the hills: the sea no longer shows over the land from high up.
+	var range_card := LuchaKit.kit_model("delmar_range")
+	if range_card != null:
+		range_card.name = "RangeCard"
+		range_card.position = Vector3(-60.0, GROUND_Y - 0.4, FAR_SHORE_Z - 30.0)
+		range_card.scale = Vector3(1.0, 0.62, 1.0)
+		_no_shadow(range_card)
+		root.add_child(range_card)
 	var hills_card := LuchaKit.kit_model(far_hills_card)
 	if hills_card != null:
 		hills_card.name = "FarHillsCard"
@@ -506,21 +457,15 @@ func _build_far_shore() -> void:
 	for k in 6:
 		var s := lerpf(5.5, 2.0, float(k) / 5.0) * _rng.randf_range(0.85, 1.15)
 		_rock(root, Vector3(end_x + float(k) * 3.2, WATER_Y, FAR_SHORE_Z + 6.0 - float(k) * 1.6), Vector3(s * 1.4, s * 1.3, s * 1.2), k)
-	for sp in [Vector3(end_x + 26.0, 0, FAR_SHORE_Z - 6.0), Vector3(end_x + 37.0, 0, FAR_SHORE_Z + 4.0)]:
-		var stack := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 1.6
-		cm.bottom_radius = 3.2
-		cm.height = 9.0 if sp.z < FAR_SHORE_Z else 6.0
-		cm.radial_segments = 6
-		cm.rings = 1
-		stack.mesh = cm
-		CelPass.paint(stack, ROCK_DARK)
-		stack.position = Vector3(sp.x, WATER_Y + cm.height * 0.45, sp.z)
-		stack.rotation.y = _rng.randf() * TAU
-		stack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(stack)
-		_bush(root, Vector3(sp.x, WATER_Y + cm.height * 0.9, sp.z), 0.9)
+	# The sea arch off the point, where two plain stacks stood (12-17).
+	for k in 2:
+		_rng.randf()  # (the stacks' two draws: nothing after them moves)
+	var arch := LuchaKit.kit_model("delmar_arch")
+	if arch != null:
+		arch.position = Vector3(end_x + 22.0, WATER_Y, FAR_SHORE_Z - 4.0)
+		arch.rotation.y = deg_to_rad(-12.0)
+		_no_shadow(arch)
+		root.add_child(arch)
 	# A broken strip of scrub, dune bumps and palms along the foot of the hills, so the
 	# far beach doesn't meet them on a ruler line.
 	var fx := -150.0
@@ -561,29 +506,13 @@ static func _no_shadow(n: Node) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## The shore's dressing: a ridge of low dunes with beach grass behind the row, palms and
-## bushes on the hillside, a rocky point at the bay's bend, rocks in the surf, boulders
+## The shore's dressing: low dunes on the near sand, a rocky point at the bay's bend, rocks in the surf, boulders
 ## at the headland's foot and round the spit's lighthouse. Nothing stands in the pier's
 ## strip (z -2 to +2 right of x 74) or the bridge's open water.
 func _build_shore_dressing() -> void:
 	var root := Node3D.new()
 	root.name = "ShoreDressing"
 	add_child(root)
-	# The dune ridge, behind and between the row's pieces along the beach's top.
-	var z := -10.0
-	while z > -292.0:
-		var w := beach_w(z)
-		if w >= 7.0:
-			var u := w - _rng.randf_range(0.6, 1.8)
-			var x := coast_x(z) - u
-			if _clear_of_pieces(x, z, 2.6):
-				var size := Vector3(_rng.randf_range(3.5, 6.5), _rng.randf_range(0.7, 1.5), _rng.randf_range(2.2, 3.4))
-				var at := Vector3(x, ground_y(x, z) - 0.15, z)
-				var dune := _mound(at, size, DUNE, 7)
-				dune.rotation.y = _rng.randf_range(-0.5, 0.5)
-				root.add_child(dune)
-				_grass(root, at + Vector3(0, size.y * 0.8, 0), size.x * 0.32, 4 + _rng.randi() % 3)
-		z -= _rng.randf_range(3.5, 6.5) * (1.0 + 0.5 * (-z / 250.0))
 	# Front dunes on the near beach, left of the pier's root (seen in the pan).
 	for p in [Vector3(58, 0, 14), Vector3(66, 0, 22), Vector3(54, 0, 28), Vector3(72, 0, 34)]:
 		var at := Vector3(p.x, ground_y(p.x, p.z) - 0.15, p.z)
@@ -592,23 +521,6 @@ func _build_shore_dressing() -> void:
 		dn.rotation.y = _rng.randf_range(-0.6, 0.6)
 		root.add_child(dn)
 		_grass(root, at + Vector3(0, sz.y * 0.8, 0), sz.x * 0.32, 5)
-	# Palms and bushes on the hillside behind the town.
-	var hz := HILL_Z0 - 6.0
-	while hz > -78.0:
-		var x0 := district_line(-hz)
-		var x1 := coast_x(hz) - beach_w(hz)
-		if x1 - x0 > 4.0:
-			var hx := lerpf(x0, x1, _rng.randf_range(0.3, 0.8))
-			var at := Vector3(hx, ground_y(hx, hz), hz)
-			if _rng.randf() < 0.55:
-				var palm := _any_palm()
-				palm.position = at - Vector3(0, 0.1, 0)
-				palm.rotation.y = _rng.randf() * TAU
-				palm.scale = Vector3.ONE * _rng.randf_range(0.8, 1.05)
-				root.add_child(palm)
-			else:
-				_bush(root, at, _rng.randf_range(0.6, 0.9))
-		hz -= _rng.randf_range(2.5, 4.5)
 	# The rocky point at the bay's bend: big boulders stepping out into the sea.
 	var bend := Vector2(coast_x(-100.0), -100.0)
 	for k in 9:
@@ -669,16 +581,11 @@ func _rock(parent: Node3D, at: Vector3, size: Vector3, i: int) -> void:
 	# its own half-width plus a metre off every piece's footprint, or it isn't placed.
 	if not _clear_of_pieces(at.x, at.z, maxf(size.x, size.z) * 0.5 + 1.0):
 		return
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.5
-	sm.height = 1.0
-	sm.radial_segments = 6
-	sm.rings = 3
-	mi.mesh = sm
-	CelPass.paint(mi, ROCK if i % 3 != 1 else ROCK_DARK)
+	var mi := LuchaKit.kit_model("beach_rock")  # one faceted boulder, a metre across
+	if mi == null:
+		return
 	mi.scale = size
-	mi.rotation = Vector3(_rng.randf_range(-0.35, 0.35), _rng.randf() * TAU, _rng.randf_range(-0.35, 0.35))
+	mi.rotation = Vector3(_rng.randf_range(-0.2, 0.2), _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2))
 	mi.position = at + Vector3(0, size.y * 0.18, 0)
 	parent.add_child(mi)
 
@@ -815,6 +722,14 @@ func _build_headland() -> void:
 		var zc := -4.1 - 0.29 * (i + 0.5)
 		var h := (-0.6 + rise * (i + 1)) - GROUND_Y
 		root.add_child(LuchaKit.box(Vector3(4.0, h, 0.29), KERB, Vector3(47.0, GROUND_Y + h * 0.5, zc)))
+	# The mural on the side that looks over the beach (12-17), 3 cm off the bricks.
+	var mural := LuchaKit.kit_model("delmar_mural")
+	if mural != null:
+		var along := Vector3(4.0, 0.0, -28.0).normalized()
+		var out := Vector3(28.0, 0.0, 4.0).normalized()
+		mural.transform = Transform3D(Basis(along, Vector3.UP, out), Vector3(68.65, GROUND_Y + 1.1, -32.6) + out * 0.06)
+		_no_shadow(mural)
+		root.add_child(mural)
 	# El Faro on the top step.
 	_place(root, "el_faro", Vector3(61.0, 7.6, -24.0), 0.0)
 
@@ -862,32 +777,7 @@ func _build_boardwalk() -> void:
 		_festoon(root, ends[i][1], ends[i + 1][0], 0.7)
 	# Umbrellas and chairs on the sand.
 	for u in UMBRELLAS:
-		var p := Vector3(u.x, ground_y(u.x, u.y), u.y)
-		var um := LuchaKit.kit_model("beach_umbrella_" + "abcde"[int(u.z) % 5])
-		if um == null:
-			um = LuchaKit.kit_model("beach_umbrella")
-		if um != null:
-			um.position = p
-			um.rotation.y = _face_yaw(u.x, u.y) + _rng.randf_range(-0.4, 0.4)
-			root.add_child(um)
-		else:
-			root.add_child(LuchaKit.cyl(0.04, 2.3, Color("#F2EEE4"), p + Vector3(0, 1.15, 0)))
-			var cone := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.02
-			cm.bottom_radius = 1.25
-			cm.height = 0.55
-			cm.radial_segments = 8
-			cone.mesh = cm
-			CelPass.paint(cone, BULBS[int(u.z) % BULBS.size()])
-			cone.position = p + Vector3(0, 2.3, 0)
-			root.add_child(cone)
-		var chair := LuchaKit.kit_model("beach_chair_" + ("a" if int(u.z) % 2 == 0 else "b"))
-		if chair != null:
-			chair.rotation.y = _face_yaw(u.x, u.y)
-			var off := Vector3(0.9, 0.0, 0.6).rotated(Vector3.UP, chair.rotation.y)
-			chair.position = Vector3(p.x + off.x, ground_y(p.x + off.x, p.z + off.z), p.z + off.z)
-			root.add_child(chair)
+		_umbrella(root, Vector3(u.x, ground_y(u.x, u.y), u.y), int(u.z))
 
 
 # ---------------------------------------------------------------- the beach town
@@ -897,19 +787,41 @@ func _build_town() -> void:
 	root.name = "BeachTown"
 	add_child(root)
 	for p in PIECES:
-		var x: float = p[1]
-		var z: float = p[2]
-		# Turned part-way to the sea (the table's yaw was the camera's). Stood at the
-		# ground's lower, seaward side so no corner floats over the sloping sand.
+		var at := Vector3(float(p[1]), 0.0, float(p[2]))
+		at.y = minf(ground_y(at.x, at.z), ground_y(at.x + 1.2, at.z))
 		var stem := str(p[0])
-		# The two-storey houses stand back up the beach where it's wide, the huts and
-		# cabanas forward: no single baseline (and the houses a metre higher).
-		if stem.begins_with("beach_house") and beach_w(z) >= 15.0:
-			x -= 3.4
-		var yaw := _face_yaw(x, z, 24.0 if stem in ["beach_house_a", "lifeguard_tower", "beach_bar"] else 55.0) if stem != "lighthouse_spit" else 0.0
-		_place(root, stem, Vector3(x, minf(ground_y(x, z), ground_y(x + 1.2, z)), z), yaw)
-		var fp: Array = STAND_IN.get(stem, [3.0, 3.5, 3.0, ""])
-		_piece_at.append(Vector3(x, Vector2(float(fp[0]), float(fp[2])).length() * 0.5, z))
+		_stand(root, stem, at, _face_yaw(at.x, at.z, 24.0) if stem != "lighthouse_spit" else 0.0)
+	for p in SAND_ROW:
+		var stem := str(p[0])
+		var at := shore_at(p[1], p[2])
+		at.y = shore_y(float(p[2]) - 1.2, at.z)  # at its lower, seaward side: no corner floats over the slope
+		var yaw := _face_yaw(at.x, at.z, 24.0 if stem == "beach_bar" else 55.0)
+		var k := _stand(root, stem, at, yaw)
+		# What's in them: a day bed, coconuts, lollies.
+		var inside: Array = {"cabana_a": ["cabana_lounge", Vector3.ZERO], "cabana_b": ["cabana_lounge", Vector3.ZERO],
+			"stall_coco": ["stall_coco_set", Vector3(0, 1.08, 0.42)], "stall_paletas": ["stall_paletas_set", Vector3(0, 1.08, 0.42)]}.get(stem, [])
+		if not inside.is_empty():
+			var fill := LuchaKit.kit_model(inside[0])
+			if fill != null:
+				fill.position = inside[1]
+				k.add_child(fill)
+	for p in SAND_SCENES:
+		var at := shore_at(p[1], p[2])
+		var k := LuchaKit.kit_model(str(p[0]))
+		if k != null:
+			k.position = at
+			# (the sand slopes to the water: lie along it)
+			k.basis = _on_slope(p[2], at.z) * Basis(Vector3.UP, sea_yaw(at.z) + deg_to_rad(float(p[3])) - PI * 0.5)
+			root.add_child(k)
+			_piece_at.append(Vector3(at.x, 2.4, at.z))
+	for p in SAND_UMBRELLAS:
+		_umbrella(root, shore_at(p[0], p[1]), int(p[2]))
+	var net := LuchaKit.kit_model("beach_volley")
+	if net != null:
+		net.position = Vector3(VOLLEY.x, ground_y(VOLLEY.x, VOLLEY.y), VOLLEY.y)
+		net.rotation.y = atan2(-0.956, -0.292)
+		root.add_child(net)
+	_town(root)
 	for i in PALMS.size():
 		var q: Vector2 = _unblock(PALMS[i])
 		var styles := []
@@ -925,6 +837,120 @@ func _build_town() -> void:
 		palm.rotation = Vector3(_rng.randf_range(-0.06, 0.06), _rng.randf() * TAU, _rng.randf_range(-0.06, 0.06))
 		palm.scale = Vector3.ONE * _rng.randf_range(0.85, 1.15)
 		root.add_child(palm)
+
+
+## A piece on the sand, its footprint kept for the rocks to stay clear of.
+func _stand(root: Node3D, stem: String, at: Vector3, yaw: float) -> Node3D:
+	var k := _place(root, stem, at, yaw)
+	var fp: Array = STAND_IN.get(stem, [3.0, 3.5, 3.0, ""])
+	_piece_at.append(Vector3(at.x, Vector2(float(fp[0]), float(fp[2])).length() * 0.5, at.z))
+	return k
+
+
+## The turn that lays a piece along the sand's slope, `up` metres from the waterline.
+static func _on_slope(up: float, z: float) -> Basis:
+	var fall := atan2(shore_y(up + 0.8, z) - shore_y(up - 0.8, z), 1.6)
+	var out := Vector3(sin(sea_yaw(z)), 0.0, cos(sea_yaw(z)))  # toward the sea
+	return Basis(Vector3.UP.cross(out).normalized(), fall)
+
+
+## An umbrella and the chair beside it.
+func _umbrella(root: Node3D, p: Vector3, which: int) -> void:
+	var um := LuchaKit.kit_model("beach_umbrella_" + "abcde"[which % 5])
+	if um != null:
+		um.position = p
+		um.rotation.y = _face_yaw(p.x, p.z) + _rng.randf_range(-0.4, 0.4)
+		root.add_child(um)
+	var chair := LuchaKit.kit_model("beach_chair_" + ("a" if which % 2 == 0 else "b"))
+	if chair != null:
+		chair.rotation.y = _face_yaw(p.x, p.z)
+		var off := Vector3(0.9, 0.0, 0.6).rotated(Vector3.UP, chair.rotation.y)
+		chair.position = Vector3(p.x + off.x, ground_y(p.x + off.x, p.z + off.z), p.z + off.z)
+		root.add_child(chair)
+
+
+## THE TOWN ACROSS THE ROAD (12-17): the seaside walk's wall, two streets of houses on their painted lots, the landmarks
+## inland, palms down the road and groves in the country. What repeats is drawn as one batch.
+func _town(root: Node3D) -> void:
+	var walls: Array = []
+	var along := 47.0
+	while along < 288.0:
+		var mid := along + 3.9
+		var gap := false
+		for g in [60.0, 92.0, 125.0, 160.0, 190.0, 216.0, 240.0, 270.0]:  # the steps down to the sand, the river
+			gap = gap or absf(mid - g) < (9.5 if g == 216.0 else 4.2)
+		if not gap:
+			var at := shore_at(mid, BEACH_W - 0.1)
+			walls.append(Transform3D(Basis(Vector3.UP, sea_yaw(at.z)), at))
+		along += 7.9
+	_many(root, "malecon_wall", walls)
+	for row in [[HOUSE_ROW_1, HOUSES_1, 34.2], [HOUSE_ROW_2, HOUSES_2, 52.0]]:
+		for i in (row[0] as Array).size():
+			var at := shore_at(row[0][i], row[2])
+			at.y = LAND_Y
+			var yaw := lerp_angle(sea_yaw(at.z), atan2(CAM.x - at.x, CAM.y - at.z), 0.35)
+			_place(root, str(row[1][i % (row[1] as Array).size()]), at, yaw)
+	for l in LANDMARKS:
+		var k := LuchaKit.kit_model(str(l[0]))
+		if k != null:
+			k.position = Vector3(float(l[1]), LAND_Y, float(l[2]))
+			k.rotation.y = deg_to_rad(float(l[3]))
+			k.scale = Vector3.ONE * float(l[4])
+			root.add_child(k)
+	_palms(root)
+
+
+## Palms down the road's inland side, round the arena, along the river and in groves between the fields.
+func _palms(root: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()  # (its own stream: nothing else moves when these change)
+	rng.seed = 77
+	var spots: Array = []
+	var along := 50.0
+	while along < 290.0:
+		if absf(along - 216.0) > 12.0 and absf(along - 125.0) > 5.0:
+			spots.append(shore_at(along, BEACH_W + 9.3))
+		along += rng.randf_range(11.0, 15.0)
+	for k in 12:
+		var a := TAU * (k + 0.5) / 12.0
+		spots.append(Vector3(26.0 + cos(a) * 23.0, 0, -163.0 + sin(a) * 23.0))
+	for g in [Vector3(-20, 7, -238), Vector3(48, 8, -236), Vector3(84, 7, -206), Vector3(-70, 9, -196), Vector3(0, 8, -120), Vector3(-110, 9, -160), Vector3(66, 6, -150),
+			Vector3(112, 7, -268), Vector3(20, 9, -276), Vector3(-160, 10, -250), Vector3(60, 8, -272), Vector3(150, 6, -262), Vector3(-60, 8, -262), Vector3(96, 6, -232)]:
+		for k in rng.randi_range(4, 7):
+			var a := rng.randf() * TAU
+			spots.append(Vector3(g.x + cos(a) * g.y * rng.randf(), 0, g.z + sin(a) * g.y * 0.6 * rng.randf()))
+	var lots := {"palm": [], "palm_b": [], "palm_c": []}
+	for p: Vector3 in spots:
+		var s := rng.randf_range(1.0, 1.35)
+		var b := Basis.from_euler(Vector3(rng.randf_range(-0.06, 0.06), rng.randf() * TAU, rng.randf_range(-0.06, 0.06))).scaled(Vector3.ONE * s)
+		(lots[lots.keys()[rng.randi() % 3]] as Array).append(Transform3D(b, Vector3(p.x, LAND_Y - 0.1, p.z)))
+	for stem in lots:
+		_many(root, stem, lots[stem])
+
+
+## Many of one kit model as one batch each mesh of it.
+static func _many(root: Node3D, stem: String, at: Array) -> void:
+	var k := LuchaKit.kit_model(stem)
+	if k == null or at.is_empty():
+		return
+	for mi: MeshInstance3D in ([k] if k is MeshInstance3D else []) + k.find_children("*", "MeshInstance3D", true, false):
+		var local := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != null and n != k:
+			local = (n as Node3D).transform * local
+			n = n.get_parent()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mi.mesh
+		mm.instance_count = at.size()
+		for i in at.size():
+			mm.set_instance_transform(i, (at[i] as Transform3D) * local)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = stem + "_many"
+		mmi.multimesh = mm
+		mmi.material_override = mi.get_active_material(0)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # (all past the sun's 60 m of shadow)
+		root.add_child(mmi)
+	k.free()
 
 
 ## A kit piece at `at`, turned by yaw, with its hang_* festoons and plant_pot_* pots,
@@ -959,6 +985,10 @@ func _place(parent: Node3D, stem: String, at: Vector3, yaw: float) -> Node3D:
 	# Pots on its plant_pot markers (the UI creator's, each carrying its own pot).
 	var turn := 0
 	for n in k.find_children("plant_pot_*", "Node3D", true, false):
+		if at.z < -80.0:
+			if n is MeshInstance3D:
+				(n as MeshInstance3D).mesh = null
+			continue  # (a pot is a pixel or two out there)
 		var pot := LuchaKit.kit_model("plant_pot_" + "abc"[turn % 3])
 		turn += 1
 		if pot != null:
@@ -1030,7 +1060,7 @@ func _build_sea_life() -> void:
 		var w: float = isle[3]
 		if k == null:
 			k = Node3D.new()
-			if str(isle[0]) == "isle_band_raft":
+			if str(isle[0]) == "delmar_ring_raft":
 				k.add_child(LuchaKit.box(Vector3(w, 0.4, w), BOARD, Vector3(0, 0.2, 0)))
 				k.add_child(LuchaKit.box(Vector3(w * 0.6, 2.6, w * 0.6), Color(str(isle[4])), Vector3(0, 1.7, 0)))
 			else:
@@ -1047,7 +1077,7 @@ func _build_sea_life() -> void:
 		# cardboard cut outs in the water"), staged to read from the pier: no turning
 		# them to the camera.
 		root.add_child(k)
-		if str(isle[0]) == "isle_band_raft":
+		if str(isle[0]) == "delmar_ring_raft":
 			_bobbers.append([k, WATER_Y, _rng.randf() * TAU])
 
 
