@@ -661,11 +661,16 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 	_wipe.visible = true
 	Sound.play("star_wipe_in", -3.0)
 	await _wipe_tween(1.0, 0.0, WIPE_IN_S, Tween.EASE_IN_OUT)
-	_loading_show(1.0)
+	# The card's set is built here, on the full black, where a long frame can't be seen; it draws two frames
+	# unseen (its first is the long one), then fades up.
+	_loading_show(0.02)
 	_loading.begin_load()
-	# Black: let two frames be drawn so the black (and LOADING) is what stays on screen while it builds.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var up := create_tween()
+	up.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	up.tween_method(_loading_show, 0.02, 1.0, 0.2)
+	await up.finished
 	await work.call()  # Loading yields frames so the controls guide remains responsive.
 	_loading.set_progress(0.9, "Getting ready…")
 	if ready.is_valid():
@@ -729,9 +734,14 @@ func start_peak_wiped() -> void:
 	# Open on the climber standing at the station: wait until he is in and settled (the camera snaps to him
 	# then), as the watch scenes do, and past the climb's first hitching frames.
 	# Build the mountain a slice per frame and report completed areas.
+	_ensure_wipe()
+	_loading.peak_mode = true
 	var build := func():
-		_loading.peak_mode = true
+		# The scene under the card isn't drawn while the mountain builds (the card has its own world): the time
+		# goes to the build. It's back before the climber stands in it, so the settling still warms the view.
+		get_viewport().disable_3d = true
 		await game.prebuild_peak(func(value: float): _loading.set_progress(value * 0.85, "Building the climb…"))
+		get_viewport().disable_3d = false
 		game.peak.spawn_warming = true
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
@@ -744,6 +754,8 @@ func start_peak_wiped() -> void:
 ## LEAVING THE SOLO CLIMB, THROUGH THE STAR (Parker 11-23: "also that it shows up when you leave the solo
 ## mode too"): QUIT TO MENU from the Peak closes the star, puts the menu up behind it, opens on it.
 func leave_peak_wiped() -> void:
+	_ensure_wipe()
+	_loading.peak_mode = true
 	await _wipe_through(func():
 		get_tree().paused = false
 		game.end_match()
@@ -753,8 +765,8 @@ func _wipe_set(v: float) -> void:
 	var mat := _wipe.material as ShaderMaterial
 	mat.set_shader_parameter("open", v)
 	mat.set_shader_parameter("spin", (1.0 - v) * WIPE_SPIN)
-	# LOADING fades in over the last fifth of the close, out over the first fifth of the open.
-	if _loading != null and (_loading.visible or v < 0.2):
+	# The card fades out over the first fifth of the open.
+	if _loading != null and _loading.visible:
 		_loading_show(clampf((0.2 - v) / 0.2, 0.0, 1.0))
 
 

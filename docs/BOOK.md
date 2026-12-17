@@ -1496,3 +1496,14 @@ Parker: "do a code review and optimization pass tonight, and push when done". Si
 **Left alone, for Dan (his grapple and netcode; sent to Top Dog):** waiting-room climber ids over 32 bits break `Vector2i` grip keys; grip strain streamed every send tick even at zero; `_share_carried(…, 0.0)` on release leaves a carried lump at 0.1 kg; the owner's `welded` flag skips the host's support test; a half-joined peer turns state sync off; motor params written for all 15 joints each tick; the practice bot's 96 to 128 rays a tick with no target. Also not done: the HUD name tag's mesh readback on a name change, the HUD's see-through boxes rebuilt every frame, F4 dev mode has no build gate.
 
 **Checked:** lint 438/0; `--peak --peakrules --peakrope --peakride --peakdetails --grab --grip --wrestling --net --devnetworknpc --climb --spike --waitingroom` 0 fails; the hoist and summit probes pass; the same old probe failures as before (engine e6 and e15, calls rakes, things crunch gears and wrap). Bursts seen in the game, first and copied (`peak_watch` `bursts:CH`).
+
+## The loading screen, re-made as a kit poster (2026-12-17)
+Parker: "lets re make that using our better process so it looks nicer". The flat vector card (12-01) is replaced by a small 3D set under the game's own ink (`ui/loading_screen.gd`), shared as before by the star wipe and the match load.
+- **The pieces** (`load_pad`, `load_tag`, `load_tag_small`, `load_steps`, `load_belt`, `load_fill`, `load_rider`, `load_key`, `load_burst`) are Sculta, all written by `Top Dog Kit\source\load_screen_design.py`; the rest is the kit's own (banner, flags, clouds, limb badges, pad discs, key caps, the pug).
+- **The pad plays through the controls:** a button goes down, the stick aims, it lets go, and that control's tag lifts and turns magenta. This replaces the connector lines. Left limbs stand left of the pad, right limbs right. Buttons and keys are read from the player's own binds.
+- **The bar is a championship belt**, the pug riding it; the number and the status are the same completed work as before (the pacing code is unchanged).
+- **The solo climb's card** has the mountain behind the pad, and ZOOM OUT and LOOK AROUND in place of CHANGE CAMERA.
+- The set is built when the card shows and freed when it hides. The wipe builds it on the full black, then fades it up. Headless runs build nothing.
+- Look at it: `tests/loading_look.tscn -- --no-steam --out=DIR [--only=peak_55] [--size=1280x960] [--frames=400]`.
+- While the mountain builds, the scene hidden under the card isn't drawn (`disable_3d`), so the climb's load is 16.5 s against 17.6 s with the old card (two rounds each, same machine). A failed match load has a proper RETURN plate, focused for a pad.
+- **Checked:** lint 439/0; `--peak --peakrules --net --devnetworknpc --waitingroom` fails=0; in the real game: practice load, a failed load, starting and leaving the climb; 16:9, 4:3 and 21:9.

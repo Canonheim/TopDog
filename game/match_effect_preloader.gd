@@ -26,8 +26,7 @@ func start(roster: Array, show_ui:=true) -> void:
  started=Time.get_ticks_msec()
  if show_ui:
   overlay=CanvasLayer.new();overlay.layer=100;add_child(overlay)
-  card=preload("res://ui/loading_screen.gd").new();overlay.add_child(card)
-  card.peak_mode=bool(get_parent().get("peak_on"))
+  card=preload("res://ui/loading_screen.gd").new();card.peak_mode=bool(get_parent().get("peak_on"));overlay.add_child(card)
  report.effects=selected(roster)
  total_units=report.effects.size()+6
  # An earlier failure (a load that failed once) gets a fresh try every match.
@@ -188,7 +187,17 @@ func finish() -> void:
 func fail() -> void:
  update_progress("Loading failed · Return to the lobby and retry.")
  if is_instance_valid(overlay):
-  var button:=Button.new();button.text="Return";button.position=Vector2(40,40);overlay.add_child(button)
+  # A belt-red plate over the pad, focused so a pad or the keyboard can press it.
+  var button:=Button.new();button.text="RETURN";button.custom_minimum_size=Vector2(300,84)
+  if ResourceLoader.exists(LuchaKit.TITLE_FONT):button.add_theme_font_override("font",load(LuchaKit.TITLE_FONT))
+  button.add_theme_font_size_override("font_size",40)
+  for state in ["normal","hover","focus","pressed","hover_pressed"]:
+   var box:=StyleBoxFlat.new();box.bg_color=LuchaKit.RED if state in ["normal","focus"] else LuchaKit.MAGENTA
+   box.border_color=LuchaKit.GOLD;box.set_border_width_all(7);box.set_corner_radius_all(16)
+   button.add_theme_stylebox_override(state,box)
+  for tint in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color"]:button.add_theme_color_override(tint,LuchaKit.CREAM)
+  var holder:=CenterContainer.new();holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);holder.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  overlay.add_child(holder);holder.add_child(button);button.grab_focus()
   button.pressed.connect(func():
    var main=get_parent().get_parent()
    if main.has_method("leave_results"):main.leave_results())
