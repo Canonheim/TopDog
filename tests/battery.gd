@@ -3063,6 +3063,74 @@ func _run_personalcamera() -> void:
 	g.end_match()
 	g.queue_free()
 	await frames(2)
+## THE CODE REVIEW'S LEFTOVERS (12-17): the waiting room's ids, the weld's word, the half-joined machine, the carried
+## lump, the strain stream, the joints' motors.
+func _run_reviewfixes() -> void:
+	# 1. Network ids run to 31 bits; a grip is filed under a Vector2i.
+	var g := GameScript.new()
+	g.world = world
+	g.dress = false
+	add_child(g)
+	var big := [2147483646, 1987654321, 2]
+	var ids: Array = []
+	for peer in big:
+		for slot in 2:
+			ids.append(g._waiting_id(peer, slot))
+	var distinct := {}
+	for id in ids:
+		distinct[id] = true
+	t("review: every waiting climber has its own id, and it fits a grip's key", distinct.size() == 6 and ids.all(func(id): return Vector2i(id, 3).x == id), ids)
+	t("review: ...and keeps it through later syncs", g._waiting_id(big[1], 1) == ids[3])
+	g.queue_free()
+	await frames(2)
+	# 3. Only the lobby's members decide the state sync.
+	t("review: a lobby whose guests all sync, syncs", GameScript.lobby_syncs({1: {}, 5: {"state_sync": true}}))
+	t("review: ...one old guest turns it off", not GameScript.lobby_syncs({1: {}, 5: {"state_sync": true}, 6: {}}))
+	# 2. A guest's word that it is welded.
+	g = make_game("scramble", 2, 50.0)
+	await wait_phase(g, "round")
+	var c := await lift_and_lock(g, 0, 0.4, true, false)
+	var far := c.pose()
+	t("review: 'welded' from mid-air isn't believed", not g._weld_possible(c, far))
+	var bx: float = g.stage.barrel_half
+	var near := far.duplicate()
+	var k := Climber.Layout.ORDER.find("hand_l") * 3
+	var off := Vector2(bx + 0.068 + 0.15, 0.6) - Vector2(near[k], near[k + 1])
+	for i in range(0, near.size(), 3):
+		near[i] += off.x
+		near[i + 1] += off.y
+	t("review: ...a hand 15 cm off the base is (a strained weld)", g._weld_possible(c, near))
+	# 6. The motors: written only on a change, and back on after a knockout.
+	var writes := true
+	for jn in c.joints:
+		var j: Dictionary = c.joints[jn]
+		writes = writes and is_equal_approx(PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE), j.impulse) \
+				and is_equal_approx(PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY), j.spin)
+	t("review: every joint's motor is what the climber last told it", writes)
+	for j in c.joints.values():
+		Climber._motor_off(j)
+	await frames(6)
+	var on := 0
+	for j: Dictionary in c.joints.values():
+		if PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE) > 0.0:
+			on += 1
+	t("review: motors let go come back by themselves", on > 0, on)
+	# 5. The strain stream is quiet with nothing to show.
+	t("review: an idle climber's strain is all zeros, and nothing is due", c.grip_strain_bytes() == GameScript.NO_STRAIN and int(g._strain_ends.get(c.climber_id, 0)) == 0)
+	# 4. Two lumps of one climber: let go of one, the other takes the whole weight.
+	c._carry(Vector2i(77, 0), "hand_l", 10.0)
+	c._carry(Vector2i(77, 1), "hand_r", 10.0)
+	c._share_carried(77, 10.0)
+	var half: float = c._carried[Vector2i(77, 1)].body.mass
+	c._drop_carried(Vector2i(77, 0))
+	c._share_carried(77, 10.0)
+	t("review: the carried lump left behind takes the whole weight", is_equal_approx(half, 5.0) and is_equal_approx(c._carried[Vector2i(77, 1)].body.mass, 10.0), [half, c._carried[Vector2i(77, 1)].body.mass])
+	c._drop_all_carried()
+	g.end_match()
+	g.queue_free()
+	await frames(2)
+
+
 func _run_waitingroom() -> void:
 	var g := GameScript.new()
 	g.world = world

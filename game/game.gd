@@ -205,16 +205,20 @@ func host_start(p_settings: Dictionary, p_roster: Array) -> bool:
 	var match_settings := p_settings.duplicate(true)
 	match_settings.xp_match_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	# Use optional snapshot fields only when the whole lobby supports them.
-	match_settings.state_sync = true
-	if Net.online:
-		for peer in multiplayer.get_peers():
-			if not Net.members.get(peer, {}).get("state_sync", false):
-				match_settings.state_sync = false
-				break
+	match_settings.state_sync = not Net.online or lobby_syncs(Net.members)
 	match_settings.seed = randi()  # one seed per match: Del Mar's floaties drift the same everywhere
 	var choice := str(match_settings.get("base", "random"))
 	match_settings.resolved_base = Modes.STARTING_BASES.pick_random() if choice == "random" else choice
 	_rpc_start.rpc(match_settings, p_roster)
+	return true
+
+
+## Whether every guest IN the lobby can read the state sync's extra fields. Only members count (12-17): a machine still
+## connecting, or turned away, is in no roster, and one of those used to switch the sync off for the whole match.
+static func lobby_syncs(members: Dictionary) -> bool:
+	for peer in members:
+		if int(peer) != 1 and not bool(members[peer].get("state_sync", false)):
+			return false
 	return true
 
 
@@ -1094,20 +1098,32 @@ func _rpc_lock_request(cid: int, pose: PackedFloat32Array, welded: bool) -> void
 		return
 	if climbers[cid].owner_peer != multiplayer.get_remote_sender_id():
 		return  # only a climber's own machine may lock it in
-	_judge_lock(cid, pose, welded)
+	_judge_lock(cid, pose, welded and _weld_possible(climbers[cid], pose))
+
+
+## THE HOST CHECKS A WELD'S WORD (12-17): a guest's "I'm welded" used to be taken as it came, so a changed client could lock in
+## from mid-air. A weld's hand or foot hangs at most a little off what it holds, so one of them must be within this of a
+## support in the pose it sent. (The pose test alone is tighter: it misses a strained weld.)
+const WELD_SLACK := 0.3  # m
+
+
+func _weld_possible(c: Climber, pose: PackedFloat32Array) -> bool:
+	return _pose_on_support(c, pose, WELD_SLACK, Climber.END_PIECES)
 
 
 ## Test the submitted pose against this match's permanent supports. A remote
 ## puppet's displayed transform lags its owner, and welded ends ignore collisions
 ## with their anchor, so neither puppet position nor contact-monitor lists suffice.
-func _pose_on_support(c: Climber, pose: PackedFloat32Array) -> bool:
+func _pose_on_support(c: Climber, pose: PackedFloat32Array, slack := 0.022, only: Array = []) -> bool:
 	if stage == null or pose.size() != Layout.ORDER.size() * 3:
 		return false
 	var space := world.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.collision_mask = Climber.LAYER_WORLD | Climber.LAYER_FROZEN
-	query.margin = 0.022  # Allow solver separation at resting and welded contacts.
+	query.margin = slack  # (by default: the solver's separation at resting and welded contacts)
 	for i in Layout.ORDER.size():
+		if not only.is_empty() and not Layout.ORDER[i] in only:
+			continue
 		var body: RigidBody3D = c.bodies[Layout.ORDER[i]]
 		var col := body.get_child(0) as CollisionShape3D
 		var k := i * 3
@@ -1236,7 +1252,7 @@ func _rpc_final_pose(cid: int, pose: PackedFloat32Array, welded := false) -> voi
 	if not _valid_lock_pose(pose, climbers.get(cid)):
 		return
 	_pending_freeze.erase(cid)
-	_broadcast_freeze(cid, pose, "time", welded)
+	_broadcast_freeze(cid, pose, "time", welded and climbers.has(cid) and _weld_possible(climbers[cid], pose))
 	_finish_timeout_if_settled()
 
 
@@ -2118,9 +2134,22 @@ func _refresh_remote_pulls() -> void:
 				pc.remote_support = pc.remote_support or sample.supported
 
 
+static var NO_STRAIN := PackedByteArray([0, 0, 0, 0])
+const STRAIN_END_SENDS := 3
+var _strain_ends := {}  # climber id -> how many more zeros to send
+
+
 func _send_contact_loads(c: Climber) -> void:
 	if multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
-		_rpc_grip_strain.rpc(c.climber_id,Time.get_ticks_msec(),c.grip_strain_bytes())
+		# Only while a grip has something to show, and a few times as it ends (12-17: it went out every send tick, all zeros,
+		# for every climber). A lost last one costs nothing: the glow goes out by itself after 0.35 s without word.
+		var strain := c.grip_strain_bytes()
+		if strain != NO_STRAIN:
+			_strain_ends[c.climber_id] = STRAIN_END_SENDS
+		if int(_strain_ends.get(c.climber_id, 0)) > 0:
+			if strain == NO_STRAIN:
+				_strain_ends[c.climber_id] -= 1
+			_rpc_grip_strain.rpc(c.climber_id, Time.get_ticks_msec(), strain)
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
 		var target: Climber = l.grab_climber
@@ -2702,6 +2731,7 @@ func _clear_climbers() -> void:
 	_last_seq.clear()
 	_pulls.clear()
 	_remote_grabs.clear()
+	_strain_ends.clear()
 	_pending_freeze.clear()
 	_freeze_tries.clear()
 	_last_sent.clear()
@@ -2735,6 +2765,18 @@ func end_match() -> void:
 
 ## Host sends only authenticated members, after Net's completed handshake.
 var _waiting_peers := {}  # the guest machines the waiting room's last snapshot went to
+## A waiting climber's id, small and the host's own (12-17). It was the machine's network id x 16 + the player: those ids run
+## to 31 bits, and a grip is kept under a Vector2i (32 bits each), so most guests' grips were filed under a wrong number and
+## never found their climber.
+const WAITING_ID_FIRST := 1000000  # far past any match's climber ids
+var _waiting_ids := {}  # "peer:slot" -> id, kept while this machine runs, so a climber keeps its id through every sync
+
+
+func _waiting_id(peer: int, slot: int) -> int:
+	var key := "%d:%d" % [peer, slot]
+	if not _waiting_ids.has(key):
+		_waiting_ids[key] = WAITING_ID_FIRST + _waiting_ids.size()
+	return _waiting_ids[key]
 
 
 func sync_waiting_room() -> void:
@@ -2743,7 +2785,7 @@ func sync_waiting_room() -> void:
 	var guests: Array = []
 	for entry in Net.build_roster():
 		if int(entry.peer) != 1:
-			entry.pid = int(entry.peer) * 16 + int(entry.slot)
+			entry.pid = _waiting_id(int(entry.peer), int(entry.slot))
 			if bool(entry.get("random", false)):
 				entry.name = climbers[live[entry.pid]].display_name if live.has(entry.pid) and climbers.has(live[entry.pid]) else NameGen.make()
 			guests.append(entry)

@@ -69,7 +69,9 @@ var _info_round_n := -1
 var _info_round := ""  # "ROUND n", made only when the round changes
 ## THE OCCLUSION CACHE: each HUD group with its meshes, rebuilt only when a node enters or
 ## leaves the tree under hud_bottom (it searched every group's meshes every frame).
-var _occ_groups: Array = []  # [group: Node3D, meshes: Array]
+var _occ_groups: Array = []  # [group: Node3D, meshes: Array, their boxes on the screen: Array of Rect2, boxes due: bool]
+var _occ_n := 0  # frames, for the boxes' turns
+const OCC_BOX_EVERY := 4  # each group's boxes are worked out again every so many frames
 var _occ_dirty := true
 var _occ_hooked := false
 var _occ_any_faded := false  # some HUD mesh is not at transparency 0
@@ -2461,10 +2463,12 @@ func _tick_hud_occlusion(delta: float) -> void:
 			var meshes: Array = group.find_children("*", "GeometryInstance3D", true, false)
 			if group is GeometryInstance3D:
 				meshes.append(group)
-			_occ_groups.append([group, meshes])
+			_occ_groups.append([group, meshes, [], true])
 	var any_faded := false
 	var fade_weight := 1.0 - exp(-delta * 18.0)
-	for entry: Array in _occ_groups:
+	_occ_n += 1
+	for gi in _occ_groups.size():
+		var entry: Array = _occ_groups[gi]
 		var group: Node3D = entry[0]
 		var meshes: Array = entry[1]
 		if not group.is_visible_in_tree():
@@ -2476,15 +2480,12 @@ func _tick_hud_occlusion(delta: float) -> void:
 			continue
 		var covered := false
 		if not actors.is_empty():
-			for mesh: GeometryInstance3D in meshes:
-				if not mesh.is_visible_in_tree():
-					continue
-				var box := mesh.get_aabb()
-				var xf := mesh.global_transform
-				var rect := Rect2()
-				for i in 8:
-					var pixel := cam.unproject_position(xf * box.get_endpoint(i))
-					rect = Rect2(pixel, Vector2.ZERO) if i == 0 else rect.expand(pixel)
+			# The HUD rides the camera, so its boxes hardly move on the screen: each group's are worked out every fourth
+			# frame, in turn (12-17: every mesh's eight corners, every frame).
+			if entry[3] or (_occ_n + gi) % OCC_BOX_EVERY == 0:
+				entry[3] = false
+				entry[2] = _screen_boxes(meshes)
+			for rect: Rect2 in entry[2]:
 				for actor in actors:
 					if rect.intersects(actor):
 						covered = true
@@ -2508,6 +2509,21 @@ func _tick_hud_occlusion(delta: float) -> void:
 			if _occ_f32[0] != 0.0:
 				any_faded = true
 	_occ_any_faded = any_faded
+
+
+## The boxes on the screen (px) of those of `meshes` that show.
+func _screen_boxes(meshes: Array) -> Array:
+	var out: Array = []
+	for mesh: GeometryInstance3D in meshes:
+		if not mesh.is_visible_in_tree():
+			continue
+		var box := mesh.get_aabb()
+		var xf := mesh.global_transform
+		var rect := Rect2(cam.unproject_position(xf * box.get_endpoint(0)), Vector2.ZERO)
+		for i in range(1, 8):
+			rect = rect.expand(cam.unproject_position(xf * box.get_endpoint(i)))
+		out.append(rect)
+	return out
 
 
 ## A node entered or left the tree: if it's under the HUD's bottom, its mesh lists are stale.

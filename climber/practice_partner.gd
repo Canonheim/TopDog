@@ -218,6 +218,23 @@ func _drive_free(direction: Vector2) -> void:
 	if stuck_count() > 1:
 		brain.set_limb(lowest, true, direction)
 
+## Whether any hold _choose_step could take stands within `reach` of `root`: one box over everything its 32 rays could hit
+## and keep (it takes nothing lower than 15 cm under the shoulder or hip). With nothing there the rays are not cast
+## (12-17: 96 to 128 a tick over empty air); what it chooses is the same.
+func _anything_near(root: Vector2, reach: float, excludes: Array[RID]) -> bool:
+	if _near_query == null:
+		_near_query = PhysicsShapeQueryParameters3D.new()
+		_near_query.shape = BoxShape3D.new()
+		_near_query.collision_mask = LAYER_WORLD | LAYER_FROZEN
+	(_near_query.shape as BoxShape3D).size = Vector3(reach * 2.0 + 0.02, reach + 0.17, 0.1)
+	_near_query.transform = Transform3D(Basis(), Vector3(root.x, root.y + (reach - 0.15) * 0.5, 0.0))
+	_near_query.exclude = excludes
+	return not bodies.chest.get_world_3d().direct_space_state.intersect_shape(_near_query, 1).is_empty()
+
+
+var _near_query: PhysicsShapeQueryParameters3D = null
+
+
 func _choose_step() -> void:
 	selected = -1
 	var goal: Vector2 = arena.tower_peak() + Vector2(route_offset, 0.5)
@@ -277,6 +294,8 @@ func _choose_step() -> void:
 			continue
 		var root := limb_root(i)
 		var reach: float = limbs[i].l1 + limbs[i].l2
+		if not _anything_near(root, reach * 1.12, excludes):
+			continue
 		for sample in 32:
 			var direction := Vector2.from_angle(TAU * sample / 32.0)
 			var end := root + direction * reach * 1.12

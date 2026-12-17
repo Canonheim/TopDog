@@ -528,7 +528,7 @@ func _clean_players(players: Array) -> Array:
 	var out: Array = []
 	for p in players.slice(0, 4):
 		if p is Dictionary:
-			out.append({"name": clean_text(str(p.get("name", "Climber")), 40), "random": bool(p.get("random", true)), "tint": p.get("tint", Color.WHITE) if p.get("tint") is Color else Color.WHITE, "slot": clampi(int(p.get("slot", 0)), 0, Players.MAX_LOCAL - 1), "appearance": Wardrobe.clean(p.get("appearance", {}))})  # (slot clamped: the waiting room's pid is peer * 16 + slot)
+			out.append({"name": clean_text(str(p.get("name", "Climber")), 40), "random": bool(p.get("random", true)), "tint": p.get("tint", Color.WHITE) if p.get("tint") is Color else Color.WHITE, "slot": clampi(int(p.get("slot", 0)), 0, Players.MAX_LOCAL - 1), "appearance": Wardrobe.clean(p.get("appearance", {}))})
 	return out
 
 

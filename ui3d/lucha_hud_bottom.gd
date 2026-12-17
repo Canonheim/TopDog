@@ -154,6 +154,7 @@ func _build_tag(stem: String, side: int) -> Array:
 		var m := mi as MeshInstance3D
 		if m.mesh is ArrayMesh and not tab.is_ancestor_of(m):
 			originals[m] = m.mesh
+			_arrays_of(m.mesh)
 	# Faded (a climber behind it) the tag draws in the alpha pass, sorted by centres: the face, lamp and
 	# words always after the body they sit on (Parker 11-09: "why the background keep turing orange").
 	for g in tag.find_children("*", "GeometryInstance3D", true, false):
@@ -252,6 +253,20 @@ func _half_w_now() -> float:
 	return HUD_HALF_H * size.x / maxf(size.y, 1.0)
 
 
+## A flag mesh's own arrays, read back from the graphics card once, as the HUD is built (12-17: every new name read them
+## again, in the middle of play, and each read waits for the card).
+static var _flag_arrays := {}  # ArrayMesh -> [each surface's arrays]
+
+
+static func _arrays_of(src: ArrayMesh) -> Array:
+	if not _flag_arrays.has(src):
+		var out: Array = []
+		for si in src.get_surface_count():
+			out.append(src.surface_get_arrays(si))
+		_flag_arrays[src] = out
+	return _flag_arrays[src]
+
+
 ## Stretch a flag by `extra` model units: its meshes rebuilt from the originals, the face's middle x
 ## stretched, everything past the face's inner end moved along; the name follows the face's centre.
 func _stretch(e: Array, extra: float) -> void:
@@ -270,8 +285,8 @@ func _stretch(e: Array, extra: float) -> void:
 		var out := ArrayMesh.new()
 		var off := mi.position.x
 		for si in src.get_surface_count():
-			var arrays := src.surface_get_arrays(si)
-			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var arrays: Array = _arrays_of(src)[si].duplicate()
+			var verts: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
 			for vi in verts.size():
 				var u := -side * (verts[vi].x + off)  # (along the flag, the medallion at low u)
 				if u > FACE_U1:

@@ -1517,3 +1517,17 @@ Parker: "the flat mountain with the storm on it looks bad, we can take the storm
 - What repeats is batched (`DelMarScenery._many`); pieces built of many parts are merged to one mesh on landing (`merge_glb.py`). Del Mar's frame: 1.7 / 1.5 / 1.4 / 1.4 ms at start / 10 m / 35 m / out, against 3.0 / 1.8 / 1.5 / 1.6 before.
 - Look at it: `tests/delmar_look.tscn -- --no-steam --out=DIR [--only=up35] [--time]`; the plaza from high up: `tests/delmar_shot_probe.tscn -- --plaza-only`.
 - **Checked:** lint 440/0; `--delmar --delmarfar --lockline --plazafloor --peak --net --waitingroom` fails=0; the climb still loads in 16.7 s.
+
+## The code review's leftovers, fixed (2026-12-17)
+Parker, on the seven findings left for Dan: "Fix it all but the f4 thing we can turn off later. We are still in full dev mode, nothing is being shipped live yet."
+- **Waiting room grips:** a waiting climber's id was the machine's 31-bit network id x 16, too big for the `Vector2i` a grip is filed under. The host now hands out small ids (`Game._waiting_id`).
+- **A guest's "I'm welded"** is checked by the host: a hand or foot of the pose it sent must be within `WELD_SLACK` (0.3 m) of a support (`_weld_possible`), at a lock-in and at the final pose.
+- **The state sync** is decided by the lobby's members only (`Game.lobby_syncs`); a machine still connecting no longer turns it off.
+- **A carried lump** left by one hand's release takes the climber's whole weight back (it stayed at 0.1 kg).
+- **Grip strain** is sent only while a grip has something to show, and three times as it ends.
+- **Joint motors** are written only when their target or torque changes.
+- **The practice bot** asks once whether anything is in a limb's reach before casting its 32 rays; its choices are the same. (Looking 20 times a second instead was tried: the hard bot then finished 2 of 4 Del Mar climbs, not 4.)
+- **HUD:** a flag's mesh arrays are read back once, as the HUD is built, not on every new name; the see-through boxes are worked out every fourth frame, each group in turn.
+- **Left on purpose:** F4 dev mode in every build, to be turned off before a release.
+- `--reviewfixes` covers these.
+- **Checked:** lint 440/0; 39 batteries 0 fails (every grapple, grip and net one), plus `--waitinghost` with `--waitingclient` in two processes; the bot's Del Mar replays (seeds 47 and 11) finish exactly the climbs they did before, and it skips about 90% of its ray searches.
