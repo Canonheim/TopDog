@@ -268,12 +268,44 @@ static func _on_face(lx: float, ly: float, out := 1.0) -> Vector3:
 	return _pm(lx, ly, _front_z(lx, ly) + out)
 
 
+## THE CARD'S GONDOLAS (Parker 12-17: "redo the gondolas a bit"): they ride the line painted on `plaza_peak`, up
+## from the side peak to the station on the shoulder, round and round. They hang just behind the card, so they
+## come out from the low station and go in behind the high one. The line is plaza_peak_paint.py's CABLE and SAG.
+class CableCars extends Node3D:
+	const LOW := Vector2(148.0, 83.0)
+	const HIGH := Vector2(60.0, 121.0)
+	const SAG := 5.0
+	const TRIP_S := 26.0
+	var _cars: Array = []
+	var _t := 0.0
+
+	func _init() -> void:
+		name = "CableCars"
+		for i in 3:
+			var car := LuchaKit.kit_model("plaza_peak_car_b" if i == 1 else "plaza_peak_car")
+			if car != null:
+				add_child(car)
+				_cars.append(car)
+		_place()
+
+	func _process(delta: float) -> void:
+		if is_visible_in_tree():
+			_t += delta / TRIP_S
+			_place()
+
+	func _place() -> void:
+		for i in _cars.size():
+			var u := fposmod(_t + float(i) / _cars.size(), 1.0)
+			var p := LOW.lerp(HIGH, u)
+			(_cars[i] as Node3D).position = Vector3(p.x, p.y - SAG * 4.0 * u * (1.0 - u), -1.6)
+
+
 ## The Peak, origin on the ground under its summit.
 ## FAR BACKGROUNDS ARE FLAT FACADE PIECES (Parker 11-13): once the kit's `plaza_peak` has
 ## landed it IS the Peak: one painted cut-out card made at this file's own scale (1,000 m
 ## of mountain is PEAK_H tall, twice as wide as true), its origin on the ground under the
 ## summit and its face at z 0, so it stands where the half cone stood, square to the
-## camera. Its cable, cars, huts, storm, bolt and mine mouth are painted on it. Until it
+## camera. Its cable and huts are painted on it (the storm came off, Parker 12-17); its cars ride the cable. Until it
 ## lands, the half cone and its dress below. Either way the root is `_peak`, and the
 ## summit flag is a CHILD of it (`_flag`, hidden until the player has summited), so both
 ## sink for Del Mar and hide with `peak_shown(false)`.
@@ -286,6 +318,9 @@ static func peak() -> Node3D:
 		card.name = "Card"
 		_no_shadow(card)
 		root.add_child(card)
+		var cars := CableCars.new()
+		root.add_child(cars)
+		_no_shadow(cars)
 		# The flag: the kit's (made already turned toward the sun) or the code's.
 		var flag := LuchaKit.kit_model("plaza_peak_flag")
 		if flag != null:

@@ -215,7 +215,8 @@ func _build_mountain() -> void:
 		_mountain.queue_free()
 		_mountain = null
 	if peak_mode:
-		_mountain = _kit("plaza_peak", Vector3(0, -4.6, -2.6), 0.055)
+		_mountain = _kit("plaza_peak", Vector3(0, -4.6, -2.6), 0.052)
+		_mountain.add_child(PlazaMountains.CableCars.new())
 
 
 func _build_pad() -> void:
