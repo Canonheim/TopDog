@@ -1531,3 +1531,6 @@ Parker, on the seven findings left for Dan: "Fix it all but the f4 thing we can 
 - **Left on purpose:** F4 dev mode in every build, to be turned off before a release.
 - `--reviewfixes` covers these.
 - **Checked:** lint 440/0; 39 batteries 0 fails (every grapple, grip and net one), plus `--waitinghost` with `--waitingclient` in two processes; the bot's Del Mar replays (seeds 47 and 11) finish exactly the climbs they did before, and it skips about 90% of its ray searches.
+
+## Shared 0.3.175 (2026-12-17)
+The loading screen, the far mountain, Del Mar and the country behind the plaza, and the code review's leftovers (the sections above). Nothing new from Dan to merge. Both machines need this version to play together: the waiting room, the lock-in check and the strain stream changed. Source only; no executable built.
