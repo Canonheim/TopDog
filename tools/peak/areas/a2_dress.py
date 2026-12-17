@@ -321,12 +321,10 @@ def dress(A):
     skin("aguas_cadenas_foot", -284.0, -265.5, 96.0, 120.7)
     skin("aguas_desague_mass", -294.0, -264.5, 125.6, 176.0)
     skin("aguas_charco_bed", -320.5, -284.0, 83.0, 113.0)
-    # (Round three, n170: this skin was made before note 146 cut the great falls' shaft through the pool's floor, so it
-    # drew rock across the shaft and the falls seemed to stop on a dark floor at 113. It is drawn twice now, each cut back
-    # to its own side: west of the shaft (notched away east of x -303) and east of it (cut level at x -297), so the falls
-    # run on down through the floor, as the rock is cut.)
+    # End the west bed with a vertical cut. A notch adds a horizontal cap
+    # all the way to the east cascade, across both open shafts.
+    A.decos[-1]["cut_east"] = -303.0
     skin("aguas_charco_bed", -320.5, -284.0, 83.0, 113.0)
-    A.decos[-2]["cut_notch"] = [-303.0, 113.05]
     A.decos[-1]["cut_west"] = -297.0
     skin("aguas_charco_roof", -320.5, -306.0, 128.0, 176.0)
     skin("aguas_tail_bed", -380.0, -320.5, 83.0, 114.5)
@@ -400,9 +398,8 @@ def dress(A):
     # The second wheel, 4 m back on the same axle, greyer and wetter (FOR THE AREA FILE item 8:
     # it turns with yours), the axle between them, and the wheel's frame standing in the race
     # with the bearing at its top (the kit's frame, origin the axle).
-    A.deco("aguas_mill_wheel_grey", -251.3, 100.8, z=-4.2, size=(4.0, 3.61, 1.87), tone="back")  # origin: the hub
-    A.deco("aguas_wheel_axle", -251.3, 100.8, z=-2.26, size=(0.3, 0.3, 2.0), tone="iron")      # origin: its middle, on the axle
-    A.deco("water_wheel_frame", -251.3, 100.8, z=-1.7, size=(4.6, 6.0, 0.6), tone="iron")
+    A.deco("aguas_mill_wheel_grey", -251.3, 100.14, z=-4.2, size=(4.0, 3.61, 1.87), tone="back")  # origin: the hub
+    A.deco("aguas_wheel_axle", -251.3, 100.14, z=-2.26, size=(0.3, 0.3, 2.0), tone="iron")      # origin: its middle, on the axle
     # The ladder well: a round brick well cut in half, a cast ring where it opens at the landing.
     # The ladder (a2.py's iron beam at x -257.0, z 0) stands 1.25 m in front of the lining's face;
     # its rungs are not let into the brick.

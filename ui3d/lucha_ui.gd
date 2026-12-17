@@ -132,6 +132,9 @@ func show_screen(id: String) -> bool:
 			xp_display.refresh()
 	if id == "pause":
 		_fill_pause()
+	# Populate dynamic rows before starting the entrance on their actual nodes.
+	if online != null:
+		online.on_screen(id)
 	if _title_press != null and id != "title":
 		_title_press.queue_free()
 		_title_press = null
@@ -159,8 +162,6 @@ func show_screen(id: String) -> bool:
 	no_shadows(cam)
 	if id == "title" and not title_attract:
 		Sound.play("lock", -4.0)
-	if online != null:
-		online.on_screen(id)
 	if settings != null:
 		settings.on_screen(id)
 	return id in OWNED

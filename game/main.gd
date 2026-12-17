@@ -22,6 +22,8 @@ var screens := {}
 var screen := ""
 var dev_mode := false
 var _dev_label: Label
+const RopeRoom := preload("res://stages/peak/rope_room.gd")
+var _rope_button: Button
 var _dev_results_preview := false
 var _dev_previous_results: Dictionary = {}
 var _dev_payout: Dictionary = {}
@@ -359,6 +361,7 @@ func _build_world() -> void:
 
 
 func _process(delta: float) -> void:
+	_rope_button.visible = _can_test_rope()
 	_tick_loading(delta)
 	_tick_camera_controls()
 	_tick_camera(delta)
@@ -421,6 +424,28 @@ A pad is connected but nothing has arrived. If pressing changes nothing here, so
 func _build_dev_indicator() -> void:
 	var overlay := CanvasLayer.new()
 	overlay.layer = 100
+	_rope_button = Button.new()
+	_rope_button.text = "ROPE ROOM   [F6]"
+	_rope_button.position = Vector2(16, 14)
+	_rope_button.focus_mode = Control.FOCUS_NONE
+	_rope_button.visible = false
+	_rope_button.add_theme_font_override("font", load(LuchaKit.TITLE_FONT))
+	_rope_button.add_theme_font_size_override("font_size", 22)
+	for state in ["normal", "hover", "pressed"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = LuchaKit.RED if state == "normal" else Color("#E22E37")
+		style.border_color = LuchaKit.GOLD
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(10)
+		style.content_margin_left = 14
+		style.content_margin_right = 14
+		style.content_margin_top = 6
+		style.content_margin_bottom = 6
+		style.shadow_color = Color.BLACK
+		style.shadow_size = 2
+		_rope_button.add_theme_stylebox_override(state, style)
+	_rope_button.pressed.connect(_start_rope_room)
+	overlay.add_child(_rope_button)
 	add_child(overlay)
 	_dev_label = Label.new()
 	_dev_label.text = "DEV MODE"
@@ -437,6 +462,18 @@ func _build_dev_indicator() -> void:
 	_dev_label.visible = dev_mode
 
 
+func _can_test_rope() -> bool:
+	return dev_mode and screen == "title" and game.phase == "idle" and not Net.online and not _wiping
+
+func _start_rope_room() -> void:
+	if not _can_test_rope(): return
+	_rope_button.hide()
+	var room := RopeRoom.new()
+	world.add_child(room)
+	room.setup(game)
+	game.peak = room
+	_start_peak()
+
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
@@ -448,6 +485,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not dev_mode or not _rebind_wait.is_empty(): return
+	if key == KEY_F6 and _can_test_rope():
+		get_viewport().set_input_as_handled()
+		_start_rope_room()
+		return
 	if key == KEY_KP_MULTIPLY and screen in ["hud","pause"]:
 		if game.is_host(): game.add_dev_network_npc()
 		get_viewport().set_input_as_handled()
@@ -536,7 +577,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# THE PEAK'S WARP KEYS (dev): F4 arms them; [ and ] step through the challenges. A
 	# warped run is never saved over the real climb.
 	if game.peak_on and game.peak != null and event is InputEventKey and event.pressed and not event.echo:
-		if dev_mode and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		if dev_mode and not game.peak is RopeRoom and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 			var where: String = game.peak.warp("", -1 if event.physical_keycode == KEY_BRACKETLEFT else 1)
 			if where != "":
 				_on_announce(where, false)
@@ -624,14 +665,8 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 			await get_tree().process_frame
 			if ready.call():
 				break
-	# THE SETTLE (12-02 solo test, Parker: "the loading screen should last about 3 seconds longer or so, right now once
-	# you load in, it is super laggy for a few seconds. Lets hide that part behind the loading screen"): the world runs
-	# `settle` s more behind the closed star, by the clock, the bar going on to full.
 	if settle > 0.0:
-		var t0 := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t0 < int(settle * 1000.0):
-			_loading.set_progress(0.9 + 0.1 * float(Time.get_ticks_msec() - t0) / (settle * 1000.0), "Getting ready…")
-			await get_tree().process_frame
+		await _settle_peak(settle)
 	await _loading.finish_load()
 	for i in 3:
 		await get_tree().process_frame
@@ -642,7 +677,35 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 	_wiping = false
 
 
-const PEAK_SETTLE_S := 3.0  # (the climb's first laggy seconds, hidden behind the loading screen: 12-02)
+const PEAK_SETTLE_S := 3.0
+const PEAK_STABLE_MS := 750
+const PEAK_MAX_EXTRA_MS := 5000
+
+
+## Give the live camera and physics a quiet stretch before opening the star.
+## A single long frame must not consume the warmup. Bound the wait for low-FPS devices.
+func _settle_peak(seconds: float) -> void:
+	var minimum := int(seconds * 1000.0)
+	var start := Time.get_ticks_msec()
+	var last := start
+	var stable_since := start
+	var frames := 0
+	while true:
+		await get_tree().process_frame
+		var now := Time.get_ticks_msec()
+		var elapsed := now - start
+		frames += 1
+		if now - last > 45:
+			stable_since = now
+			frames = 0
+		last = now
+		if elapsed >= minimum and frames >= 18 and now - stable_since >= PEAK_STABLE_MS:
+			break
+		if elapsed >= minimum + PEAK_MAX_EXTRA_MS:
+			break
+		var progress := 0.9 + 0.07 * minf(1.0, float(elapsed) / minimum)
+		progress += 0.02 * maxf(0.0, float(elapsed - minimum) / PEAK_MAX_EXTRA_MS)
+		_loading.set_progress(progress, "Getting ready…")
 
 
 ## Packaged regression follows the real menu path, unlike the direct --peak shortcut.
@@ -661,10 +724,13 @@ func start_peak_wiped() -> void:
 	var build := func():
 		_loading.peak_mode = true
 		await game.prebuild_peak(func(value: float): _loading.set_progress(value * 0.85, "Building the climb…"))
+		game.peak.spawn_warming = true
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
 		var pk: Peak = game.peak
 		return pk != null and pk.player != null and is_instance_valid(pk.player) and pk.player.live_time > 0.4, PEAK_SETTLE_S)
+	if is_instance_valid(game.peak):
+		game.peak.spawn_warming = false
 
 
 ## LEAVING THE SOLO CLIMB, THROUGH THE STAR (Parker 11-23: "also that it shows up when you leave the solo
@@ -704,7 +770,7 @@ func _start_peak() -> void:
 	_peak_over_t = 0.0
 	game.host_start(s, [{"pid": 0, "name": Players.slots[0].name, "random": Players.slots[0].get("random", false), "tint": Players.slots[0].tint, "peer": 1, "slot": 0, "appearance": Wardrobe.for_slot(0)}])
 	if game.peak != null and dev_mode: game.peak.dev_warp = true
-	if game.peak != null and not _peak_wired:
+	if game.peak != null and not game.peak is RopeRoom and not _peak_wired:
 		_peak_wired = true
 		game.peak.area_entered.connect(_on_peak_area)
 		game.peak.fell.connect(_on_peak_fell)
@@ -798,6 +864,10 @@ var _peak_over_armed := 0.0
 
 ## START OVER, from the pause menu: asked twice, since it throws the climb away.
 func _peak_start_over() -> void:
+	if game.peak is RopeRoom:
+		game.peak.rescue()
+		_toggle_pause()
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _peak_over_armed > 5.0:
 		_peak_over_armed = now
@@ -808,7 +878,7 @@ func _peak_start_over() -> void:
 	paused = false
 	game.end_match()
 	game.peak.reset_run()
-	_start_peak()
+	start_peak_wiped()
 
 
 ## THE PEAK'S CAMERA STAYS CLOSE (Parker 11-12: "the camera in general is wayyyy to backed
@@ -907,6 +977,9 @@ func _peak_camera(delta: float) -> void:
 	var peak: Peak = game.peak
 	line_bar.visible = false
 	if peak.player == null or not is_instance_valid(peak.player):
+		return
+	if peak is RopeRoom:
+		peak.frame_room(cam)
 		return
 	var fr: Array = peak.cam_frame()
 	var half := float(fr[0])
@@ -1021,7 +1094,7 @@ func _peak_camera(delta: float) -> void:
 ## The mountain's light, its sound and its HUD, every frame; and the world's own light
 ## given back when the climb is left.
 func _tick_peak(delta: float) -> void:
-	var on: bool = game.peak_on and game.peak != null
+	var on: bool = game.peak_on and game.peak != null and not game.peak is RopeRoom
 	if _peak_label == null:
 		_peak_label = Label.new()
 		_peak_label.add_theme_font_size_override("font_size", 40)
@@ -1064,7 +1137,7 @@ func _tick_peak(delta: float) -> void:
 	# the horizon at the trailhead's height, so inside the mountain it sliced through
 	# every view near 0 m and hid whatever was under it. Once the cart is in the tunnel,
 	# or the climber is above the town, the plaza and its clouds are not drawn.
-	var away := false
+	var away := game.peak is RopeRoom
 	if on and game.peak.player != null and is_instance_valid(game.peak.player):
 		var at: Vector2 = game.peak.player_at()
 		away = at.x < -34.0 or at.y > 30.0
@@ -1074,6 +1147,8 @@ func _tick_peak(delta: float) -> void:
 			var n := world.get_node_or_null(node_name) as Node3D
 			if n != null:
 				n.visible = not away
+	if game.peak is RopeRoom and not get_tree().paused:
+		game.peak.frame(delta, cam)
 	if not on:
 		_peak_cam_base = Vector3.ZERO  # (the climb's camera starts afresh next time)
 		_peak_zoom = 0.0
@@ -2046,6 +2121,9 @@ func quit_game() -> void:
 	_quitting = true
 	preload("res://ui3d/lock_effect_preparation.gd").drain()  # every threaded effect load collected before teardown (the code review, 11-23: quitting mid-load segfaulted)
 	Net.shutdown()
+	# Drop the static reference before detaching the compositor. Its GPU
+	# resources must be released while the rendering device is still alive.
+	CelPass._outline_fx = null
 	for child in get_children():
 		if child is WorldEnvironment:
 			var we := child as WorldEnvironment

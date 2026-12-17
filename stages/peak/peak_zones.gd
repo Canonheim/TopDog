@@ -323,6 +323,7 @@ func tick(delta: float) -> void:
 	_paddle_wait = maxf(0.0, _paddle_wait - delta)
 	flash = maxf(0.0, flash - delta * 3.5)
 	var c := peak.player
+	_tick_free_drips(delta)
 	_tick_jets(delta)
 	_tick_sounds()
 	_tick_wind_ropes()
@@ -441,6 +442,10 @@ func _lock_falls(row: Dictionary, z: Dictionary, level: float) -> void:
 		var drowned := level >= float(f.top) - 0.05
 		(f.mat as ShaderMaterial).set_shader_parameter("clip_y", level + Peak.ORIGIN.y)
 		(f.node as Node3D).visible = not drowned
+		if not f.has("steam"):
+			f.steam = _impact_mist(f.node.get_parent(), float(f.x), level, maxf(0.45, float(f.w) * 0.5), WATER_DEPTH * 0.5)
+		f.steam.position.y = level + 0.12
+		f.steam.visible = not drowned and float(f.get("gate", {}).get("k", 1.0)) > 0.1
 		if sea != null and peak.clock >= float(row.ring_t):
 			# where it lands, a ring as each slug of water hits; drowned, a slow faint boil over the mouth
 			row.ring_t = peak.clock + (1.1 if drowned else 0.35)
@@ -2165,7 +2170,7 @@ func _body_vis(a: Dictionary, zs: Array, root: Node3D) -> Dictionary:
 	front.extra_cull_margin = 1.0
 	n.add_child(front)
 	root.add_child(n)
-	var body := {"area": str(a.id), "x0": x0, "x1": x1, "surface": surface, "zs": zs, "sea": sea, "mat": fm, "node": n, "foams": [], "first": [], "front": front_z}
+	var body := {"area": str(a.id), "x0": x0, "x1": x1, "surface": surface, "zs": zs, "sea": sea, "mat": fm, "node": n, "foams": [], "first": [], "face": front, "impacts": [], "front": front_z, "back": back}
 	# FOAM WHERE THE WATER MEETS SOMETHING: its two ends, and every pile or pillar that
 	# stands through the waterline. (A lip and the foot of a fall add theirs: _fall_vis.)
 	var area := str(a.id)
@@ -2218,6 +2223,10 @@ func _finish_bodies(area: String) -> void:
 			packed.append(Vector3.ZERO)
 		(body.mat as ShaderMaterial).set_shader_parameter("foam_count", count)
 		(body.mat as ShaderMaterial).set_shader_parameter("foams", packed)
+		var impacts := PackedVector2Array(body.impacts)
+		body.mat.set_shader_parameter("impact_count", mini(6, impacts.size()))
+		impacts.resize(6)
+		body.mat.set_shader_parameter("impacts", impacts)
 
 
 ## The water rule in this area that pours into a fall's box: {x the lip, dir +1 east / -1
@@ -2270,9 +2279,34 @@ func _frame_gated_falls(delta: float) -> void:
 		if not m.is_empty():
 			open = (m.get("offset", Vector2.ZERO) as Vector2).length() > float(g.m) or absf(float(m.get("zoff", 0.0))) > float(g.m) 					or absf(rad_to_deg(float(m.get("angle", 0.0)))) > float(g.deg)  # (a flap may open in depth only: zoff)
 		g.k = move_toward(float(g.k), 1.0 if open else 0.0, delta / FALL_GATE_S)
+		if g.has("steam"):
+			g.steam.emitting = float(g.k) > 0.1
 		var n: MeshInstance3D = g.node
 		if is_instance_valid(n):
 			n.transparency = 1.0 - float(g.k)  # (its visible is a lock's, when it stands in one: _lock_falls)
+
+
+# Bevel the four corners of a full-depth cross section.
+const FALL_SECTION := [
+	Vector2(0.09, 0), Vector2(0.91, 0), Vector2(1, 0.09), Vector2(1, 0.91),
+	Vector2(0.91, 1), Vector2(0.09, 1), Vector2(0, 0.91), Vector2(0, 0.09)
+]
+
+func _impact_mist(root: Node, xr: float, surface: float, hw: float, lip_front: float) -> CPUParticles3D:
+	var steam := _particles(Color("#E3F6FF"), 7.6, clampi(ceili(hw * 32.0), 20, 54), 1.42)
+	(steam.material_override as StandardMaterial3D).albedo_color.a = 0.50
+	(steam.material_override as StandardMaterial3D).render_priority = 3
+	_fade_motes(steam, true)
+	steam.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	steam.emission_box_extents = Vector3(hw * 1.12, 0.08, 0.25)
+	steam.direction = Vector3.UP
+	steam.spread = 53.0
+	steam.initial_velocity_min = 0.32
+	steam.initial_velocity_max = 0.94
+	steam.gravity = Vector3(0, 0.12, 0)
+	steam.position = Vector3(xr, surface + 0.12, lip_front + 0.23)
+	root.add_child(steam)
+	return steam
 
 
 func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
@@ -2280,8 +2314,17 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var density := float(e.get("density", 1.0))
 	var w := float(r[2]) - float(r[0])
 	var top_y := float(r[3])
-	var foot_y := float(r[1])
+	var foot_y := float(e.get("landing", r[1]))
 	var lip := _fall_lip(a, r)
+	# The great falls belong to the always-visible shaft, fed by a different area.
+	var shaft := bool(e.get("late", false)) and str(a.id) == "st"
+	if shaft:
+		for body in water_bodies:
+			if is_equal_approx(body.surface, top_y) and is_equal_approx(body.x1, float(r[0])):
+				var source: Dictionary = body.zs.back()
+				lip = {"body": body, "x": body.x1, "surface": top_y, "depth": top_y - float(source.rect[1]), "flow": absf(float(source.flow[0])), "dir": 1.0}
+				break
+	var floor_hit := not bool(e.get("through", false))
 	var width := float(e.get("width", clampf(0.42 * density + 0.14, 0.2, 0.6)))
 	var xr := float(e.get("x", (float(r[0]) + float(r[2])) * 0.5))
 	var v0 := 1.4
@@ -2312,61 +2355,160 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		var depth := minf(float(lip.depth), float(e.get("lip_depth", 1000.0)))
 		v0 = maxf(float(lip.flow), 1.0)
 		var out := clampf(v0 * 0.9, 0.5, maxf(0.5, w - 0.3))  # how far out from the lip it ends up
-		var c0 := Vector2(float(lip.x), float(lip.surface) - depth * 0.5)
-		var t_end := sqrt(2.0 * maxf(0.1, c0.y - foot_y) / FALL_G)
-		var times: Array = []
-		var t := 0.0
-		while t < minf(1.2, t_end):
-			times.append(t)
-			t += 0.06
-		while t < t_end:
-			times.append(t)
-			t += 0.3
-		times.append(t_end)
-		for tt: float in times:
-			var c := Vector2(c0.x + dir * out * (1.0 - exp(-v0 * tt / out)), c0.y - 0.5 * FALL_G * tt * tt)
-			var tan := Vector2(dir * v0 * exp(-v0 * tt / out), -FALL_G * tt).normalized()
-			var nrm := Vector2(-tan.y, tan.x) * dir
-			var thick := clampf(depth * v0 / sqrt(v0 * v0 + FALL_G * FALL_G * tt * tt), 0.13, depth)
-			thick = maxf(thick, float(e.get("width", 0.0)))  # (an author's `width` is the least it thins to: a spout, not a thin line)
-			mid.append([c, nrm, thick])
+		# Ease the full channel into a vertical stream. Curving the two edges
+		# independently keeps the inside of a deep spill from folding back on itself.
+		var rim := Vector2(float(lip.x), float(lip.surface))
+		var fall := maxf(0.1, rim.y - foot_y)
+		var turn := minf(fall * 0.78, depth + maxf(0.65, out * 0.64))
+		var neck := maxf(float(e.get("width", 0.0)), clampf(depth * v0 / sqrt(v0 * v0 + 2.0 * FALL_G * turn), 0.13, depth))
+		var scale_width := float(e.get("width_scale", 1.0))
+		neck *= scale_width
+		var flush := bool(e.get("flush", false))
+		out = (xr - rim.x) if shaft else maxf(out, neck * 0.6)
+		if flush:
+			out = neck * 0.5
+			turn = minf(fall * 0.95, depth + 0.15)
+		var lead := Vector2(dir, 0)
+		var end := rim + lead * out - Vector2(0, turn)
+		for i in 21:
+			var t := float(i) / 20.0
+			var outer := rim.bezier_interpolate(rim + lead * (out + neck * 0.5) * 0.72, end + lead * neck * 0.5 + Vector2(0, turn * 0.66), end + lead * neck * 0.5, t)
+			var bed := rim - Vector2(0, minf(depth, turn if flush else turn * 0.92))
+			var inner := bed.bezier_interpolate(bed + lead * (out - neck * 0.5) * 0.52, end - lead * neck * 0.5 + Vector2(0, (bed.y - end.y) * 0.65), end - lead * neck * 0.5, t)
+			mid.append([(outer + inner) * 0.5, (outer - inner).normalized(), outer.distance_to(inner)])
+		var thin := maxf(float(e.get("width", 0.0)), clampf(depth * v0 / sqrt(v0 * v0 + 2.0 * FALL_G * fall), 0.13, depth))
+		mid.append([Vector2(end.x, foot_y), lead, thin * scale_width])
 		xr = (mid[mid.size() - 1][0] as Vector2).x
 		width = float(mid[mid.size() - 1][2])
-	# the ribbon: UV.x runs across it from its outer edge, UV.y is metres along it
+	# Join the running channel directly. Widen the contact patch where
+	# the flow hits a pool, leaving through-falls continuous across area seams.
+	var joined := lip.has("body") and bool(e.get("ribbon", true)) and not e.has("while") and not bool(e.get("through", false))
+	var start: Vector2 = mid[0][0]
+	var finish: Vector2 = mid.back()[0]
+	var incoming := (start - (mid[1][0] as Vector2)).normalized()
+	var outgoing := (finish - (mid[-2][0] as Vector2)).normalized()
+	if not lip.is_empty():
+		incoming = Vector2(-float(lip.dir), 0)
+	if not joined:
+		mid.push_front([start + incoming * (0.52 if not lip.is_empty() else 0.12), mid[0][1], mid[0][2]])
+	var landed := false
+	var plunge := false
+	for pool in waters:
+		var zone: Dictionary = pool.def
+		if absf(float(zone.surface) - finish.y) <= 0.4 and finish.x >= float(zone.rect[0]) - 0.1 and finish.x <= float(zone.rect[2]) + 0.1:
+			finish.y = float(zone.surface)
+			landed = true
+			if pool.has("body") and not bool(e.get("through", false)) and outgoing.y < -0.9:
+				plunge = true
+				pool.body.impacts.append(Vector2(finish.x + Peak.ORIGIN.x, maxf(0.58, width * 0.92)))
+			break
+	floor_hit = floor_hit and not landed
+	if (landed or floor_hit) and outgoing.y < -0.9:
+		var lip_end: Array = mid.pop_back()
+		var flare := minf(0.82, finish.distance_to(mid.back()[0]) * 0.7)
+		for t: float in [0.0, 0.4, 0.7, 0.9, 1.0]:
+			mid.append([finish - outgoing * flare * (1.0 - t), lip_end[1], float(lip_end[2]) * (1.0 + (0.33 if plunge else 0.64) * t * t * t)])
+	mid.append([finish + outgoing * 0.18, mid.back()[1], float(mid.back()[2]) * (1.2 if landed else 1.0)])
+	var depth_z := clampf(width * 0.85, 0.16, WATER_DEPTH)
+	if lip.has("body"):
+		depth_z = maxf(0.1, float(lip.body.front) - float(lip.body.back))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var along := 0.0
-	var left: Array = []
-	var right: Array = []
-	var dist: Array = []
+	# Reuse the channel triangles in this surface. Its last two vertices
+	# are also the front edge of the bend, with no end cap or overlay.
+	var inlet := Color.WHITE
+	var lip_depth := 0.0
+	if joined:
+		var face: MeshInstance3D = lip.body.face
+		var arrays := face.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		lip_depth = float(lip.surface) - (start.y - float(mid[0][2]) * 0.5)
+		for j in points.size():
+			var v := points[j]
+			if is_equal_approx(v.x, float(lip.x)):
+				inlet = colors[j]
+			st.set_color(colors[j])
+			st.set_uv(Vector2(clampf((float(lip.surface) + 0.16 - v.y) / (lip_depth + 0.16), 0.0, 1.0), 0.0))
+			st.add_vertex(v)
+	var previous := PackedVector3Array()
 	for i in mid.size():
 		var c: Vector2 = mid[i][0]
+		var across: Vector2 = mid[i][1] * float(mid[i][2])
+		var ring := PackedVector3Array()
+		var distance := along if i == 0 else along + c.distance_to(mid[i - 1][0])
+		for uv: Vector2 in FALL_SECTION:
+			var point: Vector2 = c + across * (0.5 - uv.x)
+			if joined and uv.y == 0.0:
+				var edge := 0.0 if uv.x < 0.5 else 1.0
+				var reach := 1.0 - smoothstep(0.0, 1.25, distance)
+				point += (across * (uv.x - edge) + Vector2(0, 0.16 * (1.0 - edge))) * reach
+			var zpos := -depth_z * uv.y
+			if shaft:
+				# Move behind the climbing plane as the water turns into the well.
+				zpos -= (float(lip.body.front) - float(e.z)) * smoothstep(0.0, 4.0, distance)
+			ring.append(Vector3(point.x, point.y, zpos))
 		if i > 0:
-			along += c.distance_to(mid[i - 1][0])
-		left.append(c + (mid[i][1] as Vector2) * float(mid[i][2]) * 0.5)
-		right.append(c - (mid[i][1] as Vector2) * float(mid[i][2]) * 0.5)
-		dist.append(along)
-	for i in mid.size() - 1:
-		for row: Array in [[left[i], 0.0, dist[i]], [right[i], 1.0, dist[i]], [right[i + 1], 1.0, dist[i + 1]],
-				[left[i], 0.0, dist[i]], [right[i + 1], 1.0, dist[i + 1]], [left[i + 1], 0.0, dist[i + 1]]]:
-			st.set_uv(Vector2(float(row[1]), float(row[2])))
-			st.add_vertex(Vector3((row[0] as Vector2).x, (row[0] as Vector2).y, 0))
-	var sheet := MeshInstance3D.new()
+			var next := along + c.distance_to(mid[i - 1][0])
+			for k in ring.size():
+				var k1 := (k + 1) % ring.size()
+				for index in [k, k1, k1 + 8, k, k1 + 8, k + 8]:
+					var side: int = index % 8
+					var across_uv: float = FALL_SECTION[side].y if k == 2 or k == 6 else FALL_SECTION[side].x
+					if joined:
+						var color := inlet
+						color.b = 0.0 if k == 0 else 1.0
+						st.set_color(color)
+						if k == 0:
+							across_uv = float(side)
+					st.set_uv(Vector2(across_uv, along if index < 8 else next))
+					st.add_vertex(previous[side] if index < 8 else ring[side])
+			along = next
+		if (i == 0 and not joined) or (i == mid.size() - 1 and not plunge and not floor_hit):
+			for k in range(1, ring.size() - 1):
+				for index in [0, k, k + 1]:
+					st.set_uv(Vector2(FALL_SECTION[index].x, along))
+					st.add_vertex(ring[index])
+		previous = ring
+	var sheet: MeshInstance3D = lip.body.face if joined else MeshInstance3D.new()
+	if joined:
+		st.index()
 	sheet.mesh = st.commit()
 	var cols: Array = water_colors(a)
 	var fm := ShaderMaterial.new()
 	fm.shader = WATER_FALL
+	if joined:
+		var body_mat: ShaderMaterial = lip.body.mat
+		for key in ["shallow_color", "deep_color", "surface_y", "mean_flow", "fade_m"]:
+			fm.set_shader_parameter(key, body_mat.get_shader_parameter(key))
+		fm.set_shader_parameter("joined", true)
+		fm.set_shader_parameter("flush_lip", bool(e.get("flush", false)))
+		fm.set_shader_parameter("lip_x", float(lip.x) + Peak.ORIGIN.x)
+		fm.set_shader_parameter("lip_dir", float(lip.dir))
+		fm.set_shader_parameter("lip_depth", lip_depth)
+		lip.body.mat = fm
+	if shaft and joined:
+		# Keep the shared surface visible below the snow area's streaming range.
+		sheet.reparent(root, false)
+	if plunge or floor_hit:
+		fm.set_shader_parameter("landing_y", finish.y + Peak.ORIGIN.y)
+	if floor_hit and lip.is_empty():
+		fm.set_shader_parameter("seep", true)
 	var wc: Color = (cols[0] as Color).lerp(Color("#DDF2FB"), 0.62)
 	fm.set_shader_parameter("water_color", Color(wc.r, wc.g, wc.b, 0.66))
 	fm.set_shader_parameter("head_color", (cols[0] as Color).lerp(cols[1], 0.35) if not lip.is_empty() else Color(wc.r, wc.g, wc.b, 0.66))
 	fm.set_shader_parameter("length_m", along)
+	fm.set_shader_parameter("feed_m", 0.0 if lip.is_empty() else 0.52)
+	if not lip.is_empty():
+		fm.render_priority = 1 if joined else 2
 	fm.set_shader_parameter("width_m", width)
 	fm.set_shader_parameter("v0", v0)
 	if lip.is_empty() and path.size() >= 2:
 		fm.set_shader_parameter("fall_g", 0.0)  # (E11: along a path it runs; it does not fall)
 	fm.set_shader_parameter("top_white", 1.0 if not lip.is_empty() else float(e.get("head", 0.5)))
 	var through := bool(e.get("through", false))  # it carries on into the area below: no foot here
-	fm.set_shader_parameter("foot_white", 0.0 if through else 1.0)
+	fm.set_shader_parameter("foot_white", 0.0 if through and not landed else 1.0)
 	sheet.material_override = fm
 	fall_sheets.append({"area": str(a.id), "x": xr, "top": top_y, "foot": foot_y, "mat": fm, "node": sheet,
 		"through": through, "w": float(mid[mid.size() - 1][2]), "len": along})
@@ -2375,7 +2517,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	# out of the rock stays behind the climb unless the data says "front".
 	var in_front := not lip.is_empty() or bool(e.get("front", false))
 	var lip_front := float((lip.body as Dictionary).get("front", WATER_DEPTH * 0.5)) if lip.has("body") else WATER_DEPTH * 0.5
-	sheet.position = Vector3(0, 0, lip_front - 0.01 if in_front else float(e.get("z", -0.4)))  # (at its pool's front)
+	if not joined:
+		sheet.position = Vector3(0, 0, lip_front - 0.01 if in_front else float(e.get("z", -0.4)))
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sheet.extra_cull_margin = 1.0
 	var gate := {}
@@ -2388,13 +2531,14 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		_gated_falls.append(gate)
 		sheet.transparency = 1.0
 	if bool(e.get("ribbon", true)):
-		root.add_child(sheet)
+		if not joined:
+			root.add_child(sheet)
 	else:
 		# (`ribbon: false`: a modelled lip draws the falling water (note 166, the works' weir); the fall keeps its
 		# foot's churn, its mist and its sound, and the lip's end foam goes as for any lip)
 		fall_sheets.pop_back()
 		sheet.free()
-	if not bool(e.get("quiet", false)):  # (`quiet`: a thin trickle (a3.4, the geode's nest) has no fall's roar)
+	if not bool(e.get("quiet", false)):  # (`quiet`: a thin trickle, or the slide's running water, has no fall's roar)
 		peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
 	if lip.has("body"):
 		# (no foam piled against a wall at this end: there is no wall, it goes over)
@@ -2404,6 +2548,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 				kept.append(f)
 		(lip.body as Dictionary).foams = kept
 	if through:
+		if not gate.is_empty():
+			fall_sheets.back()["gate"] = gate
 		return
 	# Where it lands in a pool it churns it: foam on the waterline, Del Mar's spray and
 	# rings for as long as the climber is near enough to see, and a mist over it.
@@ -2413,56 +2559,48 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var hw := maxf(0.45, width * 0.5)
 	var foot := _water_row(Vector2(xr, foot_y))
 	if not foot.is_empty():
-		_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id), gate])
+		# The shallow sill has its own low spray. Full-size sea splashes
+		# would reach back over its crest.
+		if top_y - foot_y >= 2.0 or not bool(e.get("flush", false)):
+			_churns.append([foot, xr - hw, xr + hw, 0.0, str(a.id), gate])
 		if foot.has("body"):
 			var n_foam := clampi(int(round(hw / 0.9)), 1, 4)
 			for k in n_foam:
 				var fx := xr - hw + (float(k) + 0.5) * (2.0 * hw / float(n_foam))
 				((foot.body as Dictionary).first as Array).append(Vector3(fx, maxf(1.3, hw / float(n_foam) * 1.3), 1.6))
-	var spray := bool(e.get("mist", true))  # (`mist: false`: no mist balls at its foot, no spatter: F-C11, the black waters' first look)
-	if top_y - foot_y > 2.5 and spray:
-		var mist := _particles(Color("#EAF6FC"), 5.0, int(clampf(7.0 * density + 4.0, 5.0, 14.0)), 2.6)
-		(mist.material_override as StandardMaterial3D).albedo_color.a = 0.26
-		_fade_motes(mist, true)
-		mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		mist.emission_box_extents = Vector3(hw + 0.1, 0.12, 0.4)
-		mist.amount = int(clampf(float(mist.amount) * hw / 0.45, float(mist.amount), 40.0))
-		mist.direction = Vector3.UP
-		mist.spread = 35.0
-		mist.initial_velocity_min = 0.25
-		mist.initial_velocity_max = 0.8
-		mist.gravity = Vector3.ZERO
-		mist.position = Vector3(xr, foot_y + 0.3, 0.9)
-		root.add_child(mist)
-	if foot.is_empty():
-		# A FOAM BAND WHERE IT LANDS ON A FLOOR (the black waters' second look, 11-20: "a foam band at its foot"): a soft
-		# white band across its width and a little past, low on the floor, just in front of the sheet.
-		var band := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(hw * 2.0 + 0.9, 0.55)
-		band.mesh = qm
-		var bm := StandardMaterial3D.new()
-		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.albedo_texture = _dot()
-		bm.albedo_color = Color(0.93, 0.97, 1.0, 0.85)
-		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		band.material_override = bm
-		band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		band.position = Vector3(xr, foot_y + 0.3, sheet.position.z + 0.04)  # (clear of a floor a little over the fall's foot)
-		root.add_child(band)
-		var lump := band.duplicate() as MeshInstance3D  # (a second, narrower and higher: the band is lumpy, not one ellipse)
-		lump.scale = Vector3(0.6, 1.25, 1.0)
-		lump.position = Vector3(xr + hw * 0.25, foot_y + 0.4, sheet.position.z + 0.05)
-		root.add_child(lump)
-	if foot.is_empty() and spray:
+	if landed or not foot.is_empty():
+		var surface := float(foot.def.surface) if not foot.is_empty() else finish.y
+		var steam := _impact_mist(root, xr, surface, hw, lip_front)
+		if top_y - surface < 2.0:
+			# A short weir should throw a low spray, clear of the inlet.
+			steam.amount = 7
+			steam.lifetime = 0.72
+			steam.preprocess = steam.lifetime
+			steam.scale_amount_min = 0.38
+			steam.scale_amount_max = 0.48
+			(steam.material_override as StandardMaterial3D).albedo_color.a = 0.31
+			steam.initial_velocity_max = 0.55
+		if bool(e.get("ribbon", true)):
+			fall_sheets.back()["steam"] = steam
+		if not gate.is_empty():
+			gate["steam"] = steam
+			steam.emitting = false
+	elif floor_hit:
+		var spray_node := _impact_mist(root, xr, foot_y, hw, 1.26)
+		spray_node.scale_amount_min = 0.45
+		spray_node.scale_amount_max = 0.72
+		spray_node.position.y = foot_y + 0.2
+		spray_node.amount = 14
+		spray_node.lifetime = 0.95
+		spray_node.preprocess = 0.95
+	if floor_hit:
 		# it lands on a floor: it spatters
-		var sp := _drops(int(clampf(10.0 * density, 5.0, 14.0)), 0.55)
+		var sp := _drops(int(clampf(10.0 * density, 5.0, 14.0)), 0.32)
 		sp.direction = Vector3.UP
-		sp.spread = 65.0
-		sp.initial_velocity_min = 0.9
+		sp.spread = 52.0
+		sp.initial_velocity_min = 1.8
 		sp.initial_velocity_max = 2.4
-		sp.position = Vector3(xr, foot_y + 0.06, 0.2)
+		sp.position = Vector3(xr, foot_y + 0.14, 1.42)
 		root.add_child(sp)
 
 
@@ -2676,6 +2814,11 @@ func _drips_vis(z: Dictionary, root: Node3D, row: Dictionary) -> void:
 	var b := Peak.v2(z.b)
 	var length := a.distance_to(b)
 	var count := int(ceil(length / maxf(1.0, float(z.gap)))) + 1
+	row["nodes"] = make_beads(root, count)
+	_drip_stops(z, row, a, b, length)
+
+
+func make_beads(root: Node3D, count: int) -> Array:
 	if _drip_mat == null:
 		_drip_mat = ShaderMaterial.new()
 		_drip_mat.shader = DRIP_SHADER
@@ -2692,7 +2835,10 @@ func _drips_vis(z: Dictionary, root: Node3D, row: Dictionary) -> void:
 		drop.visible = false
 		root.add_child(drop)
 		nodes.append(drop)
-	row["nodes"] = nodes
+	return nodes
+
+
+func _drip_stops(z: Dictionary, row: Dictionary, a: Vector2, b: Vector2, length: float) -> void:
 	# the staples' distances down the line
 	var stops := PackedFloat32Array()
 	for st in z.get("stops", []):
@@ -2743,6 +2889,53 @@ static func drip_shape(s: float, stops: PackedFloat32Array, length: float) -> Ar
 	if behind > DRIP_BOX.y * 0.5 - 0.05:
 		bead.w = 0.0
 	return [shown, Vector4(0, 0, 0, r), Vector2(lerpf(1.0, 0.85, fall), lerpf(1.3, 1.7, fall)), bead, sat]
+
+
+# Continue a bead from the end of its authored run. Sweep every step so thin
+# boards and moving platforms catch it even at full falling speed.
+func _tick_free_drips(dt: float) -> void:
+	for row in drip_lines:
+		var z: Dictionary = row.def
+		var end := Peak.v2(z.b)
+		if not peak._area_active.get(row.area, false) or peak.player_at().distance_to(end) > 90.0:
+			if row.has("drop"):
+				row.drop.queue_free()
+				row.erase("drop")
+			row.erase("cycle")
+			continue
+		var gap := maxf(1.0, float(z.gap))
+		var length := Peak.v2(z.a).distance_to(end)
+		var cycle := floori((float(z.speed) * (peak.clock + float(z.get("phase", 0.0))) - length) / gap)
+		if cycle != int(row.get("cycle", cycle)) and not row.has("drop"):
+			var drop := (row.nodes[0] as MeshInstance3D).duplicate() as MeshInstance3D
+			drop.position = Vector3(end.x, end.y, -0.25)
+			drop.visible = true
+			drop.rotation.z = 0.0
+			(row.nodes[0] as Node).get_parent().add_child(drop)
+			drop.set_instance_shader_parameter("lobe0", Vector4(0, 0, 0, DRIP_R))
+			drop.set_instance_shader_parameter("lobe1", Vector4.ZERO)
+			drop.set_instance_shader_parameter("lobe2", Vector4.ZERO)
+			drop.set_instance_shader_parameter("shape0", Vector2(0.8, 1.6))
+			row.drop = drop
+			row.speed = 3.5
+		row.cycle = cycle
+		if not row.has("drop"):
+			continue
+		var bead: MeshInstance3D = row.drop
+		row.speed += 9.8 * dt
+		var next := bead.global_position + Vector3.DOWN * float(row.speed) * dt
+		var ray := PhysicsRayQueryParameters3D.create(bead.global_position, next, Climber.LAYER_WORLD)
+		var hit := bead.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty() or bead.position.y < -50.0:
+			if not hit.is_empty():
+				var at: Vector3 = hit.position - Peak.ORIGIN
+				# Lift the spray clear of the rock face so sloping lips don't hide it.
+				var normal := Vector2(hit.normal.x, hit.normal.y).normalized()
+				burst(Vector2(at.x, at.y) + normal * DRIP_R, "drops", 1.25, normal, 0.4)
+			bead.queue_free()
+			row.erase("drop")
+		else:
+			bead.global_position = next
 
 
 func _frame_drips() -> void:

@@ -523,8 +523,7 @@ func open() -> void:
 	_t = 0.0
 	_hang.position = Vector3(0, HANG_Y + 8.0, 0)
 	_hang.rotation.z = 0.0
-	var tw := create_tween()
-	tw.tween_property(_hang, "position:y", HANG_Y, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_drop_piece(_hang, Vector3(0, HANG_Y, 0), 0.0, 0.55)
 	_fit_screen()
 
 

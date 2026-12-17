@@ -113,6 +113,7 @@ var locked := {}  # scramble: pid -> true once locked this round
 var best := {}  # pid -> best locked height
 var results := {}
 var xp_tracker = preload("res://game/match_xp.gd").new()
+var _pending_drops := {}
 var _xp_airborne := {}
 var _xp_pending_ko := {}
 var _xp_tick := 0.0
@@ -264,6 +265,7 @@ func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 	locked.clear()
 	results.clear()
 	xp_tracker.begin(roster,not practice and not peak_on and bot_drivers.is_empty())
+	_pending_drops.clear()
 	_xp_airborne.clear()
 	_xp_pending_ko.clear()
 	_xp_tick=0.0
@@ -343,7 +345,8 @@ func _rpc_effects_begin(token: String) -> void:
 	effect_load_job=null
 	phase="between";_between_t=.8
 	phase_changed.emit(phase)
-	announce.emit(str(mode.name),true)
+	if peak == null or peak.get_script() != preload("res://stages/peak/rope_room.gd"):
+		announce.emit(str(mode.name),true)
 
 @rpc("authority","call_local","reliable")
 func _rpc_effects_failed(token: String) -> void:
@@ -495,6 +498,7 @@ func _next() -> void:
 		# Next player still in, in order.
 		for k in turn_order.size():
 			turn_i = (turn_i + 1) % turn_order.size()
+			if turn_i == 0: xp_tracker.current_round += 1
 			if alive.get(turn_order[turn_i], false):
 				break
 		var pid: int = turn_order[turn_i]
@@ -545,6 +549,7 @@ func _start_round(pair: Array, sides: Array) -> void:
 	pair = kept
 	sides = kept_sides
 	round_n += 1
+	xp_tracker.current_round=round_n
 	locked.clear()
 	_round_fail_tops.clear()
 	_rpc_phase.rpc("round", float(settings.get("timer", 60.0)), line if round_n > 1 else stage.first_line, round_n, -1)
@@ -1292,8 +1297,8 @@ func _broadcast_freeze(cid: int, pose: PackedFloat32Array, why: String, welded :
 	if verdict == "out":
 		alive[pid] = false
 		_round_fail_tops[pid] = top if grounded else 0.0
-	if made:
-		xp_tracker.lock_in(pid,round_n)
+	if verdict == "made":
+		xp_tracker.lock_in(pid,xp_tracker.current_round)
 		locked[pid] = true
 		best[pid] = maxf(float(best.get(pid, 0.0)), top)
 	if mode.live == "turns":
@@ -1361,7 +1366,15 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 			if grounded and why == "locked":
 				effect_camera_subject = c
 			if cosmetic in Wardrobe.ATTACHED_EFFECTS:
-				if grounded and not c.removed: attached_lock_effect.emit(cosmetic,c)
+				if grounded and not c.removed:
+					if cosmetic=="condor":
+						c.set_meta("condor_seed",hash([settings.get("xp_match_id",""),cid]))
+					attached_lock_effect.emit(cosmetic,c)
+					if cosmetic=="condor" and is_host() and xp_tracker.eligible:
+						var bird := c.get_node_or_null("Condor")
+						if bird:
+							_pending_drops[cid]=_now+6.0
+							bird.drop_released.connect(_watch_drop.bind(cid,xp_tracker.current_round),CONNECT_ONE_SHOT)
 			else:
 				if is_instance_valid(c) and not c.removed:
 					var com := c.centre_of_mass()
@@ -1407,7 +1420,24 @@ func _end_of_play() -> void:
 	_between_t = PAUSE_BETWEEN + (LOCK_LINGER_S if lock_linger_cid >= 0 else 0.0)
 
 
+func _watch_drop(drop: Node, cid: int, scoring_round: int) -> void:
+	drop.settled.connect(_resolve_drop.bind(cid,scoring_round),CONNECT_ONE_SHOT)
+
+func _resolve_drop(body: Node, cid: int, scoring_round: int) -> void:
+	if not is_host() or not _pending_drops.has(cid) or phase not in ["round","turn","between"]: return
+	_pending_drops.erase(cid)
+	var hit := body.get_meta("climber",null) as Climber if body.has_meta("climber") else null
+	if not is_instance_valid(hit) or hit.removed or hit.climber_id==cid: return
+	if climbers.get(hit.climber_id)!=hit or hit.bodies.get("head")!=body: return
+	xp_tracker.condor_hit(hit.player_id,scoring_round)
+
 func _finish() -> void:
+	# A final bird releases just after the normal three-second pause.
+	if phase=="between":
+		for cid in _pending_drops:
+			if climbers.has(cid) and _now < float(_pending_drops[cid]):
+				_between_t=.05
+				return
 	var still := alive_pids()
 	var winner := -1
 	if still.size() == 1:
@@ -2679,6 +2709,7 @@ func _clear_climbers() -> void:
 
 
 func end_match() -> void:
+	_pending_drops.clear()
 	_waiting_peers.clear()
 	effect_load_token=""
 	effect_load_pending.clear()

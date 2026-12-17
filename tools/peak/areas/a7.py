@@ -487,7 +487,7 @@ VSHAPES = [(box_pts(0.0, -0.25, 0.28, 0.5), "bone"),  # the legs: the only grip
 
 def vulture(mid, pts, phase, mode="loop", wait=0.0):
     A.mover(mid, pts[0], VSHAPES, {"type": "path", "pts": [list(p) for p in pts], "speed": 4.0, "mode": mode,
-                                   "phase": phase, "wait": wait, "trigger": "none"}, model="vulture_flying")
+                                   "phase": phase, "wait": wait, "trigger": "none"}, model="riscos_condor")
 
 
 vulture("vulture1", VLOOP, 0.0)
@@ -527,8 +527,8 @@ A.challenge("7.3", "Árbol Seco", (-240.5, 600.0), 3, "A",
 # ================================================================ 7.4 PUENTE ROTO (D4, A)
 # A fin of rock hangs from the arch's crown (x -223..-220): a flint-banded blade tapering to a broken point, its top R3,
 # the keyhole's floor. The bridge ran from the keyhole to the tower's window (R4), 10 m: it was cut in the middle and
-# its two halves hang down the two walls, 1.5 m off each, 7.1 m apart, each 5.3 m of rope with its last board still
-# tied on. Down the west half, swing it, let go: 7.1 m across (still air, from a dead hang: 4.6 m/s, F2).
+# its two halves hang down the two walls, 1.5 m off each, 7.1 m apart, each 5.3 m of rope.
+# Down the west half, swing it, let go: 7.1 m across (still air, from a dead hang: 4.6 m/s, F2).
 pin((-223.8, 624.0), (TW, 578.0), (-210.2, 639.6))
 rock("keyfin", [(-223.95, 623.6), (-224.3, 622.4), (-224.0, 621.0), (-224.6, 619.6), (-225.0, 618.2), (-225.2, 616.8),
                 (-225.5, 616.0), (-223.6, 615.5), (-222.9, 616.4), (-221.9, 617.4), (-221.4, 619.0), (-220.8, 620.4),
@@ -536,13 +536,12 @@ rock("keyfin", [(-223.95, 623.6), (-224.3, 622.4), (-224.0, 621.0), (-224.6, 619
 top_strip("r3", -223.8, -220.0, 624.0, 772, t=0.4, skin="riscos_keyfin")  # R3: the keyhole's floor and its sill
 A.ledge(-220.0, -218.5, 624.0, "plank", t=0.25, skin="riscos_deck_stub")  # what is left of the deck, west
 A.ledge(-211.5, TW, 624.0, "plank", t=0.25, skin="riscos_deck_stub")  # ... and east
-BOB = {"w": 1.2, "h": 0.14, "mass": 3.0, "kind": "plank", "model": "riscos_bridge_board"}
-_bw = A.rope("bridge_w", (-218.55, 623.7), 5.3, kind="rope", bob=dict(BOB))
-_be = A.rope("bridge_e", (-211.45, 623.7), 5.3, kind="rope", bob=dict(BOB))
-_bw["wide"] = 0.3
-_be["wide"] = 0.3
-_bw["ladder"] = {"w": 0.3, "missing": [2, 5, 6]}
-_be["ladder"] = {"w": 0.3, "missing": [3, 4, 8]}
+_bw = A.rope("bridge_w", (-218.55, 623.7), 5.3, kind="rope")
+_be = A.rope("bridge_e", (-211.45, 623.7), 5.3, kind="rope")
+_bw["wide"] = 0.53
+_be["wide"] = 0.53
+_bw["ladder"] = {"w": 0.53, "missing": [2, 5, 6]}
+_be["ladder"] = {"w": 0.53, "missing": [3, 4, 8]}
 A.challenge("7.4", "Puente Roto", (-221.8, 624.0), 4, "A",
             moves=[["fling", [-218.55, 619.0], [-211.45, 619.6], "F2"]])
 A.cam((-245, 611, TW, 630), half_h=11.0, bias=(0.0, -3.0))

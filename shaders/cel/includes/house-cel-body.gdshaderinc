@@ -117,6 +117,9 @@ instance uniform vec2 swatch_uv = vec2(-1.0, -1.0);
 instance uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // 1.0: the sun casts no shadow on this instance (the Peak's far cards: a cut-out 10 m and more back, 12-03).
 instance uniform float shadow_free = 0.0;
+#ifdef STAPLE_WET
+instance uniform float wetness = 0.0;
+#endif
 
 void vertex() {
 	UV = UV * uv_scale.xy + uv_offset.xy;
@@ -218,6 +221,13 @@ ALBEDO = color.rgb * tint.rgb * texture(base_texture, base_uv).rgb;
 	if (use_vertex_color) {
 		ALBEDO *= COLOR.rgb;
 	}
+#ifdef STAPLE_WET
+	ALBEDO = mix(ALBEDO, vec3(0.0497, 0.1441, 0.2623), wetness);
+	SPECULAR_COLOR = mix(SPECULAR_COLOR, vec3(0.34, 0.64, 1.0), wetness);
+	SPECULAR_STRENGTH = mix(SPECULAR_STRENGTH, 0.5, wetness);
+	FRESNEL_COLOR = mix(FRESNEL_COLOR, vec3(0.69, 0.89, 1.0), wetness);
+	FRESNEL_STRENGTH = mix(FRESNEL_STRENGTH, 0.5, wetness);
+#endif
 }
 
 void light() {

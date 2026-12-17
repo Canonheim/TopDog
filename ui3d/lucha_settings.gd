@@ -107,6 +107,7 @@ var _table: Node3D  # options_table (PARTS.md O2), under _opt_set
 var _pad: Node3D  # boot_pad on the table: the way into Controls
 var _pad_ring: Node3D
 var _pad_lift := 0.0
+var _controls_drop: Tween
 var _landing := false  # the set is falling in: the controller's float leaves it to the tween
 var _pad_word: Node3D
 var _mic: Node3D
@@ -142,6 +143,8 @@ func on_screen(id: String) -> void:
 	var was := current
 	current = id if id in ["controls", "options"] else ""
 	if was == "controls":
+		if _controls_drop != null and _controls_drop.is_valid():
+			_controls_drop.kill()
 		_controls.visible = false
 		_cancel_listen()
 	if was == "options":
@@ -155,7 +158,8 @@ func on_screen(id: String) -> void:
 		_refresh_cells()
 		_controls.visible = true
 		_controls.position.y = 4.0
-		create_tween().tween_property(_controls, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_controls_drop = create_tween()
+		_controls_drop.tween_property(_controls, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	elif current == "options":
 		_stops = _opt_set.get_meta("stops")
 		_open_options(str(main._options_back))  # "title" or "pause": where it opened from
@@ -824,8 +828,18 @@ func _activate(i: int) -> void:
 			pass
 
 
+func _dropping() -> bool:
+	if current == "options":
+		return _landing
+	return current == "controls" and _controls_drop != null and _controls_drop.is_valid()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if current == "" or _stops.is_empty():
+		return
+	if _dropping():
+		if event is InputEventMouseButton or event.is_action_pressed("ui_accept"):
+			get_viewport().set_input_as_handled()
 		return
 	if _listening >= 0:
 		return  # Main._capture_bind has the next key or button

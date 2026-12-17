@@ -114,7 +114,7 @@ func _set_choice(field: String, value: Variant) -> void:
 		else:
 			preview_burst = prep.burst(value, main.cam)
 			Sound.play("clap", -4.0)
-		effect_timer.start(EFFECT_PREVIEW_SECONDS)
+		effect_timer.start(5.25 if value == "condor" else EFFECT_PREVIEW_SECONDS)
 
 func _stop_effect_preview() -> void:
 	if effect_timer != null:

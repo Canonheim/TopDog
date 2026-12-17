@@ -121,7 +121,10 @@ func warm_effect(id: String) -> void:
   # Shared crystal preparation draws skin, shards and sparkle pipelines.
   await frames(2);report.gpu_samples+=1
   return
- elif id in ["petrified","magma"]:
+ elif id=="condor":
+  gather([script.parts,script.Drop.blob],meshes,scenes)
+  materials=[script.ink]
+ elif id in ["petrified","magma","fungal"]:
   # Petrified.prepare_unit renders body, grass, flower and both debris pools.
   await frames(2);report.gpu_samples+=1
   return

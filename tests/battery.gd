@@ -4765,6 +4765,120 @@ func _run_peakride() -> void:
 	await pticks(pk, 2)
 
 
+func _run_peakdetails() -> void:
+	var pk := _peak()
+	var things := pk.things
+	var wheel: Dictionary = things.movers.rueda
+	t("peak custom: positive wheel spin and paddle immersion", wheel.mo.rpm > 0 and wheel.home.y - 2.085 < 98.2)
+	var base: Transform3D = wheel.mount.global_transform
+	var dripping := false
+	var previous: float = pk.clock
+	for i in 40:
+		pk.clock = float(i) / 32.0
+		things._tick_mover(wheel, 0.03125)
+		for bead: MeshInstance3D in wheel.beads:
+			if bead.visible and bead.position.x > wheel.home.x and bead.position.y > 98.2:
+				dripping = true
+	t("peak custom: stationary wheel support and rising pegs drip", dripping and wheel.mount.global_transform == base and wheel.angle > 0.0)
+	pk.clock = previous
+	var bird: Dictionary = things.movers.vulture1
+	var wing: Node3D = bird.wings[0]
+	var start := wing.basis.x.y
+	pk.clock = 0.25
+	things._tick_mover(bird, 0.01)
+	t("peak custom: condor flaps", not is_equal_approx(start, wing.basis.x.y) and is_equal_approx(wing.basis.x.y, bird.wings[1].basis.x.y))
+	var inward := 0
+	for rope in things.ropes:
+		if rope.id in ["bridge_w", "bridge_e"]:
+			var expected := 1.0 if rope.id == "bridge_w" else -1.0
+			var correct := true
+			for piece in rope.segs:
+				if piece.get_child(0).basis.z.x * expected < 0.95:
+					correct = false
+			if correct and rope.bob == null and not rope.planks:
+				inward += 1
+	t("peak custom: both broken decks face the gap without end panels", inward == 2, inward)
+	var falls := 0
+	var joined_count := 0
+	var wall_flows := 0
+	for stream in pk.zones.fall_sheets:
+		if stream.mat.get_shader_parameter("joined") == true:
+			joined_count += 1
+		if stream.mat.get_shader_parameter("flush_lip") == true:
+			wall_flows += 1
+		t("peak: no geode or chimney trickle", stream.area not in ["a3", "a7"])
+		if stream.area == "st":
+			t("great falls: visible even when the source area sleeps", stream.node.get_parent() == pk._roots.st and stream.mat.get_shader_parameter("joined") == true)
+		if stream.area == "a2" and (is_equal_approx(stream.foot, 115.0) or is_equal_approx(stream.foot, 91.0)):
+			var wall := -320.5 if stream.foot > 100.0 else -288.0
+			var width := float(stream.mat.get_shader_parameter("width_m"))
+			t("peak: spill stays against the channel at " + str(wall), absf(stream.x - width * 0.5 - wall) < 0.001)
+		if stream.area == "a2" and is_equal_approx(stream.foot, 136.0):
+			var original := maxf(0.13, 1.5 * 1.2 / sqrt(1.2 * 1.2 + 2.0 * 7.0 * 15.0))
+			t("peak: Chica is 50 percent wider", is_equal_approx(float(stream.mat.get_shader_parameter("width_m")), original * 1.5))
+		if stream.area == "a2" and is_equal_approx(stream.foot, 98.2):
+			var shared := false
+			for body in pk.zones.water_bodies:
+				if body.face == stream.node and body.mat == stream.mat:
+					shared = true
+			t("peak custom: mill channel and spill share one surface", shared and stream.node.mesh.get_surface_count() == 1 and stream.mat.get_shader_parameter("joined"))
+			t("peak custom: mill spill blends at pool level and mists", is_equal_approx(stream.mat.get_shader_parameter("landing_y"), 98.2 + Peak.ORIGIN.y) and stream.has("steam") and stream.steam.emitting)
+		if stream.node.mesh.get_aabb().size.z > 0.1:
+			falls += 1
+	t("peak custom: every rendered fall has depth", falls == pk.zones.fall_sheets.size() and falls == 11, falls)
+	t("peak custom: seven flowing channels and two flush spills", joined_count == 7 and wall_flows == 2, [joined_count, wall_flows])
+	for h in things.holds:
+		if h.area != "a1" or h.type != "wet":
+			continue
+		for sample in [[0.1, 0.5], [0.2, 1.0], [1.7, 1.0], [1.85, 0.5], [2.0, 0.0]]:
+			pk.clock = 7.0 + float(sample[0]) - float(h.def.phase)
+			things._tick_holds(0.01)
+			t("peak custom: staple at " + str(sample[0]), absf(float(h.amount) - float(sample[1])) < 0.001 and h.body.has_meta("no_weld") == (sample[0] < 2.0))
+		break
+	# Catch the unweighted end with a moving climber on each side.
+	var climber := _peak_climber(pk, -215.0, 618.0)
+	for rope in things.ropes:
+		if rope.id not in ["bridge_w", "bridge_e"]:
+			continue
+		var tip: RigidBody3D = rope.segs.back()
+		var origin := Climber.pos2(tip)
+		var c := climber
+		_free(c)
+		c.limbs[1].regrip = 0.0
+		_put_hand(c, 1, Climber.pos2(tip))
+		await pticks(pk, 3)
+		var direction := 1.0 if rope.id == "bridge_w" else -1.0
+		for body: RigidBody3D in c.bodies.values():
+			body.linear_velocity = Vector3(direction * 4.0, 0, 0)
+		await psec(pk, 0.4)
+		var travel := (Climber.pos2(tip).x - origin.x) * direction
+		t("peak: held rope swings inward " + rope.id, rope.segs.has(c.limbs[1].grab_other) and travel > 0.1, travel)
+	climber.remove()
+	pk.player = null
+	await frames(1)
+	for id in ["burro_town", "burro1", "burro2", "burro3"]:
+		var m: Dictionary = things.movers[id]
+		var rear := signf(float(m.def.hold.v[0]))
+		var c := _peak_climber(pk, m.home.x, m.home.y)
+		_free(c)
+		_put_hand(c, 1, pk.world_of(m.home + Vector2(-rear * 0.5, 0.9)))
+		c.attach(1, m.nodes[0])
+		things._tick_holds(0.01)
+		t("peak custom: front stays safe " + id, c.limbs[1].grab_other == m.nodes[0])
+		_free(c)
+		things._tick_holds(0.01)
+		_put_hand(c, 1, pk.world_of(m.home + Vector2(rear * 0.5, 0.9)))
+		c.attach(1, m.nodes[0])
+		c.attach(2, m.nodes[0])
+		things._tick_holds(0.01)
+		var v: Vector3 = c.bodies.chest.linear_velocity
+		t("peak custom: all grips released at 45 degrees " + id, c.stuck_count() == 0 and v.y > 0 and is_equal_approx(v.x * rear, v.y), v)
+		c.remove()
+		pk.player = null
+		await frames(1)
+
+
+
 ## THE TOWN'S DONKEY AND THE TOWN'S EDGE (Parker 11-20): the burro in front of the yellow house kicks a climber
 ## who touches it back west toward the station, and the world's east edge stands out past the house (x 19.5).
 func _run_peakdonkey() -> void:

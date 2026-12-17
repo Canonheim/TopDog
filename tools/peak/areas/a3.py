@@ -722,10 +722,6 @@ A.drips((-425.2, 182.1), (-425.2, 176.05), speed=2.5, gap=20.0, phase=1.3)
 for i, (x, L) in enumerate(CH):
     ay = roof_w(x)
     A.drips((x, round(ay - 0.45, 3)), (x, round(ay - L + 0.55, 3)), speed=1.5, gap=15.0, phase=3.3 * i)
-# 3.4: the run of water down the nest's west side, behind the geode's rim: a thin sheet in the ring between the rind
-# (r 3.05) and the nest's lip (r 3.5), just in front of the bowl (its face -3.1 .. -3.4 there), into the gap behind the
-# geode (its drip off the bottom lip is above). `quiet`: a trickle, not a fall: no waterfall roar (the engine, 12-09).
-A.effect("waterfall", (-423.85, 209.0, -423.55, 211.4), x=-423.7, width=0.2, z=-3.0, through=True, mist=False, quiet=True)
 # 3.6: THE PRISM'S RAINBOW (Parker 12-05, PLAYTEST_NOTES line 438: "Keep the Prism's rainbow"): painted into
 # `gruta_agujas_back_wall`'s own plates (the maker's touch, 12-09), flush, under the cracks, fanned east from the bright
 # cluster over R5 behind the lower leaves, rose lowest, violet highest. (Seven cards in front of the wall were tried first:

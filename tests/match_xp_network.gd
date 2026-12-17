@@ -63,18 +63,24 @@ func _ready() -> void:
 	host_game.xp_tracker.elapsed=30
 	host_game.xp_tracker.stats[0].active=10.0
 	host_game.xp_tracker.stats[1].active=10.0
-	host_game.xp_tracker.lock_in(0,1)
+	host_game.xp_tracker.lock_in(0,host_game.xp_tracker.current_round)
 	host_game.alive[1]=false
 	guest_game.match_over.connect(func(_res): received+=1)
 	host_game._finish()
 	await get_tree().create_timer(.2).timeout
 	check(received==1,"guest gets one result")
-	check(guest_game.results.xp[0].total==8400 and guest_game.results.xp[1].total==4500,"host payout reaches guest")
+	check(guest_game.results.xp[0].total==9750 and guest_game.results.xp[1].total==4500,"host payout reaches guest")
 	check(guest_game.results.xp_match_id==host_game.settings.xp_match_id,"shared match ID")
 	host_game._rpc_over.rpc(host_game.results)
 	await get_tree().create_timer(.1).timeout
 	check(received==1,"duplicate result suppressed")
 	print("MATCH XP NETWORK fails=",fails)
-	host_game.multiplayer.multiplayer_peer.close()
-	guest_game.multiplayer.multiplayer_peer.close()
+	await get_tree().create_timer(2.0).timeout
+	for g in [host_game,guest_game]:
+		g.end_match()
+	for g in [guest_game,host_game]:
+		g.multiplayer.multiplayer_peer.close()
+		get_tree().set_multiplayer(null,g.get_parent().get_path())
+		g.get_parent().queue_free()
+	await get_tree().process_frame
 	get_tree().quit(fails)

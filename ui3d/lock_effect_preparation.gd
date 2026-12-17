@@ -5,6 +5,10 @@ const WardrobeScript = preload("res://core/wardrobe.gd")
 # The old UI already preloaded these scripts. Keep compilation/resource decoding
 # in scene loading, rather than moving it into the first incremental mesh job.
 const SCRIPTS := {
+ "miner":preload("res://ui3d/miner/effect.gd"),
+ "fungal":preload("res://ui3d/fungal/effect.gd"),
+ "condor":preload("res://ui3d/condor/effect.gd"),
+
  "crystal_caverns":preload("res://ui3d/crystal_caverns/effect.gd"),
  "magma":preload("res://ui3d/magma/effect.gd"),
  "ruby":preload("res://ui3d/crystal_growth/ruby.gd"),
@@ -91,8 +95,11 @@ const REGISTRY := {
  "rose_quartz":["crystal_growth/rose_quartz","legendary_material",1,17,1744],
  "topaz":["crystal_growth/topaz","legendary_material",1,17,1744],
  "amethyst":["crystal_growth/amethyst","legendary_material",1,17,1744],
+ "miner":["miner/effect","legendary_material",1,63,18036],
+ "fungal":["fungal/effect","legendary_material",1,26,107080],
+ "condor":["condor/effect","legendary_material",16,12,8000],
  "crystal_caverns":["crystal_caverns/effect","legendary_material",1,17,1744],
- "magma":["magma/effect","legendary_material",1,3,200],
+ "magma":["magma/effect","legendary_material",1,4,248],
  "petrified":["petrified/effect","legendary_material",1,25,2600],
  "gold":["gold/gold","legendary_material",1,3,24],"absolute_zero":["absolute_zero/absolute_zero","legendary_material",1,11,450],
 	"spiders":["spiders_effect","spiders",13,10,10000],
@@ -173,7 +180,7 @@ const CACHE_MESH_LIMITS := {
  "quartz":2,
  "rose_quartz":2,
  "topaz":2,
- "amethyst":2,"crystal_caverns":2,"magma":3,
+ "amethyst":2,"crystal_caverns":2,"magma":4,"miner":6,"fungal":7,"condor":5,
  "petrified":4,
  "gold":1,"absolute_zero":2,
 	"spiders":13,
@@ -236,7 +243,7 @@ const CACHE_ARRAY_BYTE_LIMITS := {
  "quartz":100000,
  "rose_quartz":100000,
  "topaz":100000,
- "amethyst":100000,"crystal_caverns":100000,"magma":100000,
+ "amethyst":100000,"crystal_caverns":100000,"magma":100000,"miner":500000,"fungal":1000000,"condor":300000,
  "petrified":100000,
  "gold":10000,"absolute_zero":30000,
 	"spiders":1500000,
@@ -301,7 +308,7 @@ const NORMAL_NODE_LIMITS := {
  "quartz":18,
  "rose_quartz":18,
  "topaz":18,
- "amethyst":18,"crystal_caverns":18,"magma":7,
+ "amethyst":18,"crystal_caverns":18,"magma":11,"miner":64,"fungal":27,"condor":22,
  "petrified":27,
  "gold":5,"absolute_zero":12,
 	"spiders":11,
@@ -358,8 +365,8 @@ const NORMAL_NODE_LIMITS := {
 	"bees":37,
 }
 # Per retained climber: never treat attached cosmetics as timed camera bursts.
-const PERSISTENT_EFFECTS := {"crystal_caverns":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"magma":{"meshes_per_climber":3,"triangles_per_climber":200,"nodes_per_climber":7},"ruby":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"sapphire":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"emerald":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"rose_quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"topaz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"amethyst":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"petrified":{"meshes_per_climber":25,"triangles_per_climber":2600,"nodes_per_climber":27},"gold":{"meshes_per_climber":3,"triangles_per_climber":24,"nodes_per_climber":5},"absolute_zero":{"meshes_per_climber":11,"triangles_per_climber":450,"nodes_per_climber":12},"spiders":{"meshes_per_climber":10,"triangles_per_climber":10000,"nodes_per_climber":11},"vines":{"meshes_per_climber":21,"triangles_per_climber":35136,"nodes_per_climber":22},"railroad_spikes":{"meshes_per_climber":4,"triangles_per_climber":352,"nodes_per_climber":5}}
-const TRANSIENT_ATTACHED_EFFECTS := {"lightning":{"lifetime":1.65,"skin_vertex_bytes":200000}}
+const PERSISTENT_EFFECTS := {"fungal":{"meshes_per_climber":26,"triangles_per_climber":107080,"nodes_per_climber":27},"crystal_caverns":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"magma":{"meshes_per_climber":4,"triangles_per_climber":248,"nodes_per_climber":11},"ruby":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"sapphire":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"emerald":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"rose_quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"topaz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"amethyst":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"petrified":{"meshes_per_climber":25,"triangles_per_climber":2600,"nodes_per_climber":27},"gold":{"meshes_per_climber":3,"triangles_per_climber":24,"nodes_per_climber":5},"absolute_zero":{"meshes_per_climber":11,"triangles_per_climber":450,"nodes_per_climber":12},"spiders":{"meshes_per_climber":10,"triangles_per_climber":10000,"nodes_per_climber":11},"vines":{"meshes_per_climber":21,"triangles_per_climber":35136,"nodes_per_climber":22},"railroad_spikes":{"meshes_per_climber":4,"triangles_per_climber":352,"nodes_per_climber":5}}
+const TRANSIENT_ATTACHED_EFFECTS := {"condor":{"lifetime":4.19,"skin_vertex_bytes":1000000},"lightning":{"lifetime":1.65,"skin_vertex_bytes":200000}}
 static func is_attached(id: String) -> bool:
 	return PERSISTENT_EFFECTS.has(id) or TRANSIENT_ATTACHED_EFFECTS.has(id)
 
@@ -774,6 +781,7 @@ static func drain() -> void:
 	slow_paths.clear()
 	SCRIPTS.vines.drain()
 	SCRIPTS.lightning.drain()
+	SCRIPTS.condor.drain()
 
 ## A failed effect is not failed for the whole session: the next match preparation
 ## retries it (missing files excepted, a retry cannot fix those).
