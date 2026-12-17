@@ -107,6 +107,11 @@ func _ready() -> void:
 		# borderless kind.
 		var legacy := "borderless" if bool(display.get_value("display", "fullscreen", false)) else "windowed"
 		set_window_mode(str(display.get_value("display", "window_mode", legacy)), false)
+	elif get_tree().current_scene == self and not ("--windowed" in OS.get_cmdline_args()) and DisplayServer.get_name() != "headless":
+		# THE FIRST LAUNCH IS FULL SCREEN (Parker 11-23: "yes first launch should be full screen"): no saved
+		# window yet, so the game opens full screen; once a mode is picked in Options it is remembered.
+		# (A test that loads Main inside its own scene, or a --windowed run, keeps the project's window.)
+		set_window_mode("fullscreen", false)
 	get_tree().auto_accept_quit = false  # the X button runs quit_game too
 	# THE PAUSE LAW: the tree pauses the WORLD and the GAME only. Main, its menus,
 	# Players and PadNav keep running, or the pause menu can't be clicked and the
