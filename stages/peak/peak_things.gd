@@ -69,6 +69,9 @@ const POSES := {
 var peak: Peak
 var movers := {}  # id -> Dictionary
 var ropes: Array = []
+var _bob_ropes: Array = []  # (the code review, 12-17: indexes into `ropes`, so a tick walks the few with a weight or a bell, not all)
+var _bell_ropes: Array = []
+var _winch_movers: Array = []
 var _leaf_ok := true  # (the vine leaf's model is there; once missing, not looked for again)
 var bodies := {}  # id -> {rb, last_angle, turned, area}
 var holds: Array = []  # Dictionary per hold with a behaviour
@@ -348,6 +351,8 @@ func _build_mover(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		add_hold(nodes[0], def.hold, vis, Color.WHITE, peak.tone(a, "slick"), a)
 	if def.has("winch"):
 		_build_winch(m, a)
+		if m.has("w_arm"):
+			_winch_movers.append(m)
 	if (def.motion as Dictionary).has("chock"):
 		_build_chock(m, def.motion.chock, root)
 	movers[m.id] = m
@@ -768,6 +773,13 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		var j := _new_joint()
 		PhysicsServer3D.joint_make_pin(j, prev.get_rid(), prev_local, bob.get_rid(), Vector3(0, h * 0.5, 0))
 		joints.append(j)
+	for rope_piece: RigidBody3D in segs:
+		rope_piece.set_meta(&"rope_i", ropes.size())
+	if bob != null:
+		bob.set_meta(&"rope_i", ropes.size())
+		_bob_ropes.append(ropes.size())
+	if str(def.get("bell", "")) != "":
+		_bell_ropes.append(ropes.size())
 	ropes.append({"id": str(def.id), "segs": segs, "bob": bob, "joints": joints, "area": str(a.id), "kind": kind, "creak": 0.0,
 		"planks": planks, "seg_len": seg_len, "top": top, "reach": length + 2.0,
 		"hang_body": hang_body, "hang_local": hang_local, "far_body": _anchors[a.id] if both else null, "far_local": Vector3(end.x, end.y, 0),
@@ -897,11 +909,15 @@ func set_area_active(area: String, on: bool) -> void:
 	for id in movers:
 		if movers[id].area == area:
 			movers[id].active = on
+			if not on:
+				_roll_quiet(movers[id])
 			if movers[id].get("loose") != null:
 				(movers[id].loose as RigidBody3D).freeze = not on
 
 
 func sleep_all() -> void:
+	for id in movers:
+		_roll_quiet(movers[id])
 	for sp in spawners:
 		for row in sp.live:
 			if is_instance_valid(row[0]):
@@ -1026,8 +1042,11 @@ func _tick_emit(m: Dictionary) -> void:
 	var held := _player_limbs_on(m.nodes)
 	var tip := str(m.get("tip_state", "tip" if float(m.get("tip_t", -1.0)) >= 0.0 else "up"))
 	if not m.has("emit_st"):
-		m["emit_st"] = {"away": away, "moving": moving, "held": held, "tip": tip, "teeth": {}, "trails": {}}
+		m["emit_st"] = {"away": away, "moving": moving, "held": held, "tip": tip, "teeth": {}, "trails": {},
+			"live": list.any(func(e: Dictionary) -> bool: return str(e.get("on", "out_end")) in ["always", "tooth"])}
 	var st: Dictionary = m.emit_st
+	if not bool(st.live) and away == bool(st.away) and moving == bool(st.moving) and held == bool(st.held) and tip == str(st.tip):
+		return  # (the code review, 12-17: nothing about it changed, so nothing can fire: its list isn't walked)
 	var fired := {
 		"start": moving and not bool(st.moving) and not bool(st.away),
 		"out_end": bool(st.moving) and not moving and away,
@@ -1037,7 +1056,7 @@ func _tick_emit(m: Dictionary) -> void:
 		"grow": tip != str(st.tip) and tip == "grow",
 	}
 	var near := peak.player != null
-	var me := peak.player_at() if near else Vector2.ZERO
+	var me := peak.near_p if near else Vector2.ZERO
 	for i in list.size():
 		var e: Dictionary = list[i]
 		var on := str(e.get("on", "out_end"))
@@ -1156,24 +1175,25 @@ func _frame_follows(delta: float) -> void:
 		if not is_instance_valid(n):
 			continue
 		var how: Dictionary = f[1]
-		if str(how.how) == "look":
+		var kind: String = how.how
+		if kind == "look":
 			_frame_look(n, f, how, delta)
 			continue
-		if str(how.how) == "wind":
+		if kind == "wind":
 			_frame_wind(n, f, how, delta)
 			continue
-		if str(how.how) == "lag":
+		if kind == "lag":
 			_frame_lag(n, f, how, delta)
 			continue
-		if str(how.how) == "rig":
+		if kind == "rig":
 			_frame_rig(n, how, delta)
 			continue
-		if str(how.how) == "breathe":
+		if kind == "breathe":
 			if how.has("while") and not peak.zones._zone_on(how):
 				continue  # (note 227: the pod bed breathes only while the lift's button is pressed)
 			_frame_breathe(n, how)
 			continue
-		if str(how.how) == "mallet":
+		if kind == "mallet":
 			# THE DRUM'S MALLET (page 5.9): it lifts before each count of the bar and strikes on it,
 			# hardest on the first. period = the bar, count = a count, lift = the first's lift (rad).
 			var per := float(how.get("period", 5.0))
@@ -1198,25 +1218,25 @@ func _frame_follows(delta: float) -> void:
 				ang = maxf(ang, amp * smoothstep(0.0, 1.0, (0.45 - to_next) / 0.45))
 			n.rotation.z = float(f[3]) + ang
 			continue
-		if str(how.how) == "turn":
+		if kind == "turn":
 			_frame_turn(n, how)
 			continue
-		if str(how.how) == "link":
+		if kind == "link":
 			_frame_link(n, f, how)
 			continue
-		if str(how.how) == "pump":
+		if kind == "pump":
 			_frame_pump(n, how)
 			continue
-		if str(how.how) == "hinge":
+		if kind == "hinge":
 			_frame_hinge(n, how)
 			continue
-		if str(how.how) == "veil":
+		if kind == "veil":
 			_frame_veil(n, how)
 			continue
-		if str(how.how) == "slats":
+		if kind == "slats":
 			_frame_slats(n, how)
 			continue
-		if str(how.how) == "dance":
+		if kind == "dance":
 			# THE PARTY BUG (note 231): angry until farted at (it trembles, a little cross shake), then it dances for good:
 			# a bob and a sway on the beat. The deco's own def carries "dancing" (peak._tick_respects sets it).
 			var tt := peak.clock
@@ -1245,15 +1265,22 @@ func _frame_follows(delta: float) -> void:
 			else:
 				n.rotation.z = float(f[3]) + 0.03 * sin(tt * 31.0)
 			continue
-		if CLOCK_HOWS.has(str(how.how)):
+		if CLOCK_HOWS.has(kind):
 			_frame_clock(n, f, how)
 			continue
 		var m: Dictionary = movers.get(str(how.mover), {})
 		if m.is_empty():
 			continue
 		var off: Vector2 = m.get("offset", Vector2.ZERO)
+		if kind != "rattle" and kind != "reach":
+			# (the code review, 12-17: a part tied to a mover that has not moved is left as it is; writing the same
+			# turn or place each frame rebuilt its transform and every child's)
+			var key := Vector3(off.x, off.y, float(m.get("angle", 0.0)))
+			if how.get("_k") == key:
+				continue
+			how["_k"] = key
 		var sc := float(how.get("scale", 1.0))
-		match str(how.how):
+		match kind:
 			"rattle":
 				_frame_rattle(n, how, m)
 			"spin":
@@ -1324,7 +1351,7 @@ func _frame_rattle(n: Node3D, how: Dictionary, m: Dictionary) -> void:
 			rattles += 1
 			var g := peak.to_local(n.global_position) if n.is_inside_tree() else p0
 			var at := Vector2(g.x, g.y)
-			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
+			if peak.player != null and peak.near_p.distance_to(at) < 30.0:
 				peak.audio.play(str(how.get("sound", "chain_rattle")), at, float(how.get("db", -8.0)), float(how.get("pitch", 0.8)))
 	elif bool(how._up):
 		n.position = p0
@@ -1345,7 +1372,7 @@ func _tick_body_emit(b: Dictionary, delta: float) -> void:
 			continue
 		e["_next"] = t + float(e.get("every", 0.6))
 		var p := Vector2(rb.position.x, rb.position.y) + Peak.v2(e.get("at", [0.0, 0.0])).rotated(rb.rotation.z)
-		if peak.player == null or peak.player_at().distance_to(p) > 30.0:
+		if peak.player == null or peak.near_p.distance_to(p) > 30.0:
 			continue
 		if e.has("burst"):
 			peak.zones.burst(p, str(e.burst), float(e.get("scale", 0.6)), Peak.v2(e.get("dir", [0.0, -1.0])), float(e.get("z", 0.5)),
@@ -1442,7 +1469,7 @@ func _frame_pennants(n: Node3D, how: Dictionary, side: float, k: float, t: float
 	if (how._flags as Array).is_empty():
 		return  # (an old copy of the model, in one piece)
 	if peak.player != null:
-		var off := peak.player_at() - Vector2(n.position.x, n.position.y)
+		var off := peak.near_p - Vector2(n.position.x, n.position.y)
 		if absf(off.x) > PENNANT_FAR.x or absf(off.y) > PENNANT_FAR.y:
 			return
 	var lean := side * deg_to_rad(float(how.get("amp", 35.0))) * k
@@ -1514,7 +1541,7 @@ func _frame_rig(n: Node3D, how: Dictionary, delta: float) -> void:
 			list.append([c, pd, c.transform, 0.0, randf(), -1])
 		how["_parts"] = list
 	var t := peak.clock
-	var me := peak.player_at() if peak.player != null else Vector2.INF
+	var me := peak.near_p if peak.player != null else Vector2.INF
 	var at := Vector2(n.position.x, n.position.y)
 	for row: Array in how._parts:
 		var c: Node3D = row[0]
@@ -1981,7 +2008,7 @@ func _frame_breathe(n: Node3D, how: Dictionary) -> void:
 	var hi: Array = how.get("hi", [1.18, 1.12])
 	var phases: Array = how.get("phases", [])
 	var wob := float(how.get("wobble", 0.04))
-	var near := peak.player != null and peak.player_at().distance_to(peak.local_of(Vector2(n.global_position.x, n.global_position.y))) < 40.0
+	var near := peak.player != null and peak.near_p.distance_to(peak.local_of(Vector2(n.global_position.x, n.global_position.y))) < 40.0
 	for p: Dictionary in st.parts:
 		var i := int(p.i)
 		var tt := fposmod(peak.clock + (float(phases[i]) if i < phases.size() else 0.0), per)
@@ -2056,7 +2083,7 @@ func _frame_look(n: Node3D, f: Array, how: Dictionary, delta: float) -> void:
 	var want_yaw := 0.0
 	var want_pitch := 0.0
 	if peak.player != null:
-		var me := peak.player_at()
+		var me := peak.near_p
 		var d := me - Vector2(rest.x, rest.y)
 		if d.length() < float(how.get("reach", 60.0)):
 			# THE WHOLE SOCKET (note 209, the scene review r2: "the eyes move only about 30 px inside a socket about 200
@@ -2154,6 +2181,9 @@ func _tick_levers(delta: float) -> void:
 	var c := peak.player
 	for lv: Dictionary in levers:
 		if not bool(peak._area_active.get(lv.area, true)):
+			if not (lv.g as Dictionary).is_empty():
+				_grip_drop(lv.g)  # (the code review, 12-17: its area fell asleep with a hand still pinned to it, as the winch already lets go)
+				lv.limb = -1
 			continue
 		var m: Dictionary = movers.get(lv.starts, {})
 		var rest := float(lv.rest)
@@ -2295,9 +2325,7 @@ func winch_handle(m: Dictionary) -> Vector2:
 func _tick_winches() -> void:
 	var c := peak.player
 	var dt := 1.0 / float(Engine.physics_ticks_per_second)
-	for m: Dictionary in movers.values():
-		if not m.has("w_arm"):
-			continue
+	for m: Dictionary in _winch_movers:
 		if not bool(m.active):
 			if not (m.w_g as Dictionary).is_empty():
 				_grip_drop(m.w_g)
@@ -2689,11 +2717,12 @@ func _tick_strain(delta: float) -> void:
 		var first: int = (lose.limbs as Array)[0]
 		var at0 := peak.local_of(c.limb_end(first))
 		last_strain = ["two moving", lose.limbs.duplicate(), things.values().map(func(th): return [th.limbs, snappedf(float(th.v), 0.01), snappedf(float(th.y), 0.01)])]
+		var sound0 := _rope_sound(c.limbs[first].grab_other)  # (read before the release empties it: a chain let go here sounded like a rope)
 		for i: int in lose.limbs:
 			c.release(i)
 			c.limbs[i].regrip = 0.5
 		Sound.play_at("grip", Vector3(c.limb_end(first).x, c.limb_end(first).y, 0), -2.0)
-		peak.audio.play(_rope_sound(c.limbs[first].grab_other), at0, -6.0)
+		peak.audio.play(sound0, at0, -6.0)
 		return
 	var at := peak.local_of(c.limb_end(slowest))
 	var sound := _rope_sound(c.limbs[slowest].grab_other)
@@ -2784,7 +2813,7 @@ func _crunch_side(o: Object) -> String:
 	if o == null or not is_instance_valid(o) or not (o is Node):
 		return ""
 	var n := o as Node
-	if n.has_meta("peak_rope") or n.has_meta("peak_swing") or n.has_meta("climber") or n.has_meta("crunch_ignore"):
+	if n.has_meta(&"peak_rope") or n.has_meta(&"peak_swing") or n.has_meta(&"climber") or n.has_meta(&"crunch_ignore"):
 		return ""
 	var m = _mover_of.get(o.get_instance_id())
 	if m != null:
@@ -2883,7 +2912,7 @@ func _tick_stuck(delta: float) -> void:
 	if _stuck_t < STUCK_S:
 		return
 	_stuck_t = 0.0
-	var away := (peak.player_at() - _mover_at(inside)).normalized()
+	var away := (peak.near_p - _mover_at(inside)).normalized()
 	if away.length() < 0.5:
 		away = Vector2.UP
 	c.knock_out()
@@ -3038,6 +3067,15 @@ func _tick_rope_grabs() -> void:
 	var take_seg: RigidBody3D = null
 	var take_d := ROPE_REACH
 	var take_at := Vector2.ZERO
+	var near_ropes: Array = []  # (the code review, 12-17: the ropes near are found once a tick, not once for each limb)
+	for r in ropes:
+		if bool(r.planks) or not bool(peak._area_active.get(r.area, true)):
+			continue
+		if com.distance_to(r.top) > float(r.reach) + 30.0:
+			continue  # (a rope on a mover wanders: a wide net, then the real test)
+		near_ropes.append(r)
+	if near_ropes.is_empty():
+		return
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
 		if bool(l.held) or float(l.regrip) > 0.0:
@@ -3048,11 +3086,7 @@ func _tick_rope_grabs() -> void:
 		var p := Vector2(end.global_position.x, end.global_position.y)
 		var best: RigidBody3D = null
 		var best_d := ROPE_REACH
-		for r in ropes:
-			if bool(r.planks) or not bool(peak._area_active.get(r.area, true)):
-				continue
-			if com.distance_to(r.top) > float(r.reach) + 30.0:
-				continue  # (a rope on a mover wanders: a wide net, then the real test)
+		for r: Dictionary in near_ropes:
 			var half: float = float(r.seg_len) * 0.5
 			var top_seg: RigidBody3D = r.segs[0]
 			if p.distance_to(Vector2(top_seg.global_position.x, top_seg.global_position.y)) > float(r.seg_len) * r.segs.size() * 1.5 + 2.0:
@@ -3105,10 +3139,8 @@ func _is_rope_piece(o: Object) -> bool:
 func _is_mover_body(o: Object) -> bool:
 	if o == null or not is_instance_valid(o):
 		return false
-	for id in movers:
-		if (movers[id].nodes as Array).has(o):
-			return true
-	return false
+	var m = _mover_of.get(o.get_instance_id())
+	return m != null and ((m as Dictionary).nodes as Array).has(o)
 
 
 ## THE TETHER: A ROPE DOES NOT STRETCH (playtest three, note 149, Parker 11-28: "ropes are weirdly
@@ -3129,7 +3161,8 @@ func _is_mover_body(o: Object) -> bool:
 func _tick_rope_tethers(dt: float) -> void:
 	if not rope_tether:
 		return
-	for r in ropes:
+	for ri: int in _bob_ropes:
+		var r: Dictionary = ropes[ri]
 		if bool(r.planks) or r.bob == null or (r.bob as RigidBody3D).freeze:
 			continue
 		var bob: RigidBody3D = r.bob
@@ -3204,7 +3237,11 @@ func _rope_end(r: Dictionary, far: bool) -> Vector2:
 ## If `o` is a hanging rope's piece (or the weight on its end): [the end piece holding it, the rope,
 ## how much rope there is from the rope's top to where it is held]. Else empty.
 func _rope_hold(o: Object, end: RigidBody3D) -> Array:
-	for r in ropes:
+	# (the code review, 12-17: a piece carries its rope's number; every rope of the mountain was searched for each gripping limb, each tick)
+	var ri: int = o.get_meta(&"rope_i", -1)
+	if ri < 0:
+		return []
+	for r: Dictionary in [ropes[ri]]:
 		if bool(r.planks):
 			continue
 		var seg_len: float = r.seg_len
@@ -3326,8 +3363,9 @@ const SWING_TOLL := 0.09  # rad (5 degrees)
 
 
 func _tick_bells(delta: float) -> void:
-	for r in ropes:
-		if str(r.get("bell", "")) == "" or not bool(peak._area_active.get(r.area, true)):
+	for ri: int in _bell_ropes:
+		var r: Dictionary = ropes[ri]
+		if not bool(peak._area_active.get(r.area, true)):
 			continue
 		if not r.has("bell_node") or not is_instance_valid(r.bell_node):
 			_find_bell(r)
@@ -3497,7 +3535,9 @@ func _tick_teeth(m: Dictionary, delta: float) -> void:
 		var up := bool((m.def as Dictionary).get("teeth_all", false)) or sin(float(tt.a) + float(m.angle)) > TOOTH_UP
 		var want := 1.0 if up and not bool(m.get("asleep", false)) else 0.0  # (teeth_all: out all round while awake, note 246)
 		tt.ext = move_toward(float(tt.ext), want, delta * TOOTH_RATE)
-		(tt.mesh as Node3D).position = (tt.base as Vector3) - (tt.dir as Vector3) * (1.0 - float(tt.ext)) * float(tt.h)
+		if float(tt.ext) != float(tt.get("shown", -1.0)):  # (the code review, 12-17: 62 teeth were placed every tick; one moves for a seventh of a second at a time)
+			tt["shown"] = tt.ext
+			(tt.mesh as Node3D).position = (tt.base as Vector3) - (tt.dir as Vector3) * (1.0 - float(tt.ext)) * float(tt.h)
 		var solid := float(tt.ext) > 0.6
 		if solid != bool(tt.solid):
 			tt.solid = solid
@@ -3749,7 +3789,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 									(m.nodes[k] as CollisionObject3D).collision_layer = int(layers[k])
 							m.erase("slam_layers")
 						# Home again once nobody is near (or the wait is long over).
-						var away := peak.player == null or peak.player_at().distance_to((m.home as Vector2) + (m.offset as Vector2)) > 22.0
+						var away := peak.player == null or peak.near_p.distance_to((m.home as Vector2) + (m.offset as Vector2)) > 22.0
 						var reset := float(mo.get("reset", 10.0))
 						if bool(mo.get("timer", false)):
 							# A TIMED DOOR (the summit's machine room, Parker 11-28): it stays open `reset` s from the
@@ -3785,7 +3825,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 				var far_now := bool(m.get("far_now", false))
 				var near_now := bool(m.get("near_now", false))
 				var here := at[0] as Vector2
-				var close := peak.player != null and peak.player_at().distance_to(here) < 40.0
+				var close := peak.player != null and peak.near_p.distance_to(here) < 40.0
 				if (far_now and not bool(m.get("far_was", false))) or (near_now and not bool(m.get("near_was", false))):
 					m["slam_t"] = peak.clock  # (note 243: arriving at either end it slams: crushing for a beat)
 				if near_now and not bool(m.get("near_was", false)) and mo.has("clack_home"):
@@ -4431,7 +4471,7 @@ func _cycle_warn(m: Dictionary, mo: Dictionary, cyc: float, go_at: float, n: int
 		if int(m.get("warned", -1)) != n:
 			m["warned"] = n
 			var at := _mover_at(m)
-			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
+			if peak.player != null and peak.near_p.distance_to(at) < 30.0:
 				peak.audio.play(str(w.get("sound", "steam_hiss")), at, float(w.get("db", -4.0)), float(w.get("pitch", 1.2)))
 	elif bool(m.get("warn_on", false)):
 		vis.position = m.get("vis_at", Vector3.ZERO)
@@ -4461,7 +4501,7 @@ func _socket_tell(m: Dictionary) -> void:
 		return
 	m["told"] = n
 	var at := Peak.v2((m.def as Dictionary).socket)
-	if peak.player == null or peak.player_at().distance_to(at) > 26.0:
+	if peak.player == null or peak.near_p.distance_to(at) > 26.0:
 		return
 	peak.audio.play("dust_trickle", at, -2.0, 1.25)
 	peak.zones.burst(at, "dust")
@@ -4796,7 +4836,7 @@ func _tick_loose(m: Dictionary) -> void:
 				break
 	# Home again, as a cart at the end of its road goes: once its wait is over and nobody
 	# is near it or on it (or the wait is long over and nobody is on it).
-	var away := peak.player == null or peak.player_at().distance_to(here) > 22.0
+	var away := peak.player == null or peak.near_p.distance_to(here) > 22.0
 	var reset := float(mo.get("reset", 10.0))
 	var since := t - float(m.arrived)
 	if (since > reset and away and not held) or (since > reset * 3.0 and not held) or here.y < -70.0:
@@ -4862,6 +4902,14 @@ func _loose_home(m: Dictionary) -> void:
 
 
 ## A cart's own voice: the roll while it runs, a clack at every rail joint (4 m).
+## A cart's rolling loop stopped (the code review, 12-17): nothing ticks it once its area sleeps or the climb is left,
+## so it played on from the frozen cart.
+func _roll_quiet(m: Dictionary) -> void:
+	var roll = m.get("roll")
+	if roll != null and is_instance_valid(roll) and (roll as AudioStreamPlayer3D).playing:
+		(roll as AudioStreamPlayer3D).stop()
+
+
 func _cart_sound(m: Dictionary) -> void:
 	var node: Node3D = m.nodes[0]
 	var roll: AudioStreamPlayer3D = m.get("roll")
@@ -4925,6 +4973,16 @@ func mover_reset(id: String) -> void:
 	m.arrived = -1.0
 	m.board_t = 0.0
 	m["pulled"] = false
+	# (the code review, 12-17: a reset mid roll-home left `homing` on, so the next ride rolled back the moment it arrived;
+	# a reset within the slam's ghost time left the cart with no collision for good, its restore never reached)
+	m["homing"] = false
+	m.erase("fly")
+	if m.has("slam_layers"):
+		var layers: Array = m.slam_layers
+		for k in mini(layers.size(), (m.nodes as Array).size()):
+			if m.nodes[k] is CollisionObject3D:
+				(m.nodes[k] as CollisionObject3D).collision_layer = int(layers[k])
+		m.erase("slam_layers")
 	peak.audio.play("gondola_clunk", _mover_at(m))
 
 
@@ -5161,13 +5219,27 @@ func _mover_ko(m: Dictionary) -> void:
 		tip_speed = 3.0  # (its arms sweep: judged by the hit below)
 	if tip_speed < 2.5:
 		return
+	# (the code review, 12-17: its outlines are worked out once and a far mover is passed over; the altar cross's 13
+	# shapes were rebuilt for three body parts every tick)
+	if not m.has("ko_pts"):
+		var polys: Array = []
+		var far := 0.0
+		for sh in (m.def as Dictionary).shapes:
+			var poly: PackedVector2Array = peak._pts(sh.pts)
+			polys.append(poly)
+			for q: Vector2 in poly:
+				far = maxf(far, q.length())
+		m["ko_pts"] = polys
+		m["ko_r"] = far + 3.0
+	if peak.near_p.distance_to(_mover_at(m)) > float(m.ko_r):
+		return
 	for pname in ["head", "chest", "pelvis"]:
 		var b: RigidBody3D = c.bodies.get(pname)
 		if b == null:
 			continue
 		var p := (peak.local_of(Climber.pos2(b)) - _mover_at(m)).rotated(-float(m.angle))
-		for sh in (m.def as Dictionary).shapes:
-			if Geometry2D.is_point_in_polygon(p, peak._pts(sh.pts)):
+		for poly: PackedVector2Array in m.ko_pts:
+			if Geometry2D.is_point_in_polygon(p, poly):
 				var rel := Vector2(b.linear_velocity.x, b.linear_velocity.y).length()
 				if str(m.type) in ["spin", "swing"] and rel < 1.0 and p.length() * absf(float((m.mo as Dictionary).get("rpm", 6.0))) * TAU / 60.0 < 2.0:
 					continue
@@ -5316,7 +5388,7 @@ func _critter_bug(cr: Dictionary, since: float, delta: float) -> float:
 			paw = -20.0 * sin(into / 0.6 * PI)
 			if not bool(cr.get("snorted", false)):
 				cr["snorted"] = true
-				if peak.player != null and peak.player_at().distance_to(cr.at) < 25.0:
+				if peak.player != null and peak.near_p.distance_to(cr.at) < 25.0:
 					peak.audio.play("bellows_whoosh", cr.at, -8.0, 0.6)
 		elif into >= 0.6:
 			cr["scrape_at"] = ph + randf_range(6.0, 9.0)
@@ -5476,7 +5548,7 @@ func _build_disc(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 	var rot := deg_to_rad(float(def.get("rot", 0.0)))
 	var u := Vector2(cos(rot), sin(rot))
 	var v := Vector2(-sin(rot), cos(rot))
-	var m := {"id": str(def.id), "speed": 0.8, "spin": 0.0, "disc": true}
+	var m := {"id": str(def.id), "speed": 0.8, "spin": 0.0, "disc": true, "home": hub, "offset": Vector2.ZERO, "nodes": []}  # (the last three: what the stuck rule and the rope test read of any mover)
 	var spikes: Array = []
 	for k in (def.get("spikes", []) as Array).size():
 		var sb := AnimatableBody3D.new()
@@ -5753,13 +5825,10 @@ func _tick_holds(delta: float) -> void:
 			var o = l.grab_other
 			var fresh: bool = o != null and _last_grab.get(i) != o
 			_last_grab[i] = o
-			if o == null or not is_instance_valid(o):
-				_grip_on.erase(i)
-				peak.audio.held_stop("hiss%d" % i)
-				continue
-			if not (o as Node).has_meta("peak_hold"):
-				_grip_on.erase(i)
-				peak.audio.held_stop("hiss%d" % i)
+			if o == null or not is_instance_valid(o) or not (o as Node).has_meta("peak_hold"):
+				if _grip_on.has(i):  # (the code review, 12-17: the hiss was "stopped" for every free limb every tick)
+					_grip_on.erase(i)
+					peak.audio.held_stop("hiss%d" % i)
 				continue
 			var h: Dictionary = (o as Node).get_meta("peak_hold")
 			var def: Dictionary = h.def
@@ -5945,8 +6014,8 @@ func _tick_holds(delta: float) -> void:
 				if staple and bool(peak._area_active.get(h.area, true)):
 					_staple_fade(h, elapsed, on)
 				var showy: bool = def.has("look")  # (it drips, and says so)
-				var near_me: bool = showy and peak.player != null and peak.player_at().distance_to(_hold_at(h)) < 16.0
 				if wet != bool(h.wet):
+					var near_me: bool = showy and peak.player != null and peak.near_p.distance_to(_hold_at(h)) < 16.0  # (asked only when it turns)
 					h.wet = wet
 					if wet:
 						body.set_meta("no_weld", true)
@@ -6090,7 +6159,7 @@ func _tick_tell(h: Dictionary, delta: float) -> void:
 	if tell.is_empty() or peak.player == null or not bool(peak._area_active.get(h.area, true)):
 		return
 	var at := _hold_at(h)
-	if peak.player_at().distance_to(at) > TELL_NEAR:
+	if peak.near_p.distance_to(at) > TELL_NEAR:
 		return
 	var t := peak.clock
 	var heat := float(h.get("heat", 0.0))
@@ -6287,7 +6356,7 @@ func _tick_spawners(delta: float) -> void:
 		var drops: Array = _drops(def, t + float(def.get("phase", 0.0)))
 		var n: int = drops[0]
 		var warn := float(def.get("warn", 1.2))
-		var near := c != null and peak.player_at().distance_to(at) < 45.0
+		var near := c != null and peak.near_p.distance_to(at) < 45.0
 		if near and int(sp.warned) != n and float(drops[1]) < warn:
 			sp.warned = n
 			peak.audio.play("dust_trickle" if str(def.kind) in ["rock", "boulder", "trophy"] else "ice_tick", at, 2.0)

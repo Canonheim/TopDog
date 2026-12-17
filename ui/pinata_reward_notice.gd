@@ -153,6 +153,8 @@ func _make_xp_card(entry: Dictionary) -> Control:
 	return panel
 
 func _process(dt: float) -> void:
+	if active.is_empty() and outgoing.is_empty() and _pending_first.is_empty():
+		return  # (the code review, 12-17: nothing showing and nothing waiting; this ran its whole pass every frame of the session)
 	for entry in _pending_first.duplicate():
 		entry.delay-=dt / maxf(Engine.time_scale,0.001)
 		if entry.delay<=0.0:

@@ -255,6 +255,7 @@ var backdrop: PeakBackdrop
 var player: Climber = null
 var active := false
 var finished := false
+var _save_skips := 0
 var built := false
 
 # the tally (saved)
@@ -313,10 +314,17 @@ func world_of(p: Vector2) -> Vector2:
 	return p + Vector2(ORIGIN.x, ORIGIN.y)
 
 
+## Where the player is, worked out once at the top of each tick and each frame (the code review, 12-17): the things and
+## zones ask this many times a tick for "is the player near", and each ask was a walk of the climber's 16 pieces.
+var near_p := Vector2.ZERO
+
+
 func player_at() -> Vector2:
 	if player == null or not is_instance_valid(player):
+		near_p = Vector2.ZERO
 		return Vector2.ZERO
-	return local_of(player.centre_of_mass())
+	near_p = local_of(player.centre_of_mass())
+	return near_p
 
 
 # ================================================================ build
@@ -1389,7 +1397,8 @@ func _standin(model: String, size: Vector3, c: Color) -> Node3D:
 ## A climb begins (or picks up where it was left). Returns where the climber's feet go.
 func begin() -> Vector2:
 	active = true
-	finished = false
+	# (the code review, 12-17: `finished` is kept from the save now. Cleared here, a climb saved with a hand on the summit
+	# bell rang the summit again, card, confetti and tally, on every Continue. reset_run() clears it.)
 	visible = true
 	_falling = false
 	_high_y = -INF
@@ -1407,6 +1416,7 @@ func leave() -> void:
 	save_now()
 	active = false
 	audio.end()
+	zones.leave()
 	player = null
 	things.sleep_all()
 
@@ -1450,8 +1460,15 @@ func tick(delta: float) -> void:
 		_save_t = SAVE_EVERY_S
 		if player.touches_solid() and player.linear_speed() < 1.5 and not player.sinking:
 			_firm_pose = player.pose()
+			# (the code review, 12-17: standing still wrote the save file to disk every 2 s, inside the tick. Now it is
+			# written when the body has moved, and every fifth time anyway for the clock; leaving saves too.)
+			var moved := saved_pose.size() < 2 or _firm_pose.size() != saved_pose.size() \
+					or Vector2(_firm_pose[0] - saved_pose[0], _firm_pose[1] - saved_pose[1]).length() > 0.25
 			saved_pose = _firm_pose
-			_save()
+			_save_skips = 0 if moved else _save_skips + 1
+			if moved or _save_skips >= 5:
+				_save_skips = 0
+				_save()
 	if p.y > best_m:
 		best_m = p.y
 		if int(best_m / 100.0) > _milestone:
@@ -1466,8 +1483,9 @@ var _spinners: Array = []  # [node, rad a second]: the decos' turning parts
 func frame(delta: float, cam: Camera3D) -> void:
 	if not active:
 		return
+	player_at()  # (sets near_p for this frame)
 	if player != null and not _undressed.is_empty():
-		_dress_some(player_at())
+		_dress_some(near_p)
 	for row: Array in _spinners:
 		if is_instance_valid(row[0]):
 			(row[0] as Node3D).rotate_y(float(row[1]) * delta)
@@ -1929,6 +1947,7 @@ func _save() -> void:
 	cf.set_value("peak", "clock", clock)
 	cf.set_value("peak", "time", time_s)
 	cf.set_value("peak", "falls", falls)
+	cf.set_value("peak", "finished", finished)
 	cf.set_value("peak", "best_m", best_m)
 	cf.set_value("peak", "summits", summits)
 	cf.set_value("peak", "best_time", best_time_s)
@@ -1944,6 +1963,7 @@ func _load() -> void:
 	clock = float(cf.get_value("peak", "clock", 0.0))
 	time_s = float(cf.get_value("peak", "time", 0.0))
 	falls = int(cf.get_value("peak", "falls", 0))
+	finished = bool(cf.get_value("peak", "finished", false))
 	best_m = float(cf.get_value("peak", "best_m", 0.0))
 	summits = int(cf.get_value("peak", "summits", 0))
 	best_time_s = float(cf.get_value("peak", "best_time", 0.0))

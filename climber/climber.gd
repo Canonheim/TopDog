@@ -1213,6 +1213,17 @@ func is_attached() -> bool:
 ## THE GROUNDED GROUP on this machine only (what the network pull is sent on, so
 ## two airborne rivals on two machines can't hold each other up either).
 func grounded_locally() -> bool:
+	# (the code review, 12-17: the two common answers first, before any list is built. Asked every tick.)
+	if touches_solid():
+		return true
+	if held_by.is_empty():
+		var holds_one := false
+		for l in limbs:
+			if l.grab_other != null and l.grab_climber != null:
+				holds_one = true
+				break
+		if not holds_one:
+			return false
 	var seen := {self: true}
 	var queue: Array = [self]
 	while not queue.is_empty():
@@ -3006,19 +3017,26 @@ func velocity() -> Vector2:
 
 ## Largest gap between a joint's two anchors (m): the "did it tear" number.
 var last_worst_gap_joint := ""
+var _gap_rows: Array = []  # per joint: [piece a, piece b, the joint in a's rest frame, in b's, its name]
+var _gap_scale := 0.0
 
 
 func worst_joint_gap() -> float:
+	# (the code review, 12-17: each joint's two rest anchors are worked out once. They never change after the build, and
+	# the Peak's torn-body guard asks this every tick.)
+	if _gap_rows.is_empty() or _gap_scale != body_scale:
+		_gap_rows.clear()
+		_gap_scale = body_scale
+		for jn in Layout.JOINTS:
+			var jd: Dictionary = Layout.JOINTS[jn]
+			var at: Vector2 = spawn_at + ((jd.at as Vector2) + Layout.shift(jn)) * body_scale
+			_gap_rows.append([bodies[jd.a], bodies[jd.b], _rest_local(jd.a, at), _rest_local(jd.b, at), jn])
 	var worst := 0.0
-	for jn in Layout.JOINTS:
-		var jd: Dictionary = Layout.JOINTS[jn]
-		var at: Vector2 = spawn_at + ((jd.at as Vector2) + Layout.shift(jn)) * body_scale
-		var la := _rest_local(jd.a, at)
-		var lb := _rest_local(jd.b, at)
-		var gp := (xf2(bodies[jd.a]) * la).distance_to(xf2(bodies[jd.b]) * lb)
+	for row: Array in _gap_rows:
+		var gp := (xf2(row[0]) * (row[2] as Vector2)).distance_to(xf2(row[1]) * (row[3] as Vector2))
 		if gp > worst:
 			worst = gp
-			last_worst_gap_joint = jn
+			last_worst_gap_joint = row[4]
 	return worst
 
 

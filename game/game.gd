@@ -340,9 +340,12 @@ func _rpc_effects_begin(token: String) -> void:
 	if is_instance_valid(effect_load_job) and is_instance_valid(effect_load_job.card):
 		if effect_load_job.card.completing:return
 		await effect_load_job.card.finish_load()
-		if phase!="loading" or token!=effect_load_token:return
+		if token!=effect_load_token:return
+	# (the code review, 12-17: the card is freed before the phase is asked. A guest whose host had already moved on while
+	# the card finished kept the full-screen loading card for the whole match.)
 	if is_instance_valid(effect_load_job):effect_load_job.queue_free()
 	effect_load_job=null
+	if phase!="loading":return
 	phase="between";_between_t=.8
 	phase_changed.emit(phase)
 	if peak == null or peak.get_script() != preload("res://stages/peak/rope_room.gd"):
@@ -2761,6 +2764,9 @@ func sync_waiting_room() -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 	if phase != "lobby":
+		if is_instance_valid(effect_load_job):
+			effect_load_job.queue_free()  # (the code review, 12-17: a failed load's card stayed over the lobby)
+		effect_load_job = null
 		_sync_enabled = false
 		_clear_arena_props()
 		_clear_climbers()

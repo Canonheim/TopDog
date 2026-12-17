@@ -43,14 +43,16 @@ func burst(point: Vector3) -> bool:
 func step(t: float) -> void:
  var started:=Time.get_ticks_usec();elapsed=t
  var camera:=get_viewport().get_camera_3d()
+ var inv:=global_basis.inverse()
+ var down: Vector3=inv*Vector3.DOWN
  for p in particles:
   var k:=clampf(t/p.life,0,1)
   var gravity:=.36 if p.dust else 2.2
-  var pos: Vector3=p.origin+p.velocity*t+global_basis.inverse()*Vector3.DOWN*gravity*t*t*.5
+  var pos: Vector3=p.origin+p.velocity*t+down*gravity*t*t*.5
   var basis:=Basis.from_euler(p.spin*t)
   var size: float=p.size
   if p.dust:
-   if camera!=null:basis=global_basis.inverse()*camera.global_basis
+   if camera!=null:basis=inv*camera.global_basis
    size*=1+t*1.7
    dust.multimesh.set_instance_custom_data(p.index,Color(1,1,1,sin(k*PI)))
   else:size*=1-smoothstep(.7,1.,k)

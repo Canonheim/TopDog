@@ -44,6 +44,7 @@ func _process(dt: float) -> void:
   if not seen.has(pid):states.erase(pid);ids.erase(pid)
  show_progress(progress,remaining)
 func show_progress(seconds: float,remaining: int) -> void:
+ if seconds<=0 and not visible:return
  visible=seconds>0
  shade.material.set_shader_parameter("amount",clampf(seconds/3.0,0,1))
  label.text="Reset in %d..."%remaining if visible else ""

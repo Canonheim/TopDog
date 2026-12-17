@@ -172,7 +172,7 @@ func _process(dt: float) -> void:
   tick(age+dt)
  else:
   age+=dt;aura_clock+=dt
-  if aura_clock>=Lod.interval(self,Lod.LEGENDARY_GROUP,1.0/15.0):
+  if aura_clock>=1.0/15.0 and aura_clock>=Lod.interval(self,Lod.LEGENDARY_GROUP,1.0/15.0):
    aura_clock=0.0
    var start:=Time.get_ticks_usec()
    if is_instance_valid(aura):aura.set_instance_shader_parameter("aura_age",age)

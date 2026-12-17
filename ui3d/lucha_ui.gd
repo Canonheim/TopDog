@@ -2183,12 +2183,16 @@ func _process(delta: float) -> void:
 	_festive_tick(delta, t)
 	for c in _clouds:
 		var n: Node3D = c
+		if not n.is_visible_in_tree():
+			continue  # (the code review, 12-17: the plaza's clouds and flags were moved every frame on the Peak, where they are hidden)
 		# (It jumped from x 80 to -80 in plain view: it wraps only off screen now.)
 		LuchaKit.drift_cloud(n, float(n.get_meta("speed")) * delta, float(n.get_meta("half_w")), -80.0, 80.0)
 	_tick_hud_occlusion(delta)
 	_tick_line_poles()
 	for f in _flags:
 		var n: Node3D = f
+		if not n.is_visible_in_tree():
+			continue
 		# Swing about the string only (the hanger's local x): no sideways rock.
 		n.rotation.x = sin(t * 1.7 + float(n.get_meta("sway")) * 1.3) * 0.25
 	# The join card pulses.

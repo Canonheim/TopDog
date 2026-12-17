@@ -94,6 +94,7 @@ var _peak_label: Label
 var _peak_hud: Node  # ui3d/peak_hud.gd when it has landed
 var _peak_wired := false
 var _peak_over_t := 0.0
+var _peak_look_key: Array = []
 var _peak_warp := ""
 var _peak_model_hidden := true  # (so the first frame shows it and sets the flag)
 var _peak_plaza_hidden := false
@@ -395,7 +396,9 @@ func _process(delta: float) -> void:
 	# THE HOST WENT BACK TO THE LOBBY: SO DOES EVERYONE (Parker 11-12: "They should also be
 	# sent to the loby when the host returns to the loby, so they can go back to flopping
 	# around in the ring"). A guest still on the results once the waiting room has come.
-	if screen == "results" and not local_mode and Net.online and not Net.is_host() and game.phase == "lobby":
+	# (the code review, 12-17: "hud" and "pause" too. A guest still watching its own lock-in effect when the host left
+	# the results never reached the results screen, and sat on the HUD in the lobby with no menu.)
+	if screen in ["results", "hud", "pause"] and not local_mode and Net.online and not Net.is_host() and game.phase == "lobby":
 		leave_results()
 	if _lobby_wait != null:
 		_lobby_wait.visible = screen == "lobby" and _lobby_wait.text != ""
@@ -883,6 +886,11 @@ func _peak_start_over() -> void:
 	paused = false
 	game.end_match()
 	game.peak.reset_run()
+	if _peak_hud != null:
+		# (the code review, 12-17: the fall receipt's number and "longest yet" carried on from the run before)
+		_peak_hud.set("falls_seen", 0)
+		_peak_hud.set("longest_fall", 0.0)
+		(_peak_hud.get("_line_i") as Dictionary).clear()
 	start_peak_wiped()
 
 
@@ -1164,6 +1172,7 @@ func _tick_peak(delta: float) -> void:
 			Players.mouse_aim_off = false
 		if _peak_look_on:
 			_peak_look_on = false
+			_peak_look_key = []
 			_world_sky.sky_top_color = Color("#1E6BFF")
 			_world_sky.sky_horizon_color = Color("#8FD0FF")
 			_world_sky.ground_horizon_color = Color("#8FD0FF")
@@ -1181,13 +1190,18 @@ func _tick_peak(delta: float) -> void:
 	_peak_look_on = true
 	var look: Dictionary = peak.look()
 	var sky: Color = look.sky
-	_world_sky.sky_top_color = sky.darkened(0.25)
-	_world_sky.sky_horizon_color = sky.lightened(0.2)
-	_world_sky.ground_horizon_color = sky.lightened(0.2)
-	# Outside you look DOWN on the far ranges: no darker band under the horizon there.
-	_world_sky.ground_bottom_color = sky.darkened(0.3).lerp(sky.lightened(0.2), 1.0 - float(look.inside))
-	_world_env.ambient_light_color = look.amb
-	_world_env.ambient_light_sky_contribution = lerpf(0.5, 0.0, float(look.inside))
+	# (the code review, 12-17: written only when the look has changed. Every sky colour write has the engine redraw the
+	# sky's light map, and these went out every frame of the climb.)
+	var look_key := [sky, look.amb, look.sun, look.inside]
+	if look_key != _peak_look_key:
+		_peak_look_key = look_key
+		_world_sky.sky_top_color = sky.darkened(0.25)
+		_world_sky.sky_horizon_color = sky.lightened(0.2)
+		_world_sky.ground_horizon_color = sky.lightened(0.2)
+		# Outside you look DOWN on the far ranges: no darker band under the horizon there.
+		_world_sky.ground_bottom_color = sky.darkened(0.3).lerp(sky.lightened(0.2), 1.0 - float(look.inside))
+		_world_env.ambient_light_color = look.amb
+		_world_env.ambient_light_sky_contribution = lerpf(0.5, 0.0, float(look.inside))
 	_world_sun.light_energy = float(look.sun)
 	# INSIDE THE MOUNTAIN THE SUN CASTS NO SHADOW (Parker 11-12, of a pure black band up the
 	# wall behind the temple's east balcony: "another one of those weird black spots").
@@ -1603,6 +1617,7 @@ func preview_base(choice: String) -> void:
 
 func show_screen(id: String) -> void:
 	Players.mute_edges()  # the press that changed the screen isn't read again on the next one
+	Players.play_muted = id in ["pause", "options", "controls", "practice_ai"]
 	if id != "controls":
 		_rebind_wait = {}  # a rebind left waiting would eat the next key in play
 	if game != null and game.chair != null and (id == "results" or screen == "results"):

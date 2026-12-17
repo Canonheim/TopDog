@@ -4260,6 +4260,24 @@ func _w_burst(a: Array) -> void:
 		await shot("%s_%02d" % [a[0], i])
 
 
+## THE BURSTS, COPIED (the code review, 12-17: a burst is a copy of one made before): bursts:CHALLENGE lets off the first
+## eight kinds beside the climber, each twice (the second is the copy), with a picture after each round.
+func _w_bursts(a: Array) -> void:
+	pk.warp(str(a[0]))
+	await secs(2.0)
+	var kinds: Array = pk.zones.BURSTS.keys().slice(0, 8)
+	var p := pk.local_of(me().centre_of_mass())
+	look(p + Vector2(0.0, 1.5), 4.0)
+	await secs(0.5)
+	for round_n in 2:
+		for i in kinds.size():
+			pk.zones.burst(p + Vector2(-5.25 + 1.5 * i, 2.0), str(kinds[i]), 1.0)
+		await secs(0.3)
+		await shot("bursts_%d" % round_n)
+		await secs(1.5)
+	print("WATCH bursts %s: %d kinds, %d kept to copy" % [a[0], kinds.size(), pk.zones._burst_tpl.size()])
+
+
 ## WHAT DRAWS THIS PIXEL: whatis:CHALLENGE:X:Y[:HALF] looks at a point of the course, reads the colour in the middle of the
 ## picture, then hides every drawn thing whose box holds the point, one at a time, and prints the ones that change it.
 func _w_whatis(a: Array) -> void:

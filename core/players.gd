@@ -560,12 +560,19 @@ func _edge_slot(s: int) -> int:
 	return 0 if (s < 0 or s >= slots.size()) and slots.size() == 1 else s
 
 
+## THE MENUS DO NOT PLAY THE CLIMBER (the code review, 12-17): online the tree is not paused under the pause menu, and
+## the menu's own buttons are the climber's (A is accept and the right hand; Enter and Space are accept and Lock In).
+## A press in the pause, Options or Controls menu lifted a hand, and could lock you in for good. Main sets this while
+## one of those screens is up. Offline nothing changes: the tree pause already stops the climber.
+var play_muted := false
+
+
 func limb_held(s: int, limb: int) -> bool:
-	return _action(_dev(s), ACTIONS[limb])
+	return not play_muted and _action(_dev(s), ACTIONS[limb])
 
 
 func fart_held(s: int) -> bool:
-	return _action(_dev(s), "fart")
+	return not play_muted and _action(_dev(s), "fart")
 
 
 ## Hold to zoom the Peak's camera out: the left trigger past its press point (Feel
@@ -611,7 +618,7 @@ func lock_pressed(s: int) -> bool:
 	s = _edge_slot(s)
 	var e: bool = _lock_edge.get(s, false)
 	_lock_edge[s] = false
-	return e
+	return e and not play_muted
 
 
 func pause_pressed(s: int) -> bool:
