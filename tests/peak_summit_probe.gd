@@ -85,7 +85,7 @@ func _door() -> void:
 	var pipes1 := _room_pipes_on()
 	verdict("open: up, lit, room pipes off, void on", not pk.things.mover_home("puerta") and dark1 < 0.3 and pipes1 == [false, false, true],
 			"after %.2f s, dark %.2f pipes %s" % [n / hz, dark1, str(pipes1)])
-	m.arrived = pk.clock - float((m.mo as Dictionary).get("reset", 40.0)) - 0.5  # (as if the light's time were up)
+	pk.clock = float(m.arrived) + float((m.mo as Dictionary).get("reset", 40.0)) + 0.5  # (as if the light's time were up)
 	await step(5)
 	var dark2 := pk.zones.dark_at(ROOM_MID)
 	var pipes2 := _room_pipes_on()

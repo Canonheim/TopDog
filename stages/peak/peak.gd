@@ -279,6 +279,11 @@ var _riding := false  # (this drop has passed through a ride: it is not a fall w
 var _still_t := 0.0
 var _lamp: OmniLight3D
 var _lamp_at := Vector2.INF  # where the lamp is: it follows the climber smoothly (see frame)
+var _lights_near: Array = []  # the rows of _lights within reach of where the climber was (_lights_from) when last looked
+var _lights_from := Vector2.INF
+var _lights_n := -1
+const LIGHT_REACH := 34.0  # m: a lantern this near the climber burns
+const LIGHT_STEP := 4.0  # m: how far the climber goes before the lanterns near are looked for again
 var _lights: Array = []  # [OmniLight3D, base energy, flicker, area id, its own phase, how far it has faded in (0..1)]
 var _milestone := 0
 var dev_warp := false
@@ -986,7 +991,7 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 		row.scale = Vector3(ls, ls, ls)
 		row.name = model
 		if d.has("follow"):
-			things.followers.append([row, d.follow, row.position, row.rotation.z, row.scale.y])  # (12-16: a line of units never moved)
+			things.followers.append([row, d.follow, row.position, row.rotation.z, row.scale.y, str(a.id)])  # (12-16: a line of units never moved)
 		return row
 	if n == null:
 		var size := Vector3(0.6, 0.6, 0.3)
@@ -1034,7 +1039,7 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 			n.scale.y = float(d.size[1]) / tall
 	if d.has("follow"):
 		# it moves with its mover; its own place, turn and length are its rest
-		things.followers.append([n, d.follow, n.position, n.rotation.z, n.scale.y])
+		things.followers.append([n, d.follow, n.position, n.rotation.z, n.scale.y, str(a.id)])
 	if PeakZones.STREAMER_POLES.has(model) and not n.has_meta("standin"):
 		# ONE MOVING FLAG A POLE (note 302): the model's own frozen streamer is never drawn; the zones fly the moving one
 		var own := n.find_child("streamer", true, false) as Node3D
@@ -1480,9 +1485,16 @@ func frame(delta: float, cam: Camera3D) -> void:
 	# and shrinking. Now it fades over half a second and swings 5%. (The lively flicker is
 	# the flame's own, which is where the eye looks for it.)
 	var p := player_at()
-	for row in _lights:
+	# (12-16: only the lanterns near are walked each frame, looked for again every few metres: the mountain has over 500)
+	if _lights_n != _lights.size() or not _lights_from.is_finite() or _lights_from.distance_to(p) > LIGHT_STEP:
+		_lights_n = _lights.size()
+		_lights_from = p
+		_lights_near = _lights.filter(func(r: Array) -> bool:
+			var at: Vector3 = (r[0] as Node3D).position
+			return float(r[5]) > 0.0 or Vector2(at.x, at.y).distance_to(p) < LIGHT_REACH + LIGHT_STEP)
+	for row: Array in _lights_near:
 		var o: OmniLight3D = row[0]
-		var near := Vector2(o.position.x, o.position.y).distance_to(p) < 34.0
+		var near := Vector2(o.position.x, o.position.y).distance_to(p) < LIGHT_REACH
 		row[5] = move_toward(float(row[5]), 1.0 if near else 0.0, delta / LIGHT_FADE_S)
 		o.visible = float(row[5]) > 0.001
 		if o.visible:
@@ -1491,7 +1503,9 @@ func frame(delta: float, cam: Camera3D) -> void:
 				swing = 1.0 - LIGHT_FLICKER + LIGHT_FLICKER * sin(clock * 9.0 + float(row[4])) * sin(clock * 5.3 + float(row[4]) * 2.0)
 			if row.size() > 6 and not (row[6] as Dictionary).is_empty():
 				swing *= light_pulse(row[6], clock)
-			o.light_energy = float(row[1]) * swing * float(row[5])
+			var e := float(row[1]) * swing * float(row[5])
+			if not is_equal_approx(o.light_energy, e):
+				o.light_energy = e
 	if player != null:
 		# THE CLIMBER'S OWN LAMP IS STEADY (Parker 11-12, the crystal cave: "the floor in here
 		# spazes out"; and it was the light under the mill race too). It rode 0.6 m over the

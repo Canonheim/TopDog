@@ -686,7 +686,7 @@ func _e11() -> void:
 		var box := ((sh.node as MeshInstance3D).mesh as ArrayMesh).get_aabb()
 		var g := float((sh.mat as ShaderMaterial).get_shader_parameter("fall_g"))
 		print("PROBE e11  the ribbon spans x %.2f..%.2f, y %.2f..%.2f, %.2f m long, fall_g %.1f" % [box.position.x, box.end.x, box.position.y, box.end.y, float(sh.len), g])
-		ok = box.position.x < 0.0 and box.end.x > 6.0 and box.position.y > -81.0 and box.end.y < -79.7 and g == 0.0 and absf(float(sh.len) - 6.05) < 0.1
+		ok = box.position.x < 0.0 and box.end.x > 6.0 and box.position.y > -81.0 and box.end.y < -79.7 and g == 0.0 and absf(float(sh.len) - 6.05) < 0.4  # (12-16: a stream runs a little past both its ends)
 		pk.zones.fall_sheets.pop_back()
 	root.free()
 	verdict("e11", ok)

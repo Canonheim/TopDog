@@ -15,6 +15,7 @@ var out := "user://peak_watch"
 var prefix := ""
 var _free_cam := false
 var _cam_at := Vector2.ZERO
+const ClimberDrivers := preload("res://climber/drivers.gd")
 var _cam_half := 5.0
 
 
@@ -4320,3 +4321,254 @@ func _w_chute(a: Array) -> void:
 			n += 1
 			left += step
 		left -= d
+
+
+## WHAT A SPOT COSTS: cost:CHALLENGE... each with the st area's parts taken away in turn (its lights, its drawn things, its
+## particles, all the lights near), the plain frame measured again between, vsync off: the frame, the GPU's and the render thread's ms.
+func _w_cost(a: Array) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var all: Array = pk._lights
+	for id: String in a:
+		pk.warp(id)
+		_free_cam = false
+		await secs(4.0)
+		var root: Node3D = pk._roots["st"]
+		var lit := {}
+		for row: Array in all:
+			if (row[0] as Node3D).visible:
+				lit[str(row[3])] = int(lit.get(str(row[3]), 0)) + 1
+		print("COST %s lights lit %s of %d" % [id, lit, all.size()])
+		var fx: Array = root.find_children("*", "GPUParticles3D", true, false) + root.find_children("*", "CPUParticles3D", true, false)
+		for round_n in 2:
+			await _cost_line(id, "plain", vp)
+			pk._lights = all.filter(func(r: Array) -> bool: return str(r[3]) != "st")
+			for r: Array in all:
+				if str(r[3]) == "st":
+					(r[0] as Node3D).visible = false
+			await _cost_line(id, "no st lights", vp)
+			pk._lights = []
+			for r: Array in all:
+				(r[0] as Node3D).visible = false
+			await _cost_line(id, "no lights", vp)
+			pk._lights = all
+			await _cost_line(id, "plain", vp)
+			for f: Node3D in fx:
+				f.visible = false
+			await _cost_line(id, "no st particles (%d)" % fx.size(), vp)
+			for f: Node3D in fx:
+				f.visible = true
+			root.visible = false
+			await _cost_line(id, "no st at all", vp)
+			root.visible = true
+			RenderingServer.render_loop_enabled = false
+			await _cost_line(id, "nothing drawn", vp)
+			RenderingServer.render_loop_enabled = true
+			main.set_process(false)
+			await _cost_line(id, "main's process off", vp)
+			main.set_process(true)
+			main.set_physics_process(false)
+			main.game.set_physics_process(false)
+			await _cost_line(id, "main+game physics off", vp)
+			main.set_physics_process(true)
+			main.game.set_physics_process(true)
+			var parts: Array = get_tree().root.find_children("*", "CPUParticles3D", true, false).filter(func(q: Node) -> bool: return q.emitting)
+			for f: Node in parts:
+				f.process_mode = Node.PROCESS_MODE_DISABLED
+			await _cost_line(id, "CPU particles off (%d)" % parts.size(), vp)
+			for f: Node in parts:
+				f.process_mode = Node.PROCESS_MODE_INHERIT
+			var ui: Array = get_tree().root.find_children("*", "SubViewport", true, false)
+			var modes: Array = ui.map(func(v: SubViewport) -> int: return v.render_target_update_mode)
+			for v: SubViewport in ui:
+				v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			await _cost_line(id, "subviewports off (%d)" % ui.size(), vp)
+			for i in ui.size():
+				ui[i].render_target_update_mode = modes[i]
+	RenderingServer.viewport_set_measure_render_time(vp, false)
+
+
+func _cost_line(id: String, what: String, vp: RID) -> void:
+	await secs(0.8)
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	var gpu := 0.0
+	var cpu := 0.0
+	while Time.get_ticks_usec() - t0 < 1500000:
+		await get_tree().process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp)
+		n += 1
+	print("COST %s %-24s frame %.2f ms  gpu %.2f  render cpu %.2f  script %.2f  tris %d" % [id, what, (Time.get_ticks_usec() - t0) / 1000.0 / n, gpu / n, cpu / n,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))])
+
+
+## WHERE THE SCRIPTS' TIME GOES: scripts:CHALLENGE... times each part of the Peak's own frame and tick by calling it again
+## with no time passing, and the game's own processes, then the physics step's whole ms.
+func _w_scripts(a: Array) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for id: String in a:
+		pk.warp(id)
+		_free_cam = false
+		await secs(4.0)
+		var cam := get_viewport().get_camera_3d()
+		var rows: Array = []
+		var z: Object = pk.zones
+		var t: Object = pk.things
+		var list: Array = [
+			["pk.frame", pk.frame.bind(0.0, cam)], ["  weights", pk._tick_weights.bind(0.0, false)],
+			["  audio.frame", pk.audio.frame.bind(0.0, pk.weights, pk._fall_speed(), pk._drop_under())],
+			["  things.frame", t.frame.bind(0.0)], ["  zones.frame", z.frame.bind(0.0, cam)],
+			["pk.tick", pk.tick.bind(0.0)], ["  things.tick", t.tick.bind(0.0)], ["  zones.tick", z.tick.bind(0.0)],
+			["main._process", main._process.bind(0.0)], ["main._tick_camera", main._tick_camera.bind(0.0)], ["main._tick_peak", main._tick_peak.bind(0.0)],
+			["main._tick_hud", main._tick_hud.bind(0.0)], ["main._tick_camera_controls", main._tick_camera_controls],
+			["main._physics_process", main._physics_process.bind(0.0)], ["game._process", main.game._process.bind(0.0)],
+			["climber._process", me()._process.bind(0.0)]]
+		if pk.backdrop != null:
+			list.append(["  backdrop.tick", pk.backdrop.tick.bind(0.0, cam)])
+		for o: Object in [z, t]:
+			for m: Dictionary in o.get_script().get_script_method_list():
+				var nm := str(m.name)
+				if not (nm.begins_with("_frame_") or nm.begins_with("_tick_") or nm.begins_with("_fly_")):
+					continue
+				var args: Array = m.args
+				if args.size() - (m.default_args as Array).size() > 1:
+					continue
+				if args.is_empty():
+					list.append(["    %s" % nm, Callable(o, nm)])
+				elif int((args[0] as Dictionary).type) == TYPE_FLOAT:
+					list.append(["    %s" % nm, Callable(o, nm).bind(0.0)])
+		for l: Array in list:
+			var t0 := Time.get_ticks_usec()
+			for i in 40:
+				(l[1] as Callable).call()
+			rows.append([(Time.get_ticks_usec() - t0) / 40.0, l[0]])
+			await get_tree().process_frame
+		var kinds := {}
+		for mid in t.movers:
+			var mv: Dictionary = t.movers[mid]
+			if mv.active:
+				var t0 := Time.get_ticks_usec()
+				for i in 20:
+					t._tick_mover(mv, 0.0)
+				var us := (Time.get_ticks_usec() - t0) / 20.0
+				var key := "%s %s" % [mv.get("area", ""), mv.type]
+				kinds[key] = [float(kinds.get(key, [0.0, 0])[0]) + us, int(kinds.get(key, [0.0, 0])[1]) + 1]
+				if us > 30.0:
+					print("COST %s mover %s %.0f us, %d nodes" % [id, mid, us, (mv.nodes as Array).size()])
+		print("COST %s movers %s" % [id, kinds])
+		for r: Array in rows:
+			if float(r[0]) >= 15.0:
+				print("COST %s %7.0f us  %s" % [id, r[0], r[1]])
+		print("COST %s physics process %.2f ms  process %.2f ms  nodes %d objects %d active bodies %d pairs %d" % [id, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+			int(Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)), int(Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS))])
+		for n: Node in get_tree().root.find_children("*", "", true, false):
+			if n.is_processing() and n.get_script() != null and n.has_method("_process") and not n in [main, self]:
+				var t0 := Time.get_ticks_usec()
+				for i in 10:
+					n.call("_process", 0.0)
+				var us := (Time.get_ticks_usec() - t0) / 10.0
+				if us > 15.0:
+					print("COST %s %7.0f us  node %s" % [id, us, str(n.get_script().resource_path)])
+
+
+## WHICH PART OF THE FRAME MAKES THE DRAWING DEAR: parts:CHALLENGE... the game's own process is stopped and one part of it
+## at a time is run by hand every frame, so what a part costs the renderer after it shows too.
+func _w_parts(a: Array) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for id: String in a:
+		pk.warp(id)
+		_free_cam = false
+		await secs(4.0)
+		var cam := get_viewport().get_camera_3d()
+		var z: Object = pk.zones
+		var t: Object = pk.things
+		var keep: Array = pk._lights
+		var sets: Array = [["nothing", []], ["all of main", [main._process]], ["camera", [main._tick_camera]], ["hud", [main._tick_hud]],
+			["pk.frame", [pk.frame.bind(cam)]], ["audio", [func(d: float) -> void: pk.audio.frame(d, pk.weights, pk._fall_speed(), pk._drop_under())]],
+			["things.frame", [t.frame]], ["zones.frame", [z.frame.bind(cam)]], ["backdrop", [pk.backdrop.tick.bind(cam)]],
+			["weights", [func(d: float) -> void: pk._tick_weights(d, false)]], ["main._tick_peak", [main._tick_peak]], ["nothing", []]]
+		var by := {}
+		for f: Array in t.followers:
+			if f.size() < 6 or bool(pk._area_active.get(f[5], true)):
+				var key := "%s %s" % [f[5] if f.size() > 5 else "", f[1].how]
+				if not by.has(key):
+					by[key] = []
+				by[key].append(f)
+		for key in by:
+			var some: Array = by[key]
+			sets.append(["%s x%d" % [key, some.size()], [func(d: float) -> void:
+				var all: Array = t.followers
+				t.followers = some
+				t._frame_followers(d)
+				t.followers = all]])
+		main.set_process(false)
+		for s: Array in sets:
+			await secs(0.3)
+			var t0 := Time.get_ticks_usec()
+			var n := 0
+			var mine := 0
+			while Time.get_ticks_usec() - t0 < 1500000:
+				await get_tree().process_frame
+				var t1 := Time.get_ticks_usec()
+				for c: Callable in s[1]:
+					c.call(get_process_delta_time())
+				mine += Time.get_ticks_usec() - t1
+				n += 1
+			print("COST %s only %-22s frame %.2f ms, of it its own script %.2f ms" % [id, s[0], (Time.get_ticks_usec() - t0) / 1000.0 / n, mine / 1000.0 / n])
+		main.set_process(true)
+
+
+## OUT OF THE FROGS' POOL BY HAND (12-16): climbout:STARTX:EDGEX:WAY (way -1 west, 1 east). In the water, one arm after the
+## other reaches for the bank and takes it, a step further each time, the legs let go: is the climber out, and how long did it take?
+func _w_climbout(a: Array) -> void:
+	var edge := float(a[1])
+	var way := float(a[2])
+	pk.warp("11.11")
+	await secs(1.5)
+	var d := ClimberDrivers.ScriptDriver.new()
+	var was: Object = me().driver
+	me().driver = d
+	stand(Vector2(float(a[0]), 1006.6))
+	look(Vector2(edge, 1009.5), 4.5)
+	await secs(2.0)
+	print("WATCH climbout in the water at %s" % where())
+	await shot("climbout_%s_0" % a[2])
+	var t0 := Time.get_ticks_msec()
+	var out_at := -1.0
+	var lead := 0 if way < 0.0 else 1
+	# the pinwheel swim to the bank first: the arm goes round, over the water toward the bank
+	var hz := Engine.physics_ticks_per_second
+	for i in 12 * hz:
+		d.set_limb(lead, true, Vector2.from_angle(PI * 0.5 - way * TAU * 1.6 * float(i) / hz))
+		await ticks(1)
+		if absf(pk.local_of(me().centre_of_mass()).x - edge) < 0.95:
+			break
+	d.clear()
+	print("WATCH climbout by the bank at %s after %.1f s" % [where(), (Time.get_ticks_msec() - t0) / 1000.0])
+	for k in 24:
+		var arm := lead if k % 2 == 0 else 1 - lead
+		var c := me()
+		var com := pk.local_of(c.centre_of_mass())
+		var to := Vector2((minf(com.x - 0.7, edge - 0.35) if way < 0.0 else maxf(com.x + 0.7, edge + 0.35)), 1008.42)
+		# up and over first, then down on the bank
+		d.point_limb(arm, true, pk.world_of(Vector2(to.x, 1009.4)))
+		await secs(0.5)
+		d.point_limb(arm, true, pk.world_of(to))
+		await secs(0.5)
+		d.clear()
+		await secs(0.25)
+		com = pk.local_of(c.centre_of_mass())
+		if k % 4 == 3:
+			await shot("climbout_%s_%d" % [a[2], k])
+		if (com.x - edge) * way > 0.2 and com.y > 1008.55:
+			out_at = (Time.get_ticks_msec() - t0) / 1000.0
+			break
+	print("WATCH climbout way %s: %s, at %s, limbs %s" % [a[2], "OUT after %.1f s" % out_at if out_at > 0.0 else "NOT OUT", where(), holds()])
+	await shot("climbout_%s_end" % a[2])
+	me().driver = was

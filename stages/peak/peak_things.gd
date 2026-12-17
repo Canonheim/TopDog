@@ -717,6 +717,7 @@ func _build_rope(a: Dictionary, def: Dictionary, root: Node3D) -> void:
 		joints.append(j)
 		prev = rb
 		prev_local = Vector3(0, -seg_len * 0.5, 0)
+		rb.set_meta("rope_seg", true)
 		segs.append(rb)
 	var bob: RigidBody3D = null
 	if both:
@@ -1139,13 +1140,18 @@ func _frame_followers(delta := 1.0 / 60.0) -> void:
 	# A FOLLOWER SEEN ONLY IN ITS WINDOW (E8, 12-09: a7.2 "a vulture's shadow across the slab", a8.1 "a car's long shadow
 	# sliding over the low roof"): `show` [x0, y0, x1, y1]: drawn only while its place, as it now is, is inside.
 	for f in followers:
+		if f.size() > 5 and not bool(peak._area_active.get(f[5], true)):
+			continue
 		if (f[1] as Dictionary).has("show") and is_instance_valid(f[0]):
 			var n: Node3D = f[0]
 			n.visible = Peak.rect_has(f[1].show, Vector2(n.position.x, n.position.y))
 
 
 func _frame_follows(delta: float) -> void:
+	var awake := peak._area_active
 	for f in followers:
+		if f.size() > 5 and not bool(awake.get(f[5], true)):
+			continue  # (12-16: its area is asleep and not drawn. Moving every area's flags and gears cost 2 ms a frame)
 		var n: Node3D = f[0]
 		if not is_instance_valid(n):
 			continue
@@ -3048,6 +3054,9 @@ func _tick_rope_grabs() -> void:
 			if com.distance_to(r.top) > float(r.reach) + 30.0:
 				continue  # (a rope on a mover wanders: a wide net, then the real test)
 			var half: float = float(r.seg_len) * 0.5
+			var top_seg: RigidBody3D = r.segs[0]
+			if p.distance_to(Vector2(top_seg.global_position.x, top_seg.global_position.y)) > float(r.seg_len) * r.segs.size() * 1.5 + 2.0:
+				continue  # (12-16: no piece of it can be near: a rope is no longer than its pieces, and half as much again for its give)
 			for seg: RigidBody3D in r.segs:
 				var sp := Vector2(seg.global_position.x, seg.global_position.y)
 				if absf(sp.x - p.x) > half + 0.3 or absf(sp.y - p.y) > half + 0.3:
@@ -3084,6 +3093,8 @@ func _rope_sound(o) -> String:
 func _is_rope_piece(o: Object) -> bool:
 	if o == null or not is_instance_valid(o):
 		return false
+	if not o.has_meta("rope_seg"):
+		return false  # (12-16: told by its mark, not by looking through every rope of the mountain)
 	for r in ropes:
 		if not bool(r.planks) and (r.segs as Array).has(o):
 			return true
@@ -3932,8 +3943,10 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 	m.prev = pos
 	m["spin"] = 0.0 if jumped else absf(angle_difference(float(m.get("prev_ang", m.angle)), float(m.angle))) / maxf(delta, 0.0001)
 	m["prev_ang"] = m.angle
+	var put := Transform3D(Basis(Vector3.BACK, float(m.angle)), Vector3(pos.x, pos.y, float(m.get("zoff", 0.0))))
 	for node: AnimatableBody3D in m.nodes:
-		node.transform = Transform3D(Basis(Vector3.BACK, float(m.angle)), Vector3(pos.x, pos.y, float(m.get("zoff", 0.0))))
+		if node.transform != put:  # (12-16: one standing still is left alone: putting it again cost the physics and the drawing)
+			node.transform = put
 	if m.has("beads"):
 		_wheel_drips(m)
 	if m.has("teeth"):
@@ -5833,7 +5846,10 @@ func _tick_holds(delta: float) -> void:
 							b.linear_velocity = Vector3(v.x, v.y, 0)
 						peak.audio.play("kick_thwack", at, 2.0)
 						Sound.play_at("donkey", Vector3(c.limb_end(i).x, c.limb_end(i).y, 0), -2.0)
+	var awake := peak._area_active
 	for h in holds:
+		if float(h.back_at) < 0.0 and float(h.break_at) < 0.0 and h.type != "dynamite" and (h.type == "crumble" or not bool(awake.get(h.area, true))):
+			continue  # (12-16: nothing is happening to it, or its area is asleep; a wet one is put right the tick its area wakes)
 		var body: CollisionObject3D = h.body
 		match str(h.type):
 			"crumble":

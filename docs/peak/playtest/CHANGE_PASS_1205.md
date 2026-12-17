@@ -80,7 +80,17 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/gruta/RESUME.md`.
 - **PARKER'S ANSWERS, 12-16 (midday):** push and build: "not yet". E17, frost puff on cold holds: NO. The plaza's look-down camera: leave it. a8's hazy
   far line: YES, it suits. The new sounds: he'll listen later today.
-- **RUNNING, 12-16: THE FROGS' OASIS AND THE CHUTES** (`CHUTES_1216.md`): five threads, drafts first, then one wiring and one round of tests.
+- **THE FROGS' OASIS AND THE CHUTES ARE IN THE GAME, 12-16** (`CHUTES_1216.md`; pictures `docs/peak/quality/st/IN_GAME_1216.jpg`). Not pushed, not built.
+  - **The wiring:** f09e5944 (the oasis, the falls, the slide, the well, La Garganta, the outer slope; the far-left cliff is an invisible wall),
+    Dan's 0.3.172 merged b0ac9f62, the fixes after the tests f30c027a. The painted falls stay still (Parker: "they're fine for now").
+  - **The tests:** lint, the Peak, grip, wrestling and net batteries fails=0; a limp body rides every chute clear to the bottom; rain
+    `--everywhere` no new stuck spot; no blinks. Out of the frogs' pool by hand: swum to the bank and out in 3 s, west and east (`peak_watch climbout:`).
+  - **THE FRAME TIMES (the game had grown slower):** the processor, not the graphics card (1.2 ms). Dan's update added nothing; the chutes' art
+    about 1 ms (212 lamps); the PC was busier than the night before. What was dear: every area's flags, gears and tails were moved each
+    frame though asleep and not drawn (and each move costs the drawing again), all 511 lamps walked each frame, every rope and hold searched each
+    tick, still movers put in place again. Fixed in `peak.gd` and `peak_things.gd`: 4.10 from 9.5 to 6.3 ms, the typical spot from 8.7 to 6.2.
+    **The rule:** anything done each frame first asks whether its area is awake (`peak._area_active`).
+    To measure: `peak_watch --watch=cost:CH` (what each part costs), `parts:CH` (which part makes the drawing dear), `scripts:CH` (microseconds a function).
 - **THE OVERNIGHT RUN IS DONE, 12-16 (every area 8.5 or more, notes 292-302 in, one wiring, one round of tests).** Not pushed, not built.
   - **The wiring:** 461652a8, all thirteen layouts (each the same file as the reviewed draft) and 288 models. **The fixes:** 790e1b68.
   - **The tests:** lint 429/0; `--peak --peakrules --peakrope --peakride` fails=0 (twice: after the wiring and after the fixes); sweeps `near` no
