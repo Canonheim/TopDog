@@ -693,7 +693,7 @@ def dress(A):
     # The house on the fang's top (12-03, a8 art pass 848d66d0): the station you walk through and the balcony over the void,
     # the frog on its railing cheering with both hands up; its crest and a cold lantern on the station's back wall.
     A.deco("tele_fang_house", -159.5, 725.4, z=0.0, size=(9.49, 9.92, 3.29), tone=WOOD, skin=True)
-    A.deco("frog_cheer_tele", -155.48, 726.4, z=-1.335, size=(1.19, 1.16, 0.49), tone=ACCENT)
+    A.deco("frog_warn_tele", -155.48, 726.4, z=-1.335, size=(1.16, 0.92, 0.50), tone=ACCENT)  # (12-18, Parker: "he's supposed to be warning you about the fall")
     crest(-161.45, 728.05, -1.27, 0.9)
     cold_lantern_on_wall(-159.70, 728.25, -1.30)
     A.deco("toolbox_open", -165.0, 725.4, z=-1.5, size=(0.8, 0.52, 0.45), tone=ACCENT)

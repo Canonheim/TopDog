@@ -263,6 +263,9 @@ A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor", ghost=True)  #
 # Its floor carries the plate's height east over the void, on braces bolted to the fang's east face; the railing stands
 # behind the play space, so the long fall east (all the way down the front of the mountain) stays open.
 A.ledge(-164.0, -155.0, 725.4, "plank", t=0.3, skin="tele_fang_house")
+# (12-18, Parker drew a rail across the balcony's far end: it crosses the play space, so it is solid and held. The long fall
+# is over it now.)
+A.box(-155.1, 725.905, 0.13, 1.01, "plank", skin="tele_fang_house")
 _route = [list(on_face(706.6))] + [list(p) for p in FANG_HOLDS] + [[-166.6, 725.2]]
 A.challenge("8.6", "El Colmillo", (-174.3, 702.9), 4, "X",
             moves=[["reach", _route[i], _route[i + 1]] for i in range(len(_route) - 1)])
@@ -560,10 +563,11 @@ _W4, _E4 = (EX_W[0], EX_W[1] + EX_GAP * 3), (EX_E[0], EX_E[1] + EX_GAP * 3)
 for _on, _home in (("in_end", _W4), ("out_end", _E4)):
     A.emit("ex4", _on, (round(-269.0 - _home[0], 3), round(789.6 - _home[1], 3)), burst="frost", scale=0.8, dir=(0.0, -1.0), z=-1.9)
 A.light(-275.0, 786.4, color="#FFB070", rng=4.2, energy=0.3, z=0.4, negative=True)  # (low over the planks, short of the house 4 m back: r1 smeared it teal)
-# 8.0 (the fang house's frog, re-landed in parts): its head turns to the zip trolley as it waits and as it goes (the
-# one car that passes it), its lids blink every 4 s (modelled shut: only this rig hides them).
-A.follow("frog_cheer_tele", (-155.48, 726.4), None, "rig",
-         parts=[{"node": "frog_head", "do": "turn", "movers": ["zip"], "amp": 28, "within": 30.0},
+# 8.0 (the fang house's frog, 12-18): he warns you off the fall: he turns to you as you come, his raised arms shake, his
+# lids blink every 4 s (modelled shut: only this rig hides them).
+A.follow("frog_warn_tele", (-155.48, 726.4), None, "rig",
+         parts=[{"node": "frog_head", "do": "turn", "amp": 34, "within": 16.0, "rate": 4.0},
+                {"node": "frog_arms", "do": "twitch", "axis": "z", "per": 0.42, "amp": 11},
                 {"node": "frog_lids", "do": "blink", "per": 4}])
 # (8.1's car shadow over the low roof is FLAGGED, the Director's call 12-09: `tele_car_shadow` did not pass, only a
 # Decal would, and line 1's cars never pass over the low roof anyway.)

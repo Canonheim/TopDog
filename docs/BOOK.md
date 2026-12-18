@@ -1534,3 +1534,9 @@ Parker, on the seven findings left for Dan: "Fix it all but the f4 thing we can 
 
 ## Shared 0.3.175 (2026-12-17)
 The loading screen, the far mountain, Del Mar and the country behind the plaza, and the code review's leftovers (the sections above). Nothing new from Dan to merge. Both machines need this version to play together: the waiting room, the lock-in check and the strain stream changed. Source only; no executable built.
+
+## The fang house: the frog warns you, and a rail at the balcony's end (2026-12-18)
+Parker: "redo the frog to look more concerned, make his arms a little shorter. And add the railing here at the far right"; "he's supposed to be warning you about the fall".
+- **The frog** is his own model, `frog_warn_tele` (the cheering frogs elsewhere keep `frog_cheer_tele`): worried brows, small pupils, an open frown, a drop of sweat, shorter arms with the palms out. He turns to the climber within 16 m, his arms shake, he blinks (a8's rig follower).
+- **The rail** across the balcony's east end is part of `tele_fang_house`, solid and held (a8.py, x -155.1, 1.0 m high), since it crosses the play space. The long fall is over it now: 724 m, about 47 s, down to the foot of the mountain.
+- **Checked:** lint 440/0; `--peak --peakrules --peakdetails --peakride` fails=0; a climber thrown east at 8 m/s is stopped.
