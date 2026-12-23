@@ -1540,3 +1540,35 @@ Parker: "redo the frog to look more concerned, make his arms a little shorter. A
 - **The frog** is his own model, `frog_warn_tele` (the cheering frogs elsewhere keep `frog_cheer_tele`): worried brows, small pupils, an open frown, a drop of sweat, shorter arms with the palms out. He turns to the climber within 16 m, his arms shake, he blinks (a8's rig follower).
 - **The rail** across the balcony's east end is part of `tele_fang_house`, solid and held (a8.py, x -155.1, 1.0 m high), since it crosses the play space. The long fall is over it now: 724 m, about 47 s, down to the foot of the mountain.
 - **Checked:** lint 440/0; `--peak --peakrules --peakdetails --peakride` fails=0; a climber thrown east at 8 m/s is stopped.
+
+## The full sweep (Parker, 2026-12-23)
+
+Parker: "do a full sweep of literally every visible part of every mode in the game ... Everything needs to be at least 8.5
+out of 10. There are still some weird things in the solo mode, and make sure anything animated has good animations ...
+Also here is 7 of the dog heads to get in game."
+
+- **Pulled first:** nothing new from Dan.
+- **The dog heads:** `tools/land_head.py <in> <out>` lands an artist's head (one `Head` node and mesh on the house atlas,
+  vertex colours and the embedded atlas copy dropped). All seven match the house atlas exactly. They are
+  `models/dog_head_1..7.glb`, after the placeholders in `Wardrobe.HEAD_NAMES` so saved numbers keep: DRAGON PUG,
+  GREYHOUND, DACHSHUND, BULLDOG, GOLDEN, XOLO, BORZOI. The spider bake is regenerated.
+- **How it was swept:** every menu screen (`_tmp_ui_pass_shot`); Tower, Classic and Del Mar in play; the podium; Del Mar
+  and the plaza from tower heights (`delmar_look --mode=scramble` for the plaza); the Peak's tour (238 frames), graded by
+  four reviewer agents and every flag checked by eye; moving things filmed with peak_watch's new `film:` scene.
+- **Fixed:**
+  - The plaza's `lamp_post`, `bench` and `bush` had never been modelled: the game drew a post with a box, three boards and
+    green balls. All three are now kit models (Sculta), on the plaza and Del Mar.
+  - The wardrobe stand is a circus drum (`customization_platform`, Sculta) in place of a plain red box.
+  - 9.10's falling snow slab was a plain white box (`glaciar_snow_slab`): now a torn block of snowpack. Its mouth in the
+    ice (`glaciar_slab_mouth`) is re-made and placed (a9_dress).
+  - Wide waterfalls (the well's 6 m fall) read as one flat card of hairline streaks: broader streaks, light and dark
+    ribbons, deeper torn sides (`peak_water_fall.gdshader`; falls under 1 m wide unchanged).
+  - The limb letters showed through the Peak's summit card: hidden while it is up.
+  - `customization_probe` waited a fixed 0.8 s for practice, older than the loading screen: it waits for the load now.
+- **Checked and left as designed:** the summit engine room's black (note 276, black from outside until the door opens);
+  the 9.9 hollow; the storm ridge's grey ranges and wind lines; Los Riscos' big leaning planes (the 12-16 look pass,
+  wired, every place 8.5); the burro (a new model is coming).
+- **Animation:** the warning and waving frogs, the garden bug's dance and shove, the temple's mallet, the forge's
+  bellows wheel and the water wheel all move cleanly in step. The dam frogs only show for a climber at their pipes.
+- **Checked:** lint 441/0; peak, peakdetails, peakride, peakrules, plazafloor, delmar, net, waitingroom fails=0;
+  customization_probe PASS.
