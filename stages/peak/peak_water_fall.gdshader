@@ -67,7 +67,7 @@ void fragment() {
 	// the time a drop took to get here: streaks drawn in it stretch as they fall
 	float tf = 2.0 * s / max(0.001, sqrt(v0 * v0 + 2.0 * fall_g * s) + v0);
 	float q = tf - TIME;
-	float cols = max(3.0, floor(width_m / 0.07));
+	float cols = max(3.0, floor(width_m / mix(0.07, 0.22, smoothstep(1.0, 4.0, width_m))));  // (wide falls: broader streaks, not hairlines: 12-23)
 	float ci = floor(across * cols);
 	float fc = abs(fract(across * cols) - 0.5) * 2.0;
 	float u = q / mix(0.22, 0.5, hash1(ci)) + hash1(ci + 9.0) * 7.0;
@@ -96,6 +96,15 @@ void fragment() {
 	float entry = (1.0 - smoothstep(clip_y, clip_y + 0.4, world_pos.y)) * step(-99999.0, clip_y);
 	white = max(white, entry * (0.6 + 0.4 * lumps));
 	vec4 base = mix(head_color, water_color, falling);
+	// BODY (12-23, the full sweep: a 6 m fall read as one flat striped card): broad ribbons of deeper and paler water
+	// across it, about 0.6 m wide, that drift slowly, and a deeper tone toward its torn sides, where it is thinnest.
+	float rib_n = max(1.0, floor(width_m / 0.6));
+	float rib = across * rib_n + sin(q * 0.7 + across * 5.0) * 0.18;
+	float ri = floor(rib);
+	float rf = fract(rib);
+	float tone = mix(hash1(ri + 31.0), hash1(ri + 32.0), smoothstep(0.35, 0.65, rf));
+	base.rgb *= mix(1.0, mix(0.74, 1.1, tone), falling * smoothstep(0.8, 2.0, width_m));
+	base.rgb = mix(base.rgb, base.rgb * vec3(0.72, 0.82, 0.92), falling * (1.0 - edge) * 0.6);
 	vec4 water = vec4(mix(base.rgb, white_color.rgb, white),
 		mix(base.a, white_color.a, white) * mix(1.0, 0.65 + 0.35 * edge, falling) * 0.68 * (1.0 - foot * 0.35 * (1.0 - lumps)));
 	if (joined && s < 1.65) {

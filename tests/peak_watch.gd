@@ -711,6 +711,21 @@ func _w_at(a: Array) -> void:
 	await shot(str(a[0]))
 
 
+## A FILMSTRIP of something that moves (12-23, the full sweep's animation check):
+## film:NAME:CHALLENGE:SX:SY:LX:LY:HALF:N:STEP stands the climber at SX,SY ("-": where the warp left it), points the
+## camera at LX,LY with that half height, then saves N pictures STEP seconds apart (NAME_00 .. NAME_NN).
+func _w_film(a: Array) -> void:
+	pk.warp(str(a[1]))
+	await secs(0.4)
+	if str(a[2]) != "-":
+		stand(Vector2(float(a[2]), float(a[3])))
+	look(Vector2(float(a[4]), float(a[5])), float(a[6]))
+	await secs(1.5)
+	for i in int(a[7]):
+		await shot("%s_%02d" % [a[0], i])
+		await secs(float(a[8]))
+
+
 ## Hanging by one hand from a hold, seen by the game's own camera: hang:NAME:CHALLENGE:HX:HY[:WAIT]
 ## (the climber's hand put on the point, welded to the static solid there). Prints the frame's
 ## edges in course metres, so a launch can be checked for its landing being on screen.
