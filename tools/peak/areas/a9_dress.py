@@ -878,3 +878,6 @@ def dress(A):
     # The glazed nose of the ledge (skin, line 97): a lump of clear ice over the ridge's rock, dark and glossy with
     # a white glint: the last of the glacier's ice.
     mass("glaciar_glaze_nose", -302.3, 884.6, -303.5, -301.7, 884.6, 886.75)
+    # The dark mouth the snow slabs slide out of (item 8; landed 12-23 in the full sweep): the game drew a flat dark
+    # disc here until it landed. Behind the play space, at the game's drawn mouth.
+    A.deco("glaciar_slab_mouth", -301.2, 880.55, z=-1.8)

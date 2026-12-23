@@ -245,7 +245,11 @@ func _ready() -> void:
 		check(sizes.all(func(row): return row == {0:8,1:8,2:8}), "Luck sizes balanced by region")
 		fx.queue_free()
 	main._start_practice()
-	await get_tree().create_timer(0.8).timeout
+	# (the climb loads behind the loading screen now: wait for it, not a fixed 0.8 s)
+	for _i in 600:
+		if not main.game.live_climbers().is_empty():
+			break
+		await get_tree().create_timer(0.1).timeout
 	var climbers: Array = main.game.live_climbers()
 	check(not climbers.is_empty(), "Practice spawns")
 	if not climbers.is_empty():

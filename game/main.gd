@@ -380,6 +380,9 @@ func _process(delta: float) -> void:
 	# when you pause so they are not showing up on the menu screens"): never on the pause menu, Options,
 	# Controls, the AI settings or the results board (it would wear them).
 	var glyphs_on := screen not in ["pause", "results", "options", "controls", "practice_ai", "customize"]
+	# (nor under the Peak's summit card: they draw over everything, so they showed through it. 12-23 sweep)
+	if glyphs_on and game.peak != null and game.peak.get("hud") != null and game.peak.hud.get("summit_up") == true:
+		glyphs_on = false
 	if glyphs_on != _glyphs_on or game.climbers.size() != _glyphs_n:
 		_glyphs_on = glyphs_on
 		_glyphs_n = game.climbers.size()

@@ -82,7 +82,7 @@ func _build() -> void:
 	main.world.add_child(stage)
 	var platform := LuchaKit.kit_model("customization_platform")
 	platform.name = "DisplayPlatform"
-	platform.scale = Vector3(1.4, 1.0, 1.2)
+	platform.scale = Vector3(1.0, 1.0, 1.0)  # (12-23: the circus drum is modelled at its size)
 	stage.add_child(platform)
 
 func _climber_names() -> Array:

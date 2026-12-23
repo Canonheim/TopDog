@@ -11,8 +11,12 @@ const PUG = preload("res://models/defaultio.glb")
 const SPIRAL = preload("res://models/practice_spiral_dog.glb")
 ## HEAD: his own first, then the placeholders. A new head is a glb with a "Head" piece
 ## modelled on his neck (his neck's top is at 1.70 m), added here with its name.
-const HEAD_NAMES = ["MOUSTACHE", "PUG", "SPIRAL"]
-const HEAD_SCENES = [null, PUG, SPIRAL]
+## THE DOG HEADS (Parker 12-23: "here is 7 of the dog heads to get in game"): masked luchador dogs,
+## each modelled on his neck, landed by tools/land_head.py. After the placeholders, so saved numbers keep.
+const HEAD_NAMES = ["MOUSTACHE", "PUG", "SPIRAL", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI"]
+const HEAD_SCENES = [null, PUG, SPIRAL, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
+	preload("res://models/dog_head_3.glb"), preload("res://models/dog_head_4.glb"), preload("res://models/dog_head_5.glb"),
+	preload("res://models/dog_head_6.glb"), preload("res://models/dog_head_7.glb")]
 ## THE NEW CLIMBER'S COLOURS (Parker 11-18: "make the skin customization tuned for
 ## this model"): SKIN recolours his skin and its darker muscle lines, SPEEDO his trunks
 ## and their shade, each shade kept at the model's own ratio to its colour. His hair and

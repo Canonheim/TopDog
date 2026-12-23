@@ -1,6 +1,7 @@
 extends Node
 ## DEL MAR, LOOKED AT in a real match (its water, its line, its pier), from where the match camera goes: the start, then
 ## out and up as the tower grows. -- --out=DIR [--only=a,b] [--jpg] [--cam=name:x,y,z[,lookx,looky,lookz[,fov]]]
+## --mode=practice looks at the plaza instead (with --cam=..., one per view).
 ## --time prints each view's frame time with vsync off. The plain cameras look straight back at the play plane, as the match's does (fov 34).
 const CAMS := {
 	"start": Vector3(102.5, 2.8, 13.1), "wide": Vector3(112.0, 5.0, 25.8), "left": Vector3(96.0, 4.0, 20.0),
@@ -36,7 +37,12 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = Vector2i(1280, 720)
-	main.practice_settings.practice_mode = "delmar"
+	# --mode=NAME looks at another arena the same way (12-23: "practice" is the plaza)
+	var mode := "delmar"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mode="):
+			mode = a.get_slice("=", 1)
+	main.practice_settings.practice_mode = mode
 	main._start_practice()
 	while main.game.phase == "loading":
 		await get_tree().process_frame
