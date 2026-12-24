@@ -1724,7 +1724,7 @@ func _refresh_cards() -> void:
 		var s := Players.slots.size()
 		var empty := LuchaKit.card_frame(Color(0.9, 0.86, 0.78), LuchaKit.INK)
 		empty.position = _card_at(s)
-		var join := LuchaKit.poster_text("PRESS A\nOR SPACE", 0.12, LuchaKit.RED, LuchaKit.CREAM, 0.02)
+		var join := LuchaKit.poster_text("PRESS A\nOR SPACE", 0.17, LuchaKit.RED, LuchaKit.CREAM, 0.02)
 		join.position = Vector3(0, 0.05, 0.05)
 		empty.add_child(join)
 		empty.set_meta("pulse", true)

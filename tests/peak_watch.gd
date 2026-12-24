@@ -46,6 +46,16 @@ func _ready() -> void:
 		return
 	pk.dev_warp = true  # never the save
 	_window()
+	# EVERYTHING DRESSED FIRST (12-24): the game streams an area's props in, a few a frame, as you come near. A picture taken
+	# two seconds after a warp missed whatever stands last in its area's list, and read as bare walls.
+	if not "--undressed" in OS.get_cmdline_user_args():
+		for id in pk._undressed.keys():
+			while pk._undressed.has(id):
+				for k in 12:
+					if pk._undressed.has(id):
+						pk._dress_step(id)
+				await get_tree().process_frame
+		print("WATCH every area dressed")
 	for s: String in scenes:
 		var parts := s.split(":")
 		var fn := "_w_" + parts[0]
@@ -4376,10 +4386,10 @@ func _w_looks(a: Array) -> void:
 			_free_cam = false
 			pad.look = Vector2.ZERO
 			pad.buttons["zoom"] = true
-			await secs(2.0)
+			await secs(1.1)
 			for d: String in dirs:
 				pad.look = dirs[d]
-				await secs(0.8)
+				await secs(0.5)
 				await shot("looks_%s_%s" % [id.replace(".", "_"), d])
 				var cam := get_viewport().get_camera_3d()
 				var cp: Vector2 = pk.local_of(Vector2(cam.global_position.x, cam.global_position.y))

@@ -210,7 +210,8 @@ func _relabel(i: int) -> void:
 	var belt: Node3D = it.belt
 	var face_w: float = belt.get_meta("face_w", BELT_W * 0.92)
 	var face_z: float = belt.get_meta("face_z", 0.06)
-	var size := minf(0.2, face_w * 0.94 / maxf(1.0, s.length() * 0.62))
+	# (12-24: by the font's own width, not a guess at it: long words came out a quarter smaller than their plate allowed)
+	var size := minf(0.2, face_w * 0.92 / maxf(0.001, LuchaKit.text_width(s, 1.0)))
 	var t := LuchaKit.poster_text(s, size, belt.get_meta("text_color", LuchaKit.LEATHER), belt.get_meta("text_back", LuchaKit.GOLD_DARK), 0.025)
 	t.position = Vector3(0, 0, face_z + 0.01)
 	it.text_node.add_child(t)
@@ -226,7 +227,11 @@ func _layout() -> void:
 	for it in items:
 		var step := item_spacing
 		if it.node != null:
-			it.node.position = it.get("layout_position", Vector3(column_x, y, 0))
+			# `side`: standing beside the one before it, on its row (`side` -1 the left of a pair, 1 the right).
+			var side := float(it.get("side", 0.0))
+			if side > 0.0:
+				y += maxf(item_spacing, float((it.belt as Node3D).get_meta("height", 0.0)) + 0.06)
+			it.node.position = it.get("layout_position", Vector3(column_x + side * float((it.belt as Node3D).get_meta("width", BELT_W)) * 0.5, y, 0))
 			it.node.set_meta("home", it.node.position)
 			# A kit belt says how tall its plate is: never let the points overlap.
 			step = maxf(item_spacing, float((it.belt as Node3D).get_meta("height", 0.0)) + 0.06)

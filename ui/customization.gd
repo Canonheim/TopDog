@@ -1,6 +1,9 @@
 extends Control
 ## The wardrobe shares the ring, lighting, atlas and Menu3D controls.
 const MAX_CLIMBERS := 10
+const BELT_ROW := 5
+const NEW_ROW := 6
+const DELETE_ROW := 7
 
 var main: Node
 var menu: Menu3D
@@ -39,6 +42,9 @@ func on_screen(id: String) -> void:
 	if menu == null:
 		_build()
 	var entering := not active
+	if entering:
+		locked_show = ""
+		belt_show = false
 	active = true
 	stage.visible = true
 	if is_instance_valid(main.game.stage.base_root):
@@ -64,7 +70,7 @@ func _build() -> void:
 	var k := LuchaUI.UI_SCALE / 0.43
 	menu.column_x = Menu3D.MENU_COLUMN_X * k
 	menu.top_y = Menu3D.MENU_TOP_Y * k
-	menu.item_spacing = 0.84
+	menu.item_spacing = 0.76  # (nine rows since the belt, 12-24)
 	var banner := LuchaKit.banner("CREATE YOUR CLIMBERS", 1.1 * k)
 	menu.set_header(banner, Vector3(0, 3.2 * k, 0))
 	menu.add_choice("CLIMBER", _climber_names(), Wardrobe.selected, _select_climber)
@@ -72,11 +78,16 @@ func _build() -> void:
 	menu.add_choice("SKIN", Wardrobe.SKIN_NAMES, 0, func(i): _set_choice("skin", i))
 	menu.add_choice("SPEEDO", Wardrobe.SUIT_NAMES, 0, func(i): _set_choice("speedo", i))
 	menu.add_choice("EFFECT", Wardrobe.EFFECT_NAMES, 0, func(i): _set_choice("effect", Wardrobe.EFFECTS[i]))
+	menu.add_choice("BELT", Wardrobe.BELT_NAMES, 0, _set_belt)
 	for i in [1, 2, 3, 4]:
 		menu.items[i].value_only = true  # the value alone: the climber beside them shows what each changes
 	menu.add_button("NEW CLIMBER", _add_climber)
 	menu.add_button("DELETE", _ask_delete)
 	menu.add_button("BACK", func(): main.show_screen("title"))
+	# NEW and DELETE side by side (12-24: with the belt's row the column ran off the bottom of the screen).
+	menu.items[NEW_ROW].side = -1.0
+	menu.items[DELETE_ROW].side = 1.0
+	menu.refresh()
 	stage = Node3D.new()
 	stage.name = "CustomizationDisplay"
 	main.world.add_child(stage)
@@ -93,6 +104,8 @@ func _climber_names() -> Array:
 	return names
 
 func _select_climber(index: int) -> void:
+	locked_show = ""
+	belt_show = false
 	var direction := 1 if index > Wardrobe.selected else -1
 	Wardrobe.selected = index
 	Wardrobe.save()
@@ -101,20 +114,52 @@ func _select_climber(index: int) -> void:
 func _cycle(direction: int) -> void:
 	_select_climber(posmod(Wardrobe.selected + direction, Wardrobe.profiles.size()))
 
+## NOT WON YET (12-24): a locked lock-in still shows its name and bursts, so you see what the climb would give you, with
+## where to win it on the board; it is never put on the climber.
+var locked_show := ""  # the locked effect on show, "" when what is shown is worn
+var belt_show := false  # the belt asked for before it was won
+
+func _set_belt(i: int) -> void:
+	if i > 0 and not Wardrobe.unlocks.has_belt():
+		belt_show = true
+		locked_show = ""
+		_refresh()
+		Sound.play("tick", -4.0)
+		return
+	belt_show = false
+	_set_choice("belt", i)
+
 func _set_choice(field: String, value: Variant) -> void:
+	belt_show = false
+	if field == "effect":
+		var was := locked_show
+		locked_show = "" if Wardrobe.unlocks.has_effect(value) else str(value)
+		if locked_show != "":
+			_refresh()
+			_play_effect(value)
+			return
+		if was != "" and Wardrobe.profiles[Wardrobe.selected].effect == value:
+			_refresh()
+			_play_effect(value)
+			return
+	else:
+		locked_show = ""
 	if Wardrobe.profiles[Wardrobe.selected][field] == value:
 		return
 	Wardrobe.profiles[Wardrobe.selected][field] = value
 	Wardrobe.save()
 	_refresh()
 	if field == "effect":
-		var prep = preload("res://ui3d/lock_effect_preparation.gd")
-		if prep.is_attached(value):
-			prep.effect_script(value).preview(preview, main.cam)
-		else:
-			preview_burst = prep.burst(value, main.cam)
-			Sound.play("clap", -4.0)
-		effect_timer.start(5.25 if value == "condor" else EFFECT_PREVIEW_SECONDS)
+		_play_effect(value)
+
+func _play_effect(value: String) -> void:
+	var prep = preload("res://ui3d/lock_effect_preparation.gd")
+	if prep.is_attached(value):
+		prep.effect_script(value).preview(preview, main.cam)
+	else:
+		preview_burst = prep.burst(value, main.cam)
+		Sound.play("clap", -4.0)
+	effect_timer.start(5.25 if value == "condor" else EFFECT_PREVIEW_SECONDS)
 
 func _stop_effect_preview() -> void:
 	if effect_timer != null:
@@ -160,7 +205,7 @@ func _cancel_delete() -> void:
 	confirming = false
 	confirmation.close()
 	menu.open()
-	menu.focus = 6  # DELETE CLIMBER
+	menu.focus = DELETE_ROW
 
 func _confirm_delete() -> void:
 	if not confirming:
@@ -180,16 +225,32 @@ func _refresh(direction := 0) -> void:
 	menu.items[1].index = p.head
 	menu.items[2].index = p.skin
 	menu.items[3].index = p.speedo
-	menu.items[4].index = Wardrobe.EFFECTS.find(p.effect)
-	for i in 5:
+	menu.items[4].index = Wardrobe.EFFECTS.find(p.effect if locked_show == "" else locked_show)
+	menu.items[BELT_ROW].index = int(p.belt)
+	for i in 6:
 		menu._relabel(i)
-	menu.set_label(5, "NEW CLIMBER" if Wardrobe.profiles.size() < MAX_CLIMBERS else "10 CLIMBER LIMIT")
+	menu.set_label(NEW_ROW, "NEW CLIMBER" if Wardrobe.profiles.size() < MAX_CLIMBERS else "10 CLIMBER LIMIT")
 	menu.refresh()
 	if status != null:
 		status.free()
 	var message := "" if Wardrobe.save_error.is_empty() else Wardrobe.save_error.to_upper()
-	status = LuchaKit.poster_text(message, 0.15, LuchaKit.CREAM, LuchaKit.INK)
-	status.position = Vector3(0, -3.25, 0)
+	if message.is_empty() and locked_show != "":
+		message = "LOCKED!\nREACH %s\nIN SOLO MODE" % Wardrobe.unlocks.REWARDS[Wardrobe.unlocks.place_of(locked_show)][1]
+	elif message.is_empty() and belt_show:
+		message = "LOCKED!\nBEAT THE PEAK\nIN SOLO MODE"
+	status = Node3D.new()
+	if message != "":
+		# On the house's sign board, right of the climber's stand, where nothing else is.
+		var board := LuchaKit.sign_board()
+		board.scale = Vector3.ONE * 2.0
+		status.add_child(board)
+		var lines := message.split("\n")
+		for i in lines.size():
+			var words := LuchaKit.fit_words(lines[i], 3.5, 0.25, LuchaKit.RED if i == 0 else LuchaKit.INK, LuchaKit.CREAM)
+			LuchaKit.center_digits(words)
+			words.position = Vector3(0, ((lines.size() - 1) * 0.5 - i) * 0.29 + 0.07, 0.18)
+			status.add_child(words)
+	status.position = Vector3(5.2, -1.9, 0)
 	menu.add_child(status)
 	AtlasPalette.theme_tree(menu)
 	_rebuild_preview(direction)

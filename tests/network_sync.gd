@@ -235,8 +235,11 @@ func _water(players: Array) -> void:
 	# No capabilities in the simulated lobby. The host must use legacy packets.
 	var online := Net.online
 	Net.online = true
+	var members: Dictionary = Net.members
+	Net.members = {1: {}, client.me(): {}}  # (a guest on an older build: it never says state_sync)
 	host.host_start({"mode":"scramble","timer":60.0,"stage":"plaza","base":"barrel"},players)
 	Net.online = online
+	Net.members = members
 	for g in games: g.set_physics_process(true)
 	await wait_phase(host,"round",6.0)
 	await frames(30)

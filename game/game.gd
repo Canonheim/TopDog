@@ -903,6 +903,8 @@ func _drop_climber(cid: int) -> void:
 	_scratch_poses.erase(cid)
 	_last_seq.erase(cid)
 	_clock_off.erase(cid)
+	_late.erase(cid)
+	_extra.erase(cid)
 	_pulls.erase(cid)
 	_last_sent.erase(cid)
 	_puppet_at.erase(cid)
@@ -1004,6 +1006,7 @@ var _puppet_at := {}  # cid -> the newest sample's time once it has been applied
 
 
 const PoseWire := preload("res://net/pose_wire.gd")
+const GripWire := preload("res://net/grip_wire.gd")
 
 
 static func _same_pose(a: PackedFloat32Array, b: PackedFloat32Array) -> bool:
@@ -1364,6 +1367,8 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 		_scratch_poses.erase(cid)
 		_puppet_at.erase(cid)
 		_clock_off.erase(cid)
+		_late.erase(cid)
+		_extra.erase(cid)
 		_last_seq.erase(cid)
 		_last_sent.erase(cid)
 		_landing_trackers.erase(cid)
@@ -1706,7 +1711,30 @@ func _owner_clock(cid: int, t_ms: int) -> float:
 	else:
 		est = minf(off, est + 0.002)  # drift up slowly (clocks drift; a slow patch passes)
 	_clock_off[cid] = est
+	# How late this one came against the quickest: the worst lately, fading by half in about two seconds.
+	_late[cid] = maxf(off - est, float(_late.get(cid, 0.0)) * 0.988)
 	return float(t_ms) / 1000.0 + est
+
+
+## THE BUFFER FITS THE LINE (12-24, the shipping pass): on a good connection a remote climber plays back "puppet_delay"
+## behind, as it always did. When its packets come unevenly (wifi, a busy relay) that ran dry and the climber froze and
+## jumped; now the buffer grows by what the packets are late, up to PUPPET_EXTRA_MAX, and shrinks back when the line
+## clears. It changes slowly, so he only ever moves a few hundredths faster or slower for it.
+const PUPPET_EXTRA_MAX := 0.15
+var _late := {}  # cid -> seconds its packets have come late
+var _extra := {}  # cid -> seconds of buffer added for it now
+
+
+func puppet_delay_of(cid: int) -> float:
+	return maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz()) + float(_extra.get(cid, 0.0))
+
+
+func _tick_extra(cid: int, dt: float) -> void:
+	var base := maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz())
+	var want := clampf(1.25 / stream_hz() + float(_late.get(cid, 0.0)) - base, 0.0, PUPPET_EXTRA_MAX)
+	var now := float(_extra.get(cid, 0.0))
+	if want != now:
+		_extra[cid] = move_toward(now, want, dt * (0.25 if want > now else 0.06))
 
 
 ## seq: the owner's clock in ms (_rpc_pose_q), or a plain counter (the old _rpc_pose, t_ms < 0:
@@ -1753,7 +1781,7 @@ func _store_pose(cid: int,seq: int,pose: PackedFloat32Array,on_support: bool,air
 func _tick_puppets() -> void:
 	if _puppet_buf.is_empty():
 		return
-	var delay := maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz())  # never less than a sample and a bit
+	var dt := get_physics_process_delta_time()
 	for cid in _puppet_buf.keys():
 		var c: Climber = climbers.get(cid)
 		if c == null or c.state != Climber.State.PUPPET or c.growing():
@@ -1761,7 +1789,8 @@ func _tick_puppets() -> void:
 		var buf: Array = _puppet_buf[cid]
 		if buf.is_empty():
 			continue
-		var t := _now - delay
+		_tick_extra(cid, dt)
+		var t := _now - puppet_delay_of(cid)  # (never less than a sample and a bit)
 		var at_newest := t >= float(buf[-1][0])
 		if at_newest and float(_puppet_at.get(cid, -1.0)) == float(buf[-1][0]):
 			continue  # Idle puppet: no need to search the interpolation history.
@@ -2158,7 +2187,9 @@ func _send_contact_loads(c: Climber) -> void:
 			continue
 		if is_instance_valid(target) and target.state == Climber.State.PUPPET:
 			if _sync_enabled:
-				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset, _seq)
+				var pull := GripWire.pack_pull(target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset, _seq)
+				if not pull.is_empty():
+					_rpc_pull_q.rpc_id(target.owner_peer, pull)
 			else:
 				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset)
 	# My word on each grip another machine has on this climber (Climber.hold_out): whether it hangs by it,
@@ -2173,10 +2204,28 @@ func _send_contact_loads(c: Climber) -> void:
 		elif holder.state == Climber.State.PUPPET and holder.owner_peer != me():
 			if _sync_enabled:
 				var ack: int = _pulls.get(c.climber_id, {}).get(key, {}).get("seq", -1)
-				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain, ack)
+				var answer := GripWire.pack_hold(key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain, ack)
+				if not answer.is_empty():
+					_rpc_hold_q.rpc_id(holder.owner_peer, answer)
 			else:
 				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain)
 
+
+
+## THE GRIPS ON THE WIRE (net/grip_wire.gd): the pull and its answer, packed. The plain ones below do the work, with the
+## same sender: they check who sent it.
+@rpc("any_peer", "call_remote", "unreliable")
+func _rpc_pull_q(data: PackedByteArray) -> void:
+	var a := GripWire.unpack_pull(data)
+	if not a.is_empty():
+		_rpc_pull(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12])
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _rpc_hold_q(data: PackedByteArray) -> void:
+	var a := GripWire.unpack_hold(data)
+	if not a.is_empty():
+		_rpc_hold(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
 
 
 @rpc("any_peer", "call_remote", "unreliable")
@@ -2737,6 +2786,8 @@ func _clear_climbers() -> void:
 	_last_sent.clear()
 	_puppet_at.clear()
 	_clock_off.clear()
+	_late.clear()
+	_extra.clear()
 	_scratch_poses.clear()
 	_overtime = 0.0
 

@@ -108,6 +108,8 @@ void fragment() {
 	// (a wide fall is thick water: what stands behind it must not show through as hard strips, 12-24)
 	vec4 water = vec4(mix(base.rgb, white_color.rgb, white),
 		mix(base.a, white_color.a, white) * mix(1.0, 0.65 + 0.35 * edge, falling) * mix(0.68, 0.94, smoothstep(2.0, 5.0, width_m)) * (1.0 - foot * 0.35 * (1.0 - lumps)));
+	// (12-24: the ribbons' own alpha still let the well's collar and shelf through as grey bars: a wide fall is solid but for its torn sides)
+	water.a = mix(water.a, max(water.a, 0.985), falling * smoothstep(2.0, 5.0, width_m) * smoothstep(0.0, 0.35, edge));
 	if (joined && s < 1.65) {
 		// Unroll the bend to keep the current and surface highlight continuous.
 		float bend = smoothstep(0.0, 1.55, s);

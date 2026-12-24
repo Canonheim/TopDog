@@ -295,6 +295,7 @@ signal fell(metres: float)
 signal milestone(metres: int)
 signal summit(time_s: float, falls: int, best_s: float)
 signal achieved(id: String, title: String)
+signal found(place: String)  # a place that is no area of its own, reached (12-24: the frogs' baths)
 
 
 static func v2(a) -> Vector2:
@@ -1455,6 +1456,9 @@ func tick(delta: float) -> void:
 	_tick_fall(delta, p)
 	_tick_softlock(delta)
 	_tick_respects(p)
+	if not _oasis_found and rect_has(OASIS, p):
+		_oasis_found = true
+		found.emit("oasis")
 	_save_t -= delta
 	if _save_t <= 0.0:
 		_save_t = SAVE_EVERY_S
@@ -1896,6 +1900,11 @@ func finish() -> void:
 
 
 ## Start the whole climb again from the trailhead (after a summit, or by choice).
+## The frogs' baths (11.11), off the summit's side: their pool and its bank.
+const OASIS := [-441.0, 1004.6, -418.0, 1020.0]
+var _oasis_found := false
+
+
 func reset_run() -> void:
 	saved_pose = PackedFloat32Array()
 	_firm_pose = PackedFloat32Array()

@@ -800,13 +800,33 @@ func _start_peak() -> void:
 		game.peak.milestone.connect(_on_peak_milestone)
 		game.peak.achieved.connect(_on_peak_achieved)
 		game.peak.summit.connect(_on_peak_summit)
+		game.peak.found.connect(_peak_won)
 		if ResourceLoader.exists("res://ui3d/peak_hud.gd") and lucha != null:
 			_peak_hud = load("res://ui3d/peak_hud.gd").call("make", lucha)
 			_peak_hud.set("falls_seen", game.peak.falls)  # (the fall receipts' serial carries on from the save)
 	show_screen("hud")
+	if game.peak != null and not game.peak is RopeRoom:
+		_peak_won.call_deferred("a0")
 
 
-func _on_peak_area(_id: String, area_name: String, number: int) -> void:
+## WHAT THE CLIMB GIVES YOU (core/peak_unlocks.gd): each place's lock-in the first time you stand in it. A warped run
+## (dev mode) wins nothing.
+func _peak_won(place: String) -> void:
+	if game.peak == null or game.peak.dev_warp or not Wardrobe.unlocks.earn(place):
+		return
+	var effect: String = Wardrobe.unlocks.REWARDS[place][0]
+	_peak_reward(str(Wardrobe.EFFECT_NAMES[Wardrobe.EFFECTS.find(effect)]), 3)
+
+
+func _peak_reward(reward: String, rarity: int) -> void:
+	var notice := find_child("RewardNotices", true, false)
+	if notice != null:
+		notice.enqueue(reward, rarity, "", "NEW LOCK-IN" if rarity < 4 else "NEW IN CUSTOMIZE")
+	Sound.play("lock", -2.0)
+
+
+func _on_peak_area(id: String, area_name: String, number: int) -> void:
+	_peak_won(id)
 	if _peak_hud != null:
 		_peak_hud.call("show_area", area_name, number)
 	else:
@@ -835,6 +855,8 @@ func _on_peak_achieved(_id: String, title: String) -> void:
 
 
 func _on_peak_summit(time_s: float, falls: int, best_s: float) -> void:
+	if game.peak != null and game.peak.summits == 1 and not game.peak.dev_warp:
+		_peak_reward("Top Dog Belt", 4)
 	_peak_over_t = 0.001
 	if lucha != null:
 		lucha.confetti(true)

@@ -1,0 +1,99 @@
+extends RefCounted
+## One of these, the wardrobe's own: Wardrobe.unlocks.
+## WHAT THE CLIMB GIVES YOU (Parker 12-24: "add unlocks for getting to each area in the solo mode, so like if you get to
+## the frog oasis, you unlock a frog burst lock in, that sort of thing. Oh and make it so in the customizations screen,
+## if you have beaten the peak, you can equip the belt to a climber, which is just a cosmetic").
+## Every area of the solo climb has its own lock-in, won for good by getting there; the summit's belt is won by beating
+## it. A climb made before there were unlocks counts: the best height says which areas it reached.
+const SavePaths = preload("res://core/save_paths.gd")
+const PEAK_SAVE := "user://peak.cfg"  # (Peak.SAVE_PATH; not preloaded: the wardrobe loads before the mountain)
+## the place -> [its lock-in, the place's name as the player knows it, metres up where it starts]
+const REWARDS := {
+	"a0": ["all_aboard", "LA ESTACIÓN", -INF],
+	"a1": ["mother_lode", "LA MINA VIEJA", 12.0],
+	"a2": ["pipe_burst", "LAS AGUAS NEGRAS", 92.0],
+	"a3": ["geode_burst", "LA GRUTA DE CRISTAL", 178.0],
+	"a4": ["spore_storm", "EL JARDÍN DE HONGOS", 278.0],
+	"a5": ["temple_relics", "EL TEMPLO DEL PRIMER PERRO", 378.0],
+	"a6": ["hot_forge", "LA CHIMENEA", 486.0],
+	"a7": ["cliffhanger", "LOS RISCOS DEL VIENTO", 590.0],
+	"a8": ["cable_car", "EL TELEFÉRICO", 692.0],
+	"a9": ["cold_snap", "EL GLACIAR", 792.0],
+	"a10": ["storm_chaser", "LA CRESTA DE LA TORMENTA", 892.0],
+	"a11": ["champions_shower", "LA CUMBRE", 968.0],
+	"oasis": ["frog_burst", "LOS BAÑOS DE LAS RANAS", INF],
+}
+var _path := ""
+var _peak_path := PEAK_SAVE
+var _earned := {}
+var _loaded := false
+
+
+func _file() -> String:
+	return _path if _path != "" else SavePaths.settings("peak_unlocks.cfg")
+
+
+## A test's own files, never the player's ("" puts his back).
+func use_files(unlocks: String, climb: String) -> void:
+	_path = unlocks
+	_peak_path = climb if climb != "" else PEAK_SAVE
+	_loaded = false
+
+
+func reload() -> void:
+	_loaded = false
+
+
+func earned() -> Dictionary:
+	if _loaded:
+		return _earned
+	_loaded = true
+	_earned = {}
+	var cf := ConfigFile.new()
+	if cf.load(_file()) == OK:
+		var saved: Variant = cf.get_value("unlocks", "places", [])
+		if saved is Array:
+			for id in saved:
+				if REWARDS.has(str(id)):
+					_earned[str(id)] = true
+	# The climbs from before the unlocks.
+	var climb := ConfigFile.new()
+	if climb.load(_peak_path) == OK:
+		var best := float(climb.get_value("peak", "best_m", 0.0))
+		if int(climb.get_value("peak", "summits", 0)) > 0:
+			best = 5000.0
+		for id in REWARDS:
+			if best >= float(REWARDS[id][2]):
+				_earned[id] = true
+	return _earned
+
+
+## Getting there: true the first time (so the game can say so).
+func earn(place: String) -> bool:
+	if not REWARDS.has(place) or earned().has(place):
+		return false
+	_earned[place] = true
+	var cf := ConfigFile.new()
+	cf.set_value("unlocks", "places", _earned.keys())
+	if cf.save(_file()) != OK:
+		push_warning("Could not save the Peak's unlocks.")
+	return true
+
+
+## The place that gives a lock-in, "" for one everybody has.
+func place_of(effect: String) -> String:
+	for id in REWARDS:
+		if REWARDS[id][0] == effect:
+			return id
+	return ""
+
+
+func has_effect(effect: String) -> bool:
+	var place := place_of(effect)
+	return place == "" or earned().has(place)
+
+
+## The belt: the Peak beaten at least once.
+func has_belt() -> bool:
+	var climb := ConfigFile.new()
+	return climb.load(_peak_path) == OK and int(climb.get_value("peak", "summits", 0)) > 0
