@@ -566,6 +566,8 @@ for x, y in ((-258.9, WINC), (-265.3, WINC), (-269.3, WINC), (-344.45, 117.7), (
 
 # ================================================================ the dress (the modelling run's)
 a2_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (the full sweep, 12-24)
+look_walls.dress(A, "a2")
 # (note 146: the barrels' cove and Q6's old 7 m skin go with the barrels: Q6 is 13 m now, plain until re-made)
 A.decos[:] = [d for d in A.decos if d["model"] not in ("aguas_barrel_cove", "aguas_charco_landing_east")]
 # (the quality run's clean-up: the worst 30's plain beam ends, nothing needs them)

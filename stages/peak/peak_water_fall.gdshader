@@ -105,8 +105,9 @@ void fragment() {
 	float tone = mix(hash1(ri + 31.0), hash1(ri + 32.0), smoothstep(0.35, 0.65, rf));
 	base.rgb *= mix(1.0, mix(0.74, 1.1, tone), falling * smoothstep(0.8, 2.0, width_m));
 	base.rgb = mix(base.rgb, base.rgb * vec3(0.72, 0.82, 0.92), falling * (1.0 - edge) * 0.6);
+	// (a wide fall is thick water: what stands behind it must not show through as hard strips, 12-24)
 	vec4 water = vec4(mix(base.rgb, white_color.rgb, white),
-		mix(base.a, white_color.a, white) * mix(1.0, 0.65 + 0.35 * edge, falling) * 0.68 * (1.0 - foot * 0.35 * (1.0 - lumps)));
+		mix(base.a, white_color.a, white) * mix(1.0, 0.65 + 0.35 * edge, falling) * mix(0.68, 0.94, smoothstep(2.0, 5.0, width_m)) * (1.0 - foot * 0.35 * (1.0 - lumps)));
 	if (joined && s < 1.65) {
 		// Unroll the bend to keep the current and surface highlight continuous.
 		float bend = smoothstep(0.0, 1.55, s);

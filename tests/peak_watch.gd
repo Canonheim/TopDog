@@ -4319,6 +4319,38 @@ func _w_whatis(a: Array) -> void:
 		print("WATCH whatis %s %s z %.2f .. %.2f: %s%s" % ["CHANGES" if d > 0.02 else "  same ", str(pk.get_path_to(gi)).right(90), b.position.z, b.end.z, now, ""])
 
 
+## THE FRONT FACE: face:CHALLENGE:X:Y[:X:Y...] warps to CHALLENGE and, at each point (the course's metres), casts a ray
+## straight into the screen through every drawn mesh there: prints the frontmost face's z and whose it is (for seating props).
+func _w_face(a: Array) -> void:
+	pk.warp(str(a[0]))
+	await secs(2.0)
+	var metas := get_tree().root.find_children("*", "MeshInstance3D", true, false)
+	for i in range(1, a.size() - 1, 2):
+		var at := Vector2(float(a[i]), float(a[i + 1]))
+		var g := Vector2(at.x + Peak.ORIGIN.x, at.y + Peak.ORIGIN.y)
+		var best := -INF
+		var who := "-"
+		for n: Node in metas:
+			var mi := n as MeshInstance3D
+			if mi.mesh == null or not mi.is_visible_in_tree():
+				continue
+			var b: AABB = mi.global_transform * mi.get_aabb()
+			if g.x < b.position.x or g.x > b.end.x or g.y < b.position.y or g.y > b.end.y or b.size.x > 600.0 or b.end.z < best:
+				continue
+			var inv := mi.global_transform.affine_inverse()
+			var o: Vector3 = inv * Vector3(g.x, g.y, 60.0)
+			var dv: Vector3 = (inv.basis * Vector3(0, 0, -1)).normalized()
+			var f := mi.mesh.get_faces()
+			for k in range(0, f.size(), 3):
+				var hit = Geometry3D.ray_intersects_triangle(o, dv, f[k], f[k + 1], f[k + 2])
+				if hit != null:
+					var wz: float = (mi.global_transform * (hit as Vector3)).z
+					if wz > best and wz < 0.15:
+						best = wz
+						who = str(mi.get_parent().name) + "/" + str(mi.name)
+		print("FACE %.2f %.2f z %.2f %s" % [at.x, at.y, best, who])
+
+
 func _mid_pixel() -> Color:
 	for i in 3:
 		await RenderingServer.frame_post_draw
@@ -4328,6 +4360,55 @@ func _mid_pixel() -> Color:
 
 ## DOWN A CHUTE, as the one falling sees it: chute:NAME:STEP:HALF:X:Y:X:Y... a picture every STEP metres along the line, the
 ## climber put there limp and let go (so the game's own ride, areas and camera light are on), the camera on him.
+## LOOKING ROUND: looks[:AREA_OR_CHALLENGE...] warps to every challenge, holds zoom out, and pushes the look stick all the
+## way each way in turn (up, down, left, right, up-left, up-right): one picture each, the reach a player has on the pad.
+func _w_looks(a: Array) -> void:
+	var pad := {"stick": Vector2.ZERO, "buttons": {}, "look": Vector2.ZERO}
+	Players.fake[1000] = pad
+	var dirs := {"up": Vector2(0, 1), "down": Vector2(0, -1), "left": Vector2(-1, 0), "right": Vector2(1, 0),
+		"upleft": Vector2(-1, 1), "upright": Vector2(1, 1)}
+	for ar: Dictionary in pk.areas:
+		for ch: Dictionary in ar.get("challenges", []):
+			var id := str(ch.id)
+			if not a.is_empty() and not (str(ar.get("id", "")) in a) and not (id in a):
+				continue
+			pk.warp(id)
+			_free_cam = false
+			pad.look = Vector2.ZERO
+			pad.buttons["zoom"] = true
+			await secs(2.0)
+			for d: String in dirs:
+				pad.look = dirs[d]
+				await secs(0.8)
+				await shot("looks_%s_%s" % [id.replace(".", "_"), d])
+				var cam := get_viewport().get_camera_3d()
+				var cp: Vector2 = pk.local_of(Vector2(cam.global_position.x, cam.global_position.y))
+				var hh := absf(cam.global_position.z) * tan(deg_to_rad(cam.fov * 0.5))
+				print("LOOKCAM %s %s centre (%.1f, %.1f) half-height %.1f m (z0 plane)" % [id, d, cp.x, cp.y, hh])
+			pad.look = Vector2.ZERO
+			print("LOOKS %s at %s" % [id, where()])
+	Players.fake.erase(1000)
+
+
+## A FALL AT SPEED, as the player sees it: fall:NAME:CHALLENGE:X:Y:SECS:EVERY[:VX] warps to CHALLENGE (to wake its areas),
+## stands the climber at X,Y holding nothing (thrown at VX m/s sideways), lets him fall with the game's own camera, and
+## takes a picture every EVERY seconds for SECS seconds.
+func _w_fall(a: Array) -> void:
+	pk.warp(str(a[1]))
+	_free_cam = false
+	await secs(1.5)
+	stand(Vector2(float(a[2]), float(a[3])))
+	if a.size() > 6:
+		for b: RigidBody3D in me().bodies.values():
+			b.linear_velocity = Vector3(float(a[6]), 0.0, 0.0)
+	var every := float(a[5])
+	var n := int(float(a[4]) / every)
+	for i in n:
+		await secs(every)
+		await shot("fall_%s_%02d" % [a[0], i])
+	print("FALL %s ends at %s holding %s" % [a[0], where(), holds()])
+
+
 func _w_chute(a: Array) -> void:
 	var step := float(a[1])
 	var half := float(a[2])

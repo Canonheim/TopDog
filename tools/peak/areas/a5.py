@@ -794,6 +794,8 @@ A.cam((-312.8, 450.5, -309, 457), half_h=5.5, bias=(-2.5, 1.5))  # up the chain:
 
 # ================================================================ the dress (the modelling run's)
 a5_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (the full sweep, 12-24)
+look_walls.dress(A, "a5")
 # The First Top Dog's jade eyes follow you (note 209, Parker 11-28: "make his little eye rock parts follow you and look at
 # you while you move around"): each slides in its socket toward you and turns to look, a slow stone stare; its light goes with it.
 for _dx in (-4.05, 3.95):
