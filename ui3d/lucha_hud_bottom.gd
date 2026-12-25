@@ -190,6 +190,23 @@ func _set_popped(up: bool) -> void:
 		_pop_tween.tween_callback(func() -> void: _lock.visible = false)
 
 
+## The VS card's fighters go on the two tags at once: yours was blank behind the card until your first climb.
+func name_fight(fighters: Array) -> void:
+	var g: Game = main.game
+	var mine := -1
+	for i in fighters.size():
+		if int(g.roster_entry(int(fighters[i].pid)).get("peer", 0)) == g.me():
+			mine = i
+			break
+	if mine < 0:
+		return  # (watching: the tags follow the climbers)
+	_mine_last = str(fighters[mine].name)
+	for i in fighters.size():
+		if i != mine:
+			_enemy_last = str(fighters[i].name)
+			break
+
+
 func set_name_text(s: String) -> void:
 	s = s.to_upper()
 	if s == _name_shown:
@@ -343,6 +360,8 @@ func tick(delta: float) -> void:
 		if turns:
 			break
 	if mine != null:
+		if mine.display_name == _enemy_last and _mine_last != "":
+			_enemy_last = _mine_last  # (two on one machine: when the first locks in, the tags trade, never both the same name)
 		_mine_last = mine.display_name
 	elif _mine_last == "" and main.has_method("spectate_target"):
 		var watched: Climber = main.spectate_target()  # (a machine with no climber of its own)
@@ -372,6 +391,10 @@ func tick(delta: float) -> void:
 	if shown == "":
 		shown = "PRACTICE" if g.practice else ("GET READY..." if g.phase == "between" else "")
 	set_enemy_text(shown)
+	# Before the VS card has named the fighters there is nothing to say: no empty tag.
+	var named := g.practice or _mine_last != "" or _enemy_last != "" or g.phase != "between"
+	for e: Array in _tags:
+		(e[0] as Node3D).visible = named
 	_set_round(0 if g.practice else maxi(g.round_n, 1))
 	# The LOCK IN tab, held steady.
 	var raw := mine != null and g.measure(mine) > g.line + Game.LOCK_MARGIN and mine.touches_solid()

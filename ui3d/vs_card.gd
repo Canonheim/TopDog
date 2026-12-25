@@ -171,7 +171,7 @@ func _tick_sparks(delta: float) -> void:
 		star.position += (s.dir as Vector3) * delta * 9.0 * maxf(0.0, 1.0 - s.life)
 		star.rotation.z += delta * 6.0
 		star.scale = Vector3.ONE * 0.5 * maxf(0.0, 1.0 - s.life)
-		star.visible = s.life < 1.0
+		star.visible = s.life < 0.8  # (any smaller and only its ink is left: a black dot on the card)
 
 
 # ---------------------------------------------------------------- one half

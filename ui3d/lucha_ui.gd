@@ -79,7 +79,6 @@ var _occ_f32 := PackedFloat32Array([0.0])  # rounds a fade the way transparency 
 var _local_start := -1
 var _banner: Node3D
 var _banner_t := 0.0
-var _clock_up := 0.0  # how far the clock and bell are lifted out of the frame
 var _clock_drop_t := 0.0
 const CLOCK_AT := Vector3(0, 2.25, 0)
 const COUNTDOWN_FROM := 10  # the clock pulses and ticks from here down (Parker 11-09)
@@ -1885,6 +1884,7 @@ func _on_versus(round_n: int, left: Array, right: Array) -> void:
 			var r: Dictionary = g.roster_entry(int(f.pid))
 			out.append({"name": str(f.name), "steam": LuchaHudBottom.steam_name(int(r.get("peer", 0)))})
 		sides.append(out)
+	hud_bottom.name_fight(left + right)
 	_vs.play(round_n, sides[0], sides[1], virtual_half_w, virtual_half_h)
 
 
@@ -2098,6 +2098,28 @@ func _peak_card_up() -> bool:
 	return hud != null and is_instance_valid(hud) and (hud as Node3D).visible and bool(hud.get("area_up"))
 
 
+## The words on a banner's face: one row, or two where that lets them be bigger (12-24: "MOIST ADAM THE HORSE DELIVERY
+## BOY LOCKED IN AT 1.81 M!" was a thin thread along a wide board).
+static func _banner_words(t: String, w: float, h: float, ink: Color) -> Node3D:
+	var root := Node3D.new()
+	var rows: Array = [t]
+	var one := minf(h * 0.8, w / maxf(LuchaHudBottom._text_width(t, 1.0), 0.001))
+	var size := one
+	var parts := t.split(" ", false)
+	for i in range(1, parts.size()):
+		var a := " ".join(parts.slice(0, i))
+		var b := " ".join(parts.slice(i))
+		var two := minf(h * 0.46, w / maxf(LuchaHudBottom._text_width(a, 1.0), LuchaHudBottom._text_width(b, 1.0)))
+		if two > maxf(size, one * 1.15):
+			size = two
+			rows = [a, b]
+	for i in rows.size():
+		var row := LuchaKit.poster_text(rows[i], size, ink, LuchaKit.INK, 0.02)
+		row.position.y = 0.0 if rows.size() == 1 else (0.5 - i) * minf(size * 1.0, h * 0.44)
+		root.add_child(row)
+	return root
+
+
 func _on_announce(text: String, big: bool) -> void:
 	if _banner == null:
 		return
@@ -2132,7 +2154,7 @@ func _on_announce(text: String, big: bool) -> void:
 			fc = fb.get_center() + Vector3(0, 0, fb.size.z * 0.5 + 0.006)
 			fw = fb.size.x * 0.94
 			fh = fb.size.y
-		var words := LuchaKit.fit_text(t, fw * 1.1, fh * 0.8, LuchaKit.RED if big else Color("#1E2C5C"), LuchaKit.INK)
+		var words := _banner_words(t, fw, fh, LuchaKit.RED if big else Color("#1E2C5C"))
 		words.position = fc
 		kit.add_child(words)
 	else:

@@ -19,7 +19,11 @@ func _ready() -> void:
 	main.game.host_start({"mode": "tower", "timer": 60.0, "spawn": "alternate", "stage": "plaza"},
 		[{"pid": 0, "name": "Bartholomew the Exceedingly Long-Named", "tint": Color.RED, "peer": 1, "slot": 0}])
 	main.show_screen("hud")
-	await get_tree().create_timer(2.0).timeout
+	for i in 300:  # (the loading screen comes first, longer on a busy machine)
+		if main.game.phase == "turn":
+			break
+		await get_tree().create_timer(0.1).timeout
+	await get_tree().create_timer(0.5).timeout
 	var hb: LuchaHudBottom = main.lucha.hud_bottom
 	_check("the bottom shows in a turn", hb.is_visible_in_tree())
 	# Parker 11-10: the plate holds the made name only; the Steam name goes up top (top right since 11-22).
@@ -59,16 +63,15 @@ func _ready() -> void:
 	main.set_process(true)
 	await get_tree().create_timer(0.5).timeout
 	await _shot("hud_bottom")
-	# A banner up top lifts the clock out of the frame; it drops back after.
 	main.lucha._on_announce("Winifred the Drawbridge-Scrambler's turn", true)
 	await get_tree().create_timer(0.6).timeout
-	_check("with a banner up, the clock waits above the frame", main.lucha._clock_up > 2.0, main.lucha._clock_up)
+	_check("the banner is up", main.lucha._banner.visible)
 	await _shot("hud_banner_up")
 	main.lucha._on_announce("The line moved! Climb higher.", false)
 	await get_tree().create_timer(0.6).timeout
 	await _shot("hud_banner_note")
 	await get_tree().create_timer(4.0).timeout
-	_check("after the banner flies out, the clock is back", main.lucha._clock_up == 0.0 and not main.lucha._banner.visible, main.lucha._clock_up)
+	_check("the banner flies out again", not main.lucha._banner.visible)
 	main.game.line = -5.0
 	await get_tree().create_timer(0.4).timeout
 	_check("above the line the LOCK IN toast pops up", hb.popped and hb._lock.position.y > hb.TAB_UP_Y - 0.01 and hb._lock.visible, hb._lock.position.y)
