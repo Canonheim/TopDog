@@ -71,6 +71,15 @@ static func build(parent: Node3D, ground_y: float) -> Array:
 		mi.rotation.y = float(r[5])
 		parent.add_child(mi)
 		out.append([mi, mi.position.y, float(r[3]) + 3.0])
+	# From a tall tower (40 m and up) the land ran out into the sky's dark lower half, and the row stood on cut edges.
+	for far: Array in [["plaza_range_far", Vector3(0.0, -1.0, -797.0), 175.0], ["plaza_woods", Vector3(0.0, -0.8, -200.0), 14.0]]:
+		var strip := LuchaKit.kit_model(str(far[0]))
+		if strip == null:
+			continue
+		strip.position = Vector3(0.0, ground_y, 0.0) + (far[1] as Vector3)
+		_no_shadow(strip)
+		parent.add_child(strip)
+		out.append([strip, strip.position.y, float(far[2])])
 	var pk := peak()
 	pk.position = Vector3(PEAK_AT.x, ground_y - 1.0, PEAK_AT.z)
 	parent.add_child(pk)
