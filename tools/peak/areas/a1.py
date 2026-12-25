@@ -696,6 +696,8 @@ A.line_pit(-232.20, -231.80, 52.30)
 A.card([(-298, -42), (-142, -42), (-142, 96), (-298, 96)], z=-18.0, tone="back3", edge=False)  # behind the backdrop (its braces reach -17.5)
 
 A.end_shift()  # (everything above is moved by MOVE at save; La Esclusa, below, stands where it is written)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a1")
 
 # LA ESCLUSA'S STONE (quality run, MINE_PASS F7, reviewer 8.5, 11-18): one family for every coped piece, each a drafted
 # stone edge on a dark body (the pale grip on top, the end and the underside dark): the pier's top at the ladder's foot,

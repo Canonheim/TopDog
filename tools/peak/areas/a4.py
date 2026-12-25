@@ -847,6 +847,8 @@ A.effect("spores", (-291, 264, -190, 378), density=0.02, z=2.2, tone="#E6EFC4", 
 
 # ================================================================ the dress (the modelling run's)
 a4_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a4")
 A.drop_decos({"jardin_outcrop", "jardin_outcrop_plant"})  # (the quality run's clean-up: the worst 30's plain boxes; 11-29: and the plants that stood on them, left floating on nothing: the frames, n194)
 for x, y in a4_dress.LAMP_LIGHTS:  # the spore lantern pods, the pod bed, the pod nest: steady
     A.light(x, y, color="#B8F08A", rng=5.0, energy=0.9)

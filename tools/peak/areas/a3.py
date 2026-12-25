@@ -735,6 +735,8 @@ A.cam((-459, 176, -446, 184), 9.0, bias=(0.5, 1.5))
 
 # ================================================================ the dress (the modelling run's)
 a3_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a3")
 # (the quality run's clean-up: the flat lilac hexagon cards repeated through the cave, and the worst 30's
 # plain black bars and boxes nothing needs)
 A.drop_decos({"gruta_mirror_wide", "mirror_facet", "gruta_floor_back", "gruta_landing_back", "gruta_rampa_back",

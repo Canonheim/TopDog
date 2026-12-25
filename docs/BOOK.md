@@ -1572,3 +1572,25 @@ Also here is 7 of the dog heads to get in game."
   bellows wheel and the water wheel all move cleanly in step. The dam frogs only show for a climber at their pipes.
 - **Checked:** lint 441/0; peak, peakdetails, peakride, peakrules, plazafloor, delmar, net, waitingroom fails=0;
   customization_probe PASS.
+
+## 12-24, second pass: unlocks, the belt, and everything looked at again
+
+Parker: "redo every single look ... get everything in game looking great, including UI, do net code optimizations ... We want to
+ship very soon", "add unlocks for getting to each area in the solo mode", "if you have beaten the peak, you can equip the
+belt to a climber", and of tall towers: "They get that tall."
+
+- **Unlocks:** thirteen lock-ins, one for each area and the frogs' baths, won by getting there. The champion's belt is worn from
+  Customize once the Peak is beaten. Customize shows what is locked and where to win it.
+- **Net:** grips go packed (44 bytes, not 144); a remote climber's playback buffer grows on an uneven line.
+- **HUD:** the tags are named with the VS card and trade when one of two on a machine locks in; banner words sized by the font.
+- **The plaza from a tall tower:** a hazy far range and woods at the foothills' feet (`tools/make_far_country.py`), seen 16-110 m up.
+- **The storm:** bolts light the ridge, far flashes catch the cloud edges (`peak_backdrop.gd`).
+- **The bare walls:** `tools/peak/barewalls.py` finds every stretch with nothing on it that a player looking round can see;
+  `dress_walls.py` hangs one of the area's own landmarks there with its own lamp (a1 a2 a3 a4 a5 a6 a9; rows in
+  `areas/look_rows/`, joined into `look_walls.py`). **What stands needs a ledge:** `glaciar_perch` goes under the igloo, the
+  dog and the snow frog by itself (`PERCH`). Look at the pictures after a run of the tool: it can hang a piece over the edge
+  of a cliff, sink one in a slope, or crowd a view (three were taken out by hand).
+- **Also:** 2.11's lake has a stone rim; the summit's dark room is seen through a broken mouth in the rock.
+- **Checked:** lint 461/0; `--peak --peakdetails --peakrules --peakride --peakrope` fails=0; hud, unlocks and wire probes 0,
+  customization PASS; pictures of a2 a3 a4 a5 a6 a9 a11 looking every way.
+- **Not checked:** the frame time of the ~80 added lamps; a two-row banner in play; the net changes between two real machines.

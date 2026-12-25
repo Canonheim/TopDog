@@ -733,6 +733,7 @@ def dress(A):
     # The lake's brick vault, in round-arched bays, two bricked up (-458.2 .. -454.6 and -453.6 ..
     # -450.0, springing 168.2); its top three courses cracked, pale light in the cracks.
     wall("aguas_lake_vault", -459.0, -440.0, 163.0, 173.0, VAULT_FACE, 1.0)
+    A.deco("aguas_lake_rim", -459.0, 163.0, z=0.1)   # (12-24: the water was a bare rectangle in the rock; tools/make_lake_rim.py)
     # The exit shaft's lining: brick, a round shaft cut in half, sound at the bottom, split open
     # by crystal at the top.
     A.deco("aguas_exit_shaft_lining", -452.5, 172.9, z=-1.85, size=(7.0, 3.1, 1.2), tone="brick")

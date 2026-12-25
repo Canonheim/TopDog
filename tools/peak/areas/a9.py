@@ -513,6 +513,8 @@ A.effect("snow", (-297.4, 870.9, -294.6, 871.9), density=0.4, vel=(1.4, -0.2))  
 # (No clouds: "never a sheet of ice, an icicle or a cloud in front of the climb"; the banks are given.)
 
 a9_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a9")
 
 if __name__ == "__main__":
     A.save()
