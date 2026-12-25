@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsnv7qpp57ney"
-path="res://.godot/imported/sea_circles.png-a6edcd39567561250a475d8a21a54996.ctex"
+uid="uid://bpqw82vacy4xd"
+path="res://.godot/imported/water_web.png-cda0450a05ffb5b608657bd2d83cf67e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://stages/delmar/sea_circles.png"
-dest_files=["res://.godot/imported/sea_circles.png-a6edcd39567561250a475d8a21a54996.ctex"]
+source_file="res://shaders/water/water_web.png"
+dest_files=["res://.godot/imported/water_web.png-cda0450a05ffb5b608657bd2d83cf67e.ctex"]
 
 [params]
 
 compress/mode=0
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -31,7 +31,7 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=true
+process/fix_alpha_border=false
 process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false

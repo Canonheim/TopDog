@@ -2510,6 +2510,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var cols: Array = water_colors(a)
 	var fm := ShaderMaterial.new()
 	fm.shader = WATER_FALL
+	fm.set_shader_parameter("web_tex", DelMarSea.WEB)
+	fm.set_shader_parameter("front_wound", (mid.back()[1] as Vector2).x < 0.0)
 	if joined:
 		var body_mat: ShaderMaterial = lip.body.mat
 		for key in ["shallow_color", "deep_color", "surface_y", "mean_flow", "fade_m"]:

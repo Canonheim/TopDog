@@ -2604,7 +2604,7 @@ func _run_delmar() -> void:
 	sea.dress(sheet, Stage.WATER_Y)
 	sea.splash(110.0, 1.0)
 	var sheet_mat := sheet.material_override as ShaderMaterial
-	t("delmar: the sea wears the cheaper living water, and a fall splashes", sheet_mat != null and sheet_mat.shader != null and sheet_mat.shader.resource_path == DelMarSea.FAST_PATH and get_tree().get_nodes_in_group("splash_fx").size() > 0, get_tree().get_nodes_in_group("splash_fx").size())
+	t("delmar: the sea wears our own water, and a fall splashes", sheet_mat != null and sheet_mat.shader != null and sheet_mat.shader == DelMarSea.SURFACE and get_tree().get_nodes_in_group("splash_fx").size() > 0, get_tree().get_nodes_in_group("splash_fx").size())
 	sea.queue_free()
 	sheet.queue_free()
 	# The floaties drift free on the climbers' plane; the buoy stands back out of their way.

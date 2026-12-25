@@ -659,7 +659,7 @@ Commits 4714920, 7f37818 and the one after.
 - **The HUD odometer is out of the game** (its code and checks removed).
 - **Del Mar:** the ships are spread out to the right, most out of view until the tower
   and the camera move out; the floaties are shaded smooth.
-- **The cheaper water is THE water (Parker 11-11: "make it the cheap water").**
+- **(Replaced 12-25 by our own water: see the last entry.)** The cheaper water (Parker 11-11: "make it the cheap water").
   `stages/delmar/sea_surface_fast.gdshader` reads the 75-circle foam tile from
   `sea_circles.png` and runs the warp noise at 4 octaves. It is ON (`DelMarSea.fast`);
   `-- --fullsea` brings Golemheim's back. Side by side: `docs/compare/sea_now_vs_cheaper.png`.
@@ -1593,4 +1593,21 @@ belt to a climber", and of tall towers: "They get that tall."
 - **Also:** 2.11's lake has a stone rim; the summit's dark room is seen through a broken mouth in the rock.
 - **Checked:** lint 461/0; `--peak --peakdetails --peakrules --peakride --peakrope` fails=0; hud, unlocks and wire probes 0,
   customization PASS; pictures of a2 a3 a4 a5 a6 a9 a11 looking every way.
-- **Not checked:** the frame time of the ~80 added lamps; a two-row banner in play; the net changes between two real machines.
+- **The lamps' cost, measured 12-25:** every light together is at most 0.22 ms of a frame on the graphics card (six spots, 1080p).
+- **Not checked:** a two-row banner in play; the net changes between two real machines.
+
+## 12-25: our own water
+
+Parker: "Windy made new water that's our own ... put it into top dog in a way that makes the most sense."
+
+- **The old surface is gone and must not come back.** Del Mar's sea and the top of every pool on the Peak wore a copy of
+  Golemheim's old water, parts of which were borrowed and may not be sellable. Its two shaders and `sea_circles.png` are deleted.
+- **The surface** is `shaders/water/water_sea.gdshader` with `water_common.gdshaderinc` and `water_web.png`, copied as they are
+  from Golemheim's commit 310dfd48 (Parker approved it there). `DelMarSea` puts it on; every setting kept its name and value.
+- **The Peak's rivers and falls** keep their own shapes, made for a side view. The falls' white strands now come from the same
+  picture (`peak_water_fall.gdshader`), and falling water has a top speed (9 m/s), so a tall fall is no longer a barcode. A
+  wide fall draws its near side only: rock standing inside it used to cut grey bands across it (2.7's well). The rivers' long
+  flow lines stay: the net was tried on them and read as netting from the side.
+- **Not taken:** Golemheim's `water.gd` and its river kit (swimming rules, meshes for a free camera).
+- **Checked:** lint 463/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; old and new from the same
+  cameras in Del Mar and on the Peak: the frame costs the same (within 0.04 ms). Shared as 0.3.178.

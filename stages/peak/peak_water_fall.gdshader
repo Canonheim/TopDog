@@ -19,6 +19,7 @@ uniform float foot_white = 1.0; // 1 = it lands here; 0 = it carries on (into th
 uniform float clip_y = -100000.0; // world y: nothing drawn under it (a fall into a lock ends at its moving surface)
 varying vec3 world_pos;
 
+#include "res://shaders/water/water_common.gdshaderinc"
 #include "res://stages/peak/peak_channel.gdshaderinc"
 
 uniform bool joined = false;
@@ -28,6 +29,8 @@ uniform float landing_y = -100000.0;
 uniform float lip_x = 0.0;
 uniform float lip_dir = 1.0;
 uniform float lip_depth = 1.0;
+uniform bool front_wound = false; // whether the ribbon's near face is a front face (its winding turns with the lip's side)
+const float TOP_SPEED = 9.0;       // m/s: falling water stops speeding up; without it a tall fall's lines are pulled into a barcode
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -35,6 +38,10 @@ void vertex() {
 
 void fragment() {
 	if (world_pos.y < clip_y) {
+		discard;
+	}
+	// A wide fall shows its near side only: its far side was drawn over it, and rock standing inside it cut bands (12-25)
+	if (width_m > 2.0 && UV.y > 0.001 && FRONT_FACING != front_wound) {  // (UV.y 0 = the river's own face, wound its own way)
 		discard;
 	}
 	float s = UV.y;
@@ -65,19 +72,23 @@ void fragment() {
 		across = mix(clamp(layer / lip_depth, 0.0, 1.0), UV.x, smoothstep(lip_depth, lip_depth + 0.65, depth));
 	}
 	// the time a drop took to get here: streaks drawn in it stretch as they fall
-	float tf = 2.0 * s / max(0.001, sqrt(v0 * v0 + 2.0 * fall_g * s) + v0);
+	float gather = fall_g > 0.01 ? max(0.0, (TOP_SPEED * TOP_SPEED - v0 * v0) / (2.0 * fall_g)) : 100000.0;  // m until it is at its top speed
+	float sg = min(s, gather);
+	float tf = 2.0 * sg / max(0.001, sqrt(v0 * v0 + 2.0 * fall_g * sg) + v0) + max(0.0, s - gather) / TOP_SPEED;
 	float q = tf - TIME;
-	float cols = max(3.0, floor(width_m / mix(0.07, 0.22, smoothstep(1.0, 4.0, width_m))));  // (wide falls: broader streaks, not hairlines: 12-23)
-	float ci = floor(across * cols);
-	float fc = abs(fract(across * cols) - 0.5) * 2.0;
-	float u = q / mix(0.22, 0.5, hash1(ci)) + hash1(ci + 9.0) * 7.0;
-	float cell = floor(u);
-	float fu = fract(u);
-	float on = step(0.42, hash1(cell * 1.3 + ci * 2.7));
-	float dash = on * smoothstep(0.0, 0.2, fu) * (1.0 - smoothstep(0.55, 0.95, fu)) * (1.0 - smoothstep(0.25, 0.8, fc));
+	// THE STRANDS, the water kit's own way (water_fall.gdshader): the web's white lines read by how long the water has
+	// been falling, so they are pulled long as it gathers speed. A thin stream reads a finer picture than a wide sheet.
+	float xm = across * width_m;
+	float fine = mix(1.5, 0.36, smoothstep(0.5, 4.0, width_m));
+	float sway = (texture(web_tex, vec2(xm * 0.11, q * 0.21)).b - 0.5) * 0.10;
+	float mass = texture(web_tex, vec2(xm * 0.07 + 0.4, q * 0.16)).b;
+	float seam = texture(web_tex, vec2(xm * fine + sway, q * 0.40)).r;
+	float seam2 = texture(web_tex, vec2(xm * fine * 1.9 + 0.31, q * 0.51 + 0.7)).g;
+	float wide = mix(0.12, 0.30, clamp(tf * 1.1, 0.0, 1.0)) * mix(0.5, 1.4, mass);
+	float dash = max(line(seam, wide), line(seam2, wide * 0.55));
 	// ragged edges: the sheet's sides waver, and tear more the further it has fallen
 	float tear = 0.1 + 0.1 * clamp(s / 6.0, 0.0, 1.0);
-	float wob = sin(q * 9.0 + ci) * 0.5 + sin(q * 23.0) * 0.5;
+	float wob = sin(q * 9.0) * 0.5 + sin(q * 23.0) * 0.5;
 	float edge = smoothstep(0.0, tear * (1.0 + 0.6 * wob), across) * smoothstep(0.0, tear * (1.0 - 0.6 * wob), 1.0 - across);
 	// broken white over the lip, and where it lands
 	float lumps = sin(across * 19.0 + q * 11.0) * 0.5 + 0.5;
@@ -96,13 +107,9 @@ void fragment() {
 	float entry = (1.0 - smoothstep(clip_y, clip_y + 0.4, world_pos.y)) * step(-99999.0, clip_y);
 	white = max(white, entry * (0.6 + 0.4 * lumps));
 	vec4 base = mix(head_color, water_color, falling);
-	// BODY (12-23, the full sweep: a 6 m fall read as one flat striped card): broad ribbons of deeper and paler water
-	// across it, about 0.6 m wide, that drift slowly, and a deeper tone toward its torn sides, where it is thinnest.
-	float rib_n = max(1.0, floor(width_m / 0.6));
-	float rib = across * rib_n + sin(q * 0.7 + across * 5.0) * 0.18;
-	float ri = floor(rib);
-	float rf = fract(rib);
-	float tone = mix(hash1(ri + 31.0), hash1(ri + 32.0), smoothstep(0.35, 0.65, rf));
+	// BODY (12-23, the full sweep: a 6 m fall read as one flat striped card): broad masses of deeper and paler water
+	// that travel down it, and a deeper tone toward its torn sides, where it is thinnest.
+	float tone = smoothstep(0.3, 0.7, texture(web_tex, vec2(xm * 0.16 + sway, q * 0.10)).b);
 	base.rgb *= mix(1.0, mix(0.74, 1.1, tone), falling * smoothstep(0.8, 2.0, width_m));
 	base.rgb = mix(base.rgb, base.rgb * vec3(0.72, 0.82, 0.92), falling * (1.0 - edge) * 0.6);
 	// (a wide fall is thick water: what stands behind it must not show through as hard strips, 12-24)

@@ -117,6 +117,8 @@ you're out.
 
 ## 8. The water: Golemheim's
 
+**12-25: the old surface this section describes is GONE. Never copy `SURFACE_SHADER` or an older `water.gd` back: part of it was borrowed. The sea wears our own `shaders/water/water_sea.gdshader` (BOOK, 12-25). What it says of splashes, sounds and the ink still holds.**
+
 "The water we will use is the same as with golemheim as it already has nice looking
 collision and interactions with outlines." Also its splashes and sounds ("golemhiem
 has splashes and sounds for the water we can use").
