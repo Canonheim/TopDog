@@ -171,12 +171,33 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _over or _t < SKIP_AFTER or event.is_echo() or not event.is_pressed():
+	if _over or _t < SKIP_AFTER or event.is_echo() or not event.is_pressed() or _pauses(event):
 		return
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton:
 		_t = SECONDS
 		_pose(_t)
 		_finish()
+
+
+## The button that pauses only pauses.
+func _pauses(event: InputEvent) -> bool:
+	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+		return true
+	for b: Dictionary in Players.binds["kbm"].get("pause", []):
+		if event is InputEventKey and int(b.get("key", -1)) == (event as InputEventKey).physical_keycode:
+			return true
+		if event is InputEventMouseButton and int(b.get("mouse", -1)) == (event as InputEventMouseButton).button_index:
+			return true
+	for b: Dictionary in Players.binds["pad"].get("pause", []):
+		if event is InputEventJoypadButton and int(b.get("pad", -1)) == (event as InputEventJoypadButton).button_index:
+			return true
+	return false
+
+
+## Its orchestra stops and goes on with the game (the Peak's sounds play on under the pause menu).
+func _notification(what: int) -> void:
+	if peak != null and is_instance_valid(peak) and (what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED):
+		peak.audio.ceremony_paused(what == NOTIFICATION_PAUSED)
 
 
 func _finish() -> void:
@@ -202,6 +223,7 @@ func end() -> void:
 			peak.player.driver = _driver
 	if peak != null and peak.ceremony == self:
 		peak.ceremony = null
+		peak.audio.ceremony_stop(0.6)
 	queue_free()
 
 

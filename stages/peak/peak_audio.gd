@@ -113,6 +113,7 @@ func end() -> void:
 	if _lowpass != null:
 		_lowpass.cutoff_hz = 20500.0
 	_pending.clear()
+	ceremony_stop()
 
 
 func frame(delta: float, weights: Dictionary, fall_speed: float, _drop: float) -> void:
@@ -175,12 +176,12 @@ func _variants(name: String) -> Array:
 
 
 ## A one-shot. `at` is in the course's metres (Vector2.INF: not placed, heard everywhere).
-func play(name: String, at := Vector2.INF, db := 0.0, pitch := 1.0) -> void:
+func play(name: String, at := Vector2.INF, db := 0.0, pitch := 1.0) -> AudioStreamPlayer:
 	if not _on:
-		return
+		return null
 	var list := _variants(name)
 	if list.is_empty():
-		return
+		return null
 	var s: AudioStream = list[randi() % list.size()]
 	if not at.is_finite():
 		var pl := AudioStreamPlayer.new()
@@ -191,7 +192,7 @@ func play(name: String, at := Vector2.INF, db := 0.0, pitch := 1.0) -> void:
 		add_child(pl)
 		pl.finished.connect(pl.queue_free)
 		pl.play()
-		return
+		return pl
 	var p3 := AudioStreamPlayer3D.new()
 	p3.stream = s
 	p3.bus = "Effects"
@@ -204,6 +205,7 @@ func play(name: String, at := Vector2.INF, db := 0.0, pitch := 1.0) -> void:
 	p3.position = Vector3(at.x, at.y, 0)
 	p3.finished.connect(p3.queue_free)
 	p3.play()
+	return null
 
 
 ## A looping sound standing in the world (a waterfall, a wheel). It is handed back, so its owner may move it and set its
@@ -283,10 +285,37 @@ func landed(drop: float) -> void:
 
 func finale() -> void:
 	play("summit_bell", Vector2.INF, 0.0)
-	play("peak_belt_ceremony", Vector2.INF, 3.0)  # (note 101: the orchestra under the belt held up; the card brings the fanfare)
+	_orchestra = play("peak_belt_ceremony", Vector2.INF, 3.0)  # (note 101: the orchestra under the belt held up; the card brings the fanfare)
+
+
+## THE ORCHESTRA GOES WITH ITS CEREMONY (the code review, 12-30): it is 13 s long, and played on over the fanfare when the
+## ceremony was skipped, and over the title when the climb was left.
+var _orchestra: AudioStreamPlayer = null
+
+
+func ceremony_stop(fade := 0.0) -> void:
+	if not is_instance_valid(_orchestra):
+		return
+	var pl := _orchestra
+	_orchestra = null
+	if fade <= 0.0:
+		pl.stop()
+		pl.queue_free()
+		return
+	pl.stream_paused = false
+	var tw := pl.create_tween()
+	tw.tween_property(pl, "volume_db", -50.0, fade)
+	tw.tween_callback(pl.queue_free)
+
+
+func ceremony_paused(on: bool) -> void:
+	if is_instance_valid(_orchestra):
+		_orchestra.stream_paused = on
 
 
 ## The TOP DOG card's own fanfare, once the ceremony is over.
 func card_fanfare() -> void:
+	if is_instance_valid(_orchestra) and _orchestra.get_playback_position() < PeakCeremony.SECONDS - 1.0:
+		ceremony_stop(0.4)  # (skipped: the rest of it doesn't play under the fanfare)
 	play("summit_bell", Vector2.INF, 2.0)
 	_pending.append([0.5, "peak_summit_fanfare", 2.0])

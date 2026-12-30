@@ -26,6 +26,7 @@ const REWARDS := {
 var _path := ""
 var _peak_path := PEAK_SAVE
 var _earned := {}
+var _belt := false
 var _loaded := false
 
 
@@ -49,6 +50,7 @@ func earned() -> Dictionary:
 		return _earned
 	_loaded = true
 	_earned = {}
+	_belt = false
 	var cf := ConfigFile.new()
 	if cf.load(_file()) == OK:
 		var saved: Variant = cf.get_value("unlocks", "places", [])
@@ -62,6 +64,7 @@ func earned() -> Dictionary:
 		var best := float(climb.get_value("peak", "best_m", 0.0))
 		if int(climb.get_value("peak", "summits", 0)) > 0:
 			best = 5000.0
+			_belt = true
 		for id in REWARDS:
 			if best >= float(REWARDS[id][2]):
 				_earned[id] = true
@@ -75,8 +78,7 @@ func earn(place: String) -> bool:
 	_earned[place] = true
 	var cf := ConfigFile.new()
 	cf.set_value("unlocks", "places", _earned.keys())
-	if cf.save(_file()) != OK:
-		push_warning("Could not save the Peak's unlocks.")
+	SavePaths.write(cf, _file())
 	return true
 
 
@@ -95,8 +97,8 @@ func has_effect(effect: String) -> bool:
 
 ## The belt: the Peak beaten at least once.
 func has_belt() -> bool:
-	var climb := ConfigFile.new()
-	return climb.load(_peak_path) == OK and int(climb.get_value("peak", "summits", 0)) > 0
+	earned()  # (read with the places, once: it opened the climb's save from the disk at every ask)
+	return _belt
 
 
 ## THE NEXT REWARD (Parker 12-30, of the title card's "coming soon": "put in the next reward thing"): the lowest place not
