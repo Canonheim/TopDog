@@ -181,6 +181,8 @@ func _expire_effect_preview() -> void:
 func _add_climber() -> void:
 	if Wardrobe.profiles.size() >= MAX_CLIMBERS:
 		return
+	locked_show = ""
+	belt_show = false
 	Wardrobe.profiles.append(Wardrobe.clean({}))
 	Wardrobe.selected = Wardrobe.profiles.size()-1
 	Wardrobe.save()
@@ -213,6 +215,8 @@ func _cancel_delete() -> void:
 func _confirm_delete() -> void:
 	if not confirming:
 		return
+	locked_show = ""
+	belt_show = false
 	Wardrobe.profiles.remove_at(Wardrobe.selected)
 	if Wardrobe.profiles.is_empty():
 		Wardrobe.profiles.append(Wardrobe.clean({}))

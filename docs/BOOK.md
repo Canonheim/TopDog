@@ -1664,5 +1664,12 @@ Lock-in effects are Dan's: not judged, not touched.
 - Parker: "make sure all the heads we make fit well on the body and look right from the front and the side", and "remove the place holder dog heads, the mustache guy head can stay".
 - **The neck:** the seven dogs stopped at a cut edge with his bare throat under it. A head's neck must run on into the chest: down past the collar bones at the front (y 1.55, z -0.16), and round about the turning point (0, 1.695) so no edge shows at the 35 degrees it tilts. `Top Dog Kit/head_fit/src/fit_neck.py` does it (after `tools/land_head.py`). Faces and masks are untouched. Golden and Borzoi also got longer neck fur; Borzoi's neck was painted almost his skin colour and is white now. BULLDOG's two surfaces are one.
 - **PUG and SPIRAL are out of the list.** Heads go by NUMBER in saves and online, so the dogs moved from 3-9 to 1-7. An older `climbers.cfg` is moved over once, at the first start, and marked (`heads=1`): the dogs keep their wearers, PUG and SPIRAL become MOUSTACHE. New heads go at the end; taking one out needs a new row in `Wardrobe.HEAD_MOVES`.
+- **Neck fur is the maker's own:** Golden and Borzoi's lower fur is the head's own ruff worn again in two lower, narrower, turned layers over a darker inner neck. Locks drawn from scratch read as flat tiles beside it.
 - Both old models stay in the game: the lightning lock-in reads both, and the spiral dog is the practice partner.
 - The spider bake is regenerated. `tests/head_probe` checks the list, every head's mesh and neck, and old saves.
+
+### 12-30, later: the code review
+
+- 21 fixes and two speed gains, merged. The whole list, the open calls for Parker and Dan, and what only a real Steam match can prove: `docs/CODE_REVIEW_1230.md`.
+- Never send with "unreliable_ordered": our Steam add-on sends it as reliable. Write a save with `SavePaths.write`.
+- After the merge: the climbers' save uses the safe write too, and CUSTOMIZE no longer keeps a locked effect on show after adding or deleting a climber (calls 6 and 7).

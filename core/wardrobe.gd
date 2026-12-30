@@ -93,14 +93,14 @@ func _move_heads(cfg: ConfigFile) -> void:
 					head = HEAD_MOVES[i][clampi(head, 0, HEAD_MOVES[i].size() - 1)]
 				p.head = head
 	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
-	cfg.save(SavePaths.settings("climbers.cfg"))
+	SavePaths.write(cfg, SavePaths.settings("climbers.cfg"))
 
 func save() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value("wardrobe", "profiles", profiles)
 	cfg.set_value("wardrobe", "selected", selected)
 	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
-	var err := cfg.save(SavePaths.settings("climbers.cfg"))
+	var err := SavePaths.write(cfg, SavePaths.settings("climbers.cfg"))
 	save_error = "" if err == OK else "Could not save climbers. Please check folder permissions."
 	return err == OK
 
