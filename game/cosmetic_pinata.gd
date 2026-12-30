@@ -12,6 +12,7 @@ const BREAK_SOUND := preload("res://audio/sfx/pinata_break_party.wav")
 const PINATA := preload("res://kit/models/pinata.glb")
 const COLORS := [Color("ff365c"),Color("ffd533"),Color("22d9ce"),Color("a758ef"),Color("ff852e"),Color("70d94d")]
 var contact_enabled := true
+var burst_seed := -1
 var taken := false
 var pulse_time := 0.0
 var visual: Node3D
@@ -137,7 +138,8 @@ func collect() -> void:
 
 func _prepare_burst() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	if burst_seed < 0: rng.randomize()
+	else: rng.seed = burst_seed
 	burst_root = Node3D.new()
 	burst_root.name = "PinataCollectionBurst"
 	burst_root.hide()
@@ -156,6 +158,9 @@ func _prepare_burst() -> void:
 	for i in 6:
 		var paper := CPUParticles3D.new()
 		paper.emitting = false
+		if burst_seed >= 0:
+			paper.use_fixed_seed = true
+			paper.seed = burst_seed + i
 		paper.amount = 12
 		paper.lifetime = 1.65
 		paper.one_shot = true

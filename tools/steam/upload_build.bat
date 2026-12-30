@@ -20,25 +20,8 @@ if "%APPID%"=="0" (
     goto :fail
 )
 
-set "BUILDS=..\..\builds"
-set "STAGE=%BUILDS%\steam_content"
-if not exist "%BUILDS%\TopDog.exe" (
-    echo [!] builds\TopDog.exe not found - export the Windows Desktop preset ^(release^) first.
-    goto :fail
-)
-if not exist "%BUILDS%\libgodotsteam.windows.template_release.x86_64.dll" (
-    echo [!] The RELEASE GodotSteam DLL is missing beside the exe - the last export was DEBUG.
-    goto :fail
-)
-
-rem ---- stage exactly what ships (THE FILE-LIST LAW: a DLL not listed here
-rem ---- ships missing, silently) ----------------------------------------
-if exist "%STAGE%" rd /s /q "%STAGE%"
-mkdir "%STAGE%"
-copy /b /y "%BUILDS%\TopDog.exe" "%STAGE%\" >nul || goto :copyfail
-copy /b /y "%BUILDS%\steam_api64.dll" "%STAGE%\" >nul || goto :copyfail
-copy /b /y "%BUILDS%\libgodotsteam.windows.template_release.x86_64.dll" "%STAGE%\" >nul || goto :copyfail
-echo [ok] staged builds\steam_content
+rem Offline verification stages just the signed-off executable and its two DLLs.
+powershell -NoProfile -File "%~dp0verify_release.ps1" -AppId %APPID% -DepotId %DEPOTID% -Stage || goto :fail
 
 if not exist "steamcmd\steamcmd.exe" (
     echo [..] steamcmd not found - downloading from Valve ^(~5 MB^)...
@@ -47,7 +30,7 @@ if not exist "steamcmd\steamcmd.exe" (
 )
 if not exist "steamcmd\.gdignore" type nul > "steamcmd\.gdignore"
 
-powershell -NoProfile -Command "(Get-Content 'app_build_template.vdf') -replace 'APPID','%APPID%' -replace 'DEPOTID','%DEPOTID%' | Set-Content 'app_build.vdf'"
+powershell -NoProfile -Command "(Get-Content 'app_build_template.vdf') -creplace 'APPID','%APPID%' -creplace 'DEPOTID','%DEPOTID%' | Set-Content 'app_build.vdf' -Encoding ASCII -ErrorAction Stop" || goto :fail
 set /p STEAMUSER=Steamworks login name:
 if "%STEAMUSER%"=="" goto :fail
 steamcmd\steamcmd.exe +login "%STEAMUSER%" +run_app_build "%~dp0app_build.vdf" +quit
@@ -57,8 +40,6 @@ echo [ok] Build uploaded. Partner site ^> SteamPipe ^> Builds ^> set it live on 
 pause
 exit /b 0
 
-:copyfail
-echo [!] copy into steam_content failed
 :fail
 echo.
 pause

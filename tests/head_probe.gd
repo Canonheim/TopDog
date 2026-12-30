@@ -40,48 +40,51 @@ func _ready() -> void:
 	get_tree().quit(failures)
 
 
+## The climbers live in the progress vault since 0.3.180. Three ways in: a climbers.cfg from before (no mark), one that a
+## build after the move has already brought over (marked), and a vault 0.3.180 itself wrote (no mark). All in a scratch folder.
 func _saves() -> void:
-	var path: String = Wardrobe.SavePaths.settings("climbers.cfg")
-	var backup := FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
-	var had := FileAccess.file_exists(path)
-	# As 0.3.179 wrote it: ten heads, no mark. One climber per head, each with its own skin, speedo, effect and belt.
+	var Vault = Wardrobe.Vault
+	var real = Vault.instance()
 	var before: Array = []
 	for i in 10:
 		before.append({"head": i, "skin": i, "speedo": i, "effect": Wardrobe.EFFECTS[i], "belt": i % 2})
-	var cfg := ConfigFile.new()
-	cfg.set_value("wardrobe", "profiles", before.duplicate(true))
-	cfg.set_value("wardrobe", "selected", 7)
-	cfg.set_value("other", "kept", "yes")
-	cfg.save(path)
 	var was := ["MOUSTACHE", "MOUSTACHE", "MOUSTACHE", "SHAR-PEI", "GREYHOUND", "DACHSHUND", "BOXER", "GOLDEN", "XOLO", "BORZOI"]
-	for go in 3:  # (the second and third start find the mark and leave the numbers alone)
-		Wardrobe.load_profiles()
-		check(Wardrobe.profiles.size() == 10 and Wardrobe.selected == 7, "all ten climbers, the same one chosen, start %d" % go)
-		for i in mini(10, Wardrobe.profiles.size()):
-			var p: Dictionary = Wardrobe.profiles[i]
-			check(Wardrobe.HEAD_NAMES[p.head] == was[i], "climber %d keeps its head, start %d" % [i, go], Wardrobe.HEAD_NAMES[p.head])
-			for field in ["skin", "speedo", "effect", "belt"]:
-				check(p[field] == before[i][field], "climber %d keeps its %s" % [i, field], p[field])
-		var file := ConfigFile.new()
-		file.load(path)
-		check(file.get_value("wardrobe", "heads", -1) == Wardrobe.HEAD_MOVES.size(), "the file is marked, start %d" % go)
-		if go < 2:
-			check(file.get_value("other", "kept", "") == "yes", "the rest of the file is untouched, start %d" % go)
-		if go == 1:
-			check(Wardrobe.save(), "saved again in the new list")
+	for way in ["old file", "marked file", "0.3.180 vault"]:
+		var dir := ProjectSettings.globalize_path("user://head_probe/")
+		DirAccess.make_dir_recursive_absolute(dir)
+		for f in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir + f)
+		if way != "0.3.180 vault":
+			var cfg := ConfigFile.new()
+			cfg.set_value("wardrobe", "profiles", before.duplicate(true))
+			cfg.set_value("wardrobe", "selected", 7)
+			if way == "marked file":
+				cfg.set_value("wardrobe", "heads", 1)
+			cfg.save(dir + "climbers.cfg")
+		var names := range(10).map(func(i): return Wardrobe.HEAD_NAMES[i]) if way == "marked file" else was
+		for go in 3:  # (the second and third start find the mark and leave the numbers alone)
+			Vault.live = Vault.new()
+			check(Vault.live.open(dir, dir + "test.key"), way + ": the vault opens")
+			if way == "0.3.180 vault" and go == 0:
+				check(Vault.live.save_section("wardrobe", "", {"profiles": before.duplicate(true), "selected": 7}), "written as 0.3.180 did")
+			Wardrobe.load_profiles()
+			check(Wardrobe.profiles.size() == 10 and Wardrobe.selected == 7, "%s: all ten climbers, the same one chosen, start %d" % [way, go])
+			for i in mini(10, Wardrobe.profiles.size()):
+				var p: Dictionary = Wardrobe.profiles[i]
+				check(Wardrobe.HEAD_NAMES[p.head] == names[i], "%s: climber %d keeps its head, start %d" % [way, i, go], Wardrobe.HEAD_NAMES[p.head])
+				for field in ["skin", "speedo", "effect", "belt"]:
+					check(p[field] == before[i][field], "%s: climber %d keeps its %s" % [way, i, field], p[field])
+			check(Vault.live.data.wardrobe.get("heads", -1) == Wardrobe.HEAD_MOVES.size(), "%s: marked, start %d" % [way, go])
+			if go == 1:
+				check(Wardrobe.save(), "saved again in the new list")
 	# An odd save: no head at all, a number past the old list, and something that is not a climber.
-	cfg = ConfigFile.new()
-	cfg.set_value("wardrobe", "profiles", [{"skin": 3}, {"head": 999, "skin": 4}, 5])
-	cfg.save(path)
+	Vault.live.save_section("wardrobe", "", {"profiles": [{"skin": 3}, {"head": 999, "skin": 4}, 5]})
 	Wardrobe.load_profiles()
 	check(Wardrobe.profiles[0].head == 0 and Wardrobe.profiles[0].skin == 3, "no head: his own")
 	check(Wardrobe.HEAD_NAMES[Wardrobe.profiles[1].head] == "BORZOI" and Wardrobe.profiles[1].skin == 4, "past the list: the last, as before")
 	check(Wardrobe.profiles.size() == 3, "nothing dropped")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	Vault.live.save_section("wardrobe", "", {})
 	Wardrobe.load_profiles()
 	check(Wardrobe.profiles.size() == 1 and Wardrobe.profiles[0].head == 0, "no save: one climber, his own head")
-	if had:
-		var f := FileAccess.open(path, FileAccess.WRITE)
-		f.store_buffer(backup)
-		f.close()
+	Vault.live = real
 	Wardrobe.load_profiles()

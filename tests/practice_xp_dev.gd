@@ -27,7 +27,8 @@ func _ready() -> void:
 	key(main,KEY_KP_ADD)
 	assert(P.read_save(path).total==9500)
 	main._start_practice()
-	await get_tree().create_timer(.5).timeout
+	while main.game.phase in ["idle","loading","between"]: await get_tree().process_frame
+	assert(main.game.phase in ["turn","round"])
 	var phase=main.game.phase
 	var ids=main.game.climbers.keys()
 	key(main,KEY_KP_ENTER)
@@ -73,4 +74,5 @@ func _ready() -> void:
 	assert(P.load_snapshot()==actual_before)
 	DirAccess.remove_absolute(path)
 	print("PRACTICE DEV PASS: global indicator, three isolated 1500 rewards, repeat guard, results tally, resume, real save unchanged")
+	preload("res://ui3d/lock_effect_preparation.gd").drain()
 	get_tree().quit()

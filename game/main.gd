@@ -77,6 +77,8 @@ var _glyphs_on := true
 var _glyphs_n := -1
 var _input_health: Label  # F2: what the input system knows right now (Players.health)
 var _focus_notice: Label  # OS window-focus loss only; not idle/disconnected input
+var _net_notice: Label
+var _net_notice_until := 0
 var _lobby_wait: Label  # the guest's "WAITING FOR ... TO START", bottom left (Parker 11-12, 11-13)
 ## COUCH PLAYERS IN AN ONLINE LOBBY are parked with Play Together (Parker 11-10:
 ## "first lets only focus on the online multiplayer"). It was also a trap: a host on a
@@ -101,7 +103,34 @@ var _peak_plaza_hidden := false
 var _peak_clock: Label  # the climb's clock, upper right (Parker 11-12)
 
 
+const Vault = preload("res://core/progress_vault.gd")
+var _xp_poll := 0
+var _xp_identity := ""
+
+func _sync_xp() -> void:
+	var store = Vault.instance()
+	var account := preload("res://core/save_paths.gd").current_profile()
+	var active: bool = Net.steam_ok and Steam.loggedOn()
+	var identity := account + str(active)
+	if identity == _xp_identity: return
+	# Hold the destination fixed until a live match pays out.
+	if game!=null and game.phase in ["loading","turn","round","between"]: return
+	if game!=null and is_instance_valid(game.pinata_director):
+		var director=game.pinata_director
+		if director.reward_thread!=null or not director.reward_jobs.is_empty(): return
+	if not store.sync(account,active): return
+	_xp_identity = identity
+	if lucha!=null and lucha.xp_display!=null:
+		lucha.xp_display.refresh()
+		if screen=="results" and not _dev_results_preview and game.progress_profile==store.owner:
+			var panel = lucha.menus.results.xp_panel
+			if panel!=null and panel.belt!=null:
+				var row: Dictionary=store.balance()
+				panel.belt.confirmed_xp=row.total-row.pending
+				if panel.tally_complete: panel.belt.settle_total(row.total)
+
 func _ready() -> void:
+	_sync_xp()
 	var display := ConfigFile.new()
 	if display.load("user://display.cfg") == OK:
 		# The three window modes (Parker 11-10); an older save's fullscreen ON was the
@@ -136,7 +165,8 @@ func _ready() -> void:
 	# (The host leaving is announced once, by Net's server_disconnected: the code review, 11-23.)
 	Players.camera = cam
 	_build_ui()
-	_build_dev_indicator()
+	if Net.internal_build():
+		_build_dev_indicator()
 	Net.session_started.connect(_on_session_started)
 	Net.session_ended.connect(func(r): _to_title(r))
 	Net.join_connecting.connect(_on_join_connecting)
@@ -147,8 +177,7 @@ func _ready() -> void:
 	Net.status.connect(func(t):
 		if _online_status: _online_status.text = t
 		if _lobby_status: _lobby_status.text = t
-		if screen in ["title", "lobby"]:
-			_on_announce(t, false))  # (those two have no status sign: an invite refused from the title said nothing)
+		if screen in ["online", "lobby", "title"]: _show_net_notice(t))
 	Net.members_changed.connect(_refresh_lobby)
 	Net.members_changed.connect(_sync_waiting_room)
 	Net.chat_line.connect(_on_chat)
@@ -187,6 +216,8 @@ func _ready() -> void:
 		add_child(boot)
 	else:
 		show_screen("title")
+	if not Net.tools_allowed():
+		return
 	if "--demo" in OS.get_cmdline_user_args():
 		call_deferred("_demo")
 	# Straight into the solo climb: -- --peak (and --warp=7.3 to start at a challenge; a
@@ -215,6 +246,8 @@ func _ready() -> void:
 func _boot_wanted() -> bool:
 	if DisplayServer.get_name() == "headless" or get_tree().current_scene != self:
 		return false
+	if not Net.tools_allowed():
+		return true
 	for a in OS.get_cmdline_user_args():
 		if a == "--no-boot" or a == "--peak" or a.begins_with("--shot") or a.begins_with("--demo"):
 			return false
@@ -223,9 +256,21 @@ func _boot_wanted() -> bool:
 
 ## Screenshot hook: --shot=PATH[,SECONDS] saves the window to PATH and quits.
 func _shot(spec: String) -> void:
+	if not Net.tools_allowed(): return
 	var parts := spec.split(",")
 	var wait := float(parts[1]) if parts.size() > 1 else 4.0
 	await get_tree().create_timer(wait).timeout
+	if not Net.tools_allowed() or Net.online: return
+	if "--demo" in OS.get_cmdline_user_args():
+		# Do not report a successful match when only the empty arena loaded.
+		var until := Time.get_ticks_msec() + 15000
+		while not _demo_ready() and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		if not _demo_ready():
+			push_error("Classic test did not reach two live climbers")
+			quit_game()
+			return
+		print("MATCH_READY Classic 2")
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(parts[0])
@@ -236,7 +281,8 @@ func _shot(spec: String) -> void:
 ## Screenshot hook: --demo-heap drops knights on the barrel and freezes each,
 ## the way a tower builds up over a match.
 func _demo_heap() -> void:
-	_demo()
+	if not Net.tools_allowed(): return
+	_demo(false)
 	var ClimberScript := load("res://climber/climber.gd")
 	var Drivers := load("res://climber/drivers.gd")
 	var top := game.stage.barrel_top
@@ -258,7 +304,9 @@ func _demo_heap() -> void:
 ## then the left foot out to the side) with a script inside the game, and saves a
 ## frame every 0.5 s to DIR. No keys go through Windows.
 func _demo_drag(dir: String) -> void:
-	_demo()
+	if not Net.tools_allowed(): return
+	_demo(false)
+	while game.phase in ["loading", "between"]: await get_tree().process_frame
 	await get_tree().create_timer(1.2).timeout
 	var c: Climber = null
 	for cl in game.live_climbers():
@@ -292,13 +340,41 @@ func _demo_drag(dir: String) -> void:
 	quit_game()
 
 
-## A battery/screenshot hook: two local bots on the barrel, no menus.
-func _demo() -> void:
+var _demo_active := false
+
+
+func _demo_ready() -> bool:
+	if not _demo_active or Net.online or screen != "hud" or game.phase != "round": return false
+	if game.live.size() != 2 or game.chair == null or game.xp_tracker.eligible: return false
+	if not game.pinata_director.capture_only or game.pinata_director.current != null: return false
+	for cid in game.live.values():
+		var c: Climber = game.climbers.get(cid)
+		if c == null or c.state != Climber.State.LIVE or c.growing(): return false
+	return true
+
+
+## Internal capture only. Use a real Classic pair for the match check.
+## The solo movement probes need Practice, since Classic requires two.
+func _demo(pair := true) -> void:
+	if not Net.tools_allowed() or Net.online or game.phase != "idle": return
 	Players.clear_players()
 	Players.add_player(Players.ANY, "Parker the Barrel-Hugger")
 	local_mode = true
-	game.host_start({"mode": "scramble", "timer": 60.0, "spawn": "alternate", "stage": "plaza"},
-		[{"pid": 0, "name": Players.slots[0].name, "tint": Players.slots[0].tint, "peer": 1, "slot": 0, "appearance": Wardrobe.for_slot(0)}])
+	_demo_active = true
+	game.pinata_director.capture_only = pair
+	var roster := [{"pid":0,"name":Players.slots[0].name,"tint":Players.slots[0].tint,"peer":1,"slot":0,"appearance":Wardrobe.for_slot(0)}]
+	if pair:
+		game.bot_drivers[1] = Game.Drivers.ScriptDriver.new()
+		roster.append({"pid":1,"name":"Mateo the Mighty","tint":NameGen.tint(1),"peer":1,"slot":1,"appearance":{}})
+	var options := Modes.default_settings()
+	options.base = "barrel"
+	if not pair: options.mode = "practice"
+	if not game.host_start(options,roster):
+		game.bot_drivers.erase(1)
+		_demo_active = false
+		game.pinata_director.capture_only = false
+		push_error("Internal demo could not start")
+		return
 	show_screen("hud")
 
 
@@ -370,7 +446,11 @@ func _build_world() -> void:
 
 
 func _process(delta: float) -> void:
-	_rope_button.visible = _can_test_rope()
+	if Time.get_ticks_msec() >= _xp_poll:
+		_xp_poll = Time.get_ticks_msec()+1000
+		_sync_xp()
+	if _rope_button != null:
+		_rope_button.visible = _can_test_rope()
 	_tick_loading(delta)
 	_tick_camera_controls()
 	_tick_camera(delta)
@@ -379,6 +459,10 @@ func _process(delta: float) -> void:
 	# the camera is not (Game.lock_gap).
 	game.shown_bar_sag = LuchaUI.LINE_SAG if line_bar.has_node("LineFlags") else 0.0
 	_tick_hud(delta)
+	if _net_notice != null and _net_notice.visible:
+		var left := _net_notice_until - Time.get_ticks_msec()
+		_net_notice.modulate.a = clampf(left / 400.0, 0.0, 1.0)
+		if left <= 0: _net_notice.hide()
 	# The limb letters show only where you climb (Parker 11-23: "make sure these glyphs are not being drawn
 	# when you pause so they are not showing up on the menu screens"): never on the pause menu, Options,
 	# Controls, the AI settings or the results board (it would wear them).
@@ -479,7 +563,7 @@ func _build_dev_indicator() -> void:
 
 
 func _can_test_rope() -> bool:
-	return dev_mode and screen == "title" and game.phase == "idle" and not Net.online and not _wiping
+	return dev_mode and Net.tools_allowed() and screen == "title" and game.phase == "idle" and not Net.online and not _wiping
 
 func _start_rope_room() -> void:
 	if not _can_test_rope(): return
@@ -491,6 +575,8 @@ func _start_rope_room() -> void:
 	_start_peak()
 
 func _input(event: InputEvent) -> void:
+	if not Net.tools_allowed(): return
+	if screen == "lobby" and lucha.online.chat.visible: return
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if key == KEY_F4:
@@ -521,10 +607,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _dev_progression_path() -> String:
-	return dev_xp_save_path if not dev_xp_save_path.is_empty() else preload("res://core/save_paths.gd").settings("progression.cfg")
+	return dev_xp_save_path if not dev_xp_save_path.is_empty() else "user://practice_xp_preview.cfg"
 
 
 func _grant_practice_dev_xp() -> void:
+	if not Net.tools_allowed(): return
 	var progression = preload("res://core/player_progression.gd")
 	_dev_grant_serial += 1
 	var receipt: Dictionary = progression.grant("dev:%s:%s:%s" % [Time.get_unix_time_from_system(), Time.get_ticks_usec(), _dev_grant_serial], 4500, _dev_progression_path())
@@ -554,6 +641,7 @@ func _grant_practice_dev_xp() -> void:
 
 
 func _open_dev_results() -> void:
+	if not Net.tools_allowed(): return
 	var notices := find_child("RewardNotices", true, false)
 	if notices != null:
 		notices.clear_xp()
@@ -580,9 +668,9 @@ func close_dev_results() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1 and Net.tools_allowed() and feel_panel != null:
 		feel_panel.visible = not feel_panel.visible
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and _input_health != null:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and _input_health != null and Net.tools_allowed():
 		_input_health.visible = not _input_health.visible
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE 			and _rebind_wait.is_empty() and screen not in ["hud", "pause"]:
 		_back()
@@ -593,7 +681,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# THE PEAK'S WARP KEYS (dev): F4 arms them; [ and ] step through the challenges. A
 	# warped run is never saved over the real climb.
 	if game.peak_on and game.peak != null and event is InputEventKey and event.pressed and not event.echo:
-		if dev_mode and not game.peak is RopeRoom and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		if dev_mode and Net.tools_allowed() and not game.peak is RopeRoom and event.physical_keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 			var where: String = game.peak.warp("", -1 if event.physical_keycode == KEY_BRACKETLEFT else 1)
 			if where != "":
 				_on_announce(where, false)
@@ -731,6 +819,7 @@ func _settle_peak(seconds: float) -> void:
 
 ## Packaged regression follows the real menu path, unlike the direct --peak shortcut.
 func _check_peak_menu_launch() -> void:
+	if not Net.tools_allowed(): return
 	await start_peak_wiped()
 	if game.peak != null and is_instance_valid(game.peak.player) and not _wiping:
 		print("PEAK_MENU_READY")
@@ -809,7 +898,7 @@ func _start_peak() -> void:
 	s.practice_npc = false
 	_peak_over_t = 0.0
 	game.host_start(s, [{"pid": 0, "name": Players.slots[0].name, "random": Players.slots[0].get("random", false), "tint": Players.slots[0].tint, "peer": 1, "slot": 0, "appearance": Wardrobe.for_slot(0)}])
-	if game.peak != null and dev_mode: game.peak.dev_warp = true
+	if game.peak != null and dev_mode and Net.tools_allowed(): game.peak.dev_warp = true
 	if game.peak != null and not game.peak is RopeRoom and not _peak_wired:
 		_peak_wired = true
 		game.peak.area_entered.connect(_on_peak_area)
@@ -903,6 +992,7 @@ func _peak_summit_card(time_s: float, falls: int, best_s: float) -> void:
 ## challenge's start in turn (or just the ones named, or an area's with "a3"), lets the
 ## scene settle, and saves the window to DIR/<id>.png. Then it quits.
 func _peak_tour(spec: String) -> void:
+	if not Net.tools_allowed(): return
 	var parts := spec.split(",")
 	var dir := parts[0]
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -1316,7 +1406,7 @@ func _tick_peak(delta: float) -> void:
 		_peak_label.text = "%d m" % int(round(alt))
 		if screen == "pause":
 			_peak_label.text += "\nbest %d m   %s   %d falls" % [int(peak.best_m), _clock_text(peak.time_s), peak.falls]
-	if _peak_warp != "" and peak.player != null and peak.player.live_time > 0.3:
+	if _peak_warp != "" and Net.tools_allowed() and peak.player != null and peak.player.live_time > 0.3:
 		peak.dev_warp = true
 		_on_announce(peak.warp(_peak_warp), false)
 		_peak_warp = ""
@@ -1630,6 +1720,10 @@ func _exit_tree() -> void:
 
 
 func _on_phase(p: String) -> void:
+	if p == "idle" and _demo_active:
+		_demo_active = false
+		game.pinata_director.capture_only = false
+		game.bot_drivers.erase(1)
 	_set_match_pace(p in ["turn", "round", "between"])
 	var from_pause := (screen == "controls" and (_controls_back == "pause" or (_controls_back == "options" and _options_back == "pause"))) or (screen == "options" and _options_back == "pause")
 	if p in ["loading", "turn", "round", "between"] and screen not in ["hud", "pause", "practice_ai"] and not from_pause:
@@ -1637,24 +1731,29 @@ func _on_phase(p: String) -> void:
 
 
 func _on_over(res: Dictionary) -> void:
-	# One progression profile per machine: the first owned slot earns it, not every couch player.
+	# The first owned slot earns XP for the profile that started the match.
 	var owned: Array = game.roster.filter(func(r): return int(r.peer)==game.me())
 	owned.sort_custom(func(a,b): return int(a.get("slot",0))<int(b.get("slot",0)))
 	var payout: Dictionary = {}
 	if not owned.is_empty():
 		payout=res.get("xp",{}).get(int(owned[0].pid),{}).duplicate(true)
 	if not payout.is_empty():
-		var progression := preload("res://core/player_progression.gd")
-		var before_total: int=lucha.xp_display.total_for(progression.load_snapshot())
-		var receipt := progression.grant(str(res.get("xp_match_id","")),int(payout.total))
+		var store = Vault.instance()
+		var before_total: int=store.balance(game.progress_profile).total
+		# Recheck connection at payout, including disconnects during the round.
+		var account := preload("res://core/save_paths.gd").current_profile()
+		store.connected=store.connected and Net.steam_ok and Steam.loggedOn() and account==game.progress_profile
+		_xp_identity=""
+		var receipt: Dictionary=store.grant(game.progress_profile,str(res.get("xp_match_id","")),int(payout.total))
+		payout.confirmed_xp = int(store.balance(game.progress_profile).total)-int(store.balance(game.progress_profile).pending)
 		payout.saved=receipt.ok
 		payout.awarded=int(receipt.get("awarded",0))
 		payout.after_total=int(receipt.get("total",before_total))
 		payout.before_total=int(payout.after_total)-int(payout.awarded)
 		payout.match_id=str(res.get("xp_match_id",""))
 		# Results now present the gain. Returning to the title must not tally it twice.
-		if receipt.ok and not lucha.xp_display.dev_xp_enabled:
-			lucha.xp_display.settle_total(int(payout.after_total))
+		if receipt.ok and not lucha.xp_display.dev_xp_enabled and game.progress_profile == store.owner:
+			lucha.xp_display.refresh()
 	res.local_xp=payout
 	Sound.play("win")
 	var w := int(res.get("winner", -1))
@@ -1694,6 +1793,7 @@ func show_screen(id: String) -> void:
 		_rebind_wait = {}  # a rebind left waiting would eat the next key in play
 	if game != null and game.chair != null and (id == "results" or screen == "results"):
 		game.chair.visible = id != "results"
+	if _net_notice != null and screen != id: _net_notice.hide()
 	screen = id
 	if id == "pause":
 		for button in screens.pause.get_meta("box").get_children():
@@ -1712,6 +1812,9 @@ func show_screen(id: String) -> void:
 	if pad_nav != null:
 		pad_nav.screen_root = screens.get(id)
 		pad_nav.active = id != "hud" and not (id == "lobby" and not Net.is_host())
+	if id == "online":
+		Net.ensure_steam()
+		_sync_xp()
 	# Screens the 3D front end owns: its menu shows, the flat one stays hidden.
 	if lucha != null and lucha.show_screen(id):
 		if screens.has(id):
@@ -1720,8 +1823,6 @@ func show_screen(id: String) -> void:
 			pad_nav.screen_root = null
 	if screens.has("customize"):
 		screens.customize.on_screen(id)
-	if id == "online":
-		Net.ensure_steam()
 	paused = false
 	var sc: Control = screens.get(id)
 	if sc != null:
@@ -1779,31 +1880,32 @@ func _build_ui() -> void:
 	banner.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(banner)
-	feel_panel = _feel_panel()
-	feel_panel.visible = false
-	root.add_child(feel_panel)
-	_pad_corner = Label.new()
-	_pad_corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_pad_corner.offset_top = -36
-	_pad_corner.offset_bottom = -6
-	_pad_corner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pad_corner.add_theme_font_size_override("font_size", 18)
-	_pad_corner.modulate = Color(0.85, 0.92, 1.0, 0.95)
-	_pad_corner.add_theme_constant_override("outline_size", 8)  # readable on the light plaza floor
-	_pad_corner.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
-	_pad_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(_pad_corner)
-	# F2: THE INPUT READOUT (the 11-10 input rewrite): devices, Steam's state, each
-	# player's device and what it holds, the stale guard, the last log lines.
-	_input_health = Label.new()
-	_input_health.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	_input_health.position = Vector2(12, 90)
-	_input_health.add_theme_font_size_override("font_size", 15)
-	_input_health.add_theme_constant_override("outline_size", 6)
-	_input_health.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
-	_input_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_input_health.visible = false
-	root.add_child(_input_health)
+	if Net.internal_build():
+		feel_panel = _feel_panel()
+		feel_panel.visible = false
+		root.add_child(feel_panel)
+		_pad_corner = Label.new()
+		_pad_corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_pad_corner.offset_top = -36
+		_pad_corner.offset_bottom = -6
+		_pad_corner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_pad_corner.add_theme_font_size_override("font_size", 18)
+		_pad_corner.modulate = Color(0.85, 0.92, 1.0, 0.95)
+		_pad_corner.add_theme_constant_override("outline_size", 8)  # readable on the light plaza floor
+		_pad_corner.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
+		_pad_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(_pad_corner)
+		# F2: THE INPUT READOUT (the 11-10 input rewrite): devices, Steam's state, each
+		# player's device and what it holds, the stale guard, the last log lines.
+		_input_health = Label.new()
+		_input_health.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		_input_health.position = Vector2(12, 90)
+		_input_health.add_theme_font_size_override("font_size", 15)
+		_input_health.add_theme_constant_override("outline_size", 6)
+		_input_health.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
+		_input_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_input_health.visible = false
+		root.add_child(_input_health)
 	_lobby_wait = Label.new()
 	if ResourceLoader.exists(LuchaKit.TITLE_FONT):
 		_lobby_wait.add_theme_font_override("font", load(LuchaKit.TITLE_FONT))
@@ -1822,6 +1924,26 @@ func _build_ui() -> void:
 	_lobby_wait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lobby_wait.visible = false
 	root.add_child(_lobby_wait)
+	# Brief feedback for a failed host, a closed lobby, or a kick. Keep
+	# the ring clear and avoid using the match announcement / sound path.
+	_net_notice = Label.new()
+	_net_notice.name = "NetworkNotice"
+	_net_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_net_notice.offset_top = -157.0
+	_net_notice.offset_bottom = -47.0
+	_net_notice.offset_left = 80.0
+	_net_notice.offset_right = -80.0
+	_net_notice.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_net_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_net_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_net_notice.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_net_notice.add_theme_font_size_override("font_size", 34)
+	_net_notice.add_theme_color_override("font_color", Color("#FFE495"))
+	_net_notice.add_theme_color_override("font_outline_color", Color("#201008"))
+	_net_notice.add_theme_constant_override("outline_size", 11)
+	_net_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_net_notice.hide()
+	root.add_child(_net_notice)
 	_build_tag = Label.new()
 	_build_tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_build_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -1996,13 +2118,30 @@ func _fill_lobby_list(rows: Array) -> void:
 		b.disabled = not r.joinable
 
 
+func _show_net_notice(message: String) -> void:
+	if _net_notice == null or message.is_empty(): return
+	_net_notice.text = Net.clean_text(message, Net.CHAT_CAP)
+	_net_notice_until = Time.get_ticks_msec() + 5500
+	_net_notice.modulate.a = 1.0
+	_net_notice.show()
+
+
 func _on_session_started() -> void:
+	if lucha != null and lucha.xp_display != null: lucha.xp_display.end_preview()
+	if not Net.tools_allowed():
+		dev_mode = false
+		_peak_warp = ""
+		close_dev_results()
+		for control in [_dev_label, _rope_button, feel_panel, _input_health]:
+			if control != null:
+				control.hide()
 	_lobby_back = screen if screen in ["online", "online_flat", "friends", "browse", "title"] else "online"
 	# An invite accepted during a (paused) Practice: that match ends here.
 	get_tree().paused = false
 	if local_mode and game.phase != "idle":
 		game.end_match()
 	local_mode = false
+	_sync_xp()
 	show_screen("lobby")
 	_sync_waiting_room()
 
@@ -2033,6 +2172,7 @@ func _screen_lobby() -> Control:
 		UiKit.button(presets, p, func(): Net.send_chat(p), 22)
 	var say := LineEdit.new()
 	say.placeholder_text = "Say something (Enter)"
+	say.max_length = Net.CHAT_INPUT_CAP
 	say.text_submitted.connect(func(t): Net.send_chat(t); say.clear())
 	right.add_child(say)
 	var actions := HBoxContainer.new()
@@ -2059,8 +2199,8 @@ func _refresh_lobby() -> void:
 	for id in ids:
 		var m: Dictionary = Net.members[id]
 		var l := Label.new()
-		var names: Array = m.players.map(func(p): return str(p.name))
-		l.text = "%s%s  %s\n    %s" % ["(host) " if id == 1 else "", m.name, "READY" if m.ready or id == 1 else "not ready", ", ".join(names)]
+		var names: Array = m.players.map(func(p): return Net.display_name(str(p.name), id))
+		l.text = "%s%s  %s\n    %s" % ["(host) " if id == 1 else "", Net.member_name(id), "READY" if m.ready or id == 1 else "not ready", ", ".join(names)]
 		_lobby_members.add_child(l)
 	var holder: VBoxContainer = screens.lobby.get_meta("settings_holder")
 	for ch in holder.get_children():
@@ -2324,6 +2464,8 @@ func _toggle_pause() -> void:
 		if not Net.online:
 			get_tree().paused = true
 	elif screen == "pause":
+		if lucha != null and lucha.online != null and lucha.online.kick_back():
+			return
 		get_tree().paused = false
 		show_screen("hud")
 
@@ -2350,12 +2492,12 @@ func _to_title(reason: String) -> void:
 	get_tree().paused = false
 	if screen == "title" and game.phase == "idle":
 		if reason != "":
-			_on_announce(reason, false)
+			_show_net_notice(reason)
 		return  # already there (the host leaving reports twice)
 	game.end_match()
 	show_screen("title")
 	if reason != "":
-		_on_announce(reason, false)
+		_show_net_notice(reason)
 
 
 func _screen_controls() -> Control:
@@ -2489,7 +2631,10 @@ func _screen_options() -> Control:
 		refresh_display.call())
 	c.visibility_changed.connect(refresh_display)
 	box.add_child(fs)
-	UiKit.button(box, "Feel panel (F1)", func(): feel_panel.visible = not feel_panel.visible)
+	if Net.internal_build():
+		var tuning := UiKit.button(box, "Feel panel (F1)", func():
+			if Net.tools_allowed(): feel_panel.visible = not feel_panel.visible)
+		c.visibility_changed.connect(func(): tuning.visible = Net.tools_allowed())
 	UiKit.button(box, "Back", func(): show_screen(_options_back))
 	return c
 

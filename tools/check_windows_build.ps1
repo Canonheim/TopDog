@@ -7,6 +7,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Executable = (Resolve-Path -LiteralPath $Executable).Path
+$infoFile = Join-Path (Split-Path -Parent $Executable) 'build-info.json'
+if (Test-Path -LiteralPath $infoFile) {
+    $manifest = Get-Content -LiteralPath $infoFile -Raw | ConvertFrom-Json
+    if ($manifest.internal -eq $false) { throw 'In-game screenshot checks require the Windows Internal preset.' }
+    if ((Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash -ne $manifest.executable_sha256) { throw 'Executable hash differs from manifest.' }
+}
 if (Get-Process -Name TopDog -ErrorAction SilentlyContinue) {
     throw 'Close the running Top Dog game before starting this check.'
 }
@@ -36,5 +42,6 @@ if ($bytes.Length -lt 1000 -or [BitConverter]::ToString($bytes,0,8) -ne '89-50-4
     throw "Invalid rendered screenshot: $shot"
 }
 if (-not (Select-String -LiteralPath $stdout -SimpleMatch 'SHOT ' -Quiet)) { throw "Capture completion marker missing: $stdout" }
+if ($Scene -eq 'match' -and -not (Select-String -LiteralPath $stdout -SimpleMatch 'MATCH_READY Classic 2' -Quiet)) { throw "Match never reached two live climbers. Logs: $artifacts" }
 if ($Scene -eq 'peak' -and -not (Select-String -LiteralPath $stdout -SimpleMatch 'PEAK_MENU_READY' -Quiet)) { throw "Peak never reached a live player. Logs: $artifacts" }
 [pscustomobject]@{ Result='PASS'; Scene=$Scene; ExitCode=$run.ExitCode; Screenshot=$shot; Logs=$artifacts }

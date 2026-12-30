@@ -36,6 +36,7 @@ func _ready():
 				if spark.head.get_instance_shader_parameter("swatch_uv") != spark.tail.get_instance_shader_parameter("swatch_uv"): failures+=1
 		body.queue_free()
 		await get_tree().create_timer(2.2).timeout
+		for i in 35: await get_tree().process_frame
 		if is_instance_valid(item): failures+=1
 	print("PINATA CONTACT / SINGLE TRIGGER / MATCHED TRAILS / CLEANUP fails=",failures)
 	get_tree().quit(failures)

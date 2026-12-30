@@ -11,7 +11,7 @@ func _ready() -> void:
  var world:=Node3D.new();add_child(world)
  var game:=Game.new();game.world=world;game.dress=false;add_child(game)
  game.host_start({"mode":"scramble","timer":60.0,"stage":"plaza","base":"barrel"},[{"pid":0,"peer":1,"slot":0,"name":"Test","tint":Color.WHITE},{"pid":1,"peer":1,"slot":1,"name":"Second","tint":Color.WHITE}])
- while game.phase=="between":await get_tree().process_frame
+ while game.phase in ["loading","between"]:await get_tree().process_frame
  game.set_physics_process(false)
  var director=game.pinata_director
  var path:=OS.get_environment("TEMP").path_join("pinata-async-"+str(OS.get_process_id())+".cfg")

@@ -134,7 +134,7 @@ func _match() -> void:
 	var B: Game = games[1]
 	A.bot_drivers[0] = Drivers.ScriptDriver.new()
 	B.bot_drivers[1] = Drivers.ScriptDriver.new()
-	A.host_start({"mode": "scramble", "timer": 200.0, "spawn": "alternate", "stage": "plaza", "base": "barrel"},
+	A.host_start({"mode": "scramble", "timer": 170.0, "spawn": "alternate", "stage": "plaza", "base": "barrel"},
 			[{"pid": 0, "name": "Host", "tint": Color.RED, "peer": 1, "slot": 0}, {"pid": 1, "name": "Guest", "tint": Color.BLUE, "peer": apis[1].get_unique_id(), "slot": 0}])
 	for i in 1500:
 		await get_tree().physics_frame
@@ -190,12 +190,10 @@ func _match() -> void:
 	B._rpc_final_pose.rpc_id(1, B.live[1], pose, true)
 	await real(0.4)
 	check(A.phase == "round" and guest_c.state == Climber.State.PUPPET, "a lock-in pose of NaNs is refused")
-	var bends := [0]
-	var before: int = A._spam.size()
 	for i in 200:
 		B._rpc_rope.rpc_id(1, B.live[1], Vector3(7, 1, 0), 5.0)
 	await real(0.4)
-	bends[0] = A._spam.size() - before
-	check(bends[0] > 0, "a guest's rope bounces are counted against a limit")
+	var counted: Array = A._spam.get(apis[1].get_unique_id(), {}).get("rope", [0, 0])
+	check(int(counted[1]) > 0 and int(counted[1]) <= 60, "a guest's rope bounces are counted against a limit", counted[1])
 	A.end_match()
 	B.end_match()

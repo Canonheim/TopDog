@@ -74,6 +74,7 @@ func show_payout(payout: Dictionary) -> void:
 	_final_total=clampi(int(payout.get("after_total",before+awarded)),0,Progression.MAX_TOTAL)
 	_fed=0
 	tally_complete=false
+	belt.confirmed_xp = int(payout.get("confirmed_xp",Progression.MAX_TOTAL))
 	belt.settle_total(before)
 	row_name.text="MATCH XP"
 	row_amount.text="+%s XP" % Progression.number(_earned)

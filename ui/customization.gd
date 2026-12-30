@@ -158,7 +158,7 @@ func _set_choice(field: String, value: Variant) -> void:
 func _play_effect(value: String) -> void:
 	var prep = preload("res://ui3d/lock_effect_preparation.gd")
 	if prep.is_attached(value):
-		prep.effect_script(value).preview(preview, main.cam)
+		prep.preview_attached(value, preview, main.cam)
 	else:
 		preview_burst = prep.burst(value, main.cam)
 		Sound.play("clap", -4.0)

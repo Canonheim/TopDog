@@ -4,7 +4,7 @@ extends Node
 const WardrobeScript = preload("res://core/wardrobe.gd")
 # The old UI already preloaded these scripts. Keep compilation/resource decoding
 # in scene loading, rather than moving it into the first incremental mesh job.
-const SCRIPTS := {
+static var SCRIPTS := {
  "miner":preload("res://ui3d/miner/effect.gd"),
  "fungal":preload("res://ui3d/fungal/effect.gd"),
  "condor":preload("res://ui3d/condor/effect.gd"),
@@ -88,7 +88,7 @@ const SCRIPTS := {
 }
 # path, preparation adapter, variant count, normal pieces, triangle ceiling.
 # Existing geometry ceilings are reviewed exceptions, not defaults for new effects.
-const REGISTRY := {
+static var REGISTRY := {
  "ruby":["crystal_growth/ruby","legendary_material",1,17,1744],
  "sapphire":["crystal_growth/sapphire","legendary_material",1,17,1744],
  "emerald":["crystal_growth/emerald","legendary_material",1,17,1744],
@@ -175,7 +175,7 @@ const FRAME_TARGET_MS := 2.0
 const MAX_UNITS_PER_FRAME := 4
 const WINNER_BUDGETS := {"confetti":{"pieces":300,"triangles":10300,"spawn_ms":8.0}}
 # Resident mesh ceilings are explicit even for adapters with a single prewarm call.
-const CACHE_MESH_LIMITS := {
+static var CACHE_MESH_LIMITS := {
  "ruby":2,
  "sapphire":2,
  "emerald":2,
@@ -239,7 +239,7 @@ const CACHE_MESH_LIMITS := {
 	"bees":6,
 	"frog_burst":6,
 }
-const CACHE_ARRAY_BYTE_LIMITS := {
+static var CACHE_ARRAY_BYTE_LIMITS := {
  "ruby":100000,
  "sapphire":100000,
  "emerald":100000,
@@ -304,7 +304,7 @@ const CACHE_ARRAY_BYTE_LIMITS := {
 	"bees":259964,
 	"frog_burst":970000,
 }
-const NORMAL_NODE_LIMITS := {
+static var NORMAL_NODE_LIMITS := {
  # Gold temporarily owns its transformation audio node; settled budget remains four.
  "ruby":18,
  "sapphire":18,
@@ -370,14 +370,62 @@ const NORMAL_NODE_LIMITS := {
 	"frog_burst":91,
 }
 # Per retained climber: never treat attached cosmetics as timed camera bursts.
-const PERSISTENT_EFFECTS := {"fungal":{"meshes_per_climber":26,"triangles_per_climber":107080,"nodes_per_climber":27},"crystal_caverns":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"magma":{"meshes_per_climber":4,"triangles_per_climber":248,"nodes_per_climber":11},"ruby":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"sapphire":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"emerald":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"rose_quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"topaz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"amethyst":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"petrified":{"meshes_per_climber":25,"triangles_per_climber":2600,"nodes_per_climber":27},"gold":{"meshes_per_climber":3,"triangles_per_climber":24,"nodes_per_climber":5},"absolute_zero":{"meshes_per_climber":11,"triangles_per_climber":450,"nodes_per_climber":12},"spiders":{"meshes_per_climber":10,"triangles_per_climber":10000,"nodes_per_climber":11},"vines":{"meshes_per_climber":21,"triangles_per_climber":35136,"nodes_per_climber":22},"railroad_spikes":{"meshes_per_climber":4,"triangles_per_climber":352,"nodes_per_climber":5}}
+static var PERSISTENT_EFFECTS := {"fungal":{"meshes_per_climber":26,"triangles_per_climber":107080,"nodes_per_climber":27},"crystal_caverns":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"magma":{"meshes_per_climber":4,"triangles_per_climber":248,"nodes_per_climber":11},"ruby":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"sapphire":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"emerald":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"rose_quartz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"topaz":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"amethyst":{"meshes_per_climber":17,"triangles_per_climber":1744,"nodes_per_climber":18},"petrified":{"meshes_per_climber":25,"triangles_per_climber":2600,"nodes_per_climber":27},"gold":{"meshes_per_climber":3,"triangles_per_climber":24,"nodes_per_climber":5},"absolute_zero":{"meshes_per_climber":11,"triangles_per_climber":450,"nodes_per_climber":12},"spiders":{"meshes_per_climber":10,"triangles_per_climber":10000,"nodes_per_climber":11},"vines":{"meshes_per_climber":21,"triangles_per_climber":35136,"nodes_per_climber":22},"railroad_spikes":{"meshes_per_climber":4,"triangles_per_climber":352,"nodes_per_climber":5}}
 const TRANSIENT_ATTACHED_EFFECTS := {"condor":{"lifetime":4.19,"skin_vertex_bytes":1000000},"lightning":{"lifetime":1.65,"skin_vertex_bytes":200000}}
+const Collection = preload("res://ui3d/lock_collection/collection.gd")
+
+static func _static_init() -> void:
+	# One row per native bundle. Expose the same read-only budgets as older FX.
+	for id in Collection.ENTRIES:
+		var row: Array = Collection.ENTRIES[id]
+		SCRIPTS[id] = Collection
+		REGISTRY[id] = ["lock_collection/collection", "collection", 1, row[Collection.PIECES], row[Collection.TRIANGLES]]
+		CACHE_MESH_LIMITS[id] = row[Collection.MESHES]
+		CACHE_ARRAY_BYTE_LIMITS[id] = row[Collection.ARRAY_BYTES]
+		NORMAL_NODE_LIMITS[id] = row[Collection.NODES]
+		if Collection.is_body(id):
+			PERSISTENT_EFFECTS[id] = {
+				"meshes_per_climber": row[Collection.MESHES],
+				"triangles_per_climber": row[Collection.TRIANGLES],
+				"nodes_per_climber": row[Collection.NODES],
+			}
+	for table in [SCRIPTS, REGISTRY, CACHE_MESH_LIMITS, CACHE_ARRAY_BYTE_LIMITS, NORMAL_NODE_LIMITS, PERSISTENT_EFFECTS]:
+		table.make_read_only()
+
+static func prepare_collection(id: String) -> bool:
+	var path := Collection.path_for(id)
+	if Collection.assets.has(id):
+		# An early wardrobe selection can have resolved our outstanding ticket.
+		if pending.has(path):
+			var ticket := request_status(path, "Resource")
+			if ticket == LOAD_WAIT: return false
+			if ticket == LOAD_READY: take(path, false)
+			else: failed_paths.erase(path)
+		return true
+	var state := request_status(path, "Resource")
+	if state == LOAD_FAILED: _note_failure(id, path)
+	if state != LOAD_READY or not _claim_heavy(): return false
+	if not Collection.install(id, take(path)):
+		fail_path(path, "Invalid lock-in bundle")
+		_note_failure(id, path)
+		return false
+	return true
+
+static func preview_attached(id: String, model: Node3D, camera: Camera3D) -> void:
+	if not is_attached(id): return
+	if id in Collection.ENTRIES:
+		if not is_prepared(id): cold_requests[id] = int(cold_requests.get(id,0))+1
+		Collection.attach(id, model, true, true)
+	else:
+		effect_script(id).preview(model, camera)
+
 static func is_attached(id: String) -> bool:
 	return PERSISTENT_EFFECTS.has(id) or TRANSIENT_ATTACHED_EFFECTS.has(id)
 
 static func attach(id: String, climber: Climber, camera: Camera3D, animate := true) -> Node:
 	if not is_attached(id): return null
 	if not is_prepared(id): cold_requests[id] = int(cold_requests.get(id,0))+1
+	if id in Collection.ENTRIES: return Collection.attach(id,climber,animate)
 	return effect_script(id).attach(climber,camera,animate)
 
 static var progress := {}
@@ -615,6 +663,7 @@ static func prepare_step(id: String) -> bool:
 	else:
 		match adapter:
 			"legendary_material": finished = script.prepare_unit(index)
+			"collection": finished = prepare_collection(id)
 			"common": finished = prepare_common(id,index,script)
 			"spiders": finished = script.prepare_unit(index)
 			"vines":
@@ -694,6 +743,7 @@ static func burst(id: String, camera: Node3D, big := false) -> Node3D:
 	# Immediate fallback preserves event timing. Never silently drop, queue, reseed,
 	# or finish all preparation synchronously when the player requests an effect.
 	var script = effect_script(id)
+	if id in Collection.ENTRIES: return Collection.burst(id,camera)
 	if id == "confetti": return script.burst(camera,big)
 	return script.burst(camera)
 
@@ -702,6 +752,7 @@ func _ready() -> void:
 	scheduler = weakref(self)
 	if DisplayServer.get_name() != "headless":
 		SCRIPTS.vines.warm_material()
+		Collection.prime_shader(self)
 	for error in validation_errors(): push_error(error)
 	order = REGISTRY.keys()
 	var wardrobe := get_node_or_null("/root/Wardrobe")
