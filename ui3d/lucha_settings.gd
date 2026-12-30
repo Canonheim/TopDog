@@ -151,6 +151,8 @@ func on_screen(id: String) -> void:
 		_close_options()
 	_stops = []
 	_focus = 0
+	if _reset_armed:
+		_relabel_belt(_reset, "RESET")  # (left on SURE?, it said so the next time while asking nothing)
 	_reset_armed = false
 	_drag = -1
 	if current == "controls":
@@ -380,6 +382,7 @@ func _end_listen(bound: bool) -> void:
 		return
 	var cell: Node3D = _stops[_listening].node
 	_listening = -1
+	cell.scale = Vector3.ONE  # (it pulses while it waits)
 	_flip_cell(cell, 0.0)
 	_refresh_cells()
 	if bound:

@@ -310,12 +310,14 @@ func milestone(metres: int) -> void:
 
 
 ## After a fall of 15 m or more: the number, briefly, and it hurts.
-func fell(metres: float) -> void:
+## `ride`: the drop of a ride into water. Its metres are told, but it is no fall: not counted, nor the longest.
+func fell(metres: float, ride := false) -> void:
 	if metres < FELL_MIN or summit_up:
 		return
-	falls_seen += 1
-	var record := metres > longest_fall and metres >= 60.0 and longest_fall > 0.0
-	longest_fall = maxf(longest_fall, metres)
+	var record := not ride and metres > longest_fall and metres >= 60.0 and longest_fall > 0.0
+	if not ride:
+		falls_seen += 1
+		longest_fall = maxf(longest_fall, metres)
 	_shake_t = 0.0
 	_shake_amp = clampf(0.5 + metres / 250.0, 0.6, 2.4)
 	_stars_t = clampf(1.2 + metres / 150.0, 1.4, 5.0)

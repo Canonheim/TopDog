@@ -18,6 +18,7 @@ const COURSE := "res://stages/peak/course/"
 const HALF := 1.2  # solids are this thick each side of the play plane
 const ACTIVE_PAD := 55.0  # an area's moving things run while the climber is this near its region
 const BLEND_M := 14.0  # areas' looks and sounds cross-fade over this far past a region's edge
+const SavePaths := preload("res://core/save_paths.gd")
 const SAVE_PATH := "user://peak.cfg"
 const SAVE_EVERY_S := 2.0
 const FALL_COUNT_M := 15.0  # a drop of this much is a fall on the tally
@@ -1396,8 +1397,16 @@ func _standin(model: String, size: Vector3, c: Color) -> Node3D:
 # ================================================================ the run
 
 ## A climb begins (or picks up where it was left). Returns where the climber's feet go.
+var _asleep := false  # left: the areas that were moving are held still (leave)
+
+
 func begin() -> Vector2:
 	active = true
+	if _asleep:
+		_asleep = false
+		for id in _area_active:
+			if bool(_area_active[id]):
+				things.set_area_active(str(id), true)
 	# (the code review, 12-17: `finished` is kept from the save now. Cleared here, a climb saved with a hand on the summit
 	# bell rang the summit again, card, confetti and tally, on every Continue. reset_run() clears it.)
 	visible = true
@@ -1416,10 +1425,18 @@ func leave() -> void:
 		return
 	save_now()
 	active = false
+	if ceremony != null:
+		ceremony.end()  # (left from the pause menu, its lights and close camera stayed for the next climb)
 	audio.end()
 	zones.leave()
 	player = null
 	things.sleep_all()
+	# NOTHING MOVES ON A MOUNTAIN NOBODY IS ON (the code review, 12-30): the ropes, chains and loose boards of the areas he left
+	# from went on being simulated under the menus and every match after. begin() wakes them.
+	for id in _area_active:
+		if bool(_area_active[id]):
+			things.set_area_active(str(id), false)
+	_asleep = true
 
 
 ## The climber is in the world: put it where it was saved, pose and all.
@@ -1468,7 +1485,8 @@ func tick(delta: float) -> void:
 			# written when the body has moved, and every fifth time anyway for the clock; leaving saves too.)
 			var moved := saved_pose.size() < 2 or _firm_pose.size() != saved_pose.size() \
 					or Vector2(_firm_pose[0] - saved_pose[0], _firm_pose[1] - saved_pose[1]).length() > 0.25
-			saved_pose = _firm_pose
+			if not things.on_ride():
+				saved_pose = _firm_pose
 			_save_skips = 0 if moved else _save_skips + 1
 			if moved or _save_skips >= 5:
 				_save_skips = 0
@@ -1585,6 +1603,10 @@ func _drop_under() -> float:
 
 # ---------------------------------------------------------------- falls, the softlock net, the bounds
 
+## True while `fell` tells of a ride into water: its metres are shown, nothing is counted.
+var fell_ride := false
+
+
 func _tick_fall(_delta: float, p: Vector2) -> void:
 	var holding := player.touches_solid()
 	# THE GREAT FALLS' SPLASH (note 241, Parker 12-05: "if you drop down the main waterfall, it does not give you a fall distance
@@ -1594,7 +1616,9 @@ func _tick_fall(_delta: float, p: Vector2) -> void:
 		_falling = false
 		_high_y = p.y
 		if ride >= FALL_COUNT_M:
+			fell_ride = true
 			fell.emit(ride)
+			fell_ride = false
 	elif holding or player.support_extra:
 		if _falling:
 			var drop := _high_y - p.y
@@ -1785,9 +1809,10 @@ func award(id: String) -> void:
 ## untouched, not this).
 func _save_achievement() -> void:
 	var cf := ConfigFile.new()
-	cf.load(SAVE_PATH)
+	if cf.load(SAVE_PATH) != OK and FileAccess.file_exists(SAVE_PATH):
+		return  # (there but not readable just now: writing would leave the achievement and lose the climb)
 	cf.set_value("peak", "achievements", achievements)
-	cf.save(SAVE_PATH)
+	SavePaths.write(cf, SAVE_PATH)
 
 
 func _tick_respects(p: Vector2) -> void:
@@ -1904,6 +1929,7 @@ func finish() -> void:
 		best_time_s = time_s
 	audio.finale()
 	_save()
+	Wardrobe.unlocks.reload()  # (the belt is his now)
 	# THE BELT CEREMONY (note 101): it starts first, so whoever hears `summit` can wait for its `done` before the card.
 	if player != null and DisplayServer.get_name() != "headless":
 		var b := podium_belt()
@@ -1971,7 +1997,7 @@ func warp(id: String, step := 0) -> String:
 # ---------------------------------------------------------------- save
 
 func save_now() -> void:
-	if player != null and is_instance_valid(player) and player.touches_solid():
+	if player != null and is_instance_valid(player) and player.touches_solid() and not things.on_ride():
 		saved_pose = player.pose()
 	_save()
 
@@ -1989,7 +2015,7 @@ func _save() -> void:
 	cf.set_value("peak", "summits", summits)
 	cf.set_value("peak", "best_time", best_time_s)
 	cf.set_value("peak", "achievements", achievements)
-	cf.save(SAVE_PATH)
+	SavePaths.write(cf, SAVE_PATH)
 
 
 func _load() -> void:

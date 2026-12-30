@@ -140,12 +140,15 @@ func _ready() -> void:
 	Net.session_started.connect(_on_session_started)
 	Net.session_ended.connect(func(r): _to_title(r))
 	Net.join_connecting.connect(_on_join_connecting)
+	Net.join_dropped.connect(_on_join_dropped)
 	Net.session_reset.connect(func():
 		if _lobby_chat:
 			_lobby_chat.clear())
 	Net.status.connect(func(t):
 		if _online_status: _online_status.text = t
-		if _lobby_status: _lobby_status.text = t)
+		if _lobby_status: _lobby_status.text = t
+		if screen in ["title", "lobby"]:
+			_on_announce(t, false))  # (those two have no status sign: an invite refused from the title said nothing)
 	Net.members_changed.connect(_refresh_lobby)
 	Net.members_changed.connect(_sync_waiting_room)
 	Net.chat_line.connect(_on_chat)
@@ -747,9 +750,13 @@ func start_peak_wiped() -> void:
 		get_viewport().disable_3d = true
 		await game.prebuild_peak(func(value: float): _loading.set_progress(value * 0.85, "Building the climb…"))
 		get_viewport().disable_3d = false
+		if not _alone():
+			return  # (an invite accepted while the mountain was built: we are in that lobby now, not in the climb)
 		game.peak.spawn_warming = true
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
+		if not _alone():
+			return true
 		var pk: Peak = game.peak
 		return pk != null and pk.player != null and is_instance_valid(pk.player) and pk.player.live_time > 0.4, PEAK_SETTLE_S)
 	if is_instance_valid(game.peak):
@@ -763,8 +770,16 @@ func leave_peak_wiped() -> void:
 	_loading.peak_mode = true
 	await _wipe_through(func():
 		get_tree().paused = false
+		if not _alone():
+			return  # (into a friend's lobby behind the star: the join ended the climb)
 		game.end_match()
 		_to_title(""))
+
+
+## Not in, nor on the way into, an online session.
+func _alone() -> bool:
+	return multiplayer.multiplayer_peer == null or multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+
 
 func _wipe_set(v: float) -> void:
 	var mat := _wipe.material as ShaderMaterial
@@ -842,7 +857,7 @@ func _on_peak_area(id: String, area_name: String, number: int) -> void:
 
 func _on_peak_fell(metres: float) -> void:
 	if _peak_hud != null:
-		_peak_hud.call("fell", metres)
+		_peak_hud.call("fell", metres, game.peak != null and game.peak.fell_ride)
 	else:
 		_on_announce("%d m down" % int(metres), false)
 
@@ -2079,10 +2094,21 @@ func _on_join_connecting() -> void:
 		show_screen("friends")
 
 
+## The host's messages reach us from the moment we connect, before it lets us in: a match it started meanwhile left us on
+## its loading card for good when we were then refused (the code review, 12-30).
+func _on_join_dropped() -> void:
+	if game.phase == "idle" or local_mode:
+		return
+	get_tree().paused = false
+	game.end_match()
+	show_screen("online")
+
+
 func _start_online() -> void:
 	if not Net.is_host():
 		_lobby_status.text = "Only the host can start. Press Ready!"
 		return
+	Net.send_members_now()
 	if game.host_start(Net.settings.duplicate(), Net.build_roster()):
 		Net.set_in_match(true)  # only once it has really started: a refused start left the lobby shut
 
@@ -2142,6 +2168,7 @@ func _screen_results() -> Control:
 			game.host_start(Net.settings.duplicate() if game.settings.mode != "practice" else game.settings, game.roster)
 			show_screen("hud")
 		elif Net.is_host():
+			Net.send_members_now()
 			if game.host_start(Net.settings.duplicate(), Net.build_roster()):
 				Net.set_in_match(true)
 		else:
@@ -2196,6 +2223,8 @@ func quit_game() -> void:
 	if _quitting:
 		return
 	_quitting = true
+	if game != null and game.peak_on and is_instance_valid(game.peak):
+		game.peak.save_now()  # (closing the window lost the climb since its last save)
 	preload("res://ui3d/lock_effect_preparation.gd").drain()  # every threaded effect load collected before teardown (the code review, 11-23: quitting mid-load segfaulted)
 	Net.shutdown()
 	# Drop the static reference before detaching the compositor. Its GPU
@@ -2383,6 +2412,12 @@ func _capture_bind(event: InputEvent) -> void:
 			b = {"key": event.physical_keycode}
 		elif event is InputEventMouseButton and event.pressed:
 			b = {"mouse": event.button_index}
+		elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+			# (a pad alone could not get out of a keyboard key's cell: B is its way back)
+			get_viewport().set_input_as_handled()
+			_rebind_wait = {}
+			_rebuild_controls()
+			return
 	else:
 		if event is InputEventJoypadButton and event.pressed:
 			b = {"pad": event.button_index}

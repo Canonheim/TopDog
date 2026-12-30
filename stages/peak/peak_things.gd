@@ -3500,6 +3500,20 @@ func _player_limbs_on(nodes: Array) -> bool:
 	return false
 
 
+## Is he on a one-way ride (a cart, a zip line) that has left its start? They all stand at their starts when a climb is
+## loaded, so a pose saved out there put him back in mid-air: the last place before the ride is kept instead.
+func on_ride() -> bool:
+	for id in movers:
+		var m: Dictionary = movers[id]
+		if not bool(m.get("active", true)) or float(m.get("dist", 0.0)) < 0.5:
+			continue
+		if str(((m.def as Dictionary).get("motion", {}) as Dictionary).get("mode", "loop")) != "once":
+			continue
+		if _player_limbs_on(m.nodes) or _player_aboard(m):
+			return true
+	return false
+
+
 func _player_aboard(m: Dictionary) -> bool:
 	var c := peak.player
 	if c == null:
