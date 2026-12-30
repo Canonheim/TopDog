@@ -25,6 +25,8 @@ signal session_reset
 ## A join is about to swap the peer to a Steam client: a local match can't keep
 ## running under it (its is_host() would turn false mid-match).
 signal join_connecting
+## A join ended before we were let in (refused, closed, given up on): whatever the host had already sent us goes.
+signal join_dropped
 
 const LobbyLogic := preload("res://net/lobby_logic.gd")
 const SteamInputScript := preload("res://core/steam_input.gd")
@@ -344,8 +346,11 @@ func _on_lobby_data_update(_success: bool, lobby_id: int, _member: int) -> void:
 
 
 func _on_lobby_joined(lobby_id: int, _perms: int, _locked: bool, response: int) -> void:
-	if lobby_id != _joining_lobby and lobby_id != steam_lobby and not _hosting:
-		if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
+	if lobby_id != _joining_lobby and lobby_id != steam_lobby:
+		# Not one we're waiting for. (The code review, 12-30: while our own lobby was being made, the late answer to a join
+		# we had given up on was taken for a join.) Our own new lobby's entry comes here too, before lobby_created: kept.
+		var own := _hosting and Steam.getLobbyOwner(lobby_id) == Steam.getSteamID()
+		if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS and not own:
 			Steam.leaveLobby(lobby_id)
 		return
 	if response != Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
@@ -507,6 +512,13 @@ func _rpc_players(players: Array) -> void:
 ## Host: the member list changed; it goes out within MEMBERS_GAP_MS (coalesced).
 func _push_members() -> void:
 	_members_dirty = true
+	_flush_members()
+
+
+## Host: the list goes out now, whatever the gap. Before a match starts: the start used to overtake a member let in within
+## the last quarter second, who then ended the match on its machine when the list came (the code review, 12-30).
+func send_members_now() -> void:
+	_members_sent_ms = -100000
 	_flush_members()
 
 
@@ -708,6 +720,7 @@ func shutdown() -> void:
 
 
 func leave() -> void:
+	var half_in := not online and multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
 	if steam_ok and steam_lobby != 0:
 		if is_host():
 			Steam.setLobbyJoinable(steam_lobby, false)
@@ -735,6 +748,8 @@ func leave() -> void:
 		if differs:
 			settings_changed.emit()
 	session_reset.emit()
+	if half_in:
+		join_dropped.emit()
 
 
 ## REFUSED OR FAILED BEFORE WE WERE LET IN: a status line, never session_ended (it sent

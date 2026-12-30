@@ -36,7 +36,7 @@ func _process(dt: float) -> void:
   if c.reset_charge==0 and was_charge>0 and is_instance_valid(c.presentation):c.presentation.draw(0)
   var now:=Time.get_ticks_msec()
   if (c.reset_charge>0 and now-int(sent.get(pid,0))>=80) or (c.reset_charge==0 and float(sent_amount.get(pid,0))>0):
-   if multiplayer.multiplayer_peer!=null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):game._rpc_reset_charge.rpc(c.climber_id,c.reset_charge)
+   if multiplayer.multiplayer_peer!=null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):game._rpc_reset_charge.rpc(c.climber_id,c.reset_charge,now)
    sent[pid]=now;sent_amount[pid]=c.reset_charge
   if finished:game.request_round_reset(c.climber_id)
   if state.elapsed>progress:progress=state.elapsed;remaining=state.remaining()

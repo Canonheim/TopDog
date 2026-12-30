@@ -904,6 +904,7 @@ func _drop_climber(cid: int) -> void:
 	_last_seq.erase(cid)
 	_clock_off.erase(cid)
 	_late.erase(cid)
+	_clock_step.erase(cid)
 	_extra.erase(cid)
 	_pulls.erase(cid)
 	_last_sent.erase(cid)
@@ -1061,6 +1062,8 @@ func _tick_owned(real_delta: float) -> void:
 				_lock_want.erase(cid)
 				if is_host():
 					_judge_lock(cid, c.pose(), c.welded_to_support())
+					if climbers.get(cid) != c or c.state != Climber.State.LIVE:
+						continue  # (locked in: stone now, nothing of it to stream)
 				else:
 					_rpc_lock_request.rpc_id(1, cid, c.pose(), c.welded_to_support())
 			else:
@@ -1101,7 +1104,8 @@ func _rpc_lock_request(cid: int, pose: PackedFloat32Array, welded: bool) -> void
 		return
 	if climbers[cid].owner_peer != multiplayer.get_remote_sender_id():
 		return  # only a climber's own machine may lock it in
-	_judge_lock(cid, pose, welded and _weld_possible(climbers[cid], pose))
+	# (the pose is looked at before the shape tests get it: one that isn't numbers never reaches the physics)
+	_judge_lock(cid, pose, welded and _valid_lock_pose(pose, climbers[cid]) and _weld_possible(climbers[cid], pose))
 
 
 ## THE HOST CHECKS A WELD'S WORD (12-17): a guest's "I'm welded" used to be taken as it came, so a changed client could lock in
@@ -1368,6 +1372,7 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 		_puppet_at.erase(cid)
 		_clock_off.erase(cid)
 		_late.erase(cid)
+		_clock_step.erase(cid)
 		_extra.erase(cid)
 		_last_seq.erase(cid)
 		_last_sent.erase(cid)
@@ -1710,6 +1715,21 @@ func _owner_clock(cid: int, t_ms: int) -> float:
 		est = off  # a quicker packet: the true offset is at most this
 	else:
 		est = minf(off, est + 0.002)  # drift up slowly (clocks drift; a slow patch passes)
+	# THE OWNER'S CLOCK STEPPED BACK (the code review, 12-30): a frame longer than a tenth of a second loses the rest of its time
+	# from the owner's clock for good. At 2 ms a packet the estimate took many seconds to find that, and his climber jumped
+	# from packet to packet all the while. Every packet late by this much, over a fifth of a second (not one burst after a
+	# stall, which lands all at once), is the clock and not the line.
+	if off - est > CLOCK_STEP_S:
+		var run: Array = _clock_step.get(cid, [_now, 0, INF])  # [since, packets, the quickest of them]
+		run[1] = int(run[1]) + 1
+		run[2] = minf(float(run[2]), off)
+		_clock_step[cid] = run
+		if int(run[1]) >= CLOCK_STEP_PACKETS and _now - float(run[0]) >= 0.2:
+			est = float(run[2])
+			_late.erase(cid)
+			_clock_step.erase(cid)
+	else:
+		_clock_step.erase(cid)
 	_clock_off[cid] = est
 	# How late this one came against the quickest: the worst lately, fading by half in about two seconds.
 	_late[cid] = maxf(off - est, float(_late.get(cid, 0.0)) * 0.988)
@@ -1721,6 +1741,9 @@ func _owner_clock(cid: int, t_ms: int) -> float:
 ## jumped; now the buffer grows by what the packets are late, up to PUPPET_EXTRA_MAX, and shrinks back when the line
 ## clears. It changes slowly, so he only ever moves a few hundredths faster or slower for it.
 const PUPPET_EXTRA_MAX := 0.15
+const CLOCK_STEP_S := 0.12
+const CLOCK_STEP_PACKETS := 6
+var _clock_step := {}  # cid -> a run of packets all late by more than CLOCK_STEP_S (_owner_clock)
 var _late := {}  # cid -> seconds its packets have come late
 var _extra := {}  # cid -> seconds of buffer added for it now
 
@@ -1893,6 +1916,8 @@ func _rpc_knockout(cid: int, clip: String) -> void:
 			_xp_pending_ko.erase(cid)
 			if _now-float(hit.at)<=2.0:
 				xp_tracker.knockout(int(hit.pid),c.player_id)
+		if not _spam_ok("knockout", 30):
+			return  # (its sound only: the credit above still counts)
 		Sound.stop_exertion(c.bodies["head"])
 		Sound.play_at("knockout", c.bodies["head"].global_position, 0.0, world, clip)
 
@@ -1910,7 +1935,7 @@ func _rpc_exertion(cid: int, clip: String) -> void:
 ## rope's spring (Parker 11-08).
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_rope(cid: int, at: Vector3, speed: float) -> void:
-	if _audio_climber(cid) == null or not at.is_finite() or not is_finite(speed):
+	if not _spam_ok("rope", 30) or _audio_climber(cid) == null or not at.is_finite() or not is_finite(speed):
 		return
 	_play_rope(at, speed)
 
@@ -2381,6 +2406,7 @@ func _clear_arena_props() -> void:
 
 
 func _remove_partner() -> void:
+	_partner_sink = -1.0  # (a new partner has its whole time in the water)
 	# Locked NPCs are permanent tower pieces, just like locked human climbers.
 	# Retire the active reference without removing their geometry or grips.
 	if partner.state == Climber.State.FROZEN and tower.has(partner.climber_id):
@@ -2500,7 +2526,7 @@ func _rpc_chair_limb(cid: int, selected: int, release_velocity: Vector3, flight 
 	if _sync_enabled and generation != chair_generation:
 		return
 	var c: Climber = climbers.get(cid)
-	if not is_host() or c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id() or selected < -1 or selected >= 4:
+	if not is_host() or c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id() or selected < -1 or selected >= 4 or not release_velocity.is_finite():
 		return
 	remote_chair_limbs[cid] = selected
 	if chair != null and chair.holder == cid and selected != chair.limb:
@@ -2660,7 +2686,10 @@ func _rpc_chair_impact(cid: int, piece: String, local_offset: Vector3, impulse: 
 		_chair_impact(victim, piece, local_offset, impulse)
 
 
-@rpc("authority", "call_remote", "unreliable_ordered")
+## PLAIN UNRELIABLE (the code review, 12-30): our Steam add-on has no unreliable-ordered send, it sends that mode RELIABLE, so
+## one lost chair packet held up every lock-in and round change behind it. An older one is dropped by its serial below, and
+## a lost one is made good by the next (a keepalive twice a second when nothing moves).
+@rpc("authority", "call_remote", "unreliable")
 func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis := Basis.IDENTITY, serial := -1, bubble_time := 0.0) -> void:
 	if chair == null or generation != chair_generation:
 		return
@@ -2787,6 +2816,7 @@ func _clear_climbers() -> void:
 	_puppet_at.clear()
 	_clock_off.clear()
 	_late.clear()
+	_clock_step.clear()
 	_extra.clear()
 	_scratch_poses.clear()
 	_overtime = 0.0
@@ -2986,10 +3016,14 @@ func _rpc_grip_visual(cid: int, limb: int, target_id: int, piece: String, end: V
 	if not target.bodies.has(piece) or not end.is_finite() or not contact.is_finite() or end.length()>3 or contact.length()>3:return
 	c.visual_grips[limb]={"body":target.bodies[piece],"end":end,"contact":contact}
 
-@rpc("any_peer","call_remote","unreliable_ordered")
-func _rpc_reset_charge(cid: int, amount: float) -> void:
+## Plain unreliable, as the chair's pose: `stamp` (the sender's own ms, always climbing) drops one that comes late.
+@rpc("any_peer","call_remote","unreliable")
+func _rpc_reset_charge(cid: int, amount: float, stamp := -1) -> void:
 	var c: Climber=climbers.get(cid)
 	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id() or not is_finite(amount):return
+	if stamp>=0:
+		if stamp<int(c.get_meta("reset_stamp",-1)):return
+		c.set_meta("reset_stamp",stamp)
 	c.reset_charge=clampf(amount,0,1)
 	if is_instance_valid(c.presentation):c.presentation.reset_seen=Time.get_ticks_msec()
 
