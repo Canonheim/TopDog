@@ -344,6 +344,9 @@ func _set_round(n: int) -> void:
 func tick(delta: float) -> void:
 	var g: Game = main.game
 	visible = g.phase in ["turn", "round", "between"] and not g.peak_on  # (the Peak has its own HUD: PeakHud)
+	if g.phase == "loading":
+		_mine_last = ""  # a new match: not the last one's fighters
+		_enemy_last = ""
 	if not visible:
 		return
 	_to_corners()

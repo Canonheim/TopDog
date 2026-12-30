@@ -177,7 +177,7 @@ func _on_lobby_list(rows: Array) -> void:
 func on_screen(id: String) -> void:
 	var online_ids := ["online", "friends", "browse", "lobby"]
 	# (not the lobby: a guest's "waiting for the host" is a line of words at the top)
-	_status_node.visible = id in ["friends", "browse"]
+	_status_node.visible = id in ["friends", "browse"] or (id == "online" and _news())
 	if id != "lobby":
 		main.set_lobby_wait("")
 	leave_shown = false
@@ -187,7 +187,7 @@ func on_screen(id: String) -> void:
 	match id:
 		"online":
 			if status_text == "":
-				set_status("Steam ready. Host a game or join a friend." if Net.steam_ok else "Start Steam to play online.")
+				set_status(STEAM_READY if Net.steam_ok else "Start Steam to play online.")
 		"friends":
 			_friends_page = 0
 			_fill_friends()
@@ -210,6 +210,16 @@ func on_screen(id: String) -> void:
 func set_status(t: String) -> void:
 	status_text = t
 	_redraw_status()
+	if ui.current == "online":
+		_status_node.visible = _news()
+
+
+const STEAM_READY := "Steam ready. Host a game or join a friend."
+
+
+## Something the ONLINE screen has to say: a join or a host that failed was said to nobody there (the code review, 12-30).
+func _news() -> bool:
+	return status_text != "" and status_text != STEAM_READY
 
 
 func _redraw_status() -> void:
@@ -443,6 +453,7 @@ func _start() -> void:
 		return
 	if Net._climber_count() < int(Modes.row(str(Net.settings.get("mode", "scramble"))).min_players):
 		set_status("Classic needs at least two players.")
+		main._on_announce(status_text, false)  # (the lobby has no status sign)
 		return
 	main._start_online()
 

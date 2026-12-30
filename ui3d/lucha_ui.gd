@@ -149,7 +149,7 @@ func show_screen(id: String) -> bool:
 		else:
 			menus[k].close()
 	_hud.visible = id == "hud"  # hidden under the pause menu (Parker 11-08: the menu in front of everything)
-	if id in ["title", "lobby"]:
+	if id in ["title", "lobby", "hud"]:  # ("hud": a rematch goes straight back to the ring)
 		_rehang_pinata()  # (the lobby too: online it stayed burst from the first match on)
 	_cards.visible = id == "local"
 	_podium.visible = id == "results"
@@ -1620,6 +1620,7 @@ func _build_menus() -> void:
 			main.game.host_start(Net.settings.duplicate() if main.game.settings.mode != "practice" else main.game.settings, main.game.roster)
 			main.show_screen("hud")
 		elif Net.is_host():
+			Net.send_members_now()
 			if main.game.host_start(Net.settings.duplicate(), Net.build_roster()):
 				Net.set_in_match(true)
 		else:
@@ -2233,6 +2234,9 @@ func _process(delta: float) -> void:
 		for ch in _card_row.get_children():
 			if ch.has_meta("pulse"):
 				(ch as Node3D).scale = Vector3.ONE * CARD_ROW_SCALE * (1.0 + sin(t * 5.0) * 0.04)
+	# (the match's own HUD draws its banner; the menus out of a match have only the flat one: it stayed hidden from the first
+	# match on, so "The host left the game." was never seen: the code review, 12-30)
+	main.banner.visible = current in ["title", "online", "friends", "browse", "lobby"]
 	# HUD: the clock on the buckle; the banner rides up and away when its time is done.
 	if _hud != null and _hud.visible:
 		main.hud_clock.visible = false
