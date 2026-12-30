@@ -208,9 +208,10 @@ static func bend_neck(head: MeshInstance3D, chest: Node3D) -> void:
 		return
 	var across := (chest.global_basis.inverse() * head.global_basis).x
 	var tilt := atan2(across.y, across.x)
-	if absf(head.get_blend_shape_value(0) + sin(tilt)) > 0.002:
-		head.set_blend_shape_value(0, -sin(tilt))
-		head.set_blend_shape_value(1, cos(tilt) - 1.0)
+	const SMALL := 100.0  # the shapes are kept this many times too small, so they add nothing to the mesh's box
+	if absf(head.get_blend_shape_value(0) / SMALL + sin(tilt)) > 0.002:
+		head.set_blend_shape_value(0, -sin(tilt) * SMALL)
+		head.set_blend_shape_value(1, (cos(tilt) - 1.0) * SMALL)
 
 
 static var _belt_mesh: Mesh = null

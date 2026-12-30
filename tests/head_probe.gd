@@ -27,7 +27,10 @@ func _ready() -> void:
 		check(mesh != null and mesh.get_surface_count() == 1, "one mesh, one surface", names[i])
 		if mesh == null:
 			continue
-		var box := mesh.get_aabb()
+		var corners: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var box := AABB(corners[0], Vector3.ZERO)  # (at rest: the mesh's own box also holds the two neck shapes)
+		for p in corners:
+			box = box.expand(p)
 		check(box.position.y < 1.55 and box.position.y > 1.40, "the neck ends inside the chest", [names[i], box.position.y])
 		check(absf(box.get_center().x) < 0.04, "centred on the neck", [names[i], box.get_center().x])
 		Wardrobe.apply(figure, {"head": i})
