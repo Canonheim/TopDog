@@ -380,18 +380,6 @@ def lily():
 K = from_kit
 # effect -> [(piece, how many (threes: a share for each third of the screen), its size in the burst, spins freely?)]
 EFFECTS = {
-    "all_aboard": [(ticket(GOLD, RED), 9, .30, 1), (ticket(RED, CREAM), 9, .30, 1), (K("tele_suitcase"), 9, .32, 1), (cap(), 6, .36, 0), (K("lantern_station"), 6, .30, 0), (puff(CREAM, "cfc8c0"), 9, .30, 1)],
-    "mother_lode": [(K("pickaxe"), 9, .46, 1), (nugget((GOLD, GOLD_D, "ffe27a"), 3), 12, .20, 1), (nugget(("5d5468", "463f52", GOLD), 8), 9, .24, 1), (gem("2fb6e8", "7fe0ff", CREAM), 6, .24, 1), (K("lantern_mine"), 6, .32, 0), (K("minecart_blocks"), 3, .46, 0)],
-    "pipe_burst": [(K("valve_wheel"), 9, .32, 1), (K("aguas_outlet_pipe"), 6, .40, 1), (drop("4fc3f0", "2a86cc"), 18, .17, 0), (fish("f58125", CREAM, "f7c04a"), 9, .34, 0), (K("float_duck"), 3, .38, 0)],
-    "geode_burst": [(K("crystal_cluster_c"), 9, .40, 1), (K("gruta_bright_cluster"), 3, .44, 1), (gem("8c47c7", "c48cf0", CREAM), 12, .22, 1), (gem("ef398e", "f9a8cc", CREAM), 9, .19, 1), (K("gruta_crystal_mushroom_b"), 6, .32, 0), (K("gruta_geode_slice"), 3, .40, 1)],
-    "spore_storm": [(K("mushroom_cap_s"), 9, .34, 0), (K("spore_lantern"), 6, .30, 0), (spore("99e06c", "4fae4a"), 15, .16, 1), (K("giant_snail"), 3, .46, 0), (K("jardin_pod_lamp"), 6, .28, 0), (K("spore_pod"), 9, .24, 1)],
-    "temple_relics": [(K("pug_mask"), 6, .42, 0), (K("templo_jade_eye"), 9, .28, 1), (coin(), 15, .22, 1), (bone(), 9, .32, 1), (K("temple_gear_cog_b"), 6, .28, 1)],
-    "hot_forge": [(hammer(), 9, .42, 1), (K("luck_horseshoe_iron"), 9, .30, 1), (flame(), 18, .30, 0), (K("anvil"), 3, .46, 0), (nugget(("ff7a28", "ffb62e", "e0402a"), 5), 9, .14, 1)],
-    "cliffhanger": [(K("vulture_flying"), 3, .62, 0), (feather("4a4358", CREAM), 12, .34, 1), (feather("f7f0dc", "e0283c"), 9, .32, 1), (egg("dfe8d8", "8a9a88"), 9, .22, 1), (K("vulture_nest"), 3, .40, 0), (K("kite"), 3, .52, 0)],
-    "cable_car": [(K("gondola"), 3, .56, 0), (K("pennant"), 18, .24, 1), (K("tele_guide_wheel"), 9, .28, 1), (nut(), 9, .17, 1), (K("lantern_cold"), 6, .30, 0)],
-    "cold_snap": [(flake("dff4ff", "8cd0f0"), 18, .28, 1), (K("glaciar_icicle_ringed_d"), 9, .34, 1), (K("ice_axe"), 6, .42, 1), (K("glove_frozen"), 6, .28, 1), (puff("f4faff", "b8d4ea"), 9, .20, 1)],
-    "storm_chaser": [(cloud(), 9, .42, 0), (bolt(), 15, .34, 1), (drop("7fb8e8", "4a7fc0"), 12, .14, 0), (K("beach_umbrella_a"), 6, .42, 0), (K("tormenta_kite"), 3, .44, 0)],
-    "champions_shower": [(K("cumbre_trophy_cup"), 6, .36, 0), (K("cumbre_trophy_medal"), 9, .30, 1), (K("champion_belt"), 3, .54, 0), (big_star(), 15, .20, 1), (ticket(CREAM, RED), 6, .26, 1)],
     "frog_burst": [(K("frog_sit"), 9, .30, 0), (K("frog_cheer_tele"), 6, .42, 0), (K("frog_rain_hat"), 6, .30, 0), (K("frog_wave"), 3, .42, 0), (lily(), 12, .28, 1), (drop("4fc3f0", "2a86cc"), 9, .13, 0)],
 }
 

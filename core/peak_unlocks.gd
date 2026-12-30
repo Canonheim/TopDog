@@ -3,24 +3,26 @@ extends RefCounted
 ## WHAT THE CLIMB GIVES YOU (Parker 12-24: "add unlocks for getting to each area in the solo mode, so like if you get to
 ## the frog oasis, you unlock a frog burst lock in, that sort of thing. Oh and make it so in the customizations screen,
 ## if you have beaten the peak, you can equip the belt to a climber, which is just a cosmetic").
-## Every area of the solo climb has its own lock-in, won for good by getting there; the summit's belt is won by beating
+## Every area can have its own lock-in, won for good by getting there. Ours came out 12-30 but for the frogs' (Parker: "dan
+## made some of his own, other than the frog one, take ours out"). DAN: put your effect's id in an area's first field. Every
+## place reached is still saved, so whoever has been there has it at once. "" gives nothing. And the summit's belt is won by beating
 ## it. A climb made before there were unlocks counts: the best height says which areas it reached.
 const SavePaths = preload("res://core/save_paths.gd")
 const PEAK_SAVE := "user://peak.cfg"  # (Peak.SAVE_PATH; not preloaded: the wardrobe loads before the mountain)
-## the place -> [its lock-in, the place's name as the player knows it, metres up where it starts]
+## the place -> [its lock-in ("" for none), the place's name as the player knows it, metres up where it starts]
 const REWARDS := {
-	"a0": ["all_aboard", "LA ESTACIÓN", -INF],
-	"a1": ["mother_lode", "LA MINA VIEJA", 12.0],
-	"a2": ["pipe_burst", "LAS AGUAS NEGRAS", 92.0],
-	"a3": ["geode_burst", "LA GRUTA DE CRISTAL", 178.0],
-	"a4": ["spore_storm", "EL JARDÍN DE HONGOS", 278.0],
-	"a5": ["temple_relics", "EL TEMPLO DEL PRIMER PERRO", 378.0],
-	"a6": ["hot_forge", "LA CHIMENEA", 486.0],
-	"a7": ["cliffhanger", "LOS RISCOS DEL VIENTO", 590.0],
-	"a8": ["cable_car", "EL TELEFÉRICO", 692.0],
-	"a9": ["cold_snap", "EL GLACIAR", 792.0],
-	"a10": ["storm_chaser", "LA CRESTA DE LA TORMENTA", 892.0],
-	"a11": ["champions_shower", "LA CUMBRE", 968.0],
+	"a0": ["", "LA ESTACIÓN", -INF],
+	"a1": ["", "LA MINA VIEJA", 12.0],
+	"a2": ["", "LAS AGUAS NEGRAS", 92.0],
+	"a3": ["", "LA GRUTA DE CRISTAL", 178.0],
+	"a4": ["", "EL JARDÍN DE HONGOS", 278.0],
+	"a5": ["", "EL TEMPLO DEL PRIMER PERRO", 378.0],
+	"a6": ["", "LA CHIMENEA", 486.0],
+	"a7": ["", "LOS RISCOS DEL VIENTO", 590.0],
+	"a8": ["", "EL TELEFÉRICO", 692.0],
+	"a9": ["", "EL GLACIAR", 792.0],
+	"a10": ["", "LA CRESTA DE LA TORMENTA", 892.0],
+	"a11": ["", "LA CUMBRE", 968.0],
 	"oasis": ["frog_burst", "LOS BAÑOS DE LAS RANAS", INF],
 }
 var _path := ""
@@ -83,7 +85,7 @@ func earn(place: String) -> bool:
 ## The place that gives a lock-in, "" for one everybody has.
 func place_of(effect: String) -> String:
 	for id in REWARDS:
-		if REWARDS[id][0] == effect:
+		if effect != "" and REWARDS[id][0] == effect:
 			return id
 	return ""
 
@@ -104,7 +106,7 @@ func has_belt() -> bool:
 func next_reward() -> Array:
 	for id in REWARDS:
 		var from := float(REWARDS[id][2])
-		if earned().has(id) or from == INF:
+		if earned().has(id) or from == INF or REWARDS[id][0] == "":
 			continue
 		return [REWARDS[id][0], "START THE SOLO CLIMB" if from == -INF else "REACH %d M IN SOLO" % int(from)]
 	if not has_belt():

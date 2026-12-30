@@ -33,19 +33,21 @@ func _ready() -> void:
 	check(Prep.validation_errors().is_empty(), "every effect has its preparation and budgets " + str(Prep.validation_errors()))
 	check(Wardrobe.EFFECTS.size() == Wardrobe.EFFECT_NAMES.size(), "a name for every effect")
 	for id in U.REWARDS:
+		if U.REWARDS[id][0] == "":
+			continue  # (no lock-in of its own yet)
 		check(U.REWARDS[id][0] in Wardrobe.EFFECTS and not U.has_effect(U.REWARDS[id][0]), "%s's %s is locked at first" % [id, U.REWARDS[id][0]])
 	check(U.has_effect("confetti") and not U.has_belt(), "confetti is everybody's; no belt yet")
-	check(U.next_reward() == ["all_aboard", "START THE SOLO CLIMB"], "the title names the first reward to win")
+	check(U.next_reward() == ["", "BEAT THE PEAK IN SOLO"], "the title names the first reward to win: the belt, past the places that give nothing")
 	check(U.earn("oasis") and not U.earn("oasis"), "won once")
 	U.reload()
-	check(U.has_effect("frog_burst") and not U.has_effect("cold_snap"), "kept through a restart, and nothing else with it")
+	check(U.has_effect("frog_burst") and not U.earned().has("a9"), "kept through a restart, and nothing else with it")
 	climb(300.0, 0)
-	check(U.has_effect("spore_storm") and not U.has_effect("temple_relics"), "an older climb to 300 m counts to the garden")
-	check(U.next_reward() == ["temple_relics", "REACH 378 M IN SOLO"], "then the next place up")
+	check(U.earned().has("a4") and not U.earned().has("a5"), "an older climb to 300 m counts to the garden, whatever it gives")
 	climb(1000.0, 0)
-	check(U.next_reward()[0] == "", "then the belt")
+	check(U.next_reward()[0] == "", "still the belt")
 	climb(1068.0, 1)
-	check(U.has_effect("champions_shower") and U.has_belt(), "a summit gives the summit's and the belt")
+	check(U.earned().has("a11") and U.has_belt(), "a summit gives the belt")
+	check(Wardrobe.clean({"effect": "cold_snap"}).effect == "confetti", "a save wearing one that came out gets confetti")
 	check(U.next_reward().is_empty(), "and nothing is left once all are won")
 	var worn := Wardrobe.clean({"belt": 1})
 	check(worn.belt == 1 and Wardrobe.clean({"belt": 77}).belt == 1 and Wardrobe.clean({}).belt == 0, "the belt is cleaned on the wire")
@@ -71,6 +73,8 @@ func _ready() -> void:
 	add_child(cam)
 	for id in U.REWARDS:
 		var effect: String = U.REWARDS[id][0]
+		if effect == "":
+			continue
 		var root := Prep.burst(effect, cam)
 		var thirds := [{}, {}, {}]
 		for piece in root.get_children():
@@ -114,8 +118,8 @@ func _screen(out: String) -> void:
 	main.show_screen("customize")
 	var ed: Control = main.screens.customize
 	await get_tree().create_timer(1.6).timeout
-	ed._set_choice("effect", "cold_snap")
-	check(Wardrobe.profiles[0].effect == "confetti" and ed.menu.items[4].options[ed.menu.items[4].index] == "Cold Snap", "a locked lock-in is shown, not worn")
+	ed._set_choice("effect", "frog_burst")
+	check(Wardrobe.profiles[0].effect == "confetti" and ed.menu.items[4].options[ed.menu.items[4].index] == "Frog Burst", "a locked lock-in is shown, not worn")
 	await get_tree().create_timer(0.8).timeout
 	await shot(out, "locked_effect")
 	ed._set_belt(1)
@@ -131,6 +135,8 @@ func _screen(out: String) -> void:
 	U.earn("oasis")
 	for id in U.REWARDS:
 		var effect: String = U.REWARDS[id][0]
+		if effect == "":
+			continue
 		ed._set_choice("effect", effect)
 		check(Wardrobe.profiles[0].effect == effect, effect + " worn")
 		if out != "":

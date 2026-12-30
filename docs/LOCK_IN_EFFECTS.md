@@ -194,6 +194,7 @@ User-approved effect registered as Spiders (spiders), persistent attached cosmet
 
 ## The Peak's bursts (2026-12-24)
 
+**12-30: only `frog_burst` is left.** Dan made his own for the areas (Parker: "dan made some of his own, other than the frog one, take ours out"), so the other twelve named below are gone (they are in git before this change). To give an area its lock-in, put the effect's id in that area's first field in `REWARDS` (`core/peak_unlocks.gd`); places already reached are saved and count.
 Thirteen lock-ins won in the solo climb (Parker: "add unlocks for getting to each area in the solo mode, so like if you get to the frog oasis, you unlock a frog burst lock in"): all_aboard, mother_lode, pipe_burst, geode_burst, spore_storm, temple_relics, hot_forge, cliffhanger, cable_car, cold_snap, storm_chaser, champions_shower, frog_burst. Who has won which: `core/peak_unlocks.gd` (`Wardrobe.unlocks`); a locked one can be watched in Customize and is never worn.
 
 - One group: `ui3d/common_effects/group5`. `tools/make_area_bursts.py` bakes every piece (the Peak's own kit models merged to one mesh, and the shapes the kit has not got) and writes `data.gd`; run it, then `--import`. To change a burst, edit `EFFECTS` in the tool, and its row in the preparation registry if a count changed.

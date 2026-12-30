@@ -820,6 +820,8 @@ func _peak_won(place: String) -> void:
 	if game.peak == null or game.peak.dev_warp or not Wardrobe.unlocks.earn(place):
 		return
 	var effect: String = Wardrobe.unlocks.REWARDS[place][0]
+	if effect == "":
+		return  # (nothing to win here yet; the place is saved all the same)
 	_peak_reward(str(Wardrobe.EFFECT_NAMES[Wardrobe.EFFECTS.find(effect)]), 3)
 
 

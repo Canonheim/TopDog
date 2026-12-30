@@ -1652,3 +1652,9 @@ Lock-in effects are Dan's: not judged, not touched.
 - **For Dan:** nothing unlocks them yet and players can't pick them. `Wardrobe.open_speedo("classic_hearts")` opens one; call it when it is won and again at each game start (it isn't saved).
 - Speedos go by NUMBER in saves and online: 0 to 10 plain colours (Yellow is new), 11 to 60 the designs. Never reorder; new designs go at the end of the table.
 - Checked: lint, `speedo_probe`, `customization_probe`, wire probe. Not checked: a real online match, an exported build.
+
+### 12-30, later: our area lock-ins come out
+
+- Parker: "dan made some of his own, other than the frog one, take ours out". Twelve of our thirteen are gone; Frog Burst stays, won at the frogs' baths.
+- **For Dan:** put an effect's id in its area's first field in `REWARDS` (`core/peak_unlocks.gd`). Places reached are still saved, so players who have been there get it at once. Until then an area gives nothing, and the title's next reward is the belt, then the frogs.
+- A climber wearing one that came out wears Confetti. Checked: lint, the unlocks probe, the customization probe.
