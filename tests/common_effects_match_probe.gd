@@ -43,16 +43,21 @@ func _ready() -> void:
 		var players: Array = Net._clean_players([{"name":"Test","slot":0,"appearance":Wardrobe.for_slot(0)}])
 		check(players[0].appearance.effect == id,id+" network appearance preserved")
 		main._start_practice()
-		await get_tree().create_timer(.8).timeout
+		# (a match starts behind its loading card now: wait for the climber, not a fixed .8 s)
+		var asked := Time.get_ticks_msec()
+		while main.game.live_climbers().is_empty() and main.game.phase != "load_failed" and Time.get_ticks_msec()-asked < 30000:
+			await get_tree().process_frame
+		print("COMMON_MATCH_WAIT %s %d ms %s" % [id, Time.get_ticks_msec()-asked, main.game.phase])
 		var climbers: Array = main.game.live_climbers()
 		check(not climbers.is_empty(),id+" practice climber spawned")
 		if not climbers.is_empty():
 			var c: Climber = climbers[0]
-			var before: Array = main.cam.get_children()
+			# (a match's burst stands in the world now, not on the camera: LuchaUI.play_lock_effect)
+			var before: Array = main.cam.get_children() + main.world.get_children()
 			emitted.clear()
 			main.game._rpc_freeze(c.climber_id,c.pose(),"made","locked",2.0,2.0,true)
 			check(emitted == [id],id+" actual lock dispatch")
-			var roots: Array = main.cam.get_children().filter(func(n): return n not in before and n is Node3D)
+			var roots: Array = (main.cam.get_children() + main.world.get_children()).filter(func(n): return n not in before and n is Node3D)
 			check(roots.size() == 1,id+" exactly one effect root")
 			if roots.size() == 1:
 				check(not roots[0].find_children("*","MeshInstance3D",true,false).is_empty(),id+" contains rendered meshes")
