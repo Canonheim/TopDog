@@ -775,6 +775,13 @@ A.bounce(F_W, C_W, 3.0)  # the west flank
 ARCS.append(("4.10 mid", lean_c, power_c, leave(V410, lean_c, power_c)))
 ARCS.append(("4.10 east", 12.0, 5.0, leave((0.0, -3.6), 12.0, 5.0)))
 ARCS.append(("4.10 west", -40.0, 3.0, leave(V410, -40.0, 3.0)))
+# THE TERRACE'S SNAIL (note 135, Parker: "there is nothing of interest over here ... Add sleeping frog on a log in the background
+# and add a snail moving back and forth over here"): the kit's great snail, going to and fro along the moss west of the giant
+# mushroom. He's harmless (`gentle`): he throws nobody, and turns round when you stand in his way. His shell can be held and ridden.
+A.mover("caracol", (-263.5, 333.6), [(box_pts(0.0, 0.11, 1.4, 0.2), "slime"), (ngon(-0.13, 0.62, 0.48, 10), "shell")],
+        {"type": "path", "pts": [[-263.5, 333.6], [-248.0, 333.6]], "speed": 0.55, "mode": "pingpong", "wait": 1.5, "ease": False},
+        model="giant_snail", model_scale=0.62)
+A.movers[-1]["walker"] = {"gentle": True, "hips": [], "stride": 0.5, "bob": 0.025, "turn": 1.4, "front": 0.75, "reach": 0.12}
 A.challenge("4.10", "El Salto del Pozo II", (-289.8, 370.5), 5, "P",
             moves=[["fling", [-292.0, 370.5], [-293.3, 366.2], "F1"]])
 A.cam((-300, 358, -284, 380), half_h=14.0, bias=(-6.0, 3.0))

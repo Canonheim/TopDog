@@ -302,7 +302,7 @@ DOG_MOUTH = (-325.5, 371.4)       # where the void's pipe puts you: the open mou
 # Lights for a5.py (FOR THE AREA FILE item 2), filled by dress(): x, y (and z for the torches).
 TORCHES = []
 ALTAR_LIGHTS = [(-327.5, 470.62), (-310.5, 481.3)]
-FROG_LAMPS = [(-368.38, 455.95), (-367.42, 455.95)]
+FROG_LAMPS = [(-368.24, 455.83), (-367.40, 455.83)]
 HEAD_DROP = 1.5                 # note 254: the serpent's head, its ledge, and the drummer's shelf over it, 1.5 m lower (12-08)
 MALLET = (-343.02, round(465.66 - HEAD_DROP, 2))      # the drummer's mallet arm, its shoulder (note 216; item 8)
 
@@ -654,18 +654,20 @@ def dress(A):
     # should be, the frog on the table facing out, two small lamps either side of it; two shelves of
     # small carved pugs east of the niche (dozens, each different, some with a jade bead or a scrap of
     # cut paper: the offerings of everyone who came this far).
-    A.deco("templo_offering_table", -367.9, LEDGE, z=-1.9, size=(1.2, 0.8, 0.6), tone=STONE)
-    niche(-367.9, 455.8, -2.35, s=1.67)
-    A.deco("frog_sit", -367.9, 455.8, z=-1.9, size=(0.26, 0.26, 0.27), tone="accent")
+    # (THE ART PASS, note 252, Parker 12-05: "do an art pass on frogs little area"; built 12-30: the shrine is a stepped arch
+    # under a pug's face with a sun painted on its back wall and marigolds strung across, the table a carved altar under a red
+    # cloth, the shelves stone with clay pugs and candles, and the frog twice the size on a cushion.)
+    A.deco("templo_frog_altar", -367.82, LEDGE - 0.03, z=-1.95, scale=0.95, size=(1.3, 0.85, 0.7), tone=STONE)
+    A.deco("frog_sit", -367.82, 455.8, z=-1.93, scale=2.1, size=(0.26, 0.26, 0.27), tone="accent")
     for x, y in FROG_LAMPS:
-        A.deco("templo_lamp_small", x, 455.8, z=-1.9, size=(0.2, 0.25, 0.2), tone=GOLD)
-    A.deco("templo_pug_shelves", -366.75, 456.2, z=-2.2, size=(1.3, 1.2, 0.4), tone=STONE)   # origin: the middle of its foot line on the wall
+        A.deco("templo_lamp_small", x, 455.68, z=-1.85, size=(0.2, 0.25, 0.2), tone=GOLD)
+    A.deco("templo_frog_shelves", -366.84, 456.0, z=-2.31, scale=0.76, size=(1.36, 1.2, 0.4), tone=STONE)   # origin: the middle of its foot line on the wall
     # (The torch over the ledge is 5.7's.)
 
     # ============================================================ 5.8 La Serpiente
     # The serpent's bed: a carved beam 19 m long fixed to the back wall under the spine, scales on its
     # face and a belt of small pug faces along its top edge. (The roller's axle in its cheeks at its west end is gone: note
-    # 249, Parker 12-05, "remove this thing". The serpent's tail, a5.py's, rises there now.)
+    # 249, Parker 12-05, "remove this thing".)
     A.deco("templo_serpent_bed", -353.45, 457.6, z=-1.75, size=(18.9, 1.2, 0.9), tone=STONE)
     # Nine ram slots up the back wall behind the vertebrae, bronze-lined, each as tall as its rise.
     for _ri, cx in enumerate(_SERP):   # (three heads dealt A C B A B C B A C west to east, 11-28)
@@ -678,9 +680,7 @@ def dress(A):
     # no longer overhangs the ledge's west end.)
     A.deco("serpent_head", -342.63, 460.2, z=-2.125, scale=1.1, size=(2.5, 2.0, 1.5), tone="accent")
     A.deco("templo_head_ledge", -342.5, 459.6, z=0.0, scale=1.0, size=(3.0, 0.6, 2.4), tone=STONE, skin=True)
-    # (The tail's boss, its chain and the tail ledge are gone: notes 250, 251.) The serpent's tail: the skin of a5.py's
-    # SERPENT_TAIL solid, standing on the exit ledge (origin: its old foot's middle; re-made without the lump 12-16, note 293).
-    A.deco("templo_serpent_tail", -363.35, 455.0, z=0.0, size=(2.03, 5.0, 1.27), tone=STONE, skin=True)
+    # (The tail's boss, its chain, the tail ledge and the tail itself are gone: notes 250, 251, and Parker 12-30.)
     # (Under the heads (note 214), not evenly: one of the two gap torches is gone.)
     for x, y in ((-357.65, 463.1), (-345.4, 464.5)):
         torch(x, y, UPPER_FACE)

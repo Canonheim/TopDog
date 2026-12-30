@@ -97,3 +97,16 @@ func has_effect(effect: String) -> bool:
 func has_belt() -> bool:
 	var climb := ConfigFile.new()
 	return climb.load(_peak_path) == OK and int(climb.get_value("peak", "summits", 0)) > 0
+
+
+## THE NEXT REWARD (Parker 12-30, of the title card's "coming soon": "put in the next reward thing"): the lowest place not
+## yet won, then the belt, then the frogs' baths. [its lock-in ("" = the belt), how it is won], or [] with everything won.
+func next_reward() -> Array:
+	for id in REWARDS:
+		var from := float(REWARDS[id][2])
+		if earned().has(id) or from == INF:
+			continue
+		return [REWARDS[id][0], "START THE SOLO CLIMB" if from == -INF else "REACH %d M IN SOLO" % int(from)]
+	if not has_belt():
+		return ["", "BEAT THE PEAK IN SOLO"]
+	return [] if earned().has("oasis") else [REWARDS.oasis[0], "FIND THE FROGS IN SOLO"]

@@ -555,9 +555,9 @@ for bx in (TX1 + 1.5, TX1 + 2.5, TX1 + 4.1):
 ghost_line((TX1 + 0.6, PERCH + 1.2), (TX1 + 4.2, PERCH + 1.2), t=0.1, skin="cumbre_palco")
 A.solid(box_pts(TX0 - 0.35, PERCH + 2.1, 0.5, 4.2), "wet", skin="cumbre_palco")             # the perch's west wall
 BELL_PIN = (-406.5, 1065.2)
-m_bell = A.mover("campana", BELL_PIN, [([(-0.41, -0.26), (0.41, -0.26), (0.83, -2.2), (-0.83, -2.2)], "gold")],
-                 {"type": "still"}, model="cumbre_bell", model_scale=0.75)
-m_bell["toll"] = {"clapper": 0.75}   # (note 289: rung by hand or a hit, no cord; its clapper short of the lip)
+m_bell = A.mover("campana", BELL_PIN, [([(-0.41, -0.26), (0.41, -0.26), (0.83, -2.0), (-0.83, -2.0)], "gold")],
+                 {"type": "still"}, model="summit_bell", model_scale=0.75)   # (the first bell back: note 105, Parker: "definitely use the old bell at the end's model")
+m_bell["toll"] = {"clapper": 0.68}   # (note 289: rung by hand or a hit, no cord; its clapper short of the lip)
 ghost(box_pts(BELL_PIN[0], 1065.4, 0.25, 0.8), "iron", skin="cumbre_palco")                 # its bracket under the roof
 DECK = 1066.3
 A.ledge(TX0 - 1.4, TX1 + 0.2, DECK, "plank", t=0.5, skin="cumbre_winners_deck")                    # the winners' stand (the tower's roof)

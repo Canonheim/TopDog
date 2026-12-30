@@ -117,7 +117,7 @@ The numbers carry on from PLAYTEST_NOTES.html (last: 221).
 2. Leave the other modes as they are, unless Parker says.
 3. Check the battery's reset tests (`tests/battery.gd` uses reset_hold) and the controls guide / HUD for any mention of reset in the Peak.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 229. 4.4 (about 300 m): mushroom stalks into the ground, rocks tilted to the slope
 
@@ -220,7 +220,7 @@ They are the pale knobs. The trunk, the hook that curls over the lip, and the ro
 2. Check that `_vine_plan`'s knots and tufts don't change the rope's physics (the look is drawing only) and that each vine's top still meets what it hangs from (the root knot at 4.4; note 230).
 3. Shoot every vine in game (the look varies with length).
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 235. 4.9 Los Ojos: the walls natural, not rectangles (the vines stay, for now)
 
@@ -364,7 +364,7 @@ The X is on the west one, `banner_chain_1`, by the wall.
 3. Leave the other rides (the frog slide's own drop, a11's spring) as they are unless he says. The frog slide pours into these same falls, so its drop gets the card at the water too: check that reads right.
 4. Test with the drop probe: down the falls, the card shows about 1,000 m at the Sump's water.
 
-**State:** noted (not started).
+**State:** done 12-30: a long ride that ends in water shows its metres and lands with the splash; it isn't counted as a fall.
 
 ## 242. a5's lower hall (about 367 m): the sliding slab slams into the block on its right, with the noise and dust
 
@@ -437,7 +437,7 @@ So every area shows things no review has looked at: card edges and backs, unskin
 
 This is a big job (twelve areas). It waits for his word to start, like the rest of the notes.
 
-**State:** noted (not started). **Parker's call (12-09):** all areas, a0 first, starting with the cheap sweep that ranks what lies just outside each fixed frame.
+**State:** in the game (the 12-30 check of every old note). **Parker's call (12-09):** all areas, a0 first, starting with the cheap sweep that ranks what lies just outside each fixed frame.
 
 ## 246. 5.4 Engranajes, reworked: the gears asleep until an ancient lever wakes them (a time trial room)
 
@@ -455,7 +455,7 @@ This is a big job (twelve areas). It waits for his word to start, like the rest 
 5. **The time trial:** they run for a set time (about 30-45 s, timed to the climb up the four gears with a little spare), then slow, the teeth sink, and they stop. The lever springs back, to be pulled again. The HUD shows the time left (a ticking clock, a stone dial on the wall, or both). A miss drops you into the piston shaft (B) as today.
 6. **Checks:** the crunch rule still applies while they turn (note 49). Re-run the reach checker for 5.4's moves with the gears running, and a probe: pull, then the teeth are out and spinning; wait, then they sink and stop.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 247. Chains sound like ropes: give chains their own sound
 
@@ -475,7 +475,7 @@ The game already has `chain_rattle_01..03` in `audio/sfx/peak/`.
 3. While a chain swings with someone on it, a low rattle every so often, by speed, as the ropes' swing sounds do if there are any.
 4. If `chain_rattle` reads too thin, make a small set (a clink, a clank, a slide) in the sound tool, after its fashion.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 248. 5.7 El Engranaje: the rolling gear comes home after 8 s untouched
 
@@ -494,7 +494,7 @@ So a gear left halfway, if you let go or fall off mid-roll, stays where it stopp
 2. `reset` becomes "8 s since last touched" for this gear, so the roller needs a "since touched" timer instead of "since arrived". Keep the old meaning for any other roller unless Parker wants them all the same.
 3. Probe: roll it halfway and let go; after 8 s it starts home and arrives at -314.2. Touch it at 7 s and the 8 s starts over.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 249. 5.8 La Serpiente (about 460 m): remove the little stand with the disc under the serpent's tail
 
@@ -570,7 +570,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. **The nook's surround:** the west wall's niche cut (`templo_west_wall`'s solids at -371.8..-366) given worn edges, not a sharp box.
 4. **Method:** makers per piece (`templo_frog_shrine`, `templo_offering_table`, `templo_pug_shelves`) to TEMPLO rules with the reviewer to 8.5, then frames of the nook at the game camera and the look-around (note 245).
 
-**State:** noted (not started).
+**State:** done 12-30: a new shrine (templo_frog_shrine), an altar with the bigger frog on it, and shelves of offerings.
 
 ## 253. 5.8 La Serpiente: remove the snake faces; the rattles stop dripping
 
@@ -630,7 +630,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 2. Optionally his body nods with the strike (a small rotation of the drummer about his hips), and the drum skin dips on the hit. The sound and dust stay on the count.
 3. Check at 30 and 60 fps that the strike reads as a swing, not a snap.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 256. The serpent room (5.8/5.9) knocks you out "randomly": find out why
 
@@ -649,7 +649,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
    - **Phantom blocks:** if they're the cause, slow `t_out` a little (0.3 to 0.45 s), or don't count a block sliding out against the stair as a crunch. That one's a push, not a squash.
 3. **A probe:** a climber lying across a vertebra gap through a full wave, and standing under each rattle, with the knock-outs counted, before and after the fix.
 
-**State:** noted (not started). The cause needs the log first.
+**State:** in the game (the 12-30 check of every old note). The cause needs the log first.
 
 ## 257. 5.9 Bloques Fantasma: an art pass on the blocks; they vanish into the wall when they go in
 
@@ -669,7 +669,7 @@ It reads boxy: the niche is a plain square cut with a flat back, the shelves are
 3. **Sound and dust:** the grind as each slides (already on the drum), a puff at the mouth as it comes out.
 4. **Then frames** at 5.9's camera at every count of the bar, and the look-around (note 245).
 
-**State:** noted (not started).
+**State:** done 12-30: three carved blocks (templo_phantom_a/b/c) dealt along the wave.
 
 ## 258. 5.10 El Altar: remove the ladder on the right wall; breakable tiles all the way to the wall
 
@@ -910,7 +910,7 @@ The rock models are fitted to those outlines, so however much detail goes into t
 5. **Checks:** the route's moves (lint, `--peakrules`, the challenge probes), the floating and z-fight sweeps, frames.
 6. **The areas after it:** a8's rock (its stations and towers are built things and can stay straight) and a9 to a11 (the same 11-13 block-out method) get the same silhouette check before Parker plays them. They're likely to have the same fault.
 
-**State:** noted (not started).
+**State:** in the game (the 12-30 check of every old note).
 
 ## 270. a7 (and a8, a9): floating flags above the prop flags
 

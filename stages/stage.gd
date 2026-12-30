@@ -1000,6 +1000,12 @@ func _dress_plaza(vis: Node3D, half: float, bs: float) -> void:
 		var canvas := kit.find_child("ring_canvas", true, false) as MeshInstance3D
 		if canvas != null:
 			CelPass.paint(canvas, CANVAS)
+			# THE PAINTED CANVAS (Parker 12-30, "every seen part"): it was one blank grey sheet. The painted one lies at y 0 in
+			# its place (a red corner, a blue corner, a star in the middle); the grey box sinks under it as the body.
+			var paint := LuchaKit.kit_model("ring_canvas_paint")
+			if paint != null:
+				root.add_child(paint)
+				canvas.position.y -= 0.02
 	else:
 		var w := half * 2.0
 		# The stage block and its skirt panels, then the canvas and its rim.

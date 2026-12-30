@@ -383,6 +383,8 @@ func _process(delta: float) -> void:
 	# (nor under the Peak's summit card: they draw over everything, so they showed through it. 12-23 sweep)
 	if glyphs_on and game.peak != null and game.peak.get("hud") != null and game.peak.hud.get("summit_up") == true:
 		glyphs_on = false
+	if glyphs_on and game.peak != null and game.peak.ceremony != null:
+		glyphs_on = false
 	if glyphs_on != _glyphs_on or game.climbers.size() != _glyphs_n:
 		_glyphs_on = glyphs_on
 		_glyphs_n = game.climbers.size()
@@ -803,6 +805,9 @@ func _start_peak() -> void:
 		game.peak.found.connect(_peak_won)
 		if ResourceLoader.exists("res://ui3d/peak_hud.gd") and lucha != null:
 			_peak_hud = load("res://ui3d/peak_hud.gd").call("make", lucha)
+			_peak_hud.connect("summit_closed", func() -> void:
+				if game.peak != null and game.peak.ceremony != null:
+					game.peak.ceremony.land())
 			_peak_hud.set("falls_seen", game.peak.falls)  # (the fall receipts' serial carries on from the save)
 	show_screen("hud")
 	if game.peak != null and not game.peak is RopeRoom:
@@ -857,7 +862,18 @@ func _on_peak_achieved(_id: String, title: String) -> void:
 func _on_peak_summit(time_s: float, falls: int, best_s: float) -> void:
 	if game.peak != null and game.peak.summits == 1 and not game.peak.dev_warp:
 		_peak_reward("Top Dog Belt", 4)
+	# (note 101: the belt ceremony plays first, then the card)
+	if game.peak != null and game.peak.ceremony != null:
+		var cer: PeakCeremony = game.peak.ceremony
+		cer.done.connect(_peak_summit_card.bind(time_s, falls, best_s), CONNECT_ONE_SHOT)
+		return
+	_peak_summit_card(time_s, falls, best_s)
+
+
+func _peak_summit_card(time_s: float, falls: int, best_s: float) -> void:
 	_peak_over_t = 0.001
+	if game.peak != null:
+		game.peak.audio.card_fanfare()
 	if lucha != null:
 		lucha.confetti(true)
 	if _peak_hud != null:
@@ -1061,6 +1077,8 @@ func _peak_camera(delta: float) -> void:
 	var dist := half / tan_half
 	var lead := Vector2(clampf(v.x * 0.3, -3.0, 3.0), clampf(v.y * 0.35, -half * 0.45, 2.0))
 	_cam_target = Vector3(com.x + bias.x + lead.x, com.y + bias.y + lead.y + half * 0.08, dist)
+	if peak.ceremony != null:  # (note 101: close on him and the belt while he turns and rises)
+		_cam_target = peak.ceremony.cam_at(tan_half)
 	var rate := 3.2 + v.length() * 0.35
 	# THE FOLLOW is what it was, kept in its own place (_peak_cam_base): the look-around and
 	# the zoom are laid over it, so neither is slowed by the follow's own easing.

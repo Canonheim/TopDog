@@ -282,7 +282,11 @@ func landed(drop: float) -> void:
 
 
 func finale() -> void:
+	play("summit_bell", Vector2.INF, 0.0)
+	play("peak_belt_ceremony", Vector2.INF, 3.0)  # (note 101: the orchestra under the belt held up; the card brings the fanfare)
+
+
+## The TOP DOG card's own fanfare, once the ceremony is over.
+func card_fanfare() -> void:
 	play("summit_bell", Vector2.INF, 2.0)
-	_pending.append([1.4, "summit_bell", 0.0])
-	_pending.append([2.2, "peak_summit_fanfare", 2.0])
-	_pending.append([2.8, "summit_bell", -2.0])
+	_pending.append([0.5, "peak_summit_fanfare", 2.0])

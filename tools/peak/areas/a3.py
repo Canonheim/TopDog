@@ -270,11 +270,11 @@ NUBS = []
 for s in (0.5, 2.2, 3.95, 5.6, 7.4):
     p = (M_F[0] + M_DIR[0] * s + M_N[0] * 0.1, M_F[1] + M_DIR[1] * s + M_N[1] * 0.1)
     NUBS.append(p)
-    A.hold(p[0], p[1], r=0.2, kind="crystal", skin="gruta_nub")
+    A.hold(p[0], p[1], r=0.2, kind="crystal", skin="gruta_nub_" + "badcb"[len(NUBS) - 1])   # (each leans its own way: note 122)
 rest(-448.0, -445.0, 198.7, h=2.4, slick="w", skin="gruta_rest_r2")  # R2: the mirror's top. Its west lip is glass, over the hole
 A.patch((M_T[0] - M_N[0] * 0.8, M_T[1] - M_N[1] * 0.8), M_T, "crystal", t=0.3, skin="gruta_mirror_slab")  # the mirror's broken top edge grips
 NUB0 = (-440.5, 190.2)
-A.hold(NUB0[0], NUB0[1], r=0.2, kind="crystal", skin="gruta_nub")
+A.hold(NUB0[0], NUB0[1], r=0.2, kind="crystal", skin="gruta_nub_c")
 m32 = [["reach", [R1[0], R1[2]], list(NUB0)], ["reach", list(NUB0), list(NUBS[0])]]
 for i in range(4):
     m32.append(["reach", list(NUBS[i]), list(NUBS[i + 1])])
@@ -469,8 +469,8 @@ A.box(-324.0, R8_TOP - 2.6, 0.6, 3.2, "glass", skin="gruta_shelf_r8")  # closes 
 A.solid([(-324.3, R8_TOP - 1.0), (-312.5, R8_TOP - 1.0), (-312.5, R8_TOP - 0.15), (-324.3, R8_TOP - 0.15)], "glass",
         skin="gruta_shelf_r8")  # R8's slab
 A.ledge(-324.3, -312.5, R8_TOP, "crystal", t=0.3, skin="gruta_shelf_r8")
-for hx, hy in ((-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2)):
-    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")  # the chimney: a breath
+for hk, (hx, hy) in enumerate(((-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2))):
+    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub_" + "adbca"[hk])  # the chimney: a breath
 
 # ---------------------------------------------------------------- the beetle's trough (note 130)
 # Parker, 11-14, on the landing after 3.8: "Add a small indent here and have another beetle

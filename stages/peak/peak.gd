@@ -1587,7 +1587,15 @@ func _drop_under() -> float:
 
 func _tick_fall(_delta: float, p: Vector2) -> void:
 	var holding := player.touches_solid()
-	if holding or player.support_extra:
+	# THE GREAT FALLS' SPLASH (note 241, Parker 12-05: "if you drop down the main waterfall, it does not give you a fall distance
+	# when you hit the water. Fix that"): a ride that ends in the water tells how far it was. It still isn't a fall: nothing counted.
+	if _riding and _falling and not holding and zones.in_water(player):
+		var ride := _high_y - p.y
+		_falling = false
+		_high_y = p.y
+		if ride >= FALL_COUNT_M:
+			fell.emit(ride)
+	elif holding or player.support_extra:
 		if _falling:
 			var drop := _high_y - p.y
 			_falling = false
@@ -1895,8 +1903,25 @@ func finish() -> void:
 	if best_time_s <= 0.0 or time_s < best_time_s:
 		best_time_s = time_s
 	audio.finale()
-	summit.emit(time_s, falls, best_time_s)
 	_save()
+	# THE BELT CEREMONY (note 101): it starts first, so whoever hears `summit` can wait for its `done` before the card.
+	if player != null and DisplayServer.get_name() != "headless":
+		var b := podium_belt()
+		ceremony = PeakCeremony.new()
+		ceremony.begin(self, local_of(Vector2(b.global_position.x, b.global_position.y)) if b != null else local_of(Climber.pos2(player.bodies["pelvis"])), b)
+	summit.emit(time_s, falls, best_time_s)
+
+
+var ceremony: PeakCeremony = null
+
+
+## The belt standing on first place (11.10's deco: the highest one, there is another lower down), or null.
+func podium_belt() -> Node3D:
+	var top: Node3D = null
+	for n in find_children("*", "Node3D", true, false):
+		if str(n.get_meta("deco", "")) == "champion_belt" and (top == null or n.global_position.y > top.global_position.y):
+			top = n
+	return top
 
 
 ## Start the whole climb again from the trailhead (after a summit, or by choice).
@@ -1911,6 +1936,9 @@ func reset_run() -> void:
 	time_s = 0.0
 	falls = 0
 	finished = false
+	if ceremony != null:
+		ceremony.end()
+	PeakCeremony.belt_back(self)
 	_save()
 
 

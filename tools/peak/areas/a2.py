@@ -443,10 +443,10 @@ A.box(SHAFT_X1 + 0.3, (160.9 + 170.0) / 2, 0.6, 170.0 - 160.9, "wet", skin="agua
 cap(-449, -440, 167.0, out=(CAP_OUT, CAP_OUT))  # the dam's crest
 A.water((-459, 163, -449, 166.2), 166.2, flow=(0.0, 0.0), look="lake")
 A.beam((-449.5, 168.6), (-449.5, 178.2), 0.35, "iron")  # the rungs out, up through the roof
-# The cage: its deck (its top at the mover's point) and its top bar, 2.2 m up, both held as
-# they are in the play space. 0.6 m a turn: about 25 turns from the apron to the crest.
+# The cage: its deck (its top at the mover's point), held. Its top bar is only drawn (note 118, Parker: "this elevator has a
+# roof collision, remove it"). 0.6 m a turn: about 25 turns from the apron to the crest.
 CAGE_X = (SHAFT_X0 + SHAFT_X1) / 2
-A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank"), (box_pts(0, 2.2, 2.0, 0.12), "iron")],
+A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank")],
              rise=(0.0, 167.0 - 152.2), winch_at=(0.45, 1.5), r=0.35, per_turn=0.6, fall=0.3, model="aguas_winch_cage")
 A.challenge("2.11", "La Presa", (-426.3, 152.2), 3, "B")
 # THE FROGS IN THE DAM (note 176, Parker 11-28: "this area is one you can get stuck on ... If you get near one, a frog pops

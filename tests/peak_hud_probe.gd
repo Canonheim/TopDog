@@ -63,6 +63,8 @@ func _ready() -> void:
 	await _shot("peak_06_area_summit")
 	await _wait(3.4)
 	# ---- the banner's quiet time (Parker 11-12: a 15 s cool-down; 6 s here)
+	while hud.top_busy():  # (one banner waits for another: the summit's is still up here)
+		await _wait(0.1)
 	hud.area_quiet_s = 6.0
 	hud._area_said_t = -1.0e9
 	hud.show_area("La Mina Vieja", 1)

@@ -5157,6 +5157,14 @@ func _tick_walker(m: Dictionary, delta: float) -> void:
 			hit = _walker_touch(pos, face, 0.0, front + reach, 0.02, WALK_BACK - 0.06)
 			if not hit.is_finite():
 				hit = _walker_touch(pos, face, front - 0.04, front + reach + 0.04, 0.02, WALK_HORN)
+	if bool(w.get("gentle", false)):
+		# (note 135, the garden's snail: he throws nobody; he turns round in front of you)
+		if live and nearest < 3.0:
+			var fr := float(w.get("front", 0.33))
+			if _walker_touch(pos, face, fr - 0.1, fr + float(w.get("reach", 0.08)), 0.03, 0.5).is_finite():
+				st.blocked = true
+		root.position.z = 0.0
+		return
 	if live and hit.is_finite():
 		var cool := t - float(st.hit_t) >= float(w.get("cool", 1.2))
 		if cool and float(st.get("wait_left", 0.0)) <= 0.0 and moved.length() / maxf(delta, 0.0001) > 0.3:

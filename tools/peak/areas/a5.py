@@ -449,7 +449,7 @@ A.rope("gallery_chain", (-311.0, 456.25), 11.65, kind="chain")   # (from the rin
 # its axle running in a slot in the upper works' back wall, over the open great hall. Take a tooth from the
 # chain and it starts rolling west, 45 m to the far end at 0.9 m/s, turning counter-clockwise as it goes: its
 # top runs west under you, its teeth sink as they pass over its west side, so you climb back east over the
-# top, tooth to tooth, the whole way. At the far end it stops by the exit ledge under the serpent's tail; it
+# top, tooth to tooth, the whole way. At the far end it stops by the exit ledge under the serpent's first vertebra; it
 # rolls home 12 s after you let go. A fall from it goes down through the great hall: onto the west balcony at
 # its far end, through to the platform hall and the void anywhere else. (Note 213, Parker 11-28: "the gear should slide back
 # into place after instead of teleporting back": after its 12 s it rolls home east at 1.5 m/s, ridable on the way; take
@@ -483,30 +483,23 @@ A.challenge("5.7", "El Engranaje", (-311.2, 454.8), 4, "A", moves=[
 A.cam((-362.5, 449.0, -312.8, 458.0), half_h=6.0, bias=(-2.5, 0.0))       # on the gear: the way west ahead of you
 
 # ================================================================ 5.8 La Serpiente
-# Up the serpent's tail from the exit ledge, then 20 m along its back: nine vertebrae, each rising and falling 3 m on a 4 s
+# Up on the first vertebra from the exit ledge, then 20 m along its back: nine vertebrae, each rising and falling 3 m on a 4 s
 # beat, half a second behind the one before, so a wave runs along it, under a clear roof (the three rattles that hung over it
 # are gone: note 294, Parker 12-11, "just remove these rattlers on the ceiling, they dont need to be there"; the crush under
 # them, call 256, went with them). Below is the gear's line and the great hall: a fall lands on the champions' west balcony (B).
-# THE TAIL (notes 249, 250, 251, Parker 12-05: "remove this thing", "remove the chain here too", "remove the platform here
-# too"; 293, 12-11, the stone it stood in: "remove this lump"): the serpent's own tail, an open curl of carved vertebrae
-# getting smaller from the big end at the top (460, looking east at vertebra 1) down the west side to a tip lying on the exit
-# ledge's east end, where the gear leaves you. Climb it (stone, held) and step onto vertebra 1 as it comes down. Its east end
-# stays 0.91 m clear of vertebra 1 wherever the vertebra goes (nothing closes on you), the gear's teeth never reach it, and
-# the ledge west of it still leads into the frog's room (climb the tail back out). This is the model's own held outline
-# (`templo_serpent_tail`, re-made 12-16, r3 8.5; a5_dress's skin).
-SERPENT_TAIL = [(-362.877, 455.0), (-362.611, 455.072), (-362.634, 455.128), (-363.882, 455.351), (-363.932, 455.653), (-363.898, 455.778),
-                (-363.971, 455.906), (-363.903, 456.09), (-363.929, 456.291), (-363.795, 456.489), (-363.814, 456.739), (-363.666, 456.932),
-                (-363.606, 457.139), (-363.604, 457.356), (-363.398, 457.708), (-363.407, 458.116), (-363.249, 458.517), (-363.323, 458.829),
-                (-363.165, 459.108), (-362.774, 458.876), (-362.521, 458.901), (-362.446, 459.428), (-362.579, 459.655), (-362.602, 459.798),
-                (-362.79, 459.95), (-362.95, 460.0), (-363.391, 459.912), (-363.583, 459.821), (-363.737, 459.693), (-363.921, 459.194),
-                (-363.96, 458.395), (-364.11, 457.59), (-364.363, 456.792), (-364.455, 456.0), (-364.389, 455.404), (-364.15, 455.0)]
-A.solid(SERPENT_TAIL, "stone", skin="templo_serpent_tail")
+# THE WAY UP (Parker 12-30: "remove this rattle snake tail thing"; before it went the axle, the chain, the tail ledge and the
+# lump, notes 249, 250, 251 and 293): nothing stands on the exit ledge now. Vertebra 1 comes down for you instead: it sinks
+# to 456.65 (V1_LOW lower than the rest), you take its west side from the ledge's end and ride it up onto the spine. It goes
+# half as often as the others (8 s a round) so the longer trip doesn't throw you, and it waits at the top while vertebra 2
+# comes up level beside it. Sunk, it still clears the gear's teeth under it by 1.7 m, so nobody riding the gear in is pressed.
+V1_LOW = 2.35
+V1_PHASE = 6.0
 # THE SERPENT CLOSED UP TO THE STAIR (note 254, Parker 12-05: "you can sneak into this area from the bottom ... so you cannot
 # fit through the snake boddy and the platform from the bottom"): the last vertebra's east edge was 1.05 m from the stair
 # block, a slot a body climbed up through from the gear's line. Now 0.03 m: nothing goes in. And no slot along the serpent a
 # body can wedge in (note 256, 12-08's probe, tests/peak_a5_probe --part=serpent: a hip in a 0.15 m slot by the stair, and a
-# chest in a 0.47 m slot by the tail, were crushed by the vertebra sliding past): the vertebrae 1.95 m apart (0.05 m
-# between them), so the slot by the tail is 0.87 m or more, wide enough to fall through, never to stick in.
+# chest in a 0.47 m slot by the old tail, were crushed by the vertebra sliding past): the vertebrae 1.95 m apart (0.05 m
+# between them), so the slot by the exit ledge is 0.77 m, wide enough to fall through, never to stick in.
 # (a5_dress's ram slots follow.)
 SERP_STEP = 1.95
 SERP = [round(-344.03 - 0.95 - SERP_STEP * (8 - i), 3) for i in range(9)]
@@ -523,18 +516,16 @@ for i, cx in enumerate(SERP):
         _shapes = [(box_pts(0, BELLY_H / 2, 1.9, 1.2 - BELLY_H), "stone"), (box_pts(0, (BELLY_H - 1.2) / 2, 1.9, BELLY_H), "wet")]
     else:
         _shapes = [(box_pts(0, 0, 1.9, 1.2), "stone")]
-    A.mover("vertebra%d" % (i + 1), (cx, 459.6), _shapes,
+    _low = V1_LOW if i == 0 else 0.0
+    A.mover("vertebra%d" % (i + 1), (cx, round(459.6 - _low, 3)), _shapes,
+            {"type": "cycle", "to": [0, 5.35], "t_out": 3.0, "hold_out": 1.0, "t_in": 3.0, "hold_in": 1.0, "phase": V1_PHASE} if i == 0 else
             {"type": "cycle", "to": [0, 3.0], "t_out": 2.0, "hold_out": 0.0, "t_in": 2.0, "hold_in": 0.0, "phase": 0.5 * i},
             model="serpent_segment_jade" + ("", "_b", "_c", "_b", "", "_c", "", "_c", "_b")[i] + ("_belly" if i + 1 >= BELLY_FROM else ""))   # (three variants, 11-28; never two alike side by side)
     # (a5_dress item 9, E1, 12-09: a soft grind from the bed as each ram sets off, a little dust from its slot as it tops out)
     A.emit("vertebra%d" % (i + 1), "start", (0.0, -0.6), sound="stone_grind_short", db=-17.0, pitch=0.9 + 0.03 * i, near=16.0)
     A.emit("vertebra%d" % (i + 1), "out_end", (0.0, -0.7), burst="dust", scale=0.25, dir=(0.0, -1.0), z=-1.6, near=16.0)
 A.challenge("5.8", "La Serpiente", (-365.0, 455.0), 3, "B", moves=[
-    ["reach", [-364.2, 455.0], [-364.45, 456.6]],          # up the tail from the exit ledge
-    ["reach", [-364.45, 456.6], [-364.1, 458.0]],
-    ["reach", [-364.1, 458.0], [-363.95, 459.2]],
-    ["reach", [-363.95, 459.2], [-362.95, 460.0]],         # over its curled tip
-    ["reach", [-362.95, 460.0], [SERP[0] - 0.95, 460.2]],  # onto vertebra 1 in its trough
+    ["reach", [-362.35, 455.0], [SERP[0] - 0.95, 456.7]],   # vertebra 1 at its lowest: its west side, from the ledge's end
     ["reach", [SERP[-1], 460.2], [-343.9, 460.2]]])        # vertebra 9 in its trough: level with the head's ledge, step across
 A.cam((-366, 452, -340, 467), half_h=8.0, bias=(0.0, -2.0))
 
@@ -553,7 +544,7 @@ for k in range(1, 6):
     top = 461.7 + 1.2 * k
     _ph = A.mover("phantom%d" % k, (left + 1.1 + 1.9, top - 0.6), [(box_pts(0, 0, 2.2, 1.2), "stone")],
                   {"type": "cycle", "to": [-1.9, 0], "t_out": 0.3, "hold_out": 3.45, "t_in": 0.3, "hold_in": 0.95,
-                   "phase": (COUNT * (k - 1)) % 5.0}, model="temple_block_jade")
+                   "phase": (COUNT * (k - 1)) % 5.0}, model="templo_phantom_" + "abcab"[k - 1])   # (three carvings, note 257's art pass, 12-30)
     _ph["hide_in"] = True   # (note 257: drawn only while out)
     _ph["socket"] = [round(left + 1.9, 3), round(top - 0.6, 3)]   # (a5_dress item 9, 12-09: a puff from its socket as it goes in)
 m59 = [["reach", [-341.0, 460.2], [-340.5, 461.7]],     # the head's ledge up onto the step (note 254)

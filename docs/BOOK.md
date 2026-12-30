@@ -1611,3 +1611,30 @@ Parker: "Windy made new water that's our own ... put it into top dog in a way th
 - **Not taken:** Golemheim's `water.gd` and its river kit (swimming rules, meshes for a free camera).
 - **Checked:** lint 463/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; old and new from the same
   cameras in Del Mar and on the Peak: the frame costs the same (within 0.04 ms). Shared as 0.3.178.
+
+## 12-30: every seen part again, and the old notes that never made it in
+
+Parker: "do a pass on literally every seen part of the game again and make sure it is all at 8.5/10"; "if there is any notes
+from previous note sessions, make sure we implement them"; "remove this rattle snake tail thing"; "put in the next reward thing".
+Lock-in effects are Dan's: not judged, not touched.
+
+- **Look:** the ring's canvas is painted (`ring_canvas_paint`); podium numerals and the friends sign cleaned up. Las Aguas,
+  the fungus garden, La Forja, the mine and the temple have brighter light (`amb`, in `peaklib.py` AND `_meta.json`). New
+  things to see when looking round: a2's door, gallery, rose and organ, a4's glowcaps and snail, a6's furnace and crucible,
+  a9's fossils. The cloud banks are recoloured.
+- **The title's XP card** names the solo climb's next unlock and where it is won (`PeakUnlocks.next_reward`). Levels give nothing yet.
+- **101, the belt ceremony** (`stages/peak/peak_ceremony.gd`): at the summit a figure in your look lifts the belt overhead,
+  turns and rises in fanning light for 11 s, to `peak_belt_ceremony` (`tools/music/peak/stingers.py`); then the TOP DOG card.
+  Any button skips it after 3 s. The climber himself waits hidden, standing on first place. Headless runs skip it. There are TWO
+  `champion_belt` decos on the mountain: `podium_belt()` takes the highest.
+- **Others:** the summit's real bell (105), the lift cage without its roof bar (118), crystal nubs that lean (122), a frog
+  asleep on a log and a snail that walks the terrace and hurts nobody (135; mover flag `gentle`), the "!" sign at the 4.10
+  board (141), a long ride that ends in water shows its metres and is not a fall (241), the frog's shrine (252), carved phantom
+  blocks (257).
+- **5.8:** the serpent's tail is gone. Vertebra 1 dips to the ledge instead, so the way up starts with a grab and a ride.
+- **Left out:** 144 (the warning frog replaced it) and 148 (the station replaced the tea shop).
+- **Names:** "Beans" joins the first names (Parker).
+- **Tests:** `peak_hud_probe` waits for the banner before it (it had been failing on that, not the game). `peak_a5_probe
+  --part=wayup` rides the new way up 5.8.
+- **Checked:** lint 464/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; unlocks, hud and Peak hud
+  probes 0; pictures of every area looking round, ten big drops, both arenas and the ceremony. Not shared yet (still 0.3.178).

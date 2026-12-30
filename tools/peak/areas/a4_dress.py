@@ -734,6 +734,11 @@ def dress(A):
     # and spreading into the sill; the post and the board are one branch of it turned toward the well
     # (their skin). A lantern pod grows on it above the board.
     A.deco("jardin_mother_root", -289.65, 378.0, z=-1.85, size=(1.36, 14.0, 1.1), tone=ROOT_TONE)  # (11-26: remade, one bend, a bulge at the board; its made width)
+    # (note 141, Parker: "add a ! sign here": bolted to the mother root behind the diving board, hung out over the well's side)
+    A.deco("sign_warn_bang", -290.05, 373.0, z=-1.85, flip=True, size=(1.62, 1.58, 0.14), tone="gold")
+    # (note 135: the frog asleep on his log, on the terrace behind the snail's walk)
+    A.deco("jardin_frog_log", -254.6, 333.6, z=-2.9, size=(3.7, 1.1, 1.0), tone="back")
+    A.deco("frog_asleep", -254.95, 334.5, z=-2.85, scale=4.4, size=(0.3, 0.22, 0.2), tone="accent")
     skin("jardin_diving_board", -294.0, -283.2, 363.2, 370.5, tone="root")
     pod_lamp(-289.65, 373.4)
     # Foreground: one tuft from a crack in front of the solid rock under the garden's sill (a3's

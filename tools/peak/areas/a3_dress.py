@@ -463,10 +463,12 @@ def dress(A):
     # foot a fresh stepped break, its broken top edge rough (skin). The nubs: the worn ends of the
     # ribs, rough pale lilac, six-sided (skins).
     skin("gruta_mirror_slab", -445.8, -441.44, 190.01, 198.84)
-    for x, y in _NUBS:
-        skin("gruta_nub", round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
+    # (Note 122, Parker: "have them at slight angles so they are not just straight out": four leanings, 13 to 22 degrees, each
+    # turned about the spot you hold, so the hold is where it was.)
+    for (x, y), v in zip(_NUBS, "badcb"):
+        skin("gruta_nub_" + v, round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
     # The loose nub: the tip of one thin point with a small collar of its own.
-    skin("gruta_nub", _NUB0[0] - 0.19, _NUB0[0] + 0.19, _NUB0[1] - 0.22, _NUB0[1] + 0.22, tone="crystal")
+    skin("gruta_nub_c", _NUB0[0] - 0.19, _NUB0[0] + 0.19, _NUB0[1] - 0.22, _NUB0[1] + 0.22, tone="crystal")
     nub_root(*_NUB0)
     # The top rest: the broken end of a fat pale shaft, its west lip glass under the drip (skin);
     # its fan on a collar it shares with the mirror crystal's point.
@@ -656,8 +658,8 @@ def dress(A):
     # The chimney: the crack again, zigzagging up the corner beside the well's wall; the five
     # nubs the tips of thin rough crystals growing out of it (skins, and their thin points).
     back("gruta_crack_chimney", -312.4, -309.3, 242.6, 248.8, -1.6, -3.0, tone="back3")
-    for x, y in _CHIM:
-        skin("gruta_nub", round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
+    for (x, y), v in zip(_CHIM, "adbca"):
+        skin("gruta_nub_" + v, round(x - 0.19, 2), round(x + 0.19, 2), round(y - 0.22, 2), round(y + 0.22, 2), tone="crystal")
         nub_root(x, y)
     # A mirror face east of the column between the shelves: in it a pair of spikes coming round
     # the back before it reaches the front.
