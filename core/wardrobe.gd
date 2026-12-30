@@ -12,7 +12,7 @@ const SPIRAL = preload("res://models/practice_spiral_dog.glb")
 ## tools/land_head.py. A head's neck must run on into his chest at the collar bones: BOOK.md, "the heads fit".
 ## A head is saved and sent online as its NUMBER here. New heads go at the end; taking one out or moving one needs a
 ## new row in HEAD_MOVES, or every saved climber changes heads.
-const HEAD_NAMES = ["MOUSTACHE", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BOXER", "GOLDEN", "XOLO", "BORZOI",
+const HEAD_NAMES = ["MOUSTACHE", "SHAR-PEI", "GREYHOUND", "DACHSHUND", "BOXER", "GOLDEN", "XOLO", "BORZOI",
 	"FOX", "HUSKY", "DONKEY", "BULLDOG"]
 const HEAD_SCENES = [null, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
 	preload("res://models/dog_head_3.glb"), preload("res://models/dog_head_4.glb"), preload("res://models/dog_head_5.glb"),
@@ -198,6 +198,19 @@ func _dress(node: Node, p: Dictionary, uvs: Array, key: String) -> void:
 	for child in node.get_children():
 		if not child.has_meta("champion_belt"):
 			_dress(child, p, uvs, key)
+
+
+## THE BENDING NECK (12-30): a dog head's mesh carries two shapes, neck_a and neck_b (Top Dog Kit/head_fit/src/neck_bend.py),
+## which together turn its neck's foot back to the chest by the head's tilt, and less and less up to the mask. His own
+## head has none and is left alone. Written only when the tilt has changed.
+static func bend_neck(head: MeshInstance3D, chest: Node3D) -> void:
+	if head.mesh == null or head.get_blend_shape_count() < 2:
+		return
+	var across := (chest.global_basis.inverse() * head.global_basis).x
+	var tilt := atan2(across.y, across.x)
+	if absf(head.get_blend_shape_value(0) + sin(tilt)) > 0.002:
+		head.set_blend_shape_value(0, -sin(tilt))
+		head.set_blend_shape_value(1, cos(tilt) - 1.0)
 
 
 static var _belt_mesh: Mesh = null

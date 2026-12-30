@@ -148,6 +148,7 @@ var remote_strain_at := -1.0
 var remote_strain_seq := -1
 var strain_visible := true
 var _glyphs: Array = []  # per limb: the Sprite3D / Label3D riding the hand or foot
+var _neck: Array = []  # [the head's mesh, the chest's]: THE BENDING NECK
 var _hand_meshes := {}  # hand piece -> [mesh, its rest transform on the body]: THE DRAWN WRIST
 var _wrists := {}  # hand piece -> [forearm body, hand body, the wrist in the forearm's frame]
 ## THE GROW-IN (Parker 11-10): "when a players spawns, make them grow from nothing at
@@ -302,6 +303,8 @@ func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
 					# motion's blend between ticks smeared it up to half a metre off the wrist while the
 					# physics hand never left it (tests/hand_spin_probe). It still rides the blended hand.
 					mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if bodies.has("head") and visual != null:
+		_neck = [bodies["head"].find_child("Head", true, false), bodies["chest"].find_child("Chest", true, false)]
 	if visual != null:
 		visual.queue_free()
 	# No self-collision: a climber's own pieces pass through each other, limbs fold
@@ -706,6 +709,7 @@ func _process(_delta: float) -> void:
 	if growing():
 		return
 	_draw_wrists()
+	_draw_neck()
 	if is_instance_valid(presentation): presentation.draw(_delta)
 	if _glyphs.is_empty():
 		return
@@ -767,6 +771,13 @@ func _draw_wrists() -> void:
 		var pivot := hand.to_local(Vector3(w2.x, w2.y, 0.0))
 		var turn := Transform3D(Basis(Vector3.BACK, back), pivot - Basis(Vector3.BACK, back) * pivot)
 		mesh.transform = turn * (entry[1] as Transform3D)
+
+
+## THE BENDING NECK (Parker 12-30: "can you make the necks bend so they look better? So they dont stick out to the
+## sides"): a worn head's neck is part of the head, so its foot swung out over the shoulder as the head tilted.
+func _draw_neck() -> void:
+	if _neck.size() == 2 and is_instance_valid(_neck[0]) and is_instance_valid(_neck[1]):
+		Wardrobe.bend_neck(_neck[0], _neck[1])
 
 
 # ---------------------------------------------------------------- tick
@@ -2663,6 +2674,7 @@ func freeze() -> void:
 	reset_charge=0;visual_grips.clear()
 	if is_instance_valid(presentation):presentation.draw(0)
 	_draw_wrists()  # the hands as they stand, for good
+	_draw_neck()
 	set_process(false)
 	set_physics_process(false)
 	for b in bodies.values():

@@ -53,7 +53,7 @@ func _saves() -> void:
 	cfg.set_value("wardrobe", "selected", 7)
 	cfg.set_value("other", "kept", "yes")
 	cfg.save(path)
-	var was := ["MOUSTACHE", "MOUSTACHE", "MOUSTACHE", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BOXER", "GOLDEN", "XOLO", "BORZOI"]
+	var was := ["MOUSTACHE", "MOUSTACHE", "MOUSTACHE", "SHAR-PEI", "GREYHOUND", "DACHSHUND", "BOXER", "GOLDEN", "XOLO", "BORZOI"]
 	for go in 3:  # (the second and third start find the mark and leave the numbers alone)
 		Wardrobe.load_profiles()
 		check(Wardrobe.profiles.size() == 10 and Wardrobe.selected == 7, "all ten climbers, the same one chosen, start %d" % go)
