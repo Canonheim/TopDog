@@ -2,6 +2,8 @@ extends "res://ui3d/xp_layout_options.gd"
 ## Selected title XP design. Presentation only: never grants or writes XP.
 signal gain_finished
 signal level_celebrated(level: int)
+var confirmed_xp := 5841000
+var pending_fill: MeshInstance3D
 var _shown_total := -1
 var _target_total := 0
 var _gain: Tween
@@ -47,11 +49,13 @@ func _kit_parts() -> void:
 func set_progress(state: Dictionary) -> void:
 	if kit == null:
 		super.set_progress(state)
+		_split_meter(state,clampf(float(state.fraction),0,1))
 		return
 	# The kit's fill only stretches: its origin is already the track's start.
 	var ratio := clampf(float(state.fraction), 0, 1)
 	fill.visible = ratio > 0
 	fill.scale.x = maxf(.0001, meter_width * ratio)
+	_split_meter(state,ratio)
 	if level_text.text != str(state.level):
 		level_text.text = str(state.level)
 		level_text.pixel_size = level_cap * (.8 if state.level >= 100 else 1.0) / 96.0
@@ -59,6 +63,27 @@ func set_progress(state: Dictionary) -> void:
 	amount_text.text = "MAX LEVEL" if state.level >= Progression.MAX_LEVEL else "%s / %s" % [Progression.number(int(state.xp)), Progression.number(int(state.needed))]
 	center_visible_text(amount_text)
 	next_text.text = "ALL LEVELS COMPLETE" if state.level >= Progression.MAX_LEVEL else "Next Level Up Reward:\nComing soon."
+
+func _split_meter(state: Dictionary, ratio: float) -> void:
+	if not is_instance_valid(fill): return
+	var start := total_for(state)-int(state.xp)
+	var normal := clampf(float(confirmed_xp-start)/maxi(1,state.needed),0,ratio)
+	if state.level>=Progression.MAX_LEVEL and confirmed_xp>=Progression.MAX_TOTAL: normal=ratio
+	var width := meter_width*(ratio-normal)
+	if not is_instance_valid(pending_fill) and width>0.00001:
+		pending_fill=fill.duplicate() as MeshInstance3D
+		fill.get_parent().add_child(pending_fill)
+		var amber := StandardMaterial3D.new()
+		amber.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		amber.albedo_color=Color("ff9a16")
+		pending_fill.material_override=amber
+	if is_instance_valid(pending_fill):
+		pending_fill.visible=width>0.00001
+		pending_fill.scale.x=maxf(.0001,width)
+		pending_fill.position.x=fill.position.x+meter_width*normal if kit!=null else meter_left+meter_width*normal+width*.5
+	fill.visible=normal>0
+	fill.scale.x=maxf(.0001,meter_width*normal)
+	if kit==null: fill.position.x=meter_left+meter_width*normal*.5
 
 func _init() -> void:
 	style = 1
@@ -72,14 +97,18 @@ func total_for(state: Dictionary) -> int:
 func refresh() -> void:
 	if dev_xp_enabled:
 		return
-	var state := Progression.load_snapshot()
-	var total := total_for(state)
-	if _shown_total < 0:
-		_shown_total = total
-		_target_total = total
-		set_progress(state)
-	elif total != _target_total:
-		settle_total(total)
+	var store=Progression.Vault.instance()
+	var row: Dictionary=store.balance()
+	confirmed_xp=row.total-row.pending
+	settle_total(row.total)
+	if not store.healthy:
+		next_text.text="SAVE CHECK FAILED\nPROGRESS PAUSED"
+	elif row.pending>0:
+		next_text.text="AMBER  +%s OFFLINE XP\nAUTO-SYNC ON STEAM" % Progression.number(row.pending)
+	elif store.connected:
+		next_text.text="STEAM XP"
+	else:
+		next_text.text="OFFLINE XP\nAUTO-SYNC ON STEAM"
 
 func settle_total(total: int) -> void:
 	if _gain != null: _gain.kill()
@@ -163,25 +192,32 @@ func _notification(what: int) -> void:
 			if child.has_meta("xp_sparks"):
 				child.queue_free()
 
+func end_preview() -> void:
+	if not dev_xp_enabled: return
+	dev_xp_enabled = false
+	if _dev_hint != null: _dev_hint.hide()
+	if _gain != null: _gain.kill()
+	refresh()
+	stars(false)
+	for child in get_children():
+		if child.has_meta("xp_sparks"): child.queue_free()
+
+
 func handle_dev_key(event: InputEvent) -> bool:
+	if not Net.tools_allowed(): return false
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return false
 	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if key == KEY_F4:
-		dev_xp_enabled = not dev_xp_enabled
+		if dev_xp_enabled:
+			end_preview()
+			return true
+		dev_xp_enabled = true
 		if _dev_hint == null:
 			_dev_hint = label("XP TEST: NUMPAD +/- 2,000 XP | F4 TO EXIT", .13, LuchaKit.CREAM, Vector3(0,1.25,.2))
 			_dev_hint.outline_size = 8
 			_dev_hint.outline_modulate = LuchaKit.INK
-		_dev_hint.visible = dev_xp_enabled
-		if not dev_xp_enabled:
-			if _gain != null:
-				_gain.kill()
-			_target_total = total_for(Progression.load_snapshot())
-			finish_gain()
-			for child in get_children():
-				if child.has_meta("xp_sparks"):
-					child.queue_free()
+		_dev_hint.show()
 		return true
 	if dev_xp_enabled and key in [KEY_KP_ADD,KEY_KP_SUBTRACT]:
 		animate_to_total(_target_total + (DEV_XP_STEP if key == KEY_KP_ADD else -DEV_XP_STEP))

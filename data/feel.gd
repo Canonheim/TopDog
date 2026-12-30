@@ -88,7 +88,7 @@ func climber_gravity(attached: bool) -> float:
 
 
 func set_k(key: String, value: float) -> void:
-	if not SPEC.has(key):
+	if not Net.tools_allowed() or not SPEC.has(key) or not is_finite(value):
 		return
 	v[key] = clampf(value, SPEC[key][1], SPEC[key][2])
 	changed.emit(key)
@@ -100,6 +100,7 @@ func dump() -> Dictionary:
 
 
 func load_from(d: Dictionary) -> void:
+	if not Net.tools_allowed(): return
 	for k in d:
 		if SPEC.has(k):
 			v[k] = clampf(float(d[k]), SPEC[k][1], SPEC[k][2])

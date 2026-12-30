@@ -1,15 +1,21 @@
 extends Object
-## Where settings/save jsons live (Parker's rule 2026-07-04): NEXT TO THE
-## EXE for exported builds, so a build folder is fully self-contained and
-## portable — copy the folder, keep your binds/skins. Editor runs keep
-## Godot's user:// (the "exe" there would be the editor binary's folder).
-## Any future save file should route through here too.
-
-
+## Portable settings and legacy import sources. The active progression
+## snapshot lives in user data so replacing a build cannot reset migration.
 static func settings(file: String) -> String:
 	if OS.has_feature("editor"):
 		return "user://" + file
 	return OS.get_executable_path().get_base_dir().path_join(file)
+
+
+## All local rewards use the same identity. Resolve it on the main thread,
+## once per match, so late Steam sign-in cannot retarget a queued write.
+static func current_profile() -> String:
+	var id := int(Steam.getSteamID()) if Net.steam_ok else 0
+	return str(id) if id > 0 else "offline"
+
+
+static func valid_profile(key: String) -> bool:
+	return key == "offline" or (key.is_valid_int() and int(key) > 0 and str(int(key)) == key)
 
 
 ## The local mods folder (mod support 2026-08-30): same next-to-the-exe

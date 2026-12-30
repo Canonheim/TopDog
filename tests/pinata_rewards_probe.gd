@@ -26,12 +26,13 @@ func run() -> void:
 	cfg.load(path)
 	var owned: Dictionary = cfg.get_value("rewards", "owned")
 	for slot in ["0","1"]:
-		assert(owned[slot].size() == 15) # Blue cannot yield purple or red.
+		assert(owned[slot].size() == 10) # Blue draws green and blue after the common tier merged.
+		for id in owned[slot]: assert(id.begins_with("r1_") or id.begins_with("r2_"))
 		var unique := {}
 		for id in owned[slot]: unique[id] = true
 		assert(unique.size() == owned[slot].size())
 	assert(cfg.get_value("rewards", "pending").size() > 0)
-	assert(Rewards.roll(0, [], 2, rules).rarity == 0)
+	assert(Rewards.roll(0, [], 2, rules).rarity == 1)
 	assert(Rewards.roll(2, owned["0"], 3, rules).is_empty())
 	assert(Rewards.roll(2, [], 918, rules) == Rewards.roll(2, [], 918, rules))
 	DirAccess.remove_absolute(path)

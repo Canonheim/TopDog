@@ -55,6 +55,12 @@ func _finish_empty() -> void:
 	_cutoff = null
 
 
+func silence() -> void:
+	if not active(): return
+	_cutoff.kill()
+	_finish_empty()
+
+
 func release() -> void:
 	if not active():
 		return

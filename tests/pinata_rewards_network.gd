@@ -30,7 +30,8 @@ func _ready():
   var remote:int=multiplayer.get_peers()[0]
   print("NET STARTING MATCH")
   game.host_start({"mode":"tower","timer":60.0,"stage":"plaza","base":"barrel"},[{"pid":0,"name":"Host","peer":1,"slot":0,"tint":Color.WHITE},{"pid":1,"name":"Guest","peer":remote,"slot":0,"tint":Color.WHITE}])
-  while game.phase == "between": await get_tree().process_frame
+  game.pinata_director.rng.seed=42
+  while game.phase in ["loading","between"]: await get_tree().process_frame
   game.pinata_director.generation += 1
   game.pinata_director._spawn.rpc(game.pinata_director.generation,Vector3(0,10,0),2)
   print("NET forced reward pickup")
@@ -72,7 +73,7 @@ func _done():
  var cfg:=ConfigFile.new()
  if cfg.load(reward_path)!=OK: fails+=1
  else:
-  if cfg.get_value("rewards","pending",[]).size()!=1: fails+=1
+  if cfg.get_value("rewards","pending",[]).size()!=0 or cfg.get_value("rewards","owned",{}).get("0",[]).size()!=1: fails+=1
   if cfg.get_value("rewards","receipts",[]).size()!=1: fails+=1
  DirAccess.remove_absolute(reward_path)
  print("REWARD NET ","host" if host else "client"," fails=",fails)

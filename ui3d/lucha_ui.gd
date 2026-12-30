@@ -1966,7 +1966,7 @@ func _fill_results() -> void:
 			"tint": tc if tc is Color else Color(str(tc)),
 			"own": not main.local_mode and int(e.get("peer", -1)) == g.me(),
 			# Its machine's Steam name, for the name flip (none offline or for a local game).
-			"steam": str(Net.members.get(int(e.get("peer", -1)), {}).get("name", "")) if Net.online and Net.steam_ok and not main.local_mode else ""}
+			"steam": Net.member_name(int(e.get("peer", -1))) if Net.online and Net.steam_ok and not main.local_mode else ""}
 	var winner := {}
 	var others: Array = []
 	for pid in order:
@@ -2160,7 +2160,7 @@ func play_lock_effect(effect: String) -> void:
 	if prep.is_attached(effect):
 		if main.screen == "customize":
 			var model: Node3D = main.screens.customize.preview
-			if is_instance_valid(model): prep.effect_script(effect).preview(model,cam)
+			if is_instance_valid(model): prep.preview_attached(effect,model,cam)
 		return
 	var root: Node3D = prep.burst(effect,cam)
 	# A lock-in in a match bursts from the climber and stays in the world (THE WORLD
@@ -2506,6 +2506,9 @@ func _fill_pause() -> void:
 	var p: Menu3D = menus.pause
 	p.clear_items()
 	p.add_button("RESUME", main._toggle_pause)
+	if online != null:
+		online.add_kick_button(p)
+		online.add_mute_button(p)
 	if main.game.peak_on:
 		p.add_button("START OVER", main._peak_start_over)
 	elif main.game.practice:

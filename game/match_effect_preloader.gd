@@ -54,6 +54,9 @@ func start(roster: Array, show_ui:=true) -> void:
   if cancelled:return
   chair_rendered[chair_key]=true
  completed_units+=1
+ await prepare_collection()
+ if cancelled:return
+ if not report.errors.is_empty():finish();return
  for id in report.effects:
   if cancelled:return
   update_progress("Preparing player effects…")
@@ -97,6 +100,51 @@ func start(roster: Array, show_ui:=true) -> void:
    await get_tree().process_frame
   pinata_rendered[pinata_key]=true
  finish()
+# All collection props share one atlas and vertex layout. Warm one example of
+# that pipeline and one posed skin per MSAA level, even with a full roster.
+func prepare_collection() -> void:
+ var queue: Array[String]=[]
+ var film_id: String=""
+ var sample_id: String=""
+ for id in report.effects:
+  if not Prep.Collection.ENTRIES.has(id):continue
+  if not Prep.is_prepared(id):queue.append(id)
+  if Prep.Collection.is_body(id):film_id=id
+  sample_id=id
+ if sample_id=="":return
+ update_progress("Preparing player effects…")
+ while not queue.is_empty():
+  if cancelled:return
+  var frame:=Time.get_ticks_usec()
+  for i in mini(queue.size(),Prep.MAX_IN_FLIGHT):
+   var id: String=queue.pop_front()
+   if Time.get_ticks_msec()-started>90000 or Prep.failed_effects.has(id):
+    report.errors.append("Could not prepare "+id)
+    return
+   var tick:=Time.get_ticks_usec()
+   if not Prep.prepare_step(id):queue.append(id)
+   report.max_unit_ms=maxf(report.max_unit_ms,(Time.get_ticks_usec()-tick)/1000.0)
+   if Time.get_ticks_usec()-frame>=1600:break
+  await get_tree().process_frame
+ if cancelled:return
+ var key: String="lock_collection:"+str(view.msaa_3d)
+ var need_skin: bool=film_id!="" and not Prep.Collection.primed.has(view.msaa_3d)
+ if need_skin or not rendered.has(key):
+  var sample:=Node3D.new()
+  view.add_child(sample)
+  camera.position=Vector3(0,1,5)
+  camera.size=3.4
+  if need_skin:Prep.Collection.sample_skin(sample,Prep.Collection.assets[film_id].template)
+  if not rendered.has(key):Prep.Collection.sample_prop(sample,Prep.Collection.assets[sample_id].meshes[0])
+  await frames(6)
+  if cancelled:return
+  sample.free()
+  if need_skin:Prep.Collection.primed[view.msaa_3d]=true
+  rendered[key]=true
+  report.gpu_samples+=1
+ for id in report.effects:
+  if Prep.Collection.ENTRIES.has(id):rendered[str(id)+":"+str(view.msaa_3d)]=true
+
 func frames(count: int) -> void:
  for i in count:
   if cancelled:return

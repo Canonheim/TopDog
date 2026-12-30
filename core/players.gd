@@ -110,6 +110,9 @@ var mouse_aim_off := false
 ## False while the game window has lost the focus (Steam hands the pad to its desktop
 ## layout then, and the keyboard goes to the other window): main shows a notice.
 var focused := true
+# In a guest's waiting ring the same buttons control a climber and its menu.
+# Keep Start/Escape live so players can close the menu and immediately play.
+var lobby_controls_blocked := false
 
 ## THE STALE GUARD (Parker 11-09: "the A button on my controller is being registered
 ## as always held in game, when I am not holding it"): when Steam Input takes a pad,
@@ -152,7 +155,8 @@ func _ready() -> void:
 	binds.pad = DEFAULT_PAD.duplicate(true)
 	_load()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
-	_log_file = FileAccess.open(LOG_PATH, FileAccess.WRITE)
+	if Net.internal_build():
+		_log_file = FileAccess.open(LOG_PATH, FileAccess.WRITE)
 	var names: Array = []
 	for d in Input.get_connected_joypads():
 		names.append("%d %s" % [d, Input.get_joy_name(d)])
@@ -173,6 +177,7 @@ func _notification(what: int) -> void:
 ## One line in the input log: the F2 overlay shows the last few, and the whole
 ## session is in user://input_log.txt for when something goes wrong.
 func note(text: String) -> void:
+	if not Net.internal_build(): return
 	var line := "%8.2f  %s" % [Time.get_ticks_msec() / 1000.0, text]
 	_log.append(line)
 	if _log.size() > LOG_KEEP:
@@ -561,11 +566,11 @@ func _edge_slot(s: int) -> int:
 
 
 func limb_held(s: int, limb: int) -> bool:
-	return _action(_dev(s), ACTIONS[limb])
+	return not lobby_controls_blocked and _action(_dev(s), ACTIONS[limb])
 
 
 func fart_held(s: int) -> bool:
-	return _action(_dev(s), "fart")
+	return not lobby_controls_blocked and _action(_dev(s), "fart")
 
 
 ## Hold to zoom the Peak's camera out: the left trigger past its press point (Feel
@@ -626,6 +631,7 @@ func pause_pressed(s: int) -> bool:
 ## this limb's button steer it with their stick (the firmest push wins; a centred
 ## stick holds the pose); held by a key only, the mouse steers it.
 func limb_aim(s: int, _climber, limb: int):
+	if lobby_controls_blocked: return null
 	var dev := _dev(s)
 	if dev == NO_DEVICE:
 		return null

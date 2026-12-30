@@ -2,7 +2,9 @@ extends Node
 ## Host-authoritative collection; each participating player receives an independent pull.
 signal reward_unlocked(reward: Dictionary)
 const Rewards = preload("res://core/pinata_rewards.gd")
-var reward_store: RefCounted
+var reward_store: RefCounted  # optional injected store for tests
+var _saving_profile := ""
+var _saving_to: RefCounted
 var reward_rules := {}
 var reward_jobs: Array = []
 var reward_thread: Thread
@@ -17,6 +19,12 @@ var generation := 0
 var received_generation := 0
 var collected_generation := -1
 var current: Area3D
+# A predicted burst may finish and free its node before its receipt arrives.
+var predicted_generation := -1
+var pending_cid := -1
+var pending_tier := -1
+var pending_point := Vector3.ZERO
+var capture_only := false  # The automated Classic match must never roll real rewards.
 var practice_dev_enabled := false
 var practice_spawn_queued := false
 var practice_reward_owned := {}
@@ -42,8 +50,11 @@ func reset() -> void:
  generation = 0
  received_generation = 0
  collected_generation = -1
+ predicted_generation = -1
 
 func _clear() -> void:
+ pending_cid = -1
+ pending_tier = -1
  if is_instance_valid(current) and not current.taken:
   current.set_deferred("monitoring",false)
   current.queue_free()
@@ -52,8 +63,8 @@ func _clear() -> void:
 func _phase(value: String) -> void:
  phase_ticket+=1
  _clear()
- if value not in ["turn","round"]: return
- var forced_practice: bool = game.practice and practice_spawn_queued and game.is_host()
+ if capture_only or value not in ["turn","round"]: return
+ var forced_practice: bool = game.practice and Net.tools_allowed() and practice_spawn_queued and game.is_host()
  if game.practice: practice_spawn_queued = false
  if game.peak_on or (not forced_practice and (game.practice or game.roster.size()<2)): return
  if round_index == 0:
@@ -73,7 +84,7 @@ func _spawn_after_snapshot(forced_practice: bool,ticket: int) -> void:
  if ticket!=phase_ticket or game.phase not in ["turn","round"]:return
  if not point.is_finite(): return
  generation += 1
- _spawn.rpc(generation, point, rarity_for_roll(snapshot.distance,rng.randf()*100.0,tier_spacing),forced_practice)
+ _spawn.rpc(generation, point, rarity_for_roll(snapshot.distance,rng.randf()*100.0,tier_spacing),forced_practice,game.settings.get("seed",-1))
 
 static func spacing_for_players(builders: int) -> float:
  return 7.0 * maxi(2,builders) / 2.0
@@ -161,19 +172,94 @@ func choose_position(snapshot: Dictionary = {}) -> Vector3:
  return Vector3(INF,INF,INF)
 
 @rpc("authority","call_local","reliable")
-func _spawn(id: int, point: Vector3, rarity: int, practice_test := false) -> void:
+func _spawn(id: int, point: Vector3, rarity: int, practice_test := false, match_seed := -1) -> void:
+ if not game.is_host():
+  if (Net.online or match_seed != -1) and match_seed != game.settings.get("seed"): return
+  if not Game.Wire.vector(point) or not Game.Wire.integer(id,1,Game.Wire.MAX_SERIAL) or rarity<0 or rarity>4 or practice_test: return
+  if not game._spam_ok("pinata_spawn",6): return
+ if practice_test and not Net.tools_allowed(): return
  if id<=received_generation or game.phase not in ["turn","round"] or (game.practice and not practice_test) or game.peak_on: return
  _clear()
  received_generation = id
+ _install_pickup(id,point,rarity)
+
+func _install_pickup(id: int,point: Vector3,rarity: int) -> void:
  current = Pickup.new()
  current.rarity = clampi(rarity,0,4)
  current.contact_enabled = game.is_host()
+ current.burst_seed = hash([game.settings.get("seed",0),id,rarity]) & 0x7fffffff
  current.position = point
  game.world.add_child(current)
  current.collected.connect(_on_collected.bind(id))
+ if not game.is_host() and game.settings.get("pinata_contacts",false):
+  current.body_entered.connect(_local_touch.bind(id))
+
+# Physics belongs to the owner. Don't wait for a delayed puppet to touch the
+# sphere, then reverse a different velocity when the host reply comes back.
+func _local_touch(body: Node3D,id: int) -> void:
+ if id != received_generation or id == collected_generation or pending_cid >= 0: return
+ if not is_instance_valid(current) or current.taken or game.phase not in ["turn","round"]: return
+ var c := Climber.climber_of(body)
+ if c == null or c.removed or c.state != Climber.State.LIVE or c.owner_peer != game.me() or c.growing(): return
+ if game.live.get(c.player_id,-1) != c.climber_id or game.climbers.get(c.climber_id) != c: return
+ pending_cid = c.climber_id
+ pending_tier = current.rarity
+ pending_point = current.global_position
+ var pose := Game.PoseWire.pack(c.pose())
+ if predicted_generation != id:
+  predicted_generation = id
+  _apply_pickup_bounce(pending_cid,Vector3.ZERO)
+  current.collect()
+ _claim.rpc_id(1,game.settings.seed,id,pending_cid,pose)
+
+
+# Reconstruct the actual collision shapes at the contact sample, not the
+# interpolated display pose. Allow a small margin for Jolt and quantization.
+func _touches_sphere(c: Climber,pose: PackedFloat32Array,center: Vector3) -> bool:
+ for index in Climber.Layout.ORDER.size():
+  var k := index*3
+  var point := Vector2(center.x-pose[k],center.y-pose[k+1]).rotated(-pose[k+2])
+  var shape: Array = c._shape_geo[Climber.Layout.ORDER[index]]
+  var radius := Pickup.PICKUP_RADIUS + .04
+  match shape[0]:
+   "circle": radius += shape[1]
+   "capsule":
+    point -= Geometry2D.get_closest_point_to_segment(point,shape[1],shape[2])
+    radius += shape[3]
+   "box": point -= point.clamp(-shape[1],shape[1])
+   _: continue
+  if point.length_squared() <= radius*radius: return true
+ return false
+
+@rpc("any_peer","call_remote","reliable")
+func _claim(match_seed: int,id: int,cid: int,data: PackedByteArray) -> void:
+ if not game._spam_ok("pinata_claim",32) or data.size() != Game.PoseWire.SIZE: return
+ if not game.is_host() or game.settings.get("seed") != match_seed or id != received_generation: return
+ if id == collected_generation or not is_instance_valid(current) or game.phase not in ["turn","round"]: return
+ var sender := multiplayer.get_remote_sender_id()
+ var c: Climber = game.climbers.get(cid)
+ if c == null or c.owner_peer != sender or c.state != Climber.State.PUPPET or c.removed or game.live.get(c.player_id,-1) != cid: return
+ var pose := Game.PoseWire.unpack(data)
+ if not game._valid_lock_pose(pose,c) or not _touches_sphere(c,pose,current.global_position):
+  _reject_claim.rpc_id(sender,match_seed,id,cid)
+  return
+ _on_collected(c.bodies.pelvis,id)
+
+@rpc("authority","call_remote","reliable")
+func _reject_claim(match_seed: int,id: int,cid: int) -> void:
+ if game.settings.get("seed") != match_seed or id != received_generation or pending_cid != cid or collected_generation == id: return
+ # Restore an unconfirmed pickup without replaying the impulse on a retry.
+ var point := pending_point
+ var tier := pending_tier
+ if is_instance_valid(current) and not current.taken:
+  pending_cid = -1
+  return
+ _clear()
+ _install_pickup(id,point,tier)
+
 
 func _on_collected(body: Node3D,id: int) -> void:
- if game.is_host() and id == received_generation and game.phase in ["turn","round"]:
+ if game.is_host() and id == received_generation and id != collected_generation and game.phase in ["turn","round"]:
   var event_id := Crypto.new().generate_random_bytes(16).hex_encode()
   var collector := Climber.climber_of(body) if is_instance_valid(body) else null
   var cid := -1
@@ -183,15 +269,24 @@ func _on_collected(body: Node3D,id: int) -> void:
    bounce = body.global_position-current.global_position
    bounce.z = 0
    bounce = bounce.normalized()
-  _collect.rpc(id,event_id,rng.randi(),cid,bounce)
+  _collect.rpc(id,event_id,rng.randi(),cid,bounce,game.settings.get("seed",-1))
 
 @rpc("authority","call_local","reliable")
-func _collect(id: int, event_id := "", reward_seed := 0, collector_id := -1, bounce := Vector3.ZERO) -> void:
- if id != received_generation or id == collected_generation or not is_instance_valid(current): return
- if game.phase not in ["turn","round"]: return
+func _collect(id: int, event_id := "", reward_seed := 0, collector_id := -1, bounce := Vector3.ZERO, match_seed := -1) -> void:
+ if not game.is_host():
+  if (Net.online or match_seed != -1) and match_seed != game.settings.get("seed"): return
+  if not game._spam_ok("pinata_loot",6) or not Game.Wire.vector(bounce,1.01) or not Game.Wire.integer(reward_seed,0,0xffffffff): return
+  if Net.online and not Game.Wire.identifier(event_id): return
+  if event_id.length()>64 or reward_jobs.size()>=32: return
+ if id != received_generation or id == collected_generation or game.phase not in ["turn","round"]: return
+ if pending_cid < 0 and not is_instance_valid(current): return
  collected_generation = id
- current.collect()
- _apply_pickup_bounce(collector_id,bounce)
+ var tier: int = pending_tier if pending_cid >= 0 else current.rarity
+ if is_instance_valid(current) and not current.taken:
+  current.collect()
+ if predicted_generation != id:
+  _apply_pickup_bounce(collector_id,bounce)
+ pending_cid = -1
  if event_id.is_empty(): return
  var recipients := []
  for player in game.roster:
@@ -203,15 +298,17 @@ func _collect(id: int, event_id := "", reward_seed := 0, collector_id := -1, bou
   for player in recipients:
    var slot := str(int(player.get("slot",0)))
    var owned: Array = practice_reward_owned.get(slot,[])
-   var reward := Rewards.roll(current.rarity,owned,int(hash(str(reward_seed)+":"+str(player.pid))),rules)
+   var reward := Rewards.roll(tier,owned,int(hash(str(reward_seed)+":"+str(player.pid))),rules)
    if reward.is_empty(): continue
    owned.append(str(reward.id))
    practice_reward_owned[slot] = owned
    reward["player"] = str(player.get("name","")) if recipients.size()>1 else ""
    reward_unlocked.emit(reward)
   return
- if reward_store == null: reward_store = Rewards.new()
- reward_jobs.append([event_id,current.rarity,reward_seed,recipients.duplicate(true),reward_rules.duplicate(true)])
+ var destination := reward_store
+ if destination == null:
+  destination = Rewards.new("",game.progress_profile)
+ reward_jobs.append([event_id,tier,reward_seed,recipients.duplicate(true),reward_rules.duplicate(true),destination,game.progress_profile])
 
 
 
@@ -219,6 +316,7 @@ func _collect(id: int, event_id := "", reward_seed := 0, collector_id := -1, bou
 
 ## One-shot request: key repeats cannot stack spawns, and reset clears the session.
 func handle_practice_dev_key(event: InputEvent) -> String:
+ if not Net.tools_allowed(): return ""
  if not game.practice or game.peak_on or not game.is_host(): return ""
  if not event is InputEventKey or not event.pressed or event.echo: return ""
  var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
@@ -256,6 +354,8 @@ func _apply_pickup_bounce(cid: int, normal: Vector3) -> void:
   mass_sum += piece.mass
  if mass_sum <= 0.0: return
  var boost := pickup_bounce(velocity/mass_sum,normal)
+ # Both host and guest stream the reversal at the next physics tick.
+ game._stream_t = 0.0
  # Equal velocity change preserves relative limb movement and spin.
  for piece: RigidBody3D in collector.bodies.values():
   piece.apply_central_impulse(boost * piece.mass)
@@ -268,12 +368,16 @@ func _process(_dt: float) -> void:
   if reward_thread.is_alive(): return
   var grants: Array = reward_thread.wait_to_finish()
   reward_thread = null
-  for reward in grants: reward_unlocked.emit(reward)
-  if not reward_store.error.is_empty(): push_error(reward_store.error)
+  if _saving_profile == game.progress_profile:
+   for reward in grants: reward_unlocked.emit(reward)
+  if not _saving_to.error.is_empty(): push_error(_saving_to.error)
+  _saving_to = null
  if reward_jobs.is_empty(): return
  var job: Array = reward_jobs.pop_front()
  reward_thread = Thread.new()
- var err := reward_thread.start(reward_store.collect.bind(job[0],job[1],job[2],job[3],job[4]))
+ _saving_to = job[5]
+ _saving_profile = job[6]
+ var err := reward_thread.start(_saving_to.collect.bind(job[0],job[1],job[2],job[3],job[4]))
  if err != OK:
   reward_thread = null
   reward_jobs.push_front(job)
@@ -285,7 +389,7 @@ func _exit_tree() -> void:
   reward_thread.wait_to_finish()
   reward_thread = null
  for job in reward_jobs:
-  reward_store.collect(job[0],job[1],job[2],job[3],job[4])
+  job[5].collect(job[0],job[1],job[2],job[3],job[4])
  reward_jobs.clear()
 
 static var shape_samples: Dictionary={}

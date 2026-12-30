@@ -66,6 +66,20 @@ func _ready() -> void:
 	host_game.xp_tracker.lock_in(0,host_game.xp_tracker.current_round)
 	host_game.alive[1]=false
 	guest_game.match_over.connect(func(_res): received+=1)
+	var sample := {"winner":0, "best":host_game.best.duplicate(), "tower":host_game.tower.size(),
+		"top":host_game.tower_top(), "xp":host_game.xp_tracker.payouts(0), "xp_match_id":host_game.settings.xp_match_id}
+	var prior := sample.duplicate(true)
+	prior.xp_match_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	guest_game._rpc_over(prior)
+	check(guest_game.phase != "over" and received==0 and guest_game.results.is_empty(),"previous result cannot end a rematch")
+	var altered := sample.duplicate(true)
+	altered.xp[0].total+=500
+	guest_game._rpc_over(altered)
+	check(guest_game.phase != "over" and received==0 and guest_game.results.is_empty(),"mismatched XP total cannot award or end a match")
+	var impossible := sample.duplicate(true)
+	impossible.xp[0].stats.active=300
+	guest_game._rpc_over(impossible)
+	check(guest_game.phase != "over" and received==0 and guest_game.results.is_empty(),"activity cannot exceed the match duration")
 	host_game._finish()
 	await get_tree().create_timer(.2).timeout
 	check(received==1,"guest gets one result")
