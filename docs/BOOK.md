@@ -1673,3 +1673,7 @@ Lock-in effects are Dan's: not judged, not touched.
 - 21 fixes and two speed gains, merged. The whole list, the open calls for Parker and Dan, and what only a real Steam match can prove: `docs/CODE_REVIEW_1230.md`.
 - Never send with "unreliable_ordered": our Steam add-on sends it as reliable. Write a save with `SavePaths.write`.
 - After the merge: the climbers' save uses the safe write too, and CUSTOMIZE no longer keeps a locked effect on show after adding or deleting a climber (calls 6 and 7).
+
+### 12-30, later: FOX, HUSKY and DONKEY
+
+- Three heads of our own, from Parker's sheets, at the end of the head list (8, 9, 10), so no saved climber changes. Fox and Husky wear Golden's ruff reshaped to their masks in three layers, the top one flared past the mask, with the bib cut in; Donkey has a close coat with short tufts. `Top Dog Kit/head_fit/src/new_ruff.py` makes the necks; faces, masks and laces are the head maker's. The spider bake is regenerated.

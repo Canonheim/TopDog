@@ -12,10 +12,12 @@ const SPIRAL = preload("res://models/practice_spiral_dog.glb")
 ## tools/land_head.py. A head's neck must run on into his chest at the collar bones: BOOK.md, "the heads fit".
 ## A head is saved and sent online as its NUMBER here. New heads go at the end; taking one out or moving one needs a
 ## new row in HEAD_MOVES, or every saved climber changes heads.
-const HEAD_NAMES = ["MOUSTACHE", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI"]
+const HEAD_NAMES = ["MOUSTACHE", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI",
+	"FOX", "HUSKY", "DONKEY"]
 const HEAD_SCENES = [null, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
 	preload("res://models/dog_head_3.glb"), preload("res://models/dog_head_4.glb"), preload("res://models/dog_head_5.glb"),
-	preload("res://models/dog_head_6.glb"), preload("res://models/dog_head_7.glb")]
+	preload("res://models/dog_head_6.glb"), preload("res://models/dog_head_7.glb"),
+	preload("res://models/head_fox.glb"), preload("res://models/head_husky.glb"), preload("res://models/head_donkey.glb")]
 ## Row n: what each old number becomes when a save goes from list n to list n + 1. The save carries its list's number
 ## ("heads"; a save without one is list 0), so each row is applied once.
 ## Row 0 (12-30): PUG (1) and SPIRAL (2) came out, their wearers get MOUSTACHE; the dogs move up two.

@@ -86,7 +86,7 @@ func observe(c: Climber, dt: float) -> bool:
 			else: bad=true
 	# Welds disable collisions with their anchor: read existing grip data too.
 	for limb in c.limbs:
-		var other: Object = limb.grab_other
+		var other = limb.grab_other  # (no type: a grip on something just deleted must reach the check below)
 		if not is_instance_valid(other): continue
 		var solid: bool = other is CollisionObject3D and (other.collision_layer & (Climber.LAYER_WORLD|Climber.LAYER_FROZEN))!=0
 		var end: String = limb.def.end
