@@ -107,7 +107,7 @@ func tick(t: float) -> void:
    if is_instance_valid(entry.node):entry.node.set_instance_shader_parameter("stone_progress",clampf(age/DURATION,0.0,1.0))
   frozen_complete=age>=DURATION
  steam_clock+=get_process_delta_time()
- if steam_clock>=Lod.interval(self,Lod.LEGENDARY_GROUP,1.0/15.0):
+ if steam_clock>=1.0/15.0 and steam_clock>=Lod.interval(self,Lod.LEGENDARY_GROUP,1.0/15.0):
   steam_clock=0;update_steam(age)
 func _process(dt: float) -> void:
  tick(age+dt)

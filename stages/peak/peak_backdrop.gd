@@ -110,7 +110,7 @@ const FALLBACK := {
 	"a1": [[-292, -36, -146, 90], "#6B4A30", "#523824", "#3A2819"],
 	"a2": [[-462, 86, -226, 176], "#3F5A63", "#2E454D", "#1F3138"],
 	"a3": [[-462, 176, -306, 276], "#55409A", "#3D2C78", "#2A1C58"],
-	"a4": [[-294, 264, -182, 376], "#456B40", "#33522F", "#223A20"],
+	"a4": [[-294, 264, -182, 376], "#5F9E55", "#487D42", "#335C31"],
 	"a5": [[-440, 364, -306, 484], "#7E5236", "#5E3C28", "#40281B"],
 	"a6": [[-294, 476, -214, 588], "#7E3C2A", "#5C2A1E", "#3C1A12"],
 }
@@ -158,6 +158,7 @@ func tick(delta: float, cam: Camera3D) -> void:
 		_sky.position.y = 1100.0 * (1.0 - smoothstep(OUTSIDE_FROM, OUTSIDE_FROM + 130.0, p.y))
 		for c in _clouds:
 			LuchaKit.drift_cloud(c[0], float(c[1]) * delta, float(c[2]), float(c[3]), float(c[4]), cam)
+		_tick_storm(delta, p)
 	var at := Vector2(p.x, p.y)
 	for c in _caves:
 		(c[0] as Node3D).visible = (c[1] as Rect2).has_point(at)
@@ -273,7 +274,8 @@ func _build_outside() -> void:
 	var wall := _cloud_poly(1040.0, 46.0, 22, 911, false)
 	for i in wall.size():
 		wall[i] += Vector2(-260.0, 905.0)
-	var deck := _cards([wall], -140.0, STORM[0])
+	var deck := _storm_cloud(wall, 46.0, STORM[0], false)
+	deck.position.z = -140.0
 	deck.name = "StormDeck"
 	_sky.add_child(deck)
 	var layers := [[-84.0, 150.0, 6, 1], [-46.0, 96.0, 6, 2], [-22.0, 56.0, 5, 3]]  # z, width, how many, tone
@@ -282,10 +284,95 @@ func _build_outside() -> void:
 		var lw: float = l[1]
 		for i in int(l[2]):
 			var cw := lw * rng.randf_range(0.8, 1.25)
-			var cloud := _cards([_cloud_poly(cw, cw * 0.2, 6, rng.randi(), false)], 0.0, STORM[int(l[3])])
+			var cloud := _storm_cloud(_cloud_poly(cw, cw * 0.2, 6, rng.randi(), false), cw * 0.2, STORM[int(l[3])], int(l[3]) < 3)
 			cloud.position = Vector3(-620.0 + float(i) / float(l[2]) * 760.0 + rng.randf_range(-30.0, 30.0), rng.randf_range(884.0, 944.0), lz)
 			_sky.add_child(cloud)
 			_clouds.append([cloud, rng.randf_range(1.2, 2.6), cw * 0.5, -700.0, 180.0])
+
+
+## A STORM CLOUD (12-24: looking east off the ridge the storm was plain grey shapes with nothing in them): its body, the
+## light along its crests and the dark of its belly, one flat painting (the layers a hand apart, too little for the ink).
+## The far ones can flash: the crests lit from behind and a bolt out of the belly, both hidden until _tick_storm.
+func _storm_cloud(body: PackedVector2Array, h: float, tone: Color, can_flash: bool) -> Node3D:
+	var root := Node3D.new()
+	root.add_child(_cards([body], 0.0, tone))
+	var low := PackedVector2Array()
+	var high := PackedVector2Array()
+	for p in body:
+		low.append(p + Vector2(h * 0.10, -h * 0.13))
+		high.append(p + Vector2(-h * 0.12, h * 0.62))
+	var crest: Array = Geometry2D.clip_polygons(body, low).filter(func(q): return not Geometry2D.is_polygon_clockwise(q) and q.size() > 3)
+	var belly: Array = Geometry2D.clip_polygons(body, high).filter(func(q): return not Geometry2D.is_polygon_clockwise(q) and q.size() > 3)
+	if not crest.is_empty():
+		root.add_child(_cards(crest, 0.12, tone.lightened(0.24)))
+	if not belly.is_empty():
+		root.add_child(_cards(belly, 0.10, tone.darkened(0.22)))
+	if not can_flash or crest.is_empty():
+		return root
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(absf(body[0].x) * 977.0) + body.size()
+	var lit := Node3D.new()
+	lit.visible = false
+	var sheen := _cards(crest, 0.3, Color.WHITE)
+	var path: Array = []
+	var at := Vector2(rng.randf_range(-h, h), h * 0.1)
+	var steps := 7
+	for i in steps + 1:
+		path.append([at, h * lerpf(0.075, 0.012, float(i) / steps)])
+		at += Vector2(rng.randf_range(0.12, 0.34) * h * (1.0 if i % 2 == 0 else -1.0), -h * rng.randf_range(0.2, 0.34))
+	var fork: Array = []
+	var from: Vector2 = path[3][0]
+	for i in 4:
+		fork.append([from + Vector2(h * 0.17 * i, -h * (0.2 * i + 0.05 * (i % 2))), h * lerpf(0.04, 0.008, i / 3.0)])
+	var quads: Array = []
+	for line: Array in [path, fork]:
+		for i in line.size() - 1:
+			var wa := Vector2(float(line[i][1]) * 0.5, 0.0)
+			var wb := Vector2(float(line[i + 1][1]) * 0.5, 0.0)
+			quads.append(PackedVector2Array([line[i][0] - wa, line[i + 1][0] - wb, line[i + 1][0] + wb, line[i][0] + wa]))
+	var bolt := _cards(quads, 0.34, Color.WHITE)
+	for pair in [[sheen, Color("#C9D4F2")], [bolt, Color("#FFF6B8")]]:
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = pair[1]
+		(pair[0] as MeshInstance3D).material_override = m
+		lit.add_child(pair[0])
+	root.add_child(lit)
+	_flashers.append([root, lit])
+	return root
+
+
+var _flashers: Array = []  # [the cloud, what lights up]
+var _flash_t := 3.0
+var _flash_now := -1
+
+
+## Far lightning over the ridge: one cloud in view, two quick flickers, then some seconds of nothing.
+func _tick_storm(delta: float, cam_at: Vector3) -> void:
+	if _flashers.is_empty() or cam_at.y < 870.0 or cam_at.y > 985.0:
+		if _flash_now >= 0:
+			(_flashers[_flash_now][1] as Node3D).visible = false
+			_flash_now = -1
+		return
+	_flash_t -= delta
+	if _flash_now < 0:
+		if _flash_t > 0.0:
+			return
+		var near: Array = []
+		for i in _flashers.size():
+			if absf((_flashers[i][0] as Node3D).position.x - cam_at.x) < 90.0:
+				near.append(i)
+		_flash_t = randf_range(3.5, 8.0)
+		if near.is_empty():
+			return
+		_flash_now = near.pick_random()
+		_flash_t = 0.42
+	var age := 0.42 - _flash_t
+	(_flashers[_flash_now][1] as Node3D).visible = age < 0.09 or (age > 0.17 and age < 0.36)
+	if _flash_t <= 0.0:
+		(_flashers[_flash_now][1] as Node3D).visible = false
+		_flash_now = -1
+		_flash_t = randf_range(3.5, 8.0)
 
 
 ## A range's painted card stood on the horizon line at depth z, if the kit has it.

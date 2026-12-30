@@ -19,6 +19,7 @@ var bounces: Array = []
 var puffs: Array = []
 var strikes: Array = []
 var darks: Array = []
+var opens: Array = []  # {def, area, poly}: open air by an area that is inside the mountain (the chutes down its face)
 var finishes: Array = []
 var jets: Array = []
 var sounds: Array = []  # sound zones (E7): loops and one-shots placed by an area, near, on entering, now and then
@@ -71,6 +72,7 @@ func build_late() -> void:
 
 func build_area(a: Dictionary, root: Node3D) -> void:
 	var body_of := _build_bodies(a, root)
+	_streamers_in(a, root)  # (wind or none: note 302)
 	var zi := -1
 	for z in a.get("zones", []):
 		zi += 1
@@ -141,6 +143,12 @@ func build_area(a: Dictionary, root: Node3D) -> void:
 				strikes.append(row)
 			"dark":
 				darks.append(row)
+			"open":
+				var ring := PackedVector2Array()
+				for q in z.poly:
+					ring.append(Vector2(float(q[0]), float(q[1])))
+				row["poly"] = ring
+				opens.append(row)
 			"hold":
 				hold_zones.append(row)
 			"jet":
@@ -272,6 +280,23 @@ func darkness(_p: Vector2) -> float:
 	return _dark
 
 
+## How far a point is out in the open air, 0 .. 1 (12-16: a fall down the mountain's outside passes the caves' heights, and
+## their black sky stood over the valley at midday). It comes on over OPEN_FADE_M inside the outline, so it never jumps.
+const OPEN_FADE_M := 5.0
+
+func open_at(p: Vector2) -> float:
+	var best := 0.0
+	for row in opens:
+		var ring: PackedVector2Array = row.poly
+		if not Geometry2D.is_point_in_polygon(p, ring):
+			continue
+		var d := INF
+		for i in ring.size():
+			d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, ring[i], ring[(i + 1) % ring.size()])))
+		best = maxf(best, smoothstep(0.0, OPEN_FADE_M, d))
+	return best
+
+
 ## How dark a point is by the boxes alone, before easing.
 func dark_at(p: Vector2) -> float:
 	var d := 0.0
@@ -366,6 +391,8 @@ func _tick_locks() -> void:
 		var level := lock_level(z.lock, peak.clock)
 		z.surface = level
 		z["vy"] = (lock_level(z.lock, peak.clock + 0.05) - level) / 0.05  # its speed, up or down
+		if peak.player != null and not Peak.rect_has(z.rect, peak.near_p, 150.0):
+			continue  # (the code review, 12-17: its water, falls and wheel were redrawn every tick from anywhere on the mountain)
 		_lock_falls(row, z, level)
 		var vis: Node3D = row.get("lock_vis")
 		if vis != null and is_instance_valid(vis) and vis.has_meta("front"):
@@ -791,7 +818,7 @@ func _tick_jets(delta: float) -> void:
 		if not bool(peak._area_active.get(row.area, true)):
 			continue
 		var at := Peak.v2(z.at)
-		if peak.player != null and peak.player_at().distance_to(at) > 45.0:
+		if peak.player != null and peak.near_p.distance_to(at) > 45.0:
 			continue
 		var per := maxf(0.2, float(z.get("per", 4.0)))
 		var on := fposmod(peak.clock - float(z.get("ph", 0.0)), per) < float(z.get("on", 0.6))
@@ -830,7 +857,7 @@ const SOUND_GLIDE := 0.15  # a loop's loudness glides this share of the way each
 func _tick_sounds() -> void:
 	var c := peak.player
 	var have := c != null and c.state == Climber.State.LIVE
-	var com := peak.player_at() if have else Vector2.INF
+	var com := peak.near_p if have else Vector2.INF
 	for row in sounds:
 		var z: Dictionary = row.def
 		var near_area := bool(peak._area_active.get(row.area, true))
@@ -842,6 +869,8 @@ func _tick_sounds() -> void:
 				var p3: AudioStreamPlayer3D = row.get("p3")
 				if p3 == null:
 					continue
+				if not near_area and p3.volume_db < -79.0:
+					continue  # (the code review, 12-17: far and already silent)
 				var on := near_area and _zone_on(z)
 				if z.has("mover"):
 					var mv: Dictionary = peak.things.movers.get(str(z.mover), {})
@@ -1036,6 +1065,17 @@ func _pipe_out(c: Climber, to: Vector2, vel: Vector2) -> void:
 	burst(to, "drops", 1.0, d.rotated(0.3))
 	splash_at(to, 0.9)
 	peak.audio.play("water_paddle", to, 3.0, 0.8)  # the gush
+
+
+## The climb is left (the code review, 12-17): a pipe ride and the void's dark over the screen end with it. The dark is a
+## canvas layer that hiding the Peak does not hide, and only the tick and frame, now stopped, ever cleared it.
+func leave() -> void:
+	if not _pipe_run.is_empty():
+		_pipe_abort()
+	_clear_through()
+	_void_dark = 0.0
+	if _void_layer != null:
+		_void_layer.visible = false
 
 
 func _pipe_abort() -> void:
@@ -1257,6 +1297,8 @@ func _tick_wind(c: Climber, com: Vector2) -> void:
 		if str(z.get("look", "")) == "flags":
 			continue  # (E4: a look, not a push: no push, no gust's sound)
 		var near := Peak.rect_has(z.rect, com, 30.0)
+		if not near:
+			continue  # (the code review, 12-17: the push's own box lies inside this one, so a far wind does nothing)
 		var k := _gust(z)
 		if near:
 			var warn := _gust_warn(z)
@@ -1536,6 +1578,12 @@ func _frame_puffs() -> void:
 				row["pore_rest"] = (pore as Node3D).transform
 			row["yaw"] = 0.0
 			row["pitch"] = 0.0
+		# (the code review, 12-17: a whole ball far from the climber whose eye has come to rest is left as it is)
+		var whole_now := float(row.back) < 0.0 and peak.clock - float(row.popped) > PUFF_POP_S
+		if whole_now and bool(row.get("settled", false)) and peak.player != null and peak.near_p.distance_squared_to(Peak.v2(row.def.at)) > 14.0 * 14.0:
+			continue
+		var yaw_was := float(row.yaw)
+		var pitch_was := float(row.pitch)
 		var rest_s: Vector3 = row.rest_scale
 		var rest_p: Vector3 = row.rest_pos
 		var r := float(row.def.r)
@@ -1593,7 +1641,7 @@ func _frame_puffs() -> void:
 			var pyaw := 0.0
 			var ppitch := 0.0
 			if peak.player != null:
-				var dp := peak.player_at() - Peak.v2(row.def.at)
+				var dp := peak.near_p - Peak.v2(row.def.at)
 				pyaw = deg_to_rad(8.0) * clampf(dp.x / 3.0, -1.0, 1.0)
 				ppitch = deg_to_rad(-3.0) * clampf(dp.y / 3.0, -1.0, 1.0)
 				if absf(pyaw) > deg_to_rad(6.0):
@@ -1609,7 +1657,7 @@ func _frame_puffs() -> void:
 			var yaw := 0.0
 			var pitch := 0.0
 			if peak.player != null:
-				var d := peak.player_at() - Peak.v2(row.def.at)
+				var d := peak.near_p - Peak.v2(row.def.at)
 				yaw = clampf(atan2(d.x, 3.0), -0.7, 0.7)
 				pitch = clampf(-atan2(d.y, 3.0), -0.35, 0.35)
 			row.yaw = lerpf(float(row.yaw), yaw, 0.025)
@@ -1625,6 +1673,7 @@ func _frame_puffs() -> void:
 			var glow: OmniLight3D = row.glow
 			glow.visible = light > 0.01
 			glow.light_energy = PUFF_LIGHT * light
+		row["settled"] = whole_now and absf(float(row.yaw) - yaw_was) < 0.0004 and absf(float(row.pitch) - pitch_was) < 0.0004
 
 
 func _tick_strikes(c: Climber) -> void:
@@ -1642,7 +1691,7 @@ func _tick_strikes(c: Climber) -> void:
 			at = Peak.v2(z.at)
 		elif bodies[0] is StaticBody3D:
 			at = peak.things._body_centre(bodies[0])
-		var near := c != null and peak.player_at().distance_to(at) < 70.0
+		var near := c != null and peak.near_p.distance_to(at) < 70.0
 		row["at"] = at
 		row["humming"] = near and fposmod(ph, period) > period - warn
 		row["hum_f"] = clampf((fposmod(ph, period) - (period - warn)) / maxf(warn, 0.01), 0.0, 1.0)
@@ -1798,7 +1847,7 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 		var parts: Array = peak.player.bodies.values()
 		var part: RigidBody3D = parts[randi() % parts.size()]
 		burst(peak.local_of(Climber.pos2(part)), "drops", 0.45, Vector2.DOWN, 0.4)
-	var dark_want := dark_at(peak.player_at()) if peak.player != null else 0.0
+	var dark_want := dark_at(peak.near_p) if peak.player != null else 0.0
 	_dark = lerpf(_dark, dark_want, 1.0 - exp(-_delta * DARK_EASE))
 	if absf(_dark - dark_want) < 0.002:
 		_dark = dark_want
@@ -1811,7 +1860,7 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 		ch[3] = peak.clock + randf_range(0.12, 0.22) / clampf((float(ch[2]) - float(ch[1])) / 0.9, 1.0, 4.0)  # (a broad foot sprays more often)
 		var z: Dictionary = (ch[0] as Dictionary).def
 		var at := Vector2(randf_range(float(ch[1]), float(ch[2])), float(z.surface))
-		if peak.player == null or peak.player_at().distance_to(at) > 40.0:
+		if peak.player == null or peak.near_p.distance_to(at) > 40.0:
 			continue
 		var sea: DelMarSea = (ch[0] as Dictionary).sea
 		var world := Vector3(at.x + Peak.ORIGIN.x, at.y + Peak.ORIGIN.y, randf_range(-0.9, 0.9))
@@ -1826,9 +1875,14 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 			var on := bool(peak._area_active.get(row.area, true))
 			fx.visible = on
 			if on:
-				var mat := fx.material_override as ShaderMaterial
-				mat.set_shader_parameter("gust", _gust(row.def))
-				mat.set_shader_parameter("warn", 1.0 if _gust_warn(row.def) else 0.0)
+				var gk := _gust(row.def)
+				var gw := 1.0 if _gust_warn(row.def) else 0.0
+				if gk != row.get("g_set") or gw != row.get("w_set"):
+					row["g_set"] = gk
+					row["w_set"] = gw
+					var mat := fx.material_override as ShaderMaterial
+					mat.set_shader_parameter("gust", gk)
+					mat.set_shader_parameter("warn", gw)
 	_frame_streamers()
 	_frame_strikes(_delta)
 	for row in geysers:
@@ -1839,7 +1893,7 @@ func frame(_delta: float, _cam: Camera3D) -> void:
 		if not _geyser_on(row.def) and bool(peak._area_active.get(row.area, true)) and peak.clock >= float(row.get("seep_at", 0.0)):
 			row["seep_at"] = peak.clock + randf_range(0.35, 0.7)
 			var at := Peak.v2(row.def.at)
-			if peak.player != null and peak.player_at().distance_to(at) < 30.0:
+			if peak.player != null and peak.near_p.distance_to(at) < 30.0:
 				if (row.def as Dictionary).has("mouth"):
 					# (a vent with a drawn mouth seeps from the mouth, at its depth: 12-02 solo test, a6's quench pipe puffed in
 					# front of the pipe, not out of it)
@@ -2061,6 +2115,9 @@ func _body_vis(a: Dictionary, zs: Array, root: Node3D) -> Dictionary:
 			cols[1] = Color((cols[1] as Color).r, (cols[1] as Color).g, (cols[1] as Color).b, float(z.murk))
 		if z.has("deep_dark"):
 			cols[1] = _deep_darkened(cols[1], float(z.deep_dark))
+		if z.has("colors"):
+			# (`colors`: [shallow, deep], a pool with its own water: the frogs' oasis is turquoise, 12-16)
+			cols = [Color(Color(str(z.colors[0])), 0.5), Color(Color(str(z.colors[1])), 0.62)]
 	pm.size = Vector2(w, front_z - back)
 	top.mesh = pm
 	top.position = Vector3(mid_x, surface, (front_z + back) * 0.5)
@@ -2453,6 +2510,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 	var cols: Array = water_colors(a)
 	var fm := ShaderMaterial.new()
 	fm.shader = WATER_FALL
+	fm.set_shader_parameter("web_tex", DelMarSea.WEB)
+	fm.set_shader_parameter("front_wound", (mid.back()[1] as Vector2).x < 0.0)
 	if joined:
 		var body_mat: ShaderMaterial = lip.body.mat
 		for key in ["shallow_color", "deep_color", "surface_y", "mean_flow", "fade_m"]:
@@ -2513,7 +2572,8 @@ func _fall_vis(a: Dictionary, e: Dictionary, root: Node3D) -> void:
 		# foot's churn, its mist and its sound, and the lip's end foam goes as for any lip)
 		fall_sheets.pop_back()
 		sheet.free()
-	peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
+	if not bool(e.get("quiet", false)):  # (`quiet`: a thin trickle, or the slide's running water, has no fall's roar)
+		peak.audio.emitter("waterfall_loop", Vector2(xr, foot_y + minf((top_y - foot_y) * 0.3, 12.0)), 1.0, 40.0)
 	if lip.has("body"):
 		# (no foam piled against a wall at this end: there is no wall, it goes over)
 		var kept: Array = []
@@ -2871,7 +2931,7 @@ func _tick_free_drips(dt: float) -> void:
 	for row in drip_lines:
 		var z: Dictionary = row.def
 		var end := Peak.v2(z.b)
-		if not peak._area_active.get(row.area, false) or peak.player_at().distance_to(end) > 90.0:
+		if not peak._area_active.get(row.area, false) or peak.near_p.distance_to(end) > 90.0:
 			if row.has("drop"):
 				row.drop.queue_free()
 				row.erase("drop")
@@ -2921,7 +2981,7 @@ func _frame_drips() -> void:
 		var b := Peak.v2(z.b)
 		if on:
 			if player_at == Vector2.INF:
-				player_at = peak.player_at()
+				player_at = peak.near_p
 			on = Geometry2D.get_closest_point_to_segment(player_at, a, b).distance_to(player_at) < 40.0
 		var length := a.distance_to(b)
 		var gap := maxf(1.0, float(z.gap))
@@ -3119,10 +3179,34 @@ func tone_of(area_id: String, t: String) -> Color:
 
 
 ## `tone` (E3): its own colour in place of its kind's (white chalk, red paint flakes); a clear colour keeps the kind's.
+var _burst_tpl := {}  # [kind, size, way, tone] -> a burst made once, never shown, copied for each burst
+var _burst_holder: Node = null
+
+
 func burst(at: Vector2, kind: String, scale := 1.0, dir := Vector2.UP, z := 0.5, tone := Color(0, 0, 0, 0)) -> void:
 	if not BURSTS.has(kind) or DisplayServer.get_name() == "headless":
 		return
-	var p := burst_node(at, kind, scale, dir, z, tone)
+	# (the code review, 12-17: a burst is copied from one made before of the same kind, size, way and tone. Each used to
+	# build its node, mesh, material and curves from nothing, and the jets alone ask for dozens a second.)
+	var key := [kind, snappedf(scale, 0.05), dir.snapped(Vector2(0.05, 0.05)), tone]
+	var tpl: CPUParticles3D = _burst_tpl.get(key)
+	if tpl == null:
+		tpl = burst_node(Vector2.ZERO, kind, scale, dir, 0.0, tone)
+		if _burst_tpl.size() >= 256:
+			_burst_tpl.clear()  # (the copies made from them keep their own shared parts)
+			for old_tpl in _burst_holder.get_children():
+				old_tpl.queue_free()
+		if _burst_holder == null:
+			_burst_holder = Node.new()
+			_burst_holder.name = "BurstTemplates"
+			peak.add_child(_burst_holder)
+		tpl.emitting = false
+		tpl.visible = false
+		_burst_holder.add_child(tpl)
+		_burst_tpl[key] = tpl
+	var p := tpl.duplicate() as CPUParticles3D
+	p.visible = true
+	p.position = Vector3(at.x, at.y, z)
 	peak.add_child(p)
 	p.emitting = true
 	peak.get_tree().create_timer(float((BURSTS[kind] as Array)[3]) + 0.4).timeout.connect(p.queue_free)
@@ -3196,8 +3280,7 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	if str(z.get("look", "wind")) == "flags":
 		# A WIND YOU SEE ONLY IN WHAT IT BLOWS (E4, 12-09: a7-8 "the station's sock and the pennants pointing east without a
 		# break, no wavy lines"; a8 "pennants and wind socks streaming east"): `look: "flags"` draws no lines and pushes no
-		# one; its poles still fly streamers, and decos following it (how "wind") still move with it.
-		_streamers_in(a, z, root)
+		# one; its poles' streamers stream in it, and decos following it (how "wind") still move with it.
 		return null
 	if acc.length() < 0.1 or str(z.get("look", "wind")) == "none":
 		return null  # (`look: "none"`: a pull you feel and don't see, the temple void's draw)
@@ -3217,39 +3300,40 @@ func _wind_fx(a: Dictionary, z: Dictionary, root: Node3D) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3((float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5, 0.6)
 	root.add_child(mi)
-	_streamers_in(a, z, root)
 	return mi
 
 
-## ...AND THE WORLD STREAMS IN IT (note 89, "the flag"): every pole of the area standing in a
-## wind's box flies a streamer from its top, which streams the wind's way while it blows
-## and hangs slack between gusts. A chain of short painted pieces on the one material,
-## laid out every frame (frame()).
-const STREAMER_POLES := ["streamer_pole", "flag_pole", "pole_flag", "wind_sock", "cane_flag", "tormenta_wind_sock"]
+## ...AND THE WORLD STREAMS IN IT (note 89, "the flag"): every pole flies one streamer from its top. In a wind's box it
+## streams the wind's way while it blows and hangs slack between gusts. ONE MOVING FLAG A POLE, ANYWHERE (note 302, Parker
+## 12-14: "Fix the flags so there is only the windsock that moves instead of one doesnt move and one that does"): a pole in
+## no wind flies the same streamer in a still-air drift, mostly slack, lifting and falling slowly with a small flutter; a
+## pole in two winds' boxes flies one, in whichever blows harder; and the pole's own modelled streamer is never drawn
+## (peak.gd _deco hides it as the pole is placed). A chain of short painted pieces on the one material, laid out every
+## frame (frame()). A wind sock turns by its own follower (how "wind", mode "sock"): no streamer on top of it, note 270.
+const STREAMER_POLES := ["streamer_pole", "flag_pole", "pole_flag", "cane_flag"]
 const STREAMER_COLS := [Color("#D8262E"), Color("#FFD23F"), Color("#2FA37C"), Color("#EFE3C6")]
 const STREAMER_N := 6
-const STREAMER_SEG := 0.26  # m a piece
-var streamers: Array = []  # {"at": Vector2, "z", "pieces": [Node3D], "wind": the wind's zone def, "area", "phase"}
+const STREAMER_SEG := 0.26  # m a piece, on a pole at 0.75 or more; a smaller pole's is shorter with it (it never lies on the ground)
+var streamers: Array = []  # {"at": Vector2, "z", "seg", "side", "pieces": [Node3D], "area", "phase", "winds": [zone defs], once known}
 
 
-func _streamers_in(a: Dictionary, z: Dictionary, root: Node3D) -> void:
+func _streamers_in(a: Dictionary, root: Node3D) -> void:
 	for d in a.get("decos", []):
-		var model := str(d.get("model", ""))
-		if not STREAMER_POLES.has(model) or model.ends_with("wind_sock"):
-			continue  # (a sock turns with the wind by itself: no streamer on top of it, note 270)
-		# (note 270, Parker 12-06: "floating flags above prop flags": the pole's real height is its size times its scale)
-		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * float(d.get("scale", 1.0)) * 0.96)
-		if not Peak.rect_has(z.rect, top):
+		if not STREAMER_POLES.has(str(d.get("model", ""))):
 			continue
+		# (note 270, Parker 12-06: "floating flags above prop flags": the pole's real height is its size times its scale)
+		var s := float(d.get("scale", 1.0))
+		var top := Vector2(float(d.at[0]), float(d.at[1]) + float((d.get("size", [0, 2.0]) as Array)[1]) * s * 0.96)
+		var seg := STREAMER_SEG * minf(1.0, s / 0.75)
 		var pieces: Array = []
 		var col: Color = STREAMER_COLS[streamers.size() % STREAMER_COLS.size()]
 		for i in STREAMER_N:
-			var p := LuchaKit.box(Vector3(STREAMER_SEG * 1.08, lerpf(0.16, 0.08, float(i) / STREAMER_N), 0.02), col)
+			var p := LuchaKit.box(Vector3(seg * 1.08, lerpf(0.16, 0.08, float(i) / STREAMER_N), 0.02), col)
 			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(p)
 			pieces.append(p)
-		streamers.append({"at": top, "z": float(d.at[2]) if (d.at as Array).size() > 2 else 0.0, "pieces": pieces,
-			"wind": z, "area": str(a.id), "phase": randf() * TAU, "hide": [model, Peak.v2(d.at), root]})
+		streamers.append({"at": top, "z": float(d.at[2]) if (d.at as Array).size() > 2 else 0.0, "pieces": pieces, "seg": seg,
+			"side": -1.0 if bool(d.get("flip", false)) else 1.0, "area": str(a.id), "phase": randf() * TAU})
 
 
 func _frame_streamers() -> void:
@@ -3257,30 +3341,41 @@ func _frame_streamers() -> void:
 	for st: Dictionary in streamers:
 		if not bool(peak._area_active.get(st.area, true)):
 			continue
-		if st.has("hide"):
-			# ONE STREAMER A POLE (note 270): the pole's own drawn streamer (its `streamer` object) is hidden, so the one
-			# that moves with the wind is the only one
-			var hd: Array = st.hide
-			st.erase("hide")
-			var r3: Node3D = hd[2]
-			if is_instance_valid(r3):
-				for ch in r3.get_children():
-					if ch is Node3D and str((ch as Node).get_meta("deco", "")) == str(hd[0]) 							and Vector2((ch as Node3D).position.x, (ch as Node3D).position.y).distance_to(hd[1]) < 0.05:
-						var own := (ch as Node3D).find_child("streamer", true, false) as Node3D
-						if own != null:
-							own.visible = false
-		var z: Dictionary = st.wind
-		var k := _gust(z)
-		var acc := Peak.v2(z.accel)
-		var hang := -PI * 0.5
-		var blow := acc.angle()
-		var base := lerp_angle(hang + 0.25 * signf(acc.x), blow, clampf(k, 0.0, 1.0))
+		if peak.player != null and (st.at as Vector2).distance_squared_to(peak.near_p) > 70.0 * 70.0:
+			continue  # (the code review, 12-17: a flag this far is off any view, zoomed out too)
+		if not st.has("winds"):
+			# the winds whose box its top stands in (any area's), but for those felt and never seen
+			var on: Array = []
+			for row: Dictionary in winds:
+				var w: Dictionary = row.def
+				if str(w.get("look", "wind")) != "none" and Peak.v2(w.accel).length() >= 0.1 and Peak.rect_has(w.rect, st.at):
+					on.append(w)
+			st["winds"] = on
+		var ph := float(st.phase)
+		var k := 0.0
+		var base := 0.0
+		var still: bool = (st.winds as Array).is_empty()
+		var lift := 0.0
+		if still:
+			lift = float(st.side) * (0.28 + 0.2 * sin(t * 0.45 + ph) + 0.1 * sin(t * 0.83 + ph * 1.7))
+		else:
+			var z: Dictionary = st.winds[0]
+			k = _gust(z)
+			for w: Dictionary in st.winds:
+				if _gust(w) > k:
+					z = w
+					k = _gust(w)
+			var acc := Peak.v2(z.accel)
+			base = lerp_angle(-PI * 0.5 + 0.25 * signf(acc.x), acc.angle(), clampf(k, 0.0, 1.0))
 		var p: Vector2 = st.at
 		for i in (st.pieces as Array).size():
 			var u := float(i) / STREAMER_N
-			var flutter := (sin(t * 11.0 - float(i) * 0.95 + float(st.phase)) * 0.32 * k + sin(t * 2.1 + float(i) + float(st.phase)) * 0.07) * (0.3 + u)
-			var ang := base + flutter
-			var step := Vector2(cos(ang), sin(ang)) * STREAMER_SEG
+			var ang := 0.0
+			if still:
+				ang = -PI * 0.5 + lift * (0.5 + 0.8 * u) + (sin(t * 1.9 - float(i) * 0.8 + ph) * 0.12 + sin(t * 4.7 - float(i) * 1.3 + ph) * 0.04) * (0.3 + u)
+			else:
+				ang = base + (sin(t * 11.0 - float(i) * 0.95 + ph) * 0.32 * k + sin(t * 2.1 + float(i) + ph) * 0.07) * (0.3 + u)
+			var step := Vector2(cos(ang), sin(ang)) * float(st.seg)
 			var piece: Node3D = st.pieces[i]
 			piece.position = Vector3(p.x + step.x * 0.5, p.y + step.y * 0.5, float(st.z) + 0.05)
 			piece.rotation = Vector3(0, 0, ang)

@@ -12,8 +12,12 @@ const PUG = preload("res://models/defaultio.glb")
 const SPIRAL = preload("res://models/practice_spiral_dog.glb")
 ## HEAD: his own first, then the placeholders. A new head is a glb with a "Head" piece
 ## modelled on his neck (his neck's top is at 1.70 m), added here with its name.
-const HEAD_NAMES = ["MOUSTACHE", "PUG", "SPIRAL"]
-const HEAD_SCENES = [null, PUG, SPIRAL]
+## THE DOG HEADS (Parker 12-23: "here is 7 of the dog heads to get in game"): masked luchador dogs,
+## each modelled on his neck, landed by tools/land_head.py. After the placeholders, so saved numbers keep.
+const HEAD_NAMES = ["MOUSTACHE", "PUG", "SPIRAL", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI"]
+const HEAD_SCENES = [null, PUG, SPIRAL, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
+	preload("res://models/dog_head_3.glb"), preload("res://models/dog_head_4.glb"), preload("res://models/dog_head_5.glb"),
+	preload("res://models/dog_head_6.glb"), preload("res://models/dog_head_7.glb")]
 ## THE NEW CLIMBER'S COLOURS (Parker 11-18: "make the skin customization tuned for
 ## this model"): SKIN recolours his skin and its darker muscle lines, SPEEDO his trunks
 ## and their shade, each shade kept at the model's own ratio to its colour. His hair and
@@ -23,13 +27,19 @@ const CLIMBER_SKIN_SHADE := Color("af9069")
 const CLIMBER_SUIT := Color("423c38")
 const CLIMBER_SUIT_SHADE := Color("2d2826")
 const _RECOLOUR := {"cdaf7e": 0, "af9069": 1, "423c38": 2, "2d2826": 3}
+## THE CHAMPION'S BELT (Parker 12-24: "if you have beaten the peak, you can equip the belt to a climber, which is just a
+## cosmetic"): the summit's own belt bent round his waist (tools/make_worn_belt.py), riding on his pelvis.
+const PeakUnlocks = preload("res://core/peak_unlocks.gd")
+var unlocks := PeakUnlocks.new()
+const BELT = preload("res://models/champion_belt_worn.glb")
+const BELT_NAMES = ["NONE", "TOP DOG"]
 const SKIN_NAMES = ["Porcelain", "Sand", "Honey", "Tan", "Copper", "Brown", "Deep", "Blue", "Green", "Pink"]
 const SKINS = ["f6dfd1", "e5bb98", "c9905d", "af754a", "965936", "70432e", "422b25", "70cbe0", "99d06c", "ed9bc1"]
 const SUIT_NAMES = ["Red", "Gold", "Blue", "Turquoise", "Pink", "Purple", "Green", "Orange", "Black", "White"]
 const SUITS = ["f52236", "ffce28", "3264e8", "19c6bd", "ef398e", "8c47c7", "74bb35", "f58125", "252333", "f7f0dc"]
-const EFFECTS = ["pickles", "confetti", "roses", "bills", "treasure", "treats", "underwear", "bullets", "pan", "food", "dog_toys", "watermelon", "luck", "autumn_leaves", "math", "sodas", "chocolates", "lipsticks", "space", "railroad_spikes", "lightning", "grass", "salt", "onions", "trash", "popcorn", "fries", "pizza_party", "sushi_roll", "breakfast_club", "pancakes", "pretzel_twist", "cheese_please", "candies", "gummy_bears", "ice_cream_social", "strawberry_fields", "citrus_splash", "banana_bonanza", "pineapple_express", "mushroom_mix", "coffee_break", "tea_time", "nuts_acorns", "game_night", "love_letters", "music_notes", "pencil_case", "playing_cards", "puzzle_pieces", "sewing_kit", "toolbox", "bats", "assorted_bugs", "pinecone_shower", "flower_power", "seashell_shuffle", "autumn_harvest", "birthday_bash", "bees", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "miner", "fungal", "condor", "jolly_plunder", "happy_camper", "reef_ruckus", "dusty_spurs", "boo_crew", "knight_time", "magic_trick", "reel_deal", "coin_op", "cast_party", "stage_dive", "pit_stop", "rush_hour", "fresh_fade", "jet_set", "bun_voyage", "send_noods", "hot_stuff", "you_got_crabs", "green_thumbs", "times_up", "tropic_flock", "book_worm", "solar_regent", "abyssal", "dragonhide", "midnight_bloom", "gravity_well", "hive_mind", "kintsugi", "monarch", "pow", "disco_fever", "phoenix_king"]
-const EFFECT_NAMES = ["Pickles", "Confetti", "Roses", "Money", "Treasure", "Treats", "Underwear", "Bullets", "Pan", "Food", "Dog Toys", "Watermelon", "Luck", "Leaves", "Math", "Sodas", "Death by Chocolate", "Lipsticks", "Space", "Railroad Spikes", "Lightning", "Grass", "Salt", "Onions", "Trash", "Popcorn", "French Fries", "Pizza Party", "Sushi Roll", "Breakfast Club", "Pancakes", "Pretzel Twist", "Cheese Please", "Candies", "Gummy Bears", "Ice Cream Social", "Strawberry Fields", "Citrus Splash", "Banana Bonanza", "Pineapple Express", "Mushroom Mix", "Coffee Break", "Tea Time", "Nuts & Acorns", "Game Night", "Love Letters", "Music Notes", "Pencil Case", "Playing Cards", "Puzzle Pieces", "Sewing Kit", "Toolbox", "Bats", "Assorted Bugs", "Pinecone Shower", "Flower Power", "Seashell Shuffle", "Autumn Harvest", "Birthday Bash", "Bees", "Vines", "Spiders", "Gold", "Absolute Zero", "Ruined", "Ruby", "Sapphire", "Emerald", "Quartz", "Rose Quartz", "Topaz", "Amethyst", "Crystaline", "Forged", "Miner", "Forest", "Condor", "Jolly Plunder", "Happy Camper", "Reef Ruckus", "Dusty Spurs", "Boo Crew", "Knight Time", "Magic Trick", "Reel Deal", "Coin Op", "Cast Party", "Stage Dive", "Pit Stop", "Rush Hour", "Fresh Fade", "Jet Set", "Bun Voyage", "Send Noods", "Hot Stuff", "You Got Crabs", "Green Thumbs", "Times Up", "Tropic Flock", "Book Worm", "Solar Regent", "Abyssal", "Dragonhide", "Midnight Bloom", "Gravity Well", "Hive Mind", "Kintsugi", "Monarch", "Pow", "Disco Fever", "Phoenix King"]
-# Cosmetic tier metadata only: no entitlement/unlock system is implied.
+const EFFECTS = ["pickles", "confetti", "roses", "bills", "treasure", "treats", "underwear", "bullets", "pan", "food", "dog_toys", "watermelon", "luck", "autumn_leaves", "math", "sodas", "chocolates", "lipsticks", "space", "railroad_spikes", "lightning", "grass", "salt", "onions", "trash", "popcorn", "fries", "pizza_party", "sushi_roll", "breakfast_club", "pancakes", "pretzel_twist", "cheese_please", "candies", "gummy_bears", "ice_cream_social", "strawberry_fields", "citrus_splash", "banana_bonanza", "pineapple_express", "mushroom_mix", "coffee_break", "tea_time", "nuts_acorns", "game_night", "love_letters", "music_notes", "pencil_case", "playing_cards", "puzzle_pieces", "sewing_kit", "toolbox", "bats", "assorted_bugs", "pinecone_shower", "flower_power", "seashell_shuffle", "autumn_harvest", "birthday_bash", "bees", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "miner", "fungal", "condor", "jolly_plunder", "happy_camper", "reef_ruckus", "dusty_spurs", "boo_crew", "knight_time", "magic_trick", "reel_deal", "coin_op", "cast_party", "stage_dive", "pit_stop", "rush_hour", "fresh_fade", "jet_set", "bun_voyage", "send_noods", "hot_stuff", "you_got_crabs", "green_thumbs", "times_up", "tropic_flock", "book_worm", "solar_regent", "abyssal", "dragonhide", "midnight_bloom", "gravity_well", "hive_mind", "kintsugi", "monarch", "pow", "disco_fever", "phoenix_king", "all_aboard", "mother_lode", "pipe_burst", "geode_burst", "spore_storm", "temple_relics", "hot_forge", "cliffhanger", "cable_car", "cold_snap", "storm_chaser", "champions_shower", "frog_burst"]
+const EFFECT_NAMES = ["Pickles", "Confetti", "Roses", "Money", "Treasure", "Treats", "Underwear", "Bullets", "Pan", "Food", "Dog Toys", "Watermelon", "Luck", "Leaves", "Math", "Sodas", "Death by Chocolate", "Lipsticks", "Space", "Railroad Spikes", "Lightning", "Grass", "Salt", "Onions", "Trash", "Popcorn", "French Fries", "Pizza Party", "Sushi Roll", "Breakfast Club", "Pancakes", "Pretzel Twist", "Cheese Please", "Candies", "Gummy Bears", "Ice Cream Social", "Strawberry Fields", "Citrus Splash", "Banana Bonanza", "Pineapple Express", "Mushroom Mix", "Coffee Break", "Tea Time", "Nuts & Acorns", "Game Night", "Love Letters", "Music Notes", "Pencil Case", "Playing Cards", "Puzzle Pieces", "Sewing Kit", "Toolbox", "Bats", "Assorted Bugs", "Pinecone Shower", "Flower Power", "Seashell Shuffle", "Autumn Harvest", "Birthday Bash", "Bees", "Vines", "Spiders", "Gold", "Absolute Zero", "Ruined", "Ruby", "Sapphire", "Emerald", "Quartz", "Rose Quartz", "Topaz", "Amethyst", "Crystaline", "Forged", "Miner", "Forest", "Condor", "Jolly Plunder", "Happy Camper", "Reef Ruckus", "Dusty Spurs", "Boo Crew", "Knight Time", "Magic Trick", "Reel Deal", "Coin Op", "Cast Party", "Stage Dive", "Pit Stop", "Rush Hour", "Fresh Fade", "Jet Set", "Bun Voyage", "Send Noods", "Hot Stuff", "You Got Crabs", "Green Thumbs", "Times Up", "Tropic Flock", "Book Worm", "Solar Regent", "Abyssal", "Dragonhide", "Midnight Bloom", "Gravity Well", "Hive Mind", "Kintsugi", "Monarch", "Pow", "Disco Fever", "Phoenix King", "All Aboard", "Mother Lode", "Pipe Burst", "Geode", "Spore Storm", "Temple Relics", "Hot Forge", "Cliffhanger", "Cable Car", "Cold Snap", "Storm Chaser", "Champions", "Frog Burst"]
+# Cosmetic tier metadata only. What must be won is core/peak_unlocks.gd's (the last thirteen: the solo climb's).
 const EFFECT_METADATA := {
 	"jolly_plunder":{"rarity":"common","available":true},
 	"happy_camper":{"rarity":"common","available":true},
@@ -80,7 +90,7 @@ func clean(value: Variant) -> Dictionary:
 	var effect: Variant = p.get("effect", "confetti")
 	if effect == "cherry_bomb": effect = "ice_cream_social"
 	if effect == "rainbow_quartz": effect = "quartz"
-	return {"head": clampi(int(p.get("head", 0)), 0, HEAD_NAMES.size()-1), "skin": clampi(int(p.get("skin", 1)), 0, SKINS.size()-1), "speedo": clampi(int(p.get("speedo", 0)), 0, SUITS.size()-1), "effect": effect if effect in EFFECTS else "confetti"}
+	return {"head": clampi(int(p.get("head", 0)), 0, HEAD_NAMES.size()-1), "skin": clampi(int(p.get("skin", 1)), 0, SKINS.size()-1), "speedo": clampi(int(p.get("speedo", 0)), 0, SUITS.size()-1), "effect": effect if effect in EFFECTS else "confetti", "belt": clampi(int(p.get("belt", 0)), 0, BELT_NAMES.size()-1)}
 
 func load_profiles() -> void:
 	profiles.clear()
@@ -99,7 +109,13 @@ func save() -> bool:
 	return ok
 
 func for_slot(slot: int) -> Dictionary:
-	return profiles[posmod(selected + slot, profiles.size())].duplicate(true)
+	var p: Dictionary = profiles[posmod(selected + slot, profiles.size())].duplicate(true)
+	# (a save carried over from another machine: only what this player has won goes into a match)
+	if not unlocks.has_effect(str(p.effect)):
+		p.effect = "confetti"
+	if int(p.belt) > 0 and not unlocks.has_belt():
+		p.belt = 0
+	return p
 
 func model(_p: Dictionary) -> PackedScene:
 	return CLIMBER
@@ -141,8 +157,57 @@ func _dress(node: Node, p: Dictionary, uvs: Array, key: String) -> void:
 			var m := mi.mesh.surface_get_material(si)
 			if m is StandardMaterial3D:
 				mi.set_surface_override_material(si, CelPass.material_for(m, mi.mesh, si))
+		if mi.name == "Pelvis":
+			_belt(mi, int(p.belt) > 0)
 	for child in node.get_children():
-		_dress(child, p, uvs, key)
+		if not child.has_meta("champion_belt"):
+			_dress(child, p, uvs, key)
+
+
+static var _belt_mesh: Mesh = null
+static var _belt_at := Transform3D.IDENTITY  # in the model's own metres
+static var _pelvis_at := Transform3D.IDENTITY
+
+
+## Put the belt on his pelvis, or take it off.
+static func _belt(pelvis: MeshInstance3D, on: bool) -> void:
+	var worn: MeshInstance3D = null
+	for ch in pelvis.get_children():
+		if ch.has_meta("champion_belt"):
+			worn = ch
+	if not on:
+		if worn != null:
+			pelvis.remove_child(worn)
+			worn.queue_free()
+		return
+	if worn != null:
+		return
+	if _belt_mesh == null:
+		var scene: Node = BELT.instantiate()
+		var piece := scene.find_child("ChampionBelt", true, false) as MeshInstance3D
+		_belt_mesh = piece.mesh
+		_belt_at = _in_model(piece, scene)
+		scene.free()
+		var body: Node = CLIMBER.instantiate()
+		_pelvis_at = _in_model(body.find_child("Pelvis", true, false), body)
+		body.free()
+	worn = MeshInstance3D.new()
+	worn.name = "ChampionBelt"
+	worn.set_meta("champion_belt", true)
+	worn.mesh = _belt_mesh
+	worn.material_override = CelPass.one()
+	worn.transform = _pelvis_at.affine_inverse() * _belt_at
+	pelvis.add_child(worn)
+
+
+static func _in_model(node: Node3D, root: Node) -> Transform3D:
+	var t := node.transform
+	var up := node.get_parent()
+	while up != null and up != root:
+		if up is Node3D:
+			t = (up as Node3D).transform * t
+		up = up.get_parent()
+	return t
 
 
 static var _heads := {}

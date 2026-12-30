@@ -10,6 +10,47 @@ So each area is opened ONCE: its never-built rows, its look-around fixes and its
 and reviewed once. The order is in `CHANGE_PASS_1205.md` ("THE ORDER AFTER PARKER'S CALLS"). **You are one area's thread.
 The Second Director briefed you and gets your report.**
 
+## 12-16: THE LOOK FIRST, THEN THE WIRING, THEN THE TESTS (this overrides anything below or in older briefs)
+
+Parker: "we can wait until each piece and area is looking above 8.5 before we wire it in game, as doing all at once should be much
+more efficient. We will do the tests all at once, instead of after each step. So we get the look, then do all tests".
+
+**1. The look (you, now).** No `--import`, no game frames, no batteries, no lint, no `sync_kit.py`. Write nothing to
+`stages/peak/course/` or `kit/models/`.
+- **Pieces:** makers work in Sculta (`Top Dog Kit\docs\SCULTA.md`) and land in the kit only (`land.sh`). Small edits to a piece
+  that has a script stay in that script. At most two makers at a time, 8.5 gate, six rounds; if a piece is stuck after three,
+  change the approach, not the details.
+- **The layout:** edit your `aN.py` / `aN_dress.py` and write a DRAFT (from TopYourPals):
+  `PEAK_DRAFT="../Top Dog Viewer/drafts" python tools/peak/areas/aN.py`. It prints the sweeps (ZFIGHT, FLOAT, SEAM): keep them 0.
+- **See it** (from TopYourPals; about 1 s a challenge): `python "../Top Dog Viewer/view.py" --area aN --set all --tag _r1`. One sheet
+  a challenge (close, zoom, four looks, the game's own camera sums) in `Top Dog Kit\previews\view\aN\`. `--set 4.3,4.4` for some,
+  `--stand 4.e:-293.6,264` for a camera zone with no challenge, `--at x,y --half h` by hand, `--draft stem,stem` for pieces not landed
+  yet, `--full` for the six frames at full size. It draws your draft and every neighbour's newest draft, so seams are real.
+- **What the viewer doesn't show** (never a holder; checked after the wiring): ropes, vines, water, particles, motion, `cut_*`
+  trims, the far valley and ranges behind the open-air areas (you see plain sky), and pieces the game draws in code (bounce caps
+  show as bright stand-in blocks).
+- **Bare solids (changed at 00:40):** the viewer now dresses held ledges, planks, bars, poles and small holds with the kit's fitted
+  pieces, as the game does: if they look right, they need NO skin. Walls, masses and slick pieces with no skin still show as
+  plain flat blocks: the game gives those generic panels, which don't pass, so skin those. If a neighbour's view looks broken
+  round a piece someone is re-making (an old model in a new layout), that's work in progress, not a holder.
+- **Reviews:** one fresh reviewer a round for the whole area, given the sheets and the biome's reviewer brief. **The gate is 8.5
+  for every place and every piece.** Stop there; don't chase 9. Re-review only what changed, with the same scale.
+- **Before your last review, the flicker check:** `python tools/peak/sweeps.py near aN` (15 to 60 s; it reads your draft). Fix its BLINKS
+  rows (faces under 12 mm apart: the ink blinks on them). And never butt two pieces end to end on one line with depth behind them:
+  lap one at least 5 cm in front of the other (that was note 297's flickering line).
+- **Play changes** (solids, movers, holds) are made now with their notes, checked against the reach rules by hand, and tested in
+  step 3. Say plainly in your record what must be tested.
+- **Models you want the engine to move or the stage file (`st.py`) to change:** message `main`; they have their own threads.
+
+**2. The wiring (the Director, once, when every area is there):** every layout into the game, every model synced, one `--import`.
+
+**3. The tests (the Director, once, after that):** lint, all the peak batteries, the probes, and game frames for what the viewer
+can't show. Then fixes, then the build on Parker's word.
+
+Scratch files: your own subfolder of the scratchpad (`scratchpad\aN\`), and `<stem>\` for each maker. Never a loose `go.sh` there.
+Commit your area files and records as you go, by path (`git commit -m "..." -- <paths>`), saying "not wired, not tested". New
+PARTS.md rows: `python "../Top Dog Kit/tools/parts_add.py" "<row>"`. Keep your RESUME current: a usage cap may stop you any time.
+
 ## Read first
 
 1. `CHANGE_PASS_1128_THREADS.md` (this folder), word for word. It covers the one-Godot lock (`gdl.sh` in the Director's

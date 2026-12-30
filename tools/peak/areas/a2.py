@@ -324,7 +324,7 @@ route29 = [(-349.0, 118.2), COOL[0]] + HOT[0:3] + [(-352.6, 124.6), (-359.0, 124
           [(-363.0, 130.1), (-369.0, 130.1)] + HOT[7:11] + [(-372.9, 135.4), (-377.3, 135.4), COOL[1], (-378.0, 138.0)]
 moves29 = [["reach", list(a), list(b)] for a, b in zip(route29, route29[1:])
            if not (a[1] == b[1] and abs(a[0] - b[0]) > 2)]  # the cool runs are hand over hand
-A.challenge("2.9", "TuberÃƒÆ’Ã‚Â­a", (-347.0, 118.2), 3, "B", moves=moves29)
+A.challenge("2.9", "Tubería", (-347.0, 118.2), 3, "B", moves=moves29)
 # (the pipe between the joints is the dress's lagged steam pipe, at the back)
 
 # ================================================================ LA CASCADA CHICA
@@ -443,10 +443,10 @@ A.box(SHAFT_X1 + 0.3, (160.9 + 170.0) / 2, 0.6, 170.0 - 160.9, "wet", skin="agua
 cap(-449, -440, 167.0, out=(CAP_OUT, CAP_OUT))  # the dam's crest
 A.water((-459, 163, -449, 166.2), 166.2, flow=(0.0, 0.0), look="lake")
 A.beam((-449.5, 168.6), (-449.5, 178.2), 0.35, "iron")  # the rungs out, up through the roof
-# The cage: its deck (its top at the mover's point) and its top bar, 2.2 m up, both held as
-# they are in the play space. 0.6 m a turn: about 25 turns from the apron to the crest.
+# The cage: its deck (its top at the mover's point), held. Its top bar is only drawn (note 118, Parker: "this elevator has a
+# roof collision, remove it"). 0.6 m a turn: about 25 turns from the apron to the crest.
 CAGE_X = (SHAFT_X0 + SHAFT_X1) / 2
-A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank"), (box_pts(0, 2.2, 2.0, 0.12), "iron")],
+A.winch_lift("jaula", (CAGE_X, 152.2), [(box_pts(0, -0.1, 2.0, 0.2), "plank")],
              rise=(0.0, 167.0 - 152.2), winch_at=(0.45, 1.5), r=0.35, per_turn=0.6, fall=0.3, model="aguas_winch_cage")
 A.challenge("2.11", "La Presa", (-426.3, 152.2), 3, "B")
 # THE FROGS IN THE DAM (note 176, Parker 11-28: "this area is one you can get stuck on ... If you get near one, a frog pops
@@ -566,6 +566,8 @@ for x, y in ((-258.9, WINC), (-265.3, WINC), (-269.3, WINC), (-344.45, 117.7), (
 
 # ================================================================ the dress (the modelling run's)
 a2_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (the full sweep, 12-24)
+look_walls.dress(A, "a2")
 # (note 146: the barrels' cove and Q6's old 7 m skin go with the barrels: Q6 is 13 m now, plain until re-made)
 A.decos[:] = [d for d in A.decos if d["model"] not in ("aguas_barrel_cove", "aguas_charco_landing_east")]
 # (the quality run's clean-up: the worst 30's plain beam ends, nothing needs them)
@@ -601,6 +603,14 @@ A.card([(-472, 76), (-216, 76), (-216, 194), (-472, 194)], z=-11.6, tone="back3"
 # 11-29: down to 76 and east to -200, so the works' far east wall (aguas_east_far_wall, foot 86, east end -207) stands
 # on this dark and not on the grey-tan, under its foot in 2.1's zoom and past its end in 2.3's: its review r2.)
 A.card([(-222.6, 76), (-178, 76), (-178, 194), (-222.6, 194)], z=-8.8, tone="back3", edge=False)  # (12-09, the look-around pass: east to -178, past what 2.1's and 2.4's right looks reach; at -200 the body's grey-tan stood as a strip at their right edge)
+
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+for _x, _y0, _y1, _z in ((-425.5, 83.0, 149.5, 0.96), (-392.0, 83.0, 134.5, 0.98), (-320.5, 128.0, 176.0, 0.98), (-346.0, 142.0, 176.0, 0.98), (-380.0, 83.0, 114.5, 0.97), (-380.0, 158.0, 176.0, 0.95), (-425.5, 170.0, 176.0, 1.02),):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
+for _y, _x0, _x1, _z in ((86.0, -284.0, -259.1, 0.97), (116.9, -319.5, -314.0, 0.98), (115.6, -226.0, -223.0, 0.94), (137.7, -380.8, -378.0, 0.99), (92.6, -257.2, -255.1, 0.99),):
+    A.card([(_x0, _y - 0.04), (_x1, _y - 0.04), (_x1, _y + 0.04), (_x0, _y + 0.04)], z=_z, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()

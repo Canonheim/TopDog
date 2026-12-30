@@ -26,7 +26,7 @@ func draw(dt: float) -> void:
  _shifted.clear()
  for i in actor.limbs.size():
   var l: Dictionary=actor.limbs[i]
-  var other: Object=l.grab_other
+  var other: Object=l.grab_other if is_instance_valid(l.grab_other) else null  # (12-17: a freed thing here stopped the whole draw with an error)
   var end_offset: Vector3=l.end_offset
   var contact_offset: Vector3=l.contact_offset
   if actor.state==Climber.State.PUPPET and actor.visual_grips.has(i):

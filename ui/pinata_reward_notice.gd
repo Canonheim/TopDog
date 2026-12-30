@@ -39,8 +39,8 @@ func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	_xp_font=load(LuchaKit.TITLE_FONT) if ResourceLoader.exists(LuchaKit.TITLE_FONT) else ThemeDB.fallback_font
 
-func enqueue(reward_name: String, rarity: int, player_name := "") -> void:
-	_push({"name":reward_name,"rarity":clampi(rarity,1,4),"player":player_name,"kind":"loot","age":0.0,"left":LIFE})
+func enqueue(reward_name: String, rarity: int, player_name := "", heading := "UNLOCKED") -> void:
+	_push({"name":reward_name,"rarity":clampi(rarity,1,4),"player":player_name,"kind":"loot","heading":heading,"age":0.0,"left":LIFE})
 
 var _pending_first: Array[Dictionary] = []
 
@@ -153,6 +153,8 @@ func _make_xp_card(entry: Dictionary) -> Control:
 	return panel
 
 func _process(dt: float) -> void:
+	if active.is_empty() and outgoing.is_empty() and _pending_first.is_empty():
+		return  # (the code review, 12-17: nothing showing and nothing waiting; this ran its whole pass every frame of the session)
 	for entry in _pending_first.duplicate():
 		entry.delay-=dt / maxf(Engine.time_scale,0.001)
 		if entry.delay<=0.0:
@@ -378,7 +380,7 @@ func _make_card_3d(entry: Dictionary) -> Node3D:
 			gem.set_instance_shader_parameter(&"swatch_uv", Vector2(-1, -1))
 
 		var who: String = str(entry.player)
-		var head := LuchaKit.text3d((who.to_upper() + ": UNLOCKED") if who != "" else "UNLOCKED", .12, LuchaKit.CREAM)
+		var head := LuchaKit.text3d((who.to_upper() + ": UNLOCKED") if who != "" else str(entry.get("heading", "UNLOCKED")), .12, LuchaKit.CREAM)
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		head.position = Vector3(-.44, .165, .066)
 		_fit(head, .12, 1.6)

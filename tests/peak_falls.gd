@@ -5,6 +5,9 @@ extends Node
 ## reported as a POCKET if it comes to rest on slick (a softlock) or LOST if it leaves the
 ## world. Writes docs/peak/FALLS.md (the designed cost beside what happened).
 ##   Godot_console.exe --headless --path . res://tests/peak_falls.tscn
+## --everywhere (12-16): a ball on EVERY slick top on the mountain instead (a column each 1.5 m, every layer of it that has
+##   room for a body over it), in batches; only the pockets are printed, nothing is written. --dir=C:/a/course/ runs another
+##   course (a copy of stages/peak/course), so the pockets a change made can be told from the ones that were there.
 const R := 0.4
 const MAX_S := 150.0
 
@@ -17,11 +20,18 @@ func _ready() -> void:
 	add_child(world)
 	pk = Peak.new()
 	world.add_child(pk)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--dir="):
+			pk.course_dir = a.trim_prefix("--dir=")
 	pk.setup(null)
 	pk.begin()
 	pk.dev_warp = true
 	for i in 3:
 		await get_tree().physics_frame  # (the world's bodies must be in the space before it is asked)
+	if "--everywhere" in OS.get_cmdline_user_args():
+		await _everywhere()
+		get_tree().quit()
+		return
 	for c in pk.challenges:
 		var a := Peak.v2(c.anchor)
 		for off in [Vector2(-2.5, 3.0), Vector2(2.5, 3.0), Vector2(0.0, 4.5)]:
@@ -177,3 +187,54 @@ func _report() -> void:
 	for b in balls:
 		if str(b.end) in ["POCKET", "LOST"]:
 			print("RAIN %s from %s at %s" % [b.end, b.from, b.at])
+
+
+## A ball on every slick top: a ray goes down each column through the whole mountain, layer by layer.
+func _everywhere() -> void:
+	var starts: Array = []
+	var space := pk.get_world_3d().direct_space_state
+	var x := -488.0
+	while x < 38.0:
+		var y := 1085.0
+		while y > -68.0:
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x, y, 0) + pk.global_position, Vector3(x, -70.0, 0) + pk.global_position, Climber.LAYER_WORLD)
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				break
+			var hy: float = (hit.position as Vector3).y - pk.global_position.y
+			var at := Vector2(x, hy + R + 0.12)
+			if (hit.collider as Node).has_meta("no_weld") and not _in_rock(at):
+				starts.append(at)
+			y = hy - 0.3
+			while y > -68.0 and _in_rock(Vector2(x, y)):  # (down through the rock to the next open space)
+				y -= 0.5
+		x += 1.5
+	print("RAIN everywhere: %d slick tops" % starts.size())
+	var hz := Engine.physics_ticks_per_second
+	var pockets: Array = []
+	var ends := {}
+	for i in range(0, starts.size(), 600):
+		for b in balls:
+			(b.rb as Node).queue_free()
+		balls = []
+		for at in starts.slice(i, i + 600):
+			_drop({"id": "top", "miss": ""}, at)
+		var t := 0.0
+		var live := 1
+		while t < 60.0 and live > 0:
+			pk.tick(1.0 / hz)
+			await get_tree().physics_frame
+			t += 1.0 / hz
+			live = 0
+			for b in balls:
+				if str(b.end) == "":
+					live += 1
+					_step(b, t, 1.0 / hz)
+		for b in balls:
+			var how := str(b.end) if str(b.end) != "" else "moving"
+			ends[how] = int(ends.get(how, 0)) + 1
+			if how in ["POCKET", "LOST"]:
+				pockets.append([how, b.at, b.start])
+	print("RAIN everywhere ends ", ends)
+	for p in pockets:
+		print("RAIN %s (%.1f, %.1f) from (%.1f, %.1f)" % [p[0], p[1].x, p[1].y, p[2].x, p[2].y])

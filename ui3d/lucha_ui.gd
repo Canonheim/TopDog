@@ -69,7 +69,9 @@ var _info_round_n := -1
 var _info_round := ""  # "ROUND n", made only when the round changes
 ## THE OCCLUSION CACHE: each HUD group with its meshes, rebuilt only when a node enters or
 ## leaves the tree under hud_bottom (it searched every group's meshes every frame).
-var _occ_groups: Array = []  # [group: Node3D, meshes: Array]
+var _occ_groups: Array = []  # [group: Node3D, meshes: Array, their boxes on the screen: Array of Rect2, boxes due: bool]
+var _occ_n := 0  # frames, for the boxes' turns
+const OCC_BOX_EVERY := 4  # each group's boxes are worked out again every so many frames
 var _occ_dirty := true
 var _occ_hooked := false
 var _occ_any_faded := false  # some HUD mesh is not at transparency 0
@@ -77,7 +79,6 @@ var _occ_f32 := PackedFloat32Array([0.0])  # rounds a fade the way transparency 
 var _local_start := -1
 var _banner: Node3D
 var _banner_t := 0.0
-var _clock_up := 0.0  # how far the clock and bell are lifted out of the frame
 var _clock_drop_t := 0.0
 const CLOCK_AT := Vector3(0, 2.25, 0)
 const COUNTDOWN_FROM := 10  # the clock pulses and ticks from here down (Parker 11-09)
@@ -187,6 +188,9 @@ func _wait_title_press() -> void:
 
 # ================================================================ the sky and the plaza
 
+const CLOUD_FAR := 9.0
+
+
 ## 2D swirl clouds, far back, drifting. Flat cards facing the camera.
 func _build_sky() -> void:
 	var sky := Node3D.new()
@@ -195,10 +199,12 @@ func _build_sky() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	for i in 9:
-		var w := rng.randf_range(9.0, 18.0)
+		# Nine times as far as they used to be, and as big: the same sky from the ring, but they no longer hang in front
+		# of the land once a tower is high (12-17).
+		var w := rng.randf_range(9.0, 18.0) * CLOUD_FAR
 		var c := LuchaKit.swirl_cloud(w, i)
-		c.position = Vector3(rng.randf_range(-70.0, 70.0), rng.randf_range(9.0, 26.0), rng.randf_range(-95.0, -70.0))
-		c.set_meta("speed", rng.randf_range(0.4, 1.0))
+		c.position = Vector3(rng.randf_range(-70.0, 70.0) * CLOUD_FAR, 2.0 + maxf(rng.randf_range(7.0, 24.0), 10.5) * CLOUD_FAR, rng.randf_range(-95.0, -86.0) * CLOUD_FAR)
+		c.set_meta("speed", rng.randf_range(0.4, 1.0) * CLOUD_FAR)
 		c.set_meta("half_w", w * 0.5)
 		sky.add_child(c)
 		_clouds.append(c)
@@ -357,6 +363,10 @@ func mountains_down(on: bool, delta: float) -> void:
 		if is_instance_valid(n):
 			n.position.y = float(m[1]) - e * float(m[2])
 			n.visible = t < 1.0
+	# The plaza's clouds go too (12-17): low and near, they hung in front of Del Mar's land from high up; it has its own.
+	for c in _clouds:
+		if is_instance_valid(c):
+			(c as Node3D).visible = t < 1.0
 
 
 ## A flat ground piece on an (x, z) outline at height y.
@@ -1713,7 +1723,7 @@ func _refresh_cards() -> void:
 		var s := Players.slots.size()
 		var empty := LuchaKit.card_frame(Color(0.9, 0.86, 0.78), LuchaKit.INK)
 		empty.position = _card_at(s)
-		var join := LuchaKit.poster_text("PRESS A\nOR SPACE", 0.12, LuchaKit.RED, LuchaKit.CREAM, 0.02)
+		var join := LuchaKit.poster_text("PRESS A\nOR SPACE", 0.17, LuchaKit.RED, LuchaKit.CREAM, 0.02)
 		join.position = Vector3(0, 0.05, 0.05)
 		empty.add_child(join)
 		empty.set_meta("pulse", true)
@@ -1874,6 +1884,7 @@ func _on_versus(round_n: int, left: Array, right: Array) -> void:
 			var r: Dictionary = g.roster_entry(int(f.pid))
 			out.append({"name": str(f.name), "steam": LuchaHudBottom.steam_name(int(r.get("peer", 0)))})
 		sides.append(out)
+	hud_bottom.name_fight(left + right)
 	_vs.play(round_n, sides[0], sides[1], virtual_half_w, virtual_half_h)
 
 
@@ -2087,6 +2098,28 @@ func _peak_card_up() -> bool:
 	return hud != null and is_instance_valid(hud) and (hud as Node3D).visible and bool(hud.get("area_up"))
 
 
+## The words on a banner's face: one row, or two where that lets them be bigger (12-24: "MOIST ADAM THE HORSE DELIVERY
+## BOY LOCKED IN AT 1.81 M!" was a thin thread along a wide board).
+static func _banner_words(t: String, w: float, h: float, ink: Color) -> Node3D:
+	var root := Node3D.new()
+	var rows: Array = [t]
+	var one := minf(h * 0.8, w / maxf(LuchaHudBottom._text_width(t, 1.0), 0.001))
+	var size := one
+	var parts := t.split(" ", false)
+	for i in range(1, parts.size()):
+		var a := " ".join(parts.slice(0, i))
+		var b := " ".join(parts.slice(i))
+		var two := minf(h * 0.46, w / maxf(LuchaHudBottom._text_width(a, 1.0), LuchaHudBottom._text_width(b, 1.0)))
+		if two > maxf(size, one * 1.15):
+			size = two
+			rows = [a, b]
+	for i in rows.size():
+		var row := LuchaKit.poster_text(rows[i], size, ink, LuchaKit.INK, 0.02)
+		row.position.y = 0.0 if rows.size() == 1 else (0.5 - i) * minf(size * 1.0, h * 0.44)
+		root.add_child(row)
+	return root
+
+
 func _on_announce(text: String, big: bool) -> void:
 	if _banner == null:
 		return
@@ -2121,7 +2154,7 @@ func _on_announce(text: String, big: bool) -> void:
 			fc = fb.get_center() + Vector3(0, 0, fb.size.z * 0.5 + 0.006)
 			fw = fb.size.x * 0.94
 			fh = fb.size.y
-		var words := LuchaKit.fit_text(t, fw * 1.1, fh * 0.8, LuchaKit.RED if big else Color("#1E2C5C"), LuchaKit.INK)
+		var words := _banner_words(t, fw, fh, LuchaKit.RED if big else Color("#1E2C5C"))
 		words.position = fc
 		kit.add_child(words)
 	else:
@@ -2183,12 +2216,16 @@ func _process(delta: float) -> void:
 	_festive_tick(delta, t)
 	for c in _clouds:
 		var n: Node3D = c
+		if not n.is_visible_in_tree():
+			continue  # (the code review, 12-17: the plaza's clouds and flags were moved every frame on the Peak, where they are hidden)
 		# (It jumped from x 80 to -80 in plain view: it wraps only off screen now.)
-		LuchaKit.drift_cloud(n, float(n.get_meta("speed")) * delta, float(n.get_meta("half_w")), -80.0, 80.0)
+		LuchaKit.drift_cloud(n, float(n.get_meta("speed")) * delta, float(n.get_meta("half_w")), -80.0 * CLOUD_FAR, 80.0 * CLOUD_FAR)
 	_tick_hud_occlusion(delta)
 	_tick_line_poles()
 	for f in _flags:
 		var n: Node3D = f
+		if not n.is_visible_in_tree():
+			continue
 		# Swing about the string only (the hanger's local x): no sideways rock.
 		n.rotation.x = sin(t * 1.7 + float(n.get_meta("sway")) * 1.3) * 0.25
 	# The join card pulses.
@@ -2448,10 +2485,12 @@ func _tick_hud_occlusion(delta: float) -> void:
 			var meshes: Array = group.find_children("*", "GeometryInstance3D", true, false)
 			if group is GeometryInstance3D:
 				meshes.append(group)
-			_occ_groups.append([group, meshes])
+			_occ_groups.append([group, meshes, [], true])
 	var any_faded := false
 	var fade_weight := 1.0 - exp(-delta * 18.0)
-	for entry: Array in _occ_groups:
+	_occ_n += 1
+	for gi in _occ_groups.size():
+		var entry: Array = _occ_groups[gi]
 		var group: Node3D = entry[0]
 		var meshes: Array = entry[1]
 		if not group.is_visible_in_tree():
@@ -2463,15 +2502,12 @@ func _tick_hud_occlusion(delta: float) -> void:
 			continue
 		var covered := false
 		if not actors.is_empty():
-			for mesh: GeometryInstance3D in meshes:
-				if not mesh.is_visible_in_tree():
-					continue
-				var box := mesh.get_aabb()
-				var xf := mesh.global_transform
-				var rect := Rect2()
-				for i in 8:
-					var pixel := cam.unproject_position(xf * box.get_endpoint(i))
-					rect = Rect2(pixel, Vector2.ZERO) if i == 0 else rect.expand(pixel)
+			# The HUD rides the camera, so its boxes hardly move on the screen: each group's are worked out every fourth
+			# frame, in turn (12-17: every mesh's eight corners, every frame).
+			if entry[3] or (_occ_n + gi) % OCC_BOX_EVERY == 0:
+				entry[3] = false
+				entry[2] = _screen_boxes(meshes)
+			for rect: Rect2 in entry[2]:
 				for actor in actors:
 					if rect.intersects(actor):
 						covered = true
@@ -2495,6 +2531,21 @@ func _tick_hud_occlusion(delta: float) -> void:
 			if _occ_f32[0] != 0.0:
 				any_faded = true
 	_occ_any_faded = any_faded
+
+
+## The boxes on the screen (px) of those of `meshes` that show.
+func _screen_boxes(meshes: Array) -> Array:
+	var out: Array = []
+	for mesh: GeometryInstance3D in meshes:
+		if not mesh.is_visible_in_tree():
+			continue
+		var box := mesh.get_aabb()
+		var xf := mesh.global_transform
+		var rect := Rect2(cam.unproject_position(xf * box.get_endpoint(0)), Vector2.ZERO)
+		for i in range(1, 8):
+			rect = rect.expand(cam.unproject_position(xf * box.get_endpoint(i)))
+		out.append(rect)
+	return out
 
 
 ## A node entered or left the tree: if it's under the HUD's bottom, its mesh lists are stale.

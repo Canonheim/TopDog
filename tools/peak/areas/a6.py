@@ -296,9 +296,15 @@ A.wind((-241.5, 542.9, -236.0, 546.1), (-6.0, 0.0), gust=dict(GUST67))
 # 0.82, its drawn 2.44 m plate), not the window's whole height: shut, its foot stands 0.7 m over the sill's east corner
 # (543.4) and 1.2 m over its west one, so whatever the closing plate sweeps east goes on through the window into the
 # open shaft; a 3 m plate would have closed on the sill and the hood's top under it, the crush rule's two sides.
-FLAP_PIN, FLAP_S = (-241.25, 546.1), 0.82
-A.mover("flap67", FLAP_PIN, [(box_pts(-0.016 * FLAP_S, -1.19 * FLAP_S, 0.232 * FLAP_S, 2.5 * FLAP_S), "wet")],
-        {"type": "flap", "gust": dict(GUST67), "open": -75.0}, model="forja_flap", model_scale=FLAP_S)  # (open < 0: its foot swings west)
+# (NOTE 300, Parker 12-11: "make this thing bigger to cover the hole, and make the hinge in the right spot". The plate is
+# the whole window now: its pin hangs in two lugs bolted under the lintel (forja_baffle draws them; the old pin was 0.1 m
+# up inside it), 2.8 m down to 3 cm over the sill, its foot cut on the sill's own 45 degrees, at its true size. The crush
+# rule, kept another way: it never passes shut (it meets a stop on the frame), the hood and the sill fall away west faster
+# than its foot comes down, and the engine closes the last 15 degrees slowly, so what it meets on the sill is pushed out
+# east over the crest into the shaft.)
+FLAP_PIN = (-241.25, 545.92)
+A.mover("flap67", FLAP_PIN, [([(-0.08, -2.82), (0.08, -2.66), (0.08, -0.06), (-0.08, -0.06)], "wet")],
+        {"type": "flap", "gust": dict(GUST67), "open": -75.0}, model="forja_flap")  # (open < 0: its foot swings west)
 # (Note 61, Parker 11-13: "this place needs less rings. 50%". Seven become four: on the wall the
 # ring under the band and the ring over it; across the head the first and the last. With the
 # ring in the band gone, the drift from 541.6 through the band (542.9 .. 546.1) takes 1.8 to
@@ -348,19 +354,26 @@ A.cam((-252, 547, -241.6, 575), half_h=12.0, bias=(0.0, -4.0))
 # The chockstone is rotten: 1.2 s and it goes (back in 8 s). Three nubs over the pipe are
 # the way when it is gone. The pipe drops into the top of the updraft shaft: the draught
 # sets you down on L6, two challenges back.
-A.solid([(-243.4, 554.0), (-240.0, 554.0), (-240.0, 575.0), (-241.7, 575.0), (-241.7, 573.5), (-243.4, 573.5)], "wet", skin="forja_pillar")
+# (Note 301, Parker 12-11: "get rid of this step and make the breakable steps have a slopped rock under them, instead of a
+# slippery staircase you can get soft locked on": the pillar's two flat slick treads under steps 1 and 2 are one slick slope
+# now, 49 degrees, from L8's east edge down east into the crack. Nobody can be left standing on it. The steps hang where
+# they were, each on a corbel of the crack's wall behind the play space, forja_pillar's.)
+# (The solid follows the drawn rock: its foot to 553.3 and its sides out 0.15 and 0.2 m, so nobody is hidden behind a drawn edge: cover_check.)
+A.solid([(-243.55, 553.3), (-239.8, 553.3), (-239.8, 568.37), (-243.4, 572.5), (-243.55, 571.9)], "wet", skin="forja_pillar")
 # (12-02 solo test, Parker: "replace the safe steps here with all broken steps": both steps are rotten now, as the
 # chockstone is: 1.2 s and they go, back in 8 s)
 A.ledge(-243.4, -241.7, 574.0, "rotten", t=0.5, skin="forja_crack_steps")  # step 1
 A.ledge(-241.7, -240.0, 575.5, "rotten", t=0.5, skin="forja_crack_steps")  # step 2
-A.ledge(-238.8, -237.2, 578.4, "rotten", t=0.5, skin="forja_crack_steps")  # step 3, out of the east wall over the chockstone (12-02: the knobs' way gone)
+# (Note 301: step 3, out of the east wall at 578.4, is gone. The way up is the chockstone's top to the sill.)
 A.solid([(-237.2, 571.0), (-236.0, 566.0), (-234.0, 574.0), (-234.0, 579.4), (-237.2, 579.4)], "wet", skin="forja_crack_east")  # under the sill
 A.solid([(-237.2, 579.4), (-231.0, 579.4), (-231.0, 580.0), (-237.2, 580.0)], "rock", skin="forja_chalk_sill")  # the sill, out through the door
 # THE CHOCKSTONE IS A CRACKED BLOCK OF CHALK (note 64, page 6.9): the same size and wedge, the same
 # 1.2 s and 8 s; it wears forja_chockstone (worn as its own piece: it breaks with it), and comes back
 # out of the roof's split (the dress places the split over it).
-A.solid([(-240.05, 575.5), (-237.15, 576.2), (-237.15, 577.0), (-240.05, 577.0)], "rotten", skin="forja_chockstone")
-A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 1.5, 2.4), tone="bone", skin=True)
+# (Note 301: with step 3 gone its top climbs east, 577.1 to 577.9: from its high end a hand is 1.7 m under the sill's end,
+# where the old flat top at 577.0 was 2.45 m under it. Still one 1.2 s hold: that is the challenge.)
+A.solid([(-240.05, 575.5), (-237.15, 576.2), (-237.15, 577.9), (-240.05, 577.1)], "rotten", skin="forja_chockstone")
+A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 2.4, 2.4), tone="bone", skin=True)
 # (12-02, Parker: "Root them and break the line": each knob on its own boss of the crack wall's chalk, turned its
 # own way, the grab where it was. forja_flint_knob_held's origin is the knob's middle.)
 # (12-02 solo test, Parker: "remove the little rocks": the three knobs over the pipe are gone; the way up is the
@@ -370,8 +383,8 @@ A.deco("forja_chockstone", -238.6, 576.25, z=0.0, size=(2.9, 1.5, 2.4), tone="bo
 #     A.deco("forja_flint_knob_held", x, y, z=0.0, rot=rot, flip=flip, scale=sc, tone="bone", skin=True)
 A.challenge("6.9", "La Luz", (-245.2, 572.5), 2, "B",
             moves=[["reach", [-243.4, 572.5], [-243.4, 574.0]], ["reach", [-241.7, 574.0], [-241.7, 575.5]],
-                   ["reach", [-240.0, 575.5], [-240.0, 577.0]], ["reach", [-239.0, 577.0], [-238.8, 578.4]],
-                   ["reach", [-237.3, 578.4], [-237.2, 580.0]]])
+                   ["reach", [-240.0, 575.5], [-240.0, 577.1]], ["reach", [-239.9, 577.14], [-238.2, 577.6]],
+                   ["reach", [-237.6, 577.78], [-237.2, 579.45]]])
 A.cam((-249, 571, -230, 588), half_h=6.5, bias=(2.0, 1.0))
 A.cam((-296, 476, -236, 484), half_h=6.0, bias=(0.0, 2.0))
 
@@ -381,8 +394,8 @@ A.cam((-296, 476, -236, 484), half_h=6.0, bias=(0.0, 2.0))
 # (a6_dress item 4: the dark behind everything stops round the door, so the real valley, the
 # Peak's far layers, shows through it; the far walls, the furnace face, the slag's glow and drip,
 # the hammer guides, the light shaft, the soot and the floor's lip are the dress's now.)
-A.card([(-297, 470), (-230, 470), (-230, 578.0), (-236, 578.0), (-236, 592), (-297, 592)],
-       z=-6.0, tone="back2", edge=False)  # (to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c. 12-03, a7 art pass: above El Balcon (578) it stops 2 m inside the door's line, x -236: 6 m back, its edge at -234 still showed past the door's jamb in perspective at 7.1, w3)
+A.card([(-295.8, 470), (-230, 470), (-230, 578.0), (-236, 578.0), (-236, 592), (-295.8, 592)],
+       z=-6.0, tone="back2", edge=False)  # (12-16, a5's ask: its west edge from -297 to -295.8; it poked through templo_well_back as a dark red strip at 5.11. to the face's line, x -230: past it, it stood in front of the shoulder seen from El Balcon. a7_dress 7c. 12-03, a7 art pass: above El Balcon (578) it stops 2 m inside the door's line, x -236: 6 m back, its edge at -234 still showed past the door's jamb in perspective at 7.1, w3)
 # La Luz: a slit of sky that widens up the last 20 m, and the light it throws down the flue.
 A.card([(-246.6, 566.0), (-246.3, 566.0), (-242.6, 573.0), (-243.6, 573.0)], z=-5.0, tone=SKY, edge=False)
 # (The slit's two upper cards, 573 .. 586, are gone, 11-30: forja_crack_back_wall, remade, stands in front of the whole of
@@ -409,9 +422,10 @@ for x, y, col, e, r in ((-289.0, 484.0, "#FFB060", 1.6, 10.0), (-281.5, 489.0, "
                         (-277.0, 520.5, "#FFB060", 1.4, 10.0), (-272.0, 527.5, "#FF5A1C", 2.2, 13.0), (-257.6, 526.5, "#FFB060", 1.5, 9.0),
                         (-249.3, 533.0, "#FF8A40", 1.6, 11.0), (-239.0, 539.0, "#FFA050", 1.5, 9.0), (-238.5, 546.0, "#FFA050", 1.3, 8.0),
                         (-244.0, 552.5, "#FFC080", 1.4, 9.0), (-247.0, 561.0, "#FFD8A8", 1.4, 9.0), (-248.5, 569.0, "#F4E6D0", 1.6, 10.0),
-                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-235.0, 583.0, "#FFFFFF", 2.2, 12.0), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
+                        (-241.0, 579.0, "#DCEBFF", 1.9, 12.0), (-237.0, 582.6, "#FFFFFF", 1.9, 4.6), (-262.0, 480.5, "#FF7A30", 1.3, 12.0),
                         ):
     A.light(x, y, color=col, rng=r, energy=e, flicker=y < 560)
+# (12-16: the door's light stops at the door, range 12 -> 4.6 and 2 m west: it threw a hard round pool onto El Balcon's wall at 7.1)
 # (12-01, w5: the crack's two daylights down 15%, 2.2 -> 1.9 and 2.6 -> 2.2: the re-toned chalk sill and chockstone still clipped
 # white at zone 8 and the way out under them; the opening stays the brightest thing. The great furnace's mouth light 1.3 -> 2.6:
 # its tilted coal tops still read a sixth of the banked mouths' 82.)
@@ -431,6 +445,8 @@ A.effect("dust", (-252, 560, -234, 587), tone="#FFF2D0")  # motes in the shaft o
 
 # ================================================================ the dress (the modelling run's)
 a6_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (the full sweep, 12-24)
+look_walls.dress(A, "a6")
 A.light(a6_dress.HUT_LAMP[0], a6_dress.HUT_LAMP[1], color="#FFC27A", rng=4.0, energy=0.9, flicker=True)  # the hut's lamp: the last torch on the climb
 A.light(a6_dress.HEARTH[0], a6_dress.HEARTH[1], color="#FF9A40", rng=3.0, energy=0.7, z=-1.2, flicker=True)  # the hut's coals (z -1.2 over the coal, 12-01: at 1.6 it was 3.45 m off the remade hearth's coal, e6085a38)
 for k, (x, y) in enumerate(a6_dress.MOUTHS):  # the two banked furnace mouths and the great furnace's mouth, red from below

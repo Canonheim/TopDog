@@ -248,17 +248,25 @@ func _redraw_status() -> void:
 		sign.add_child(rb)
 		var t := LuchaKit.fit_text(lines[0], 2.5 * RIBBON_SCALE, 0.2, LuchaKit.RED, LuchaKit.INK)
 		t.position = Vector3(SIGN_W * 0.5, -0.32, 0.04 * RIBBON_SCALE + 0.03)
+		LuchaKit.center_digits(t)
 		sign.add_child(t)
 	else:
+		# Lines of even length (12-30: a full first line left one word alone on the last).
+		for w in range(29, 13, -1):
+			var even := wrap_words(status_text, w, 3)
+			if even.size() > lines.size() or even[even.size() - 1].ends_with("..."):
+				break
+			lines = even
 		var sb := LuchaKit.sign_board()
 		sb.scale = Vector3.ONE * SIGN_SCALE
 		sb.position = Vector3(SIGN_W * 0.5, -0.3 * SIGN_SCALE, 0)
 		sign.add_child(sb)
-		var step := 0.27
+		var step := 0.25
 		var top := -0.3 * SIGN_SCALE + (lines.size() - 1) * step * 0.5
 		for i in lines.size():
 			var t := LuchaKit.fit_text(lines[i], 1.9 * SIGN_SCALE, 0.19, LuchaKit.RED, LuchaKit.INK)
 			t.position = Vector3(SIGN_W * 0.5, top - i * step, 0.05 * SIGN_SCALE + 0.03)
+			LuchaKit.center_digits(t)  # (the letters' own middle on the line: they rode up into the sign's edge)
 			sign.add_child(t)
 	_status_node.add_child(sign)
 	LuchaUI.no_shadows(sign)

@@ -31,7 +31,7 @@ func build_display() -> void:
 	meter_width = 3.16  # xp_fill: 1 long, origin at its left end on the track's start
 	level_text = label("1", level_cap, LuchaKit.CREAM, Vector3(0, 1.00, .12))
 	amount_text = label("", .16, LuchaKit.INK, Vector3(0, -.38, .089))
-	next_text = label("", .12, LuchaKit.INK, Vector3(0, -.95, -.002))
+	next_text = label("", .185, LuchaKit.INK, Vector3(0, -.97, -.002))
 	refresh()
 	LuchaUI.no_shadows(self)
 
@@ -62,7 +62,6 @@ func set_progress(state: Dictionary) -> void:
 		center_visible_text(level_text)
 	amount_text.text = "MAX LEVEL" if state.level >= Progression.MAX_LEVEL else "%s / %s" % [Progression.number(int(state.xp)), Progression.number(int(state.needed))]
 	center_visible_text(amount_text)
-	next_text.text = "ALL LEVELS COMPLETE" if state.level >= Progression.MAX_LEVEL else "Next Level Up Reward:\nComing soon."
 
 func _split_meter(state: Dictionary, ratio: float) -> void:
 	if not is_instance_valid(fill): return
@@ -94,7 +93,20 @@ func total_for(state: Dictionary) -> int:
 		total += Progression.required_xp(level)
 	return total
 
+## What is won next and how (the levels give nothing yet: every reward there is comes from the solo climb).
+func show_next_reward() -> void:
+	if kit == null:
+		return
+	var next: Array = Wardrobe.unlocks.next_reward()
+	if next.is_empty():
+		next_text.text = "ALL REWARDS WON"
+		return
+	var reward := "TOP DOG BELT" if str(next[0]) == "" else str(Wardrobe.EFFECT_NAMES[Wardrobe.EFFECTS.find(str(next[0]))]).to_upper()
+	next_text.text = "NEXT REWARD: %s\n%s" % [reward, next[1]]
+
+
 func refresh() -> void:
+	show_next_reward()
 	if dev_xp_enabled:
 		return
 	var store=Progression.Vault.instance()

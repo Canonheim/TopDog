@@ -103,7 +103,7 @@ def gondola(mid, pts, speed, mode, wr=1.6, eb=2.4, wait=0.0):
 # within 11 m of it but the two stations: what falls from above keeps falling.
 FACE = [(-251.0, 684.0), (-256.6, 704.0), (-263.6, 727.0), (-270.8, 752.0), (-281.0, 784.0)]
 A.wall(FACE, default="scree", thick=8.0, rock_on="left",
-       skins={0: "tele_face_a", 1: "tele_face_b", 2: "tele_face_c", 3: "tele_face_d"})
+       skins={0: "tele_face", 1: "tele_face", 2: "tele_face", 3: "tele_face"})  # (12-16, the ST thread: one piece for the four, and the two bodies behind)
 
 # ---------------------------------------------------------------- the dock (a7 built the deck, top 688, x -250..-236)
 A.ledge(-240.0, -236.7, 688.7, "plank", t=0.7, skin="tele_gangway")  # the boarding gangway, on the deck's east end
@@ -263,6 +263,9 @@ A.box(-164.25, 726.75, 0.2, 2.7, "iron", skin="tele_fang_anchor", ghost=True)  #
 # Its floor carries the plate's height east over the void, on braces bolted to the fang's east face; the railing stands
 # behind the play space, so the long fall east (all the way down the front of the mountain) stays open.
 A.ledge(-164.0, -155.0, 725.4, "plank", t=0.3, skin="tele_fang_house")
+# (12-18, Parker drew a rail across the balcony's far end: it crosses the play space, so it is solid and held. The long fall
+# is over it now.)
+A.box(-155.1, 725.905, 0.13, 1.01, "plank", skin="tele_fang_house")
 _route = [list(on_face(706.6))] + [list(p) for p in FANG_HOLDS] + [[-166.6, 725.2]]
 A.challenge("8.6", "El Colmillo", (-174.3, 702.9), 4, "X",
             moves=[["reach", _route[i], _route[i + 1]] for i in range(len(_route) - 1)])
@@ -394,16 +397,20 @@ A.challenge("8.10", "Vía Rápida", (-220.2, 746.5), 5, "X",
 # takes you again 0.6 s later) with three dry patches. Line 4's car stops for 1.5 s with its
 # west rail tip (-267.9, 786.2) on the deck's east edge and 0.15 m above it.
 # (page 8.11: "all three [dry patches] are plank": two had the rock's colour)
-for x0, x1, kind in ((-271.0, -268.0, "ice"), (-272.6, -271.0, "plank"), (-276.4, -272.6, "ice"), (-277.6, -276.4, "plank"),
-                     (-280.6, -277.6, "ice"), (-282.0, -280.6, "plank")):
-    A.ledge(x0, x1, 786.0, kind, t=0.6)
+# (12-16: each wears its own skin, the kit's `tele_deck_*`: no game-drawn cyan ice or honey planks)
+for x0, x1, kind, sk, fl in ((-271.0, -268.0, "ice", "tele_deck_ice_3", False), (-272.6, -271.0, "plank", "tele_deck_plank_16", False),
+                             (-276.4, -272.6, "ice", "tele_deck_ice_38", False), (-277.6, -276.4, "plank", "tele_deck_plank_12", False),
+                             (-280.6, -277.6, "ice", "tele_deck_ice_3", True), (-282.0, -280.6, "plank", "tele_deck_plank_14", False)):
+    A.ledge(x0, x1, 786.0, kind, t=0.6, skin=sk)
+    A.deco(sk, round((x0 + x1) / 2, 3), 785.4, z=0.0, size=(round(x1 - x0, 2), 0.6, 2.4), tone="ice" if kind == "ice" else "wood", skin=True, flip=fl)
 # Black ice under its east end: the deck can only be taken from above, off line 4.
 # The face behind the deck's west end, where our wall's top meets a9's first slab: one plug of
 # scree on the face's own line, so no crack is left under the boards.
-A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face_d")
-A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice")  # (its top the deck's underside, 785.4: at 785.42 it
+A.solid([(-289.0, 782.0), (-280.4, 782.0), (-281.0, 784.0), (-281.4, 785.4), (-289.0, 785.4)], "scree", skin="tele_face")
+A.solid([(-268.0, 785.4), (-268.0, 782.9), (-269.9, 785.4)], "blackice", skin="tele_deck_blackice")  # (its top the deck's underside, 785.4: at 785.42 it
 # overlapped the board 2 cm and their east ends flickered in one plane, ZFIGHT, 11-29)
-A.box(-267.93, 784.44, 0.14, 3.08, "blackice")  # and up its east edge, to 2 cm under the top
+A.box(-267.93, 784.44, 0.14, 3.08, "blackice", skin="tele_deck_blackice")  # and up its east edge, to 2 cm under the top
+A.deco("tele_deck_blackice", -268.88, 782.9, z=0.0, size=(2.04, 3.08, 2.4), tone="#3A4A62", skin=True)
 wire((-270.4, 785.3), (-279.4, 777.8), z=-0.7, t=0.3, tone=STEEL)  # its strut to the face: a card (a solid one would make a slick pocket against the face)
 # THE HIGH STATION'S ROOF IS REAL (note 77; page 8.11): tin on timber, 0.3 m thick, x -281.4
 # .. -268.0, its top 790.8, 4.8 m over the deck. West of x -271.5 the glacier's lip lies on it,
@@ -480,7 +487,7 @@ for _k in range(4):
     A.follow("tele_guide_wheel", a8_dress.SADDLES[_k], "ex%d" % (_k + 1), "roll", r=0.4)
 A.follow("tele_winding_drum", (-220.2, 755.2), "ex1", "roll", r=0.9)
 A.follow("tele_bull_wheel_frosted", (-269.0, 788.2), "ex4", "roll", r=2.2)
-A.follow("tele_top_wheel", (-198.7, 757.4), "cw_a1", "roll", r=1.6)
+A.follow("tele_top_wheel", (-198.7, 757.4), "cw_a1", "roll", r=1.6, node="tele_top_wheel")  # (12-16: the wheel alone; the cable over it is its own object and stays)
 A.follow("tele_wind_engine", (-234.4, 706.2), "g1a", "roll", r=2.5)
 A.follow("tele_wind_engine", (-192.5, 730.0), "sheave1", "spin")
 A.follow("tele_wind_engine", (-203.7, 761.6), "sheave1", "spin")
@@ -489,9 +496,9 @@ A.follow("tele_shaft_pulley", (-192.5, 713.0), "sheave1", "spin")
 # ================================================================ the never-built rows (12-09, note 291; AREA_PASS_1209)
 # Each one an effect from something you can see, soft and sparse; none of them changes how a challenge plays.
 # The wind (E4): steady east over 8.0 to 8.10, look "flags": no lines and no push, only the three streamer poles fly
-# the game's streamers in it (pylon 1's top, the fang's horn, pylon 3's head). The socks and pennant lines stay as
-# modelled, streaming east; the two socks stream in it, turning about their eyes (the Director's `pivot`, 2db7584a). The
-# pennant lines are one mesh each: they stay as modelled until a model has each pennant as its own node (FLAGGED).
+# the game's streamers in it (pylon 1's top, the fang's horn, pylon 3's head). The two socks stream in it, turning about
+# their eyes (the Director's `pivot`, 2db7584a), and every pennant line's pennants stream on their cord (12-16: `pennant_line`
+# in parts, the follower's mode "pennants", put on by a8_dress.pennants()).
 A.wind((-262.0, 684.0, -150.0, 800.0), (3.0, 0.0), look="flags")
 for _sx, _sy in ((-214.9, 709.0), (-199.5, 715.3)):  # (a8_dress sock(): the post's foot; the sock hung from its top, flipped)
     A.follow("wind_sock", (_sx + 0.45, _sy + 1.6 - 1.44), None, "wind", mode="sock", amp=60, pivot=(0.45, 1.44))
@@ -556,10 +563,11 @@ _W4, _E4 = (EX_W[0], EX_W[1] + EX_GAP * 3), (EX_E[0], EX_E[1] + EX_GAP * 3)
 for _on, _home in (("in_end", _W4), ("out_end", _E4)):
     A.emit("ex4", _on, (round(-269.0 - _home[0], 3), round(789.6 - _home[1], 3)), burst="frost", scale=0.8, dir=(0.0, -1.0), z=-1.9)
 A.light(-275.0, 786.4, color="#FFB070", rng=4.2, energy=0.3, z=0.4, negative=True)  # (low over the planks, short of the house 4 m back: r1 smeared it teal)
-# 8.0 (the fang house's frog, re-landed in parts): its head turns to the zip trolley as it waits and as it goes (the
-# one car that passes it), its lids blink every 4 s (modelled shut: only this rig hides them).
-A.follow("frog_cheer_tele", (-155.48, 726.4), None, "rig",
-         parts=[{"node": "frog_head", "do": "turn", "movers": ["zip"], "amp": 28, "within": 30.0},
+# 8.0 (the fang house's frog, 12-18): he warns you off the fall: he turns to you as you come, his raised arms shake, his
+# lids blink every 4 s (modelled shut: only this rig hides them).
+A.follow("frog_warn_tele", (-155.48, 726.4), None, "rig",
+         parts=[{"node": "frog_head", "do": "turn", "amp": 34, "within": 16.0, "rate": 4.0},
+                {"node": "frog_arms", "do": "twitch", "axis": "z", "per": 0.42, "amp": 11},
                 {"node": "frog_lids", "do": "blink", "per": 4}])
 # (8.1's car shadow over the low roof is FLAGGED, the Director's call 12-09: `tele_car_shadow` did not pass, only a
 # Decal would, and line 1's cars never pass over the low roof anyway.)

@@ -255,6 +255,7 @@ var backdrop: PeakBackdrop
 var player: Climber = null
 var active := false
 var finished := false
+var _save_skips := 0
 var built := false
 
 # the tally (saved)
@@ -279,6 +280,11 @@ var _riding := false  # (this drop has passed through a ride: it is not a fall w
 var _still_t := 0.0
 var _lamp: OmniLight3D
 var _lamp_at := Vector2.INF  # where the lamp is: it follows the climber smoothly (see frame)
+var _lights_near: Array = []  # the rows of _lights within reach of where the climber was (_lights_from) when last looked
+var _lights_from := Vector2.INF
+var _lights_n := -1
+const LIGHT_REACH := 34.0  # m: a lantern this near the climber burns
+const LIGHT_STEP := 4.0  # m: how far the climber goes before the lanterns near are looked for again
 var _lights: Array = []  # [OmniLight3D, base energy, flicker, area id, its own phase, how far it has faded in (0..1)]
 var _milestone := 0
 var dev_warp := false
@@ -289,6 +295,7 @@ signal fell(metres: float)
 signal milestone(metres: int)
 signal summit(time_s: float, falls: int, best_s: float)
 signal achieved(id: String, title: String)
+signal found(place: String)  # a place that is no area of its own, reached (12-24: the frogs' baths)
 
 
 static func v2(a) -> Vector2:
@@ -308,10 +315,17 @@ func world_of(p: Vector2) -> Vector2:
 	return p + Vector2(ORIGIN.x, ORIGIN.y)
 
 
+## Where the player is, worked out once at the top of each tick and each frame (the code review, 12-17): the things and
+## zones ask this many times a tick for "is the player near", and each ask was a walk of the climber's 16 pieces.
+var near_p := Vector2.ZERO
+
+
 func player_at() -> Vector2:
 	if player == null or not is_instance_valid(player):
+		near_p = Vector2.ZERO
 		return Vector2.ZERO
-	return local_of(player.centre_of_mass())
+	near_p = local_of(player.centre_of_mass())
+	return near_p
 
 
 # ================================================================ build
@@ -985,12 +999,14 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 		var ls := float(d.get("scale", 1.0))
 		row.scale = Vector3(ls, ls, ls)
 		row.name = model
+		if d.has("follow"):
+			things.followers.append([row, d.follow, row.position, row.rotation.z, row.scale.y, str(a.id)])  # (12-16: a line of units never moved)
 		return row
 	if n == null:
 		var size := Vector3(0.6, 0.6, 0.3)
 		if d.has("size"):
 			size = Vector3(float(d.size[0]), float(d.size[1]), float(d.size[2]))
-		if at.z > HALF:
+		if at.z > HALF and not model.ends_with("_veil"):  # (a black veil over a dark room is meant to cover it: note 276)
 			# NOTHING STANDS IN FRONT OF WHERE A CLIMBER CAN BE (Parker 11-12): a foreground piece
 			# (a snow fringe, a lip, a kerb) is made as a thin strip that misses the holds; its
 			# stand-in would be its whole box in front of the climb. Until it lands it is not drawn.
@@ -1032,7 +1048,12 @@ func _deco(a: Dictionary, d: Dictionary) -> Node3D:
 			n.scale.y = float(d.size[1]) / tall
 	if d.has("follow"):
 		# it moves with its mover; its own place, turn and length are its rest
-		things.followers.append([n, d.follow, n.position, n.rotation.z, n.scale.y])
+		things.followers.append([n, d.follow, n.position, n.rotation.z, n.scale.y, str(a.id)])
+	if PeakZones.STREAMER_POLES.has(model) and not n.has_meta("standin"):
+		# ONE MOVING FLAG A POLE (note 302): the model's own frozen streamer is never drawn; the zones fly the moving one
+		var own := n.find_child("streamer", true, false) as Node3D
+		if own != null:
+			own.visible = false
 	if d.has("cut_below") and not n.has_meta("standin"):
 		_cut_at(n, 1, float(d.cut_below))
 	if d.has("cut_west") and not n.has_meta("standin"):
@@ -1377,7 +1398,8 @@ func _standin(model: String, size: Vector3, c: Color) -> Node3D:
 ## A climb begins (or picks up where it was left). Returns where the climber's feet go.
 func begin() -> Vector2:
 	active = true
-	finished = false
+	# (the code review, 12-17: `finished` is kept from the save now. Cleared here, a climb saved with a hand on the summit
+	# bell rang the summit again, card, confetti and tally, on every Continue. reset_run() clears it.)
 	visible = true
 	_falling = false
 	_high_y = -INF
@@ -1395,6 +1417,7 @@ func leave() -> void:
 	save_now()
 	active = false
 	audio.end()
+	zones.leave()
 	player = null
 	things.sleep_all()
 
@@ -1433,13 +1456,23 @@ func tick(delta: float) -> void:
 	_tick_fall(delta, p)
 	_tick_softlock(delta)
 	_tick_respects(p)
+	if not _oasis_found and rect_has(OASIS, p):
+		_oasis_found = true
+		found.emit("oasis")
 	_save_t -= delta
 	if _save_t <= 0.0:
 		_save_t = SAVE_EVERY_S
 		if player.touches_solid() and player.linear_speed() < 1.5 and not player.sinking:
 			_firm_pose = player.pose()
+			# (the code review, 12-17: standing still wrote the save file to disk every 2 s, inside the tick. Now it is
+			# written when the body has moved, and every fifth time anyway for the clock; leaving saves too.)
+			var moved := saved_pose.size() < 2 or _firm_pose.size() != saved_pose.size() \
+					or Vector2(_firm_pose[0] - saved_pose[0], _firm_pose[1] - saved_pose[1]).length() > 0.25
 			saved_pose = _firm_pose
-			_save()
+			_save_skips = 0 if moved else _save_skips + 1
+			if moved or _save_skips >= 5:
+				_save_skips = 0
+				_save()
 	if p.y > best_m:
 		best_m = p.y
 		if int(best_m / 100.0) > _milestone:
@@ -1454,8 +1487,9 @@ var _spinners: Array = []  # [node, rad a second]: the decos' turning parts
 func frame(delta: float, cam: Camera3D) -> void:
 	if not active:
 		return
+	player_at()  # (sets near_p for this frame)
 	if player != null and not _undressed.is_empty():
-		_dress_some(player_at())
+		_dress_some(near_p)
 	for row: Array in _spinners:
 		if is_instance_valid(row[0]):
 			(row[0] as Node3D).rotate_y(float(row[1]) * delta)
@@ -1473,9 +1507,16 @@ func frame(delta: float, cam: Camera3D) -> void:
 	# and shrinking. Now it fades over half a second and swings 5%. (The lively flicker is
 	# the flame's own, which is where the eye looks for it.)
 	var p := player_at()
-	for row in _lights:
+	# (12-16: only the lanterns near are walked each frame, looked for again every few metres: the mountain has over 500)
+	if _lights_n != _lights.size() or not _lights_from.is_finite() or _lights_from.distance_to(p) > LIGHT_STEP:
+		_lights_n = _lights.size()
+		_lights_from = p
+		_lights_near = _lights.filter(func(r: Array) -> bool:
+			var at: Vector3 = (r[0] as Node3D).position
+			return float(r[5]) > 0.0 or Vector2(at.x, at.y).distance_to(p) < LIGHT_REACH + LIGHT_STEP)
+	for row: Array in _lights_near:
 		var o: OmniLight3D = row[0]
-		var near := Vector2(o.position.x, o.position.y).distance_to(p) < 34.0
+		var near := Vector2(o.position.x, o.position.y).distance_to(p) < LIGHT_REACH
 		row[5] = move_toward(float(row[5]), 1.0 if near else 0.0, delta / LIGHT_FADE_S)
 		o.visible = float(row[5]) > 0.001
 		if o.visible:
@@ -1484,7 +1525,9 @@ func frame(delta: float, cam: Camera3D) -> void:
 				swing = 1.0 - LIGHT_FLICKER + LIGHT_FLICKER * sin(clock * 9.0 + float(row[4])) * sin(clock * 5.3 + float(row[4]) * 2.0)
 			if row.size() > 6 and not (row[6] as Dictionary).is_empty():
 				swing *= light_pulse(row[6], clock)
-			o.light_energy = float(row[1]) * swing * float(row[5])
+			var e := float(row[1]) * swing * float(row[5])
+			if not is_equal_approx(o.light_energy, e):
+				o.light_energy = e
 	if player != null:
 		# THE CLIMBER'S OWN LAMP IS STEADY (Parker 11-12, the crystal cave: "the floor in here
 		# spazes out"; and it was the light under the mill race too). It rode 0.6 m over the
@@ -1544,7 +1587,15 @@ func _drop_under() -> float:
 
 func _tick_fall(_delta: float, p: Vector2) -> void:
 	var holding := player.touches_solid()
-	if holding or player.support_extra:
+	# THE GREAT FALLS' SPLASH (note 241, Parker 12-05: "if you drop down the main waterfall, it does not give you a fall distance
+	# when you hit the water. Fix that"): a ride that ends in the water tells how far it was. It still isn't a fall: nothing counted.
+	if _riding and _falling and not holding and zones.in_water(player):
+		var ride := _high_y - p.y
+		_falling = false
+		_high_y = p.y
+		if ride >= FALL_COUNT_M:
+			fell.emit(ride)
+	elif holding or player.support_extra:
 		if _falling:
 			var drop := _high_y - p.y
 			_falling = false
@@ -1681,7 +1732,19 @@ func look() -> Dictionary:
 		return {"sky": Color("#8FD0FF"), "amb": Color(0.85, 0.85, 0.85), "sun": 1.25, "inside": 0.0}
 	var dark: float = zones.darkness(player_at())
 	var flash: float = zones.flash
-	var out := {"sky": sky / total, "amb": amb / total, "sun": sun / total, "inside": maxf(inside / total, dark)}
+	sky /= total
+	amb /= total
+	sun /= total
+	inside /= total
+	# OUT ON THE MOUNTAIN'S FACE the daylight is the desert's at the foot and the cliffs' by El Balcon, whatever cave is near.
+	var open: float = zones.open_at(player_at())
+	if open > 0.0:
+		var high := clampf(player_at().y / 578.0, 0.0, 1.0)
+		sky = sky.lerp(Color("#8FD0FF").lerp(Color("#58A8F0"), high), open)
+		amb = amb.lerp(Color("#D9D7DA").lerp(Color("#D5DCE6"), high), open)
+		sun = lerpf(sun, 1.27, open)
+		inside = lerpf(inside, 0.0, open)
+	var out := {"sky": sky, "amb": amb, "sun": sun, "inside": maxf(inside, dark)}
 	out.sun = lerpf(float(out.sun), 0.12, dark) + flash * 0.9  # (a flash lights the scene: it must not white it out)
 	out.amb = (out.amb as Color).lerp(Color(0.05, 0.05, 0.07), dark * 0.8) + Color(1, 1, 1) * flash * 0.25
 	out.sky = (out.sky as Color).lerp(Color(0.02, 0.02, 0.03), dark * 0.9) + Color(1, 1, 1) * flash * 0.3
@@ -1695,7 +1758,7 @@ func inside_now() -> float:
 		var w: float = float(weights.get(str(a.id), 0.0))
 		inside += float(palette_of(a).inside) * w
 		total += w
-	return maxf(inside / maxf(total, 0.001), zones.darkness(player_at()))
+	return maxf(inside / maxf(total, 0.001) * (1.0 - zones.open_at(player_at())), zones.darkness(player_at()))
 
 
 ## The camera's frame at the climber: [half height, bias, is it a zone an author drew].
@@ -1840,17 +1903,42 @@ func finish() -> void:
 	if best_time_s <= 0.0 or time_s < best_time_s:
 		best_time_s = time_s
 	audio.finale()
-	summit.emit(time_s, falls, best_time_s)
 	_save()
+	# THE BELT CEREMONY (note 101): it starts first, so whoever hears `summit` can wait for its `done` before the card.
+	if player != null and DisplayServer.get_name() != "headless":
+		var b := podium_belt()
+		ceremony = PeakCeremony.new()
+		ceremony.begin(self, local_of(Vector2(b.global_position.x, b.global_position.y)) if b != null else local_of(Climber.pos2(player.bodies["pelvis"])), b)
+	summit.emit(time_s, falls, best_time_s)
+
+
+var ceremony: PeakCeremony = null
+
+
+## The belt standing on first place (11.10's deco: the highest one, there is another lower down), or null.
+func podium_belt() -> Node3D:
+	var top: Node3D = null
+	for n in find_children("*", "Node3D", true, false):
+		if str(n.get_meta("deco", "")) == "champion_belt" and (top == null or n.global_position.y > top.global_position.y):
+			top = n
+	return top
 
 
 ## Start the whole climb again from the trailhead (after a summit, or by choice).
+## The frogs' baths (11.11), off the summit's side: their pool and its bank.
+const OASIS := [-441.0, 1004.6, -418.0, 1020.0]
+var _oasis_found := false
+
+
 func reset_run() -> void:
 	saved_pose = PackedFloat32Array()
 	_firm_pose = PackedFloat32Array()
 	time_s = 0.0
 	falls = 0
 	finished = false
+	if ceremony != null:
+		ceremony.end()
+	PeakCeremony.belt_back(self)
 	_save()
 
 
@@ -1897,6 +1985,7 @@ func _save() -> void:
 	cf.set_value("peak", "clock", clock)
 	cf.set_value("peak", "time", time_s)
 	cf.set_value("peak", "falls", falls)
+	cf.set_value("peak", "finished", finished)
 	cf.set_value("peak", "best_m", best_m)
 	cf.set_value("peak", "summits", summits)
 	cf.set_value("peak", "best_time", best_time_s)
@@ -1912,6 +2001,7 @@ func _load() -> void:
 	clock = float(cf.get_value("peak", "clock", 0.0))
 	time_s = float(cf.get_value("peak", "time", 0.0))
 	falls = int(cf.get_value("peak", "falls", 0))
+	finished = bool(cf.get_value("peak", "finished", false))
 	best_m = float(cf.get_value("peak", "best_m", 0.0))
 	summits = int(cf.get_value("peak", "summits", 0))
 	best_time_s = float(cf.get_value("peak", "best_time", 0.0))

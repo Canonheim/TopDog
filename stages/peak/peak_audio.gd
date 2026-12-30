@@ -125,10 +125,20 @@ func frame(delta: float, weights: Dictionary, fall_speed: float, _drop: float) -
 		_lowpass.cutoff_hz = lerpf(20500.0, 420.0, pow(_duck, 0.6))
 	for id in _music:
 		var w := float(weights.get(id, 0.0))
-		(_music[id] as AudioStreamPlayer).volume_db = MUSIC_DB + float(AREA_DB.get(id, 0.0)) + linear_to_db(maxf(sqrt(w), 0.0001)) if w > 0.002 else -80.0
+		var mp: AudioStreamPlayer = _music[id]
+		if w <= 0.002:
+			if mp.volume_db != -80.0:  # (the code review, 12-17: 24 players had their loudness set every frame, most already silent)
+				mp.volume_db = -80.0
+			continue
+		mp.volume_db = MUSIC_DB + float(AREA_DB.get(id, 0.0)) + linear_to_db(maxf(sqrt(w), 0.0001))
 	for id in _amb:
 		var w := float(weights.get(id, 0.0))
-		(_amb[id] as AudioStreamPlayer).volume_db = AMB_DB + linear_to_db(maxf(sqrt(w), 0.0001)) if w > 0.002 else -80.0
+		var ap: AudioStreamPlayer = _amb[id]
+		if w <= 0.002:
+			if ap.volume_db != -80.0:
+				ap.volume_db = -80.0
+			continue
+		ap.volume_db = AMB_DB + linear_to_db(maxf(sqrt(w), 0.0001))
 	if _fall != null:
 		var f := clampf((fall_speed - 3.0) / 22.0, 0.0, 1.0)
 		_fall.volume_db = linear_to_db(maxf(f, 0.0001)) + 2.0 if f > 0.01 else -80.0
@@ -272,7 +282,11 @@ func landed(drop: float) -> void:
 
 
 func finale() -> void:
+	play("summit_bell", Vector2.INF, 0.0)
+	play("peak_belt_ceremony", Vector2.INF, 3.0)  # (note 101: the orchestra under the belt held up; the card brings the fanfare)
+
+
+## The TOP DOG card's own fanfare, once the ceremony is over.
+func card_fanfare() -> void:
 	play("summit_bell", Vector2.INF, 2.0)
-	_pending.append([1.4, "summit_bell", 0.0])
-	_pending.append([2.2, "peak_summit_fanfare", 2.0])
-	_pending.append([2.8, "summit_bell", -2.0])
+	_pending.append([0.5, "peak_summit_fanfare", 2.0])

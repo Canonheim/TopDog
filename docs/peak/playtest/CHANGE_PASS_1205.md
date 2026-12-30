@@ -78,7 +78,39 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
   `docs/peak/quality/estacion/RESUME.md`.
 - **a3 DONE** (48c1c5f7): all 11 sets and the west horn at 9; all five never-built rows built. Record:
   `docs/peak/quality/gruta/RESUME.md`.
-- **PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Every thread stopped clean, committed, and wrote
+- **PARKER'S ANSWERS, 12-16 (midday):** push and build: "not yet". E17, frost puff on cold holds: NO. The plaza's look-down camera: leave it. a8's hazy
+  far line: YES, it suits. The new sounds: he'll listen later today.
+- **THE FROGS' OASIS AND THE CHUTES ARE IN THE GAME, 12-16** (`CHUTES_1216.md`; pictures `docs/peak/quality/st/IN_GAME_1216.jpg`). Not pushed, not built.
+  - **The wiring:** f09e5944 (the oasis, the falls, the slide, the well, La Garganta, the outer slope; the far-left cliff is an invisible wall),
+    Dan's 0.3.172 merged b0ac9f62, the fixes after the tests f30c027a. The painted falls stay still (Parker: "they're fine for now").
+  - **The tests:** lint, the Peak, grip, wrestling and net batteries fails=0; a limp body rides every chute clear to the bottom; rain
+    `--everywhere` no new stuck spot; no blinks. Out of the frogs' pool by hand: swum to the bank and out in 3 s, west and east (`peak_watch climbout:`).
+  - **THE FRAME TIMES (the game had grown slower):** the processor, not the graphics card (1.2 ms). Dan's update added nothing; the chutes' art
+    about 1 ms (212 lamps); the PC was busier than the night before. What was dear: every area's flags, gears and tails were moved each
+    frame though asleep and not drawn (and each move costs the drawing again), all 511 lamps walked each frame, every rope and hold searched each
+    tick, still movers put in place again. Fixed in `peak.gd` and `peak_things.gd`: 4.10 from 9.5 to 6.3 ms, the typical spot from 8.7 to 6.2.
+    **The rule:** anything done each frame first asks whether its area is awake (`peak._area_active`).
+    To measure: `peak_watch --watch=cost:CH` (what each part costs), `parts:CH` (which part makes the drawing dear), `scripts:CH` (microseconds a function).
+- **THE OVERNIGHT RUN IS DONE, 12-16 (every area 8.5 or more, notes 292-302 in, one wiring, one round of tests).** Not pushed, not built.
+  - **The wiring:** 461652a8, all thirteen layouts (each the same file as the reviewed draft) and 288 models. **The fixes:** 790e1b68.
+  - **The tests:** lint 429/0; `--peak --peakrules --peakrope --peakride` fails=0 (twice: after the wiring and after the fixes); sweeps `near` no
+    blinks; inside_out clean; cover_check nothing over a route. Probes PASS: gears, roller, serpent (no knock-out at any spot; its run hits the
+    900 s cap), hoist, boulders, summit, a4 eyes (7 of 7), lock, drip, torn (0 of 100). `peak_falls --everywhere` (new: a ball on
+    all 1,558 slick tops) against the old course: no new softlock. Real climbers rode the frogs' slide and the whole falls (994 m) and slid off the
+    summit's saddle (note 287).
+  - **Out of date, not faults:** `peak_a5_pegs_probe` (its pegs are gone, note 258), `cross` (Parker: fine as it is), `peak_engine_probe` e6, e12, e15
+    (the areas use pulses and rope wind now, only the pore turns), `things` crunch gears (asleep until the lever) and wrap, `calls` rakes (counts 9,
+    the balloon made it 10), `pipes` (the summit's have no jaw), `a4_ojos` 6 of 8 (its two 0.15 m misses, as before), `a5_falls` (a foot brushes a censer
+    now and then; the shaft is unchanged).
+  - **The game's frames:** `peak_watch --watch=tour` (new) shot all 119 challenges close and zoomed: 3.5 to 7.6 ms a frame everywhere, the summit included.
+    297's line holds still over a moving camera at x -306 and -309. Found and fixed there: a trickle at one speed drew black (0/0), the veil under the floor's lip.
+  - **Not tried by a climber:** 6.9's chockstone (1.2 s to the sill), the podium's new steps, the ring's upright ropes: for Parker's hands.
+  - **A touch left:** 9.10's falling snow slab (`glaciar_snow_slab`) is still the plain box it always was.
+- **Was: running again, the night of 12-16 (Parker: "lets get started on the overnight run ... do everything on our to do list").**
+  Dan's 0.3.171 merged first (ed4705d6). Nine threads: a1+a2, a4, a5 (with notes 293-297), a6 (298, 300, 301), a7, a8, a9, the
+  ENGINE (299, 302, the NEAR sweep, the spinner audit: DONE, untested) and ST (`st.py`); a10 and the summit started after it. Each writes
+  a draft layout and its RESUME; the Director wires everything once and tests once at the end. No push, no build without Parker.
+- **Was PAUSED 12-09 (Parker: usage at 90%, save the rest for the week).** Every thread stopped clean, committed, and wrote
   where it stopped in its biome's RESUME. Nothing is running. Where each stands:
   - **a1 + a2** (`mine/RESUME.md`, `aguas/RESUME.md`): no never-built rows. Only r1 has been reviewed (a1 5-8, a2 6.5-8.5).
     Many fixes and remade models since. Next: `--import`, re-shoot a1 r4, a2 r3 and a0's t_end, then review.
@@ -99,28 +131,44 @@ Parker (12-09): build all 109 never-built items (291), and do the look-around ar
     make `tele_dock_ice`, run the battery. PARTS lines owed: 17, in a table in the RESUME.
   - **Not started:** a9, a10, the summit (a11) art pass, and the 0.3.169 build and push (Parker said "Build and push" at a
     clean point, cleared with Top Dog first).
-  - **To resume:** re-brief each area from its RESUME with AREA_PASS_1209.md (`--import` before any shoot). Then a9 and
+  - **12-16, the new way of working (AREA_PASS_1209.md, "THE LOOK FIRST"):** models in Sculta, reviews from the Top Dog Viewer,
+    every area to 8.5 or more in draft, then ONE wiring and ONE round of tests.
+  - **To resume:** re-brief each area from its RESUME with AREA_PASS_1209.md. Then a9 and
     a10: a10's wind socks take the follower's `pivot` (2db7584a), and a9 re-syncs `glaciar_serac_bare` with its wiring
     (`tools/sync_kit.py glaciar_serac_bare`; the working-tree copy was reverted 12-11 for the push). Then the summit, then the build.
   - **For Parker, from a8:** the new `tin_boom` sounds haven't been listened to (hums, creaks and clacks were set by numbers).
     Does the far line's lowered, hazed look, with its east tower fallen, suit his "push it back"?
+- **TO DO: Parker's notes 292-302 (12-11/14, build 0.3.170, `NOTES_1211.md`): ALL DONE 12-16.** Parker: "add it to the to do list, we will
+  do it when we have the tokens". Folded into each area's pass, so each area is opened once:
+  - **First (Parker: "we gotta fix that soon"):** 297, the altar room's flickering line (5.11; note 259 back). Plus the
+    sweeps' new NEAR check (faces under 3 cm apart), run on every area.
+  - **Engine (the Director):** 299, a hold that respawns waits until no climber is on its spot (dynamite, crumble, brittle,
+    wind rungs); a new `--peakrules` case.
+  - **a5 (one change on the serpent):** 293 the tail's lump; 294 the rattles out (settles call 256); 295 the brick out, slick
+    bellies on vertebrae 5-9, the neck back in line (Parker accepts the gap); 296 the rock covering the frog's room.
+  - **a6:** 298 the cam wheels' bolted sticks, plus 261's audit of every spinner on the mountain; 300 the flap, bigger with
+    its hinge in place (crush rule kept by a stop); 301 6.9's step 3 out, a slope under the rotten steps, and an art pass on
+    the brown slab outside the door (owner by frame).
+  - **a4:** 292, the mushroom button's own model with a red cap.
+  - **Flags (engine + a10), note 302 (12-14):** every pole flies one moving flag, wind box or not (no frozen modelled streamer
+    anywhere), and a10's eight socks get the wind follower with `pivot`.
 - Threads share one git index: commit with `git commit -m "..." -- <paths>` only.
 - Both threads found that a glb synced into `kit/models` shows in the game only after `--headless --import`, and that
   `sync_kit.py` ignored its stem arguments and copied the whole kit (fixed in 4cd95dfb: it now copies only the stems named; never run it bare).
 
 ## CALLS FOR PARKER, gathered through the night of 12-09 (ask him one by one)
 
-- **256, the rattles' crush:** riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
+- **256, the rattles' crush: SETTLED (note 294, 12-16: the rattles are gone).** It was: riders who slip back off the phantom stair slide onto vertebra 8 under rattle 3 and are crushed,
   which reads as "random". Keep the crush? (Either way, E18 makes the rattle shake and sound as its vertebra rises.)
 - **258: SETTLED (Parker 12-09):** "You can easily make the jump if you are a human, it doesn't need changing", then "Remove the knob". The last knob and its carving are gone. The route is the beam, then the arm's head, then a jump (F2) to the sill. The bot's let-go flings never reach it (COURSE-a5's probes), so it is a human jump.
 - **The burros (7.7):** SKIPPED, Parker 12-09: "dont add donkey animations yet since it will get a new model eventually".
-- **E17, the cold hold's tell:** frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
+- **E17, the cold hold's tell: SETTLED, NO (Parker 12-16).** It was: frost puffing from a cold nub as it lets go (a9.9). It changes every cold timed hold on the
   cableway and the glacier.
 - **`palette/house_atlas.png.import`:** the working copy has a new UID (`gwdf3oxagk4i`, the tracked one is `1ltgo5qqksei`) and
   different import settings. It is one of his four files and is never committed, but CLAUDE.md asks that a build keeps the
   tracked UID and settings. Restore it for the build?
 
-- **The plaza's look-down (found by a0's pass):** zoomed out with the stick down, the camera goes about 5.6 m under the
+- **The plaza's look-down: SETTLED, leave it (Parker 12-16).** It was: zoomed out with the stick down, the camera goes about 5.6 m under the
   plaza. The new earth (`stn_ground_section`) fills the view but hides the climber, so only his grip markers show. Clamp the
   look-down at the ground in that zone (a camera change in `game/main.gd`), or leave it?
 

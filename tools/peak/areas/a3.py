@@ -270,11 +270,11 @@ NUBS = []
 for s in (0.5, 2.2, 3.95, 5.6, 7.4):
     p = (M_F[0] + M_DIR[0] * s + M_N[0] * 0.1, M_F[1] + M_DIR[1] * s + M_N[1] * 0.1)
     NUBS.append(p)
-    A.hold(p[0], p[1], r=0.2, kind="crystal", skin="gruta_nub")
+    A.hold(p[0], p[1], r=0.2, kind="crystal", skin="gruta_nub_" + "badcb"[len(NUBS) - 1])   # (each leans its own way: note 122)
 rest(-448.0, -445.0, 198.7, h=2.4, slick="w", skin="gruta_rest_r2")  # R2: the mirror's top. Its west lip is glass, over the hole
 A.patch((M_T[0] - M_N[0] * 0.8, M_T[1] - M_N[1] * 0.8), M_T, "crystal", t=0.3, skin="gruta_mirror_slab")  # the mirror's broken top edge grips
 NUB0 = (-440.5, 190.2)
-A.hold(NUB0[0], NUB0[1], r=0.2, kind="crystal", skin="gruta_nub")
+A.hold(NUB0[0], NUB0[1], r=0.2, kind="crystal", skin="gruta_nub_c")
 m32 = [["reach", [R1[0], R1[2]], list(NUB0)], ["reach", list(NUB0), list(NUBS[0])]]
 for i in range(4):
     m32.append(["reach", list(NUBS[i]), list(NUBS[i + 1])])
@@ -422,7 +422,7 @@ rest(-350.8, -340.8, 231.8, h=1.6, skin="gruta_rest_r7")  # R7
 A.solid([(-349.15, 231.8), (-348.85, 231.8), (-348.8, 232.45), (-348.55, 232.7), (-348.7, 233.0), (-349.3, 233.0),
          (-349.45, 232.6), (-349.2, 232.4)], "crystal", skin="gruta_bonsai")
 A.box(-349.0, 242.9, 0.6, 12.2, "glass", skin="gruta_roof_fin")   # and a glass fin from the roof above it
-A.challenge("3.7", "PÃ©ndulo de Cuarzo", (-371.0, 231.8), 3, "A", moves=[
+A.challenge("3.7", "Péndulo de Cuarzo", (-371.0, 231.8), 3, "A", moves=[
     ["reach", [-369.6, 231.8], [-368.4, 232.5]],
     ["reach", [-351.5, 232.5], [-350.3, 231.8]]])
 A.cam((-372, 226, -349.5, 246), 12.5, bias=(0.0, -6.0))
@@ -469,8 +469,8 @@ A.box(-324.0, R8_TOP - 2.6, 0.6, 3.2, "glass", skin="gruta_shelf_r8")  # closes 
 A.solid([(-324.3, R8_TOP - 1.0), (-312.5, R8_TOP - 1.0), (-312.5, R8_TOP - 0.15), (-324.3, R8_TOP - 0.15)], "glass",
         skin="gruta_shelf_r8")  # R8's slab
 A.ledge(-324.3, -312.5, R8_TOP, "crystal", t=0.3, skin="gruta_shelf_r8")
-for hx, hy in ((-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2)):
-    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub")  # the chimney: a breath
+for hk, (hx, hy) in enumerate(((-310.0, 243.2), (-311.6, 244.3), (-310.0, 245.5), (-311.6, 246.7), (-311.7, 248.2))):
+    A.hold(hx, hy, r=0.22, kind="crystal", skin="gruta_nub_" + "adbca"[hk])  # the chimney: a breath
 
 # ---------------------------------------------------------------- the beetle's trough (note 130)
 # Parker, 11-14, on the landing after 3.8: "Add a small indent here and have another beetle
@@ -735,6 +735,8 @@ A.cam((-459, 176, -446, 184), 9.0, bias=(0.5, 1.5))
 
 # ================================================================ the dress (the modelling run's)
 a3_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a3")
 # (the quality run's clean-up: the flat lilac hexagon cards repeated through the cave, and the worst 30's
 # plain black bars and boxes nothing needs)
 A.drop_decos({"gruta_mirror_wide", "mirror_facet", "gruta_floor_back", "gruta_landing_back", "gruta_rampa_back",
@@ -748,6 +750,27 @@ A.light(a3_dress.GARDEN_LIGHT[0], a3_dress.GARDEN_LIGHT[1], color="#8FE07A", rng
 # the body's grey-tan, or the sky. (West to -495, 11-29: seen past the west wall's skin, in perspective from the hole's camera,
 # the body card showed as a grey strip at the screen's left edge, note 179's frame; st's window widened with it.)
 A.card([(-525, 162), (-300, 162), (-300, 300), (-525, 300)], z=-12.0, tone="#1B1722", edge=False)  # (behind the far wall, -11.9 .. -11.6, and a2's own backstop at -11.6: SEAM, 11-29; to -525 and 300 for the look-around, 12-09: past gruta_roof_mass's ends)
+
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+# (the depths follow the two walls where they meet, read from the models 12-16: a thread in front of a hollow would show)
+for _x, _y0, _y1, _z in (
+        (-462.0, 176.95, 178.0, 0.62), (-462.0, 178.1, 178.6, 0.78), (-462.0, 178.7, 201.5, 0.92),
+        (-340.0, 224.3, 224.95, -3.47), (-340.0, 225.05, 225.7, -3.63), (-340.0, 225.8, 226.45, -3.79),
+        (-340.0, 226.55, 227.2, -3.95), (-340.0, 227.3, 227.95, -4.11), (-340.0, 228.05, 228.7, -4.27),
+        (-340.0, 228.8, 229.15, -4.36), (-340.0, 229.25, 248.9, -3.1), (-340.0, 249.0, 251.15, -3.25),
+        (-340.0, 251.25, 253.4, -3.4), (-340.0, 253.5, 255.65, -3.55), (-340.0, 255.85, 258.7, -3.3),
+        (-340.0, 258.8, 260.65, -3.39), (-340.0, 260.75, 261.9, -1.34), (-372.0, 202.85, 203.95, -3.15),
+        (-372.0, 204.05, 213.5, -8.99), (-372.0, 213.6, 214.4, -3.59), (-372.0, 214.65, 215.5, -3.77),
+        (-372.0, 215.6, 216.45, -3.92), (-372.0, 216.55, 217.4, -4.07), (-372.0, 217.5, 218.35, -4.22),
+        (-372.0, 218.45, 219.3, -4.37), (-372.0, 219.4, 220.25, -4.52), (-372.0, 220.35, 220.85, -4.61),
+        (-372.0, 221.0, 224.0, -4.91), (-372.0, 224.1, 227.1, -5.06), (-372.0, 227.2, 227.6, -5.09),
+        (-372.0, 227.7, 233.45, -3.11), (-372.0, 233.55, 234.95, -3.42), (-372.0, 235.05, 236.5, -3.57),
+        (-372.0, 236.6, 237.9, -3.71), (-372.0, 238.0, 240.8, -3.32), (-372.0, 240.9, 243.7, -3.47),
+        (-372.0, 243.8, 246.6, -3.62), (-372.0, 246.7, 247.25, -3.65), (-372.0, 247.35, 248.4, -1.34),
+        ):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()

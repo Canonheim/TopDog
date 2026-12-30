@@ -155,6 +155,7 @@ func _build_tag(stem: String, side: int) -> Array:
 		var m := mi as MeshInstance3D
 		if m.mesh is ArrayMesh and not tab.is_ancestor_of(m):
 			originals[m] = m.mesh
+			_arrays_of(m.mesh)
 	# Faded (a climber behind it) the tag draws in the alpha pass, sorted by centres: the face, lamp and
 	# words always after the body they sit on (Parker 11-09: "why the background keep turing orange").
 	for g in tag.find_children("*", "GeometryInstance3D", true, false):
@@ -188,6 +189,23 @@ func _set_popped(up: bool) -> void:
 	else:
 		_pop_tween.tween_property(_lock, "position:y", TAB_DOWN_Y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_pop_tween.tween_callback(func() -> void: _lock.visible = false)
+
+
+## The VS card's fighters go on the two tags at once: yours was blank behind the card until your first climb.
+func name_fight(fighters: Array) -> void:
+	var g: Game = main.game
+	var mine := -1
+	for i in fighters.size():
+		if int(g.roster_entry(int(fighters[i].pid)).get("peer", 0)) == g.me():
+			mine = i
+			break
+	if mine < 0:
+		return  # (watching: the tags follow the climbers)
+	_mine_last = str(fighters[mine].name)
+	for i in fighters.size():
+		if i != mine:
+			_enemy_last = str(fighters[i].name)
+			break
 
 
 func set_name_text(s: String) -> void:
@@ -253,6 +271,20 @@ func _half_w_now() -> float:
 	return HUD_HALF_H * size.x / maxf(size.y, 1.0)
 
 
+## A flag mesh's own arrays, read back from the graphics card once, as the HUD is built (12-17: every new name read them
+## again, in the middle of play, and each read waits for the card).
+static var _flag_arrays := {}  # ArrayMesh -> [each surface's arrays]
+
+
+static func _arrays_of(src: ArrayMesh) -> Array:
+	if not _flag_arrays.has(src):
+		var out: Array = []
+		for si in src.get_surface_count():
+			out.append(src.surface_get_arrays(si))
+		_flag_arrays[src] = out
+	return _flag_arrays[src]
+
+
 ## Stretch a flag by `extra` model units: its meshes rebuilt from the originals, the face's middle x
 ## stretched, everything past the face's inner end moved along; the name follows the face's centre.
 func _stretch(e: Array, extra: float) -> void:
@@ -271,8 +303,8 @@ func _stretch(e: Array, extra: float) -> void:
 		var out := ArrayMesh.new()
 		var off := mi.position.x
 		for si in src.get_surface_count():
-			var arrays := src.surface_get_arrays(si)
-			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var arrays: Array = _arrays_of(src)[si].duplicate()
+			var verts: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
 			for vi in verts.size():
 				var u := -side * (verts[vi].x + off)  # (along the flag, the medallion at low u)
 				if u > FACE_U1:
@@ -329,6 +361,8 @@ func tick(delta: float) -> void:
 		if turns:
 			break
 	if mine != null:
+		if mine.display_name == _enemy_last and _mine_last != "":
+			_enemy_last = _mine_last  # (two on one machine: when the first locks in, the tags trade, never both the same name)
 		_mine_last = mine.display_name
 	elif _mine_last == "" and main.has_method("spectate_target"):
 		var watched: Climber = main.spectate_target()  # (a machine with no climber of its own)
@@ -358,6 +392,10 @@ func tick(delta: float) -> void:
 	if shown == "":
 		shown = "PRACTICE" if g.practice else ("GET READY..." if g.phase == "between" else "")
 	set_enemy_text(shown)
+	# Before the VS card has named the fighters there is nothing to say: no empty tag.
+	var named := g.practice or _mine_last != "" or _enemy_last != "" or g.phase != "between"
+	for e: Array in _tags:
+		(e[0] as Node3D).visible = named
 	_set_round(0 if g.practice else maxi(g.round_n, 1))
 	# The LOCK IN tab, held steady.
 	var raw := mine != null and g.measure(mine) > g.line + Game.LOCK_MARGIN and mine.touches_solid()

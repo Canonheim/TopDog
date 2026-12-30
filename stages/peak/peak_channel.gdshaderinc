@@ -57,7 +57,7 @@ vec4 channel(vec2 wp, float flow, float eddy, float bend) {
 	float deep = clamp(under / fade_m, 0.0, 1.0);
 	vec4 col = mix(shallow_color, deep_color, deep);
 	float thick = line_m + pile * (0.07 + 0.09 * lumps);
-	float line = 1.0 - smoothstep(thick, thick + 0.014, under);
+	float edge_line = 1.0 - smoothstep(thick, thick + 0.014, under);
 	float glow = (1.0 - smoothstep(0.0, glow_m, under)) * 0.22;
 	// the current: two copies of the dashes, each sliding with the flow for a while and
 	// fading into the other, so a speed that changes along the river never smears them
@@ -77,7 +77,7 @@ vec4 channel(vec2 wp, float flow, float eddy, float bend) {
 	// (A still patch drew slow turning rings here; they read as pale donuts on the water and are out, everywhere:
 	// note 170, Parker 11-28: "idk what these wierd donut bubbles are about ... remove them". A still patch is still
 	// by its own slow ripple and the light on its edge.)
-	float pale = max(max(line * line_color.a, glow), marks);
+	float pale = max(max(edge_line * line_color.a, glow), marks);
 	// Turbulence travels out from the plunge, following the same moving waterline.
 	float froth = 0.0;
 	for (int i = 0; i < impact_count; i++) {
@@ -89,5 +89,5 @@ vec4 channel(vec2 wp, float flow, float eddy, float bend) {
 		froth = max(froth, radius * (1.0 - smoothstep(churn * 0.18, churn + 0.16, under)));
 	}
 	pale = max(pale, froth * (0.78 + 0.22 * lumps));
-	return vec4(mix(col.rgb, line_color.rgb, pale), mix(col.a, 1.0, max(froth, max(line * line_color.a, marks * 0.55))));
+	return vec4(mix(col.rgb, line_color.rgb, pale), mix(col.a, 1.0, max(froth, max(edge_line * line_color.a, marks * 0.55))));
 }

@@ -156,17 +156,17 @@ PALETTES = {
     "town": {"rock": "#D9C7A2", "rock2": "#C7A77A", "slick": "#3A2616", "accent": "#D8262E",
              "back": "#C9B48E", "back2": "#B29A72", "back3": "#9C8460", "sky": "#8FD0FF", "sun": 1.25, "amb": "#D9D7DA", "inside": 0.0},
     "mine": {"rock": "#A3B0BA", "rock2": "#A37747", "slick": "#3A2616", "accent": "#E0B040",
-             "back": "#4E4A52", "back2": "#3B383F", "back3": "#2A282D", "sky": "#120C08", "sun": 0.34, "amb": "#8F7050", "inside": 1.0},
+             "back": "#4E4A52", "back2": "#3B383F", "back3": "#2A282D", "sky": "#120C08", "sun": 0.34, "amb": "#B39374", "inside": 1.0},
     "river": {"rock": "#9FB0A8", "rock2": "#86988F", "slick": "#3A2616", "accent": "#4FB7A6", "brick": "#8C7B6C",
-              "back": "#3F5A63", "back2": "#2E454D", "back3": "#1F3138", "sky": "#0A1216", "sun": 0.30, "amb": "#5E8690", "inside": 1.0},
+              "back": "#3F5A63", "back2": "#2E454D", "back3": "#1F3138", "sky": "#0A1216", "sun": 0.30, "amb": "#AEDDE8", "inside": 1.0},
     "crystal": {"rock": "#CDB6F2", "rock2": "#B59BE6", "slick": "#3A2616", "accent": "#7FE3F0",
                 "back": "#55409A", "back2": "#3D2C78", "back3": "#2A1C58", "sky": "#0E0824", "sun": 0.36, "amb": "#8E7ACB", "inside": 1.0},
     "fungus": {"rock": "#B7C98C", "rock2": "#9DB274", "slick": "#3A2616", "accent": "#F28A1E",
-               "back": "#456B40", "back2": "#33522F", "back3": "#223A20", "sky": "#0A160B", "sun": 0.34, "amb": "#6E9E60", "inside": 1.0},
+               "back": "#5F9E55", "back2": "#487D42", "back3": "#335C31", "sky": "#0A160B", "sun": 0.34, "amb": "#A6F28C", "inside": 1.0},
     "temple": {"rock": "#D2A070", "rock2": "#BE8858", "slick": "#3A2616", "accent": "#2FA58A", "stone": "#D8BE94",
-               "back": "#4F4353", "back2": "#3B313F", "back3": "#29222C", "sky": "#140C08", "sun": 0.34, "amb": "#9E7046", "inside": 1.0},
+               "back": "#4F4353", "back2": "#3B313F", "back3": "#29222C", "sky": "#140C08", "sun": 0.34, "amb": "#C49468", "inside": 1.0},
     "chimney": {"rock": "#B8A092", "rock2": "#A08878", "slick": "#3A2616", "accent": "#F2A21E",
-                "back": "#4C3038", "back2": "#38232B", "back3": "#26171D", "sky": "#1C0A06", "sun": 0.38, "amb": "#B05A38", "inside": 1.0},
+                "back": "#4C3038", "back2": "#38232B", "back3": "#26171D", "sky": "#1C0A06", "sun": 0.38, "amb": "#D98A62", "inside": 1.0},
     "cliffs": {"rock": "#E6DCC6", "rock2": "#D2C4A6", "slick": "#3A2616", "accent": "#D8262E", "wood2": "#B89464", "wood_set": "drywood",  # (12-03, a7 art pass: the held planks paler and drier, aiming at luma 165-185; st has no plain planks; the fitted planks are the cliffs' own fit_drywood_* once landed)
                "back": "#B9C4CE", "back2": "#9FB0C0", "back3": "#8AA0B6", "sky": "#58A8F0", "sun": 1.3, "amb": "#D5DCE6", "inside": 0.0},
     "cable": {"rock": "#E2D2B4", "rock2": "#CDB893", "slick": "#3A2616", "accent": "#D8262E", "iron": "#C4502C",
@@ -582,7 +582,8 @@ class Area:
         h out of the rim, of `kind`) stand out only over its upper half; each sinks into the disc as it passes
         below the middle, letting go of whatever held it, and comes out again as it rises (the engine's
         "teeth"). model: the disc's model (origin its middle); tooth_model: one tooth's (origin the tooth's middle,
-        +y out from the hub, w across x, h + 0.1 up y), set on every tooth.
+        +y out from the hub, w across x, h + 0.1 up y), set on every tooth; or a list of them, dealt round the gear in
+        turn (12-16). A tooth's own "model" in m["teeth"] comes first.
         home: m/s: after its `reset` it ROLLS back to its start at this pace instead of jumping there (note 213:
         ridable on the way; taken hold of, it sets off again from where it is). See `rolls_home` for any once-mover."""
         m = self.mover(mid, start, [(ngon(0, 0, r, 28), disc_kind)],
@@ -598,7 +599,7 @@ class Area:
             pts = box_pts(math.cos(math.radians(a)) * rc, math.sin(math.radians(a)) * rc, tooth[0], tooth[1] + 0.1, a - 90.0)
             m["teeth"].append({"pts": _pts(ccw(pts)), "kind": kind, "a": _f(a), "h": _f(tooth[1])})
         if tooth_model:
-            m["tooth_model"] = tooth_model
+            m["tooth_model"] = list(tooth_model) if isinstance(tooth_model, (list, tuple)) else tooth_model
         assert kind in KINDS and disc_kind in KINDS
         return m
 
@@ -763,7 +764,8 @@ class Area:
 
     def spawner(self, kind, at, period=None, vel=(0.0, 0.0), phase=0.0, r=0.45, life=8.0, warn=1.2, mass=30.0, hit=None,
                 times=None, loop=None):
-        """Things that fall or roll on a timer. kind: rock | icicle | boulder | slab.
+        """Things that fall or roll on a timer. kind: rock | icicle | boulder | slab | book | scroll | trophy
+        (a rock in all but its look: the kit's cumbre_trophy_cup / _medal / _belt in turn, drawn 2 r wide).
         A hit at speed knocks a climber out. hit: how near its middle must come to your
         head, chest or hips to knock you out (the game's own is r + 0.32).
         Either a steady `period`, or a WRITTEN RHYTHM: `times`, the seconds of a `loop`-second
@@ -1042,6 +1044,11 @@ class Area:
         self.boards.append(b)
         return b
 
+    def open_air(self, pts):
+        """Out in the open: inside this outline the light and the sky are the day's, whatever area is near (12-16: the chutes
+        down the mountain's outside pass the caves' heights, and their black sky stood over the valley)."""
+        self.zones.append({"type": "open", "poly": [[_f(x), _f(y)] for x, y in pts]})
+
     def ride(self, rect):
         """A RIDE, NOT A FALL (note 102: the drop into the frogs' spring and its slide are the
         summit's reward): a drop that passes through `rect` is not counted as a fall (no card,
@@ -1061,12 +1068,13 @@ class Area:
         """A DECO THAT MOVES WITH A MOVER (the dress files' 'things that would move'): the deco
         of `model` nearest `near` (within `within` m) follows mover `mover`: how="spin" turns
         it with the mover's angle, "ride" carries it by the mover's offset, "roll" turns it as
-        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line).
+        a wheel of radius `r` would roll along the mover's travel (a pulley on a lift's line). "spin", "roll" and "turn" take
+        node="<object>": only that object of the model turns, the rest stands still (a bracket, a cable over the wheel).
         ON THE CLOCK, no mover (E5, 12-09: pass mover=None): how="sway" (amp degrees), "tremble" (amp m, warn s:
         give it a spawner's period and phase), "pulse" (amp a share, tint "#hex"), "slide" (to=(dx, dy)), "belt"
         (path=[(x, y), ...] a closed loop, speed m/s, at 0..1), each with period and phase s. E.g.
         A.follow("riscos_rope_tail", (x, y), None, "sway", amp=7, period=3.4, phase=0.6).
-        IN THE WIND (E4): how="wind", mode="lean" | "swing" | "sock", amp degrees, zone=(x, y) a point in the wind (else
+        IN THE WIND (E4): how="wind", mode="lean" | "swing" | "sock" | "pennants" (a pennant_line's flags), amp degrees, zone=(x, y) a point in the wind (else
         its own place), pivot=(dx, dy) in the deco's own metres to turn and scale about (a sock's eye on its post). ON A BODY (E9): how="lag", body=id, lag=s (a door a beat behind its car). A RIG (E10):
         how="rig", parts=[{"node": "frog_head", "do": "turn", "mover": "car1"}, {"node": "frog_lids", "do": "blink",
         "per": 4}, {"node": "burro_ear", "do": "twitch"}, {"node": "burro_hoof_f", "do": "stamp", "r": 3}].
@@ -1326,7 +1334,7 @@ class Area:
         self._apply_shift()
         self._sweeps()
         errs = self.check()
-        folder = folder or COURSE_DIR
+        folder = folder or os.environ.get("PEAK_DRAFT") or COURSE_DIR  # (PEAK_DRAFT: a draft layout for the viewer; the game's stays as it is, 12-16)
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, self.id + ".json")
         with open(path, "w", encoding="utf-8", newline="\n") as f:

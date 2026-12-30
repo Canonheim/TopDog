@@ -217,17 +217,21 @@ func host_start(p_settings: Dictionary, p_roster: Array) -> bool:
 	var match_settings := p_settings.duplicate(true)
 	match_settings.xp_match_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	# Use optional snapshot fields only when the whole lobby supports them.
-	match_settings.state_sync = true
-	match_settings.pinata_contacts = true  # only report contacts to hosts that understand them
-	if Net.online:
-		for peer in multiplayer.get_peers():
-			if not Net.members.get(peer, {}).get("state_sync", false):
-				match_settings.state_sync = false
-				break
+	match_settings.state_sync = not Net.online or lobby_syncs(Net.members)
+	match_settings.pinata_contacts = true
 	match_settings.seed = randi()  # one seed per match: Del Mar's floaties drift the same everywhere
 	var choice := str(match_settings.get("base", "random"))
 	match_settings.resolved_base = Modes.STARTING_BASES.pick_random() if choice == "random" else choice
 	_rpc_start.rpc(match_settings, p_roster)
+	return true
+
+
+## Whether every guest IN the lobby can read the state sync's extra fields. Only members count (12-17): a machine still
+## connecting, or turned away, is in no roster, and one of those used to switch the sync off for the whole match.
+static func lobby_syncs(members: Dictionary) -> bool:
+	for peer in members:
+		if int(peer) != 1 and not bool(members[peer].get("state_sync", false)):
+			return false
 	return true
 
 
@@ -377,9 +381,12 @@ func _rpc_effects_begin(token: String) -> void:
 	if is_instance_valid(effect_load_job) and is_instance_valid(effect_load_job.card):
 		if effect_load_job.card.completing:return
 		await effect_load_job.card.finish_load()
-		if phase!="loading" or token!=effect_load_token:return
+		if token!=effect_load_token:return
+	# (the code review, 12-17: the card is freed before the phase is asked. A guest whose host had already moved on while
+	# the card finished kept the full-screen loading card for the whole match.)
 	if is_instance_valid(effect_load_job):effect_load_job.queue_free()
 	effect_load_job=null
+	if phase!="loading":return
 	phase="between";_between_t=.8
 	phase_changed.emit(phase)
 	if peak == null or peak.get_script() != preload("res://stages/peak/rope_room.gd"):
@@ -996,6 +1003,8 @@ func _drop_climber(cid: int) -> void:
 	_scratch_poses.erase(cid)
 	_last_seq.erase(cid)
 	_clock_off.erase(cid)
+	_late.erase(cid)
+	_extra.erase(cid)
 	_pulls.erase(cid)
 	_last_sent.erase(cid)
 	_puppet_at.erase(cid)
@@ -1097,6 +1106,7 @@ var _puppet_at := {}  # cid -> the newest sample's time once it has been applied
 
 
 const PoseWire := preload("res://net/pose_wire.gd")
+const GripWire := preload("res://net/grip_wire.gd")
 
 
 static func _same_pose(a: PackedFloat32Array, b: PackedFloat32Array) -> bool:
@@ -1191,22 +1201,32 @@ func _rpc_lock_request(cid: int, pose: PackedFloat32Array, welded: bool) -> void
 		return
 	if climbers[cid].owner_peer != multiplayer.get_remote_sender_id():
 		return  # only a climber's own machine may lock it in
-	_judge_lock(cid, pose, welded)
+	_judge_lock(cid, pose, welded and _weld_possible(climbers[cid], pose))
+
+
+## THE HOST CHECKS A WELD'S WORD (12-17): a guest's "I'm welded" used to be taken as it came, so a changed client could lock in
+## from mid-air. A weld's hand or foot hangs at most a little off what it holds, so one of them must be within this of a
+## support in the pose it sent. (The pose test alone is tighter: it misses a strained weld.)
+const WELD_SLACK := 0.3  # m
+
+
+func _weld_possible(c: Climber, pose: PackedFloat32Array) -> bool:
+	return _pose_on_support(c, pose, WELD_SLACK, Climber.END_PIECES)
 
 
 ## Test the submitted pose against this match's permanent supports. A remote
 ## puppet's displayed transform lags its owner, and welded ends ignore collisions
 ## with their anchor, so neither puppet position nor contact-monitor lists suffice.
-func _pose_on_support(c: Climber, pose: PackedFloat32Array, check_weld := false) -> bool:
+func _pose_on_support(c: Climber, pose: PackedFloat32Array, slack := 0.022, only: Array = []) -> bool:
 	if stage == null or pose.size() != Layout.ORDER.size() * 3:
 		return false
 	var space := world.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.collision_mask = Climber.LAYER_WORLD | Climber.LAYER_FROZEN
+	query.margin = slack  # (by default: the solver's separation at resting and welded contacts)
 	for i in Layout.ORDER.size():
-		# A stretched weld can leave a small gap at the contacting hand or foot.
-		var end := str(Layout.ORDER[i]).begins_with("hand_") or str(Layout.ORDER[i]).begins_with("foot_")
-		query.margin = 0.09 if check_weld and end else 0.022
+		if not only.is_empty() and not Layout.ORDER[i] in only:
+			continue
 		var body: RigidBody3D = c.bodies[Layout.ORDER[i]]
 		var col := body.get_child(0) as CollisionShape3D
 		var k := i * 3
@@ -1338,7 +1358,7 @@ func _rpc_final_pose(cid: int, pose: PackedFloat32Array, welded := false) -> voi
 	if not _valid_lock_pose(pose, climbers.get(cid)):
 		return
 	_pending_freeze.erase(cid)
-	_broadcast_freeze(cid, pose, "time", welded)
+	_broadcast_freeze(cid, pose, "time", welded and climbers.has(cid) and _weld_possible(climbers[cid], pose))
 	_finish_timeout_if_settled()
 
 
@@ -1373,7 +1393,7 @@ func _broadcast_freeze(cid: int, pose: PackedFloat32Array, why: String, welded :
 	# We can inspect a local weld directly. A network weld is a hint for
 	# the host's end-piece tolerance, never proof of a valid support.
 	var local := c.owner_peer == me()
-	var grounded := (local and (welded or c.welded_to_support())) or _pose_on_support(c, pose, welded and not local)
+	var grounded := (local and (welded or c.welded_to_support())) or _pose_on_support(c, pose) or (not local and welded and _pose_on_support(c, pose, 0.09, Climber.END_PIECES))
 	if why == "sea" or why == "air":
 		grounded = false  # in the water (Del Mar), or never came down after the clock: out, the body leaves
 	if why == "time" and not grounded:
@@ -1455,6 +1475,8 @@ func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: Strin
 		_scratch_poses.erase(cid)
 		_puppet_at.erase(cid)
 		_clock_off.erase(cid)
+		_late.erase(cid)
+		_extra.erase(cid)
 		_last_seq.erase(cid)
 		_last_sent.erase(cid)
 		_landing_trackers.erase(cid)
@@ -1810,7 +1832,30 @@ func _owner_clock(cid: int, t_ms: int) -> float:
 	else:
 		est = minf(off, est + 0.002)  # drift up slowly (clocks drift; a slow patch passes)
 	_clock_off[cid] = est
+	# How late this one came against the quickest: the worst lately, fading by half in about two seconds.
+	_late[cid] = maxf(off - est, float(_late.get(cid, 0.0)) * 0.988)
 	return float(t_ms) / 1000.0 + est
+
+
+## THE BUFFER FITS THE LINE (12-24, the shipping pass): on a good connection a remote climber plays back "puppet_delay"
+## behind, as it always did. When its packets come unevenly (wifi, a busy relay) that ran dry and the climber froze and
+## jumped; now the buffer grows by what the packets are late, up to PUPPET_EXTRA_MAX, and shrinks back when the line
+## clears. It changes slowly, so he only ever moves a few hundredths faster or slower for it.
+const PUPPET_EXTRA_MAX := 0.15
+var _late := {}  # cid -> seconds its packets have come late
+var _extra := {}  # cid -> seconds of buffer added for it now
+
+
+func puppet_delay_of(cid: int) -> float:
+	return maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz()) + float(_extra.get(cid, 0.0))
+
+
+func _tick_extra(cid: int, dt: float) -> void:
+	var base := maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz())
+	var want := clampf(1.25 / stream_hz() + float(_late.get(cid, 0.0)) - base, 0.0, PUPPET_EXTRA_MAX)
+	var now := float(_extra.get(cid, 0.0))
+	if want != now:
+		_extra[cid] = move_toward(now, want, dt * (0.25 if want > now else 0.06))
 
 
 ## seq: the owner's clock in ms (_rpc_pose_q), or a plain counter (the old _rpc_pose, t_ms < 0:
@@ -1857,7 +1902,7 @@ func _store_pose(cid: int,seq: int,pose: PackedFloat32Array,on_support: bool,air
 func _tick_puppets() -> void:
 	if _puppet_buf.is_empty():
 		return
-	var delay := maxf(Feel.get_k("puppet_delay"), 1.25 / stream_hz())  # never less than a sample and a bit
+	var dt := get_physics_process_delta_time()
 	for cid in _puppet_buf.keys():
 		var c: Climber = climbers.get(cid)
 		if c == null or c.state != Climber.State.PUPPET or c.growing():
@@ -1865,7 +1910,8 @@ func _tick_puppets() -> void:
 		var buf: Array = _puppet_buf[cid]
 		if buf.is_empty():
 			continue
-		var t := _now - delay
+		_tick_extra(cid, dt)
+		var t := _now - puppet_delay_of(cid)  # (never less than a sample and a bit)
 		var at_newest := t >= float(buf[-1][0])
 		if at_newest and float(_puppet_at.get(cid, -1.0)) == float(buf[-1][0]):
 			continue  # Idle puppet: no need to search the interpolation history.
@@ -2285,9 +2331,22 @@ func _refresh_remote_pulls() -> void:
 				pc.remote_support = pc.remote_support or sample.supported
 
 
+static var NO_STRAIN := PackedByteArray([0, 0, 0, 0])
+const STRAIN_END_SENDS := 3
+var _strain_ends := {}  # climber id -> how many more zeros to send
+
+
 func _send_contact_loads(c: Climber) -> void:
 	if multiplayer.multiplayer_peer != null and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
-		_rpc_grip_strain.rpc(c.climber_id,Time.get_ticks_msec(),c.grip_strain_bytes())
+		# Only while a grip has something to show, and a few times as it ends (12-17: it went out every send tick, all zeros,
+		# for every climber). A lost last one costs nothing: the glow goes out by itself after 0.35 s without word.
+		var strain := c.grip_strain_bytes()
+		if strain != NO_STRAIN:
+			_strain_ends[c.climber_id] = STRAIN_END_SENDS
+		if int(_strain_ends.get(c.climber_id, 0)) > 0:
+			if strain == NO_STRAIN:
+				_strain_ends[c.climber_id] -= 1
+			_rpc_grip_strain.rpc(c.climber_id, Time.get_ticks_msec(), strain)
 	for i in c.limbs.size():
 		var l: Dictionary = c.limbs[i]
 		var target: Climber = l.grab_climber
@@ -2296,7 +2355,9 @@ func _send_contact_loads(c: Climber) -> void:
 			continue
 		if is_instance_valid(target) and target.state == Climber.State.PUPPET:
 			if _sync_enabled:
-				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset, _seq)
+				var pull := GripWire.pack_pull(target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset, _seq)
+				if not pull.is_empty():
+					_rpc_pull_q.rpc_id(target.owner_peer, pull)
 			else:
 				_rpc_pull.rpc_id(target.owner_peer, target.climber_id, c.climber_id, i, l.grab_piece, l.contact_offset, l.contact_force, c.grounded_locally(), c.touches_solid(), l.contact_lead, l.load_hanging, l.load_mode, l.end_offset)
 	# My word on each grip another machine has on this climber (Climber.hold_out): whether it hangs by it,
@@ -2311,10 +2372,28 @@ func _send_contact_loads(c: Climber) -> void:
 		elif holder.state == Climber.State.PUPPET and holder.owner_peer != me():
 			if _sync_enabled:
 				var ack: int = _pulls.get(c.climber_id, {}).get(key, {}).get("seq", -1)
-				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain, ack)
+				var answer := GripWire.pack_hold(key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain, ack)
+				if not answer.is_empty():
+					_rpc_hold_q.rpc_id(holder.owner_peer, answer)
 			else:
 				_rpc_hold.rpc_id(holder.owner_peer, key.x, key.y, c.climber_id, word.force, word.lead, word.hanging, word.following, word.strain)
 
+
+
+## THE GRIPS ON THE WIRE (net/grip_wire.gd): the pull and its answer, packed. The plain ones below do the work, with the
+## same sender: they check who sent it.
+@rpc("any_peer", "call_remote", "unreliable")
+func _rpc_pull_q(data: PackedByteArray) -> void:
+	var a := GripWire.unpack_pull(data)
+	if not a.is_empty():
+		_rpc_pull(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12])
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _rpc_hold_q(data: PackedByteArray) -> void:
+	var a := GripWire.unpack_hold(data)
+	if not a.is_empty():
+		_rpc_hold(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
 
 
 @rpc("any_peer", "call_remote", "unreliable")
@@ -2929,11 +3008,14 @@ func _clear_climbers() -> void:
 	_last_seq.clear()
 	_pulls.clear()
 	_remote_grabs.clear()
+	_strain_ends.clear()
 	_pending_freeze.clear()
 	_freeze_tries.clear()
 	_last_sent.clear()
 	_puppet_at.clear()
 	_clock_off.clear()
+	_late.clear()
+	_extra.clear()
 	_scratch_poses.clear()
 	_overtime = 0.0
 
@@ -2962,6 +3044,18 @@ func end_match() -> void:
 
 ## Host sends only authenticated members, after Net's completed handshake.
 var _waiting_peers := {}  # the guest machines the waiting room's last snapshot went to
+## A waiting climber's id, small and the host's own (12-17). It was the machine's network id x 16 + the player: those ids run
+## to 31 bits, and a grip is kept under a Vector2i (32 bits each), so most guests' grips were filed under a wrong number and
+## never found their climber.
+const WAITING_ID_FIRST := 1000000  # far past any match's climber ids
+var _waiting_ids := {}  # "peer:slot" -> id, kept while this machine runs, so a climber keeps its id through every sync
+
+
+func _waiting_id(peer: int, slot: int) -> int:
+	var key := "%d:%d" % [peer, slot]
+	if not _waiting_ids.has(key):
+		_waiting_ids[key] = WAITING_ID_FIRST + _waiting_ids.size()
+	return _waiting_ids[key]
 
 
 func sync_waiting_room() -> void:
@@ -2970,7 +3064,7 @@ func sync_waiting_room() -> void:
 	var guests: Array = []
 	for entry in Net.build_roster():
 		if int(entry.peer) != 1:
-			entry.pid = int(entry.peer) * 16 + int(entry.slot)
+			entry.pid = _waiting_id(int(entry.peer), int(entry.slot))
 			if bool(entry.get("random", false)):
 				entry.name = climbers[live[entry.pid]].display_name if live.has(entry.pid) and climbers.has(live[entry.pid]) else NameGen.make()
 			guests.append(entry)
@@ -3002,6 +3096,9 @@ func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 		if Net.online and multiplayer == Net.multiplayer: Net.set_in_match(false)
 		guests = rows
 	if phase != "lobby":
+		if is_instance_valid(effect_load_job):
+			effect_load_job.queue_free()  # (the code review, 12-17: a failed load's card stayed over the lobby)
+		effect_load_job = null
 		_sync_enabled = false
 		_clear_arena_props()
 		_clear_climbers()

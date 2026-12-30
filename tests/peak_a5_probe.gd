@@ -1,12 +1,14 @@
 extends Node
 ## THE TEMPLE'S PROBES (the COURSE-a5 thread of the 12-05 change pass). One part per run:
-##   gdl.sh 600 --headless --path . res://tests/peak_a5_probe.tscn -- --part=gears|roller|serpent|falls [--secs=20] [--only=NAME,NAME]
+##   gdl.sh 600 --headless --path . res://tests/peak_a5_probe.tscn -- --part=gears|roller|serpent|wayup|falls [--secs=20] [--only=NAME,NAME]
 ##   gears   (note 246) 5.4's time trial: asleep, the gears stand still with their teeth sunk; the lever drawn into its
 ##           notch wakes them (teeth out all round, turning); after the trial they sink and stop and the lever springs back.
 ##   roller  (note 248) 5.7's rolling gear: set rolling, let go half way: 8 s untouched it starts home, and gets there.
-##   serpent (note 256) 5.8/5.9's "random" knock-outs: a limp and a live climber left at a spread of spots (the tail, the
+##   serpent (note 256) 5.8/5.9's "random" knock-outs: a limp and a live climber left at a spread of spots (the exit ledge, the
 ##           vertebrae and their gaps, under the rattles, the phantom blocks' mouths, the head's ledge) for --secs each;
 ##           every knock-out printed with the crunch's own record (peak_things.last_crunch) or the torn-body guard's count.
+##   wayup   (Parker 12-30, the serpent's tail gone) six climbers at the exit ledge's end take vertebra 1's west side as it
+##           comes down and ride it up.
 ##   cross   (note 258) 5.10 with no holds on the east wall: a climber hanging by one hand from an arm's head of the
 ##           turning cross, taken as it passes the bottom, rides it up past the east wall and reaches the other hand for
 ##           the exit sill as the head comes nearest it; caught, he lets go of the cross. Eight rides, each on a later arm.
@@ -50,6 +52,8 @@ func _ready() -> void:
 			await _roller()
 		"serpent":
 			await _serpent(secs)
+		"wayup":
+			await _wayup()
 		"falls":
 			await _falls()
 		"cross":
@@ -192,8 +196,9 @@ func _serpent(secs: float) -> void:
 			serp.append(float(mv.at[0]))
 	serp.sort()
 	var spots: Array = []  # [name, feet, turn]
-	spots.append(["tail top", Vector2(-363.8, 460.1), 0.0])
-	spots.append(["tail gap (tail | vertebra 1)", Vector2(-362.22, 458.3), 0.0])
+	spots.append(["ledge end by vertebra 1", Vector2(-362.45, 455.05), 0.0])
+	spots.append(["gap (exit ledge | vertebra 1)", Vector2(-361.95, 455.6), 0.0])
+	spots.append(["on the gear, under vertebra 1", Vector2(-360.0, 455.0), 0.0])
 	for i in serp.size():
 		spots.append(["vertebra %d top" % (i + 1), Vector2(float(serp[i]), 463.4), 0.0])
 	for i in serp.size() - 1:
@@ -240,6 +245,48 @@ func _serpent(secs: float) -> void:
 			c.remove()
 			await _run(0.2)
 	print("SERPENT PROBE: %d knock-outs over %d runs (%d spots, limp and live)" % [kos, ran * 2, ran])
+
+
+# ---------------------------------------------------------------- the way up onto the serpent (12-30)
+func _wayup() -> void:
+	var v1: Dictionary = pk.things.movers["vertebra1"]
+	var up := 0
+	var kos := 0
+	for run in 6:
+		var c := _climber(Vector2(-362.55, 455.02))
+		var d: Drivers.ScriptDriver = c.driver
+		await _run(0.4 + 1.3 * run)
+		var t0 := pk.clock
+		var took := false
+		var ko := false
+		var top := -INF
+		var hand := -1
+		var near := INF
+		var near_s := ""
+		while pk.clock - t0 < 20.0:
+			await _run(1.0 / hz)
+			ko = ko or c.knockout_left > 0.0
+			top = maxf(top, _local(c).y)
+			var y1: float = float(v1.def.at[1]) + float(v1.offset.y)
+			var side := Vector2(float(v1.def.at[0]) - 0.95, y1 - 0.45)
+			if not took:
+				if hand < 0:
+					hand = 0 if pk.local_of(c.limb_end(0)).x > pk.local_of(c.limb_end(1)).x else 1
+				var gap := pk.local_of(c.limb_end(hand)).distance_to(side)
+				if gap < near:
+					near = gap
+					near_s = "hand %s for %s, chest %s" % [pk.local_of(c.limb_end(hand)), side, _local(c)]
+				if side.y < 457.6:
+					d.point_limb(hand, true, pk.world_of(side))
+					if pk.local_of(c.limb_end(hand)).distance_to(side) < 0.16:
+						d.set_limb(hand, false)
+				took = c.limbs[hand].grab_other == v1.nodes[0]
+		up += int(took and top > 459.5)
+		kos += int(ko)
+		print("WAYUP %d: took vertebra 1 %s, highest chest %.2f, knocked out %s, %.1f s; nearest %.2f (%s)" % [run, took, top, ko, pk.clock - t0, near, near_s])
+		c.remove()
+		await _run(0.2)
+	print("WAYUP PROBE: %d of 6 rode up, %d knock-outs -> %s" % [up, kos, "PASS" if up == 6 and kos == 0 else "FAIL"])
 
 
 # ---------------------------------------------------------------- note 290

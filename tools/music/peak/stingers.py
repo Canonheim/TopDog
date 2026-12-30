@@ -5,6 +5,8 @@
                        A trombone an octave under it. Funny, not cruel.
   peak_summit_fanfare  about 9.5 s. The call in full mariachi: D F# A B, the D above, a
                        cadence (G, A) and a held D major chord, D on top, left to ring.
+  peak_belt_ceremony   about 12.4 s. The belt held up at the summit (note 101): a slow, grand orchestra. The call broad on
+                       horns and strings over a choir, a climb through B minor and G to A, and a held D with bells.
   peak_milestone       1 s. A small rising chime on the call's first three notes (D F# A).
 
 Written to audio/sfx/peak/ as 44.1 kHz 16-bit stereo WAV.
@@ -170,6 +172,58 @@ def summit_fanfare(tmp):
     return _finish(w, "peak_summit_fanfare", 9.6, 0.89, fade=0.5)
 
 
+def belt_ceremony(tmp):
+    """THE BELT (note 101, Parker: "fly into the air with fanning lights ... with a ceremonious orchestra")."""
+    s = Song(tempo=88)
+    hn = part(s, "French Horns", vol=108, pan=44, rev=80)
+    tp = part(s, "Trumpet", vol=100, pan=60, rev=70)
+    bone = part(s, "Trombone", vol=100, pan=88, rev=70)
+    vln = part(s, "Fast Strings", vol=104, pan=34, rev=80)
+    low = part(s, "Slow Strings", vol=100, pan=84, rev=80)
+    cho = part(s, "Concert Choir", vol=96, pan=64, rev=90)
+    harp = part(s, "Orchestral Harp", vol=92, pan=104, rev=70)
+    bell = part(s, "Tubular Bells", vol=92, pan=24, rev=90)
+    timp = part(s, "Timpani", vol=112, pan=64, rev=70)
+    dr = kit(s, 0, vol=90)
+    # (beat, beats, bass, the inner voices, the harp's notes)
+    CH = [(0, 4, 38, [62, 66, 69], [50, 57, 62, 66, 69, 74, 78, 81]), (4, 2, 43, [62, 67, 71], [55, 59, 62, 67]), (6, 2, 45, [61, 64, 69], [57, 61, 64, 69]),
+          (8, 2, 47, [62, 66, 71], [54, 59, 62, 66]), (10, 1, 43, [62, 67, 71], [55, 59]), (11, 1, 45, [64, 69, 73], [57, 61]), (12, 5, 38, [66, 69, 74], [50, 57, 62, 66, 69, 74, 78, 81, 86, 90])]
+    for t, d, b, v, h in CH:
+        low.at(t).chord([b, b + 12], d * .98, 96)
+        cho.at(t).chord(v, d * .98, 88)
+        bone.at(t).chord([b + 12, v[0] - 5 if v[0] - 5 > b + 12 else v[0]], d * .95, 84)
+        step = .25 if d > 1 else .5
+        for i, q in enumerate(h):
+            if i * step < d:
+                harp.at(t + i * step).note(q, 1.6, 74 + 2 * i)
+        timp.at(t).note(b if b >= 41 else b, .9, 108)
+    # the call, broad, then its climb
+    TUNE = [(0, 62, 1), (1, 66, 1), (2, 69, 1.5), (3.5, 71, .5), (4, 74, 1.5), (5.5, 71, .5), (6, 73, 1), (7, 76, 1), (8, 78, 1.5), (9.5, 74, .5), (10, 79, 1), (11, 76, .5), (11.5, 73, .5), (12, 74, 5)]
+    for t, q, d in TUNE:
+        hn.at(t).chord([q - 12, q], d * .97, 104)
+        vln.at(t).chord([q + 12, q], d * .98, 100 if t < 8 else 112)
+        if t >= 6:
+            tp.at(t).note(q if q < 79 else q, d * .95, 106)
+    tp.at(12).chord([78, 81], 5, 108)
+    vln.at(12).chord([81, 86, 90], 5, 108)
+    for t, q in ((0, 62), (4, 67), (8, 71), (12, 74), (13, 69), (14, 66), (15, 62)):
+        bell.at(t).note(q, 2.5, 104)
+    for t0, q in ((3, 45), (7, 45), (11, 45)):
+        for i in range(4 if t0 < 11 else 8):
+            timp.at(t0 + i * (.25 if t0 < 11 else .125)).note(q, .2, 62 + (12 if t0 < 11 else 6) * i)
+    for i in range(12):
+        timp.at(12 + i * .125).note(38, .15, 108 - 4 * i)
+    dr.hit("Crash Cymbal 1", at=0, vel=88)
+    dr.hit("Crash Cymbal 1", at=8, vel=92)
+    dr.hit("Crash Cymbal 1", at=12, vel=116)
+    for tr in (vln, low, cho, hn):
+        tr.ramp_cc(11, 84, 112, 0, 8, steps=12)
+        tr.ramp_cc(11, 112, 127, 8.1, 12.5, steps=10)
+    w = os.path.join(tmp, "belt.wav")
+    s.render(w, gain=0.33)
+    return _finish(w, "peak_belt_ceremony", 13.2, 0.89, fade=1.2)
+
+
 def milestone(tmp):
     s = Song(tempo=120)
     glk = part(s, "Glockenspiel", vol=110, pan=70, rev=70)
@@ -185,7 +239,7 @@ def milestone(tmp):
 def build():
     tmp = tempfile.mkdtemp(prefix="peak_sting_")
     try:
-        return [fall_wah(tmp), summit_fanfare(tmp), milestone(tmp)]
+        return [fall_wah(tmp), summit_fanfare(tmp), belt_ceremony(tmp), milestone(tmp)]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

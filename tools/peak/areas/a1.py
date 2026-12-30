@@ -449,7 +449,8 @@ A.ledge(-230.012, -218.5, 57.4, "rock", t=0.5)  # the upper gallery's floor (1.2
 # slid west off its tip (x -237.8) into the fall, and so to the Sump.
 # (MINE_PASS C7b, 11-18: a plank roof, 0.15 thick, with an eave lip hanging 0.45 at its tip, in place of the 0.55 slab;
 # its top, the slide, exactly as it was. The awning's model, row 38, wears it.)
-A.solid([(-229.9, 68.2), (-237.8, 62.22), (-237.8, 61.77), (-237.62, 61.77), (-237.62, 62.206), (-229.9, 68.05)], "wet")
+A.solid([(-229.9, 68.2), (-237.8, 62.22), (-237.8, 61.77), (-237.62, 61.77), (-237.62, 62.206), (-229.9, 68.05)], "wet", skin="chute_well_ramp")
+A.deco("chute_well_ramp", -233.85, 65.2, z=0.0, size=(8.0, 8.0, 2.0), tone="slick", skin=True)  # (greased boards: the well's art, 12-16)
 A.challenge("1.9", "La Polea Grande", (-232.6, 52.45), 2, "B", moves=[
     ["reach", [-234.2, 52.45], [-234.2, 54.31]]])
 
@@ -695,6 +696,8 @@ A.line_pit(-232.20, -231.80, 52.30)
 A.card([(-298, -42), (-142, -42), (-142, 96), (-298, 96)], z=-18.0, tone="back3", edge=False)  # behind the backdrop (its braces reach -17.5)
 
 A.end_shift()  # (everything above is moved by MOVE at save; La Esclusa, below, stands where it is written)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a1")
 
 # LA ESCLUSA'S STONE (quality run, MINE_PASS F7, reviewer 8.5, 11-18): one family for every coped piece, each a drafted
 # stone edge on a dark body (the pale grip on top, the end and the underside dark): the pier's top at the ladder's foot,
@@ -1023,8 +1026,8 @@ A.deco("esclusa_gauge_board", -230.8, 75.7, z=-1.75, size=(1.2, 13.3, 0.28), ton
 # its round head open, the lining warm under his lantern, a stool, the kettle shelf, the window turned to the chamber,
 # a spare navy oilskin on its peg, the lever's pit and the toothed quadrant his catch rides (the keeper, frog and lever,
 # is esclusa_keeper_lever, hung at the lock's pivot by peak_zones.gd). Origin the floor's back edge; the floor at 79.40.
-A.deco("esclusa_keeper_booth", -253.5, 79.4, z=-2.6, size=(3.96, 3.68, 1.25), tone="back")
-A.deco("esclusa_mass_low", -255.0, 73.0, z=0.0, size=(73.0, 16.4, 2.4), tone="rock2", skin=True)  # the floors (F5)
+A.deco("esclusa_keeper_booth", -253.5, 79.4, z=-2.57, size=(3.96, 3.68, 1.25), tone="back")
+A.deco("esclusa_mass_low", -255.0, 73.0, z=0.0, size=(73.5, 16.4, 2.82), tone="rock2", skin=True)  # the floors (F5)
 if _cope("esclusa_mass_west"):
     A.deco("esclusa_mass_west", -305.0, 73.0, z=0.0, size=(4.0, 10.0, 2.35), tone="rock2", skin=True)  # the falls' west bank (F4)
 # The roof over the flume (quality run, MINE_PASS F6, reviewer 8.5, 11-18): five brick vaults springing from the arcade's
@@ -1116,15 +1119,26 @@ from shapely.ops import unary_union as _union
 # - The hole over the chamber's roof: between mine_chamber_roof's top (y 42) and La Esclusa's floor (73), east of the upper
 #   works (x -273.5) to the mine's edge, the only thing was the backstop's flat dark (1.7 to 1.13, z9, z13: the scene
 #   review's first holder, seen at the fixed camera at z9).
-_rock_fill(_box(-273.5, 42.0, -205.0, 73.0), "mina_rock_over_roof")
+#   12-16: and the two wedges the looks still saw through: over the chamber roof's slope (y 42 down to 13, to a0's edge)
+#   and over the upper works' sloped top under La Esclusa's floor (x -284.5 .. -273.5).
+from shapely.geometry import Polygon as _Poly
+_OVER_ROOF = _Poly([(-284.5, 72.61), (-273.5, 64.0), (-273.5, 42.0), (-253.75, 42.0), (-236.96, 30.45), (-207.0, 15.47), (-207.0, 13.0),
+                    (-205.0, 13.0), (-205.0, 73.0), (-284.5, 73.0)])
+_rock_fill(_OVER_ROOF, "mina_rock_over_roof")
 if _sw.model_bounds("mina_rock_over_roof") is not None:  # (its maker: r7 8.5 PASS, landed 12-09, note 245)
-    A.deco("mina_rock_over_roof", -239.25, 42.0, z=0.0, size=(70.2, 31.0, 2.35), tone="rock2", skin=True)
+    A.deco("mina_rock_over_roof", -239.25, 42.0, z=0.0, size=(79.61, 60.00, 2.70), tone="rock2", skin=True)
 # - West of the falls: west of the throat's west wall (x -311) to the mine's edge (-351), from the Sump's foot up to the black
 #   waters' beds (83), the backdrop's darkest end stood as a flat panel (1.9, 1.11 and 1.12's left looks). Not round the
 #   frog's room (x -322 .. -305, y -54 .. -34: its own rock and dress).
 _rock_fill(_union([_box(-351.0, -53.0, -322.0, 83.0), _box(-322.0, -34.0, -311.0, 83.0), _box(-311.0, 73.0, -307.0, 83.0)]), "mina_rock_west")
 if _sw.model_bounds("mina_rock_west") is not None:
-    A.deco("mina_rock_west", -329.0, -53.0, z=0.0, size=(45.59, 138.3, 2.4), tone="rock2", skin=True)  # (its maker: r8 8.5 PASS, landed 12-09, note 245)
+    A.deco("mina_rock_west", -329.0, -53.0, z=0.03, size=(45.59, 138.3, 2.4), tone="rock2", skin=True)  # (its maker: r8 8.5 PASS, landed 12-09, note 245)
+
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+for _x, _y0, _y1, _z in ((-258.5, 79.39, 82.95, -2.32),):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
 
 if __name__ == "__main__":
     A.save()

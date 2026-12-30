@@ -205,14 +205,14 @@ A.solid(ROOF_OJOS, "wet", skin="jardin_roof_ojos")
 A.solid(ROOF_WEST, "wet", skin="jardin_roof_west")
 # (a4_dress 7a: over the exit door the roof slab stopped at x -291 and the well's wall begins at
 # y 380: the notch x -294 .. -291, y 378 .. 380 was open. Filled.)
-A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet")
+A.solid([(-294.0, 378.0), (-291.0, 378.0), (-291.0, 380.0), (-294.0, 380.0)], "wet", skin="jardin_well_wall_east")
 A.opening(-295, 262, -291, 280)  # the entry, onto El Pozo
 A.opening(-295, 364, -291, 380)  # the exit, onto El Pozo
 
 # ---------------------------------------------------------------- the entry: what a3's fling catches
 # a3's horn tip is at about (-304.6, 271.5), 9 m across the well. Three root ropes hang in the
 # well's east side from a root beam; the sill below them is grip.
-A.beam((-291.4, 279.0), (-296.5, 279.0), t=0.45, kind="root")  # the root beam, out into the well
+A.beam((-291.4, 279.0), (-296.5, 279.0), t=0.45, kind="root", skin="jardin_root_beam")  # the root beam, out into the well
 for i, x in enumerate((-296.0, -295.2, -294.4)):
     A.rope("root_in%d" % i, (x, 279.0), 12.0, kind="vine")  # y 267 .. 279
 A.ledge(-295.0, -288.0, 264.0, "root", t=2.0, skin="jardin_entry_sill")  # the sill: fills the wall's foot from y 262, 1 m into the well
@@ -320,18 +320,18 @@ A.cam((-268, 262, -240, 290), half_h=9.0, bias=(0.0, -2.0))
 # without them. Drift out of the column and it's the ramp, all the way to 4.1.
 # THE MUSHROOM BUTTON (note 227, Parker 12-05: "you get soft locked here if you dont make the jump sometimes. Make it so
 # there is a little mushroom button on the launch platform that you press and it turns on the animations, spores, and
-# wind. The wind lasts for 10 seconds before it turns off again"): a little cream toadstool on L2, between where 4.2's
+# wind. The wind lasts for 10 seconds before it turns off again"): a little red toadstool on L2, between where 4.2's
 # fling lands you and the step-off. Stand on it (0.7 s) or grab it and it sinks 0.15 m; the two wind boxes blow only
 # while it is down, 10 s, then it rises and the column stops: a climber left bobbing in it falls out to the ramp.
-# (The model is the frog's toadstool stool at 0.8, `jardin_toadstool_stool`, its shapes its traced outline, until a
-# button of its own is made.) From pressing it to the vines' ends is about 8 s of the 10.
+# (The model is `jardin_button_toadstool` at 0.8: the frog's stool's own outline, which is this solid, with a red cap and
+# pale spots: note 292, Parker 12-11.) From pressing it to the vines' ends is about 8 s of the 10.
 BUTTON = (-242.4, 277.5)
 BUTTON_S = 0.8
 _stool = [(-0.247, 0.28), (-0.217, 0.422), (-0.121, 0.489), (0.0, 0.5), (0.121, 0.489), (0.217, 0.422), (0.25, 0.284),
           (0.119, 0.271), (0.127, 0.0), (-0.127, 0.0), (-0.119, 0.271)]
 A.mover("spore_button", BUTTON, [([(x * BUTTON_S, y * BUTTON_S) for x, y in _stool], "gill")],
         {"type": "path", "pts": [list(BUTTON), [BUTTON[0], BUTTON[1] - 0.15]], "speed": 2.0, "mode": "once", "trigger": "board",
-         "grab_starts": True, "reset": 10.0, "timer": True}, model="jardin_toadstool_stool", model_scale=BUTTON_S)
+         "grab_starts": True, "reset": 10.0, "timer": True}, model="jardin_button_toadstool", model_scale=BUTTON_S)
 A.wind((-240.3, 277.3, -235.7, 285.0), (0.0, 3.70), look="spores")
 A.zones[-1]["while"] = {"mover": "spore_button", "home": False}
 A.wind((-240.3, 285.0, -235.7, 292.5), (0.0, 2.00), look="spores")
@@ -423,8 +423,13 @@ A.cam((-233, 308, -219, 337), half_h=8.0, bias=(1.0, 2.0))
 # The way back is a root arm over its west lip: hang from its end and drop-fling to L4 (9.4 m across,
 # 10.5 m down: 3.2 m/s).
 A.ledge(-215.2, -212.0, 318.02, "rock", t=0.3, skin="jardin_floor_garden")  # (the far wall's slab ends a hair above the floor: cover its top with moss; 11-26: it wears the east garden floor's skin, not the fitted kit's plank; 11-29: its top down from 318.08 to the slab's own 318.02, as the floor's model stops at 318.0 and the climber stood 8 cm over it: note 189's maker)
-A.box(-214.4, 319.9, 0.5, 3.8, "root", skin="jardin_root_arm")
-A.beam((-214.4, 321.5), (-218.6, 321.5), t=0.36, kind="root", skin="jardin_root_arm")
+# (12-16, the look pass: the arm is one bowed living root now, its maker's held outline: the same hold line, y 321.32 .. 321.68, and the
+# same tip, x -218.6; only the square corner at its elbow went. Not yet tested in play.)
+A.solid([(-218.6, 321.32), (-217.075, 321.32), (-216.575, 321.36), (-216.075, 321.43), (-215.575, 321.42), (-215.325, 321.36), (-215.075, 321.22),
+          (-214.825, 320.94), (-214.575, 320.42), (-214.495, 320.1), (-214.515, 319.6), (-214.615, 319.1), (-214.745, 318.6), (-214.825, 318),
+          (-214.035, 318), (-214.055, 318.6), (-214.095, 319.1), (-213.995, 319.6), (-214.015, 320.1), (-214.055, 320.6), (-214.405, 321.1),
+          (-214.575, 321.34), (-214.825, 321.55), (-215.075, 321.67), (-215.325, 321.76), (-215.825, 321.81), (-216.325, 321.75), (-217.075, 321.68),
+          (-218.6, 321.68)], "root", skin="jardin_root_arm")
 # THE FROG'S HUT HAS A REAL ROOF (note 41; Parker 11-13: "its roof is solid"): moss on the old
 # stalk's cap, a low dome, kind "rock" (it grips; it does not throw). Hollow underneath: the hut's
 # room has 2.6 m of headroom (318 .. 320.6); its eaves 2.1 m over the floor, reached from outside
@@ -770,6 +775,13 @@ A.bounce(F_W, C_W, 3.0)  # the west flank
 ARCS.append(("4.10 mid", lean_c, power_c, leave(V410, lean_c, power_c)))
 ARCS.append(("4.10 east", 12.0, 5.0, leave((0.0, -3.6), 12.0, 5.0)))
 ARCS.append(("4.10 west", -40.0, 3.0, leave(V410, -40.0, 3.0)))
+# THE TERRACE'S SNAIL (note 135, Parker: "there is nothing of interest over here ... Add sleeping frog on a log in the background
+# and add a snail moving back and forth over here"): the kit's great snail, going to and fro along the moss west of the giant
+# mushroom. He's harmless (`gentle`): he throws nobody, and turns round when you stand in his way. His shell can be held and ridden.
+A.mover("caracol", (-263.5, 333.6), [(box_pts(0.0, 0.11, 1.4, 0.2), "slime"), (ngon(-0.13, 0.62, 0.48, 10), "shell")],
+        {"type": "path", "pts": [[-263.5, 333.6], [-248.0, 333.6]], "speed": 0.55, "mode": "pingpong", "wait": 1.5, "ease": False},
+        model="giant_snail", model_scale=0.62)
+A.movers[-1]["walker"] = {"gentle": True, "hips": [], "stride": 0.5, "bob": 0.025, "turn": 1.4, "front": 0.75, "reach": 0.12}
 A.challenge("4.10", "El Salto del Pozo II", (-289.8, 370.5), 5, "P",
             moves=[["fling", [-292.0, 370.5], [-293.3, 366.2], "F1"]])
 A.cam((-300, 358, -284, 380), half_h=14.0, bias=(-6.0, 3.0))
@@ -842,6 +854,8 @@ A.effect("spores", (-291, 264, -190, 378), density=0.02, z=2.2, tone="#E6EFC4", 
 
 # ================================================================ the dress (the modelling run's)
 a4_dress.dress(A)
+import look_walls  # the bare walls a player sees looking round (12-24: tools/peak/dress_walls.py)
+look_walls.dress(A, "a4")
 A.drop_decos({"jardin_outcrop", "jardin_outcrop_plant"})  # (the quality run's clean-up: the worst 30's plain boxes; 11-29: and the plants that stood on them, left floating on nothing: the frames, n194)
 for x, y in a4_dress.LAMP_LIGHTS:  # the spore lantern pods, the pod bed, the pod nest: steady
     A.light(x, y, color="#B8F08A", rng=5.0, energy=0.9)

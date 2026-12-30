@@ -1,4 +1,11 @@
 """
+THE ART PASS OF 12-16 COMES FIRST (docs/peak/quality/tormenta/TORMENTA_RULES.md, RESUME.md). Where it and the older text below differ, it wins:
+- the rock is one language of broken, leaning slate, made by Top Dog Kit\\source\\tormenta_pieces.py and cut to OUT (below);
+- every painted cloud, collar, bank, flank, body, the far towers card, the nook wall, the snow lip and the gap's wall are GONE;
+  the towers grow out of three crest pieces behind the climb, and the sky behind them is the game's own;
+- the never-built rows of item 9 are in a10.py; the socks follow the wind; the balloon's cable stretches to its ring;
+- the exit ledge is ours again (tormenta_exit_slab); the summit's platform starts at x -340.
+
 LA CRESTA DE LA TORMENTA, DRESSED: the scenery of all of biome 10, the storm ridge (y 884 to 966), from
 the eleven area pages (the join "9 to 10", the keeper's cabin 10.0 and the challenges 10.1 to 10.9) in
 docs/peak/playtest/design/data/a10_areas.py and the biome's sheet a10_biome.py (its `built`, `looks`,
@@ -268,8 +275,6 @@ NOOK = -3.4             # the nook's back wall's face (the cabin's back)
 BODY_NEAR, BODY_FAR = -2.2, -2.95   # the towers' bodies
 FLANK_NEAR, FLANK_FAR = -3.0, -3.6  # the ridge's flank
 TOP_BACK = -2.2         # a tower's top carried back to its body
-BANK_Z = -7.0           # the banks' face
-COLLAR_Z = -2.0         # a collar's middle
 MAST_Z = -2.55          # the vane's mast
 BACK = -1.25            # the near edge of the background
 
@@ -297,16 +302,17 @@ CABIN_LIGHTS = [(-304.75, 887.73, -2.1, "#FFB860", 4.5, 1.0),    # the lamp over
 
 # The reels (a kite's string runs to each: item 6e) and the followers (item 1, 8).
 REELS = [(x, y, BODY_NEAR) for x, y in KITES]
-FOLLOWS = [("tormenta_dial_hand", (-302.8, 925.68), "veleta", "spin", {}),
+FOLLOWS = [("lantern_hang", (-304.75, 888.05), None, "wind", {"mode": "swing", "amp": 9}),   # the cabin's lamp, in W1's gusts
+           ("tormenta_dial_hand", (-302.8, 925.68), "veleta", "spin", {}),
            ("tormenta_kite_reel", KITES[0], "papalote1", "roll", {"r": 1.0}),
            ("tormenta_kite_reel", KITES[1], "papalote2", "roll", {"r": 1.0}),
            ("tormenta_kite_reel", KITES[2], "papalote3", "roll", {"r": 1.0}),
-           ("tele_cable", (-325.875, 960.025), "globo", "ride", {"scale": 0.5})]
+           ("tormenta_balloon_cable", (-325.875, 960.025), "globo", "reach", {"within": 0.05, "part": 0, "pin_x": -330.05, "pin_y": 957.75,
+                                                                              "tip_x": -321.7, "tip_y": 962.3})]
 
 # Made sizes of the pieces placed at several sizes.
 KNOB_R = 0.24           # tormenta_quartz_knob: made to a hold of r 0.24, 0.42 x 0.48 (the hexagon), 0.6 deep
-COLLARS = {"s": 9.0, "m": 11.0, "l": 13.5}   # tormenta_cloud_collar_s/m/l: made that wide, 5.0 tall, 0.2 deep
-SOCK = (0.99, 1.48, 0.42)   # tormenta_wind_sock (the kit's wind_sock's shape), eye 0.45 east, 1.44 up
+SOCK = (1.85, 0.98, 0.51)   # tormenta_wind_sock (12-16: re-made, drawn as it streams in the full wind), eye 0.45 east, 1.44 up
 CABLE_UNIT = 10.0       # tele_cable: 10 x 0.15 x 0.15
 
 
@@ -319,6 +325,30 @@ def _face_box(y0, y1):
     pts = [(F(y0), y0), (F(y1), y1), (F(y0) + nx, y0 + ny), (F(y1) + nx, y1 + ny)]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs), max(xs), min(ys), max(ys)
+
+
+# ------------------------------------------------------------------ THE OUTLINES (12-16, the art pass; counter-clockwise)
+# a10.py makes its solids of the towers' and tormenta_pieces.py (Top Dog Kit\source) cuts the models to the same points, so
+# the drawing is the solid. Straight: the slides, the landing bands, the tops. Everything else is broken.
+OUT = {
+    "filo": [(-296.35, 885.0), (-295.9, 886.6), (-295.7, 888.6), (-295.7, 902.0), (-296.7, 902.0), (-296.7, 888.6), (-296.6, 887.2)],
+    "aguja": [(-305.5, 900.3), (-304.8, 900.7), (-304.2, 900.1), (-303.6, 900.4), (-303.9, 901.7), (-304.3, 903.3), (-304.7, 905.2), (-305.3, 907.3), (-306.3, 905.2),
+              (-306.7, 903.4), (-306.3, 901.6)],
+    "station": [(-309.3, 905.7), (-308.5, 907.3), (-307.75, 909.0), (-307.95, 911.2), (-308.0, 913.0), (-311.5, 913.0), (-311.85, 911.0), (-311.6, 909.2),
+                (-310.7, 907.6)],
+    "torre": [(-287.6, 920.3), (-286.5, 921.9), (-285.2, 924.6), (-285.45, 928.0), (-285.0, 931.0), (-285.35, 935.2), (-285.05, 938.6), (-285.3, 941.4),
+              (-285.0, 943.5), (-287.5, 943.5), (-287.5, 932.5), (-291.0, 932.5), (-291.0, 926.6), (-290.4, 924.2), (-289.0, 922.2)],
+    "lone_east": [(-298.05, 938.2), (-297.35, 939.8), (-297.5, 941.8), (-297.5, 943.6), (-299.1, 943.6), (-299.35, 941.6), (-298.9, 939.8)],
+    "lone_west": [(-311.65, 936.4), (-310.95, 938.4), (-311.1, 941.6), (-311.1, 944.1), (-312.7, 944.1), (-313.0, 941.4), (-312.5, 938.6)],
+}
+
+
+KNOBS = ("tormenta_quartz_knob", "tormenta_quartz_knob_b", "tormenta_quartz_knob_c")   # three lumps, dealt out
+
+
+def knob_kind(x, y):
+    """which lump a hold wears (a10.py's skin= and the deco agree)"""
+    return int(round(y * 10 + x * 3)) % 3
 
 
 def dress(A):
@@ -342,15 +372,18 @@ def dress(A):
         """A quartz knob on a course hold (A.hold, a hexagon r, pointed top and bottom): made at r 0.24,
         scaled to r; origin its lowest point."""
         s = r / KNOB_R
-        A.deco("tormenta_quartz_knob", x, round(y - KNOB_R * s, 3), z=0.0, scale=round(s, 3), size=(0.42, 0.48, 0.6),
+        A.deco(KNOBS[knob_kind(x, y)], x, round(y - KNOB_R * s, 3), z=0.0, scale=round(s, 3), size=(0.77, 0.77, 1.7),
                tone=QUARTZ, skin=True)
 
-    def collar(size, x0, x1, y0, z=COLLAR_Z):
-        """A collar of painted cloud across the lower end of a tower's body (made at three widths, 5 m
-        tall, 0.2 deep; scaled to the page's width). y0 the lowest point of its scalloped underside."""
-        w = COLLARS[size]
-        s = round((x1 - x0) / w, 3)
-        A.deco("tormenta_cloud_collar_" + size, round((x0 + x1) / 2, 3), y0, z=z, scale=s, size=(w, 5.0, 0.2), tone=CLOUD)
+    def mass(stem, ox, oy, x0, x1, y0, y1, z0, z1, skin, tone=SLATE):
+        """A big piece made in the course's own metres (tormenta_pieces.py), its origin at (ox, oy, 0)."""
+        A.deco(stem, ox, oy, z=0.0, size=(round(x1 - x0, 2), round(y1 - y0, 2), round(abs(z1 - z0), 2)), tone=tone, skin=skin)
+
+    def tower(key, stem, ox, oy):
+        """A tower's skin, cut to OUT[key], its held tops and bands on it, running back into its blade."""
+        o = OUT[key]
+        xs, ys = [q[0] for q in o], [q[1] for q in o]
+        mass(stem, ox, oy, min(xs), max(xs), min(ys), max(ys), 1.3, -3.0, True)
 
     def sock(eye_x, eye_y, z, east):
         """A grey canvas wind sock hung by its eye at (eye_x, eye_y), streaming east or west (the kit's
@@ -368,6 +401,10 @@ def dress(A):
         A.deco("prayer_flag", round(x + (0.52 if east else -0.52), 3), round(y - 0.62, 3), z=z, size=(1.03, 0.69, 0.03),
                tone=ACCENT, flip=east)
 
+    def beam(x, y):
+        """A short timber through a post's head, back to the brace and the torn flag behind it (12-16: they hung apart)."""
+        A.deco("tormenta_head_beam", x, y, z=0.1, size=(0.17, 0.19, 1.62), tone=WOOD)
+
     def brace(top, foot, z=-1.4):
         """A square timber back brace from a post's top down to its tower's top, behind the play space:
         `tormenta_back_brace`, made 2.64 long along y, origin its middle, turned by rot."""
@@ -376,67 +413,19 @@ def dress(A):
         A.deco("tormenta_back_brace", round((top[0] + foot[0]) / 2, 3), round((top[1] + foot[1]) / 2, 3), z=z, rot=round(rot, 2),
                scale=round(L / 2.64, 3), size=(0.25, 2.64, 0.25), tone=WOOD)
 
-    # ============================================================ the far view
-    # THE RIDGE'S FAR TOWERS: ONE flat painted card 14 m back, made the way the far cards are (BRIEF.md "Far
-    # backgrounds": a thick card whose cut edge shows kraft, a dark stripe, kraft, braces behind): a row of blades
-    # and needles going away along the crest, the same leaning slate shapes as the near towers, their feet in
-    # painted cloud, the back ones hazed to the storm's grey, a few torn lines painted between them; mid greys and
-    # slate blues, nothing near white (the wind's lines show against it); its foot a scalloped painted cloud
-    # underside (item 7h). 80 m wide so the cameras pulled back over Gendarmes and Veleta never reach its east edge
-    # (it slides at about half the camera's offset). Behind it is what is given.
-    back("tormenta_far_towers", -345.0, -265.0, 884.0, 974.0, -14.0, -14.2, tone=FAR)
-
-    # ============================================================ the face, the mass and El Alero (the fall line)
-    # THE FACE (skins, line 51, split at 923, item 5): wet slate in a few big leaning planes, blue-black and glossy,
-    # its cleavage flat colour in long wavy lines and bands leaning with the face, no rain painted; the edge of a
-    # mountain: whatever touches it slides to El Alero. Carried back to the nook's wall (-3.4). The low piece has the
-    # mouth of the frogs' slide's tunnel at its foot (886.2 .. 888.7, item 7c), its roof and floor carried back to
-    # the tunnel's back wall; the high piece has, painted up the ladder's line, a pair of dark bolt holes at each of
-    # the six places a rung is gone (956.4, 957.6, 958.77, 959.33, 960.5, 961.65, 0.22 m west of the face's edge),
-    # each with a long rust streak running DOWN the slate (a band of even width, square-ended, never a taper), and
-    # in the long gap two black iron nubs no longer than a thumb (959.05 and 959.33: the old stub cut down, item 3).
-    fx0, fx1, fy0, fy1 = _face_box(884.0, FACE_SPLIT)
-    skin("tormenta_face_low", fx0, fx1, fy0, fy1, z_back=NOOK)
-    fx0, fx1, fy0, fy1 = _face_box(FACE_SPLIT, 962.0)
-    skin("tormenta_face_high", fx0, fx1, fy0, fy1, z_back=NOOK)
-    # THE RIDGE'S MASS (skin, lines 283, 284 and a9.py's line 95): the face's own body carried west, the same slate a
-    # step darker and plainer, a few long bands; its top strip (284) dry pale slate in square steps under the
-    # summit's wall; the frogs' slide's tunnel through its foot, its roof and floor carried back to -2.4.
-    skin("tormenta_ridge_mass", -362.0, -312.0, 880.0, 962.0, z_back=-2.4)
-    # The slide's tunnel's back wall (item 7c): the ridge's rock inside the tunnel, dark, dull, a few bands, from
-    # the region's edge to the face.
-    back("tormenta_slide_tunnel_back", -362.0, round(F(887.4), 2), SLIDE_Y0, SLIDE_Y1, -2.4, -2.6, tone=FLANKC)
-    # EL ALERO (skin, line 53): the prow over the porch, wet slate, its cap 40 degrees and slick to its brink; its
-    # underside the cabin's roof, dry under the prow, carried back to the nook's wall; let into the underside at
-    # (-301.85, 892.15) the square honey spar of the torn line, its end flush in the rock, 0.35 m square, an iron
-    # pug plate on it, the spar running back 3.4 m under the prow to the nook's wall.
-    skin("tormenta_alero", -318.0, -300.0, 891.7, 904.1, z_back=NOOK)
-
-    # ============================================================ 9 to 10: the gap
-    # THE GAP'S FAR WALL (in place of a9.py's card 399-400, item 4): the ridge's flank bared where the ice pulled
-    # away, wet slate in leaning slabs, dull blue-grey, in shadow, with long pale scrapes low down where the ice
-    # dragged; made to a9's outline ((-302.5, 878.7), (-296, 866.5), (-288, 861.5), (-286.5, 866.95), (-286.5,
-    # 871.8), (-295.9, 871.8), (-295.9, 881), (-302, 884.6)), a hole cut round the slab hollow (x -292.6 ..
-    # -287.6, 864.2 .. 869.3) and round the slab mouth's block (x -303.5 .. -298.9, 879.05 .. 882.05).
-    back("tormenta_gap_wall", -302.5, -286.5, 861.5, 884.6, -2.4, -2.6, tone=FLANKC)
-    # The cloud in the gap: a painted bank 7 m back between the prow and El Filo, round heads, a scalloped
-    # underside, dark below and paler on top; the valley's last strip shows under it.
-    back("tormenta_bank_gap", -303.0, -288.0, 884.6, 893.2, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
-    # THE PORCH (skin, a9.py's ledge, line 94): firm snow, white and matte, 0.3 thick with a square front edge on the
-    # dry rock, combed by the wind into low ridges running east, a path one boot wide trodden flat from the cabin's
-    # east post to the ledge's end; carried back under the cabin to the nook's wall (its floor is the cabin's).
-    skin("tormenta_porch", -312.0, -302.0, 884.6, PORCH, z_back=NOOK, tone=SNOW)
-    # Foreground: the lip of drifted snow along the porch's front, 0.28 m above its snow, in front of the ledge's own
-    # snow only (made in place: (-307.6, 886.2), (-305.8, 886.28), (-304.3, 886.18), (-303.0, 886.26), hanging
-    # 0.25 m over the front edge).
-    front("tormenta_snow_lip", -307.6, -303.0, 885.75, 886.28, 1.25, 1.55)
+    # ============================================================ the ridge's rock (12-16: TORMENTA_RULES.md)
+    # THE FACE, EL ALERO AND THE MASS up to 923, and everything over that with the buttress, its bands and its step.
+    mass("tormenta_ridge_mass", -330.0, 884.0, -363.0, -300.0, 883.0, 925.0, 1.4, NOOK, True)
+    mass("tormenta_ridge_high", -340.0, 923.0, -363.0, -325.7, 920.0, 962.0, 1.4, -2.6, True)
+    # THE CREST: the blades the towers grow out of, one comb of leaning slate behind the whole climb, its foot behind the
+    # cabin and behind the glacier's top (a9's glaciar_gap_mass and flank close it below).
+    mass("tormenta_crest_west", -308.0, 884.0, -328.1, -291.6, 882.6, 943.9, -1.95, -5.3, False)
+    mass("tormenta_crest_east", -288.0, 884.0, -304.6, -270.0, 835.0, 943.0, -1.33, -5.7, False)
+    mass("tormenta_crest_nube", -322.0, 936.0, -330.0, -317.0, 922.0, 955.4, -1.4, -4.5, False)
+    # THE PORCH (skin, the ledge at 886): the last of the ridge's dry rock under firm snow, back under the cabin.
+    mass("tormenta_porch", -307.0, PORCH, -312.2, -301.9, 884.3, PORCH, 1.4, NOOK, True, tone=SNOW)
 
     # ============================================================ 10.0 The keeper's cabin
-    # The nook's back wall: the ridge's flank where it passes under the prow, leaning ribs of wet slate running with
-    # water, the darkest thing in the picture so the cabin's light sits in it; it follows El Alero's underside and
-    # carries on east to under the prow's tip (made to the page: (-313, 884.2), (-301.5, 884.2), (-301.1, 886.8),
-    # (-300.6, 889.6), (-300.8, 891.9), (-313, 895.4)).
-    back("tormenta_nook_wall", -313.0, -300.6, 884.2, 895.4, NOOK, -4.0, tone=FLANKC)
     # THE CABIN (note 94): the cableway's way, square honey posts and thick planks, a plank floor level with the
     # porch, a plank back wall, two end walls, NO FRONT WALL (cut away at -1.25), a roof of slate slabs on honey
     # rafters pitched as the prow pitches (2.5 m up at the west end, 2.1 at the east), the two front corner posts at
@@ -465,33 +454,26 @@ def dress(A):
     # EL FILO (skin, lines 76, 80, 86): one slab of slate on end, its cut edge 1 m thick, blue-black and glossy,
     # undercut to a slick point at 885.2; on its west side the landing scar (889.6 .. 892.1), pale warm grey, dry,
     # broken in small square steps with a crisp edge all round; its flat dry head (2.8 m) carried back to its body.
-    skin("tormenta_filo", -297.6, -294.8, 885.2, FILO_TOP, z_back=TOP_BACK)
+    tower("filo", "tormenta_filo", -296.2, 885.0)
     # The eight quartz knobs (skins, lines 84, 89): white quartz blocks, 0.3 m proud, dry, a hand of dry slate round.
     for x, y in FILO_KNOBS[1:]:
         knob(x, y, 0.24)
-    # El Filo's body: the slab the blade is the edge of, 3.6 m wide, in two leaning slabs, duller and greyer, ending
-    # just under the blade's top and going down into its collar; on it in dull white paint the quartz vein, a thin
-    # line from behind each knob across to the next (made to the page: (-298.1, 885), (-297.7, 901), (-297.0,
-    # 901.6), (-295.4, 901.6), (-294.7, 901.3), (-294.1, 885)).
-    back("tormenta_body_filo", -298.1, -294.1, 883.6, 901.6, BODY_NEAR, BODY_FAR)
-    # The collar across its lower end, 11 m wide (where the flat grey card stood in front of the mitten, note 92).
-    collar("m", -302.0, -291.0, 883.4)
-    # The bank behind the blade's lower half, 7 m back (behind the gap's bank where the two overlap).
-    back("tormenta_bank_filo", -303.5, -287.0, 888.6, 898.2, -7.4, -7.6, tone=CLOUD_DARK)
     # The middle wind's flag (W2, west): a sock on a timber arm from the body's west side at 895.3.
-    xb = -298.1 + 0.4 * (895.3 - 885.0) / 16.0           # the body's west edge there
-    A.deco("tormenta_sock_arm", round(xb - 0.4, 3), 895.2, z=-2.4, size=(0.8, 0.2, 0.2), tone=WOOD)
-    sock(round(xb - 0.8, 3), 895.3, -2.4, east=False)
+    xb = -299.0                                          # (its blade's west edge there)
+    A.deco("tormenta_sock_arm", round(xb - 0.4, 3), 895.2, z=-1.6, size=(0.8, 0.2, 0.2), tone=WOOD)
+    sock(round(xb - 0.8, 3), 895.3, -1.6, east=False)
+    A.deco("tormenta_head_beam", round(xb - 0.1, 3), 895.3, z=-1.55, size=(0.17, 0.19, 1.62), tone=WOOD)      # (the arm's tail, let into the blade)
     # The top wind's flag (W3, east): a sock on a stub at the back of the head.
     stub(-295.15, FILO_TOP, -1.6)
     sock(-295.15, FILO_TOP + 1.05, -1.6, east=True)
     # The line pole's foot: a timber cradle bolted through an iron pug plate, behind the pole on the head, and the
     # kit's timber_brace (made 6 m, origin its middle) at 0.72 raking from the pole's back down to the head's back.
     A.deco("tormenta_pole_cradle", -296.2, FILO_TOP, z=-1.55, size=(1.0, 0.35, 0.6), tone=WOOD)
-    top, foot = (-296.2, 907.2), (-295.4, 902.95)
+    top, foot = (-296.2, 907.2), (-295.35, 902.55)
     A.deco("timber_brace", round((top[0] + foot[0]) / 2, 3), round((top[1] + foot[1]) / 2, 3), z=-1.45,
            rot=round(math.degrees(math.atan2(foot[0] - top[0], top[1] - foot[1])), 2), scale=round(math.dist(top, foot) / 6.0, 3),
-           size=(0.3, 6.0, 0.3), tone=WOOD)
+           size=(0.3, 6.0, 0.3), tone=WOOD, tint="#8E8674")   # (grey: scenery, not honey)
+    beam(-296.2, 907.1)                                  # its top strapped to the pole
 
     # ============================================================ 10.2 Banderas
     # THE LINE POLE (skin, line 102): black greased steel, as thick as a wrist, glossy, rain beading on it; three
@@ -499,22 +481,10 @@ def dress(A):
     skin("tormenta_line_pole", -296.32, -296.08, FILO_TOP, 910.3, z_front=0.12, z_back=-0.12, tone=GREASE)
     # The torn end of an older line streaming west from the pole's top, 1.3 m back.
     torn(-296.2, 910.3, east=False)
+    beam(-296.2, 910.24)
     # LA AGUJA (skin, tower() line 103 and its spire 104): a spire of wet slate, the rope way's turning post, its
     # point undercut and slick; two iron rings on pug plates where line 1 ends (905.2) and line 2 starts (906.8).
-    skin("tormenta_aguja", -306.3, -304.7, 900.8, 907.3)
-    back("tormenta_body_aguja", -307.7, -303.1, 897.0, 904.9, BODY_NEAR, BODY_FAR)
-    collar("s", -309.5, -301.5, 898.2, z=-1.8)               # in front of the station's collar where they meet
-    # The station tower's body: 12 m wide at the top, its shoulder a row of leaning slab ends, saw-toothed, wet and
-    # dark, never level for half a metre, with a notch for the vane's shoe (made to the page's outline, _STATION_BODY);
-    # its foot in its collar.
-    back("tormenta_body_station", -313.5, -301.2, 905.0, 914.3, BODY_NEAR, BODY_FAR)
-    collar("l", -316.0, -303.5, 902.6)
-    # THE RIDGE'S FLANK, the first piece: the face's own body 3 m behind the open air east of the face, dull
-    # blue-grey slate in leaning ribs with a few real gullies, a stepped east edge about 5 m out from the face
-    # (a10_areas._flank), its foot tucked behind El Alero's cap.
-    back("tormenta_flank_a", round(F(917.5) - 1.0, 2), round(F(897.0) + 5.5, 2), 897.0, 917.5, FLANK_NEAR, FLANK_FAR, tone=FLANKC)
-    # The bank behind the lower two lines, between El Filo and the spire.
-    back("tormenta_bank_banderas", -304.0, -292.0, 900.2, 909.6, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
+    tower("aguja", "tormenta_aguja", -305.5, 900.0)
     # The vane's mast on its shoe in the shoulder's notch: the kit's banded vane_mast, under the hub, 2.5 m back
     # (page 10.4); the timber shoe bolted through iron pug plates.
     A.deco("tormenta_vane_shoe", HUB[0], DECK - 0.03, z=MAST_Z,  # (3 cm into the deck: its underside was the mast's foot's plane, ZFIGHT)
@@ -523,7 +493,7 @@ def dress(A):
 
     # ============================================================ 10.3 El Rayo
     # The station's tower (skin, line 125): wet slate, its shaft undercut to a slick point at 906.
-    skin("tormenta_station_tower", -311.5, -308.0, 906.0, 913.0)
+    tower("station", "tormenta_station_tower", -309.8, 905.7)
     # THE DECK (skin, line 126): honey planks, pegged, split ends, carried back under the hut (its floor); a black
     # star 2 m across burnt into the planks round the mast's foot; at its east corner the line's iron ring on a low
     # bollard (913.6).
@@ -541,14 +511,19 @@ def dress(A):
         for dy in (2.0, 3.1):
             skin("tormenta_mast_rung", MX - 0.8, MX + 0.8, P[i] + dy - 0.08, P[i] + dy + 0.08, z_front=0.15, z_back=-0.15, tone=STEEL)
     skin("tormenta_mast_tip", MX - 0.1, MX + 0.1, 927.4, 929.6, z_front=0.1, z_back=-0.1, tone=STEEL)
+    # The two blocks that carry the mast through its crossarms (skins; each a small solid of its own since 12-16).
+    for y in P[1:3]:
+        A.deco("tormenta_mast_core", MX, round(y - 0.3, 3), z=0.0, size=(0.5, 0.5, 0.5), tone=WOOD, skin=True)
     # The hut (re-made: the kit's station_hut_ruin with its east half roof burnt away, bare black rafter ends, the
     # west half still slated; weathered grey, a step duller than the deck), on the deck behind the play space.
     back("tormenta_hut", -312.45, -308.6, DECK, 916.35, -1.4, NOOK, tone=WOOD)
+    # (12-16) Torn canvas lashed over its burnt roof.
+    A.deco("tormenta_hut_tarp", -309.8, 915.0, z=0.0, size=(3.1, 1.75, 2.1), tone=CANVAS)
     # The pug sign with the bolt on the hut's front wall at head height, facing you (origin the middle of its back).
     A.deco("sign_pug_bolt", -309.11, 915.03, z=-1.4, size=(1.01, 1.01, 0.08), tone=ACCENT)
     # The rain gauge against the hut's east corner, 0.6 m back from today; a dead storm lantern on the eave.
     A.deco("rain_gauge", -308.35, DECK, z=-1.5, size=(0.4, 0.9, 0.4), tone=IRON)
-    A.deco("lantern_cold", -308.75, 915.6, z=-1.55, size=(0.28, 0.48, 0.28), tone=IRON)
+    A.deco("lantern_cold", -308.35, 914.85, z=-1.45, size=(0.28, 0.48, 0.28), tone=IRON)
     # What the crossarms carried: each crossarm's timber yard runs on 2.4 m back from the play space, an instrument
     # under its far end: the louvred thermometer box (grey slats); the storm cone of black canvas, point down; the
     # nest's plank stage, 1.2 m deep, a burnt hole in it. None of it steel.
@@ -558,9 +533,6 @@ def dress(A):
     # The mast's wind's flags (W5, east): two socks on the vane's mast at 916 and 919, below the vane's sweep.
     sock(-302.55, 916.65, MAST_Z, east=True)
     sock(-302.55, 919.85, MAST_Z, east=True)
-    # THE RIDGE'S FLANK, the second piece.
-    back("tormenta_flank_b", round(F(934.0) - 1.0, 2), round(F(917.5) + 5.5, 2), 917.5, 934.0, FLANK_NEAR, FLANK_FAR, tone=FLANKC)
-
     # ============================================================ 10.4 Veleta
     # The vane's head (scenery from z -1.25 back): the axle from behind the hub back to the mast's head (the axle's
     # front 1.2 m is the vane's own, item 8), under the head a timber counting box 1 m wide with a white dial 0.6
@@ -573,13 +545,7 @@ def dress(A):
     # LA TORRE (skin, lines 166-169, 191, 194): the block undercut to a slick point at 920.5, its scar (928.6 ..
     # 932.5, pale, dry, stepped), the shoulder's flat dry top (3.5 m) carried back to the body, the needle on the
     # east half, blue-black and glossy, its scar (937.5 .. 940.5) and its flat dry top (2.5 m) carried back.
-    skin("tormenta_torre", -291.2, -285.0, 920.5, NEEDLE_TOP, z_back=TOP_BACK)
-    # La Torre's body: 9 m wide, the shoulder's back wall, a saw-toothed top at about 941 with one sharp spike on its
-    # west corner, nothing pale on it but the needle's quartz vein in dull white (made to the page's outline).
-    back("tormenta_body_torre", -292.6, -283.6, 917.3, 943.3, BODY_NEAR, BODY_FAR)
-    collar("l", -296.0, -282.0, 918.2)
-    # The bank under the throw, between the vane and La Torre.
-    back("tormenta_bank_veleta", -301.5, -290.0, 916.9, 925.3, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
+    tower("torre", "tormenta_torre", -288.0, 920.3)
     # The shoulder's flag (W6, west): a sock on a stub at the back of the shoulder.
     stub(-288.1, SHOULDER, -1.5)
     sock(-288.1, SHOULDER + 1.05, -1.5, east=False)
@@ -592,17 +558,10 @@ def dress(A):
     # figure of eight (origin the reel's centre on the body's face; each rolls with its kite, FOLLOWS).
     for x, y, z in REELS:
         A.deco("tormenta_kite_reel", x, y, z=z + 0.175, size=(0.8, 0.8, 0.35), tone=WOOD)
-    # The first lone tower's body and its collar (also 10.6).
-    back("tormenta_body_lone_east", -300.7, -296.1, 931.0, 943.3, BODY_NEAR, BODY_FAR)
-    collar("s", -303.0, -293.5, 935.6)
     # The torn ends on the needle's post and the first lone tower's post, streaming west, 1.3 m back (tied to the
     # heads of their braces, 10.6).
     torn(POSTS[0][0], POSTS[0][2], east=False)
     torn(POSTS[1][0], POSTS[1][2], east=False)
-    # The bank in the gap between La Torre and the first lone tower, behind the west half of the kites' flight, its
-    # heads just under the first flight.
-    back("tormenta_bank_torre", -299.4, -288.8, 934.3, 944.5, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
-
     # ============================================================ 10.6 Gendarmes
     # The three line posts (skins, lines 216, 220, 224): square honey timber 0.3 m, pegged, a split top, an iron pug
     # plate at the foot on its front.
@@ -610,37 +569,16 @@ def dress(A):
         skin("tormenta_line_post", x - 0.15, x + 0.15, y0, y1, z_front=0.15, z_back=-0.15, tone=WOOD)
     # The lone towers (skins, 217-219 and 221-223): thin slick shafts on pointed feet, a flat dry top 1.6 m wide
     # carried back, a pale scar on the east side (2 m on the first, 1.5 m on the second).
-    skin("tormenta_lone_tower_east", -299.1, -297.3, 938.3, 944.0, z_back=TOP_BACK)
-    skin("tormenta_lone_tower_west", -312.7, -310.9, 936.5, 944.5, z_back=TOP_BACK)
-    back("tormenta_body_lone_west", -314.3, -309.7, 929.5, 943.8, BODY_NEAR, BODY_FAR)
-    collar("m", -317.0, -307.0, 934.1)
+    tower("lone_east", "tormenta_lone_tower_east", -298.3, 938.2)
+    tower("lone_west", "tormenta_lone_tower_west", -311.9, 936.4)
     # The second lone tower's torn end streams east: the two on the lone towers point at each other where the winds meet.
     torn(POSTS[2][0], POSTS[2][2], east=True)
     # The braces: each post held by a square timber brace from its top down to the tower's top, behind it.
     for x, _y0, y1, bf in POSTS:
         foot_y = {-286.5: NEEDLE_TOP, -298.1: 944.0, -311.7: 944.5}[bf]
         brace((x, y1), (bf, foot_y))
-    # The banks in the other two gaps.
-    back("tormenta_bank_gendarmes", -310.6, -299.8, 934.3, 941.6, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
-    back("tormenta_bank_contrafuerte", -325.0, -313.4, 934.3, 941.0, BANK_Z, BANK_Z - 0.2, tone=CLOUD_DARK)
-    # THE RIDGE'S FLANK, the last piece, under the buttress (it ends inside La Nube's cloud).
-    back("tormenta_flank_c", round(F(941.6) - 1.0, 2), round(F(934.0) + 5.5, 2), 934.0, 941.6, FLANK_NEAR, FLANK_FAR, tone=FLANKC)
-    # THE BUTTRESS (skin, lines 227-229, 270): the last tower, leaning on the face, wet slate, its cap 37 degrees and
-    # slick to its brink; the scar (944.4 .. 945.9) over the 1 m foothold; the top step, pale dry slate in square
-    # steps, carried back to the summit's pillar (-1.8).
-    skin("tormenta_buttress", -334.5, -325.7, 941.5, STEP, z_back=-1.8)
-
+        beam(x, y1 - 0.16)
     # ============================================================ 10.7 La Nube
-    # THE CLOUD: one painted bank 25 m wide, 1.5 m back, filling the frame below 951 m, big soft billows in three
-    # rows, darkest at the foot, mid greys and slate blues, nothing near white, no straight edge anywhere (its ends
-    # round billows); painted on it one tone darker the buttress's shoulder rising behind the rib, no outline.
-    back("tormenta_nube_bank", -337.0, -312.0, 940.5, 951.2, -1.5, -1.6, tone=CLOUD)
-    # The cloud's top: a strip of round heads (tops 953 .. 954.6), 1.3 m back, in front of the summit's teeth.
-    back("tormenta_nube_top", -337.0, -312.0, 950.4, 954.6, -1.34, -1.36, tone=CLOUD)
-    # The rib: a fin of dark wet slate just behind the play space, the darkest thing in the picture; painted white
-    # on it the quartz vein through the first three knobs, a clean black crack, the vein again 1.3 m west and 0.6 m
-    # up through the last two; its east edge cut back 0.4 m near its top (made to the page's outline).
-    back("tormenta_nube_rib", -327.0, -322.1, 944.6, 952.5, BACK, -1.35, tone="#1E232C")
     # The five knobs (skins, line 244).
     for x, y in NUBE_KNOBS:
         knob(x, y, 0.28)
@@ -651,18 +589,18 @@ def dress(A):
     # ============================================================ 10.8 El Globo
     # The winch at the back of the top step: a hand winch on a timber frame, 0.45 deep (so it stands in front of
     # the summit's pillar), a crank and a full drum of black cable, bolted down through iron pug plates; grey, wet.
-    A.deco("tormenta_winch", -330.725, STEP, z=-1.525, size=(1.15, 0.92, 0.45), tone=WOOD)
+    A.deco("tormenta_winch", -330.725, STEP, z=-1.525, size=(1.26, 0.87, 0.5), tone=WOOD)
     # Its guide post at its east end, 2.25 m, an iron block at its head (957.75) where the cable leaves, the kit's
     # pug arrow board (sign_pug_arrow's board without its post) nailed to it pointing up at the rungs.
     A.deco("tormenta_guide_post", -330.05, STEP, z=-1.5, size=(0.8, 2.35, 0.3), tone=WOOD)
     # The headwall's flag (W9, east) under the block.
     sock(-329.95, 957.65, -1.5, east=True)
-    # The cable: black greased steel 0.15 thick from the block up to the iron ring under the back of the skin, 1.3 m
-    # back (the kit-wide `tele_cable`, made 10 m, at 0.951); placed for the basket at its lowest (961.0).
+    # The cable: black greased steel from the block up to the iron ring under the back of the skin, 1.3 m back, placed for
+    # the basket at its lowest (961.0). Its foot stays in the block and it stretches to the ring (FOLLOWS, "reach": the
+    # piece lies along its own y, made at this very length).
     c0, c1 = (-330.05, 957.75), (-321.7, 962.3)
-    A.deco("tele_cable", round((c0[0] + c1[0]) / 2, 3), round((c0[1] + c1[1]) / 2, 3), z=-1.355,
-           rot=round(math.degrees(math.atan2(c1[1] - c0[1], c1[0] - c0[0])), 2), scale=round(math.dist(c0, c1) / CABLE_UNIT, 3),
-           size=(CABLE_UNIT, 0.15, 0.15), tone=GREASE)
+    A.deco("tormenta_balloon_cable", round((c0[0] + c1[0]) / 2, 3), round((c0[1] + c1[1]) / 2, 3), z=-1.355,
+           rot=round(math.degrees(math.atan2(c1[1] - c0[1], c1[0] - c0[0])) - 90.0, 2), size=(0.19, round(math.dist(c0, c1), 2), 0.19), tone=GREASE)
 
     # ============================================================ 10.9 Escalera al Cielo
     # The four rungs (skins, line 273): each standing out from the face, a bar 0.9 long and 0.16 thick, its square
@@ -672,9 +610,10 @@ def dress(A):
     for y, kind in CIELO:
         A.deco("tormenta_rung" if kind == "iron" else "tormenta_rung_rusted", round(F(y) + 0.35, 3), round(y - 0.18, 3), z=0.0,
                size=(0.9, 0.36, 0.4), tone=IRON, skin=True)
+    # (12-16) The plate each goes in by, lying on the face.
+    for y, _kind in CIELO:
+        A.deco("tormenta_rung_plate", round(F(y) + 0.03, 3), y, z=0.0, rot=19.1, size=(0.2, 0.52, 0.62), tone=IRON)
     # Two rungs that came out whole, lying at the back of the step east of the winch, rusted dark, one bent.
     A.deco("tormenta_rungs_fallen", -329.4, STEP, z=-1.5, size=(0.9, 0.2, 0.4), tone=IRON)
-    # The exit ledge's slab (skin, line 55): the ridge's last slab of slate, dry, pale warm grey, in square steps,
-    # overhanging the face by 2 m, two old bolt holes with rust under them on its east end where the ladder's top
-    # bracket was. Its top's dressing is the summit's (the tea shop, note 97).
-    # The exit ledge wears the summit's one tea floor, `cumbre_tea_floor` (a11_dress.py, page 11.1).
+    # The exit ledge's slab (skin): the ridge's last slab of slate, dry and pale, overhanging the face by 2 m.
+    mass("tormenta_exit_slab", -336.0, 962.0, -340.1, -332.0, 962.0, 964.0, 1.36, -2.6, True, tone=DRY)

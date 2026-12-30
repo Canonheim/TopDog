@@ -1,21 +1,14 @@
 class_name DelMarSea
 extends Node
-## DEL MAR'S WATER (Parker 11-10: "golemhiem has splashes and sounds for the water we can
-## use"): Golemheim's living water on the Environment Maker's sea. Its surface shader
-## (sea_surface.gdshader: depth tint, the foam-circle top, shore foam rings round the
-## pier's piles and the beach, ripple rings, the clean waterline, the ink replayed) goes
-## on the scenery's Sea mesh; this node keeps the ripple ledger and throws the splashes
-## (Golemheim's toon-smoke blobs, stages/delmar/fx) with its splash sounds.
+## DEL MAR'S WATER, and the top of every pool on the Peak. The surface is OUR OWN shader (Parker 12-25: "Windy made
+## new water that's our own"): shaders/water/water_sea.gdshader from Golemheim's water kit (310dfd48), its white lines
+## read from one picture we made (water_web.png). This node keeps the ripple ledger and throws the splashes
+## (toon-smoke blobs, stages/delmar/fx) with their sounds. The old surface is gone: never copy it back.
 ##
 ## Purely visual: nothing here touches the game's rules (the sea line is Stage.WATER_Y).
 
-const SURFACE := preload("res://stages/delmar/sea_surface.gdshader")
-## THE CHEAPER WATER, THE DEFAULT (Parker 11-11: "make it the cheap water"): the same
-## surface with its 75-circle foam tile read from a texture (sea_circles.png) and the
-## warp noise at 4 octaves. `--fullsea` (or `fast = false`) puts Golemheim's back.
-const FAST_PATH := "res://stages/delmar/sea_surface_fast.gdshader"
-const CIRCLES_PATH := "res://stages/delmar/sea_circles.png"
-static var fast := true
+const SURFACE := preload("res://shaders/water/water_sea.gdshader")
+const WEB := preload("res://shaders/water/water_web.png")
 const SMOKE_SHADER := preload("res://stages/delmar/fx/toon_smoke.gdshader")
 const OUTLINE_SHADER := preload("res://stages/delmar/fx/toon_smoke_outline.gdshader")
 const MAX_RIPPLES := 12  # lockstep with the shader's ripples[12]
@@ -26,7 +19,6 @@ const DEEP := Color(0.11, 0.44, 0.74, 0.85)
 const SPLASH_TINT := Color(0.82, 0.93, 1.0, 0.85)
 const SPLASH_BLOB_SCALE := Vector2(1.2, 2.2)
 
-static var _noise_tex: NoiseTexture2D = null
 static var _blob: SphereMesh = null
 
 var water_y := -1.8
@@ -41,14 +33,8 @@ func dress(sea: MeshInstance3D, p_water_y: float) -> void:
 	if sea == null:
 		return
 	_mat = ShaderMaterial.new()
-	set_fast(fast and not "--fullsea" in OS.get_cmdline_user_args())
-	if _noise_tex == null:
-		var fn := FastNoiseLite.new()
-		fn.seed = 7  # fixed: the sea shimmers the same on every machine
-		_noise_tex = NoiseTexture2D.new()
-		_noise_tex.noise = fn
-		_noise_tex.seamless = true
-	_mat.set_shader_parameter("noise_tex", _noise_tex)
+	_mat.shader = SURFACE
+	_mat.set_shader_parameter("web_tex", WEB)
 	# One flat sheet out to the horizon: no rim to tuck the swell under, and the
 	# scenery's big triangles carry no swell (the fragment look is the water).
 	_mat.set_shader_parameter("half_size", Vector2(100000.0, 100000.0))
@@ -64,18 +50,6 @@ func dress(sea: MeshInstance3D, p_water_y: float) -> void:
 	sea.material_override = _mat
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bind_ink()
-
-
-## Which surface the sea wears: the cheaper one, or Golemheim's as it came. The
-## material and every value on it stay; only the shader is swapped.
-func set_fast(on: bool) -> void:
-	if _mat == null:
-		return
-	if on and ResourceLoader.exists(FAST_PATH) and ResourceLoader.exists(CIRCLES_PATH):
-		_mat.shader = load(FAST_PATH)
-		_mat.set_shader_parameter("circle_tex", load(CIRCLES_PATH))
-	else:
-		_mat.shader = SURFACE
 
 
 ## The outline pass's ink ledger, so lines crossing open water are repainted on it

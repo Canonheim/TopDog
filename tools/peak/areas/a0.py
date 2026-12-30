@@ -91,6 +91,18 @@ A.lever("palanca", (-7.7, 2.2), "cart0", length=1.7, rest=11.9, pull=-11.9, grip
 # segments there are 3 m and less, and a piece shrunk to fit them is thinner (11-18).
 import math
 BUFFER_FACE = -209.0
+
+
+def rail_lift(x):
+    """12-16 (the NEAR sweep: the ties' tops lay within a few mm of the bed's, and the ink blinked on 19 of them): from
+    x -46 west the rails stand 3 cm higher, their ties clear of the bed; the piece before takes half the step. At the seam
+    (x -136 .. -152) dsc_bed_d climbs 7 cm against the road: the rails climb with it and come back down."""
+    for west, lift in ((-42.0, 0.0), (-46.0, 0.015), (-136.0, 0.03), (-140.1, 0.04), (-144.2, 0.065), (-148.2, 0.09), (-152.0, 0.06)):
+        if x > west:
+            return lift
+    return 0.03
+
+
 _TAIL = [p for p in RIDE if p[0] <= -197.0] + [(BUFFER_FACE, RIDE[-1][1])]
 for (x0, y0), (x1, y1) in zip([(-4.6, 2.65)] + RIDE[1:-1], RIDE[1:]):
     if x1 < _TAIL[0][0]:
@@ -105,7 +117,7 @@ for (x0, y0), (x1, y1) in zip([(-4.6, 2.65)] + RIDE[1:-1], RIDE[1:]):
         rx = x0 + (x1 - x0) * f
         if any(abs(rx - c) < 0.2 for c in (-91.75, -98.75, -102.25)):
             continue  # (note 73's torn stretch: dsc_rail_torn, dsc_rail_landing, dsc_rail_banked take these places, in a0_dress)
-        A.deco("rail_straight", rx, y0 + (y1 - y0) * f - 0.55, z=0.0, rot=ang, scale=L / n / 4.0, size=(4.0, 0.25, 1.2), tone="iron")
+        A.deco("rail_straight", rx, y0 + (y1 - y0) * f - 0.55 + rail_lift(rx), z=0.0, rot=ang, scale=L / n / 4.0, size=(4.0, 0.25, 1.2), tone="iron")
 
 
 def _along(pts, t):
@@ -126,7 +138,7 @@ for i in range(_n):
     ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
     if abs(ang) > 90:
         ang -= math.copysign(180, ang)
-    A.deco("rail_straight", round((x0 + x1) / 2, 3), round((y0 + y1) / 2 - 0.55, 3), z=0.0, rot=round(ang, 3), scale=round(L / 4.0, 3),
+    A.deco("rail_straight", round((x0 + x1) / 2, 3), round((y0 + y1) / 2 - 0.55 + rail_lift(x0), 3), z=0.0, rot=round(ang, 3), scale=round(L / 4.0, 3),
            size=(4.0, 0.25, 1.2), tone="iron")
 A.challenge("0.2", "Súbete", (-6.2, 2.2), 1, "S")
 A.challenge("0.3", "El Descenso", (-9.0, 2.9), 1, "S")
@@ -299,6 +311,12 @@ for _dx0, _dx1 in ((-104.8, -102.0), (-113.4, -112.0)):
     _ry = a0_dress.fy((_dx0 + _dx1) / 2.0) + 5.0  # (the roof is 5 m over the bed)
     A.effect("drips", (_dx0, round(_ry - 0.55, 2), _dx1, round(_ry - 0.25, 2)), z=-1.8, life=2.4, speed=0.35, tone="#BFD8E6")
 A.cam((-212, -34, -30, 9), half_h=4.6)
+
+# THE JOINTS' BACKING (12-16, the BUTT sweep, note 297's line): where two pieces only meet end to end, a thread of dark
+# stands 12 cm behind their faces, inside both, so the crack between them never opens onto the deep and its ink never
+# flickers. (an upright joint: x, y0, y1, z; a level one: y, x0, x1, z)
+for _x, _y0, _y1, _z in ((-105.0, -6.5, -2.1, -2.09), (-148.4, -6.6, -4.9, 1.24),):
+    A.card([(_x - 0.04, _y0), (_x + 0.04, _y0), (_x + 0.04, _y1), (_x - 0.04, _y1)], z=_z, tone="back3", edge=False)
 
 if __name__ == "__main__":
     save_meta()

@@ -79,7 +79,11 @@ func reset() -> void:
 
 
 func get_k(key: String) -> float:
-	return float(v.get(key, SPEC[key][0] if SPEC.has(key) else 0.0))
+	# (the code review, 12-17: one lookup. The default used to be worked out first on every call, three more lookups.)
+	var x = v.get(key)
+	if x != null:
+		return float(x)
+	return float(SPEC[key][0]) if SPEC.has(key) else 0.0
 
 
 func climber_gravity(attached: bool) -> float:

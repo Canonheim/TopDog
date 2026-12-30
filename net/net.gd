@@ -39,7 +39,7 @@ const SteamInputScript := preload("res://core/steam_input.gd")
 
 const STEAM_APP_ID := 480  # Spacewar (Valve's dev app) until Top Your Pals has its own
 const LOBBY_TAG := "topdog"  # must equal lobby_logic.gd GAME_TAG
-const GAME_VERSION := "0.3.172"  # shared release version; never increment for a local rebuild
+const GAME_VERSION := "0.3.180"  # shared release version; never increment for a local rebuild
 const MAX_MACHINES := 20  # Parker 11-10: "raise loby cap to 20"
 const MAX_CLIMBERS := 20
 const CHAT_PRESETS := ["Hello!", "Ready!", "Not ready", "Nice one!", "Oops!", "Get off me!", "Hold on!", "GG"]
@@ -860,7 +860,7 @@ func _clean_players(players: Array) -> Array:
 		if not nm is String or nm.length() > 160 or not random is bool or not tint is Color: return []
 		if not is_finite(tint.r) or not is_finite(tint.g) or not is_finite(tint.b) or not is_finite(tint.a): return []
 		if not look is Dictionary or look.size() > 8: return []
-		for key in ["head","skin","speedo"]:
+		for key in ["head","skin","speedo","belt"]:
 			if not look.get(key,0) is int: return []
 		if not look.get("effect","") is String or look.get("effect","").length() > 64: return []
 		var color := Color(clampf(tint.r,0,1), clampf(tint.g,0,1), clampf(tint.b,0,1), 1)

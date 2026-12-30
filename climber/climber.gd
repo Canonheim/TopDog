@@ -62,6 +62,7 @@ var _rope_wait := 0.0
 const FOLD_START_DEG := 150.0  # the old stop's angle: everything before it is free
 const FOLD_REACH_DEG := 150.0  # the folded reach the steering keeps clear of the root
 ## The engine's hinge sign conventions, pinned by the --spike "signs" test.
+const END_PIECES := ["hand_l", "hand_r", "foot_l", "foot_r"]  # what a grip or a weld holds by
 const MOTOR_SIGN := -1.0  # Jolt: a positive motor velocity spins the child CW (pinned by --spike signs)
 const LIMIT_FLIP := true  # Jolt: the hinge angle runs clockwise about +z (pinned by --spike signs)
 
@@ -459,7 +460,14 @@ func _build_joints(feet: Vector2) -> void:
 			"lo": deg_to_rad(float(lim[0])), "hi": deg_to_rad(float(lim[1])),
 			"ieff": ieff, "ieff_other": other, "local_a": xf2(a).affine_inverse() * at,
 			"win": deg_to_rad(float(lim[1])), "stop_on": true,  # a wrist's live stop window (rad)
+			"spin": 0.0, "impulse": 0.0,  # what its motor was last told (_tick_joints, _motor_off)
 		}
+
+
+## A joint's motor let go: limp.
+static func _motor_off(j: Dictionary) -> void:
+	j.impulse = 0.0
+	PhysicsServer3D.hinge_joint_set_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, 0.0)
 
 
 ## Limits in the layout are degrees of the child CCW relative to the parent.
@@ -839,7 +847,7 @@ func sink(water_y: float) -> void:
 		l.held = false
 		l.driving = false
 	for joint in joints.values():
-		PhysicsServer3D.hinge_joint_set_param(joint.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, 0)
+		_motor_off(joint)
 	_gravity_scale = Feel.get_k("gravity_scale")  # full weight: nothing holds it up now
 	for body: RigidBody3D in bodies.values():
 		body.gravity_scale = _gravity_scale
@@ -879,7 +887,7 @@ func carry_begin() -> void:
 		l.held = false
 		l.driving = false
 	for joint in joints.values():
-		PhysicsServer3D.hinge_joint_set_param(joint.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, 0)
+		_motor_off(joint)
 	var mid := Transform2D(0.0, centre_of_mass()).affine_inverse()
 	_carry_rel.clear()
 	_carry_kids.clear()
@@ -1130,7 +1138,7 @@ func knock_out() -> void:
 		l.held = false
 		l.driving = false
 	for joint in joints.values():
-		PhysicsServer3D.hinge_joint_set_param(joint.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, 0)
+		_motor_off(joint)
 	_gravity_scale = Feel.climber_gravity(false)
 	for body: RigidBody3D in bodies.values():
 		body.gravity_scale = _gravity_scale
@@ -1213,6 +1221,17 @@ func is_attached() -> bool:
 ## THE GROUNDED GROUP on this machine only (what the network pull is sent on, so
 ## two airborne rivals on two machines can't hold each other up either).
 func grounded_locally() -> bool:
+	# (the code review, 12-17: the two common answers first, before any list is built. Asked every tick.)
+	if touches_solid():
+		return true
+	if held_by.is_empty():
+		var holds_one := false
+		for l in limbs:
+			if l.grab_other != null and l.grab_climber != null:
+				holds_one = true
+				break
+		if not holds_one:
+			return false
 	var seen := {self: true}
 	var queue: Array = [self]
 	while not queue.is_empty():
@@ -2047,7 +2066,9 @@ func release(i: int) -> void:
 	for led_key: Vector2i in _carried.keys():
 		if led_key.y == -1 - i:
 			_drop_carried(led_key)  # (what my hand carried of a climber I had caught)
-			_share_carried(led_key.x, 0.0)
+			# (what is left of it here, by another hand, takes its whole weight back: 12-17, it was left weighing 0.1 kg)
+			if is_instance_valid(l.grab_climber):
+				_share_carried(led_key.x, l.grab_climber.total_mass * Feel.get_k("grapple_carried_mass"))
 	var end: RigidBody3D = bodies[l.def.end]
 	if l.grab_other != null and is_instance_valid(l.grab_other) and l.grab_other is CollisionObject3D:
 		# Inactive hands can latch each other in both directions. Releasing one
@@ -2230,8 +2251,15 @@ func _tick_joints(attached: bool, dt: float) -> void:
 		# On a loose landing, let gravity lower the limbs into a passive grip.
 		if settling and jn != "neck" and not jn.begins_with("spine"):
 			torque = 0.0
-		PhysicsServer3D.hinge_joint_set_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY, want_w * MOTOR_SIGN)
-		PhysicsServer3D.hinge_joint_set_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, torque * dt)
+		# Written only when it changes (12-17): most joints ask for the same friction tick after tick.
+		var spin := want_w * MOTOR_SIGN
+		var impulse := torque * dt
+		if spin != j.spin:
+			j.spin = spin
+			PhysicsServer3D.hinge_joint_set_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY, spin)
+		if impulse != j.impulse:
+			j.impulse = impulse
+			PhysicsServer3D.hinge_joint_set_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE, impulse)
 	_drag_total = 0.0
 	for l in limbs:
 		l.driving = l.held and attached
@@ -3006,19 +3034,26 @@ func velocity() -> Vector2:
 
 ## Largest gap between a joint's two anchors (m): the "did it tear" number.
 var last_worst_gap_joint := ""
+var _gap_rows: Array = []  # per joint: [piece a, piece b, the joint in a's rest frame, in b's, its name]
+var _gap_scale := 0.0
 
 
 func worst_joint_gap() -> float:
+	# (the code review, 12-17: each joint's two rest anchors are worked out once. They never change after the build, and
+	# the Peak's torn-body guard asks this every tick.)
+	if _gap_rows.is_empty() or _gap_scale != body_scale:
+		_gap_rows.clear()
+		_gap_scale = body_scale
+		for jn in Layout.JOINTS:
+			var jd: Dictionary = Layout.JOINTS[jn]
+			var at: Vector2 = spawn_at + ((jd.at as Vector2) + Layout.shift(jn)) * body_scale
+			_gap_rows.append([bodies[jd.a], bodies[jd.b], _rest_local(jd.a, at), _rest_local(jd.b, at), jn])
 	var worst := 0.0
-	for jn in Layout.JOINTS:
-		var jd: Dictionary = Layout.JOINTS[jn]
-		var at: Vector2 = spawn_at + ((jd.at as Vector2) + Layout.shift(jn)) * body_scale
-		var la := _rest_local(jd.a, at)
-		var lb := _rest_local(jd.b, at)
-		var gp := (xf2(bodies[jd.a]) * la).distance_to(xf2(bodies[jd.b]) * lb)
+	for row: Array in _gap_rows:
+		var gp := (xf2(row[0]) * (row[2] as Vector2)).distance_to(xf2(row[1]) * (row[3] as Vector2))
 		if gp > worst:
 			worst = gp
-			last_worst_gap_joint = jn
+			last_worst_gap_joint = row[4]
 	return worst
 
 

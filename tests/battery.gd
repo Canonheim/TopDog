@@ -2604,7 +2604,7 @@ func _run_delmar() -> void:
 	sea.dress(sheet, Stage.WATER_Y)
 	sea.splash(110.0, 1.0)
 	var sheet_mat := sheet.material_override as ShaderMaterial
-	t("delmar: the sea wears the cheaper living water, and a fall splashes", sheet_mat != null and sheet_mat.shader != null and sheet_mat.shader.resource_path == DelMarSea.FAST_PATH and get_tree().get_nodes_in_group("splash_fx").size() > 0, get_tree().get_nodes_in_group("splash_fx").size())
+	t("delmar: the sea wears our own water, and a fall splashes", sheet_mat != null and sheet_mat.shader != null and sheet_mat.shader == DelMarSea.SURFACE and get_tree().get_nodes_in_group("splash_fx").size() > 0, get_tree().get_nodes_in_group("splash_fx").size())
 	sea.queue_free()
 	sheet.queue_free()
 	# The floaties drift free on the climbers' plane; the buoy stands back out of their way.
@@ -3063,6 +3063,74 @@ func _run_personalcamera() -> void:
 	g.end_match()
 	g.queue_free()
 	await frames(2)
+## THE CODE REVIEW'S LEFTOVERS (12-17): the waiting room's ids, the weld's word, the half-joined machine, the carried
+## lump, the strain stream, the joints' motors.
+func _run_reviewfixes() -> void:
+	# 1. Network ids run to 31 bits; a grip is filed under a Vector2i.
+	var g := GameScript.new()
+	g.world = world
+	g.dress = false
+	add_child(g)
+	var big := [2147483646, 1987654321, 2]
+	var ids: Array = []
+	for peer in big:
+		for slot in 2:
+			ids.append(g._waiting_id(peer, slot))
+	var distinct := {}
+	for id in ids:
+		distinct[id] = true
+	t("review: every waiting climber has its own id, and it fits a grip's key", distinct.size() == 6 and ids.all(func(id): return Vector2i(id, 3).x == id), ids)
+	t("review: ...and keeps it through later syncs", g._waiting_id(big[1], 1) == ids[3])
+	g.queue_free()
+	await frames(2)
+	# 3. Only the lobby's members decide the state sync.
+	t("review: a lobby whose guests all sync, syncs", GameScript.lobby_syncs({1: {}, 5: {"state_sync": true}}))
+	t("review: ...one old guest turns it off", not GameScript.lobby_syncs({1: {}, 5: {"state_sync": true}, 6: {}}))
+	# 2. A guest's word that it is welded.
+	g = make_game("scramble", 2, 50.0)
+	await wait_phase(g, "round")
+	var c := await lift_and_lock(g, 0, 0.4, true, false)
+	var far := c.pose()
+	t("review: 'welded' from mid-air isn't believed", not g._weld_possible(c, far))
+	var bx: float = g.stage.barrel_half
+	var near := far.duplicate()
+	var k := Climber.Layout.ORDER.find("hand_l") * 3
+	var off := Vector2(bx + 0.068 + 0.15, 0.6) - Vector2(near[k], near[k + 1])
+	for i in range(0, near.size(), 3):
+		near[i] += off.x
+		near[i + 1] += off.y
+	t("review: ...a hand 15 cm off the base is (a strained weld)", g._weld_possible(c, near))
+	# 6. The motors: written only on a change, and back on after a knockout.
+	var writes := true
+	for jn in c.joints:
+		var j: Dictionary = c.joints[jn]
+		writes = writes and is_equal_approx(PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE), j.impulse) \
+				and is_equal_approx(PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY), j.spin)
+	t("review: every joint's motor is what the climber last told it", writes)
+	for j in c.joints.values():
+		Climber._motor_off(j)
+	await frames(6)
+	var on := 0
+	for j: Dictionary in c.joints.values():
+		if PhysicsServer3D.hinge_joint_get_param(j.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_MAX_IMPULSE) > 0.0:
+			on += 1
+	t("review: motors let go come back by themselves", on > 0, on)
+	# 5. The strain stream is quiet with nothing to show.
+	t("review: an idle climber's strain is all zeros, and nothing is due", c.grip_strain_bytes() == GameScript.NO_STRAIN and int(g._strain_ends.get(c.climber_id, 0)) == 0)
+	# 4. Two lumps of one climber: let go of one, the other takes the whole weight.
+	c._carry(Vector2i(77, 0), "hand_l", 10.0)
+	c._carry(Vector2i(77, 1), "hand_r", 10.0)
+	c._share_carried(77, 10.0)
+	var half: float = c._carried[Vector2i(77, 1)].body.mass
+	c._drop_carried(Vector2i(77, 0))
+	c._share_carried(77, 10.0)
+	t("review: the carried lump left behind takes the whole weight", is_equal_approx(half, 5.0) and is_equal_approx(c._carried[Vector2i(77, 1)].body.mass, 10.0), [half, c._carried[Vector2i(77, 1)].body.mass])
+	c._drop_all_carried()
+	g.end_match()
+	g.queue_free()
+	await frames(2)
+
+
 func _run_waitingroom() -> void:
 	var g := GameScript.new()
 	g.world = world
@@ -4179,6 +4247,277 @@ func _run_peakrules() -> void:
 	t("peak rules: one limb each: the lower held thing's grip lets go", int(res[1][1]) == 0 and int(res[1][3]) == 1, str(res[1]))
 	t("peak rules: one limb each, going the other ways: still the lower one", int(res[2][1]) == 0 and int(res[2][3]) == 1, str(res[2]))
 	t("peak rules: one thing still: the grip on the still thing lets go (the moving thing wins)", int(res[3][3]) == 1 and int(res[3][1]) == 0, str(res[3]))
+	await _rules_come_back(pk)
+	await _rules_flap(pk)
+	_rules_flags(pk)
+	_rules_pennants(pk)
+	await _rules_trophies(pk)
+
+
+## ---- note 299: nothing comes back inside anyone. A climber hangs from two bars with their chest on the spot of a blown
+## dynamite stick, then of a crumbled rung, its time long up: it stays away. They go: it is back. The one hanging there is
+## NOT the local player the second time round (any climber counts: the host decides for everyone).
+func _rules_come_back(pk: Peak) -> void:
+	for case in [["dynamite", {"type": "dynamite", "fuse": 1.0, "respawn": 10.0}, true], ["crumble", {"type": "crumble", "t": 1.0, "respawn": 8.0}, true],
+			["crumble, another player's climber", {"type": "crumble", "t": 1.0, "respawn": 8.0}, false]]:
+		var c := _peak_climber(pk, -5.0, 7.0)
+		_free(c)
+		var bars := [bar_at(c.limb_end(0)), bar_at(c.limb_end(1))]
+		c.attach(0, bars[0])
+		c.attach(1, bars[1])
+		var other: Climber = null
+		if not bool(case[2]):
+			other = _peak_climber(pk, 5.0, 2.5)
+		await psec(pk, 1.5)
+		var at := pk.local_of(Climber.pos2(c.bodies["chest"]))
+		var pts := PackedVector2Array([at + Vector2(-0.4, -0.11), at + Vector2(0.4, -0.11), at + Vector2(0.4, 0.11), at + Vector2(-0.4, 0.11)])
+		var sb := StaticBody3D.new()
+		sb.collision_layer = 0
+		sb.collision_mask = 0
+		pk._add_shapes(sb, pts, -Peak.HALF, Peak.HALF)
+		sb.set_meta("peak_pts", pts)
+		var look := Node3D.new()
+		sb.add_child(look)
+		pk.add_child(sb)
+		Climber.sync_server(sb)
+		pk.things.add_hold(sb, case[1], look, Color.WHITE, Color.WHITE, pk.areas[0])
+		var h: Dictionary = sb.get_meta("peak_hold")
+		h["layer"] = Climber.LAYER_WORLD
+		look.visible = false
+		h["back_at"] = pk.clock + 0.3
+		var crunches: int = pk.things.crunches
+		var came := false
+		var drift := 0.0
+		for i in int(2.0 * Engine.physics_ticks_per_second):
+			await pticks(pk, 1)
+			came = came or sb.collision_layer != 0
+			drift = maxf(drift, pk.local_of(Climber.pos2(c.bodies["chest"])).distance_to(at))
+		var clean: bool = c.knockout_left <= 0.0 and pk.things.crunches == crunches
+		c.release_all()
+		for l in c.limbs:
+			l.regrip = 99.0
+		var p := c.pose()
+		for k in range(0, p.size(), 3):
+			p[k] -= 5.0
+		c.apply_pose(p)
+		var took := -1.0
+		for i in int(1.0 * Engine.physics_ticks_per_second):
+			await pticks(pk, 1)
+			if sb.collision_layer != 0:
+				took = float(i) / Engine.physics_ticks_per_second
+				break
+		t("peak rules: a hold doesn't come back inside a climber (note 299): %s" % str(case[0]), not came and clean and drift < 0.3,
+			"came back %s, the climber moved %.2f m, knocked out %s" % [came, drift, not clean])
+		t("peak rules: ...and is back once they have gone: %s" % str(case[0]), took >= 0.0, "after %.2f s" % took)
+		pk.things.holds.erase(h)
+		sb.queue_free()
+		for b in bars:
+			b.queue_free()
+		c.remove()
+		if other != null:
+			other.remove()
+		await psec(pk, 0.3)
+
+
+## ---- note 300: the forge's flap (a6's flap67) never swings past shut, closes its last 15 degrees slowly, and crunches nobody:
+## a hand, a foot, then a body lying on the sill as it closes.
+func _rules_flap(pk: Peak) -> void:
+	if not pk.things.movers.has("flap67"):
+		t("peak rules: the flap (note 300)", false, "no mover flap67")
+		return
+	var hz := Engine.physics_ticks_per_second
+	var m: Dictionary = pk.things.movers["flap67"]
+	var mo: Dictionary = m.mo
+	var gu: Dictionary = mo.gust
+	var loop := float(gu.on) + float(gu.off)
+	var way := signf(float(mo.open))
+	var lo := INF  # the plate's lowest point under its pin
+	for sh in (m.def as Dictionary).shapes:
+		for q in sh.pts:
+			lo = minf(lo, float(q[1]))
+	var sill: Vector2 = (m.home as Vector2) + Vector2(0.0, lo)
+	# a whole turn of its clock with nobody there
+	var c := _peak_climber(pk, sill.x + 2.5, sill.y - 6.0)
+	_free(c)
+	m.active = true
+	var past := 0.0
+	var top := 0.0
+	var slow_from := -1.0
+	var slow_s := -1.0  # (the last whole closing seen: the two turns may end with it open again, by where its clock began)
+	var closing := false
+	for i in int(loop * 2.0 * hz):
+		await pticks(pk, 1)
+		var a := rad_to_deg(float(m.angle)) * way
+		past = minf(past, a)
+		top = maxf(top, a)
+		var cyc := fposmod(pk.clock + float(gu.get("phase", 0.0)), loop)
+		if a > 15.0:
+			slow_from = pk.clock
+			closing = true
+		elif a < 1.0 and closing and cyc > float(gu.on):
+			slow_s = pk.clock - slow_from
+			closing = false
+	t("peak rules: the flap opens, and never swings past shut (note 300)", past >= -0.01 and top > 60.0, "from %.2f to %.1f degrees open" % [past, top])
+	t("peak rules: ...and its last 15 degrees of closing are slow", slow_s >= 0.4 and slow_s < float(gu.off) - float(gu.get("warn", 0.8)), "%.2f s" % slow_s)
+	c.remove()
+	for case: String in ["a hand", "a foot", "a lying body"]:
+		c = _peak_climber(pk, sill.x + 2.5, sill.y + 0.5)
+		_free(c)
+		# the gust is just over and the flap stands open: whoever is on the sill is in its way
+		pk.clock += fposmod(float(gu.on) - 0.02 - fposmod(pk.clock + float(gu.get("phase", 0.0)), loop), loop)
+		m.angle = deg_to_rad(float(mo.open))
+		var p := c.pose()
+		var by := sill + Vector2(0.0, 0.25)
+		if case == "a lying body":
+			var mid := pk.local_of(c.centre_of_mass())
+			for k in range(0, p.size(), 3):
+				var q := (pk.local_of(Vector2(p[k], p[k + 1])) - mid).rotated(PI / 2.0) + by + Vector2(0.0, 0.2)
+				var w := pk.world_of(q)
+				p[k] = w.x
+				p[k + 1] = w.y
+				p[k + 2] += PI / 2.0
+			c.apply_pose(p)
+		else:
+			_put_hand(c, 0 if case == "a hand" else 2, pk.world_of(by))
+		var before: int = pk.things.crunches
+		var held := int(m.get("yields", 0))
+		var shut := -1.0
+		var gap := 0.0
+		for i in int((float(gu.off) - float(gu.get("warn", 0.8)) - 0.1) * hz):
+			await pticks(pk, 1)
+			gap = maxf(gap, c.worst_joint_gap())
+			past = minf(past, rad_to_deg(float(m.angle)) * way)
+			if shut < 0.0 and absf(rad_to_deg(float(m.angle))) < 1.0:
+				shut = float(i) / hz
+		held = int(m.get("yields", 0)) - held
+		t("peak rules: the flap closing on %s on the sill crunches nobody (note 300)" % case,
+			pk.things.crunches == before and past >= -0.01 and finite_body(c) and (shut >= 0.0 or held > 0),
+			"crunches %d (%s), shut after %.2f s, held for them %d ticks, joints opened %.2f m, knocked out %s" % [pk.things.crunches - before, pk.things.last_crunch, shut, held, gap, c.knockout_left > 0.0])
+		c.remove()
+		await psec(pk, 0.3)
+
+
+## ---- note 302: every streamer pole on the mountain flies one flag, the moving one.
+func _rules_flags(pk: Peak) -> void:
+	var poles := 0
+	for a: Dictionary in pk.areas:
+		for d in a.get("decos", []):
+			if PeakZones.STREAMER_POLES.has(str(d.model)):
+				poles += 1
+	var frozen := 0
+	for n in pk.find_children("*", "Node3D", true, false):
+		if PeakZones.STREAMER_POLES.has(str(n.get_meta("deco", ""))):
+			var own := n.find_child("streamer", true, false) as Node3D
+			frozen += 1 if own != null and own.visible else 0
+	var was_on: Dictionary = pk._area_active.duplicate()
+	var clock := pk.clock
+	for id in pk._area_active:
+		pk._area_active[id] = true
+	var lo: Array = []
+	var hi: Array = []
+	for i in 60:
+		pk.clock += 0.1
+		pk.zones._frame_streamers()
+		for k in pk.zones.streamers.size():
+			var tip: Vector3 = (pk.zones.streamers[k].pieces as Array)[-1].position
+			if i == 0:
+				lo.append(tip)
+				hi.append(tip)
+			lo[k] = (lo[k] as Vector3).min(tip)
+			hi[k] = (hi[k] as Vector3).max(tip)
+	var least := INF
+	for k in lo.size():
+		least = minf(least, (lo[k] as Vector3).distance_to(hi[k]))
+	pk.clock = clock
+	for id in was_on:
+		pk._area_active[id] = was_on[id]
+	t("peak rules: every streamer pole flies one flag and it moves (note 302)", poles > 0 and pk.zones.streamers.size() == poles and frozen == 0 and least > 0.05,
+		"%d poles, %d flags, %d frozen ones still drawn, the stillest tip moves %.2f m in 6 s" % [poles, pk.zones.streamers.size(), frozen, least])
+
+
+## ---- 12-16: a line of pennants streams downwind in the world, whatever way its cord slopes or is flipped, and hangs
+## straight down in none (made of plain parts here, so it doesn't wait on the model).
+func _rules_pennants(pk: Peak) -> void:
+	var z := {"type": "wind", "rect": [-1.0, -1.0, 1.0, 1.0], "accel": [3.0, 0.0], "look": "flags"}
+	var out: Array = []
+	for case in [[0.0, 1.0, 3.0], [-12.0, 1.0, 3.0], [-12.0, -1.0, 3.0], [8.0, 1.0, -3.0], [-12.0, 1.0, 0.0]]:
+		var n := Node3D.new()
+		n.rotation.z = deg_to_rad(float(case[0]))
+		n.scale = Vector3(float(case[1]), 1.0, 1.0)
+		var flag := Node3D.new()
+		flag.name = "pennant_1"
+		n.add_child(flag)
+		pk.add_child(n)
+		z.accel = [case[2], 0.0]
+		var how := {"how": "wind", "mode": "pennants", "amp": 35.0}
+		if absf(float(case[2])) > 0.0:
+			how["_w"] = z
+		else:
+			how["_w"] = {}
+		for key in ["_a", "_v"]:
+			how[key] = 0.0
+		how["_sx"] = n.scale.x
+		how["_p0"] = n.position
+		var player = pk.player
+		pk.player = null
+		var sum := Vector2.ZERO
+		for i in 40:
+			pk.clock += 0.05
+			pk.things._frame_wind(n, [n, how, n.position, n.rotation.z, 1.0], how, 0.05)
+			var tail := n.basis * (flag.basis * Vector3(0, -1, 0))
+			sum += Vector2(tail.x, tail.y) / 40.0
+		pk.player = player
+		pk.clock -= 2.0
+		var want := 35.0 * signf(float(case[2]))
+		var got := rad_to_deg(atan2(sum.x, -sum.y))
+		out.append([case, snappedf(got, 0.1), absf(got - want) < 3.0])
+		n.queue_free()
+	t("peak rules: a pennant line's tails stream downwind, and hang down in no wind", out.all(func(r): return r[2]), str(out))
+
+
+## ---- 12-16 (note 288's art): a "trophy" fall is a rock in all but its look: the same ball, weight and fall; cup, medal and
+## belt in turn over every source; drawn as wide as its ball (or as a rock until its model lands); it breaks up at its end.
+func _rules_trophies(pk: Peak) -> void:
+	var at := Vector2(-5.0, 9.0)
+	var def := {"kind": "rock", "at": [at.x, at.y], "period": 99.0, "vel": [0.0, 0.0], "r": 0.3, "life": 7.0, "warn": 1.2, "mass": 3.0}
+	var tdef := def.duplicate()
+	tdef["kind"] = "trophy"
+	var rock := {"def": def, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1}
+	var two := [{"def": tdef, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1},
+		{"def": tdef, "area": str(pk.areas[0].id), "root": pk, "n": -1, "live": [], "warned": -1}]
+	pk.things._spawn_faller(rock, def, at)
+	var a: RigidBody3D = rock.live[0][0]
+	var order: Array = []
+	var same := true
+	var wide: Array = []
+	var landed := 0
+	for i in 7:
+		var sp: Dictionary = two[i % 2]
+		pk.things._spawn_faller(sp, tdef, at + Vector2(1.5 * (i + 1), 0.0))
+		var b: RigidBody3D = sp.live[-1][0]
+		order.append(str(b.get_meta("trophy", "?")))
+		var sa := (a.get_child(0) as CollisionShape3D).shape as SphereShape3D
+		var sb := (b.get_child(0) as CollisionShape3D).shape as SphereShape3D
+		same = same and sb != null and is_equal_approx(sa.radius, sb.radius) and a.mass == b.mass and a.gravity_scale == b.gravity_scale \
+			and a.collision_layer == b.collision_layer and a.collision_mask == b.collision_mask and b.angular_velocity == a.angular_velocity
+		if b.has_meta("trophy_look"):
+			landed += 1
+			var box := Peak._model_box(b.get_meta("trophy_look"))
+			wide.append(snappedf(maxf(box.size.x, box.size.y), 0.01))
+	var alike := 0
+	for i in range(1, order.size()):
+		alike += 1 if order[i] == order[i - 1] else 0
+	t("peak rules: a falling trophy is a rock in all but its look", same)
+	t("peak rules: ...dealt in turn over every source, two alike never in a row", alike == 0 and not order.has("?"), str(order))
+	t("peak rules: ...drawn as wide as what hits you", wide.all(func(w): return absf(w - 0.6) < 0.02), "%d of 7 wear a landed model; widths %s" % [landed, wide])
+	var bits: int = pk.things._debris.size()
+	pk.things._break_faller(two[0].live[0][0], 0.3)
+	t("peak rules: ...and it breaks up", pk.things._debris.size() == bits + 6)
+	for sp: Dictionary in [rock] + two:
+		for row: Array in sp.live:
+			if is_instance_valid(row[0]):
+				(row[0] as Node).queue_free()
+	await psec(pk, 0.2)
 
 
 func _rule_box(size: Vector3, moving: bool) -> CollisionObject3D:
@@ -4530,9 +4869,14 @@ func _run_peakdetails() -> void:
 				inward += 1
 	t("peak custom: both broken decks face the gap without end panels", inward == 2, inward)
 	var falls := 0
+	var chute_water := 0
 	var joined_count := 0
 	var wall_flows := 0
 	for stream in pk.zones.fall_sheets:
+		# (the chutes' own water, 12-16, is not one of these: the frogs' slide runs down its line, and the well has three thin falls)
+		if stream.area == "st" and absf(stream.x + 300.0) > 0.5:
+			chute_water += 1
+			continue
 		if stream.mat.get_shader_parameter("joined") == true:
 			joined_count += 1
 		if stream.mat.get_shader_parameter("flush_lip") == true:
@@ -4556,7 +4900,8 @@ func _run_peakdetails() -> void:
 			t("peak custom: mill spill blends at pool level and mists", is_equal_approx(stream.mat.get_shader_parameter("landing_y"), 98.2 + Peak.ORIGIN.y) and stream.has("steam") and stream.steam.emitting)
 		if stream.node.mesh.get_aabb().size.z > 0.1:
 			falls += 1
-	t("peak custom: every rendered fall has depth", falls == pk.zones.fall_sheets.size() and falls == 11, falls)
+	t("peak custom: every rendered fall has depth", falls == pk.zones.fall_sheets.size() - chute_water and falls == 14, falls)  # (Dan's eleven and the storm's three runs of water, 10.9)
+	t("peak custom: the chutes' water: five runs down the slide, three falls in the well", chute_water == 8, chute_water)
 	t("peak custom: seven flowing channels and two flush spills", joined_count == 7 and wall_flows == 2, [joined_count, wall_flows])
 	for h in things.holds:
 		if h.area != "a1" or h.type != "wet":

@@ -311,6 +311,8 @@ def dress(A):
         # (11-30: carried down to 67, its foundation below the works' floor: a1's last camera, past La Esclusa's east
         # edge, saw a flat dark panel under the old foot at 86 that read as a hole: the evening frames.)
         A.deco("aguas_east_far_wall", -215.0, 67.0, z=-1.925, size=(16.0, 109.0, 1.35), tone="brick")
+        # (12-16, the look-around: 2.1's and 2.4's right looks ended in a flat dark field past it)
+        A.deco("aguas_east_deep_wall", -192.5, 76.0, z=-4.5, size=(33.0, 70.0, 2.4), tone="brick")
     skin("aguas_brazo_pier", -230.8, -227.8, 107.4, 110.0)
     skin("aguas_race_bed", -255.4, -229.0, 96.0, 98.3)
     skin("aguas_mill_core", -258.2, -232.6, 96.0, 120.7)
@@ -380,6 +382,7 @@ def dress(A):
     # Foreground: one riser pipe in front of the solid rock east of the ledge, and the near
     # bank's broken brick lip below the river's bed, stopping short of the weir.
     A.deco("aguas_riser", -225.35, 84.0, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
+    A.deco("aguas_riser_elbow", -225.35, 98.5, z=1.45, rot=180.0, size=(0.52, 0.71, 0.78), tone="accent")  # (12-16: its top ended on nothing)
     A.deco("aguas_bank_lip_borde", -252.35, 86.1, z=1.65, size=(15.3, 1.15, 0.7), tone="back2")
 
     # ============================================================ 2.2 La Rueda
@@ -439,6 +442,7 @@ def dress(A):
     for x in (-234.55, -231.9):
         A.deco("aguas_tank", x, 109.95, z=-2.9, size=(2.5, 2.2, 2.5), tone="iron")
         A.deco("aguas_tank_pipe", x, 112.15, z=-2.9, size=(0.22, 3.45, 0.22), tone="accent")
+        A.deco("aguas_tank_pipe", x, 115.5, z=-2.9, size=(0.22, 3.45, 0.22), tone="accent")  # (12-16: on up behind the roof; it stopped short of it)
     # The filler pipe's wall end (NOTE 163, Parker 11-28: "this pipe is not connected to the pipe in the background"):
     # the held pipe's own elbow, in its orange, from the beam's east end straight back into the wall (z 0 to -4.42),
     # through a teal valve wheel on its run back; two cast hangers from the roof carry it out over the drain, their
@@ -487,7 +491,7 @@ def dress(A):
     # The upper pipe's mouth: the back half of a heavy bolted flange round the hole in the roof,
     # the pug cast in it, and the riveted pipe's back half going on up (a pipe 5 m across round
     # the play plane: its back half runs from the play space to z -2.9).
-    A.deco("aguas_pipe_mouth", -262.0, 128.2, z=-2.075, size=(5.8, 4.4, 1.65), tone="iron")
+    A.deco("aguas_pipe_mouth", -262.0, 128.2, z=-2.075, size=(5.8, 18.0, 1.65), tone="iron")
     # The crane beam under the roof, wall to wall, and a hoist block on it over each chain (each
     # chain you hold comes down from its block; nothing else hangs in this room).
     A.deco("aguas_crane_beam", -263.8, 127.7, z=-1.5, size=(16.4, 0.4, 0.3), tone="iron")  # origin: the middle of its underside
@@ -495,8 +499,7 @@ def dress(A):
         A.deco("aguas_hoist_block", x, 126.8, z=-1.5, size=(0.7, 0.9, 0.35), tone="iron")
     # The fitters' gallery's back wall, and the three plates they lifted out, leaning on it.
     wall("aguas_gallery_back_wall", -284.0, -272.0, 120.7, 126.8, GALLERY_WALL, 0.6)  # (note 166: grown to 126.8, behind the roof)
-    for x, r in ((-275.3, -14.0), (-274.5, -12.0), (-273.7, -16.0)):
-        A.deco("aguas_hopper_plate", x, 121.0, z=-2.5, rot=r, size=(0.6, 2.3, 0.6), tone="iron")
+    # (12-16: the three hopper plates out. They were modelled inside out and never seen; turned round they read as books.)
     # The lantern on the wall over the landing (it hung in the air between the chains).
     lantern(-256.7, 125.6, CADENAS_WALL)
 
@@ -534,12 +537,15 @@ def dress(A):
     # The well's own rock above the hall's roof: the back half of the round shaft, black and
     # wet, up to where the mountain's well takes over (176), and the pale stone collar the
     # company put round its mouth, the back half of a 12 m ring.
+    # (12-16, the look-around: what stands under 2.8's west deck; and the rock teeth along a3's floor over La Presa)
+    A.deco("aguas_charco_landing_pier", -317.7, 113.0, z=-0.8, size=(5.11, 3.46, 0.74), tone="brick")
+    A.deco("aguas_floor_teeth", -420.0, 173.0, z=0.03, size=(42.37, 4.50, 0.94), tone="rock")
     A.deco("aguas_well_back", -300.0, 128.0, z=-3.875, size=(13.0, 48.0, 5.25), tone="back3")
     # (Round three, n166: the falls are see-through, and the collar's pale stone showed through them as a bar. It is
     # drawn twice, each cut back to its side of the falls, x -303 and -297: where the water crosses, nothing pale.)
-    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(11.94, 0.8, 5.6), tone="stone")
     A.decos[-1]["cut_notch"] = [-303.0, 129.0]
-    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(13.6, 0.8, 5.6), tone="stone")
+    A.deco("aguas_well_collar", -300.0, 127.5, z=-4.05, size=(11.94, 0.8, 5.6), tone="stone")
     A.decos[-1]["cut_west"] = -297.0
     # What has fallen: on a shelf of rock at the back of the pool, under the well, far behind
     # the barrels, a broken crystal point, a rotted mushroom cap, a carved block with a pug's
@@ -645,6 +651,7 @@ def dress(A):
     # Foreground: a riser in front of the solid rock above the flume (two lengths, flanged
     # where they meet).
     A.deco("aguas_riser", -345.45, 123.0, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
+    A.deco("aguas_riser_elbow", -345.45, 123.0, z=1.45, size=(0.52, 0.71, 0.78), tone="accent")  # (12-16: its foot hung open over 2.9)
     A.deco("aguas_riser", -345.45, 137.5, z=1.45, size=(0.35, 14.5, 0.35), tone="accent")
 
     # ============================================================ 2.10 La Cascada Chica
@@ -726,6 +733,7 @@ def dress(A):
     # The lake's brick vault, in round-arched bays, two bricked up (-458.2 .. -454.6 and -453.6 ..
     # -450.0, springing 168.2); its top three courses cracked, pale light in the cracks.
     wall("aguas_lake_vault", -459.0, -440.0, 163.0, 173.0, VAULT_FACE, 1.0)
+    A.deco("aguas_lake_rim", -459.0, 163.0, z=0.1)   # (12-24: the water was a bare rectangle in the rock; tools/make_lake_rim.py)
     # The exit shaft's lining: brick, a round shaft cut in half, sound at the bottom, split open
     # by crystal at the top.
     A.deco("aguas_exit_shaft_lining", -452.5, 172.9, z=-1.85, size=(7.0, 3.1, 1.2), tone="brick")

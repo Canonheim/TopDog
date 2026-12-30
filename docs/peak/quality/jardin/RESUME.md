@@ -6,13 +6,62 @@ scenery `a4_dress.py`. The rules: `Top Dog Kit\docs\JARDIN_WALL_RULES.md` (the g
 is the worked example). No biome reviewer brief of its own: the reviewer works from
 `Top Dog Kit\docs\CHANGE_PASS_1205_REVIEWER.md`. The 11-26 quality pass's sheet is `JARDIN_AT_9.jpg` (this folder).
 
+## The look (12-16): the models landed in the kit, the layout in the draft; NOT wired, NOT tested
+
+The way: `docs/peak/playtest/AREA_PASS_1209.md`, "12-16: THE LOOK FIRST". Pictures from the Top Dog Viewer
+(`Top Dog Kit\previews\view\a4\`, tags `_r3` the start, `_r6`, `_r8` the last round, `_r11` 4.0 and 4.6 after it). The sixteen places: the ten challenges
+(`--set all`) and six stands: 4.e -293.6,264; 4.0 -208.6,318; 4.2z -256,280.6; 4.4z -221,301; 4.7z -237.4,352.6; 4.9z -276.4,363.
+
+**Scores** (a fresh reviewer each round, rows in REVIEW_LOG under "a4 look"): r3 6.5 to 8; r6 nine places at 8.5, seven at 8; r8, the last:
+4.e, 4.1, 4.2, 4.2z, 4.3, 4.4, 4.4z, 4.5, 4.6, 4.7, 4.7z, 4.8, 4.9, 4.9z, 4.10 all 8.5 PASS; 4.0 8 AGAIN (a ruled line across the lawn), answered: r11 8.5 PASS.
+The sheet: `LOOK_1216_SHEET.jpg` (this folder).
+
+**A trap met at the end:** the sweep parts two coplanar tops by 12 mm, and the game inks that step as a ruled line across a lawn. A
+`fast` draft (no sweeps) doesn't show it: shoot the last round from the swept draft. `jardin_garden_back`'s underside went up 8 cm for
+this; `jardin_terrace` with `jardin_island_back` is in sweeps.py's PAIR_OK.
+
+**Landed 12-16 (all 8.5 at a fresh reviewer's gate, z-fight 0):**
+- re-made in Sculta: `jardin_brow`, `jardin_root_arm`, `jardin_root_end`, `_b`, `_c`, `jardin_pocket_wall`,
+  `jardin_under_floor_back`, `jardin_well_wall_east` (its top ragged at y 393 .. 397; st's `st_well_wall_east` stands over it);
+- new: `jardin_root_beam` (the entry's beam), `jardin_under_floor_west` (the bank under 4.1's floor);
+- edited: `jardin_roof_ojos` (the black underside, the dome's back), `jardin_door_back_wall`, `jardin_pocket_back_wall`,
+  `jardin_floor_garden`, `jardin_garden_back`, `jardin_ramp`, `jardin_creeper_mass`, `jardin_giant_cap`, `jardin_giant_cap_back`,
+  `jardin_stalactite_mass`, `jardin_spur`, `jardin_island`, `jardin_floor_hall`, and by the area thread `jardin_far_wall` (the hanging
+  roots come out of the rock, the loose leaf clumps out, the wall carried 9 m west behind the well's rock).
+
+**Judged in the scene only, not at a piece's own gate:** `jardin_far_wall`'s edit, and the two small seam fixes to `jardin_garden_back`
+and `jardin_island_back`. Several makers also made small touches after their piece passed; the scene rounds saw all of them.
+
+**The layout** (`a4.py`, `a4_dress.py`): decos for the beam, the bank and the well wall; `jardin_well_back` (it was inside out; st's
+`st_well_back` is there), `jardin_root_flat`, the dome's `jardin_root_knot_roof` and 4.6's two hanging foreground cards are out.
+
+**Play changes to test after the wiring:** ONE: the root arm over the garden's west lip (4.5's way back; `A.solid` with the bowed
+outline in a4.py). The hold line (y 321.32 .. 321.68) and the tip (x -218.6) are the old ones; only the square elbow is a bow now. Every
+other held outline is as it was (4.8's long throw, the ceiling, the caps, the gills, the knots).
+
+**To look at in the game after the wiring** (the viewer doesn't draw it): the three entry vines meeting the beam's knots; the four
+lianas, the lift's vines and 4.9's against the new models; 4.9's underside under the puffballs' light (it was painted #000414 for them);
+the waterfall against the well's wall; the ten never-built effects in motion (below); frame time (the far wall is 78k triangles,
+`jardin_under_floor_back` 59k, the garden's floor 35k, the well wall 33k).
+
+**cover_check.py a4:** `jardin_roof_east`, 21 m2, is a FALSE ROW: its drawing hangs 0.3 to 1.3 m under its solid at y 346 .. 370, and
+nothing held is within 10 m under it (the garden's floor is y 318, the giant mushroom's crown 345 at x -232; seen in
+`roofeast_r6.jpg`). `jardin_island` (a drape's lower edge), `jardin_giant_cap` (its gills), `jardin_east_wall` (12 cm of moss),
+`jardin_pit_sling` (its strands) and `jardin_well_wall_east` (counted by whole triangles; nothing past the solid is nearer than
+z -0.5) are slivers: none hides a climber.
+
+**Scripts to know:** `jardin_roof_back_east`'s design still reads the old `jardin_under_floor_back_shapes.json`; if
+`jardin_floor_garden` is rebuilt, rebuild `jardin_garden_back` after it. Open touches, not holders: a thin turf line near the garden's front edge in 4.0's zoom and look right; `jardin_ramp`'s foot block beside
+the hall floor (4.1 look right); `jardin_stalactite_mass`'s level
+top in front of the roof (4.8 look up), one planed root end right of the cove (4.5 close).
+
 ## Look-around pass (12-09)
 
 The brief: `docs/peak/playtest/AREA_PASS_1209.md` (note 291: build the never-built rows; note 245: the art pass at the
 zoom-out and the stick's look-around). One visit: the never-built rows, note 235's `jardin_roof_ojos` wiring, the frames,
 then a scene review to 9.
 
-**State: PAUSED 12-09 13:30 on Parker's word** (usage at 90 %, the rest of the week saved). Round 1's review is done
+**(History from here on: 12-16's section above is the state.) PAUSED 12-09 13:30 on Parker's word** (usage at 90 %, the rest of the week saved). Round 1's review is done
 (every set AGAIN, 4 to 7); round 1's holders are mostly answered by eleven re-made models, wired and committed, and two
 of st's seams; round 2's frames were shot with the first nine of those models in, but NOT reviewed. Where it stopped and
 what is next: "Where it stopped", below.
@@ -87,7 +136,7 @@ motion (frames are stills): the pulse, the slide, the trails, the gated column l
 COURSE-a4 these seams only): the dark rock over the garden's roof without bands and from 384; the well's cards cut out
 of the garden from 258.
 
-### Where it stopped, and what is next
+### Where it stopped on 12-09 (all answered 12-16)
 
 1. **Wire `jardin_well_wall_east`** (landed 12-09, r4 8.5; st's third seam, the Director's leave): in st.py
    `A.deco("jardin_well_wall_east", -292.0, 176.0, z=0.0, size=(4.0, 298.0, 2.4), tone="slick", skin=True)`, and

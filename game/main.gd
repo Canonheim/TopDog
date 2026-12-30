@@ -96,6 +96,7 @@ var _peak_label: Label
 var _peak_hud: Node  # ui3d/peak_hud.gd when it has landed
 var _peak_wired := false
 var _peak_over_t := 0.0
+var _peak_look_key: Array = []
 var _peak_warp := ""
 var _peak_model_hidden := true  # (so the first frame shows it and sets the flag)
 var _peak_plaza_hidden := false
@@ -136,6 +137,11 @@ func _ready() -> void:
 		# borderless kind.
 		var legacy := "borderless" if bool(display.get_value("display", "fullscreen", false)) else "windowed"
 		set_window_mode(str(display.get_value("display", "window_mode", legacy)), false)
+	elif get_tree().current_scene == self and not ("--windowed" in OS.get_cmdline_args()) and DisplayServer.get_name() != "headless":
+		# THE FIRST LAUNCH IS FULL SCREEN (Parker 11-23: "yes first launch should be full screen"): no saved
+		# window yet, so the game opens full screen; once a mode is picked in Options it is remembered.
+		# (A test that loads Main inside its own scene, or a --windowed run, keeps the project's window.)
+		set_window_mode("fullscreen", false)
 	get_tree().auto_accept_quit = false  # the X button runs quit_game too
 	# THE PAUSE LAW: the tree pauses the WORLD and the GAME only. Main, its menus,
 	# Players and PadNav keep running, or the pause menu can't be clicked and the
@@ -460,6 +466,11 @@ func _process(delta: float) -> void:
 	# when you pause so they are not showing up on the menu screens"): never on the pause menu, Options,
 	# Controls, the AI settings or the results board (it would wear them).
 	var glyphs_on := screen not in ["pause", "results", "options", "controls", "practice_ai", "customize"]
+	# (nor under the Peak's summit card: they draw over everything, so they showed through it. 12-23 sweep)
+	if glyphs_on and game.peak != null and game.peak.get("hud") != null and game.peak.hud.get("summit_up") == true:
+		glyphs_on = false
+	if glyphs_on and game.peak != null and game.peak.ceremony != null:
+		glyphs_on = false
 	if glyphs_on != _glyphs_on or game.climbers.size() != _glyphs_n:
 		_glyphs_on = glyphs_on
 		_glyphs_n = game.climbers.size()
@@ -476,7 +487,9 @@ func _process(delta: float) -> void:
 	# THE HOST WENT BACK TO THE LOBBY: SO DOES EVERYONE (Parker 11-12: "They should also be
 	# sent to the loby when the host returns to the loby, so they can go back to flopping
 	# around in the ring"). A guest still on the results once the waiting room has come.
-	if screen == "results" and not local_mode and Net.online and not Net.is_host() and game.phase == "lobby":
+	# (the code review, 12-17: "hud" and "pause" too. A guest still watching its own lock-in effect when the host left
+	# the results never reached the results screen, and sat on the HUD in the lobby with no menu.)
+	if screen in ["results", "hud", "pause"] and not local_mode and Net.online and not Net.is_host() and game.phase == "lobby":
 		leave_results()
 	if _lobby_wait != null:
 		_lobby_wait.visible = screen == "lobby" and _lobby_wait.text != ""
@@ -743,11 +756,16 @@ func _wipe_through(work: Callable, ready := Callable(), settle := 0.0) -> void:
 	_wipe.visible = true
 	Sound.play("star_wipe_in", -3.0)
 	await _wipe_tween(1.0, 0.0, WIPE_IN_S, Tween.EASE_IN_OUT)
-	_loading_show(1.0)
+	# The card's set is built here, on the full black, where a long frame can't be seen; it draws two frames
+	# unseen (its first is the long one), then fades up.
+	_loading_show(0.02)
 	_loading.begin_load()
-	# Black: let two frames be drawn so the black (and LOADING) is what stays on screen while it builds.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var up := create_tween()
+	up.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	up.tween_method(_loading_show, 0.02, 1.0, 0.2)
+	await up.finished
 	await work.call()  # Loading yields frames so the controls guide remains responsive.
 	_loading.set_progress(0.9, "Getting ready…")
 	if ready.is_valid():
@@ -812,9 +830,14 @@ func start_peak_wiped() -> void:
 	# Open on the climber standing at the station: wait until he is in and settled (the camera snaps to him
 	# then), as the watch scenes do, and past the climb's first hitching frames.
 	# Build the mountain a slice per frame and report completed areas.
+	_ensure_wipe()
+	_loading.peak_mode = true
 	var build := func():
-		_loading.peak_mode = true
+		# The scene under the card isn't drawn while the mountain builds (the card has its own world): the time
+		# goes to the build. It's back before the climber stands in it, so the settling still warms the view.
+		get_viewport().disable_3d = true
 		await game.prebuild_peak(func(value: float): _loading.set_progress(value * 0.85, "Building the climb…"))
+		get_viewport().disable_3d = false
 		game.peak.spawn_warming = true
 		_start_peak()
 	await _wipe_through(build, func() -> bool:
@@ -827,6 +850,8 @@ func start_peak_wiped() -> void:
 ## LEAVING THE SOLO CLIMB, THROUGH THE STAR (Parker 11-23: "also that it shows up when you leave the solo
 ## mode too"): QUIT TO MENU from the Peak closes the star, puts the menu up behind it, opens on it.
 func leave_peak_wiped() -> void:
+	_ensure_wipe()
+	_loading.peak_mode = true
 	await _wipe_through(func():
 		get_tree().paused = false
 		game.end_match()
@@ -836,8 +861,8 @@ func _wipe_set(v: float) -> void:
 	var mat := _wipe.material as ShaderMaterial
 	mat.set_shader_parameter("open", v)
 	mat.set_shader_parameter("spin", (1.0 - v) * WIPE_SPIN)
-	# LOADING fades in over the last fifth of the close, out over the first fifth of the open.
-	if _loading != null and (_loading.visible or v < 0.2):
+	# The card fades out over the first fifth of the open.
+	if _loading != null and _loading.visible:
 		_loading_show(clampf((0.2 - v) / 0.2, 0.0, 1.0))
 
 
@@ -868,13 +893,36 @@ func _start_peak() -> void:
 		game.peak.milestone.connect(_on_peak_milestone)
 		game.peak.achieved.connect(_on_peak_achieved)
 		game.peak.summit.connect(_on_peak_summit)
+		game.peak.found.connect(_peak_won)
 		if ResourceLoader.exists("res://ui3d/peak_hud.gd") and lucha != null:
 			_peak_hud = load("res://ui3d/peak_hud.gd").call("make", lucha)
+			_peak_hud.connect("summit_closed", func() -> void:
+				if game.peak != null and game.peak.ceremony != null:
+					game.peak.ceremony.land())
 			_peak_hud.set("falls_seen", game.peak.falls)  # (the fall receipts' serial carries on from the save)
 	show_screen("hud")
+	if game.peak != null and not game.peak is RopeRoom:
+		_peak_won.call_deferred("a0")
 
 
-func _on_peak_area(_id: String, area_name: String, number: int) -> void:
+## WHAT THE CLIMB GIVES YOU (core/peak_unlocks.gd): each place's lock-in the first time you stand in it. A warped run
+## (dev mode) wins nothing.
+func _peak_won(place: String) -> void:
+	if game.peak == null or game.peak.dev_warp or not Wardrobe.unlocks.earn(place):
+		return
+	var effect: String = Wardrobe.unlocks.REWARDS[place][0]
+	_peak_reward(str(Wardrobe.EFFECT_NAMES[Wardrobe.EFFECTS.find(effect)]), 3)
+
+
+func _peak_reward(reward: String, rarity: int) -> void:
+	var notice := find_child("RewardNotices", true, false)
+	if notice != null:
+		notice.enqueue(reward, rarity, "", "NEW LOCK-IN" if rarity < 4 else "NEW IN CUSTOMIZE")
+	Sound.play("lock", -2.0)
+
+
+func _on_peak_area(id: String, area_name: String, number: int) -> void:
+	_peak_won(id)
 	if _peak_hud != null:
 		_peak_hud.call("show_area", area_name, number)
 	else:
@@ -903,7 +951,20 @@ func _on_peak_achieved(_id: String, title: String) -> void:
 
 
 func _on_peak_summit(time_s: float, falls: int, best_s: float) -> void:
+	if game.peak != null and game.peak.summits == 1 and not game.peak.dev_warp:
+		_peak_reward("Top Dog Belt", 4)
+	# (note 101: the belt ceremony plays first, then the card)
+	if game.peak != null and game.peak.ceremony != null:
+		var cer: PeakCeremony = game.peak.ceremony
+		cer.done.connect(_peak_summit_card.bind(time_s, falls, best_s), CONNECT_ONE_SHOT)
+		return
+	_peak_summit_card(time_s, falls, best_s)
+
+
+func _peak_summit_card(time_s: float, falls: int, best_s: float) -> void:
 	_peak_over_t = 0.001
+	if game.peak != null:
+		game.peak.audio.card_fanfare()
 	if lucha != null:
 		lucha.confetti(true)
 	if _peak_hud != null:
@@ -970,6 +1031,11 @@ func _peak_start_over() -> void:
 	paused = false
 	game.end_match()
 	game.peak.reset_run()
+	if _peak_hud != null:
+		# (the code review, 12-17: the fall receipt's number and "longest yet" carried on from the run before)
+		_peak_hud.set("falls_seen", 0)
+		_peak_hud.set("longest_fall", 0.0)
+		(_peak_hud.get("_line_i") as Dictionary).clear()
 	start_peak_wiped()
 
 
@@ -1103,6 +1169,8 @@ func _peak_camera(delta: float) -> void:
 	var dist := half / tan_half
 	var lead := Vector2(clampf(v.x * 0.3, -3.0, 3.0), clampf(v.y * 0.35, -half * 0.45, 2.0))
 	_cam_target = Vector3(com.x + bias.x + lead.x, com.y + bias.y + lead.y + half * 0.08, dist)
+	if peak.ceremony != null:  # (note 101: close on him and the belt while he turns and rises)
+		_cam_target = peak.ceremony.cam_at(tan_half)
 	var rate := 3.2 + v.length() * 0.35
 	# THE FOLLOW is what it was, kept in its own place (_peak_cam_base): the look-around and
 	# the zoom are laid over it, so neither is slowed by the follow's own easing.
@@ -1251,6 +1319,7 @@ func _tick_peak(delta: float) -> void:
 			Players.mouse_aim_off = false
 		if _peak_look_on:
 			_peak_look_on = false
+			_peak_look_key = []
 			_world_sky.sky_top_color = Color("#1E6BFF")
 			_world_sky.sky_horizon_color = Color("#8FD0FF")
 			_world_sky.ground_horizon_color = Color("#8FD0FF")
@@ -1268,13 +1337,18 @@ func _tick_peak(delta: float) -> void:
 	_peak_look_on = true
 	var look: Dictionary = peak.look()
 	var sky: Color = look.sky
-	_world_sky.sky_top_color = sky.darkened(0.25)
-	_world_sky.sky_horizon_color = sky.lightened(0.2)
-	_world_sky.ground_horizon_color = sky.lightened(0.2)
-	# Outside you look DOWN on the far ranges: no darker band under the horizon there.
-	_world_sky.ground_bottom_color = sky.darkened(0.3).lerp(sky.lightened(0.2), 1.0 - float(look.inside))
-	_world_env.ambient_light_color = look.amb
-	_world_env.ambient_light_sky_contribution = lerpf(0.5, 0.0, float(look.inside))
+	# (the code review, 12-17: written only when the look has changed. Every sky colour write has the engine redraw the
+	# sky's light map, and these went out every frame of the climb.)
+	var look_key := [sky, look.amb, look.sun, look.inside]
+	if look_key != _peak_look_key:
+		_peak_look_key = look_key
+		_world_sky.sky_top_color = sky.darkened(0.25)
+		_world_sky.sky_horizon_color = sky.lightened(0.2)
+		_world_sky.ground_horizon_color = sky.lightened(0.2)
+		# Outside you look DOWN on the far ranges: no darker band under the horizon there.
+		_world_sky.ground_bottom_color = sky.darkened(0.3).lerp(sky.lightened(0.2), 1.0 - float(look.inside))
+		_world_env.ambient_light_color = look.amb
+		_world_env.ambient_light_sky_contribution = lerpf(0.5, 0.0, float(look.inside))
 	_world_sun.light_energy = float(look.sun)
 	# INSIDE THE MOUNTAIN THE SUN CASTS NO SHADOW (Parker 11-12, of a pure black band up the
 	# wall behind the temple's east balcony: "another one of those weird black spots").
@@ -1699,6 +1773,7 @@ func preview_base(choice: String) -> void:
 
 func show_screen(id: String) -> void:
 	Players.mute_edges()  # the press that changed the screen isn't read again on the next one
+	Players.play_muted = id in ["pause", "options", "controls", "practice_ai"]
 	if id != "controls":
 		_rebind_wait = {}  # a rebind left waiting would eat the next key in play
 	if game != null and game.chair != null and (id == "results" or screen == "results"):

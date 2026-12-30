@@ -659,7 +659,7 @@ Commits 4714920, 7f37818 and the one after.
 - **The HUD odometer is out of the game** (its code and checks removed).
 - **Del Mar:** the ships are spread out to the right, most out of view until the tower
   and the camera move out; the floaties are shaded smooth.
-- **The cheaper water is THE water (Parker 11-11: "make it the cheap water").**
+- **(Replaced 12-25 by our own water: see the last entry.)** The cheaper water (Parker 11-11: "make it the cheap water").
   `stages/delmar/sea_surface_fast.gdshader` reads the 75-circle foam tile from
   `sea_circles.png` and runs the warp noise at 4 octaves. It is ON (`DelMarSea.fast`);
   `-- --fullsea` brings Golemheim's back. Side by side: `docs/compare/sea_now_vs_cheaper.png`.
@@ -1478,3 +1478,163 @@ Parker: "have a mirrored version of the current name/lockin display that shows t
 - **The corner's old line is gone** (`LuchaUI._info`: ROUND n, NAME CLIMBING, GET READY..., PRACTICE).
 - **The flag grows with its name** (`LuchaHudBottom._stretch`): the bar and the face between the face's two ends stretch, past them everything moves along, so the medallion and the swallowtail keep their shape; letters stay 72% of the face's height until the two flags would come within 0.6 HUD units of each other (on a 4:3 window there is little room and long names shrink).
 - **Checked:** lint 410/0; `tests/hud_probe.tscn` (new checks: the enemy's tag mirrored and level, the round on its tab, the old line gone, scale 1.44) all pass but one already dead before this ("with a banner up, the clock waits above the frame": `_clock_up` is never set anywhere); `--net --scramble --tower --roundreset` 0 fails (one `--net` sound check, the grunts, failed once and passed the next two runs). Frames: a 1v1 round at 1920x1080 and 1024x768. Not seen online.
+
+## 0.3.174 (Parker, 2026-12-16/17): the code review and optimization pass
+
+Parker: "do a code review and optimization pass tonight, and push when done". Six read-only reviewers (the Peak's things in two halves, its zones and core, the climber, game/main/net, the 3D UI and effects), every finding checked against the code before it went in. Also committed on his word: **the first launch is full screen** (his call of 11-23).
+
+**Bugs fixed:**
+- **The summit rang again on every Continue.** `finished` was cleared at each start and never saved; a climb saved with a hand on the bell replayed the card, confetti and tally. It is saved now; `reset_run()` clears it.
+- **Online, the pause menu's buttons played your climber.** The tree is not paused online, A is accept and the right hand, Enter and Space are accept and Lock In: a press in Pause, Options or Controls lifted a hand and could lock you in for good. `Players.play_muted`, set by `show_screen`.
+- **A cart reset mid roll-home or mid slam** kept `homing` (the next ride rolled back at once) or lost its collision for good (`mover_reset`).
+- **A lever held as its area fell asleep** kept the hand pinned; a disc's spike under the stuck rule read keys it did not have; a chain let go by the strain rule sounded like a rope; a cart's rolling loop played on after its area slept or the climb was left; the void's dark could stay over the menu (`zones.leave()`).
+- **The match loading card could stay up** for a guest whose host moved on while it finished, and after a failed load once the host returned to the lobby; a guest watching its own lock-in when the host left the results sat on the HUD in the lobby.
+- **The fall receipt's number and LONGEST YET** carried over a START OVER. `grip_presentation.draw` stopped with an error on a freed grabbed thing.
+
+**Frames (the Peak, vsync off, the same spots):** 4.10 6.0 to 4.7 ms, 7.9 5.0 to 4.2, 10.3 6.0 to 5.2; the Peak's own tick 20 to 35% cheaper (4.10 1.84 to 1.41 ms, 6.3 1.93 to 1.35, the station 0.75 to 0.49). What went: every rope and mover searched for each gripping limb each tick (a piece now carries its rope's number); the player's place worked out about 30 times a tick (`peak.near_p`, once a tick and once a frame); emit lists walked when nothing had changed; followers of a mover that has not moved rewritten each frame; 62 gear teeth placed each tick; the altar cross's outlines rebuilt each tick; every burst built from nothing (now a copy of a kept one); the lock's water redrawn from anywhere; far flags, resting puffballs, silent sound loops and music players set each frame; the sky's colours written each frame (each write redraws its light map); the torn-body guard's anchors and `Feel.get_k`'s default worked out each call; the plaza's flags and clouds moved while hidden; the save file written every 2 s while standing still (now on a move, and every 10 s).
+
+**Left alone, for Dan (his grapple and netcode; sent to Top Dog):** waiting-room climber ids over 32 bits break `Vector2i` grip keys; grip strain streamed every send tick even at zero; `_share_carried(…, 0.0)` on release leaves a carried lump at 0.1 kg; the owner's `welded` flag skips the host's support test; a half-joined peer turns state sync off; motor params written for all 15 joints each tick; the practice bot's 96 to 128 rays a tick with no target. Also not done: the HUD name tag's mesh readback on a name change, the HUD's see-through boxes rebuilt every frame, F4 dev mode has no build gate.
+
+**Checked:** lint 438/0; `--peak --peakrules --peakrope --peakride --peakdetails --grab --grip --wrestling --net --devnetworknpc --climb --spike --waitingroom` 0 fails; the hoist and summit probes pass; the same old probe failures as before (engine e6 and e15, calls rakes, things crunch gears and wrap). Bursts seen in the game, first and copied (`peak_watch` `bursts:CH`).
+
+## The loading screen, re-made as a kit poster (2026-12-17)
+Parker: "lets re make that using our better process so it looks nicer". The flat vector card (12-01) is replaced by a small 3D set under the game's own ink (`ui/loading_screen.gd`), shared as before by the star wipe and the match load.
+- **The pieces** (`load_pad`, `load_tag`, `load_tag_small`, `load_steps`, `load_belt`, `load_fill`, `load_rider`, `load_key`, `load_burst`) are Sculta, all written by `Top Dog Kit\source\load_screen_design.py`; the rest is the kit's own (banner, flags, clouds, limb badges, pad discs, key caps, the pug).
+- **The pad plays through the controls:** a button goes down, the stick aims, it lets go, and that control's tag lifts and turns magenta. This replaces the connector lines. Left limbs stand left of the pad, right limbs right. Buttons and keys are read from the player's own binds.
+- **The bar is a championship belt**, the pug riding it; the number and the status are the same completed work as before (the pacing code is unchanged).
+- **The solo climb's card** has the mountain behind the pad, and ZOOM OUT and LOOK AROUND in place of CHANGE CAMERA.
+- The set is built when the card shows and freed when it hides. The wipe builds it on the full black, then fades it up. Headless runs build nothing.
+- Look at it: `tests/loading_look.tscn -- --no-steam --out=DIR [--only=peak_55] [--size=1280x960] [--frames=400]`.
+- While the mountain builds, the scene hidden under the card isn't drawn (`disable_3d`), so the climb's load is 16.5 s against 17.6 s with the old card (two rounds each, same machine). A failed match load has a proper RETURN plate, focused for a pad.
+- **Checked:** lint 439/0; `--peak --peakrules --net --devnetworknpc --waitingroom` fails=0; in the real game: practice load, a failed load, starting and leaving the climb; 16:9, 4:3 and 21:9.
+
+## The far mountain, Del Mar and the country behind the plaza, re-made (2026-12-17)
+Parker: "the flat mountain with the storm on it looks bad, we can take the storm off and redo the gondolas a bit"; then "redo del mar's beach and background in general, it's not at a 8.5 ... some of the little scenes are not, and once the tower gets big, the ground behind the buildings looks super unfinished, you can see just a blank tan plane".
+- **The Peak's card** (`plaza_peak`): rock spurs, foothills, a river, a snow head, no storm. The gondolas are their own pieces (`plaza_peak_car`, `_b`) riding the painted line (`PlazaMountains.CableCars`), on the plaza and on the loading screen. The summit and the flag's place are unchanged.
+- **Painted ground sheets:** `delmar_land` (waterline to hills: beach, seaside walk, road, lots, river, fields) and `plaza_land` (back of the town to the Peak's foot; `PlazaMountains._country`). Both are drawn by `Top Dog Kit\source\*_land_paint.py` on `flat_paint.py` (`sheet`: one noded net, thousands of patches in seconds). **Del Mar's shore sums live in two places and must agree:** `delmar_plan.py` and `DelMarScenery.shore_y / coast_x / wet_w`.
+- **Del Mar:** two streets of houses on painted lots, the seaside walk's wall and lamps, an arena, a chapel, farms, a sea arch off the point, a mural on the headland wall, a high range behind the hills (`delmar_range`). On the sand: fishing boats, a pug sandcastle, a volleyball court, towels, umbrellas; the bar re-made; the cabanas and stalls furnished; stepped thatch on the huts. A floating lucha ring replaces the band raft.
+- **Clouds** stand far out behind the land in both arenas (nearer, they hung in front of it once the camera climbed). The plaza's are hidden in Del Mar.
+- What repeats is batched (`DelMarScenery._many`); pieces built of many parts are merged to one mesh on landing (`merge_glb.py`). Del Mar's frame: 1.7 / 1.5 / 1.4 / 1.4 ms at start / 10 m / 35 m / out, against 3.0 / 1.8 / 1.5 / 1.6 before.
+- Look at it: `tests/delmar_look.tscn -- --no-steam --out=DIR [--only=up35] [--time]`; the plaza from high up: `tests/delmar_shot_probe.tscn -- --plaza-only`.
+- **Checked:** lint 440/0; `--delmar --delmarfar --lockline --plazafloor --peak --net --waitingroom` fails=0; the climb still loads in 16.7 s.
+
+## The code review's leftovers, fixed (2026-12-17)
+Parker, on the seven findings left for Dan: "Fix it all but the f4 thing we can turn off later. We are still in full dev mode, nothing is being shipped live yet."
+- **Waiting room grips:** a waiting climber's id was the machine's 31-bit network id x 16, too big for the `Vector2i` a grip is filed under. The host now hands out small ids (`Game._waiting_id`).
+- **A guest's "I'm welded"** is checked by the host: a hand or foot of the pose it sent must be within `WELD_SLACK` (0.3 m) of a support (`_weld_possible`), at a lock-in and at the final pose.
+- **The state sync** is decided by the lobby's members only (`Game.lobby_syncs`); a machine still connecting no longer turns it off.
+- **A carried lump** left by one hand's release takes the climber's whole weight back (it stayed at 0.1 kg).
+- **Grip strain** is sent only while a grip has something to show, and three times as it ends.
+- **Joint motors** are written only when their target or torque changes.
+- **The practice bot** asks once whether anything is in a limb's reach before casting its 32 rays; its choices are the same. (Looking 20 times a second instead was tried: the hard bot then finished 2 of 4 Del Mar climbs, not 4.)
+- **HUD:** a flag's mesh arrays are read back once, as the HUD is built, not on every new name; the see-through boxes are worked out every fourth frame, each group in turn.
+- **Left on purpose:** F4 dev mode in every build, to be turned off before a release.
+- `--reviewfixes` covers these.
+- **Checked:** lint 440/0; 39 batteries 0 fails (every grapple, grip and net one), plus `--waitinghost` with `--waitingclient` in two processes; the bot's Del Mar replays (seeds 47 and 11) finish exactly the climbs they did before, and it skips about 90% of its ray searches.
+
+## Shared 0.3.175 (2026-12-17)
+The loading screen, the far mountain, Del Mar and the country behind the plaza, and the code review's leftovers (the sections above). Nothing new from Dan to merge. Both machines need this version to play together: the waiting room, the lock-in check and the strain stream changed. Source only; no executable built.
+
+## The fang house: the frog warns you, and a rail at the balcony's end (2026-12-18)
+Parker: "redo the frog to look more concerned, make his arms a little shorter. And add the railing here at the far right"; "he's supposed to be warning you about the fall".
+- **The frog** is his own model, `frog_warn_tele` (the cheering frogs elsewhere keep `frog_cheer_tele`): worried brows, small pupils, an open frown, a drop of sweat, shorter arms with the palms out. He turns to the climber within 16 m, his arms shake, he blinks (a8's rig follower).
+- **The rail** across the balcony's east end is part of `tele_fang_house`, solid and held (a8.py, x -155.1, 1.0 m high), since it crosses the play space. The long fall is over it now: 724 m, about 47 s, down to the foot of the mountain.
+- **Checked:** lint 440/0; `--peak --peakrules --peakdetails --peakride` fails=0; a climber thrown east at 8 m/s is stopped.
+
+## The full sweep (Parker, 2026-12-23)
+
+Parker: "do a full sweep of literally every visible part of every mode in the game ... Everything needs to be at least 8.5
+out of 10. There are still some weird things in the solo mode, and make sure anything animated has good animations ...
+Also here is 7 of the dog heads to get in game."
+
+- **Pulled first:** nothing new from Dan.
+- **The dog heads:** `tools/land_head.py <in> <out>` lands an artist's head (one `Head` node and mesh on the house atlas,
+  vertex colours and the embedded atlas copy dropped). All seven match the house atlas exactly. They are
+  `models/dog_head_1..7.glb`, after the placeholders in `Wardrobe.HEAD_NAMES` so saved numbers keep: DRAGON PUG,
+  GREYHOUND, DACHSHUND, BULLDOG, GOLDEN, XOLO, BORZOI. The spider bake is regenerated.
+- **How it was swept:** every menu screen (`_tmp_ui_pass_shot`); Tower, Classic and Del Mar in play; the podium; Del Mar
+  and the plaza from tower heights (`delmar_look --mode=scramble` for the plaza); the Peak's tour (238 frames), graded by
+  four reviewer agents and every flag checked by eye; moving things filmed with peak_watch's new `film:` scene.
+- **Fixed:**
+  - The plaza's `lamp_post`, `bench` and `bush` had never been modelled: the game drew a post with a box, three boards and
+    green balls. All three are now kit models (Sculta), on the plaza and Del Mar.
+  - The wardrobe stand is a circus drum (`customization_platform`, Sculta) in place of a plain red box.
+  - 9.10's falling snow slab was a plain white box (`glaciar_snow_slab`): now a torn block of snowpack. Its mouth in the
+    ice (`glaciar_slab_mouth`) is re-made and placed (a9_dress).
+  - Wide waterfalls (the well's 6 m fall) read as one flat card of hairline streaks: broader streaks, light and dark
+    ribbons, deeper torn sides (`peak_water_fall.gdshader`; falls under 1 m wide unchanged).
+  - The limb letters showed through the Peak's summit card: hidden while it is up.
+  - `customization_probe` waited a fixed 0.8 s for practice, older than the loading screen: it waits for the load now.
+- **Checked and left as designed:** the summit engine room's black (note 276, black from outside until the door opens);
+  the 9.9 hollow; the storm ridge's grey ranges and wind lines; Los Riscos' big leaning planes (the 12-16 look pass,
+  wired, every place 8.5); the burro (a new model is coming).
+- **Animation:** the warning and waving frogs, the garden bug's dance and shove, the temple's mallet, the forge's
+  bellows wheel and the water wheel all move cleanly in step. The dam frogs only show for a climber at their pipes.
+- **Checked:** lint 441/0; peak, peakdetails, peakride, peakrules, plazafloor, delmar, net, waitingroom fails=0;
+  customization_probe PASS.
+
+## 12-24, second pass: unlocks, the belt, and everything looked at again
+
+Parker: "redo every single look ... get everything in game looking great, including UI, do net code optimizations ... We want to
+ship very soon", "add unlocks for getting to each area in the solo mode", "if you have beaten the peak, you can equip the
+belt to a climber", and of tall towers: "They get that tall."
+
+- **Unlocks:** thirteen lock-ins, one for each area and the frogs' baths, won by getting there. The champion's belt is worn from
+  Customize once the Peak is beaten. Customize shows what is locked and where to win it.
+- **Net:** grips go packed (44 bytes, not 144); a remote climber's playback buffer grows on an uneven line.
+- **HUD:** the tags are named with the VS card and trade when one of two on a machine locks in; banner words sized by the font.
+- **The plaza from a tall tower:** a hazy far range and woods at the foothills' feet (`tools/make_far_country.py`), seen 16-110 m up.
+- **The storm:** bolts light the ridge, far flashes catch the cloud edges (`peak_backdrop.gd`).
+- **The bare walls:** `tools/peak/barewalls.py` finds every stretch with nothing on it that a player looking round can see;
+  `dress_walls.py` hangs one of the area's own landmarks there with its own lamp (a1 a2 a3 a4 a5 a6 a9; rows in
+  `areas/look_rows/`, joined into `look_walls.py`). **What stands needs a ledge:** `glaciar_perch` goes under the igloo, the
+  dog and the snow frog by itself (`PERCH`). Look at the pictures after a run of the tool: it can hang a piece over the edge
+  of a cliff, sink one in a slope, or crowd a view (three were taken out by hand).
+- **Also:** 2.11's lake has a stone rim; the summit's dark room is seen through a broken mouth in the rock.
+- **Checked:** lint 461/0; `--peak --peakdetails --peakrules --peakride --peakrope` fails=0; hud, unlocks and wire probes 0,
+  customization PASS; pictures of a2 a3 a4 a5 a6 a9 a11 looking every way.
+- **The lamps' cost, measured 12-25:** every light together is at most 0.22 ms of a frame on the graphics card (six spots, 1080p).
+- **Not checked:** a two-row banner in play; the net changes between two real machines.
+
+## 12-25: our own water
+
+Parker: "Windy made new water that's our own ... put it into top dog in a way that makes the most sense."
+
+- **The old surface is gone and must not come back.** Del Mar's sea and the top of every pool on the Peak wore a copy of
+  Golemheim's old water, parts of which were borrowed and may not be sellable. Its two shaders and `sea_circles.png` are deleted.
+- **The surface** is `shaders/water/water_sea.gdshader` with `water_common.gdshaderinc` and `water_web.png`, copied as they are
+  from Golemheim's commit 310dfd48 (Parker approved it there). `DelMarSea` puts it on; every setting kept its name and value.
+- **The Peak's rivers and falls** keep their own shapes, made for a side view. The falls' white strands now come from the same
+  picture (`peak_water_fall.gdshader`), and falling water has a top speed (9 m/s), so a tall fall is no longer a barcode. A
+  wide fall draws its near side only: rock standing inside it used to cut grey bands across it (2.7's well). The rivers' long
+  flow lines stay: the net was tried on them and read as netting from the side.
+- **Not taken:** Golemheim's `water.gd` and its river kit (swimming rules, meshes for a free camera).
+- **Checked:** lint 463/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; old and new from the same
+  cameras in Del Mar and on the Peak: the frame costs the same (within 0.04 ms). Shared as 0.3.178.
+
+## 12-30: every seen part again, and the old notes that never made it in
+
+Parker: "do a pass on literally every seen part of the game again and make sure it is all at 8.5/10"; "if there is any notes
+from previous note sessions, make sure we implement them"; "remove this rattle snake tail thing"; "put in the next reward thing".
+Lock-in effects are Dan's: not judged, not touched.
+
+- **Look:** the ring's canvas is painted (`ring_canvas_paint`); podium numerals and the friends sign cleaned up. Las Aguas,
+  the fungus garden, La Forja, the mine and the temple have brighter light (`amb`, in `peaklib.py` AND `_meta.json`). New
+  things to see when looking round: a2's door, gallery, rose and organ, a4's glowcaps and snail, a6's furnace and crucible,
+  a9's fossils. The cloud banks are recoloured.
+- **The title's XP card** names the solo climb's next unlock and where it is won (`PeakUnlocks.next_reward`). Levels give nothing yet.
+- **101, the belt ceremony** (`stages/peak/peak_ceremony.gd`): at the summit a figure in your look lifts the belt overhead,
+  turns and rises in fanning light for 11 s, to `peak_belt_ceremony` (`tools/music/peak/stingers.py`); then the TOP DOG card.
+  Any button skips it after 3 s. The climber himself waits hidden, standing on first place. Headless runs skip it. There are TWO
+  `champion_belt` decos on the mountain: `podium_belt()` takes the highest.
+- **Others:** the summit's real bell (105), the lift cage without its roof bar (118), crystal nubs that lean (122), a frog
+  asleep on a log and a snail that walks the terrace and hurts nobody (135; mover flag `gentle`), the "!" sign at the 4.10
+  board (141), a long ride that ends in water shows its metres and is not a fall (241), the frog's shrine (252), carved phantom
+  blocks (257).
+- **5.8:** the serpent's tail is gone. Vertebra 1 dips to the ledge instead, so the way up starts with a grab and a ride.
+- **Left out:** 144 (the warning frog replaced it) and 148 (the station replaced the tea shop).
+- **Names:** "Beans" joins the first names (Parker).
+- **Tests:** `peak_hud_probe` waits for the banner before it (it had been failing on that, not the game). `peak_a5_probe
+  --part=wayup` rides the new way up 5.8.
+- **Checked:** lint 464/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; unlocks, hud and Peak hud
+  probes 0; pictures of every area looking round, ten big drops, both arenas and the ceremony. Shared as 0.3.179 (not built).

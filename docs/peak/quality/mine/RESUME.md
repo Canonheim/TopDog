@@ -3,6 +3,44 @@
 The quality pass and its method: `MINE_PASS.md` (this folder). Every scene passed at 9 at the FIXED camera on 11-20
 (`MINE_AT_9.jpg`).
 
+## THE LOOK FIRST (12-16): DONE, every place at 8.5 (draft only: not wired, not tested)
+
+Shot and judged in the Top Dog Viewer from the draft layout, three scene reviews by fresh reviewers (r5, r7, r8). This
+replaces every "next" below. Contact sheet: `LOOK_1216_r11.jpg` (this folder).
+
+| Place | r5 | r7 | r8 | | Place | r5 | r7 | r8 |
+|---|---|---|---|---|---|---|---|---|
+| 1.1 | 8.2 | 8.5 | 8.5 | | 1.10 | 8.2 | 8.5 | 8.5 |
+| 1.2 | 8.3 | 8.4 | 8.5 | | 1.11 | 8.2 | 8.2 | 8.5 |
+| 1.3 | 8.0 | 8.3 | 8.5 | | 1.12 | 8.1 | 8.2 | 8.5 |
+| 1.4 | 8.3 | 8.2 | 8.5 | | 1.13 | 8.2 | 8.5 | 8.5 |
+| 1.5 | 7.7 | 8.3 | 8.5 | | z2 | 8.3 | 8.4 | 8.5 |
+| 1.6 | 8.3 | 8.4 | 8.5 | | z9 | 7.9 | 8.5 | 8.5 |
+| 1.7 | 7.9 | 8.3 | 8.5 | | z11 | 7.9 | 8.5 | 8.5 |
+| 1.8 | 7.8 | 8.5 | 8.5 | | z13 | 8.2 | 8.5 | 8.5 |
+| 1.9 | 8.5 | 8.4 | 8.5 | | a0 t_end | 8.5 | 8.5 | - |
+
+**Models landed in the kit (each 8.5 at its maker's gate; NOT in `kit/models`):** `mine_el_diente` (made fresh in Sculta, then
+its clay patch), `mine_chain_rib`, `mine_upper_works_mass`, `mina_rock_over_roof` (a larger outline: the two wedges too),
+`mina_set_stopes_east`, `mine_dark_hole`, `mina_backdrop_cavern`, `mine_cavern_wall_low` / `_mid` / `_high`,
+`mine_throat_west`, `mine_cortina_wall`, `mine_chamber_roof`, `esclusa_mass_low`, `esclusa_wall_flume`. The rock generator:
+`Top Dog Kit\source\mine_el_diente_design.py`.
+
+**Course:** `_OVER_ROOF` fills the voids over the chamber roof's slope and under La Esclusa's floor (new `wet` solids no climber
+reaches); dark cards behind the spike pit and the ladder shaft; 1.3's doorway post goes down behind the rock; the wet stirrups
+wear `mine_stirrup` (the wet one draws white); joints parted by 1 to 3 cm (the NEAR sweep); `sweeps.py near` and ZFIGHT are in
+"The joints" below.
+
+**To check in the game after the wiring:**
+- the falling rocks at 1.10 / z9: each comes out from behind `mine_upper_works_mass`'s ragged cleft at about y 64.5 (the air is
+  clear, x -280.05 .. -278.45);
+- the Sump: swimming under El Diente's foot (its underside at y -42.5 is level and on the solid; teeth hang in front of it);
+- El Diente's and the throat's free edges stand up to 0.75 m outside their solids (drawn only, nobody holds there);
+- the great falls' cut edges in the roof over 1.12 (x -303 and -297): chip them if they show beside the water.
+
+**Touches left (hold nothing):** `esclusa_mass_west` (x -307 .. -303, y 73 .. 83) still has soft slanting beds; two small brown
+smears on El Diente by the ribs; the roof's underside at y 83 over 1.12 is one ruled line.
+
 ## Look-around pass (12-09)
 
 The area pass of `docs/peak/playtest/AREA_PASS_1209.md` (note 245): a1 has no never-built rows, so this is the look-around
