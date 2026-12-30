@@ -1681,3 +1681,10 @@ Lock-in effects are Dan's: not judged, not touched.
 ### 12-30, later: our BULLDOG, BOXER's name, a bigger DRAGON PUG
 
 - Parker: "bulldog is good, put him in and rename the other boxer, also make the dragon pug head slightly bigger, just a tad". Our bulldog is head 11, BULLDOG, at the end of the list. The pre-made head 4 is called BOXER now: same place and model, so its wearers keep it and only read the new name. DRAGON PUG is 7% bigger about the neck joint, neck and all (`grow` in `Top Dog Kit/head_fit/src/fit_neck.py`). The bulldog's neck is a little deeper and fuller than in the approved pictures, so less bare throat shows at full tilt and the step at the back is gone. The spider bake is regenerated.
+
+### 12-30, later: together with 0.3.180
+
+- Shared **0.3.181**: Dan's 0.3.180 (34 lock-ins, Steam sessions with kick and mute, the progress vault) with the heads, speedos, donkey and code review.
+- The climbers live in Dan's vault now. Their old head numbers are moved over there, once, whichever way a save comes in (`Wardrobe._move_heads`, `heads` in the vault's wardrobe part; `tests/head_probe`).
+- Our twelve area lock-ins stay out, as Parker asked: they were still in 0.3.180's list. Dan's 34 are all in. No area but the frogs' gives a lock-in until Dan puts an id in `core/peak_unlocks.gd` REWARDS.
+- Join and host failures are told by Dan's notice, not by the review's second sign. Dan's checks refuse a match over 180 s.

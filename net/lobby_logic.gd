@@ -8,7 +8,7 @@ extends RefCounted
 ## thing keeping our lobbies apart from every other game testing there.
 const GAME_TAG := "topdog"
 
-const MODE_NAMES := {"tower": "Tower", "scramble": "Classic", "practice": "Practice"}
+const MODE_NAMES := {"tower": "Tower", "scramble": "Classic", "delmar": "Del Mar", "practice": "Practice"}
 
 
 ## in:  [{id, game, version, name, host, mode, count, max}]
@@ -30,6 +30,9 @@ static func rows_from(lobbies: Array, my_version: String) -> Array:
 			reason = "Version %s (you have %s)" % [version if version != "" else "unknown", my_version]
 			var order := version_order(version, my_version) if version != "" else 0
 			short = "Older version" if order < 0 else ("Newer version" if order > 0 else "Other version")
+		elif not data.get("compatible", true):
+			reason = "Both games need the latest network update."
+			short = "Update"
 		elif cap > 0 and count >= cap:
 			reason = "Full"
 			short = reason

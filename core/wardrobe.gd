@@ -1,5 +1,6 @@
 extends Node
 ## Saved cosmetic presets. Collision shapes and gameplay stats never change.
+const Vault = preload("res://core/progress_vault.gd")
 const SavePaths = preload("res://core/save_paths.gd")
 ## THE NEW CLIMBER (Parker 11-18: "the new character model that will replace
 ## defaultio"): the body every player wears.
@@ -46,11 +47,47 @@ const SUIT_NAMES = ["Red", "Gold", "Blue", "Turquoise", "Pink", "Purple", "Green
 const SUITS = ["f52236", "ffce28", "3264e8", "19c6bd", "ef398e", "8c47c7", "74bb35", "f58125", "252333", "f7f0dc", "ffe21f"]
 const SUIT_YELLOW := 10  # (the atlas has no swatch near it, "Gold" is its amber: this one takes the matte block)
 const Speedos = preload("res://core/speedos.gd")
-const EFFECTS = ["pickles", "confetti", "roses", "bills", "treasure", "treats", "underwear", "bullets", "pan", "food", "dog_toys", "watermelon", "luck", "autumn_leaves", "math", "sodas", "chocolates", "lipsticks", "space", "railroad_spikes", "lightning", "grass", "salt", "onions", "trash", "popcorn", "fries", "pizza_party", "sushi_roll", "breakfast_club", "pancakes", "pretzel_twist", "cheese_please", "candies", "gummy_bears", "ice_cream_social", "strawberry_fields", "citrus_splash", "banana_bonanza", "pineapple_express", "mushroom_mix", "coffee_break", "tea_time", "nuts_acorns", "game_night", "love_letters", "music_notes", "pencil_case", "playing_cards", "puzzle_pieces", "sewing_kit", "toolbox", "bats", "assorted_bugs", "pinecone_shower", "flower_power", "seashell_shuffle", "autumn_harvest", "birthday_bash", "bees", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "miner", "fungal", "condor", "frog_burst"]
-const EFFECT_NAMES = ["Pickles", "Confetti", "Roses", "Money", "Treasure", "Treats", "Underwear", "Bullets", "Pan", "Food", "Dog Toys", "Watermelon", "Luck", "Leaves", "Math", "Sodas", "Death by Chocolate", "Lipsticks", "Space", "Railroad Spikes", "Lightning", "Grass", "Salt", "Onions", "Trash", "Popcorn", "French Fries", "Pizza Party", "Sushi Roll", "Breakfast Club", "Pancakes", "Pretzel Twist", "Cheese Please", "Candies", "Gummy Bears", "Ice Cream Social", "Strawberry Fields", "Citrus Splash", "Banana Bonanza", "Pineapple Express", "Mushroom Mix", "Coffee Break", "Tea Time", "Nuts & Acorns", "Game Night", "Love Letters", "Music Notes", "Pencil Case", "Playing Cards", "Puzzle Pieces", "Sewing Kit", "Toolbox", "Bats", "Assorted Bugs", "Pinecone Shower", "Flower Power", "Seashell Shuffle", "Autumn Harvest", "Birthday Bash", "Bees", "Vines", "Spiders", "Gold", "Absolute Zero", "Ruined", "Ruby", "Sapphire", "Emerald", "Quartz", "Rose Quartz", "Topaz", "Amethyst", "Crystaline", "Forged", "Miner", "Forest", "Condor", "Frog Burst"]
+const EFFECTS = ["pickles", "confetti", "roses", "bills", "treasure", "treats", "underwear", "bullets", "pan", "food", "dog_toys", "watermelon", "luck", "autumn_leaves", "math", "sodas", "chocolates", "lipsticks", "space", "railroad_spikes", "lightning", "grass", "salt", "onions", "trash", "popcorn", "fries", "pizza_party", "sushi_roll", "breakfast_club", "pancakes", "pretzel_twist", "cheese_please", "candies", "gummy_bears", "ice_cream_social", "strawberry_fields", "citrus_splash", "banana_bonanza", "pineapple_express", "mushroom_mix", "coffee_break", "tea_time", "nuts_acorns", "game_night", "love_letters", "music_notes", "pencil_case", "playing_cards", "puzzle_pieces", "sewing_kit", "toolbox", "bats", "assorted_bugs", "pinecone_shower", "flower_power", "seashell_shuffle", "autumn_harvest", "birthday_bash", "bees", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "miner", "fungal", "condor", "jolly_plunder", "happy_camper", "reef_ruckus", "dusty_spurs", "boo_crew", "knight_time", "magic_trick", "reel_deal", "coin_op", "cast_party", "stage_dive", "pit_stop", "rush_hour", "fresh_fade", "jet_set", "bun_voyage", "send_noods", "hot_stuff", "you_got_crabs", "green_thumbs", "times_up", "tropic_flock", "book_worm", "solar_regent", "abyssal", "dragonhide", "midnight_bloom", "gravity_well", "hive_mind", "kintsugi", "monarch", "pow", "disco_fever", "phoenix_king", "frog_burst"]
+const EFFECT_NAMES = ["Pickles", "Confetti", "Roses", "Money", "Treasure", "Treats", "Underwear", "Bullets", "Pan", "Food", "Dog Toys", "Watermelon", "Luck", "Leaves", "Math", "Sodas", "Death by Chocolate", "Lipsticks", "Space", "Railroad Spikes", "Lightning", "Grass", "Salt", "Onions", "Trash", "Popcorn", "French Fries", "Pizza Party", "Sushi Roll", "Breakfast Club", "Pancakes", "Pretzel Twist", "Cheese Please", "Candies", "Gummy Bears", "Ice Cream Social", "Strawberry Fields", "Citrus Splash", "Banana Bonanza", "Pineapple Express", "Mushroom Mix", "Coffee Break", "Tea Time", "Nuts & Acorns", "Game Night", "Love Letters", "Music Notes", "Pencil Case", "Playing Cards", "Puzzle Pieces", "Sewing Kit", "Toolbox", "Bats", "Assorted Bugs", "Pinecone Shower", "Flower Power", "Seashell Shuffle", "Autumn Harvest", "Birthday Bash", "Bees", "Vines", "Spiders", "Gold", "Absolute Zero", "Ruined", "Ruby", "Sapphire", "Emerald", "Quartz", "Rose Quartz", "Topaz", "Amethyst", "Crystaline", "Forged", "Miner", "Forest", "Condor", "Jolly Plunder", "Happy Camper", "Reef Ruckus", "Dusty Spurs", "Boo Crew", "Knight Time", "Magic Trick", "Reel Deal", "Coin Op", "Cast Party", "Stage Dive", "Pit Stop", "Rush Hour", "Fresh Fade", "Jet Set", "Bun Voyage", "Send Noods", "Hot Stuff", "You Got Crabs", "Green Thumbs", "Times Up", "Tropic Flock", "Book Worm", "Solar Regent", "Abyssal", "Dragonhide", "Midnight Bloom", "Gravity Well", "Hive Mind", "Kintsugi", "Monarch", "Pow", "Disco Fever", "Phoenix King", "Frog Burst"]
 # Cosmetic tier metadata only. What must be won is core/peak_unlocks.gd's (the frogs' burst: the solo climb's).
-const EFFECT_METADATA := {"frog_burst":{"rarity":"rare","available":true,"unlock":"peak"}, "miner":{"rarity":"common","available":true},"fungal":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"condor":{"rarity":"legendary","available":true,"attachment":"body_and_tower","lifetime":"transient"},"crystal_caverns":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"magma":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"ruby":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"sapphire":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"emerald":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"quartz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"rose_quartz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"topaz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"amethyst":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"petrified":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"gold":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"absolute_zero":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"spiders":{"rarity":"legendary","available":true,"attachment":"body_and_tower","lifetime":"persistent"}, "vines":{"available":true,"attachment":"body_surface","lifetime":"persistent"}, "bees":{"rarity":"common","available":true}, "popcorn":{"rarity":"common","available":true}, "fries":{"rarity":"common","available":true}, "pizza_party":{"rarity":"common","available":true}, "sushi_roll":{"rarity":"common","available":true}, "breakfast_club":{"rarity":"common","available":true}, "pancakes":{"rarity":"common","available":true}, "pretzel_twist":{"rarity":"common","available":true}, "cheese_please":{"rarity":"common","available":true}, "candies":{"rarity":"common","available":true}, "gummy_bears":{"rarity":"common","available":true}, "ice_cream_social":{"rarity":"common","available":true}, "strawberry_fields":{"rarity":"common","available":true}, "citrus_splash":{"rarity":"common","available":true}, "banana_bonanza":{"rarity":"common","available":true}, "pineapple_express":{"rarity":"common","available":true}, "mushroom_mix":{"rarity":"common","available":true}, "coffee_break":{"rarity":"common","available":true}, "tea_time":{"rarity":"common","available":true}, "nuts_acorns":{"rarity":"common","available":true}, "game_night":{"rarity":"common","available":true}, "love_letters":{"rarity":"common","available":true}, "music_notes":{"rarity":"common","available":true}, "pencil_case":{"rarity":"common","available":true}, "playing_cards":{"rarity":"common","available":true}, "puzzle_pieces":{"rarity":"common","available":true}, "sewing_kit":{"rarity":"common","available":true}, "toolbox":{"rarity":"common","available":true}, "bats":{"rarity":"common","available":true}, "assorted_bugs":{"rarity":"common","available":true}, "pinecone_shower":{"rarity":"common","available":true}, "flower_power":{"rarity":"common","available":true}, "seashell_shuffle":{"rarity":"common","available":true}, "autumn_harvest":{"rarity":"common","available":true}, "birthday_bash":{"rarity":"common","available":true}, "railroad_spikes":{"rarity":"rare","available":true,"attachment":"limbs"}, "lightning":{"available":true,"attachment":"highest_body_surface","lifetime":"transient"}}
-const ATTACHED_EFFECTS := ["railroad_spikes", "lightning", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "fungal", "condor"]
+const EFFECT_METADATA := {
+	"frog_burst":{"rarity":"rare","available":true,"unlock":"peak"},
+	"jolly_plunder":{"rarity":"common","available":true},
+	"happy_camper":{"rarity":"common","available":true},
+	"reef_ruckus":{"rarity":"common","available":true},
+	"dusty_spurs":{"rarity":"common","available":true},
+	"boo_crew":{"rarity":"common","available":true},
+	"knight_time":{"rarity":"common","available":true},
+	"magic_trick":{"rarity":"common","available":true},
+	"reel_deal":{"rarity":"common","available":true},
+	"coin_op":{"rarity":"common","available":true},
+	"cast_party":{"rarity":"common","available":true},
+	"stage_dive":{"rarity":"common","available":true},
+	"pit_stop":{"rarity":"common","available":true},
+	"rush_hour":{"rarity":"common","available":true},
+	"fresh_fade":{"rarity":"common","available":true},
+	"jet_set":{"rarity":"common","available":true},
+	"bun_voyage":{"rarity":"common","available":true},
+	"send_noods":{"rarity":"common","available":true},
+	"hot_stuff":{"rarity":"common","available":true},
+	"you_got_crabs":{"rarity":"common","available":true},
+	"green_thumbs":{"rarity":"common","available":true},
+	"times_up":{"rarity":"common","available":true},
+	"tropic_flock":{"rarity":"common","available":true},
+	"book_worm":{"rarity":"common","available":true},
+	"solar_regent":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"abyssal":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"dragonhide":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"midnight_bloom":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"gravity_well":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"hive_mind":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"kintsugi":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"monarch":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"pow":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"disco_fever":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"phoenix_king":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},
+	"miner":{"rarity":"common","available":true},"fungal":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"condor":{"rarity":"legendary","available":true,"attachment":"body_and_tower","lifetime":"transient"},"crystal_caverns":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"magma":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"ruby":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"sapphire":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"emerald":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"quartz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"rose_quartz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"topaz":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"amethyst":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"petrified":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"gold":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"absolute_zero":{"rarity":"legendary","available":true,"attachment":"body_surface","lifetime":"persistent"},"spiders":{"rarity":"legendary","available":true,"attachment":"body_and_tower","lifetime":"persistent"}, "vines":{"available":true,"attachment":"body_surface","lifetime":"persistent"}, "bees":{"rarity":"common","available":true}, "popcorn":{"rarity":"common","available":true}, "fries":{"rarity":"common","available":true}, "pizza_party":{"rarity":"common","available":true}, "sushi_roll":{"rarity":"common","available":true}, "breakfast_club":{"rarity":"common","available":true}, "pancakes":{"rarity":"common","available":true}, "pretzel_twist":{"rarity":"common","available":true}, "cheese_please":{"rarity":"common","available":true}, "candies":{"rarity":"common","available":true}, "gummy_bears":{"rarity":"common","available":true}, "ice_cream_social":{"rarity":"common","available":true}, "strawberry_fields":{"rarity":"common","available":true}, "citrus_splash":{"rarity":"common","available":true}, "banana_bonanza":{"rarity":"common","available":true}, "pineapple_express":{"rarity":"common","available":true}, "mushroom_mix":{"rarity":"common","available":true}, "coffee_break":{"rarity":"common","available":true}, "tea_time":{"rarity":"common","available":true}, "nuts_acorns":{"rarity":"common","available":true}, "game_night":{"rarity":"common","available":true}, "love_letters":{"rarity":"common","available":true}, "music_notes":{"rarity":"common","available":true}, "pencil_case":{"rarity":"common","available":true}, "playing_cards":{"rarity":"common","available":true}, "puzzle_pieces":{"rarity":"common","available":true}, "sewing_kit":{"rarity":"common","available":true}, "toolbox":{"rarity":"common","available":true}, "bats":{"rarity":"common","available":true}, "assorted_bugs":{"rarity":"common","available":true}, "pinecone_shower":{"rarity":"common","available":true}, "flower_power":{"rarity":"common","available":true}, "seashell_shuffle":{"rarity":"common","available":true}, "autumn_harvest":{"rarity":"common","available":true}, "birthday_bash":{"rarity":"common","available":true}, "railroad_spikes":{"rarity":"rare","available":true,"attachment":"limbs"}, "lightning":{"available":true,"attachment":"highest_body_surface","lifetime":"transient"}}
+const ATTACHED_EFFECTS := ["railroad_spikes", "lightning", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "fungal", "condor", "solar_regent", "abyssal", "dragonhide", "midnight_bloom", "gravity_well", "hive_mind", "kintsugi", "monarch", "pow", "disco_fever", "phoenix_king"]
 var profiles: Array = []
 var selected := 0
 var save_error := ""
@@ -68,44 +105,38 @@ func clean(value: Variant) -> Dictionary:
 
 func load_profiles() -> void:
 	profiles.clear()
-	var cfg := ConfigFile.new()
-	if cfg.load(SavePaths.settings("climbers.cfg")) == OK:
-		_move_heads(cfg)
-		var saved: Variant = cfg.get_value("wardrobe", "profiles", [])
-		if saved is Array:
-			for p in saved.slice(0, 100):
-				profiles.append(clean(p))
-		selected = int(cfg.get_value("wardrobe", "selected", 0))
+	var record: Dictionary = Vault.instance().data.get("wardrobe",{}).duplicate(true)
+	_move_heads(record)
+	var saved = record.get("profiles",[])
+	if saved is Array:
+		for p in saved.slice(0,100): profiles.append(clean(p))
+	selected = int(record.get("selected",0))
 	if profiles.is_empty():
 		profiles.append(clean({}))
 	selected = clampi(selected, 0, profiles.size()-1)
 
-## An older save's head numbers brought up to today's list, and nothing else in the file touched. Written straight back
-## with the list's number; if that write fails the file is still the old one, and the next start does it again.
-func _move_heads(cfg: ConfigFile) -> void:
-	var list: Variant = cfg.get_value("wardrobe", "heads", 0)
+## An older save's head numbers brought up to today's list, and nothing else touched. Written straight back with the list's
+## number; if that write fails the save is still the old one, and the next start does it again.
+func _move_heads(record: Dictionary) -> void:
+	var list: Variant = record.get("heads", 0)
 	var at: int = maxi(0, list) if list is int else 0
-	if at >= HEAD_MOVES.size():
+	if at >= HEAD_MOVES.size() or not record.get("profiles") is Array:
 		return
-	var saved: Variant = cfg.get_value("wardrobe", "profiles", [])
-	if saved is Array:
-		for p in saved:
-			if p is Dictionary and p.has("head"):
-				var head := int(p.head)
-				for i in range(at, HEAD_MOVES.size()):
-					head = HEAD_MOVES[i][clampi(head, 0, HEAD_MOVES[i].size() - 1)]
-				p.head = head
-	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
-	SavePaths.write(cfg, SavePaths.settings("climbers.cfg"))
+	var moved: Array = record.profiles.duplicate(true)
+	for p in moved:
+		if p is Dictionary and p.has("head"):
+			var head := int(p.head)
+			for i in range(at, HEAD_MOVES.size()):
+				head = HEAD_MOVES[i][clampi(head, 0, HEAD_MOVES[i].size() - 1)]
+			p.head = head
+	record.profiles = moved
+	record.heads = HEAD_MOVES.size()
+	Vault.instance().save_section("wardrobe", "", record)
 
 func save() -> bool:
-	var cfg := ConfigFile.new()
-	cfg.set_value("wardrobe", "profiles", profiles)
-	cfg.set_value("wardrobe", "selected", selected)
-	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
-	var err := SavePaths.write(cfg, SavePaths.settings("climbers.cfg"))
-	save_error = "" if err == OK else "Could not save climbers. Please check folder permissions."
-	return err == OK
+	var ok: bool = Vault.instance().save_section("wardrobe","",{"profiles":profiles,"selected":selected,"heads":HEAD_MOVES.size()})
+	save_error = "" if ok else "Could not verify or save climbers."
+	return ok
 
 func for_slot(slot: int) -> Dictionary:
 	var p: Dictionary = profiles[posmod(selected + slot, profiles.size())].duplicate(true)

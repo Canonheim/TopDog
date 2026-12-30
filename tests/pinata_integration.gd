@@ -26,7 +26,7 @@ func _ready():
   add_child(game)
   game.host_start({"mode":mode,"timer":60.0,"stage":"plaza","base":"barrel"},[{"pid":0,"name":"A","peer":1,"slot":0,"tint":Color.WHITE},{"pid":1,"name":"B","peer":1,"slot":1,"tint":Color.WHITE}])
   game.pinata_director.rng.seed=forced_seed
-  while game.phase=="between": await get_tree().physics_frame
+  while game.phase in ["loading","between"]: await get_tree().physics_frame
   game.set_physics_process(false)
   var director=game.pinata_director
   if mode=="practice": check(not is_instance_valid(director.current),"practice excluded")

@@ -52,19 +52,50 @@ func audit() -> void:
 	var timings: Array[float] = []
 	var peak := {"nodes":0,"meshes":0,"surfaces":0,"triangles":0,"shadow_meshes":0,"emitters":0,"pieces":0}
 	var live: Array[Node3D] = []
+	var persistent: bool = id in Prep.Collection.ENTRIES and Prep.Collection.is_body(id)
+	var world := Node3D.new()
+	root.add_child(world)
+	var owners: Array[Node] = []
+	var rolls := {}
 	# The first burst is the only fresh-process sample. Later samples include warm
 	# runtime allocation; cold mode may still discover unseen random variants.
 	for trial in 12:
+		var actor: Node
+		if persistent:
+			actor = load("res://climber/climber.gd").new()
+			root.add_child(actor)
+			actor.build(Vector2(trial*3, 0), world, Prep.WardrobeScript.CLIMBER)
+			actor.make_puppet()
+			actor.freeze()
+			actor.set_physics_process(false)
 		var start := Time.get_ticks_usec()
-		var effect: Node3D = Prep.burst(id,camera)
+		var effect: Node3D = Prep.attach(id,actor,camera) if persistent else Prep.burst(id,camera)
 		timings.append((Time.get_ticks_usec()-start)/1000.0)
 		var counts := {"nodes":0,"meshes":0,"surfaces":0,"triangles":0,"shadow_meshes":0,"emitters":0,"pieces":0}
+		if not is_instance_valid(effect):
+			errors.append("Missing activation")
+			finish({"errors":errors})
+			return
+		if id in Prep.Collection.ENTRIES:
+			rolls[effect.seed_value] = true
+			if persistent:
+				if Prep.attach(id,actor,camera) != effect: errors.append("Duplicate attachment")
+				if effect.actors.size() != actor.bodies.size(): errors.append("Uncovered limb")
+				remember_material(effect.sheet)
 		count_nodes(effect,counts)
 		for key in peak: peak[key] = maxi(peak[key],counts[key])
 		if counts.pieces != Prep.REGISTRY[id][3]: errors.append("Piece count mismatch: " + str(counts.pieces))
 		if counts.triangles > Prep.REGISTRY[id][4]: errors.append("Triangle budget exceeded")
 		if counts.nodes > Prep.NORMAL_NODE_LIMITS[id]: errors.append("Node budget exceeded")
 		if counts.surfaces > Prep.REGISTRY[id][3]: errors.append("Surface budget exceeded")
+		if persistent:
+			if trial < 9:
+				actor.remove()
+				await process_frame
+			else:
+				owners.append(actor)
+				live.append(effect)
+			continue
 		if trial < 9:
 			# Let real timers own cleanup: manually freeing roots invalidates captured
 			# callbacks in existing effects and creates irrelevant teardown errors.
@@ -75,12 +106,19 @@ func audit() -> void:
 		else:
 			live.append(effect)
 	# Three simultaneous independent roots, then exercise their real cleanup timers.
-	var overlap_roots := camera.get_child_count()
+	if id in Prep.Collection.ENTRIES and rolls.size() != 12: errors.append("Repeated activation")
+	var overlap_roots := owners.size() if persistent else camera.get_child_count()
 	if overlap_roots != 3: errors.append("Overlapping roots missing")
 	await create_timer(4.1).timeout
 	await process_frame
 	await process_frame
-	if camera.get_child_count() != 0: errors.append("Burst cleanup leaked children")
+	if persistent:
+		for effect in live:
+			if not is_instance_valid(effect) or effect.lock_animation_active(): errors.append("Did not settle")
+		for owner in owners: owner.remove()
+		await process_frame
+		await process_frame
+	if camera.get_child_count() != 0 or world.get_child_count() != 0: errors.append("Effect cleanup leaked children")
 	for effect in live:
 		if is_instance_valid(effect): errors.append("Burst root survived cleanup")
 	var cached_resources_before := int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
@@ -94,7 +132,7 @@ func audit() -> void:
 			count_nodes(sample,{"nodes":0,"meshes":0,"surfaces":0,"triangles":0,"shadow_meshes":0,"emitters":0,"pieces":0})
 			sample.free()
 	else:
-		var cache: Variant = script.get("meshes")
+		var cache: Variant = Prep.Collection.cached_meshes(id) if id in Prep.Collection.ENTRIES else script.get("meshes")
 		for mesh in (cache.values() if cache is Dictionary else cache):
 			if mesh != null: remember_mesh(mesh)
 		if id == "roses":
@@ -177,6 +215,12 @@ func count_nodes(node: Node, counts: Dictionary) -> void:
 		if node.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: counts.shadow_meshes += 1
 		count_mesh(node.mesh,1,counts)
 		for surface in node.mesh.get_surface_count(): remember_material(node.get_active_material(surface))
+	if node is MultiMeshInstance3D:
+		counts.meshes += 1
+		counts.pieces += node.multimesh.instance_count
+		if node.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: counts.shadow_meshes += 1
+		count_mesh(node.multimesh.mesh,node.multimesh.instance_count,counts)
+		remember_material(node.material_override)
 	if node is CPUParticles3D:
 		counts.emitters += 1
 		counts.pieces += node.amount
@@ -202,9 +246,8 @@ func remember_material(material: Material) -> void:
 	unique_materials[material.get_instance_id()] = material
 	if material is ShaderMaterial:
 		unique_shaders[material.shader.get_instance_id()] = material.shader
-		for name in ["base_texture","surface_texture","emission_texture","glyph_atlas"]:
+		for name in ["base_texture","surface_texture","emission_texture","glyph_atlas","sheet"]:
 			var texture: Variant = material.get_shader_parameter(name)
 			if texture is Texture: unique_textures[texture.get_instance_id()] = texture
 	elif material is StandardMaterial3D and material.albedo_texture != null:
 		unique_textures[material.albedo_texture.get_instance_id()] = material.albedo_texture
-

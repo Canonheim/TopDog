@@ -1978,7 +1978,7 @@ func _fill_results() -> void:
 			"tint": tc if tc is Color else Color(str(tc)),
 			"own": not main.local_mode and int(e.get("peer", -1)) == g.me(),
 			# Its machine's Steam name, for the name flip (none offline or for a local game).
-			"steam": str(Net.members.get(int(e.get("peer", -1)), {}).get("name", "")) if Net.online and Net.steam_ok and not main.local_mode else ""}
+			"steam": Net.member_name(int(e.get("peer", -1))) if Net.online and Net.steam_ok and not main.local_mode else ""}
 	var winner := {}
 	var others: Array = []
 	for pid in order:
@@ -2194,7 +2194,7 @@ func play_lock_effect(effect: String) -> void:
 	if prep.is_attached(effect):
 		if main.screen == "customize":
 			var model: Node3D = main.screens.customize.preview
-			if is_instance_valid(model): prep.effect_script(effect).preview(model,cam)
+			if is_instance_valid(model): prep.preview_attached(effect,model,cam)
 		return
 	var root: Node3D = prep.burst(effect,cam)
 	# A lock-in in a match bursts from the climber and stays in the world (THE WORLD
@@ -2234,9 +2234,6 @@ func _process(delta: float) -> void:
 		for ch in _card_row.get_children():
 			if ch.has_meta("pulse"):
 				(ch as Node3D).scale = Vector3.ONE * CARD_ROW_SCALE * (1.0 + sin(t * 5.0) * 0.04)
-	# (the match's own HUD draws its banner; the menus out of a match have only the flat one: it stayed hidden from the first
-	# match on, so "The host left the game." was never seen: the code review, 12-30)
-	main.banner.visible = current in ["title", "online", "friends", "browse", "lobby"]
 	# HUD: the clock on the buckle; the banner rides up and away when its time is done.
 	if _hud != null and _hud.visible:
 		main.hud_clock.visible = false
@@ -2561,6 +2558,9 @@ func _fill_pause() -> void:
 	var p: Menu3D = menus.pause
 	p.clear_items()
 	p.add_button("RESUME", main._toggle_pause)
+	if online != null:
+		online.add_kick_button(p)
+		online.add_mute_button(p)
 	if main.game.peak_on:
 		p.add_button("START OVER", main._peak_start_over)
 	elif main.game.practice:

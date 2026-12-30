@@ -3,9 +3,11 @@ extends RefCounted
 const SavePaths = preload("res://core/save_paths.gd")
 var path := ""
 var error := ""
-func _init(save_path := "") -> void:
-	var account := str(Steam.getSteamID()) if Net.steam_ok else "offline"
-	path = save_path if not save_path.is_empty() else SavePaths.settings("pinata_rewards_" + account + ".cfg")
+const Vault = preload("res://core/progress_vault.gd")
+var profile := ""
+func _init(save_path := "", account := "") -> void:
+	path = save_path
+	if path.is_empty(): profile = account if account!="" else Vault.instance().owner
 
 static func table() -> Dictionary:
 	var value = JSON.parse_string(FileAccess.get_file_as_string("res://data/pinata_rewards.json"))
@@ -44,7 +46,12 @@ func collect(event_id: String, tier: int, seed_value: int, players: Array, catal
 	error = ""
 	if event_id.is_empty() or tier < 0 or tier > 4: return []
 	var cfg := ConfigFile.new()
-	var loaded := cfg.load(path)
+	var loaded := OK
+	if profile!="":
+		var record: Dictionary = Vault.instance().inventory(profile)
+		for field in record: cfg.set_value("rewards",field,record[field])
+	else:
+		loaded = cfg.load(path)
 	if loaded != OK and loaded != ERR_FILE_NOT_FOUND:
 		error = "Could not read piñata reward save."
 		return []
@@ -75,8 +82,13 @@ func collect(event_id: String, tier: int, seed_value: int, players: Array, catal
 	cfg.set_value("rewards", "receipts", receipts)
 	cfg.set_value("rewards", "pending", waiting)
 	cfg.set_value("rewards", "owned", owned)
+	if profile!="":
+		if not Vault.instance().save_section("loot",profile,{"owned":owned,"receipts":receipts,"pending":waiting}):
+			error = "Could not verify or save piñata rewards."
+			return []
+		return grants
 	var temporary := path + ".tmp"
-	if cfg.save(temporary) != OK or DirAccess.rename_absolute(temporary, path) != OK:
+	if cfg.save(temporary) != OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(path)) != OK:
 		error = "Could not save piñata rewards."
 		return []
 	return grants

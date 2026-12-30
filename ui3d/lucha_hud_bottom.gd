@@ -126,6 +126,7 @@ func _build_tag(stem: String, side: int) -> Array:
 		for part in ["tag_tab", "tag_tab_face"]:
 			var n := tag.find_child(part, true, false) as Node3D
 			if n != null:
+				n.owner = null  # runtime kit part, detached from its imported scene
 				n.reparent(tab, false)
 				n.position = Vector3.ZERO
 	else:
@@ -418,7 +419,7 @@ func tick(delta: float) -> void:
 ## address", the Windows user name the offline fallback used).
 static func steam_name(peer: int) -> String:
 	if Net.online and Net.members.has(peer):
-		return str(Net.members[peer].get("name", ""))
+		return Net.member_name(peer)
 	return ""
 
 

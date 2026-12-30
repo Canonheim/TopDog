@@ -137,12 +137,18 @@ func drift_snapshot() -> PackedFloat64Array:
 	return state
 
 
+func valid_drift(state: PackedFloat64Array) -> bool:
+	if state.size() != 1 + _items.size() * 2: return false
+	if not is_finite(state[0]) or state[0] < 0 or state[0] > 86400.0: return false
+	for i in _items.size():
+		var x := state[1 + i*2]
+		var v := state[2 + i*2]
+		if not is_finite(x) or x < x_min-1.0 or x > x_max+1.0 or not is_finite(v) or absf(v) > 25.0: return false
+	return true
+
+
 func apply_drift(state: PackedFloat64Array) -> void:
-	if state.size() != 1 + _items.size() * 2:
-		return
-	for value in state:
-		if not is_finite(value):
-			return
+	if not valid_drift(state): return
 	# Ignore tiny timing differences so packet jitter cannot shake the scenery.
 	if absf(_t - state[0]) < 0.025:
 		var aligned := true

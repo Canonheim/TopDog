@@ -17,6 +17,12 @@ extends Node
 ## Offline, Godot's OfflineMultiplayerPeer makes us peer 1 and the authority, and
 ## every rpc() with call_local just runs here: one code path for both.
 
+const Wire := preload("res://net/game_messages.gd")
+var _match_started_at := 0.0
+var progress_profile := ""  # local only, never supplied by another peer
+var _seen_matches := {}
+var _turns_received := 0
+
 const MatchEffectPreloader=preload("res://game/match_effect_preloader.gd")
 var effect_load_token: String=""
 var effect_load_pending: Dictionary={}
@@ -146,7 +152,7 @@ var _stream_t := 0.0
 var _seq := 0
 var _freeze_tries := {}  # cid -> how many times the host asked its owner for a final pose at time-up
 var _time_up_t := 0.0
-var _spam := {}  # [sender, kind] -> [window start, count]: cosmetic RPC rate limits
+var _spam := {}  # sender -> message type -> [window start, count]
 var _pending_freeze := {}  # cid -> {"t": float, "verdict_hint": String}
 ## THE GROW-IN (Parker 11-10): every spawn grows from nothing over Climber.GROW_S,
 ## pushing whatever is in the way. Batteries that pose climbers the instant they
@@ -173,6 +179,7 @@ var _now := 0.0
 
 
 func _ready() -> void:
+	Net.mute_changed.connect(_on_local_mute)
 	xp_tracker.achievement.connect(_on_xp_achievement)
 	pinata_director = preload("res://game/pinata_director.gd").new()
 	pinata_director.name = "PinataDirector"
@@ -202,10 +209,16 @@ func host_start(p_settings: Dictionary, p_roster: Array) -> bool:
 	if p_roster.size() < int(Modes.row(str(p_settings.get("mode", "scramble"))).min_players):
 		announce.emit("Classic needs at least two players. Use Practice to climb alone.", false)
 		return false
+	if Net.online and multiplayer == Net.multiplayer:
+		if not Net.is_host(): return false
+		# The roster is verified against each guest's copy of the lobby. Deliver
+		# any pending joins/leaves on the reliable channel before starting.
+		Net._flush_members(true)
 	var match_settings := p_settings.duplicate(true)
 	match_settings.xp_match_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	# Use optional snapshot fields only when the whole lobby supports them.
 	match_settings.state_sync = not Net.online or lobby_syncs(Net.members)
+	match_settings.pinata_contacts = true
 	match_settings.seed = randi()  # one seed per match: Del Mar's floaties drift the same everywhere
 	var choice := str(match_settings.get("base", "random"))
 	match_settings.resolved_base = Modes.STARTING_BASES.pick_random() if choice == "random" else choice
@@ -237,7 +250,29 @@ func prebuild_peak(progress := Callable()) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
+	if not is_host():
+		var clean := Wire.game_settings(p_settings)
+		var players := Wire.roster(p_roster, false)
+		if clean.is_empty() or players.is_empty() or players.size() < Modes.row(clean.mode).min_players or _seen_matches.has(clean.xp_match_id):
+			Net.record_rejection("match_start")
+			return
+		if Net.online and (phase not in ["idle","lobby","over","load_failed"] or players.size() != Net._climber_count()):
+			Net.record_rejection("match_transition")
+			return
+		if Net.online and multiplayer == Net.multiplayer: Net.set_in_match(true)
+		p_settings = clean
+		p_roster = players
+		_seen_matches[clean.xp_match_id] = true
+		if _seen_matches.size() > 64: _seen_matches.erase(_seen_matches.keys()[0])
+	progress_profile = preload("res://core/progress_vault.gd").instance().owner
+	_match_started_at = _now
+	_turns_received = 0
+	Net._apply_session_policy()
 	_clear_arena_props()
+	# A different host may start back at generation one. A match seed keeps
+	# delayed snapshots from the previous match out of the new generation.
+	chair_generation = 0
+	_chair_serial = 0
 	settings = p_settings
 	_sync_enabled = settings.get("state_sync", false)
 	_phase_id = 0
@@ -263,6 +298,7 @@ func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 	_fart_fuel.clear()
 	_fart_down.clear()
 	roster = p_roster
+	_filter_online_roster()
 	_clear_climbers()
 	alive.clear()
 	best.clear()
@@ -324,6 +360,7 @@ func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 
 @rpc("any_peer","call_local","reliable")
 func _rpc_effects_ready(token: String,ok: bool) -> void:
+	if token.length() > 64 or not _spam_ok("ready",8): return
 	if not is_host() or phase!="loading" or token!=effect_load_token:return
 	var peer:=multiplayer.get_remote_sender_id()
 	if peer==0:peer=me()
@@ -359,6 +396,7 @@ func _rpc_effects_begin(token: String) -> void:
 func _rpc_effects_failed(token: String) -> void:
 	if phase!="loading" or token!=effect_load_token:return
 	phase="load_failed"
+	if Net.online and not is_host() and multiplayer == Net.multiplayer: Net.set_in_match(false)
 	if is_instance_valid(effect_load_job):
 		effect_load_job.cancelled=true
 		effect_load_job.fail()
@@ -369,6 +407,16 @@ func roster_entry(pid: int) -> Dictionary:
 		if int(r.pid) == pid:
 			return r
 	return {}
+
+
+# Apply this viewer's preferences only at display boundaries. Lobby data
+# remains independent of the host's friend exemptions and custom word list.
+func _filter_online_roster() -> void:
+	if Net.online:
+		for row in roster:
+			if is_host():
+				row.wire_name = str(row.name)
+			row.name = Net.display_name(str(row.name), int(row.peer))
 
 
 func player_name(pid: int) -> String:
@@ -473,14 +521,7 @@ func _physics_process(delta: float) -> void:
 			_clock_t -= real_delta
 			if _clock_t <= 0.0:
 				_clock_t = 1.0 / CLOCK_HZ
-				if _sync_enabled and multiplayer.get_peers().size() > 0:
-					_clock_serial += 1
-					var water := PackedFloat64Array()
-					if stage.floaties != null:
-						water = stage.floaties.drift_snapshot()
-					_rpc_clock.rpc(clock, line, settings.seed, _phase_id, _clock_serial, water)
-				elif not _sync_enabled:
-					_rpc_clock.rpc(clock, line)
+				_send_clock()
 			_check_bounds()
 			if clock <= 0.0:
 				_overtime += real_delta
@@ -500,7 +541,7 @@ func _next() -> void:
 		_finish()
 		return
 	if stage.row.get("dress", "") == "plaza" and not peak_on:
-		_rpc_spawn_chair.rpc(chair_generation + 1, _delmar_chair_spot() if stage.delmar else tower_peak(), Vector2i(randi_range(8, 10), randi_range(11, 13)))
+		_rpc_spawn_chair.rpc(chair_generation + 1, _delmar_chair_spot() if stage.delmar else tower_peak(), Vector2i(randi_range(8, 10), randi_range(11, 13)), settings.seed)
 	if mode.live == "turns":
 		# Next player still in, in order.
 		for k in turn_order.size():
@@ -528,7 +569,7 @@ func _next() -> void:
 			for i in pair.size():
 				var pid: int = pair[i]
 				var r := roster_entry(pid)
-				var nm := str(r.get("name", "?"))
+				var nm := str(r.get("wire_name", r.get("name", "?")))
 				if bool(r.get("random", false)):
 					nm = NameGen.make()  # (every round's climber is a new one: the spawn takes this name)
 					_next_names[pid] = nm
@@ -572,7 +613,15 @@ func _rpc_versus_cancel() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_versus(p_round: int, left: Array, right: Array) -> void:
+	if not is_host():
+		if not _spam_ok("versus",6) or left.size()+right.size() > roster.size() or p_round < 0 or p_round > 100000: return
+		for row in left + right:
+			if not row is Dictionary or row.size() != 2 or not row.get("pid") is int or roster_entry(row.pid).is_empty(): return
+			if not row.get("name") is String or row.name.length() > 160: return
 	lock_linger_cid = -1  # the camera leaves the last lock-in for the card
+	if Net.online:
+		for row in left + right:
+			row.name = Net.display_name(str(row.name), int(roster_entry(int(row.pid)).get("peer", 0)))
 	versus.emit(p_round, left, right)
 
 
@@ -593,6 +642,12 @@ func _next_pair() -> Array:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_round_players(players: Array) -> void:
+	if not is_host():
+		if phase != "round" or players.size() > roster.size() or not _spam_ok("round_players",8): return
+		var seen := {}
+		for pid in players:
+			if not pid is int or seen.has(pid) or roster_entry(pid).is_empty(): return
+			seen[pid] = true
 	round_players = players.duplicate()
 	# Frozen bodies remain in climbers/tower, but only this pair is active.
 	live.clear()
@@ -609,6 +664,11 @@ func _game_decided(still: Array) -> bool:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_phase(p: String, p_clock: float, p_line: float, p_round: int, pid: int) -> void:
+	if not is_host():
+		if phase not in ["between","turn","round","loading"] or p not in ["turn","round","between"] or not _spam_ok("phase",12): return
+		if not Wire.number(p_clock,0,180) or not Wire.number(p_line,-Wire.WORLD,Wire.WORLD) or not Wire.integer(p_round,0,100000): return
+		if p == "turn" and roster_entry(pid).is_empty(): return
+		if p != "between": _turns_received += 1
 	_phase_id += 1
 	phase = p
 	clock = p_clock
@@ -627,13 +687,43 @@ func _rpc_phase(p: String, p_clock: float, p_line: float, p_round: int, pid: int
 		announce.emit("Round %d" % p_round, true)
 
 
+func _send_clock() -> void:
+	if _sync_enabled and multiplayer.get_peers().size() > 0:
+		_clock_serial += 1
+		var water := PackedFloat64Array()
+		if stage.floaties != null:
+			water = stage.floaties.drift_snapshot()
+		# Congested connections can lose several consecutive datagrams, especially
+		# just after a full lobby loads. Send one of the normal 4 Hz updates
+		# reliably each second, with no extra packets or catch-up bursts.
+		if _clock_serial % int(CLOCK_HZ) == 1:
+			_rpc_clock_baseline.rpc(clock, line, settings.seed, _phase_id, _clock_serial, water)
+		else:
+			_rpc_clock.rpc(clock, line, settings.seed, _phase_id, _clock_serial, water)
+	elif not _sync_enabled:
+		_rpc_clock.rpc(clock, line)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_clock_baseline(p_clock: float, p_line: float, match_seed: int, phase_id: int, serial: int, water: PackedFloat64Array) -> void:
+	if _sync_enabled:
+		_rpc_clock(p_clock,p_line,match_seed,phase_id,serial,water)
+
+
 @rpc("authority", "call_local", "unreliable")
 func _rpc_clock(p_clock: float, p_line: float, match_seed := -1, phase_id := -1, serial := -1, water := PackedFloat64Array()) -> void:
 	if is_host() or phase not in ["turn", "round"]:
 		return
+	if not Wire.number(p_clock,-2,180) or not Wire.number(p_line,-Wire.WORLD,Wire.WORLD) or not _spam_ok("clock",24): return
 	if _sync_enabled:
 		if match_seed != settings.seed or phase_id != _phase_id or serial <= _clock_serial:
 			return
+		if not Wire.integer(serial,0,Wire.MAX_SERIAL): return
+		if stage != null and stage.floaties != null:
+			if not stage.floaties.valid_drift(water):
+				Net.record_rejection("water")
+				return
+		elif not water.is_empty(): return
 		_clock_serial = serial
 		if stage != null and stage.floaties != null:
 			stage.floaties.apply_drift(water)
@@ -720,7 +810,7 @@ func _classic_spawn_sides(pair: Array) -> Array:
 
 func _spawn(pid: int, preferred_side := 0) -> void:
 	if phase == "lobby":
-		_rpc_spawn.rpc(pid, pid, _open_spawn(stage.spawn_point(_spawn_side())), player_name(pid))
+		_rpc_spawn.rpc(pid, pid, _open_spawn(stage.spawn_point(_spawn_side())), str(roster_entry(pid).get("wire_name", player_name(pid))))
 		return
 	var side := preferred_side
 	if side == 0:
@@ -738,7 +828,7 @@ func _spawn(pid: int, preferred_side := 0) -> void:
 	# Steam name but are flagged random, so their climbers get made names too
 	# (Parker 11-09). The host picks, so every machine shows the same.
 	var r := roster_entry(pid)
-	var nm := str(r.get("name", "?"))
+	var nm := str(r.get("wire_name", r.get("name", "?")))
 	if bool(r.get("random", false)) and _is_new_character(pid):
 		nm = str(_next_names[pid]) if _next_names.has(pid) else NameGen.make()  # (the VS card's, if it showed one)
 	_next_names.erase(pid)
@@ -768,6 +858,12 @@ func _spawn_side() -> int:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
+	if not is_host():
+		if phase not in ["turn","round","lobby"] or not _spam_ok("spawn",64): return
+		if not feet.is_finite() or feet.abs().x > Wire.WORLD or feet.abs().y > Wire.WORLD or nm.length() > 160: return
+		if phase == "lobby":
+			if cid != pid: return
+		elif not Wire.integer(cid,1,Wire.MAX_SERIAL) or climbers.has(cid): return
 	xp_tracker.samples.erase(pid)
 	_landing_trackers.erase(cid)
 	_xp_airborne.erase(cid)
@@ -781,6 +877,10 @@ func _rpc_spawn(pid: int, cid: int, feet: Vector2, nm: String) -> void:
 		var burst=preload("res://game/reset_confetti.gd").new()
 		world.add_child(burst);_reset_bursts[pid]=burst
 	_last_spawn_sides[pid] = -1 if feet.x < 0.0 else 1
+	if Net.online:
+		if is_host():
+			r.wire_name = nm
+		nm = Net.display_name(nm, int(r.peer))
 	r.name = nm  # banners, tags and results follow the climber now climbing
 	if phase == "turn" and _is_new_character(pid) and not peak_on:
 		announce.emit("%s's turn" % nm, true)
@@ -1096,10 +1196,10 @@ func _tick_owned(real_delta: float) -> void:
 		var xf: Transform3D = chair.global_transform
 		var same: bool = _chair_sent.size() == 3 and _chair_sent[0] == state and (_chair_sent[1] as Transform3D).is_equal_approx(xf)
 		if not same or _now - float(_chair_sent[2]) >= STREAM_KEEPALIVE_S:
-			_chair_sent = [state, xf, _now]
-			_send_chair_transition()
+			_send_chair_transition(_chair_sent.is_empty() or _chair_sent[0] != state)
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_lock_request(cid: int, pose: PackedFloat32Array, welded: bool) -> void:
+	if not _spam_ok("lock", 32) or phase not in ["turn","round"]: return
 	if not is_host() or not climbers.has(cid):
 		return
 	if climbers[cid].owner_peer != multiplayer.get_remote_sender_id():
@@ -1198,7 +1298,8 @@ func _judge_lock(cid: int, pose: PackedFloat32Array, welded := false) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_note(text: String) -> void:
-	announce.emit(text, false)
+	if text.length() > 400 or not _spam_ok("note",16): return
+	announce.emit(Net.filtered_message(text) if Net.online else text, false)
 
 
 # ---------------------------------------------------------------- time up and freezes
@@ -1243,6 +1344,7 @@ func _time_up() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_freeze_now(cid: int) -> void:
+	if phase not in ["turn","round"] or not _spam_ok("request_pose",48): return
 	var c: Climber = climbers.get(cid)
 	if c == null or c.owner_peer != me():
 		return
@@ -1252,6 +1354,7 @@ func _rpc_freeze_now(cid: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_final_pose(cid: int, pose: PackedFloat32Array, welded := false) -> void:
+	if not _spam_ok("final",16) or phase not in ["turn","round"] or not climbers.has(cid): return
 	if not is_host() or not _pending_freeze.has(cid):
 		return
 	if climbers.has(cid) and climbers[cid].owner_peer != multiplayer.get_remote_sender_id():
@@ -1291,9 +1394,10 @@ func _broadcast_freeze(cid: int, pose: PackedFloat32Array, why: String, welded :
 	if c == null:
 		return
 	var top := pose_measure(c, pose)
-	# Touching: a weld to the arena or the tower (the owner's report, or this machine's
-	# own climber), or the pose test against the supports.
-	var grounded := welded or (c.owner_peer == me() and c.welded_to_support()) or _pose_on_support(c, pose)
+	# We can inspect a local weld directly. A network weld is a hint for
+	# the host's end-piece tolerance, never proof of a valid support.
+	var local := c.owner_peer == me()
+	var grounded := (local and (welded or c.welded_to_support())) or _pose_on_support(c, pose) or (not local and welded and _pose_on_support(c, pose, 0.09, Climber.END_PIECES))
 	if why == "sea" or why == "air":
 		grounded = false  # in the water (Del Mar), or never came down after the clock: out, the body leaves
 	if why == "time" and not grounded:
@@ -1351,6 +1455,10 @@ func _broadcast_freeze(cid: int, pose: PackedFloat32Array, why: String, welded :
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: String, top: float, new_line: float, grounded: bool) -> void:
+	if not is_host():
+		if phase not in ["turn","round","between"] or not _spam_ok("freeze",64) or tower.has(cid): return
+		if verdict not in ["made","out"] or why not in ["locked","time","left","air","sea"]: return
+		if not Wire.number(top,-Wire.WORLD,Wire.WORLD) or not Wire.number(new_line,-Wire.WORLD,Wire.WORLD) or not _valid_lock_pose(pose): return
 	var c: Climber = climbers.get(cid)
 	if c == null:
 		return
@@ -1486,6 +1594,12 @@ func _finish() -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_over(res: Dictionary) -> void:
 	if phase == "over": return
+	if not is_host():
+		if phase not in ["between","turn","round"] or not _spam_ok("result",4): return
+		res = Wire.result(res, roster, settings.get("xp_match_id",""), maxf(30.0,_now-_match_started_at+10.0), maxi(1,_turns_received))
+		if res.is_empty():
+			Net.record_rejection("invalid_result")
+			return
 	phase = "over"
 	results = res
 	phase_changed.emit(phase)
@@ -1678,6 +1792,7 @@ func live_climbers() -> Array:
 
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_pose(cid: int, seq: int, pose: PackedFloat32Array, on_support: bool, airborne: bool = false) -> void:
+	if not _stream_ok("pose") or not Wire.integer(seq,0,Wire.MAX_SERIAL): return
 	# (the old full-float pose: kept for tests; the stream sends _rpc_pose_q)
 	_take_pose(cid, seq, pose, on_support, airborne, -1)
 
@@ -1686,6 +1801,11 @@ func _rpc_pose(cid: int, seq: int, pose: PackedFloat32Array, on_support: bool, a
 ## with the owner's own clock, so puppets play back evenly however the packets arrive.
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_pose_q(cid: int, t_ms: int, data: PackedByteArray, flags: int) -> void:
+	if not _stream_ok("pose") or not Wire.integer(t_ms,0,Wire.MAX_SERIAL) or flags < 0 or flags > 3 or data.size() != PoseWire.SIZE: return
+	var actor: Climber = climbers.get(cid)
+	if actor == null or actor.state != Climber.State.PUPPET or actor.owner_peer != multiplayer.get_remote_sender_id():
+		Net.record_rejection("pose_owner")
+		return
 	var pose := PoseWire.unpack(data)
 	if pose.is_empty():
 		return
@@ -1695,6 +1815,7 @@ func _rpc_pose_q(cid: int, t_ms: int, data: PackedByteArray, flags: int) -> void
 ## Older peers send flags only when idle.
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_still(cid: int, t_ms: int, flags: int) -> void:
+	if not _stream_ok("pose") or not Wire.integer(t_ms,0,Wire.MAX_SERIAL) or flags < 0 or flags > 3: return
 	var c: Climber = climbers.get(cid)
 	if c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id():
 		return
@@ -1902,6 +2023,7 @@ func _audio_climber(cid: int) -> Climber:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_knockout_visual(cid: int, active: bool) -> void:
+	if not _spam_ok("knockout_visual",40): return
 	var c := _audio_climber(cid)
 	if c != null and c.state == Climber.State.PUPPET:
 		c.set_knockout_visual(active)
@@ -1909,6 +2031,7 @@ func _rpc_knockout_visual(cid: int, active: bool) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_knockout(cid: int, clip: String) -> void:
+	if not _spam_ok("knockout",20) or clip.length() > 80: return
 	var c := _audio_climber(cid)
 	if c != null and clip in Sound.SFX["knockout"]:
 		if is_host() and phase in ["turn","round"] and _xp_pending_ko.has(cid):
@@ -1924,6 +2047,7 @@ func _rpc_knockout(cid: int, clip: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_exertion(cid: int, clip: String) -> void:
+	if clip.length() > 80: return
 	if not _spam_ok("exertion", 30):
 		return
 	var c := _audio_climber(cid)
@@ -1935,13 +2059,15 @@ func _rpc_exertion(cid: int, clip: String) -> void:
 ## rope's spring (Parker 11-08).
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_rope(cid: int, at: Vector3, speed: float) -> void:
-	if not _spam_ok("rope", 30) or _audio_climber(cid) == null or not at.is_finite() or not is_finite(speed):
+	if not _spam_ok("rope",60) or (multiplayer.get_remote_sender_id() not in [0, me()] and not Wire.vector(at)): return
+	if _audio_climber(cid) == null or not at.is_finite() or not is_finite(speed):
 		return
 	_play_rope(at, speed)
 
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_chair_rope(at: Vector3, speed: float) -> void:
+	if not _spam_ok("chair_rope",40) or not Wire.vector(at) or not is_finite(speed): return
 	_play_rope(at, speed)
 
 
@@ -1955,6 +2081,7 @@ func _play_rope(at: Vector3, speed: float) -> void:
 ## Something went into Del Mar's sea at x: the splash and its sound on every machine.
 @rpc("authority", "call_local", "reliable")
 func _rpc_sea_splash(x: float, size: float) -> void:
+	if not _spam_ok("splash",60) or not Wire.number(x,-Wire.WORLD,Wire.WORLD) or not is_finite(size): return
 	_sea_splash(x, size)
 
 
@@ -1963,25 +2090,48 @@ func _sea_splash(x: float, size: float) -> void:
 		stage.sea.splash(x, clampf(size, 0.3, 2.5))
 
 
-## A floatie bounced someone: it squashes and boings on every machine.
-## A cosmetic RPC from another machine at most `per_s` times a second (the code review, 11-23:
-## nothing stopped a modified client spamming sounds and squashes). This machine's own always pass.
+## Only fixed call-site labels become bucket keys. Streams may burst at
+## twice the usual rate; all eight local seats can send in the same frame.
 func _spam_ok(kind: String, per_s: int) -> bool:
 	var sender := multiplayer.get_remote_sender_id()
-	if sender == 0 or sender == me():
-		return true
-	var key := "%d:%s" % [sender, kind]
-	var now := Time.get_ticks_msec() / 1000.0  # (wall time: a test machine's _now can stand still)
-	var w: Array = _spam.get(key, [now, 0])
-	if now - float(w[0]) >= 1.0:
-		w = [now, 0]
-	w[1] = int(w[1]) + 1
-	_spam[key] = w
-	return int(w[1]) <= per_s
+	if sender == 0 or sender == me(): return true
+	if Net.online and multiplayer == Net.multiplayer and not Net.members.has(sender):
+		Net.record_rejection("nonmember")
+		return false
+	var buckets: Dictionary = _spam.get(sender, {})
+	var now := Time.get_ticks_msec()
+	var w: Array = buckets.get(kind, [now, 0])
+	if now - w[0] >= 1000: w = [now, 0]
+	if w[1] >= per_s:
+		Net.record_rejection("game_rate")
+		return false
+	w[1] += 1
+	buckets[kind] = w
+	_spam[sender] = buckets
+	return true
+
+
+func _stream_ok(kind: String, multiplier := 1) -> bool:
+	if phase not in ["lobby","between","turn","round"]: return false
+	var sender := multiplayer.get_remote_sender_id()
+	var seats := Players.MAX_LOCAL
+	if Net.online and multiplayer == Net.multiplayer and Net.members.has(sender):
+		seats = maxi(1,Net.members[sender].players.size())
+	return _spam_ok(kind, 75 * multiplier * seats)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_floatie(i: int, at: Vector3) -> void:
+	if i < 0 or i >= DelMarFloaties.COUNT or not Wire.vector(at): return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender not in [0,me()]:
+		var owned := false
+		for id in live.values():
+			var c: Climber = climbers.get(id)
+			if c != null and c.owner_peer == sender and c.state == Climber.State.PUPPET:
+				owned = true
+				break
+		if not owned: return
 	if stage == null or stage.floaties == null or not at.is_finite() or not _spam_ok("floatie", 30):
 		return
 	if multiplayer.get_remote_sender_id() != me():
@@ -2006,6 +2156,7 @@ var bell_rings := 0  # rings heard on this machine (the batteries count them)
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_bell(cid: int, at: Vector3, clip: String) -> void:
+	if clip.length() > 80 or not Wire.vector(at): return
 	if not _spam_ok("bell", 30) or _audio_climber(cid) == null or not at.is_finite() or not clip in Sound.SFX["church_bell"]:
 		return
 	_play_bell(at, clip)
@@ -2029,6 +2180,7 @@ func _donkey_busy() -> bool:
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_donkey(cid: int, clip: String) -> void:
+	if not _spam_ok("donkey",12) or clip.length() > 80: return
 	# Only the host accepts requests, so simultaneous peers cannot start two brays.
 	if is_host() and _audio_climber(cid) != null and not _donkey_busy() and clip in Sound.SFX["donkey"]:
 		_rpc_donkey_play.rpc(clip, false)
@@ -2041,6 +2193,7 @@ func _on_chair_donkey() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_donkey_play(clip: String, chair_hit: bool) -> void:
+	if not _spam_ok("donkey_play",12) or clip.length() > 80: return
 	_play_donkey(clip, chair_hit)
 
 
@@ -2058,6 +2211,7 @@ func _on_chair_bell(at: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_chair_bell(at: Vector3, clip: String) -> void:
+	if not _spam_ok("chair_bell",30) or clip.length() > 80 or not Wire.vector(at): return
 	if not at.is_finite() or clip not in Sound.SFX["church_bell"]:
 		return
 	_play_bell(at, clip, linear_to_db(2.0))
@@ -2072,8 +2226,17 @@ func _play_bell(at: Vector3, clip: String, extra_gain_db := 0.0) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_slap(cid: int, at: Vector3, clip: String, pitch: float) -> void:
+	if clip.length() > 80 or (multiplayer.get_remote_sender_id() not in [0, me()] and not Wire.vector(at)): return
 	if _spam_ok("slap", 30) and _audio_climber(cid) != null and at.is_finite() and pitch >= 0.92 and pitch <= 1.08:
 		Sound.play_grab(clip, at, pitch, world)
+
+
+func _on_local_mute(peer: int, muted: bool) -> void:
+	if not muted: return
+	for c: Climber in climbers.values():
+		if c.owner_peer != peer or not c.bodies.has("pelvis"): continue
+		var voice: FartVoice = c.bodies.pelvis.get_node_or_null("FartVoice")
+		if voice != null: voice.silence()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -2084,6 +2247,9 @@ func _rpc_fart(cid: int, take: int, pitch: float, budget: float) -> void:
 	if c == null:
 		return
 	var voice: FartVoice = c.bodies["pelvis"].get_node("FartVoice")
+	if Net.is_muted(c.owner_peer):
+		voice.silence()
+		return
 	if take == 0:
 		voice.release()
 	elif take >= 1 and take <= FartVoice.COUNT and pitch >= 0.84 and pitch <= 1.18:
@@ -2109,7 +2275,7 @@ func _on_grab_made(c: Climber, limb: int, other: Object) -> void:
 		_remote_grabs["%d:%d" % [c.climber_id,limb]]=[oc.climber_id,str(other.get_meta("piece"))]
 		dev_network_npc.load_from(c,limb,true)
 		return
-	if oc == null or oc.state != Climber.State.PUPPET or oc.owner_peer == me():
+	if oc == null or oc.state != Climber.State.PUPPET or oc.owner_peer not in multiplayer.get_peers():
 		return
 	# First valid sample is the next stream tick. Regrabbing the same body
 	# must not allow a delayed pull or reply from the old contact.
@@ -2131,12 +2297,14 @@ func _on_grab_lost(c: Climber, limb: int) -> void:
 	if int(g[0])==dev_npc_cid and is_host():
 		if is_instance_valid(dev_network_npc): dev_network_npc.load_from(c,limb,false)
 		return
-	if oc != null:
+	# Local teardown still releases the limb after Net has closed its socket.
+	if oc != null and oc.owner_peer in multiplayer.get_peers():
 		_rpc_grabbed.rpc_id(oc.owner_peer, g[0], c.climber_id, limb, false)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_grabbed(cid: int, source_id: int, limb: int, connected: bool, piece: String = "", after_seq := -1) -> void:
+	if not _stream_ok("grip",4) or piece.length() > 40 or not Wire.integer(after_seq,-1,Wire.MAX_SERIAL): return
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	if c == null or source == null or c.owner_peer != me() or source.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= 4:
@@ -2255,6 +2423,10 @@ func _rpc_hold_q(data: PackedByteArray) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vector3, force: Vector3, supported: bool, directly_supported: bool = false, lead: Vector3 = Vector3.INF, hanging: bool = false, mode: int = Climber.GRIP_SOFT, end: Vector3 = Vector3.INF, seq := -1) -> void:
+	if not _stream_ok("pull",4) or limb < 0 or limb >= 4 or piece.length() > 40 or not Wire.integer(seq,-1,Wire.MAX_SERIAL): return
+	if not Wire.vector(offset, 3) or not Wire.vector(force,1000000.0) or (lead != Vector3.INF and not Wire.vector(lead)) or (end != Vector3.INF and not Wire.vector(end, 3)):
+		Net.record_rejection("grip_vector")
+		return
 	var c: Climber = climbers.get(cid)
 	var source: Climber = climbers.get(source_id)
 	var key := Vector2i(source_id, limb)
@@ -2286,6 +2458,7 @@ func _rpc_pull(cid: int, source_id: int, limb: int, piece: String, offset: Vecto
 
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_push_load(source_id: int, defender_id: int, limb: int, pressure: float) -> void:
+	if not _stream_ok("push",4) or limb < 0 or limb >= 4 or not Wire.number(pressure,0,1000000.0): return
 	var source: Climber = climbers.get(source_id)
 	var defender: Climber = climbers.get(defender_id)
 	if source == null or defender == null or source.owner_peer != me() or defender.owner_peer != multiplayer.get_remote_sender_id():
@@ -2297,7 +2470,13 @@ func _rpc_push_load(source_id: int, defender_id: int, limb: int, pressure: float
 # ================================================================ leaving
 
 func _on_peer_left(id: int) -> void:
+	_spam.erase(id)
 	_forget_peer_grabs(id)  # (every machine: each counts the holds on its own climbers)
+	# A waiting-room snapshot may trail the disconnect. Release live rivals
+	# now, while retaining every previous lock-in as part of the tower.
+	for actor: Climber in climbers.values():
+		if actor.owner_peer == id and actor.state == Climber.State.PUPPET:
+			_let_go_of(actor)
 	if phase=="loading":
 		if is_host():
 			effect_load_pending.erase(id)
@@ -2318,6 +2497,9 @@ func _on_peer_left(id: int) -> void:
 			var cid: int = live[pid]
 			var c: Climber = climbers[cid]
 			_pending_freeze.erase(cid)
+			if is_instance_valid(chair) and chair.holder == cid:
+				chair.drop(c, get_physics_process_delta_time())
+				_send_chair_transition()
 			if c.state != Climber.State.FROZEN:
 				_broadcast_freeze(cid, c.pose(), "left")
 	if mode.get("live", "") == "turns" and phase == "turn":
@@ -2369,7 +2551,12 @@ func tower_peak() -> Vector2:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_spawn_chair(generation: int, top: Vector2, dent_hits: Vector2i) -> void:
+func _rpc_spawn_chair(generation: int, top: Vector2, dent_hits: Vector2i, match_seed := -1) -> void:
+	if not is_host():
+		if not _current_chair_match(match_seed): return
+		if phase not in ["loading","turn","round","between"] or not _spam_ok("chair_spawn",5): return
+		if generation <= chair_generation or generation > Wire.MAX_SERIAL or not top.is_finite() or top.length() > Wire.WORLD: return
+		if dent_hits.x < 8 or dent_hits.x > 10 or dent_hits.y < 11 or dent_hits.y > 13: return
 	_clear_chair()
 	_chair_wet = false
 	chair_generation = generation
@@ -2386,6 +2573,11 @@ func _rpc_spawn_chair(generation: int, top: Vector2, dent_hits: Vector2i) -> voi
 	chair.setup(dress, dent_hits)
 	world.add_child(chair)
 	chair.float_above(top)
+
+
+func _current_chair_match(match_seed: int) -> bool:
+	if match_seed == -1: return not Net.online
+	return match_seed == settings.get("seed")
 
 
 func _clear_chair() -> void:
@@ -2495,10 +2687,7 @@ func _chair_selection_changed(c: Climber, selected: int, hand_velocity: Vector3)
 	if chair == null: return
 	var releasing := chair.holder == c.climber_id and selected != chair.limb
 	if not is_host():
-		if _sync_enabled:
-			_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing,chair_generation)
-		else:
-			_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing)
+		_rpc_chair_limb.rpc_id(1,c.climber_id,selected,hand_velocity,chair.linear_velocity,chair.angular_velocity,releasing,chair_generation,settings.seed)
 		return
 	if not releasing: return
 	chair.drop(c,get_physics_process_delta_time())
@@ -2512,18 +2701,29 @@ func _chair_grip_basis() -> Basis:
 	return end.global_basis.inverse() * chair.global_basis
 
 
-func _send_chair_transition() -> void:
+# Grip changes, bubble pops and hits are infrequent, discrete events. Keep
+# moving transforms on the normal unreliable stream. Both paths share a
+# serial so a delayed transition cannot undo newer motion or a throw.
+func _send_chair_transition(transition := true) -> void:
 	if chair == null or multiplayer.get_peers().is_empty():
 		return
+	_chair_sent = [[chair_generation, chair.holder, chair.limb, chair.hit_count, chair.in_bubble], chair.global_transform, _now]
 	if _sync_enabled:
 		_chair_serial += 1
-		_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis(), _chair_serial, chair.float_time)
+		if transition:
+			_rpc_chair_transition.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis(), _chair_serial, chair.float_time, settings.seed)
+		else:
+			_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis(), _chair_serial, chair.float_time, settings.seed)
 	else:
-		_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis())
+		_rpc_chair_pose.rpc(chair_generation, chair.holder, chair.limb, chair.grip_point, chair.global_transform, chair.hit_count, chair.in_bubble, _chair_grip_basis(), -1, 0.0, settings.seed)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_chair_limb(cid: int, selected: int, release_velocity: Vector3, flight := Vector3.ZERO, spin := Vector3.ZERO, has_motion := false, generation := -1) -> void:
-	if _sync_enabled and generation != chair_generation:
+func _rpc_chair_limb(cid: int, selected: int, release_velocity: Vector3, flight := Vector3.ZERO, spin := Vector3.ZERO, has_motion := false, generation := -1, match_seed := -1) -> void:
+	if not _current_chair_match(match_seed) or not _stream_ok("chair_select") or chair == null: return
+	if not Wire.vector(release_velocity,1000) or not Wire.vector(flight,1000) or not Wire.vector(spin,1000):
+		Net.record_rejection("chair_motion")
+		return
+	if (Net.online or _sync_enabled or generation != -1) and generation != chair_generation:
 		return
 	var c: Climber = climbers.get(cid)
 	if not is_host() or c == null or c.state != Climber.State.PUPPET or c.owner_peer != multiplayer.get_remote_sender_id() or selected < -1 or selected >= 4 or not release_velocity.is_finite():
@@ -2575,7 +2775,7 @@ func _tick_chair(dt: float) -> void:
 			chair.tick_ropes(dt)
 			_apply_chair_hits(chair.sweep_hits(dt, carrier.climber_id))
 	elif stage.out_of_bounds(Climber.pos2(chair)):
-		_rpc_retire_chair.rpc(chair_generation)
+		_rpc_retire_chair.rpc(chair_generation, settings.seed)
 	elif stage.delmar and not chair.in_bubble and chair.global_position.y < Stage.WATER_Y:
 		# The chair in the sea (Parker 11-11: "chairs all create splashes"): a splash going
 		# in, then it sinks slowly away; out of bounds under the water, it's retired.
@@ -2605,8 +2805,8 @@ func _tick_chair(dt: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_retire_chair(generation: int) -> void:
-	if generation == chair_generation:
+func _rpc_retire_chair(generation: int, match_seed := -1) -> void:
+	if _current_chair_match(match_seed) and generation == chair_generation:
 		_clear_chair()
 
 func _chair_limb(c: Climber) -> int:
@@ -2643,11 +2843,13 @@ func _play_chair_impact_sound(at: Vector3, speed: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_chair_sound(kind: String, clip: String, at: Vector3) -> void:
+	if not _spam_ok("chair_sound",50) or kind not in ["chair_heavy","chair_light"] or not Wire.vector(at) or clip.length() > 80 or clip not in Sound.SFX[kind]: return
 	Sound.play_at(kind, at, 0.0, world, clip)
 
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_chair_broke(pose: Transform3D, impact: Vector3, clip: String) -> void:
+	if not Wire.vector(pose.origin) or not Wire.rotation(pose.basis) or not Wire.vector(impact,100000.0) or clip not in Sound.SFX["chair_break"]: return
 	if chair == null:
 		return
 	chair_debris = chair.break_apart(pose, impact)
@@ -2681,16 +2883,32 @@ func _chair_impact(victim: Climber, piece_name: String, local_offset: Vector3, i
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_chair_impact(cid: int, piece: String, local_offset: Vector3, impulse: Vector3) -> void:
+	if phase not in ["turn","round","between"] or not _spam_ok("chair_impact",64) or piece.length() > 40: return
+	if not Wire.vector(local_offset,3) or not Wire.vector(impulse,100000.0): return
 	var victim: Climber = climbers.get(cid)
 	if victim != null and victim.owner_peer == me() and victim.state == Climber.State.LIVE:
 		_chair_impact(victim, piece, local_offset, impulse)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_chair_transition(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis: Basis, serial: int, bubble_time: float, match_seed := -1) -> void:
+	if not _sync_enabled: return
+	_rpc_chair_pose(generation, cid, limb, point, pose, hit_count, in_bubble, grip_basis, serial, bubble_time, match_seed)
 
 
 ## PLAIN UNRELIABLE (the code review, 12-30): our Steam add-on has no unreliable-ordered send, it sends that mode RELIABLE, so
 ## one lost chair packet held up every lock-in and round change behind it. An older one is dropped by its serial below, and
 ## a lost one is made good by the next (a keepalive twice a second when nothing moves).
 @rpc("authority", "call_remote", "unreliable")
-func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis := Basis.IDENTITY, serial := -1, bubble_time := 0.0) -> void:
+func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose: Transform3D, hit_count: int, in_bubble: bool, grip_basis := Basis.IDENTITY, serial := -1, bubble_time := 0.0, match_seed := -1) -> void:
+	if not _current_chair_match(match_seed) or not _spam_ok("chair_pose",120): return
+	if cid == -2 and not is_instance_valid(partner): return
+	if (cid == -1 and limb != -1) or (cid != -1 and (limb < 0 or limb >= 4)) or cid < -2 or (in_bubble and cid != -1): return
+	if cid >= 0 and not climbers.has(cid): return
+	if hit_count < 0 or hit_count > ChairScript.BREAK_HITS or not Wire.number(bubble_time,0,86400.0) or not Wire.integer(serial,-1,Wire.MAX_SERIAL): return
+	if not Wire.vector(point,3) or not Wire.vector(pose.origin) or not Wire.rotation(pose.basis) or not Wire.rotation(grip_basis):
+		Net.record_rejection("chair_transform")
+		return
 	if chair == null or generation != chair_generation:
 		return
 	if _sync_enabled:
@@ -2732,6 +2950,7 @@ func _rpc_chair_pose(generation: int, cid: int, limb: int, point: Vector3, pose:
 	chair.set_hit_count(hit_count)
 
 func add_dev_network_npc() -> bool:
+	if not Net.tools_allowed(): return false
 	if not is_host() or stage == null or phase not in ["turn","round","between"] or peak_on: return false
 	var feet := Vector2(2.0, stage.first_line + .2)
 	for player: Climber in live_climbers():
@@ -2745,6 +2964,9 @@ func add_dev_network_npc() -> bool:
 
 @rpc("authority","call_local","reliable")
 func _rpc_dev_npc_spawn(id: int,feet: Vector2) -> void:
+	if not _spam_ok("npc_spawn",4) or id < 1 or not feet.is_finite() or feet.length() > Wire.WORLD: return
+	if climbers.has(id) and id != dev_npc_cid: return
+	if not Net.tools_allowed(): return
 	_clear_dev_npc()
 	dev_npc_cid=id;xp_tracker.eligible=false
 	var c:=ClimberScript.new();c.climber_id=id;c.owner_peer=1;c.player_id=-1
@@ -2755,12 +2977,18 @@ func _rpc_dev_npc_spawn(id: int,feet: Vector2) -> void:
 
 @rpc("authority","call_local","unreliable_ordered")
 func _rpc_dev_npc_pose(id: int,stamp: int,data: PackedByteArray,supported: bool,strain:=PackedByteArray()) -> void:
+	if not _stream_ok("npc_pose") or data.size() != PoseWire.SIZE or strain.size() > 4: return
+	if not Net.tools_allowed(): return
 	if id!=dev_npc_cid or not climbers.has(id):return
 	_store_pose(id,stamp,PoseWire.unpack(data),supported,false,stamp)
 	climbers[id].accept_grip_strain(strain,stamp)
 
 @rpc("authority","call_local","unreliable_ordered")
 func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool,lead: Vector3 = Vector3.INF,hanging: bool = false,mode: int = Climber.GRIP_SOFT,end: Vector3 = Vector3.INF) -> void:
+	if not _stream_ok("npc_grip",4) or piece.length() > 40 or not Wire.vector(offset,3) or not Wire.vector(force,1000000.0): return
+	if lead != Vector3.INF and not Wire.vector(lead): return
+	if end != Vector3.INF and not Wire.vector(end,3): return
+	if not Net.tools_allowed(): return
 	if id!=dev_npc_cid or limb<0 or limb>=4:return
 	var c: Climber=climbers.get(target)
 	if c==null or c.owner_peer!=me() or c.state!=Climber.State.LIVE:return
@@ -2886,6 +3114,17 @@ func sync_waiting_room() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
+	if not is_host():
+		var rows := Wire.roster(guests, true)
+		if phase not in ["idle","lobby","over","load_failed"] or rows.size() != guests.size() or snapshot.size() > Net.MAX_CLIMBERS:
+			Net.record_rejection("waiting_room")
+			return
+		for cid in snapshot:
+			if not cid is int or not snapshot[cid] is PackedFloat32Array or not _valid_lock_pose(snapshot[cid]):
+				Net.record_rejection("waiting_pose")
+				return
+		if Net.online and multiplayer == Net.multiplayer: Net.set_in_match(false)
+		guests = rows
 	if phase != "lobby":
 		if is_instance_valid(effect_load_job):
 			effect_load_job.queue_free()  # (the code review, 12-17: a failed load's card stayed over the lobby)
@@ -2906,6 +3145,7 @@ func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 		stage.set_base(world, "bell")
 		stage.place_base()
 	roster = guests
+	_filter_online_roster()
 	var ids := guests.map(func(r): return int(r.pid))
 	for pid in live.keys():
 		if pid not in ids:
@@ -2916,7 +3156,7 @@ func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 		var pid := int(r.pid)
 		if live.has(pid):
 			continue
-		_rpc_spawn(pid, pid, _open_spawn(Vector2(-6.5 + (i % 6) * 2.6, (i / 6) * 2.5)), str(r.name))
+		_rpc_spawn(pid, pid, _open_spawn(Vector2(-6.5 + (i % 6) * 2.6, (i / 6) * 2.5)), str(r.get("wire_name", r.name)))
 		if snapshot.has(pid):
 			climbers[pid].apply_pose(snapshot[pid])
 
@@ -2939,6 +3179,7 @@ func _tick_match_xp(dt: float) -> void:
 
 @rpc("any_peer","call_local","reliable")
 func _rpc_stuck_landing(cid: int, sequence: int) -> void:
+	if not Wire.integer(sequence,1,Wire.MAX_SERIAL) or not _spam_ok("landing",32): return
 	if not is_host() or phase not in ["turn","round"] or not xp_tracker.eligible: return
 	var c := _audio_climber(cid) # validates sender against the actual physics owner
 	if c==null or c.growing() or live.get(c.player_id,-1)!=cid: return
@@ -2952,16 +3193,19 @@ func _on_xp_achievement(pid: int, title: String, amount: int) -> void:
 	if not is_host(): return
 	var entry := roster_entry(pid)
 	if entry.is_empty(): return
-	_rpc_xp_notice.rpc_id(int(entry.peer),pid,title,amount)
+	if int(entry.peer) == me() or int(entry.peer) in multiplayer.get_peers():
+		_rpc_xp_notice.rpc_id(int(entry.peer),pid,title,amount)
 
 @rpc("authority","call_local","reliable")
 func _rpc_xp_notice(pid: int, title: String, amount: int) -> void:
+	if title not in Wire.NOTICES or amount > 4500 or not _spam_ok("xp_notice",80): return
 	if phase not in ["turn", "round", "between"] or int(roster_entry(pid).get("peer",-1))!=me() or amount<=0: return
 	xp_achievement.emit(title,amount,player_name(pid))
 
 ## The held climber's machine answers a grip (Climber.accept_hold).
 @rpc("any_peer", "call_remote", "unreliable")
 func _rpc_hold(cid: int, limb: int, holder_id: int, force: Vector3, lead: Vector3, hanging: bool, following: bool, strain: float, ack := -1) -> void:
+	if not _stream_ok("hold",4) or not Wire.vector(force,1000000.0) or (lead != Vector3.INF and not Wire.vector(lead)) or not Wire.number(strain,0,1000000.0): return
 	var c: Climber = climbers.get(cid)
 	var held: Climber = climbers.get(holder_id)
 	if c == null or held == null or c.owner_peer != me() or c.state != Climber.State.LIVE or held.owner_peer != multiplayer.get_remote_sender_id() or limb < 0 or limb >= c.limbs.size():
@@ -2978,6 +3222,7 @@ func _rpc_hold(cid: int, limb: int, holder_id: int, force: Vector3, lead: Vector
 
 @rpc("any_peer","call_remote","unreliable")
 func _rpc_grip_strain(cid: int,seq: int,data: PackedByteArray) -> void:
+	if not _stream_ok("strain") or data.size() != 4 or not Wire.integer(seq,0,Wire.MAX_SERIAL): return
 	var c: Climber=climbers.get(cid)
 	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id():return
 	c.accept_grip_strain(data,seq)
@@ -2988,6 +3233,7 @@ func request_round_reset(cid: int) -> void:
 
 @rpc("any_peer","call_remote","reliable")
 func _rpc_round_reset(cid: int) -> void:
+	if not _spam_ok("reset",16): return
 	if not is_host() or phase not in ["turn","round"]:return
 	var c: Climber=climbers.get(cid)
 	var sender:=multiplayer.get_remote_sender_id()
@@ -3003,10 +3249,11 @@ func _rpc_round_reset(cid: int) -> void:
 	_rpc_reset_pop.rpc(pid,c.centre_of_mass())
 	var feet: Vector2=_round_reset_spawns[pid].feet
 	var next:=_cid_next;_cid_next+=1
-	_rpc_spawn.rpc(pid,next,feet if peak_on else _open_spawn(feet,cid),c.display_name)
+	_rpc_spawn.rpc(pid,next,feet if peak_on else _open_spawn(feet,cid),str(roster_entry(pid).get("wire_name",c.display_name)))
 
 @rpc("any_peer","call_remote","reliable")
 func _rpc_grip_visual(cid: int, limb: int, target_id: int, piece: String, end: Vector3, contact: Vector3) -> void:
+	if not _stream_ok("grip_visual",4) or piece.length() > 40: return
 	var c: Climber=climbers.get(cid)
 	if c==null or c.owner_peer!=multiplayer.get_remote_sender_id() or limb<0 or limb>=4:return
 	if target_id==-1:c.visual_grips.erase(limb);return
@@ -3019,6 +3266,7 @@ func _rpc_grip_visual(cid: int, limb: int, target_id: int, piece: String, end: V
 ## Plain unreliable, as the chair's pose: `stamp` (the sender's own ms, always climbing) drops one that comes late.
 @rpc("any_peer","call_remote","unreliable")
 func _rpc_reset_charge(cid: int, amount: float, stamp := -1) -> void:
+	if not _stream_ok("charge"): return
 	var c: Climber=climbers.get(cid)
 	if c==null or c.state!=Climber.State.PUPPET or c.owner_peer!=multiplayer.get_remote_sender_id() or not is_finite(amount):return
 	if stamp>=0:
@@ -3029,6 +3277,7 @@ func _rpc_reset_charge(cid: int, amount: float, stamp := -1) -> void:
 
 @rpc("authority","call_local","reliable")
 func _rpc_reset_pop(pid: int, at: Vector2) -> void:
+	if not at.is_finite() or at.length() > Wire.WORLD or not _spam_ok("reset_pop",40): return
 	if not at.is_finite():return
 	var burst: Node3D=_reset_bursts.get(pid)
 	if is_instance_valid(burst):burst.pop(Vector3(at.x,at.y,0))

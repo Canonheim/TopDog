@@ -1972,6 +1972,7 @@ func reset_run() -> void:
 
 ## Put the climber at a challenge's start. id "" steps by `step`.
 func warp(id: String, step := 0) -> String:
+	if not Net.tools_allowed(): return ""
 	if challenges.is_empty() or player == null:
 		return ""
 	if id != "":

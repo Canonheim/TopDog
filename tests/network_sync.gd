@@ -131,25 +131,47 @@ func _motion() -> void:
 	puppet.apply_pose(first)
 
 
+# Physics catch-up can tick several times before the next ENet poll. Wait for
+# accepted serials on both peers, with a wall-time limit and no blind retries.
+func _accepted(field: String, target: int, ms: int) -> bool:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < ms:
+		if games.slice(1).all(func(g): return g.get(field) == target):
+			return true
+		await get_tree().process_frame
+	return games.slice(1).all(func(g): return g.get(field) == target)
+
+
 func _objects() -> void:
 	var host := games[0]
 	var client := games[1]
 	var id: int = client.live[1]
 	var generation := host.chair_generation
+	var old_seed: int = host.settings.seed ^ 1
+	for g in games.slice(1):
+		var instance: Node3D = g.chair
+		var serial: int = g._chair_serial
+		g._rpc_retire_chair(generation,old_seed)
+		g._rpc_spawn_chair(generation+1,Vector2(0,0),Vector2i(9,12),old_seed)
+		g._rpc_chair_transition(generation,-1,-1,Vector3.ZERO,Transform3D.IDENTITY,16,false,Basis.IDENTITY,serial+1,0,old_seed)
+		t("stale match cannot retire, respawn or move current chair", g.chair==instance and g.chair_generation==generation and g._chair_serial==serial and g.chair.hit_count==0)
 	var base := host.chair.global_transform
 	client.chair.float_time += 0.75
 	host._send_chair_transition()
-	await frames(8)
+	t("both peers accept bubble update", await _accepted("_chair_serial",host._chair_serial,350))
+	print("BUBBLE serials=", games.map(func(g):return g._chair_serial), " ages=",games.map(func(g):return g.chair.float_time))
 	t("bubble rotation realigned", absf(client.chair.float_time - host.chair.float_time) < 0.04)
 	var point := Vector3(0.1,0.31,0)
 	var basis := Basis(Vector3.BACK,0.35)
 	for limb in 4:
 		host._chair_serial += 1
-		host._rpc_chair_pose.rpc(generation,id,limb,point,base,4,false,basis,host._chair_serial,0.0)
-		await frames(7)
+		host._rpc_chair_transition.rpc(generation,id,limb,point,base,4,false,basis,host._chair_serial,0.0)
+		t("reliable grip on limb %d arrives" % limb,await _accepted("_chair_serial",host._chair_serial,350))
 		for g in [client,games[2]]:
 			var c: Climber = g.climbers[id]
 			var end: RigidBody3D = c.bodies[c.limbs[limb].def.end]
+			if g.chair.limb != limb or (g.chair.global_transform * point).distance_to(end.global_position) >= 0.0001 or not g.chair.global_basis.is_equal_approx(end.global_basis*basis):
+				print("CHAIR expected serial=",host._chair_serial," actual=",g._chair_serial," limb=",g.chair.limb," delta=",(g.chair.global_transform * point).distance_to(end.global_position)," drops=",Net.rejections)
 			t("chair stays anchored on limb %d" % limb, g.chair.limb == limb and (g.chair.global_transform * point).distance_to(end.global_position) < 0.0001 and g.chair.global_basis.is_equal_approx(end.global_basis * basis))
 	# Miss every pickup sample on one receiver, then deliver the throw.
 	games[2].chair.float_above(host.chair_spawn_top)
@@ -157,16 +179,30 @@ func _objects() -> void:
 	games[2].chair.limb = -1
 	var released := Transform3D(Basis(Vector3.BACK,-0.45),Vector3(3,4,0))
 	host._chair_serial += 1
-	host._rpc_chair_pose.rpc(generation,-1,-1,Vector3.ZERO,released,6,false,Basis.IDENTITY,host._chair_serial,0.0)
-	await frames(8)
+	host._rpc_chair_transition.rpc(generation,-1,-1,Vector3.ZERO,released,6,false,Basis.IDENTITY,host._chair_serial,0.0)
+	t("both peers accept the throw",await _accepted("_chair_serial",host._chair_serial,350))
 	for g in [client,games[2]]:
 		g._rpc_chair_pose(generation,id,3,point,base,4,false,basis,host._chair_serial-1,0.0)
 		for i in 120: g._tick_chair(1.0/120.0)
 		t("throw converges without duplicate hits or stale regrab", g.chair.holder == -1 and g.chair.hit_count == 6 and g.chair.collision_layer == 0 and g.chair.global_transform.is_equal_approx(released))
+		var invalid := released
+		invalid.basis = Basis.from_scale(Vector3(12,1,1))
+		g._rpc_chair_pose(generation,-1,-1,Vector3.ZERO,invalid,7,false,Basis.IDENTITY,host._chair_serial+1,0.0)
+		t("bad transform cannot consume next chair serial", g._chair_serial == host._chair_serial and g.chair.hit_count == 6 and g.chair.global_transform.is_equal_approx(released))
+	var remote: Climber = host.climbers[id]
+	var airborne := remote.pose()
+	for i in range(1,airborne.size(),3): airborne[i] += 15
+	var old_line := host.line
+	host._broadcast_freeze(id,airborne,"locked",true)
+	t("claiming a weld in midair cannot lock in",remote.state == Climber.State.PUPPET and host.live.get(1) == id and host.line == old_line)
 	var pos := Vector3(4.25, 8.0, 0)
+	client.pinata_director._spawn(99,pos,2,false,host.settings.seed+1)
+	t("stale match cannot spawn a new pinata", client.pinata_director.received_generation != 99)
 	host.pinata_director._spawn.rpc(45,pos,2)
 	await frames(10)
 	t("pinata position and rarity agree", games.all(func(g): return is_instance_valid(g.pinata_director.current) and g.pinata_director.current.global_position == pos and g.pinata_director.current.rarity == 2))
+	client.pinata_director._collect(45,"",0,-1,Vector3.ZERO,host.settings.seed+1)
+	t("stale match cannot collect a pinata",client.pinata_director.collected_generation != 45)
 	host.pinata_director._collect.rpc(45)
 	await frames(8)
 	t("pinata collected across peers", games.all(func(g): return g.pinata_director.collected_generation == 45))
@@ -213,30 +249,77 @@ func _grips() -> void:
 
 func _water(players: Array) -> void:
 	var host := games[0]
+	# Rejoining a different host after a long match cannot suppress a new spawn.
+	for g in games.slice(1): g.chair_generation = 245
 	for g in games: g.set_physics_process(true)
 	host.host_start({"mode":"delmar","timer":60.0,"stage":"plaza","base":"barrel"},players)
 	await wait_phase(host,"round",6.0)
 	await frames(18)
+	t("new match accepts its first chair on all peers", games.all(func(g): return g.chair != null and g.chair_generation == 1))
 	t("three peers in Del Mar",games.all(func(g): return g.phase == "round" and g.stage.floaties != null))
 	if host.stage.floaties == null: return
 	for g in games: g.set_physics_process(false)
 	await frames(8)
-	var client := games[1]
-	for i in 120: client.stage.floaties.tick(1.0/120.0)
+	for g in games.slice(1):
+		for i in 120: g.stage.floaties.tick(1.0/120.0)
 	var water := host.stage.floaties.drift_snapshot()
+	# Send the exact production snapshot. Record each peer BEFORE allowing
+	# the next normal 4 Hz update. A lost datagram must recover on a later one.
+	host.clock = 42.0
+	host._send_clock()
+	var initial := host._clock_serial
+	var first := await _accepted("_clock_serial",initial,250)
+	for g in games:
+		print("DEL MAR baseline peer=",games.find(g)," phase=",g._phase_id," target=",initial," serial=",g._clock_serial," water=",g.stage.floaties.drift_snapshot()==water," clock=",g.clock," line=",g.line)
+	if not first:
+		# Continue only at the production cadence, through the next reliable
+		# baseline. Never skip verification on a peer missing its initial packet.
+		for i in int(Game.CLOCK_HZ):
+			host._send_clock()
+			if await _accepted("_clock_serial",host._clock_serial,250): break
+		t("both clients recover by the next reliable baseline",games.slice(1).all(func(g):return g._clock_serial==host._clock_serial))
+	for g in games.slice(1):
+		var peer := games.find(g)
+		var before: PackedFloat64Array = g.stage.floaties.drift_snapshot()
+		var accepted: int = g._clock_serial
+		var time: float = g.clock
+		var line_before: float = g.line
+		t("peer %d accepts host clock serial" % peer,accepted == host._clock_serial)
+		t("peer %d restores drift after one second of skew" % peer,before == water)
+		t("peer %d restores timer" % peer,time == 42.0)
+		t("peer %d restores line" % peer,line_before == host.line)
+		var old := water.duplicate()
+		old[0] += 1.0
+		g._rpc_clock(10.0,host.line+4,host.settings.seed,host._phase_id-1,accepted+1,old)
+		g._rpc_clock_baseline(15.0,host.line+4,host.settings.seed,host._phase_id,accepted-1,old)
+		g._rpc_clock(15.0,host.line+4,host.settings.seed,host._phase_id,accepted-1,old)
+		g._rpc_clock(13.0,host.line+4,host.settings.seed+1,host._phase_id,accepted+1,old)
+		t("old clocks cannot change serial or timer", g._clock_serial==accepted and g.clock==time)
+		t("old clocks cannot raise line",g.line == line_before)
+		t("old snapshots cannot change drift",g.stage.floaties.drift_snapshot()==before)
+		old[1] = NAN
+		g._rpc_clock(17.0,host.line+5,host.settings.seed,host._phase_id,accepted+1,old)
+		t("malformed water leaves all fields untouched", g._clock_serial==accepted and g.clock==time and g.line==line_before and g.stage.floaties.drift_snapshot()==before)
+	# Deliberately omit a complete serial for both clients and ensure a fresh
+	# update is accepted even if the missing packet turns up afterward.
 	host._clock_serial += 1
-	host._rpc_clock.rpc(42.0,host.line,host.settings.seed,host._phase_id,host._clock_serial,water)
-	await frames(10)
-	t("host restores drift after one second of skew", client.stage.floaties.drift_snapshot() == water and client.clock == 42.0)
-	for g in [client,games[2]]:
-		g._rpc_clock(10.0,999.0,host.settings.seed,host._phase_id-1,host._clock_serial+1,water)
-		g._rpc_clock(15.0,999.0,host.settings.seed,host._phase_id,host._clock_serial-1,water)
-		t("old clocks cannot change timer or line", g.clock == 42.0 and g.line == host.line)
+	var missed := host._clock_serial
+	host.stage.floaties.tick(0.25)
+	host.clock = 41.5
+	host._send_clock()
+	for i in int(Game.CLOCK_HZ):
+		if await _accepted("_clock_serial",host._clock_serial,250): break
+		host._send_clock()
+	await _accepted("_clock_serial",host._clock_serial,300)
+	for g in games.slice(1):
+		g._rpc_clock(41.75,host.line+2,host.settings.seed,host._phase_id,missed,water)
+		print("DEL MAR recovery peer=",games.find(g)," target=",host._clock_serial," accepted=",g._clock_serial," clock=",g.clock)
+		t("fresh snapshot recovers despite skipped serial",g._clock_serial==host._clock_serial and g.clock==host.clock and g.line==host.line and g.stage.floaties.drift_snapshot()==host.stage.floaties.drift_snapshot())
 	# No capabilities in the simulated lobby. The host must use legacy packets.
 	var online := Net.online
 	Net.online = true
 	var members: Dictionary = Net.members
-	Net.members = {1: {}, client.me(): {}}  # (a guest on an older build: it never says state_sync)
+	Net.members = {1: {}, games[1].me(): {}}  # (a guest on an older build: it never says state_sync)
 	host.host_start({"mode":"scramble","timer":60.0,"stage":"plaza","base":"barrel"},players)
 	Net.online = online
 	Net.members = members

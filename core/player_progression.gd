@@ -1,5 +1,6 @@
 extends RefCounted
 ## Account-wide local progression. Version 2 scales the original curve by 20.
+const Vault = preload("res://core/progress_vault.gd")
 const SavePaths = preload("res://core/save_paths.gd")
 const MAX_LEVEL := 100
 const MAX_TOTAL := 5841000
@@ -34,17 +35,25 @@ static func read_save(path: String) -> Dictionary:
 	if not value is int or value<0:
 		return {"ok":false,"total":0,"claims":[]}
 	var total: int = mini(value,MAX_TOTAL)
-	if int(cfg.get_value("progression","version",1)) < 2:
+	var version: Variant = cfg.get_value("progression","version",1)
+	if not version is int or version < 1 or version > 2:
+		return {"ok":false,"total":0,"claims":[]}
+	if version < 2:
 		total=mini(value,292050)*20
 	var claims: Variant = cfg.get_value("progression","claims",[])
 	if not claims is Array: return {"ok":false,"total":0,"claims":[]}
-	return {"ok":true,"total":total,"claims":claims}
+	for claim in claims:
+		if not claim is String: return {"ok":false,"total":0,"claims":[]}
+	var imported: Variant = cfg.get_value("progression","shared_import",false)
+	if not imported is bool: return {"ok":false,"total":0,"claims":[]}
+	return {"ok":true,"total":total,"claims":claims,"imported":imported}
 
-static func load_snapshot() -> Dictionary:
-	return snapshot(int(read_save(SavePaths.settings("progression.cfg")).total))
+static func load_snapshot(path := "") -> Dictionary:
+	if path.is_empty(): return snapshot(Vault.instance().balance().total)
+	return snapshot(int(read_save(path).total))
 
 static func grant(match_id: String, amount: int, path: String = "") -> Dictionary:
-	if path.is_empty(): path=SavePaths.settings("progression.cfg")
+	if path.is_empty(): return Vault.instance().grant(Vault.instance().owner,match_id,amount)
 	var saved := read_save(path)
 	if not saved.ok: return {"ok":false,"awarded":0}
 	if match_id.is_empty() or amount<=0 or match_id in saved.claims:
@@ -52,12 +61,18 @@ static func grant(match_id: String, amount: int, path: String = "") -> Dictionar
 	var total := mini(MAX_TOTAL,int(saved.total)+mini(amount,MAX_TOTAL))
 	var claims: Array = saved.claims.duplicate()
 	claims.append(match_id)
-	if claims.size()>256: claims.pop_front()
+	while claims.size()>256: claims.pop_front()
+	var ok := write_save(path,total,claims,saved.imported)
+	return {"ok":ok,"awarded":total-int(saved.total) if ok else 0,"total":total if ok else saved.total}
+
+
+static func write_save(path: String, total: int, claims: Array, imported: bool) -> bool:
 	var cfg := ConfigFile.new()
+	if imported: cfg.set_value("progression","shared_import",true)
 	cfg.set_value("progression","version",2)
 	cfg.set_value("progression","total_xp",total)
 	cfg.set_value("progression","claims",claims)
 	var err := cfg.save(path+".tmp")
 	if err==OK:
 		err=DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))
-	return {"ok":err==OK,"awarded":total-int(saved.total) if err==OK else 0,"total":total if err==OK else saved.total}
+	return err == OK
