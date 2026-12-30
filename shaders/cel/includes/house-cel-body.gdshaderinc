@@ -120,6 +120,9 @@ instance uniform float shadow_free = 0.0;
 #ifdef STAPLE_WET
 instance uniform float wetness = 0.0;
 #endif
+#ifdef SUIT_SHEET
+#include "res://shaders/cel/includes/suit.gdshaderinc"
+#endif
 
 void vertex() {
 	UV = UV * uv_scale.xy + uv_offset.xy;
@@ -129,6 +132,10 @@ void vertex() {
 	#if !USE_HEIGHT_MAP
 		base_uv = UV;
 	#endif
+#ifdef SUIT_SHEET
+	suit_layer = floor(UV2.y);
+	suit_uv = vec2(UV2.x, UV2.y - suit_layer);
+#endif
 }
 
 void fragment() {
@@ -221,6 +228,15 @@ ALBEDO = color.rgb * tint.rgb * texture(base_texture, base_uv).rgb;
 	if (use_vertex_color) {
 		ALBEDO *= COLOR.rgb;
 	}
+#ifdef SUIT_SHEET
+	if (suit_layer > -0.5) {
+#ifdef SUIT_GOLD
+		ALBEDO = tint.rgb * suit_gold(NORMAL, MODEL_MATRIX[3].xy);
+#else
+		ALBEDO = tint.rgb * suit_color();
+#endif
+	}
+#endif
 #ifdef STAPLE_WET
 	ALBEDO = mix(ALBEDO, vec3(0.0497, 0.1441, 0.2623), wetness);
 	SPECULAR_COLOR = mix(SPECULAR_COLOR, vec3(0.34, 0.64, 1.0), wetness);

@@ -1645,3 +1645,10 @@ Lock-in effects are Dan's: not judged, not touched.
 - **The ears are real** (Parker): solid, and counted in the base's height, now 2.417 m (was 2.118), so the first line on the donkey is 30 cm higher. The other bases are unchanged.
 - The solid is 32 convex pieces in `stages/donkey_base.gd`, generated from the model; the space under the belly stays open. `kit/build_donkey_base.py` is retired.
 - Checked: lint, `--donkey --startingbase --peakdonkey --peakdetails --peakrules --peak` fails=0; pictures at both arenas and all five solo spots. Not checked: online, bots on the taller base, frame rate.
+
+### 12-30, later: fifty speedo designs
+
+- `core/speedos.gd` is the table (id, name, colours, empty `unlock`). The shape of the speedo is untouched: a design is a picture on the cloth, all on one sheet (`palette/speedo_sheet.png`, drawn by `Top Dog Kit/speedos/make_sheet.py`) and one shared material. Solid Gold alone has its own shader for its moving shine.
+- **For Dan:** nothing unlocks them yet and players can't pick them. `Wardrobe.open_speedo("classic_hearts")` opens one; call it when it is won and again at each game start (it isn't saved).
+- Speedos go by NUMBER in saves and online: 0 to 10 plain colours (Yellow is new), 11 to 60 the designs. Never reorder; new designs go at the end of the table.
+- Checked: lint, `speedo_probe`, `customization_probe`, wire probe. Not checked: a real online match, an exported build.

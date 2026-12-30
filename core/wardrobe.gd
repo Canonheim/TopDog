@@ -34,8 +34,12 @@ const BELT = preload("res://models/champion_belt_worn.glb")
 const BELT_NAMES = ["NONE", "TOP DOG"]
 const SKIN_NAMES = ["Porcelain", "Sand", "Honey", "Tan", "Copper", "Brown", "Deep", "Blue", "Green", "Pink"]
 const SKINS = ["f6dfd1", "e5bb98", "c9905d", "af754a", "965936", "70432e", "422b25", "70cbe0", "99d06c", "ed9bc1"]
-const SUIT_NAMES = ["Red", "Gold", "Blue", "Turquoise", "Pink", "Purple", "Green", "Orange", "Black", "White"]
-const SUITS = ["f52236", "ffce28", "3264e8", "19c6bd", "ef398e", "8c47c7", "74bb35", "f58125", "252333", "f7f0dc"]
+## SPEEDO: these plain colours are everyone's from the start; the numbers after them are the designs (core/speedos.gd).
+## Speedos go by number in saves and online: a new plain colour can't go on the end here, it would shift every design.
+const SUIT_NAMES = ["Red", "Gold", "Blue", "Turquoise", "Pink", "Purple", "Green", "Orange", "Black", "White", "Yellow"]
+const SUITS = ["f52236", "ffce28", "3264e8", "19c6bd", "ef398e", "8c47c7", "74bb35", "f58125", "252333", "f7f0dc", "ffe21f"]
+const SUIT_YELLOW := 10  # (the atlas has no swatch near it, "Gold" is its amber: this one takes the matte block)
+const Speedos = preload("res://core/speedos.gd")
 const EFFECTS = ["pickles", "confetti", "roses", "bills", "treasure", "treats", "underwear", "bullets", "pan", "food", "dog_toys", "watermelon", "luck", "autumn_leaves", "math", "sodas", "chocolates", "lipsticks", "space", "railroad_spikes", "lightning", "grass", "salt", "onions", "trash", "popcorn", "fries", "pizza_party", "sushi_roll", "breakfast_club", "pancakes", "pretzel_twist", "cheese_please", "candies", "gummy_bears", "ice_cream_social", "strawberry_fields", "citrus_splash", "banana_bonanza", "pineapple_express", "mushroom_mix", "coffee_break", "tea_time", "nuts_acorns", "game_night", "love_letters", "music_notes", "pencil_case", "playing_cards", "puzzle_pieces", "sewing_kit", "toolbox", "bats", "assorted_bugs", "pinecone_shower", "flower_power", "seashell_shuffle", "autumn_harvest", "birthday_bash", "bees", "vines", "spiders", "gold", "absolute_zero", "petrified", "ruby", "sapphire", "emerald", "quartz", "rose_quartz", "topaz", "amethyst", "crystal_caverns", "magma", "miner", "fungal", "condor", "all_aboard", "mother_lode", "pipe_burst", "geode_burst", "spore_storm", "temple_relics", "hot_forge", "cliffhanger", "cable_car", "cold_snap", "storm_chaser", "champions_shower", "frog_burst"]
 const EFFECT_NAMES = ["Pickles", "Confetti", "Roses", "Money", "Treasure", "Treats", "Underwear", "Bullets", "Pan", "Food", "Dog Toys", "Watermelon", "Luck", "Leaves", "Math", "Sodas", "Death by Chocolate", "Lipsticks", "Space", "Railroad Spikes", "Lightning", "Grass", "Salt", "Onions", "Trash", "Popcorn", "French Fries", "Pizza Party", "Sushi Roll", "Breakfast Club", "Pancakes", "Pretzel Twist", "Cheese Please", "Candies", "Gummy Bears", "Ice Cream Social", "Strawberry Fields", "Citrus Splash", "Banana Bonanza", "Pineapple Express", "Mushroom Mix", "Coffee Break", "Tea Time", "Nuts & Acorns", "Game Night", "Love Letters", "Music Notes", "Pencil Case", "Playing Cards", "Puzzle Pieces", "Sewing Kit", "Toolbox", "Bats", "Assorted Bugs", "Pinecone Shower", "Flower Power", "Seashell Shuffle", "Autumn Harvest", "Birthday Bash", "Bees", "Vines", "Spiders", "Gold", "Absolute Zero", "Ruined", "Ruby", "Sapphire", "Emerald", "Quartz", "Rose Quartz", "Topaz", "Amethyst", "Crystaline", "Forged", "Miner", "Forest", "Condor", "All Aboard", "Mother Lode", "Pipe Burst", "Geode", "Spore Storm", "Temple Relics", "Hot Forge", "Cliffhanger", "Cable Car", "Cold Snap", "Storm Chaser", "Champions", "Frog Burst"]
 # Cosmetic tier metadata only. What must be won is core/peak_unlocks.gd's (the last thirteen: the solo climb's).
@@ -54,7 +58,7 @@ func clean(value: Variant) -> Dictionary:
 	var effect: Variant = p.get("effect", "confetti")
 	if effect == "cherry_bomb": effect = "ice_cream_social"
 	if effect == "rainbow_quartz": effect = "quartz"
-	return {"head": clampi(int(p.get("head", 0)), 0, HEAD_NAMES.size()-1), "skin": clampi(int(p.get("skin", 1)), 0, SKINS.size()-1), "speedo": clampi(int(p.get("speedo", 0)), 0, SUITS.size()-1), "effect": effect if effect in EFFECTS else "confetti", "belt": clampi(int(p.get("belt", 0)), 0, BELT_NAMES.size()-1)}
+	return {"head": clampi(int(p.get("head", 0)), 0, HEAD_NAMES.size()-1), "skin": clampi(int(p.get("skin", 1)), 0, SKINS.size()-1), "speedo": clampi(int(p.get("speedo", 0)), 0, SUITS.size() + Speedos.DESIGNS.size() - 1), "effect": effect if effect in EFFECTS else "confetti", "belt": clampi(int(p.get("belt", 0)), 0, BELT_NAMES.size()-1)}
 
 func load_profiles() -> void:
 	profiles.clear()
@@ -84,7 +88,36 @@ func for_slot(slot: int) -> Dictionary:
 		p.effect = "confetti"
 	if int(p.belt) > 0 and not unlocks.has_belt():
 		p.belt = 0
+	if not speedo_open(int(p.speedo)):
+		p.speedo = 0
 	return p
+
+
+## THE DESIGNS' DOOR. DAN: call open_speedo("classic_hearts") (an id from core/speedos.gd) for each design a player has
+## won, at the start of the game and when it is won; it then shows in the customise screen and goes into matches. Nothing
+## calls it yet, and nothing here is saved: where a win is kept, and what wins it, is yours ("unlock" in the table).
+var _open_speedos := {}
+
+
+func open_speedo(id: String) -> void:
+	if Speedos.number(id) >= 0:
+		_open_speedos[id] = true
+
+
+## May this player pick this speedo? The plain colours always; a design once it has been opened.
+func speedo_open(number: int) -> bool:
+	var row: Dictionary = Speedos.design(number)
+	return number < SUITS.size() if row.is_empty() else _open_speedos.has(row.id)
+
+
+## The numbers the customise screen offers, in order.
+func speedo_choices() -> Array:
+	return range(SUITS.size() + Speedos.DESIGNS.size()).filter(speedo_open)
+
+
+func speedo_name(number: int) -> String:
+	var row: Dictionary = Speedos.design(number)
+	return SUIT_NAMES[number] if row.is_empty() else str(row.name)
 
 func model(_p: Dictionary) -> PackedScene:
 	return CLIMBER
@@ -95,12 +128,18 @@ func model(_p: Dictionary) -> PackedScene:
 func apply(root: Node, value: Dictionary) -> void:
 	var p := clean(value)
 	var skin: Dictionary = AtlasPalette.swatch(Color(SKINS[p.skin]))
-	var suit: Dictionary = AtlasPalette.swatch(Color(SUITS[p.speedo]))
+	var design: Dictionary = Speedos.design(p.speedo)
+	var suit: Dictionary
+	if design.is_empty() and p.speedo != SUIT_YELLOW:
+		suit = AtlasPalette.swatch(Color(SUITS[p.speedo]))
+	else:
+		var plain := Color(str(design.base) if not design.is_empty() else str(SUITS[SUIT_YELLOW]))
+		suit = {"color": plain, "uv": AtlasPalette.matte_uv(plain)}
 	var uvs: Array = [
 		skin.uv,
 		AtlasPalette.matte_uv(_shade(skin.color, CLIMBER_SKIN, CLIMBER_SKIN_SHADE)),
 		suit.uv,
-		AtlasPalette.matte_uv(_shade(suit.color, CLIMBER_SUIT, CLIMBER_SUIT_SHADE)),
+		AtlasPalette.matte_uv(_shade(suit.color, CLIMBER_SUIT, CLIMBER_SUIT_SHADE) if design.is_empty() else Color(str(design.trim))),
 	]
 	_dress(root, p, uvs, "%d:%d" % [p.skin, p.speedo])
 
@@ -121,11 +160,13 @@ func _dress(node: Node, p: Dictionary, uvs: Array, key: String) -> void:
 		if mi.name == "Head" and head > 0:
 			mi.mesh = _head_mesh(head)  # a placeholder head keeps its own colours
 		elif src != null:
-			mi.mesh = _recoloured(src, uvs, key)
+			mi.mesh = _recoloured(src, uvs, key, int(p.speedo) - Speedos.FIRST)
 		for si in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(si)
 			if m is StandardMaterial3D:
 				mi.set_surface_override_material(si, CelPass.material_for(m, mi.mesh, si))
+			if mi.mesh.has_meta("speedo_design"):
+				mi.set_surface_override_material(si, Speedos.material(Speedos.DESIGNS[mi.mesh.get_meta("speedo_design")]))
 		if mi.name == "Pelvis":
 			_belt(mi, int(p.belt) > 0)
 	for child in node.get_children():
@@ -198,7 +239,8 @@ static var _looks := {}
 static var _atlas: Image = null
 
 
-static func _recoloured(src: Mesh, uvs: Array, key: String) -> Mesh:
+## layer: the design worn, below 0 for a plain colour.
+static func _recoloured(src: Mesh, uvs: Array, key: String, layer: int) -> Mesh:
 	var look_key := "%d|%s" % [src.get_instance_id(), key]
 	if _looks.has(look_key):
 		return _looks[look_key]
@@ -209,10 +251,19 @@ static func _recoloured(src: Mesh, uvs: Array, key: String) -> Mesh:
 		# UV recolouring preserves geometry: let fitted cosmetics use its CPU bake.
 		made.set_meta("lock_geometry_source",src.resource_path)
 		for si in src.get_surface_count():
-			var arrays := src.surface_get_arrays(si)
-			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 			var cls: PackedInt32Array = classes[si]
-			for i in uv.size():
+			var patterned := layer >= 0 and cls.has(2)  # (only the pelvis has any suit)
+			var arrays := Speedos.cloth(src, si, cls) if patterned else src.surface_get_arrays(si)
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			if patterned:
+				made.set_meta("speedo_design", layer)
+				var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+				for i in uv2.size():
+					if uv2[i].y >= 0.0:
+						uv2[i].y += layer
+						uv[i] = uvs[2]
+				arrays[Mesh.ARRAY_TEX_UV2] = uv2
+			for i in cls.size():  # (a corner the cloth repeats comes after these, already done)
 				if cls[i] >= 0:
 					uv[i] = uvs[cls[i]]
 			arrays[Mesh.ARRAY_TEX_UV] = uv

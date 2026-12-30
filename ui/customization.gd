@@ -76,7 +76,7 @@ func _build() -> void:
 	menu.add_choice("CLIMBER", _climber_names(), Wardrobe.selected, _select_climber)
 	menu.add_choice("HEAD", Wardrobe.HEAD_NAMES, 0, func(i): _set_choice("head", i))
 	menu.add_choice("SKIN", Wardrobe.SKIN_NAMES, 0, func(i): _set_choice("skin", i))
-	menu.add_choice("SPEEDO", Wardrobe.SUIT_NAMES, 0, func(i): _set_choice("speedo", i))
+	menu.add_choice("SPEEDO", _speedo_names(), 0, func(i): _set_choice("speedo", Wardrobe.speedo_choices()[i]))
 	menu.add_choice("EFFECT", Wardrobe.EFFECT_NAMES, 0, func(i): _set_choice("effect", Wardrobe.EFFECTS[i]))
 	menu.add_choice("BELT", Wardrobe.BELT_NAMES, 0, _set_belt)
 	for i in [1, 2, 3, 4]:
@@ -102,6 +102,9 @@ func _climber_names() -> Array:
 		# A selector label only; no counter floats above the character.
 		names.append(str(i+1))
 	return names
+
+func _speedo_names() -> Array:
+	return Wardrobe.speedo_choices().map(Wardrobe.speedo_name)
 
 func _select_climber(index: int) -> void:
 	locked_show = ""
@@ -224,7 +227,8 @@ func _refresh(direction := 0) -> void:
 	menu.items[0].index = Wardrobe.selected
 	menu.items[1].index = p.head
 	menu.items[2].index = p.skin
-	menu.items[3].index = p.speedo
+	menu.items[3].options = _speedo_names()  # (the plain colours, and the designs this player has open)
+	menu.items[3].index = maxi(0, Wardrobe.speedo_choices().find(int(p.speedo)))
 	menu.items[4].index = Wardrobe.EFFECTS.find(p.effect if locked_show == "" else locked_show)
 	menu.items[BELT_ROW].index = int(p.belt)
 	for i in 6:

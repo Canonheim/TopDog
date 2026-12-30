@@ -43,7 +43,7 @@ func _ready() -> void:
 	check(Wardrobe.profiles[0].skin == 1, "Presets remain independent")
 	var clean: Array = Net._clean_players([{"name":"Test", "slot":0, "appearance":Wardrobe.for_slot(0)}])
 	check(clean[0].appearance.head == 1 and clean[0].appearance.skin == 5 and clean[0].appearance.effect == "roses", "Network preserves cosmetics")
-	check(Wardrobe.clean({"head":999,"skin":-1,"speedo":999,"effect":"invalid"}) == {"head":Wardrobe.HEAD_NAMES.size() - 1,"skin":0,"speedo":9,"effect":"confetti","belt":0}, "Network clamps unknown cosmetics")
+	check(Wardrobe.clean({"head":999,"skin":-1,"speedo":999,"effect":"invalid"}) == {"head":Wardrobe.HEAD_NAMES.size() - 1,"skin":0,"speedo":Wardrobe.SUITS.size() + Wardrobe.Speedos.DESIGNS.size() - 1,"effect":"confetti","belt":0}, "Network clamps unknown cosmetics")
 	check(editor.menu.items[4].options == Wardrobe.EFFECT_NAMES and editor.menu.items[4].index == Wardrobe.EFFECTS.find("roses"), "Roses is selectable and restored")
 	editor._set_choice("effect", "bills")
 	Wardrobe.load_profiles()
