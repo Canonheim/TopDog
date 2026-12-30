@@ -261,8 +261,8 @@ func _ready() -> void:
 		var chest: MeshInstance3D = c.bodies.chest.find_child("Chest", true, false)
 		check(_has_uv(chest.mesh, AtlasPalette.swatch(Color(Wardrobe.SKINS[5])).uv), "Match skin color")
 		check(not _has_uv(chest.mesh, AtlasPalette.swatch(Color(Wardrobe.SUITS[3])).uv), "The speedo stays off the chest")
-		var model: Node = Wardrobe.PUG.instantiate()
-		check(c.bodies.head.find_child("Head", true, false).mesh == model.find_child("Head", true, false).mesh, "Match Pug head on the new climber")
+		var model: Node = Wardrobe.HEAD_SCENES[1].instantiate()
+		check(c.bodies.head.find_child("Head", true, false).mesh == model.find_child("Head", true, false).mesh, "Match Dragon Pug head on the climber")
 		model.free()
 		var effects: Array = []
 		main.game.lock_effect.connect(func(effect): effects.append(effect))

@@ -4,19 +4,22 @@ const SavePaths = preload("res://core/save_paths.gd")
 ## THE NEW CLIMBER (Parker 11-18: "the new character model that will replace
 ## defaultio"): the body every player wears.
 const CLIMBER = preload("res://models/character_cufinalt.glb")
-## Defaultio's two heads, worn on the new climber's neck as placeholders (Parker 11-18:
-## "There will be may more heads coming in for him in the future, so you can use the
-## place holder pug and spiral heads for now too, those are also place holder though").
+## The two old whole-body models. Their heads were stand-ins on the new climber until 12-30 (Parker: "remove the place
+## holder dog heads"); the lightning lock-in still reads both models here, and SPIRAL is the practice partner.
 const PUG = preload("res://models/defaultio.glb")
 const SPIRAL = preload("res://models/practice_spiral_dog.glb")
-## HEAD: his own first, then the placeholders. A new head is a glb with a "Head" piece
-## modelled on his neck (his neck's top is at 1.70 m), added here with its name.
-## THE DOG HEADS (Parker 12-23: "here is 7 of the dog heads to get in game"): masked luchador dogs,
-## each modelled on his neck, landed by tools/land_head.py. After the placeholders, so saved numbers keep.
-const HEAD_NAMES = ["MOUSTACHE", "PUG", "SPIRAL", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI"]
-const HEAD_SCENES = [null, PUG, SPIRAL, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
+## HEAD: his own first, then the masked luchador dogs (Parker 12-23), each modelled on his neck and landed by
+## tools/land_head.py. A head's neck must run on into his chest at the collar bones: BOOK.md, "the heads fit".
+## A head is saved and sent online as its NUMBER here. New heads go at the end; taking one out or moving one needs a
+## new row in HEAD_MOVES, or every saved climber changes heads.
+const HEAD_NAMES = ["MOUSTACHE", "DRAGON PUG", "GREYHOUND", "DACHSHUND", "BULLDOG", "GOLDEN", "XOLO", "BORZOI"]
+const HEAD_SCENES = [null, preload("res://models/dog_head_1.glb"), preload("res://models/dog_head_2.glb"),
 	preload("res://models/dog_head_3.glb"), preload("res://models/dog_head_4.glb"), preload("res://models/dog_head_5.glb"),
 	preload("res://models/dog_head_6.glb"), preload("res://models/dog_head_7.glb")]
+## Row n: what each old number becomes when a save goes from list n to list n + 1. The save carries its list's number
+## ("heads"; a save without one is list 0), so each row is applied once.
+## Row 0 (12-30): PUG (1) and SPIRAL (2) came out, their wearers get MOUSTACHE; the dogs move up two.
+const HEAD_MOVES = [[0, 0, 0, 1, 2, 3, 4, 5, 6, 7]]
 ## THE NEW CLIMBER'S COLOURS (Parker 11-18: "make the skin customization tuned for
 ## this model"): SKIN recolours his skin and its darker muscle lines, SPEEDO his trunks
 ## and their shade, each shade kept at the model's own ratio to its colour. His hair and
@@ -64,6 +67,7 @@ func load_profiles() -> void:
 	profiles.clear()
 	var cfg := ConfigFile.new()
 	if cfg.load(SavePaths.settings("climbers.cfg")) == OK:
+		_move_heads(cfg)
 		var saved: Variant = cfg.get_value("wardrobe", "profiles", [])
 		if saved is Array:
 			for p in saved.slice(0, 100):
@@ -73,10 +77,29 @@ func load_profiles() -> void:
 		profiles.append(clean({}))
 	selected = clampi(selected, 0, profiles.size()-1)
 
+## An older save's head numbers brought up to today's list, and nothing else in the file touched. Written straight back
+## with the list's number; if that write fails the file is still the old one, and the next start does it again.
+func _move_heads(cfg: ConfigFile) -> void:
+	var list: Variant = cfg.get_value("wardrobe", "heads", 0)
+	var at: int = maxi(0, list) if list is int else 0
+	if at >= HEAD_MOVES.size():
+		return
+	var saved: Variant = cfg.get_value("wardrobe", "profiles", [])
+	if saved is Array:
+		for p in saved:
+			if p is Dictionary and p.has("head"):
+				var head := int(p.head)
+				for i in range(at, HEAD_MOVES.size()):
+					head = HEAD_MOVES[i][clampi(head, 0, HEAD_MOVES[i].size() - 1)]
+				p.head = head
+	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
+	cfg.save(SavePaths.settings("climbers.cfg"))
+
 func save() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value("wardrobe", "profiles", profiles)
 	cfg.set_value("wardrobe", "selected", selected)
+	cfg.set_value("wardrobe", "heads", HEAD_MOVES.size())
 	var err := cfg.save(SavePaths.settings("climbers.cfg"))
 	save_error = "" if err == OK else "Could not save climbers. Please check folder permissions."
 	return err == OK
@@ -158,7 +181,7 @@ func _dress(node: Node, p: Dictionary, uvs: Array, key: String) -> void:
 		var src: Mesh = mi.get_meta("dress_src")
 		var head: int = p.head
 		if mi.name == "Head" and head > 0:
-			mi.mesh = _head_mesh(head)  # a placeholder head keeps its own colours
+			mi.mesh = _head_mesh(head)  # a worn head keeps its own colours
 		elif src != null:
 			mi.mesh = _recoloured(src, uvs, key, int(p.speedo) - Speedos.FIRST)
 		for si in mi.mesh.get_surface_count():

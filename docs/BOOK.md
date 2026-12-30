@@ -1658,3 +1658,11 @@ Lock-in effects are Dan's: not judged, not touched.
 - Parker: "dan made some of his own, other than the frog one, take ours out". Twelve of our thirteen are gone; Frog Burst stays, won at the frogs' baths.
 - **For Dan:** put an effect's id in its area's first field in `REWARDS` (`core/peak_unlocks.gd`). Places reached are still saved, so players who have been there get it at once. Until then an area gives nothing, and the title's next reward is the belt, then the frogs.
 - A climber wearing one that came out wears Confetti. Checked: lint, the unlocks probe, the customization probe.
+
+### 12-30, later: the heads fit
+
+- Parker: "make sure all the heads we make fit well on the body and look right from the front and the side", and "remove the place holder dog heads, the mustache guy head can stay".
+- **The neck:** the seven dogs stopped at a cut edge with his bare throat under it. A head's neck must run on into the chest: down past the collar bones at the front (y 1.55, z -0.16), and round about the turning point (0, 1.695) so no edge shows at the 35 degrees it tilts. `Top Dog Kit/head_fit/src/fit_neck.py` does it (after `tools/land_head.py`). Faces and masks are untouched. Golden and Borzoi also got longer neck fur; Borzoi's neck was painted almost his skin colour and is white now. BULLDOG's two surfaces are one.
+- **PUG and SPIRAL are out of the list.** Heads go by NUMBER in saves and online, so the dogs moved from 3-9 to 1-7. An older `climbers.cfg` is moved over once, at the first start, and marked (`heads=1`): the dogs keep their wearers, PUG and SPIRAL become MOUSTACHE. New heads go at the end; taking one out needs a new row in `Wardrobe.HEAD_MOVES`.
+- Both old models stay in the game: the lightning lock-in reads both, and the spiral dog is the practice partner.
+- The spider bake is regenerated. `tests/head_probe` checks the list, every head's mesh and neck, and old saves.
