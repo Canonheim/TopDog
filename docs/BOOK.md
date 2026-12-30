@@ -1637,4 +1637,4 @@ Lock-in effects are Dan's: not judged, not touched.
 - **Tests:** `peak_hud_probe` waits for the banner before it (it had been failing on that, not the game). `peak_a5_probe
   --part=wayup` rides the new way up 5.8.
 - **Checked:** lint 464/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; unlocks, hud and Peak hud
-  probes 0; pictures of every area looking round, ten big drops, both arenas and the ceremony. Not shared yet (still 0.3.178).
+  probes 0; pictures of every area looking round, ten big drops, both arenas and the ceremony. Shared as 0.3.179 (not built).
