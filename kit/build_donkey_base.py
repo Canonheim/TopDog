@@ -1,4 +1,5 @@
 """Stationary atlas-mapped donkey. Metres, Y up, facing +X."""
+raise SystemExit("Retired 12-30: this writes the OLD donkey over the new one. The new source is Top Dog Kit/models_wip/donkey/src/.")
 import math
 import struct
 import json

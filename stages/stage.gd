@@ -650,31 +650,18 @@ func set_base(world: Node3D, selected: String) -> void:
 		barrel_top = 1.796
 		barrel_half = 0.62
 	else:
-		var shape_source: Node3D = DONKEY_MODEL.instantiate()
+		# One model, so its solid is its side outline in convex pieces, ears included (they
+		# hold a climber and count in its height). The space under the belly stays open.
 		barrel_top = 0.0
 		barrel_half = 0.0
-		# Project the principal mesh volumes onto the gameplay plane. Separate
-		# limbs leave the space under the belly open for players to pass through.
-		for mesh: MeshInstance3D in shape_source.find_children("*", "MeshInstance3D", true, false):
-			var part := str(mesh.name)
-			if part == "head":
-				donkey_head = mesh.mesh.get_aabb().get_center()
-			if part.contains("eye") or part.contains("nostril") or part.contains("inner") or part.contains("hoof_edge") or part.ends_with("_brow") or part.ends_with("_mouth") or part == "dark_mane":
-				continue
-			var outline := PackedVector2Array()
-			for si in mesh.mesh.get_surface_count():
-				var points: PackedVector3Array = mesh.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
-				for point in points:
-					outline.append(Vector2(point.x, point.y))
-					barrel_top = maxf(barrel_top, point.y)
-					barrel_half = maxf(barrel_half, absf(point.x))
-			var hull := Geometry2D.convex_hull(outline)
-			if hull.size() > 3:
-				hull.resize(hull.size() - 1)  # the convex hull repeats its first vertex
-				var body := _static_poly(base_root, hull, 0.9, 0.18)
-				body.set_meta("donkey_voice", true)
-				base_bodies.append(body)
-		shape_source.free()
+		donkey_head = DonkeyBase.HEAD
+		for piece: Array in DonkeyBase.PIECES.values():
+			for p: Vector2 in piece:
+				barrel_top = maxf(barrel_top, p.y)
+				barrel_half = maxf(barrel_half, absf(p.x))
+			var body := _static_poly(base_root, PackedVector2Array(piece), 0.9, 0.18)
+			body.set_meta("donkey_voice", true)
+			base_bodies.append(body)
 	_place_base()
 	if base_dressed:
 		var models := {"barrel": BARREL_MODEL, "cactus": CACTUS_MODEL, "donkey": DONKEY_MODEL}

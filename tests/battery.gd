@@ -2904,14 +2904,14 @@ func _run_startingbase() -> void:
 		g.host_start({"mode": "tower", "timer": 60.0, "stage": "plaza", "base": choice}, g.roster)
 		await wait_phase(g, "turn")
 		var support: Node3D = g.stage.base_root
-		var highest: float = {"barrel": 2.016, "cactus": 1.796, "donkey": 2.117581, "bell": 2.20}[choice]
+		var highest: float = {"barrel": 2.016, "cactus": 1.796, "donkey": 2.417, "bell": 2.20}[choice]
 		t("base: forced choice uses matching support height", g.stage.base_id == choice and is_equal_approx(g.stage.barrel_top, highest) and is_equal_approx(g.stage.first_line, highest + Stage.FIRST_LINE_ABOVE), choice)
 		t("base: support has live stage collisions", not g.stage.base_bodies.is_empty() and g.stage.base_bodies.all(func(b): return g.stage.bodies.has(b) and b.is_inside_tree()), choice)
 		if choice == "donkey":
 			await frames(2)
 			var space := world.get_world_3d().direct_space_state
 			var back_ray := PhysicsRayQueryParameters3D.create(Vector3(0,1.7,0), Vector3(0,0.6,0), Climber.LAYER_WORLD)
-			var gap_ray := PhysicsRayQueryParameters3D.create(Vector3(-0.3,0.4,0), Vector3(0.15,0.4,0), Climber.LAYER_WORLD)
+			var gap_ray := PhysicsRayQueryParameters3D.create(Vector3(-0.5,0.4,0), Vector3(0.0,0.4,0), Climber.LAYER_WORLD)
 			t("base: donkey back supports climbing with an open gap below", not space.intersect_ray(back_ray).is_empty() and space.intersect_ray(gap_ray).is_empty())
 			t("base: donkey remains stationary", g.stage.base_bodies.all(func(b): return b is StaticBody3D))
 		g._next()
@@ -3732,8 +3732,14 @@ func _run_donkey() -> void:
 	g.host_start({"mode": "tower", "timer": 60.0, "stage": "plaza", "base": "donkey"}, g.roster)
 	await wait_phase(g, "turn")
 	t("donkey: collision hulls activate contact trigger", g.stage.base_bodies.all(func(b): return b.has_meta("donkey_voice")))
-	var head: MeshInstance3D = g.stage.base_root.find_child("head", true, false)
-	t("donkey: sound origin matches visible head", head != null and g.stage.base_root.to_global(g.stage.donkey_head).distance_to(head.to_global(head.mesh.get_aabb().get_center())) < 0.001)
+	# (one mesh now: its head is what is drawn inside the head and muzzle pieces)
+	var skin: MeshInstance3D = g.stage.base_root.find_children("*", "MeshInstance3D", true, false)[0]
+	var seen := AABB()
+	for si in skin.mesh.get_surface_count():
+		for v: Vector3 in skin.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+			if ["head", "muzzle"].any(func(k): return Geometry2D.is_point_in_polygon(Vector2(v.x, v.y), PackedVector2Array(DonkeyBase.PIECES[k]))):
+				seen = AABB(v, Vector3.ZERO) if seen == AABB() else seen.expand(v)
+	t("donkey: sound origin matches visible head", seen.has_volume() and g.stage.base_root.to_global(g.stage.donkey_head).distance_to(skin.to_global(seen.get_center())) < 0.001, "%s against %s" % [g.stage.donkey_head, seen.get_center()])
 	t("donkey: contact cooldown prevents repeated rolls", g._donkey_contact_ready("test") and not g._donkey_contact_ready("test"))
 	t("donkey: chance is ten percent", is_equal_approx(g.DONKEY_CHANCE, 0.10))
 	for clip in Sound.SFX["donkey"]:

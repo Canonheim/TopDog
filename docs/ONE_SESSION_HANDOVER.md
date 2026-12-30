@@ -21,7 +21,7 @@ Parker: "everything is better run through one session". Top Dog is now run by ON
 - Held things are matte. Can't-hold is polished: mud `#3A2616`, grotto glass `#160C3E`, black ice `#0C2440`.
 - `tools/build_windows.ps1` fails under this PC's PowerShell 5.1 (Godot warnings trip it). Run its steps by hand: set Parker's uncommitted files aside by path, `--headless --path . --export-release "Windows Desktop" builds/TopDog.exe`, check the log for errors, write `builds/build-info.json`, put his files back byte for byte.
 - `--net` has a bell check that sometimes fails and passes on a rerun.
-- The burro's remodel must keep: metres, Y up, facing +X, feet on y 0, about 2.46 x 2.12 x 0.79 m, a mesh named `head`, separate body/legs/neck/head/tail. Names with `eye`, `nostril`, `inner`, `hoof_edge` or ending `_brow`/`_mouth` are not solid; any other mesh (a blanket too) is.
+- The donkey was remodelled 12-30 (one mesh, about 2.42 m, ears solid). Its solid is `stages/donkey_base.gd`, written from the model by `Top Dog Kit/models_wip/donkey/src/collision.py`: a new model needs a new one. The solo `burro.glb` is the same donkey with the striped blanket.
 
 ## Open: Parker's calls
 1. F4 dev mode is still on in every build: turn it off before release (he said leave it for now).

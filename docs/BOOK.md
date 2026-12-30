@@ -1638,3 +1638,10 @@ Lock-in effects are Dan's: not judged, not touched.
   --part=wayup` rides the new way up 5.8.
 - **Checked:** lint 464/0; `--delmar --peakdetails --peakrules --peak --peakride --peakrope` fails=0; unlocks, hud and Peak hud
   probes 0; pictures of every area looking round, ten big drops, both arenas and the ceremony. Shared as 0.3.179 (not built).
+
+### 12-30, later: the new donkey
+
+- Parker's sheet, modelled and put in both places: the match base (`donkey_base.glb`) and the solo burros (`burro.glb`, with the striped blanket).
+- **The ears are real** (Parker): solid, and counted in the base's height, now 2.417 m (was 2.118), so the first line on the donkey is 30 cm higher. The other bases are unchanged.
+- The solid is 32 convex pieces in `stages/donkey_base.gd`, generated from the model; the space under the belly stays open. `kit/build_donkey_base.py` is retired.
+- Checked: lint, `--donkey --startingbase --peakdonkey --peakdetails --peakrules --peak` fails=0; pictures at both arenas and all five solo spots. Not checked: online, bots on the taller base, frame rate.
