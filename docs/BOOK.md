@@ -1677,3 +1677,7 @@ Lock-in effects are Dan's: not judged, not touched.
 ### 12-30, later: FOX, HUSKY and DONKEY
 
 - Three heads of our own, from Parker's sheets, at the end of the head list (8, 9, 10), so no saved climber changes. Fox and Husky wear Golden's ruff reshaped to their masks in three layers, the top one flared past the mask, with the bib cut in; Donkey has a close coat with short tufts. `Top Dog Kit/head_fit/src/new_ruff.py` makes the necks; faces, masks and laces are the head maker's. The spider bake is regenerated.
+
+### 12-30, later: our BULLDOG, BOXER's name, a bigger DRAGON PUG
+
+- Parker: "bulldog is good, put him in and rename the other boxer, also make the dragon pug head slightly bigger, just a tad". Our bulldog is head 11, BULLDOG, at the end of the list. The pre-made head 4 is called BOXER now: same place and model, so its wearers keep it and only read the new name. DRAGON PUG is 7% bigger about the neck joint, neck and all (`grow` in `Top Dog Kit/head_fit/src/fit_neck.py`). The bulldog's neck is a little deeper and fuller than in the approved pictures, so less bare throat shows at full tilt and the step at the back is gone. The spider bake is regenerated.
