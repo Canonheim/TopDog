@@ -27,7 +27,6 @@ const STRIP := Vector2(3.2, 0.42)
 ## The kit's halves (Top Dog Kit PARTS.md V): 6.0 long, the medallion 1.7 past the join; the plaque
 ## and the Steam strip are turned 3 degrees, rising toward the join; navy ink on cream.
 const KIT_LEN := 6.0
-const STAR := 0.95  # the slam stars' size
 const KIT_TILT_DEG := 3.0
 const NAVY := Color("#241650")
 
@@ -139,8 +138,8 @@ func _slam() -> void:
 			continue
 		var star: Node3D = _spark_nodes[i]
 		var a := TAU * i / 10.0 + 0.2
-		star.position = Vector3(cos(a) * 1.35, CARD_Y + sin(a) * 1.35, 0.4)  # (from the medallion's edge, not inside its letters)
-		star.scale = Vector3.ONE * STAR
+		star.position = Vector3(0, CARD_Y, 0.4)
+		star.scale = Vector3.ONE * 0.5
 		star.visible = true
 		_sparks.append({"node": star, "dir": Vector3(cos(a), sin(a), 0.0), "life": 0.0})
 	_spark_nodes.clear()  # (now in _sparks, which frees them)
@@ -171,7 +170,7 @@ func _tick_sparks(delta: float) -> void:
 		var star: Node3D = s.node
 		star.position += (s.dir as Vector3) * delta * 9.0 * maxf(0.0, 1.0 - s.life)
 		star.rotation.z += delta * 6.0
-		star.scale = Vector3.ONE * STAR * maxf(0.0, 1.0 - s.life * s.life)
+		star.scale = Vector3.ONE * 0.5 * maxf(0.0, 1.0 - s.life)
 		star.visible = s.life < 0.8  # (any smaller and only its ink is left: a black dot on the card)
 
 
@@ -197,7 +196,7 @@ func _build_half(side: int, fighters: Array, round_n: int) -> Node3D:
 		root.add_child(kit)
 		tilt = deg_to_rad(KIT_TILT_DEG) * -out
 		name_cap = 0.5
-		name_fit = 3.1  # (clear of the medallion's spikes: the UI pass, 12-30)
+		name_fit = 3.35
 		name_h = 1.15
 		steam_fit = 2.6
 		ink = NAVY
@@ -207,7 +206,7 @@ func _build_half(side: int, fighters: Array, round_n: int) -> Node3D:
 				continue
 			var at: Vector3 = LuchaUI._local_xf(kit, n).origin
 			match pair[1]:
-				"p": plaque_at = at + Vector3(out * 0.14, 0, 0)
+				"p": plaque_at = at
 				"s": strip_at = at
 				"t": tab_at = at
 		var strip := kit.find_child("steam_strip", true, false) as Node3D
