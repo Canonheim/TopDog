@@ -28,7 +28,14 @@ const PAD_HOLD := 2.9  # (Parker 11-11: a second longer)
 const PAD_OUT := 0.4
 const LIFT := 0.45  # the black lifting off the title
 const PULSE := 1.06  # the word's scale at a beat's peak (the logo keeps its frame clear to 1.08)
-const GEAR_RATIO := -16.0 / 12.0  # the copper gear (12 teeth) turns against the brass (16): they stay meshed
+const GEAR_RATIO := -16.0 / 12.0  # the first crest: the copper gear (12 teeth) turns against the brass (16): they stay meshed
+const GEAR_RATIO_B := -12.0 / 9.0  # the crest made again (studio_logo_b): 9 teeth against 12
+## THE HEART DRIVES THE MACHINE (the UI pass, 12-30): each beat kicks the gears on by a tooth, throws the gauge's needle into
+## the red, and warms the light and the glow behind the crest.
+const NEEDLE_REST := 1.15  # rad from straight up: low in the teal
+const NEEDLE_STOP := -1.25  # the pin at the red's end
+const STUDIO_KEY := 0.62  # the crest's own light (its colours are painted, they need no more)
+const STUDIO_FILL := 0.5
 
 var _black: ColorRect
 var _view: SubViewportContainer
@@ -42,6 +49,17 @@ var _pad_buttons: Array = []  # [node, rest z]: pressed in turn, as a pad in use
 var _tween: Tween
 var _skip: AnyPress
 var _done := false
+var _key: DirectionalLight3D
+var _rim: DirectionalLight3D
+var _env: Environment
+var _needle: Node3D
+var _needle_a := NEEDLE_REST
+var _needle_v := 0.0
+var _gear_a := 0.0
+var _gear_v := 5.0  # they are spun up as the crest fades in, and settle
+var _gear_ratio := GEAR_RATIO
+var _glow := 0.0  # 1 at a LUB, falling
+var _glow_mat: ShaderMaterial
 var _t := 0.0
 
 
@@ -91,11 +109,14 @@ func _build_stage() -> void:
 	key.light_energy = 1.3
 	key.rotation_degrees = Vector3(-28, 28, 0)
 	_vp.add_child(key)
+	_key = key
+	_env = e
 	var rim := DirectionalLight3D.new()
 	rim.light_energy = 0.5
 	rim.light_color = Color(1.0, 0.82, 0.6)  # a warm brass back light
 	rim.rotation_degrees = Vector3(-15, 200, 0)
 	_vp.add_child(rim)
+	_rim = rim
 	_cam = Camera3D.new()
 	_cam.fov = 30.0
 	_cam.position = Vector3(0, 0, 11.0)
@@ -103,7 +124,13 @@ func _build_stage() -> void:
 	_vp.add_child(_cam)
 	CelPass.add_viewport_outlines(_cam)
 	# 1. the studio logo
-	_studio = LuchaKit.kit_model("studio_logo")
+	_studio = LuchaKit.kit_model("studio_logo_b")
+	if _studio != null:
+		_gear_ratio = GEAR_RATIO_B
+		_needle = _studio.find_child("studio_logo_needle", true, false) as Node3D
+		_build_glow()
+	else:
+		_studio = LuchaKit.kit_model("studio_logo")
 	if _studio != null:
 		_studio.scale = Vector3.ONE * 1.25  # built 4.1 m wide
 		_studio_word = _studio.find_child("studio_logo_word", true, false) as Node3D
@@ -149,7 +176,7 @@ func _build_stage() -> void:
 ## The run: one tween, so a skip just kills it.
 func _run() -> void:
 	_tween = create_tween()
-	_tween.tween_callback(func(): _studio.visible = true)
+	_tween.tween_callback(func(): _show_studio(true))
 	_tween.tween_property(_view, "modulate:a", 1.0, STUDIO_IN)
 	var at := STUDIO_IN
 	for lub: float in HEART:
@@ -161,7 +188,7 @@ func _run() -> void:
 	_tween.tween_interval(STUDIO_OUT_AT - at)
 	_tween.tween_property(_view, "modulate:a", 0.0, STUDIO_OUT)
 	_tween.tween_callback(func():
-		_studio.visible = false
+		_show_studio(false)
 		_pad.visible = true)
 	_tween.tween_property(_view, "modulate:a", 1.0, PAD_IN)
 	_tween.tween_interval(PAD_HOLD)
@@ -178,6 +205,7 @@ var _word_home := Vector3.ZERO
 ## the first one's fall, and then it settles through the rest.
 func _beat(lub: bool) -> void:
 	Sound.play("boot_drum_2" if lub else "boot_drum_1", 1.5 if lub else -5.0, 1.0 if lub else 1.12)
+	_kick(lub)
 	var w := _studio_word
 	if _word_home == Vector3.ZERO:
 		_word_home = w.scale
@@ -190,6 +218,76 @@ func _beat(lub: bool) -> void:
 	else:
 		_beat_tw.tween_property(w, "scale", _word_home * (1.0 + (PULSE - 1.0) * 0.6), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_beat_tw.tween_property(w, "scale", _word_home, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## The rest of the crest answers the drum.
+func _kick(lub: bool) -> void:
+	if _glow_mat == null:
+		return
+	_glow = 1.0 if lub else maxf(_glow, 0.6)
+	_gear_v += 5.0 if lub else 2.2
+	_needle_v -= 36.0 if lub else 15.0
+
+
+## The crest up or away, with its own light (the controller card keeps the light it was made in).
+func _show_studio(on: bool) -> void:
+	_studio.visible = on
+	if _glow_mat == null:
+		return
+	_glow_quad.visible = on
+	_key.light_energy = STUDIO_KEY if on else 1.3
+	_rim.visible = not on
+	_env.ambient_light_energy = STUDIO_FILL if on else 0.6
+
+
+var _glow_quad: MeshInstance3D
+
+
+## A warm glow on the dark behind the crest, breathing with the beat. Dithered, so the dark never bands.
+func _build_glow() -> void:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+uniform float beat = 0.0;
+void fragment() {
+	vec2 p = (UV - 0.5) * vec2(16.0, 9.0);
+	float r = length(p * vec2(0.72, 1.0));
+	float g = exp(-r * r * 0.14) * (0.55 + 0.75 * beat);
+	float n = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+	ALBEDO = vec3(0.0028, 0.0023, 0.0023) + vec3(0.020, 0.0085, 0.0035) * g + n * 0.0016;
+}
+"""
+	_glow_mat = ShaderMaterial.new()
+	_glow_mat.shader = sh
+	_glow_quad = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(24.0, 13.5)
+	_glow_quad.mesh = q
+	_glow_quad.material_override = _glow_mat
+	_glow_quad.position = Vector3(0, 0, -1.6)
+	_glow_quad.visible = false
+	_vp.add_child(_glow_quad)
+
+
+## The needle on its spring, the gears running down, the light falling back.
+func _tick_studio(delta: float) -> void:
+	_glow = maxf(0.0, _glow - delta * (_glow * 4.5 + 0.15))
+	_glow_mat.set_shader_parameter("beat", _glow)
+	_key.light_energy = STUDIO_KEY * (1.0 + 0.16 * _glow)
+	_gear_v = 0.35 + (_gear_v - 0.35) * exp(-5.0 * delta)
+	_gear_a += _gear_v * delta
+	var left := delta
+	while left > 0.0:  # (small steps: a slow frame can't throw the spring)
+		var dt := minf(left, 0.008)
+		left -= dt
+		_needle_v += (-115.0 * (_needle_a - NEEDLE_REST) - 6.5 * _needle_v) * dt
+		_needle_a += _needle_v * dt
+		if _needle_a < NEEDLE_STOP:
+			_needle_a = NEEDLE_STOP
+			_needle_v = absf(_needle_v) * 0.25
+	if _needle != null:
+		_needle.rotation.z = _needle_a + 0.02 * sin(_t * 21.0)
+	_studio.scale = Vector3.ONE * 1.25 * (1.0 + 0.010 * _glow - 0.03 * pow(maxf(0.0, 1.0 - _t / 0.6), 2.0))
 
 
 ## Any button: straight to the title.
@@ -219,8 +317,12 @@ func _lift() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _glow_mat != null and _studio.visible:
+		_tick_studio(delta)
+	elif _glow_mat == null:
+		_gear_a = _t * 0.9
 	for i in _gears.size():
-		(_gears[i] as Node3D).rotation.z = _t * 0.9 * (1.0 if i % 2 == 0 else GEAR_RATIO)
+		(_gears[i] as Node3D).rotation.z = _gear_a * (1.0 if i % 2 == 0 else _gear_ratio)
 	if _pad.visible:
 		_pad.rotation.y = sin(_t * 1.1) * 0.08
 		_pad.rotation.x = sin(_t * 0.8) * 0.04
