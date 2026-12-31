@@ -27,7 +27,7 @@ const STRIP := Vector2(3.2, 0.42)
 ## The kit's halves (Top Dog Kit PARTS.md V): 6.0 long, the medallion 1.7 past the join; the plaque
 ## and the Steam strip are turned 3 degrees, rising toward the join; navy ink on cream.
 const KIT_LEN := 6.0
-const STAR := 1.7  # the slam stars' size
+const STAR := 0.95  # the slam stars' size
 const KIT_TILT_DEG := 3.0
 const NAVY := Color("#241650")
 
@@ -138,7 +138,7 @@ func _slam() -> void:
 		if not is_instance_valid(_spark_nodes[i]):
 			continue
 		var star: Node3D = _spark_nodes[i]
-		var a := (1.0 if i % 2 == 0 else -1.0) * (PI * 0.5 + (i / 2 - 2) * 0.3)  # (two fans, up and down: never across the names)
+		var a := TAU * i / 10.0 + 0.2
 		star.position = Vector3(cos(a) * 1.35, CARD_Y + sin(a) * 1.35, 0.4)  # (from the medallion's edge, not inside its letters)
 		star.scale = Vector3.ONE * STAR
 		star.visible = true
@@ -150,10 +150,11 @@ func _slam() -> void:
 ## shows them: a hitch there landed on the card's big moment.
 func _build_sparks() -> void:
 	for i in 10:
-		var star := LuchaKit.kit_model("xp_burst_star")  # (fat gold stars; the thin sparks came out as black scratches)
+		var star := LuchaKit.kit_model("vs_spark")
+		if star == null:
+			star = LuchaKit.kit_model("xp_burst_star")
 		if star == null:
 			return
-		LuchaKit.tint_part(star, "xp_burst_star", [LuchaKit.GOLD, Color("#FFF2D0"), LuchaKit.TURQUOISE][i % 3])
 		star.position = Vector3(0, CARD_Y, 0.4)
 		star.scale = Vector3.ONE * 0.5
 		star.visible = false
