@@ -1694,3 +1694,8 @@ Lock-in effects are Dan's: not judged, not touched.
 - A worn animal head's neck bends with the tilt: two shapes in the model, `neck_a` and `neck_b`, stored 100 times too small so they add nothing to the mesh's box, driven by `Wardrobe.bend_neck` from `Climber._draw_neck`. A new head must carry both.
 - Fox rebuilt (fur, eyes, muzzle, flat gold branch) and Husky (fur, muzzle, eyes). Their neck is one draped coat over the collar and shoulders with big clean points. Parker: "looks way more natural than all the others. Use that style for all of them", so the other animal heads get it next. Method: Top Dog Kit, `head_fit/FUR.md`.
 - After changing any head: import, then the spider bake (`tests/deep_freeze_review/bake_spider_geometry.gd`, run with `--script`).
+
+### 12-30, night: three more heads, the draped coat on all
+
+- CAT, RAT KING and ALLEY RAT at the end of `Wardrobe.HEADS` (no `HEAD_MOVES` row needed: nothing moved). Every animal head but the Xolo wears the draped coat; the Xolo is hairless and keeps his old neck until his version is right.
+- The cat stands 14 mm higher and the rats 25 mm: their masks are narrower than the climber's neck.
