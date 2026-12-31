@@ -1197,9 +1197,14 @@ func _drop_ticket() -> void:
 func _row(label: String, w: float, h := 0.5, noted := false) -> Node3D:
 	var r := Node3D.new()
 	var lw := w * 0.36
-	r.add_child(_box(Vector3(w + 0.1, h + 0.1, 0.03), KRAFT, Vector3(0, 0, -0.01)))
-	r.add_child(_box(Vector3(lw, h, 0.03), NAVY, Vector3(-w * 0.5 + lw * 0.5, 0, 0.01)))
-	r.add_child(_box(Vector3(w - lw - 0.04, h, 0.03), PAPER, Vector3(lw * 0.5 + 0.02, 0, 0.01)))
+	var plate := _kit("peak_row")  # (the UI pass, 12-30: gold rim, navy label, cream value)
+	if plate != null:
+		plate.scale = Vector3(w / 4.7, h / 0.56, 1.0)
+		r.add_child(plate)
+	else:
+		r.add_child(_box(Vector3(w + 0.1, h + 0.1, 0.03), KRAFT, Vector3(0, 0, -0.01)))
+		r.add_child(_box(Vector3(lw, h, 0.03), NAVY, Vector3(-w * 0.5 + lw * 0.5, 0, 0.01)))
+		r.add_child(_box(Vector3(w - lw - 0.04, h, 0.03), PAPER, Vector3(lw * 0.5 + 0.02, 0, 0.01)))
 	var lt := LuchaKit.fit_words(label, lw * 0.84, h * 0.46, LuchaKit.GOLD, LuchaKit.INK)
 	LuchaKit.center_digits(lt)
 	lt.position = Vector3(-w * 0.5 + lw * 0.5, 0, 0.035)
