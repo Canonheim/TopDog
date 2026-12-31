@@ -267,6 +267,8 @@ func _half_w_now() -> float:
 	var vp := get_viewport()
 	if vp == null:
 		return HUD_HALF_H * 16.0 / 9.0
+	if main != null and main.lucha != null:
+		return main.lucha.virtual_half_w  # (the HUD's own space: narrower than 16:10 it shrinks, and its edge is not the window's 1:1)
 	var size := vp.get_visible_rect().size
 	return HUD_HALF_H * size.x / maxf(size.y, 1.0)
 
@@ -446,7 +448,7 @@ func _to_corners() -> void:
 	if vp == null or _plate == null:
 		return
 	var size := vp.get_visible_rect().size
-	var half_w := HUD_HALF_H * size.x / maxf(size.y, 1.0)
+	var half_w := _half_w_now()
 	if absf(half_w - _half_w_seen) > 0.05:
 		# (the window changed: the flags fit their names again in the room there is now)
 		_half_w_seen = half_w

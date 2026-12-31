@@ -5,6 +5,7 @@ const XP := preload("res://game/match_xp.gd")
 const NOTICES := ["Knockout", "Stuck the landing", "Lock-in", "First lock-in", "Score", "Bird dropping", "Upward airtime"]
 const STAT_KEYS := ["knockouts","locks","landings","landing_xp","first_locks","head_hits","boost"]
 const MAX_SERIAL := 0x7fffffff
+const WAITING_ID_FIRST := 1000000  # a waiting climber's id starts here, far past any match's (Game._waiting_id)
 const WORLD := 600.0
 
 
@@ -55,7 +56,9 @@ static func roster(rows: Array, lobby: bool) -> Array:
 		var seat: int = r.peer * 16 + r.slot
 		if seats.has(seat) or pids.has(r.pid): return []
 		if lobby:
-			if r.peer == 1 or r.pid != seat: return []
+			# (its id is the host's own number, not made from the machine's: checked against the seat, every guest threw
+			# every waiting room away. The code review, 12-30)
+			if r.peer == 1 or not integer(r.pid,WAITING_ID_FIRST,MAX_SERIAL): return []
 		elif not integer(r.pid,0,Net.MAX_CLIMBERS-1):
 			return []
 		if Net.online:

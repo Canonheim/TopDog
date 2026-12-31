@@ -142,9 +142,14 @@ func wait_angle(m: Dictionary, base: float, want: float, most: float) -> bool:
 func ride(mid: String, tooth_base: float, step_deg: float, want_ang: float, r: float, s: float) -> Array:
 	var m: Dictionary = pk.things.movers[mid]
 	pk.player = null
+	if (m.mo as Dictionary).has("wake"):
+		wake(str(m.mo.wake))
+		await sec(1.2)  # (it eases up to speed, its teeth out: note 246)
 	# the first tooth to come to want_ang (no climber about: every area is awake)
 	var found := false
 	for i in int(20.0 * hz):
+		if (m.mo as Dictionary).has("wake") and i % 60 == 0:
+			wake(str(m.mo.wake))
 		for k in int(360.0 / step_deg):
 			var a := fposmod(tooth_base + k * step_deg + rad_to_deg(float(m.angle)) - want_ang, 360.0)
 			if a < 1.0 or a > 359.0:
@@ -162,6 +167,8 @@ func ride(mid: String, tooth_base: float, step_deg: float, want_ang: float, r: f
 	var before: int = pk.things.crunches
 	var ko_t := -1.0
 	for i in int(s * hz):
+		if (m.mo as Dictionary).has("wake"):
+			wake(str(m.mo.wake))
 		await step(1)
 		if pk.things.crunches > before or c.knockout_left > 0.0:
 			ko_t = float(i) / hz
@@ -169,6 +176,14 @@ func ride(mid: String, tooth_base: float, step_deg: float, want_ang: float, r: f
 	var lc: Dictionary = pk.things.last_crunch.duplicate() if ko_t >= 0.0 else {}
 	await gone(c)
 	return [ko_t >= 0.0, ko_t, str(lc.get("by", "")), str(lc.get("part", ""))]
+
+
+## A lever's timed mover held away from home, its time never up: the gears it wakes turn (note 246).
+func wake(id: String) -> void:
+	var lever: Dictionary = pk.things.movers[id]
+	lever.run = false
+	lever.dist = 0.1
+	lever.arrived = pk.clock
 
 
 func _crunch() -> void:
@@ -937,7 +952,7 @@ func _wrap() -> void:
 			var m: Dictionary = pk.things.movers[id]
 			if not bool(m.active):
 				continue
-			if not (m.vis as Node3D).visible and not bool(m.get("shed", false)):
+			if not (m.vis as Node3D).visible or bool(m.get("shed", false)):  # (every one left in the course goes loose short of its end, so it waits shed)
 				waits += 1
 				for node in m.nodes:
 					if (node as CollisionObject3D).collision_layer != 0:

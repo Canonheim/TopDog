@@ -24,7 +24,9 @@ static func instance():
 			storage=storage.path_join("player-progress")
 			DirAccess.make_dir_recursive_absolute(storage)
 		var scope := "editor" if OS.has_feature("editor") else "windows"
-		live.open(storage,ProjectSettings.globalize_path("user://progress-"+scope+".key"),directory)
+		var keyfile := ProjectSettings.globalize_path("user://progress-"+scope+".key")
+		if not live.open(storage,keyfile,directory) and live.set_aside(storage,keyfile):
+			live.open(storage,keyfile,"-")
 	return live
 
 func open(folder: String, keyfile: String, legacy_folder := "") -> bool:
@@ -60,8 +62,26 @@ func open(folder: String, keyfile: String, legacy_folder := "") -> bool:
 	healthy = true
 	return true
 
+## A store that can never open again (its files edited, or it or its key gone) blocked every save on every launch. Its
+## files are kept under another name and an empty one begins, with nothing imported: edited progress still gains nothing.
+## A file that is there but can't be read just now (another program has it) is left alone: the next launch tries again.
+func set_aside(folder: String, keyfile: String) -> bool:
+	filename = folder.path_join("topdog.progress")
+	var stamp := ".broken-%d" % int(Time.get_unix_time_from_system())
+	var found := []
+	for path: String in [filename,filename+".backup",keyfile,keyfile+".tmp"]:
+		if not FileAccess.file_exists(path): continue
+		if FileAccess.get_file_as_bytes(path).is_empty() and FileAccess.get_open_error()!=OK: return false
+		found.append(path)
+	if found.is_empty(): return false  # (nothing was wrong with a store: the disk itself won't take one)
+	for path: String in found:
+		if DirAccess.rename_absolute(path,path+stamp)!=OK: return false
+	push_warning("The progress store could not be opened. It was kept as *%s and a new one begun." % stamp)
+	return true
+
 func _bootstrap(folder: String) -> bool:
 	data = {"owner":"offline","xp":{},"loot":{},"wardrobe":{}}
+	if folder=="-": return true  # (after set_aside: no second import)
 	var shared := {}
 	var imported := false
 	for leaf in DirAccess.get_files_at(folder):
@@ -73,18 +93,22 @@ func _bootstrap(folder: String) -> bool:
 		var id := key.trim_prefix("progression_").trim_prefix("pinata_rewards_")
 		if (xp or loot) and not Paths.valid_profile(id): continue
 		var cfg := ConfigFile.new()
-		if cfg.load(folder.path_join(leaf))!=OK: return false
+		if cfg.load(folder.path_join(leaf))!=OK:
+			push_warning("Skipped an old save that can't be read: "+leaf)  # (one bad file must not stop every save for good)
+			continue
 		if key=="climbers":
 			data.wardrobe = {"profiles":cfg.get_value("wardrobe","profiles",[]),"selected":cfg.get_value("wardrobe","selected",0),"heads":cfg.get_value("wardrobe","heads",0)}
 		elif loot:
 			data.loot[id] = {}
 			for field in ["owned","pending","receipts"]:
 				data.loot[id][field] = cfg.get_value("rewards",field,{} if field=="owned" else [])
-			if not data.loot[id].owned is Dictionary or not data.loot[id].pending is Array or not data.loot[id].receipts is Array: return false
+			if not data.loot[id].owned is Dictionary or not data.loot[id].pending is Array or not data.loot[id].receipts is Array: data.loot.erase(id)
 		else:
 			var total = cfg.get_value("progression","total_xp",0)
 			var claims = cfg.get_value("progression","claims",[])
-			if not total is int or total<0 or total>CAP or not claims is Array: return false
+			if not total is int or total<0 or total>CAP or not claims is Array:
+				push_warning("Skipped an old save that makes no sense: "+leaf)
+				continue
 			if cfg.get_value("progression","version",1)==1: total = mini(CAP,total*20)
 			var entry := {"total":total,"pending":total if id=="offline" else 0,"claims":claims}
 			if key=="progression": shared=entry

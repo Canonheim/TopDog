@@ -107,8 +107,22 @@ const Vault = preload("res://core/progress_vault.gd")
 var _xp_poll := 0
 var _xp_identity := ""
 
+var _xp_unpaid: Array = []  # [profile, match id, XP]: a payout whose save failed, tried again each second (its receipt stops a double)
+
+
+func _pay_owed(store) -> void:
+	if _xp_unpaid.is_empty() or not store.healthy:
+		return
+	var owed: Array = _xp_unpaid[0]
+	if store.grant(owed[0], owed[1], owed[2]).ok:
+		_xp_unpaid.pop_front()
+		if lucha != null and lucha.xp_display != null and not lucha.xp_display.dev_xp_enabled:
+			lucha.xp_display.refresh()
+
+
 func _sync_xp() -> void:
 	var store = Vault.instance()
+	_pay_owed(store)
 	var account := preload("res://core/save_paths.gd").current_profile()
 	var active: bool = Net.steam_ok and Steam.loggedOn()
 	var identity := account + str(active)
@@ -618,7 +632,7 @@ func _grant_practice_dev_xp() -> void:
 	_dev_grant_serial += 1
 	var receipt: Dictionary = progression.grant("dev:%s:%s:%s" % [Time.get_unix_time_from_system(), Time.get_ticks_usec(), _dev_grant_serial], 4500, _dev_progression_path())
 	if not receipt.ok:
-		_on_announce("XP save failed", false)
+		_show_net_notice("XP save failed")
 		return
 	var after := int(receipt.total)
 	var before := after - int(receipt.awarded)
@@ -639,7 +653,7 @@ func _grant_practice_dev_xp() -> void:
 		game.results.local_xp = _dev_payout
 		lucha.menus.results.xp_panel.show_payout(_dev_payout)
 	else:
-		_on_announce("+%s XP - Numpad Enter: XP results" % progression.number(int(receipt.awarded)), false)
+		_show_net_notice("+%s XP - Numpad Enter: XP results" % progression.number(int(receipt.awarded)))
 
 
 func _open_dev_results() -> void:
@@ -1029,7 +1043,11 @@ static func _clock_text(seconds: float) -> String:
 	return "%d:%02d:%02d" % [t / 3600, (t / 60) % 60, t % 60]
 
 
-var _peak_over_armed := 0.0
+var _peak_over_armed := -10.0
+
+
+func peak_over_asking() -> bool:
+	return Time.get_ticks_msec() / 1000.0 - _peak_over_armed <= 5.0
 
 
 ## START OVER, from the pause menu: asked twice, since it throws the climb away.
@@ -1039,11 +1057,14 @@ func _peak_start_over() -> void:
 		_toggle_pause()
 		return
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - _peak_over_armed > 5.0:
+	if not peak_over_asking():
 		_peak_over_armed = now
-		_on_announce("Start over from the trailhead? Press START OVER again.", false)
+		lucha.ask_start_over()  # (the belt itself asks: the words it used to print were on the old flat banner, never seen)
+		get_tree().create_timer(5.05).timeout.connect(func() -> void:
+			if screen == "pause":
+				lucha.ask_start_over())
 		return
-	_peak_over_armed = 0.0
+	_peak_over_armed = -10.0
 	get_tree().paused = false
 	paused = false
 	game.end_match()
@@ -1749,6 +1770,8 @@ func _on_over(res: Dictionary) -> void:
 		var receipt: Dictionary=store.grant(game.progress_profile,str(res.get("xp_match_id","")),int(payout.total))
 		payout.confirmed_xp = int(store.balance(game.progress_profile).total)-int(store.balance(game.progress_profile).pending)
 		payout.saved=receipt.ok
+		if not receipt.ok:
+			_xp_unpaid.append([game.progress_profile,str(res.get("xp_match_id","")),int(payout.total)])
 		payout.awarded=int(receipt.get("awarded",0))
 		payout.after_total=int(receipt.get("total",before_total))
 		payout.before_total=int(payout.after_total)-int(payout.awarded)
@@ -2242,8 +2265,8 @@ func _on_join_connecting() -> void:
 ## The host's messages reach us from the moment we connect, before it lets us in: a match it started meanwhile left us on
 ## its loading card for good when we were then refused (the code review, 12-30).
 func _on_join_dropped() -> void:
-	if game.phase == "idle" or local_mode:
-		return
+	if game.phase == "idle":
+		return  # (never by local_mode: it is still true here, a session's start is what clears it)
 	get_tree().paused = false
 	game.end_match()
 	show_screen("online")
@@ -2384,8 +2407,12 @@ func quit_game() -> void:
 						fx.enabled = false
 				we.compositor.compositor_effects = []
 				we.compositor = null
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
+	# Two frames drawn, or half a second: a minimised window draws nothing, and waiting for it the game never closed.
+	var drawn := Engine.get_frames_drawn()
+	for i in 30:
+		await get_tree().process_frame
+		if Engine.get_frames_drawn() >= drawn + 2:
+			break
 	if OS.has_feature("template") and not ("--slow-quit" in OS.get_cmdline_user_args()):
 		OS.kill(OS.get_process_id())
 	get_tree().quit()

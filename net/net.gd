@@ -255,6 +255,8 @@ func _secure_peer(peer: SteamMultiplayerPeer) -> void:
 
 
 func _enable_authentication() -> void:
+	if _auth != null:
+		_auth.close()
 	_auth = SteamAuth.new()
 	_auth.start(self)
 
@@ -529,6 +531,8 @@ func _on_lobby_joined(lobby_id: int, _perms: int, _locked: bool, response: int) 
 		_pending_lobby = false
 		_joining_lobby = 0
 		return
+	if lobby_id == steam_lobby and _auth != null:
+		return  # (a second answer for the lobby we are already joining: it built the connection again)
 	steam_lobby = lobby_id
 	if str(Steam.getLobbyData(lobby_id, "game")) != LOBBY_TAG:
 		_end("That friend is in a different game.")

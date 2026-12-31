@@ -25,7 +25,7 @@ func _ready() -> void:
 	main.show_screen("controls")
 	await get_tree().create_timer(1.0).timeout
 	_check("controls: the 3D poster owns the screen (the flat one hidden)", st.current == "controls" and st._controls.visible and not main.screens.controls.visible)
-	_check("controls: 18 keycaps, RESET and BACK are focus stops", st._stops.size() == 20, st._stops.size())
+	_check("controls: 18 keycaps and the poster's belts are focus stops", st._stops.size() == 21, st._stops.size())
 	await _shot("settings_controls")
 	# Keycap 0 is Left hand / KEYS 1 (A). Bind it to D: the right hand had D, so it swaps.
 	st._activate(0)
@@ -77,7 +77,7 @@ func _ready() -> void:
 	main.show_screen("options")
 	await get_tree().create_timer(1.4).timeout
 	var base: Node3D = main.game.stage.base_root
-	_check("options: the desk and the TV stand in the ring (on the canvas)", st._opt_set.visible and absf(st._opt_set.global_position.y) < 0.01 and absf(st._desk.position.y) < 0.01 and absf(st._tv.position.y) < 0.01, [st._opt_set.global_position, st._desk.position.y, st._tv.position.y])
+	_check("options: the desk and the TV have landed in their places", st._opt_set.visible and st._desk.position.is_equal_approx(LuchaSettings.DESK_AT) and st._tv.position.is_equal_approx(LuchaSettings.TV_AT), [st._opt_set.global_position, st._desk.position.y, st._tv.position.y])
 	_check("options: the barrel has sunk into the floor", base.position.y < -3.0, base.position.y)
 	await _shot("settings_options")
 	var music := 1

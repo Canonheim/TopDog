@@ -66,6 +66,11 @@ func _ready() -> void:
 	_put(face, entry, Rect2(56, 500, 898, 74))
 	entry.text_submitted.connect(func(t):
 		if send(t): entry.clear())
+	# Up and down leave the box for the belts (it kept the keyboard, and Enter only ever went back into it).
+	entry.gui_input.connect(func(e: InputEvent) -> void:
+		if menu != null and (e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down")):
+			entry.release_focus()
+			entry.accept_event())
 	Net.chat_line.connect(_receive)
 	Net.session_reset.connect(reset)
 

@@ -137,6 +137,7 @@ const DELMAR_MODELS := [
 	"el_faro", "plant_pot_a", "plant_pot_b", "plant_pot_c",
 	"delmar_land", "delmar_range", "delmar_arch", "beach_rock", "delmar_mural", "delmar_arena", "delmar_chapel", "delmar_fountain", "delmar_hacienda", "malecon_wall", "beach_volley", "beach_castle",
 	"beach_panga_a", "beach_panga_b", "beach_towels_a", "beach_towels_b", "cabana_lounge", "stall_coco_set", "stall_paletas_set",
+	"delmar_far_hills", "delmar_far_isle_a", "delmar_far_isle_b", "delmar_far_isle_c",
 ]
 static var _warming: Array = []
 static var _warm: Dictionary = {}  # path -> PackedScene: held, so the cache keeps them
@@ -794,12 +795,19 @@ func _flex_rope(rope: MeshInstance3D, dx: float) -> void:
 		var stretch := clampf(absf(dx) / float(rope.get_meta("peak_flex", 0.4)), 0.0, 1.0)
 		voice.volume_db = linear_to_db(maxf(0.0001, stretch * float(rope.get_meta("creak_gain", 1.0))))
 	var rest: Mesh = rope.get_meta("rest_mesh")
-	var bb := rest.get_aabb()
+	if not rope.has_meta("rest_arrays"):
+		# (read once: every frame of a bounce it was read back from the graphics card, which waits for the card)
+		var read: Array = []
+		for si in rest.get_surface_count():
+			read.append(rest.surface_get_arrays(si))
+		rope.set_meta("rest_arrays", read)
+		rope.set_meta("rest_box", rest.get_aabb())
+	var bb: AABB = rope.get_meta("rest_box")
 	var z0 := bb.position.z
 	var span := maxf(bb.size.z, 0.001)
 	var bent := ArrayMesh.new()
 	for si in rest.get_surface_count():
-		var arrays := rest.surface_get_arrays(si)
+		var arrays: Array = (rope.get_meta("rest_arrays")[si] as Array).duplicate()
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var out := PackedVector3Array()
 		out.resize(verts.size())

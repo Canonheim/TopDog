@@ -148,7 +148,12 @@ func frames(count: int) -> void:
  for i in count:
   if cancelled:return
   if DisplayServer.get_name()=="headless":await get_tree().process_frame
-  else:await RenderingServer.frame_post_draw
+  else:
+   # (a minimised window draws nothing: waiting for its frame, everybody waited for this machine)
+   var drawn:=Engine.get_frames_drawn()
+   for k in 10:
+    await get_tree().process_frame
+    if cancelled or Engine.get_frames_drawn()!=drawn:break
 func gather(value: Variant, meshes: Array, scenes: Array) -> void:
  if value is Mesh:
   if not meshes.has(value):meshes.append(value)

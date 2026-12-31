@@ -1627,7 +1627,7 @@ func _build_menus() -> void:
 			if main.game.host_start(Net.settings.duplicate(), Net.build_roster()):
 				Net.set_in_match(true)
 		else:
-			main._on_announce("The host starts the next game.", false), main.leave_results)
+			main._show_net_notice("The host starts the next game."), main.leave_results)
 	menus.results = r
 	var xp_script = preload("res://ui3d/xp_match_summary.gd") if COMPACT_RESULTS_XP else preload("res://ui3d/xp_match_summary_full_backup.gd")
 	var xp_summary: Node3D = xp_script.new()
@@ -2628,6 +2628,20 @@ func _occ_tree_changed(n: Node) -> void:
 	if not _occ_dirty and is_instance_valid(hud_bottom) and hud_bottom.is_ancestor_of(n):
 		_occ_dirty = true
 
+## START OVER's belt says what it now does (it asks for 5 s, then it is START OVER again); the focus stays where it is.
+func ask_start_over() -> void:
+	var p: Menu3D = menus.pause
+	var i := p.items.find_custom(func(it): return it.get("label") in ["START OVER", "SURE? PRESS AGAIN"])
+	if i >= 0:
+		p.set_label(i, "SURE? PRESS AGAIN" if main.peak_over_asking() else "START OVER")
+
+
+## The rows changed on a screen that stays up: fit them to a narrow window again.
+func reanchor() -> void:
+	_narrow_key = ""
+	_narrow_aspect = -1.0
+
+
 func _fill_pause() -> void:
 	var p: Menu3D = menus.pause
 	p.clear_items()
@@ -2636,7 +2650,7 @@ func _fill_pause() -> void:
 		online.add_kick_button(p)
 		online.add_mute_button(p)
 	if main.game.peak_on:
-		p.add_button("START OVER", main._peak_start_over)
+		p.add_button("SURE? PRESS AGAIN" if main.peak_over_asking() else "START OVER", main._peak_start_over)
 	elif main.game.practice:
 		p.add_button("AI SETTINGS", func(): main.show_screen("practice_ai"))
 	p.add_button("CONTROLS", func(): main._controls_back = "pause"; main.show_screen("controls"))

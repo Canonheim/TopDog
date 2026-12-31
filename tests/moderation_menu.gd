@@ -1,6 +1,7 @@
 extends Node
 ## The real front end, loopback clients and the same lobby/paused input paths
-## as a match. Optional --shots=DIR captures the rendered menu states.
+## as a match. Run with -- --no-steam (a running Steam brings its own word filter and profile).
+## Optional --shots=DIR captures the rendered menu states.
 class Guest extends "res://net/net.gd":
 	var handle := ""
 	var actor := ""
@@ -118,8 +119,8 @@ func _ready() -> void:
 	var pause: Menu3D = main.lucha.menus.pause
 	var online: LuchaOnline = main.lucha.online
 	main.show_screen("title")
-	check(main.lucha.xp_display.next_text.text.contains("OFFLINE XP"),"title identifies offline profile")
-	if shots!="" and DisplayServer.get_name()!="headless":
+	check(main.lucha.xp_display.next_text.text.begins_with("NEXT REWARD:"),"title names the next reward while no offline XP waits")
+	if main.lucha.xp_display.kit != null:
 		var belt=main.lucha.xp_display
 		var v=preload("res://core/progress_vault.gd")
 		var previous=v.live
@@ -128,6 +129,7 @@ func _ready() -> void:
 		sample.healthy=true
 		v.live=sample
 		belt.refresh()
+		check(belt.next_text.text.contains("+3,600 OFFLINE XP"),"offline XP waiting to sync is told first")
 		await _shot(main.lucha.menus.title,"xp-pending")
 		sample.data.xp.offline.pending=0
 		sample.connected=true
@@ -186,7 +188,7 @@ func _ready() -> void:
 	await _settle(lobby)
 	check(_has(lobby, "KICK PLAYER") and main.game.climbers.size() == 6, "host has single kick button and ring has all six guest seats")
 	var filtered: int = clients.keys()[3]
-	check(Net.member_name(filtered) == "****" and main.game.player_name(filtered * 16) == "**** the Strong", "host sees filtered account and climber names")
+	check(Net.member_name(filtered) == "****" and main.game.player_name(main.game._waiting_id(filtered, 0)) == "**** the Strong", "host sees filtered account and climber names")
 	await _shot(lobby, "host-lobby")
 	main._back()
 	await _settle(lobby)
@@ -302,7 +304,7 @@ func _done() -> void:
 	main.game.end_match()
 	main._to_title(Net.KICK_REASON)
 	await get_tree().process_frame
-	check(main.lucha.xp_display.next_text.text.contains("OFFLINE XP") and not main.lucha.xp_display.next_text.text.contains("IMPORT XP"),"after import the title still identifies the profile")
+	check(main.lucha.xp_display.next_text.text.begins_with("NEXT REWARD:"),"back on the title the next reward is named again")
 	check(main.screen=="title" and main._net_notice.visible and main._net_notice.text==Net.KICK_REASON,"kicked guest sees a reason on return to title")
 	print("MODERATION MENU failures=", failures)
 	if DisplayServer.get_name() != "headless" and not failures:

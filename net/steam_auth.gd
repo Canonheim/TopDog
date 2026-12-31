@@ -8,8 +8,12 @@ const AUTH_MS := 14000
 const FAIL := "Steam could not verify the connection. Please rejoin."
 const BLOCKED := "The host removed you from this lobby."
 const LOBBY_GONE := "The Steam lobby is no longer available."
+const IN_MATCH := "That game is mid-match. Try again when it's back in the lobby."
+const STILL_IN := "Your last connection to that game is still closing. Try again in a moment."
+const HOST_LEFT := "The host left the game."
 const DENIED := 1
 const REMOVED := 2
+const REASONS := {DENIED: FAIL, REMOVED: BLOCKED, 3: IN_MATCH, 4: STILL_IN}  # what a refused guest is told, by its one byte
 
 var api: SceneMultiplayer
 var net: Node
@@ -83,14 +87,14 @@ func _reject(id: int, reason := FAIL) -> void:
 	elif id in api.get_peers():
 		net._disconnect_guest(id, reason)
 	elif id in api.get_authenticating_peers() and api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-		api.send_auth(id, PackedByteArray([REMOVED if reason == BLOCKED else DENIED]))
+		api.send_auth(id, PackedByteArray([REASONS.find_key(reason) if reason in REASONS.values() else DENIED]))
 
 
 func receive(id: int, data: PackedByteArray) -> void:
 	if not entries.has(id) or entries[id].denied: return
 	var e: Dictionary = entries[id]
 	if data.size() < 2 or data.size() > MAX_TICKET or e.begun or not e.incoming.is_empty():
-		_reject(id, BLOCKED if id == 1 and data == PackedByteArray([REMOVED]) else FAIL)
+		_reject(id, REASONS.get(data[0], FAIL) if id == 1 and data.size() == 1 else FAIL)
 		return
 	e.incoming = data
 
@@ -125,11 +129,14 @@ func poll() -> void:
 			e.retry = now + 100
 			var account: int = net._transport_account(id)
 			if account <= 0 or not net._in_current_lobby(id, account): continue
-			if by_account.has(account) or (api.is_server() and net.in_match):
-				_reject(id)
-				continue
 			if api.is_server() and net._removed_accounts.has(account):
 				_reject(id, BLOCKED)
+				continue
+			if api.is_server() and net.in_match:
+				_reject(id, IN_MATCH)
+				continue
+			if by_account.has(account):
+				_reject(id, STILL_IN)
 				continue
 			e.account = account
 			by_account[account] = id
@@ -174,7 +181,8 @@ func validated(account: int, result: int, _owner: int) -> void:
 	if not e.begun or e.denied: return
 	# A later revocation also applies to an already admitted peer.
 	if result != Steam.AUTH_SESSION_RESPONSE_OK:
-		_reject(id)
+		# (a host that leaves cancels its ticket first, and that could come before the end of the connection)
+		_reject(id, HOST_LEFT if e.verified and id == 1 and result == Steam.AUTH_SESSION_RESPONSE_AUTH_TICKET_CANCELED else FAIL)
 		return
 	e.accepted = true
 	_try_complete(id)

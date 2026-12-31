@@ -273,7 +273,7 @@ void fragment() {
 	panel.add_child(text)
 	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	text.offset_top = 28
-	var heading := _label("UNLOCKED" if player_name.is_empty() else player_name + " â€” UNLOCKED", font, 16)
+	var heading := _label("UNLOCKED" if player_name.is_empty() else player_name + " - UNLOCKED", font, 16)
 	heading.add_theme_color_override("font_color", Color("dddddd"))
 	heading.add_theme_constant_override("outline_size", 3)
 	heading.add_theme_color_override("font_outline_color", Color("242430"))

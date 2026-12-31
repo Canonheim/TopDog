@@ -233,8 +233,8 @@ func _confirm_delete() -> void:
 		Wardrobe.profiles.append(Wardrobe.clean({}))
 	Wardrobe.selected = mini(Wardrobe.selected, Wardrobe.profiles.size()-1)
 	Wardrobe.save()
+	_refresh()  # (before the menu opens: after, it set the falling belts down at once)
 	_cancel_delete()
-	_refresh()
 
 func _refresh(direction := 0) -> void:
 	var p: Dictionary = Wardrobe.profiles[Wardrobe.selected]

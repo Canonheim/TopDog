@@ -259,4 +259,4 @@ func _save_options() -> void:
 	cf.load(OPTIONS)
 	for b in volumes:
 		cf.set_value("audio", b, volumes[b])
-	cf.save(OPTIONS)
+	preload("res://core/save_paths.gd").write(cf, OPTIONS)

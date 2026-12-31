@@ -915,9 +915,39 @@ func set_area_active(area: String, on: bool) -> void:
 				(movers[id].loose as RigidBody3D).freeze = not on
 
 
+## The mountain's clock goes back by `by` seconds (a continue): what is stamped with it goes back too (Zones.clock_back).
+func clock_back(by: float) -> void:
+	for id in movers:
+		var m: Dictionary = movers[id]
+		if float(m.arrived) >= 0.0:
+			m.arrived = maxf(0.0, float(m.arrived) - by)  # (under 0: it has not arrived)
+		for key in ["slam_t", "slam_until", "toll_t"]:
+			if m.has(key):
+				m[key] = float(m[key]) - by
+		if m.has("walk"):
+			m.walk.hit_t = float(m.walk.hit_t) - by
+	for r in ropes:
+		if r.has("next_toll"):
+			r.next_toll = float(r.next_toll) - by
+	for sp in spawners:
+		sp.n = -1
+	for row in _burns:
+		row[2] = float(row[2]) - by
+	for row in _kicked:
+		row[5] = float(row[5]) - by
+	for dn in _drains:
+		dn.born = float(dn.born) - by
+		dn.next_swirl = float(dn.next_swirl) - by
+
+
 func sleep_all() -> void:
 	for id in movers:
 		_roll_quiet(movers[id])
+	for row: Array in _strays + _debris:  # (nothing ticks them once the climb is left: they moved on under the menus)
+		if is_instance_valid(row[0]):
+			(row[0] as Node).queue_free()
+	_strays.clear()
+	_debris.clear()
 	for sp in spawners:
 		for row in sp.live:
 			if is_instance_valid(row[0]):
@@ -3502,10 +3532,27 @@ func _player_limbs_on(nodes: Array) -> bool:
 
 ## Is he on a one-way ride (a cart, a zip line) that has left its start? They all stand at their starts when a climb is
 ## loaded, so a pose saved out there put him back in mid-air: the last place before the ride is kept instead.
+## The same for what else isn't saved: a winched cage that is up, a gear a lever has woken, and a piece that came loose.
 func on_ride() -> bool:
+	for row: Array in _strays:
+		if is_instance_valid(row[0]) and _player_limbs_on([row[0]]):
+			return true
 	for id in movers:
 		var m: Dictionary = movers[id]
-		if not bool(m.get("active", true)) or float(m.get("dist", 0.0)) < 0.5:
+		if not bool(m.get("active", true)):
+			continue
+		if m.get("loose") != null and _player_limbs_on([m.loose]):
+			return true
+		var mo: Dictionary = (m.def as Dictionary).get("motion", {})
+		if mo.has("wake"):
+			if _player_limbs_on(m.nodes):
+				return true
+			continue
+		if str(mo.get("type", "")) == "winch":
+			if (m.offset as Vector2).length() > 0.5 and (_player_limbs_on(m.nodes) or _player_aboard(m)):
+				return true
+			continue
+		if float(m.get("dist", 0.0)) < 0.5:
 			continue
 		if str(((m.def as Dictionary).get("motion", {}) as Dictionary).get("mode", "loop")) != "once":
 			continue
@@ -3816,7 +3863,7 @@ func _tick_mover(m: Dictionary, delta: float) -> void:
 								peak.audio.play("gondola_clunk", _mover_at(m))
 						elif mo.has("home") and not m.has("fly"):
 							_roll_home(m, mo, trig, reset, delta)
-						elif (t - float(m.arrived) > reset and away) or (t - float(m.arrived) > reset * 3.0 and not _player_limbs_on(m.nodes) and not _player_aboard(m)):
+						elif ((t - float(m.arrived) > reset and away) or (t - float(m.arrived) > reset * 3.0 and not _player_limbs_on(m.nodes) and not _player_aboard(m))) and _home_clear(m):
 							m.dist = 0.0
 							m.arrived = -1.0
 							m.board_t = 0.0
@@ -4186,7 +4233,7 @@ func _tick_tip_fall(m: Dictionary, mo: Dictionary, t: float) -> bool:
 			grows.scale = Vector3(base.x * lerpf(0.6, 1.0, f), base.y * maxf(0.02, _ease(f)), base.z * lerpf(0.6, 1.0, f))
 			if grows == bare and mo.has("creep"):
 				_tip_creep(bare, mo.creep, f)
-			if f >= 1.0:
+			if f >= 1.0 and _home_clear(m):  # (someone at its foot: it stands there, not solid yet, till he has moved)
 				m["tip_state"] = "up"
 				m.tip_t = -1.0
 				# Full height: the bare tower is the tower with its snow side and cap, and can be held.
@@ -4853,7 +4900,7 @@ func _tick_loose(m: Dictionary) -> void:
 	var away := peak.player == null or peak.near_p.distance_to(here) > 22.0
 	var reset := float(mo.get("reset", 10.0))
 	var since := t - float(m.arrived)
-	if (since > reset and away and not held) or (since > reset * 3.0 and not held) or here.y < -70.0:
+	if ((since > reset and away and not held) or (since > reset * 3.0 and not held) or here.y < -70.0) and _home_clear(m):
 		_loose_home(m)
 
 
@@ -5747,7 +5794,7 @@ const BACK_ROOM := 0.4  # m
 var _back_q: PhysicsShapeQueryParameters3D = null
 
 
-func _spot_clear(h: Dictionary) -> bool:
+func _spot_clear(h: Dictionary, at = null) -> bool:
 	var body: CollisionObject3D = h.body
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return true
@@ -5757,7 +5804,7 @@ func _spot_clear(h: Dictionary) -> bool:
 		_back_q = PhysicsShapeQueryParameters3D.new()
 		_back_q.collision_mask = Climber.LAYER_LIVE | Climber.LAYER_FROZEN
 	var space := body.get_world_3d().direct_space_state
-	_back_q.transform = body.global_transform
+	_back_q.transform = (body.get_parent() as Node3D).global_transform * (at as Transform3D) if at != null else body.global_transform
 	for shape: Shape3D in h.back_room:
 		_back_q.shape = shape
 		for hit: Dictionary in space.intersect_shape(_back_q, 64):
@@ -5770,8 +5817,17 @@ func _spot_clear(h: Dictionary) -> bool:
 	return true
 
 
+## The same for a mover about to stand at its start again (a cart, a zip line's trolley, the ice tower grown back): is
+## anyone in the very place? No room round it: the ones waiting beside it on its dock don't hold it up.
+func _home_clear(m: Dictionary) -> bool:
+	var body: CollisionObject3D = m.nodes[0]
+	if not m.has("home_room"):
+		m["home_room"] = {"body": body, "back_room": _grown_shapes(body, -0.03)}
+	return _spot_clear(m.home_room, Transform3D(Basis(), Vector3((m.home as Vector2).x, (m.home as Vector2).y, 0)))
+
+
 ## A body's outlines grown by BACK_ROOM all round, as convex shapes the depth of the climb, in the body's own metres.
-func _grown_shapes(body: CollisionObject3D) -> Array:
+func _grown_shapes(body: CollisionObject3D, room := BACK_ROOM) -> Array:
 	var outlines: Array = []
 	if body.has_meta("peak_pts"):
 		outlines.append(body.get_meta("peak_pts"))
@@ -5782,7 +5838,7 @@ func _grown_shapes(body: CollisionObject3D) -> Array:
 				outlines.append(peak._pts(sh.pts))
 	var out: Array = []
 	for pts: PackedVector2Array in outlines:
-		for big: PackedVector2Array in Geometry2D.offset_polygon(pts, BACK_ROOM):
+		for big: PackedVector2Array in Geometry2D.offset_polygon(pts, room):
 			var parts: Array = Geometry2D.decompose_polygon_in_convex(big)
 			if parts.is_empty():
 				big.reverse()

@@ -1069,6 +1069,28 @@ func _pipe_out(c: Climber, to: Vector2, vel: Vector2) -> void:
 
 ## The climb is left (the code review, 12-17): a pipe ride and the void's dark over the screen end with it. The dark is a
 ## canvas layer that hiding the Peak does not hide, and only the tick and frame, now stopped, ever cleared it.
+## The mountain's clock goes back by `by` seconds (a continue): what is stamped with it goes back too, or a burst puff stayed
+## gone and a pipe stayed shut for as long again.
+func clock_back(by: float) -> void:
+	for row: Dictionary in puffs + pipes + strikes + geysers + bounces + waters:
+		for key in ["back", "popped", "next", "struck", "seep_at", "touch_t", "splashed", "funnel_t", "ring_t"]:
+			if not row.has(key):
+				continue
+			if key == "back":
+				if float(row.back) >= 0.0:  # (under 0 it is whole)
+					row.back = maxf(0.0, float(row.back) - by)
+			else:
+				row[key] = float(row[key]) - by
+	for row in strikes:
+		row.n = -1  # (each takes its place in the rhythm again at its next tick)
+	for row in sounds:
+		row.n = null
+	for ch in _churns:
+		ch[3] = float(ch[3]) - by
+	_drip_until -= by
+	_drip_next -= by
+
+
 func leave() -> void:
 	if not _pipe_run.is_empty():
 		_pipe_abort()
@@ -1705,8 +1727,9 @@ func _tick_strikes(c: Climber) -> void:
 				peak.things.buzz[i] = bool(row.humming) and o != null and bodies.has(o)
 		if n == int(row.n):
 			continue
+		var first := int(row.n) < 0  # (just come to the climb: the one before was no strike of ours, so none now)
 		row.n = n
-		if not near:
+		if first or not near:
 			continue
 		flash = 1.0
 		row["struck"] = peak.clock
@@ -2313,7 +2336,7 @@ func _frame_gated_falls(delta: float) -> void:
 		g.k = move_toward(float(g.k), 1.0 if open else 0.0, delta / FALL_GATE_S)
 		if g.has("steam"):
 			g.steam.emitting = float(g.k) > 0.1
-		var n: MeshInstance3D = g.node
+		var n = g.node  # (untyped: a fall drawn without its ribbon has freed it)
 		if is_instance_valid(n):
 			n.transparency = 1.0 - float(g.k)  # (its visible is a lock's, when it stands in one: _lock_falls)
 

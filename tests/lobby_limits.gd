@@ -20,6 +20,17 @@ func _ready() -> void:
 	check(tags.size()==20, "all mute identities distinct despite duplicate names")
 	var players := host.build_roster()
 	check(Game.Wire.roster(players,false).size()==20, "valid twenty-climber roster")
+	# The waiting room's own list, as the host sends it, gets through a guest's check.
+	var sender := Game.new()
+	var waiting := []
+	for row in host.build_roster():
+		if int(row.peer) != 1:
+			row.pid = sender._waiting_id(int(row.peer), int(row.slot))
+			waiting.append(row)
+	check(waiting.size()==19 and Game.Wire.roster(waiting,true).size()==19, "guests take the host's waiting room")
+	waiting[0].pid = 3
+	check(Game.Wire.roster(waiting,true).is_empty(), "a match's climber id is no waiting climber's")
+	sender.free()
 	check(not host.can_fit_players(0,1) and not host.can_fit_players(sessions[1].me(),2), "full lobby rejects over-capacity seats")
 	var extra := _add(500,"Excess")
 	check(await _until(func():return extra.notices.has("That lobby is full")) and not extra.online and host._climber_count()==20,"extra guest refused while current seats retained")

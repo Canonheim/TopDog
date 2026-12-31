@@ -850,6 +850,7 @@ func sink(water_y: float) -> void:
 	sinking = true
 	_sink_water_y = water_y
 	release_all()
+	_drop_all_carried()  # (a hand of somebody else's on him lets go too: nothing answers its pull any more)
 	_active_limb = -1
 	_press_stack.clear()
 	_buttons_down.fill(false)

@@ -307,6 +307,7 @@ func fill(winner: Dictionary, others: Array, tower_s: String, waiting: bool) -> 
 		_onto_tile(nm, wtile)
 		_tiles.append({"tile": wtile, "words": nm, "game": name_s.to_upper(), "steam": str(winner.get("steam", "")).to_upper() if has_winner else "", "row": null, "winner": true})
 		_set_name(_tiles[-1], name_s.to_upper())
+		nm = _tiles[-1].words  # (drawn again there: the punch below ran on the freed one)
 	if has_winner:
 		_winner_words.add_child(_words(str(winner.get("height", "")), 1.16, 0.22, LuchaKit.CREAM, LuchaKit.INK, Vector3(-0.46, 1.49, 0.265)))
 		LuchaKit.tint_part(_board, "results_winner_tint", winner.get("tint", Color.WHITE))

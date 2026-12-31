@@ -267,6 +267,7 @@ var best_m := 0.0
 var summits := 0
 var best_time_s := 0.0
 var saved_pose := PackedFloat32Array()
+var saved_clock := 0.0  # the mountain's clock when that pose was taken: a continue puts its moving pieces back under him
 var area_now := ""
 var weights := {}  # area id -> 0..1, how much of that area's look and sound is on
 
@@ -1443,6 +1444,15 @@ func leave() -> void:
 func on_player(c: Climber, fresh: bool) -> void:
 	player = c
 	things.on_player(c)
+	if not fresh and saved_pose.size() == c.pose().size() and clock > saved_clock:
+		# Continued without closing the game: the moving pieces go back to where they were when that pose was taken, as
+		# they do after a restart (one could be standing in him, or gone from under him).
+		var by := clock - saved_clock
+		clock = saved_clock
+		things.clock_back(by)
+		zones.clock_back(by)
+	if finished and podium_belt() != null:
+		podium_belt().visible = false  # (he has it: after a restart it stood on the podium again)
 	_firm_pose = PackedFloat32Array()
 	if not fresh and saved_pose.size() == c.pose().size():
 		c.apply_pose(saved_pose)
@@ -1487,6 +1497,7 @@ func tick(delta: float) -> void:
 					or Vector2(_firm_pose[0] - saved_pose[0], _firm_pose[1] - saved_pose[1]).length() > 0.25
 			if not things.on_ride():
 				saved_pose = _firm_pose
+				saved_clock = clock
 			_save_skips = 0 if moved else _save_skips + 1
 			if moved or _save_skips >= 5:
 				_save_skips = 0
@@ -2000,6 +2011,7 @@ func warp(id: String, step := 0) -> String:
 func save_now() -> void:
 	if player != null and is_instance_valid(player) and player.touches_solid() and not things.on_ride():
 		saved_pose = player.pose()
+		saved_clock = clock
 	_save()
 
 
@@ -2008,7 +2020,7 @@ func _save() -> void:
 		return  # a warped run never overwrites the real climb
 	var cf := ConfigFile.new()
 	cf.set_value("peak", "pose", saved_pose)
-	cf.set_value("peak", "clock", clock)
+	cf.set_value("peak", "clock", saved_clock if saved_pose.size() > 0 else clock)
 	cf.set_value("peak", "time", time_s)
 	cf.set_value("peak", "falls", falls)
 	cf.set_value("peak", "finished", finished)
@@ -2025,6 +2037,7 @@ func _load() -> void:
 		return
 	saved_pose = cf.get_value("peak", "pose", PackedFloat32Array())
 	clock = float(cf.get_value("peak", "clock", 0.0))
+	saved_clock = clock
 	time_s = float(cf.get_value("peak", "time", 0.0))
 	falls = int(cf.get_value("peak", "falls", 0))
 	finished = bool(cf.get_value("peak", "finished", false))

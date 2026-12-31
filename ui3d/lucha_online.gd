@@ -352,6 +352,7 @@ func _fill_friends() -> void:
 	m.add_button("REFRESH", func(): _friends_page = 0; _fill_friends())
 	m.add_button("BACK", func(): main.show_screen("online"))
 	m.refresh()
+	ui.reanchor()
 
 
 # ---------------------------------------------------------------- browse
@@ -499,6 +500,7 @@ func _fill_kick(animate := true) -> void:
 		_close_kick()
 		return
 	var m: Menu3D = ui.menus[_kick_screen]
+	var on_member: int = m.items[m.focus].get("member", 0) if m.focus >= 0 and m.focus < m.items.size() else 0
 	if _kick_id != 0 and (not ids.has(_kick_id) or not is_same(Net.members[_kick_id], _kick_member)):
 		_kick_id = 0
 		_kick_member = {}
@@ -544,6 +546,7 @@ func _fill_kick(animate := true) -> void:
 			m.items[row].layout_position = Vector3(1.6, Menu3D.MENU_TOP_Y - (k - start) * 1.05, 0)
 			m.items[row].label = "P%d %s" % [number, label]
 			m.items[row].action = action
+			m.items[row].member = id
 		if start + PAGE < ids.size():
 			m.add_button("NEXT PAGE", func(): _kick_page += 1; _fill_kick())
 		if start > 0:
@@ -552,6 +555,10 @@ func _fill_kick(animate := true) -> void:
 	m.refresh()
 	if animate:
 		m.open()
+	elif _kick_id == 0 and on_member != 0:
+		# Somebody joined or left: the focus stays on the same player; if it was him, on BACK, never on the next one along.
+		var at := m.items.find_custom(func(it): return it.get("member", 0) == on_member)
+		m.focus = at if at >= 0 else m.items.size() - 1
 
 
 # ---------------------------------------------------------------- lobby
@@ -559,6 +566,7 @@ func _fill_kick(animate := true) -> void:
 func _fill_lobby() -> void:
 	var m: Menu3D = ui.menus.lobby
 	var keep := m.focus
+	var keep_label := str(m.items[keep].get("label", "")) if keep >= 0 and keep < m.items.size() else ""
 	m.clear_items()
 	var host := Net.is_host()
 	if ui.current == "lobby":
@@ -618,6 +626,10 @@ func _fill_lobby() -> void:
 			_mode_card.visible = str(Net.settings.get("mode", "scramble")) == "delmar"
 	m.refresh()
 	m.focus = clampi(keep, 0, m.items.size() - 1)
+	if keep_label != "":
+		# By its name, not its place (KICK and MUTE go with the last guest, and LEAVE moved up under the press); gone: the top.
+		var at := m.items.find_custom(func(it): return it.get("label") == keep_label)
+		m.focus = at if at >= 0 else (m.items.size() - 1 if keep_label == "KICK PLAYER" and not leave_shown else 0)
 	if not host and (not leave_shown or not m._live(m.focus)):
 		m.focus = m.items.size() - 1
 	_place_boards("lobby")
@@ -676,6 +688,7 @@ func _fill_cards() -> void:
 
 func _open_chat() -> void:
 	if ui.current != "lobby" or not Net.online or not leave_shown: return
+	Players.lobby_controls_blocked = true  # (the host's too: his typing moved his climber. _fill_lobby lets go)
 	var m: Menu3D = ui.menus.lobby
 	m.clear_items()
 	m.set_header(LuchaKit.banner("CHAT"),Vector3(0,3.2,0))

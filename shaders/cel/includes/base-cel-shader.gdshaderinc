@@ -39,7 +39,7 @@ vec3 specular_light(
 ) {
 	vec3 half = normalize(view + light);
 	float gloss = pow(2.0, 8.0 * (1.0 - specular_strength));
-	float intensity = pow(dot(normal, half), gloss * gloss);
+	float intensity = pow(max(dot(normal, half), 0.0), gloss * gloss);
 	return light_color
 			* specular_color
 			* is_lit(light, normal, attenuation)

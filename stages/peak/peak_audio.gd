@@ -160,17 +160,26 @@ func frame(delta: float, weights: Dictionary, fall_speed: float, _drop: float) -
 				play(str(row[1]), Vector2.INF, float(row[2]))
 
 
+## A one-shot plays once. The loops' files are loaded once for everybody and set looping there: the void's wind, played from
+## the same file, never ended, and every fall in left another one blowing at the mouth (the code review, 12-30).
+static func _once(s: AudioStream) -> AudioStream:
+	if s is AudioStreamWAV and (s as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED:
+		s = s.duplicate()
+		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	return s
+
+
 func _variants(name: String) -> Array:
 	if _streams.has(name):
 		return _streams[name]
 	var out: Array = []
 	if ResourceLoader.exists(SFX_DIR + name + ".wav"):
-		out.append(load(SFX_DIR + name + ".wav"))
+		out.append(_once(load(SFX_DIR + name + ".wav")))
 	for i in range(1, 9):
 		var p := "%s%s_%02d.wav" % [SFX_DIR, name, i]
 		if not ResourceLoader.exists(p):
 			break
-		out.append(load(p))
+		out.append(_once(load(p)))
 	_streams[name] = out
 	return out
 

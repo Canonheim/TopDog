@@ -126,3 +126,58 @@ On the fixed code, all run on this PC through the shared line:
   leaving, and an invite accepted during the solo climb.
 - The lock-in effects' own scripts and the grappling were read for bugs only where they meet the network, not line by line.
 - The course's layout data, the art, and the F4 developer screens.
+
+---
+
+# The full check, 12-30 evening (on 0.3.183, main with Dan's work and ours together)
+
+Five readers went through every script: climber and saves, the solo climb, menus and HUD, match and network, stages and shaders. Not in any
+push yet when this was written.
+
+## Fixed: online
+
+- **Guests threw away every waiting room** (`net/game_messages.gd roster`). Our 12-17 fix gave a waiting climber the host's own small number;
+  Dan's new check wanted the old one, made from the machine's id. After the merge no guest had a waiting ring, and nobody was brought back from
+  the results. IN 0.3.183. The old test called the message as the host, which skips the check; `lobby_limits` now passes the host's list through it.
+- A refused guest was still left in the host's match on a machine that had never been online (`main.gd _on_join_dropped` asked `local_mode`).
+- An honest result could be refused by a machine that froze a while or was still loading: real time is used, and "loading" takes it. A match whose
+  result was refused is now ended by the host's next start or waiting room (it refused those too, and the next load waited on it for 2 minutes).
+  A result that does not add up still ends nothing and pays nothing, as Dan's test asks.
+- A minimised window held everybody at the loading card, and the game could not be closed (both waited for a frame to be drawn).
+- "Steam could not verify the connection" was said to somebody late for a match, rejoining too soon, or whose host had left: each has its own words.
+- A second answer for the lobby being joined built the connection again.
+- The last climbers move on behind the results, and somebody who leaves then goes.
+
+## Fixed: the solo climb
+
+- START OVER asked its question where nobody could see it, then wiped the climb at the second press: the belt itself now asks.
+- Loose rocks, carts and cages could be put back, or turn solid, inside the climber. Rocks left behind at leaving kept moving in the menus.
+- A saved place on a moving platform is saved with the mountain's clock, and a continue puts both back (also without closing the game).
+- The void's wind never stopped, one more for each fall in. The belt stood on the podium again after a restart.
+- Lightning struck once by itself as an area woke. What he carries is let go when he sinks at Del Mar.
+
+## Fixed: saves, menus, the rest
+
+- Prizes and XP whose save failed are tried again. Binds, sound and unlocks are written the safe way. A broken old save no longer stops the import;
+  a store that can never open is set aside and a new one started. Unlocks live with the other saves (the old file is still read).
+- LB as one of the player's own binds no longer also resets him.
+- The title's NEXT REWARD line was lost in the merge: back. "The host starts the next game" was said on a banner nobody sees.
+- The host typing in chat moved his climber; the text box kept the keyboard; the focus jumped to another belt as somebody joined or left.
+- The names in a fight sat in from the corners in a narrow window; the winner's name did not punch; small words and shadows.
+- The ring rope was read back from the graphics card every frame of a bounce. Four Del Mar pieces were not loaded ahead. The highlight could be
+  "not a number" on some cards.
+
+## For Dan (not touched)
+
+- **Climber:** catching something shoves it for a moment (`load_speed` starts at 0: `climber.gd` ~1671, 1771, 1939); a one-tick tug when a borrowed grip
+  becomes one's own (~1501).
+- **Lock-ins:** the same wait on a drawn frame in crystal_growth, crystal_caverns, magma, petrified, fungal, gold and lock_collection (hangs minimised);
+  Lightning's sky camera should have its own empty compositor (at 1440p or 4K at Del Mar the two views fight over one ink texture); its rain is
+  unit 41 of 40 and never prepared; it bakes PUG and SPIRAL, which nobody wears; five warm-up views never draw (`UPDATE_ALWAYS`); Condor splats stay
+  on the ring after the match; `petrified/grabs.gd` walks the whole scene; `vines.gd` never reports a failed load.
+- "Test" prizes are still in `data/pinata_rewards.json`.
+
+## Known and left
+
+- Two copies of the game open at once overwrite each other's progress. Old progress is imported once only, at the first start.
+- Dead code is listed above and was left alone.

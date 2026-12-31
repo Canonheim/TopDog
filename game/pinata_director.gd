@@ -5,6 +5,8 @@ const Rewards = preload("res://core/pinata_rewards.gd")
 var reward_store: RefCounted  # optional injected store for tests
 var _saving_profile := ""
 var _saving_to: RefCounted
+var _saving_job: Array = []
+var _retry_at := 0  # a pull whose save failed waits till then (ms)
 var reward_rules := {}
 var reward_jobs: Array = []
 var reward_thread: Thread
@@ -370,11 +372,18 @@ func _process(_dt: float) -> void:
   reward_thread = null
   if _saving_profile == game.progress_profile:
    for reward in grants: reward_unlocked.emit(reward)
-  if not _saving_to.error.is_empty(): push_error(_saving_to.error)
+  if not _saving_to.error.is_empty():
+   push_error(_saving_to.error)
+   # Kept and tried again (a scanner holding the file for a moment lost the pull); its receipt stops a double.
+   if _saving_job.size() < 8: _saving_job.append(0)
+   _saving_job[7] += 1
+   if _saving_job[7] < 10: reward_jobs.push_front(_saving_job)
+   _retry_at = Time.get_ticks_msec() + 2000
   _saving_to = null
- if reward_jobs.is_empty(): return
+ if reward_jobs.is_empty() or Time.get_ticks_msec() < _retry_at: return
  var job: Array = reward_jobs.pop_front()
  reward_thread = Thread.new()
+ _saving_job = job
  _saving_to = job[5]
  _saving_profile = job[6]
  var err := reward_thread.start(_saving_to.collect.bind(job[0],job[1],job[2],job[3],job[4]))

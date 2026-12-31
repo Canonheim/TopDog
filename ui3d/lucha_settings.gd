@@ -433,7 +433,7 @@ func _build_options() -> void:
 	var defaults_b := _belt_small("DEFAULTS", Vector3(-1.05, -2.55, 0.08))
 	defaults_b.node.scale = Vector3.ONE * 1.3
 	frame.add_child(defaults_b.node)
-	var hint := LuchaKit.footer(["LEFT / RIGHT: SLIDE", ["A", PAD_A], "PICK", ["B", PAD_B], "BACK"])
+	var hint := LuchaKit.footer(["UP / DOWN: SLIDE", ["A", PAD_A], "PICK", ["B", PAD_B], "BACK"])
 	hint.position = Vector3(0, -3.25, 0.1)
 	frame.add_child(hint)
 	LuchaUI.no_shadows(_opt_hud)

@@ -117,10 +117,8 @@ func refresh() -> void:
 		next_text.text="SAVE CHECK FAILED\nPROGRESS PAUSED"
 	elif row.pending>0:
 		next_text.text="AMBER  +%s OFFLINE XP\nAUTO-SYNC ON STEAM" % Progression.number(row.pending)
-	elif store.connected:
-		next_text.text="STEAM XP"
-	else:
-		next_text.text="OFFLINE XP\nAUTO-SYNC ON STEAM"
+	elif kit==null or Wardrobe.unlocks.next_reward().is_empty():  # (a reward still to win keeps its line: 0.3.181's merge wrote over it)
+		next_text.text="STEAM XP" if store.connected else "OFFLINE XP\nAUTO-SYNC ON STEAM"
 
 func settle_total(total: int) -> void:
 	if _gain != null: _gain.kill()

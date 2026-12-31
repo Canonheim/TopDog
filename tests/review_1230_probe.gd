@@ -80,7 +80,7 @@ func _menus() -> void:
 	var peer := ENetMultiplayerPeer.new()
 	peer.create_client("127.0.0.1", 7999)
 	Net.multiplayer.multiplayer_peer = peer
-	main.local_mode = false
+	main.local_mode = true  # (as it is on a machine that was never let in)
 	main.show_screen("hud")
 	Net._end("That lobby is full")
 	await wait(0.2)

@@ -18,7 +18,7 @@ extends Node
 ## every rpc() with call_local just runs here: one code path for both.
 
 const Wire := preload("res://net/game_messages.gd")
-var _match_started_at := 0.0
+var _match_started_ms := 0
 var progress_profile := ""  # local only, never supplied by another peer
 var _seen_matches := {}
 var _turns_received := 0
@@ -256,7 +256,9 @@ func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 		if clean.is_empty() or players.is_empty() or players.size() < Modes.row(clean.mode).min_players or _seen_matches.has(clean.xp_match_id):
 			Net.record_rejection("match_start")
 			return
-		if Net.online and (phase not in ["idle","lobby","over","load_failed"] or players.size() != Net._climber_count()):
+		# (a match still going here is one whose result this machine refused: the host's next start or its waiting room ends
+		# it. Refusing those too, this machine was stuck in it and held everybody up at the next load.)
+		if Net.online and (phase == "loading" or players.size() != Net._climber_count()):
 			Net.record_rejection("match_transition")
 			return
 		if Net.online and multiplayer == Net.multiplayer: Net.set_in_match(true)
@@ -265,7 +267,7 @@ func _rpc_start(p_settings: Dictionary, p_roster: Array) -> void:
 		_seen_matches[clean.xp_match_id] = true
 		if _seen_matches.size() > 64: _seen_matches.erase(_seen_matches.keys()[0])
 	progress_profile = preload("res://core/progress_vault.gd").instance().owner
-	_match_started_at = _now
+	_match_started_ms = Time.get_ticks_msec()
 	_turns_received = 0
 	Net._apply_session_policy()
 	_clear_arena_props()
@@ -1456,7 +1458,7 @@ func _broadcast_freeze(cid: int, pose: PackedFloat32Array, why: String, welded :
 @rpc("authority", "call_local", "reliable")
 func _rpc_freeze(cid: int, pose: PackedFloat32Array, verdict: String, why: String, top: float, new_line: float, grounded: bool) -> void:
 	if not is_host():
-		if phase not in ["turn","round","between"] or not _spam_ok("freeze",64) or tower.has(cid): return
+		if (phase not in ["turn","round","between"] and not (phase == "over" and why == "left")) or not _spam_ok("freeze",64) or tower.has(cid): return
 		if verdict not in ["made","out"] or why not in ["locked","time","left","air","sea"]: return
 		if not Wire.number(top,-Wire.WORLD,Wire.WORLD) or not Wire.number(new_line,-Wire.WORLD,Wire.WORLD) or not _valid_lock_pose(pose): return
 	var c: Climber = climbers.get(cid)
@@ -1595,8 +1597,10 @@ func _finish() -> void:
 func _rpc_over(res: Dictionary) -> void:
 	if phase == "over": return
 	if not is_host():
-		if phase not in ["between","turn","round"] or not _spam_ok("result",4): return
-		res = Wire.result(res, roster, settings.get("xp_match_id",""), maxf(30.0,_now-_match_started_at+10.0), maxi(1,_turns_received))
+		# ("loading" too: somebody leaving can decide a match this machine is still loading)
+		if phase not in ["loading","between","turn","round"] or not _spam_ok("result",4): return
+		# (real time: the game's own clock loses what a frozen window or a long frame takes, and an honest result failed)
+		res = Wire.result(res, roster, settings.get("xp_match_id",""), maxf(30.0,(Time.get_ticks_msec()-_match_started_ms)*0.001+10.0), maxi(1,_turns_received))
 		if res.is_empty():
 			Net.record_rejection("invalid_result")
 			return
@@ -2112,7 +2116,7 @@ func _spam_ok(kind: String, per_s: int) -> bool:
 
 
 func _stream_ok(kind: String, multiplier := 1) -> bool:
-	if phase not in ["lobby","between","turn","round"]: return false
+	if phase not in ["lobby","between","turn","round","over"]: return false  # (over: the last climbers still move behind the results)
 	var sender := multiplayer.get_remote_sender_id()
 	var seats := Players.MAX_LOCAL
 	if Net.online and multiplayer == Net.multiplayer and Net.members.has(sender):
@@ -2975,7 +2979,7 @@ func _rpc_dev_npc_spawn(id: int,feet: Vector2) -> void:
 	c.driver=Drivers.NullDriver.new();c.make_puppet();climbers[id]=c
 	climber_spawned.emit(c)
 
-@rpc("authority","call_local","unreliable_ordered")
+@rpc("authority","call_local","unreliable")
 func _rpc_dev_npc_pose(id: int,stamp: int,data: PackedByteArray,supported: bool,strain:=PackedByteArray()) -> void:
 	if not _stream_ok("npc_pose") or data.size() != PoseWire.SIZE or strain.size() > 4: return
 	if not Net.tools_allowed(): return
@@ -3077,7 +3081,7 @@ var _waiting_peers := {}  # the guest machines the waiting room's last snapshot 
 ## A waiting climber's id, small and the host's own (12-17). It was the machine's network id x 16 + the player: those ids run
 ## to 31 bits, and a grip is kept under a Vector2i (32 bits each), so most guests' grips were filed under a wrong number and
 ## never found their climber.
-const WAITING_ID_FIRST := 1000000  # far past any match's climber ids
+const WAITING_ID_FIRST := Wire.WAITING_ID_FIRST
 var _waiting_ids := {}  # "peer:slot" -> id, kept while this machine runs, so a climber keeps its id through every sync
 
 
@@ -3116,7 +3120,7 @@ func sync_waiting_room() -> void:
 func _rpc_waiting_room(guests: Array, snapshot: Dictionary) -> void:
 	if not is_host():
 		var rows := Wire.roster(guests, true)
-		if phase not in ["idle","lobby","over","load_failed"] or rows.size() != guests.size() or snapshot.size() > Net.MAX_CLIMBERS:
+		if rows.size() != guests.size() or snapshot.size() > Net.MAX_CLIMBERS:
 			Net.record_rejection("waiting_room")
 			return
 		for cid in snapshot:

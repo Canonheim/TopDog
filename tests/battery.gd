@@ -53,6 +53,14 @@ func _clear() -> void:
 	await frames(2)
 
 
+## Until `ready` says so, or `most` seconds of real time have gone (a message crosses in the network's own time: counted in
+## physics frames, a busy PC ran them all before the message was even read).
+func _until(ready: Callable, most := 2.0) -> void:
+	var end := Time.get_ticks_msec() + int(most * 1000.0)
+	while not ready.call() and Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+
+
 func frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
@@ -891,14 +899,14 @@ func _run_net() -> void:
 	for clip in Sound.SFX["church_bell"]:
 		bell_audio.clear()
 		B._rpc_bell.rpc(b1.climber_id, b1.bodies["hand_r"].global_position, clip)
-		await frames(4)
+		await _until(func(): return bell_audio.size() >= 3)
 		t("net: bell clip reaches all peers without pitch or distance changes: " + clip, bell_audio.size() == 3 and bell_audio.all(func(row): return row[0] == clip and row[1] == 1.0 and row[2] == AudioStreamPlayer3D.ATTENUATION_DISABLED), bell_audio)
 	bell_audio.clear()
 	A.chair.bell_struck.emit(Vector3(0, 1.8, 0))
-	await frames(4)
+	await _until(func(): return bell_audio.size() >= 3)
 	t("net: chair bell strike reaches all three listeners with the same clip", bell_audio.size() == 3 and bell_audio.all(func(row): return row[0] == bell_audio[0][0]))
 	A.chair.bell_struck.emit(Vector3(0, 1.8, 0))
-	await frames(2)
+	await _until(func(): return bell_audio.size() > 3, 0.25)
 	t("net: chair bell cooldown prevents contact chatter", bell_audio.size() == 3)
 	var ko_audio: Array = []
 	for m in machines:
@@ -906,7 +914,7 @@ func _run_net() -> void:
 			if node is AudioStreamPlayer3D and node.stream.resource_path.get_file().get_basename() in Sound.SFX["knockout"]:
 				ko_audio.append(node.stream.resource_path))
 	B._rpc_exertion.rpc(b1.climber_id, Sound.SFX["strain"][0])
-	await frames(2)
+	await _until(func(): return machines.all(func(m): return m.game.climbers[b1.climber_id].bodies["head"].get_children().any(func(n): return n is AudioStreamPlayer3D and n.has_meta("exertion_voice"))))
 	var interrupted_grunts: Array = []
 	for m in machines:
 		var head: Node3D = m.game.climbers[b1.climber_id].bodies["head"]
@@ -915,7 +923,7 @@ func _run_net() -> void:
 				interrupted_grunts.append(child)
 	t("net: grunts originate at all three heads", interrupted_grunts.size() == 3 and interrupted_grunts.all(func(v): return v.playing and v.position == Vector3.ZERO))
 	b1.knock_out()
-	await frames(4)
+	await _until(func(): return ko_audio.size() >= 3 and machines.all(func(m): return is_instance_valid(m.game.climbers[b1.climber_id].knockout_stars)))
 	t("net: knockout stars appear on host, owner and spectator", machines.all(func(m): return is_instance_valid(m.game.climbers[b1.climber_id].knockout_stars) and m.game.climbers[b1.climber_id].knockout_stars.visible))
 	t("net: knockout interrupts every active grunt", interrupted_grunts.all(func(v): return not is_instance_valid(v) or not v.playing))
 	B._rpc_exertion.rpc(b1.climber_id, Sound.SFX["strain"][0])
@@ -940,7 +948,7 @@ func _run_net() -> void:
 			if node is AudioStreamPlayer3D:
 				grunts.append(node.stream.resource_path.get_file().get_basename()))
 	b1.exerted.emit()
-	await frames(8)
+	await _until(func(): return grunts.size() >= 3)
 	t("net: all three peers play the same approved exertion take", grunts.size() == 3 and grunts.count(grunts[0]) == 3 and grunts[0] in Sound.SFX["strain"])
 	var slaps := []
 	for m in machines:

@@ -45,8 +45,21 @@ func _ready() -> void:
 	v._write(v.filename+".backup",altered)
 	var failed := Vault.new()
 	check(not failed.open(folder,key) and not failed.grant("123","third",100).ok,"reject both edited copies")
+	# A store that can never open again doesn't block saving for good: it is kept aside, and nothing is imported twice.
+	var over := Vault.new()
+	check(not over.open(folder,key) and over.set_aside(folder,key) and over.open(folder,key,"-"),"a broken store is set aside and an empty one begun")
+	check(over.healthy and over.balance("123").total==0 and over.data.wardrobe.is_empty() and over.grant("offline","new",50).ok,"the new one saves, and starts from nothing")
+	check(Array(DirAccess.get_files_at(folder)).any(func(f): return f.begins_with("topdog.progress.broken-")),"the broken one is kept")
+	v._write(key,v._key)
 	v._write(v.filename,raw)
 	v._write(v.filename+".backup",raw)
+	# One unreadable old save beside the game is skipped, the rest comes across.
+	var second := folder.path_join("second")
+	DirAccess.make_dir_recursive_absolute(second)
+	check(XP.grant("old",7000,second.path_join("progression.cfg")).ok,"second legacy fixture")
+	v._write(second.path_join("climbers.cfg"),"[wardrobe\nprofiles=[{".to_utf8_buffer())
+	var partial := Vault.new()
+	check(partial.open(second,second.path_join("install.key")) and partial.balance().total==7000,"a cut-off old save is skipped, not fatal")
 	check(reload.sync("offline",false) and reload.grant("123","offline",6000).ok,"visual offline sample")
 	var old=Vault.live
 	Vault.live=reload

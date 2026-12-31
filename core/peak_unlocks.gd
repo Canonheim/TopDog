@@ -33,7 +33,7 @@ var _loaded := false
 
 
 func _file() -> String:
-	return _path if _path != "" else SavePaths.settings("peak_unlocks.cfg")
+	return _path if _path != "" else "user://peak_unlocks.cfg"  # (beside the climb's own save: a new build folder lost the frogs' burst)
 
 
 ## A test's own files, never the player's ("" puts his back).
@@ -54,7 +54,7 @@ func earned() -> Dictionary:
 	_earned = {}
 	_belt = false
 	var cf := ConfigFile.new()
-	if cf.load(_file()) == OK:
+	if cf.load(_file()) == OK or (_path == "" and cf.load(SavePaths.settings("peak_unlocks.cfg")) == OK):  # (an older build kept it by the exe)
 		var saved: Variant = cf.get_value("unlocks", "places", [])
 		if saved is Array:
 			for id in saved:

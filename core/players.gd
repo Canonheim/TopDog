@@ -821,7 +821,7 @@ func save() -> void:
 	cf.set_value("binds", "version", BINDS_VERSION)
 	cf.set_value("binds", "kbm", binds.kbm)
 	cf.set_value("binds", "pad", binds.pad)
-	cf.save(SAVE)
+	preload("res://core/save_paths.gd").write(cf, SAVE)
 
 
 func _load() -> void:
@@ -885,6 +885,15 @@ func _on_joy_connection_changed(dev: int, connected: bool) -> void:
 func camera_button(slot: int, action: String) -> bool:
 	return focused and action == "camera_players" and _action(_dev(slot), action)
 
+## Is this pad button one of the player's own binds? (LB holding a hand must not reset him as well.)
+func _pad_bound(button: int) -> bool:
+	for action in binds.pad:
+		for b: Dictionary in binds.pad[action]:
+			if int(b.get("pad", -1)) == button:
+				return true
+	return false
+
+
 ## Hold the left bumper on this player's controller to reset.
 func reset_held(slot: int) -> bool:
 	if not focused:return false
@@ -898,5 +907,5 @@ func reset_held(slot: int) -> bool:
 			var buttons: Dictionary=fake[pad].get("buttons",{})
 			if buttons.get("reset_left",false):return true
 		elif pad>=0 and Input.get_connected_joypads().has(pad):
-			if raw_button(pad,JOY_BUTTON_LEFT_SHOULDER):return true
+			if not _pad_bound(JOY_BUTTON_LEFT_SHOULDER) and raw_button(pad,JOY_BUTTON_LEFT_SHOULDER):return true
 	return false
