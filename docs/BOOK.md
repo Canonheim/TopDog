@@ -1712,6 +1712,6 @@ Lock-in effects are Dan's: not judged, not touched.
 
 ### 12-30 to 12-31: the full code check
 
-- Every script read, faults fixed, all 201 tests run and the 44 stale ones put right: `docs/CODE_REVIEW_1230.md`, from "The full check". Not shared yet.
+- Every script read, faults fixed, all 201 tests run and the 44 stale ones put right: `docs/CODE_REVIEW_1230.md`, from "The full check". Shared as 0.3.184 (12-31), with the bugs in the lock-ins and the grapple fixed, their look unchanged.
 - The one that mattered most: in 0.3.183 a guest refused every waiting room, so no guest saw it and nobody was brought back from it. Fixed; only a real Steam
   match on the same version proves it.
