@@ -1701,3 +1701,11 @@ Lock-in effects are Dan's: not judged, not touched.
 - The cat stands 14 mm higher and the rats 25 mm: their masks are narrower than the climber's neck.
 
 **0.3.182 (12-30, shared):** three new heads and all the new necks. The UI pass is not in it; it waits on `ui-pass-1230` for Parker's picks.
+
+### 12-30, night: the UI pass, by Parker's picks
+
+- In: the Dangadorf logo made again (`studio_logo_b`), smoother small words, and new plates or boards for the game notes, lobby chat, kick and delete questions, Steam name, hold to reset, XP notice, Peak tip, achievement, pause board and summit card. The match HUD keeps to the edges in a narrow window; the limb letters stay hidden under cards.
+- His changes: the logo's background is plain black and still (the beat moves only the crest), and the summit card's red numbers have their drop shadow. The kit plate's face had hidden it: a value on `peak_row` must stand at z 0.045.
+- Put back as they were: the VS card, the level-up fireworks, the climb clock.
+
+**0.3.183 (12-30, shared):** the UI pass and the Alley Rat's smooth neck, his head further forward.
