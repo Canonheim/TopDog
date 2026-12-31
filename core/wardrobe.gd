@@ -6,7 +6,7 @@ const SavePaths = preload("res://core/save_paths.gd")
 ## defaultio"): the body every player wears.
 const CLIMBER = preload("res://models/character_cufinalt.glb")
 ## The two old whole-body models. Their heads were stand-ins on the new climber until 12-30 (Parker: "remove the place
-## holder dog heads"); the lightning lock-in still reads both models here, and SPIRAL is the practice partner.
+## holder dog heads"); SPIRAL is the practice partner; tests use both.
 const PUG = preload("res://models/defaultio.glb")
 const SPIRAL = preload("res://models/practice_spiral_dog.glb")
 ## HEAD: his own first, then the masked luchador dogs (Parker 12-23), each modelled on his neck and landed by

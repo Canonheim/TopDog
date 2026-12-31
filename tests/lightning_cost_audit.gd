@@ -16,7 +16,7 @@ static func run(tree: SceneTree,mode: String) -> void:
 			frames += 1
 			await tree.process_frame
 		if not Prep.is_prepared("lightning"): errors.append("Preparation did not finish")
-	for index in 32:
+	for index in 16:
 		if not FileAccess.file_exists("res://kit/effects/lightning_vertices/part_%02d.bin" % index): errors.append("Missing skin vertex bake")
 	for index in 6:
 		if not ResourceLoader.exists(Effect.mesh_path(index)): errors.append("Missing bolt bake")

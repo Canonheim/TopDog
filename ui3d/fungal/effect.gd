@@ -41,7 +41,7 @@ static func prepare() -> void:
  preparing=true
  var tree:=Engine.get_main_loop() as SceneTree
  await tree.process_frame
- var view:=SubViewport.new();view.size=Vector2i(64,64);view.own_world_3d=true;view.msaa_3d=tree.root.msaa_3d;tree.root.add_child(view)
+ var view:=SubViewport.new();view.size=Vector2i(64,64);view.own_world_3d=true;view.render_target_update_mode=SubViewport.UPDATE_ALWAYS;view.msaa_3d=tree.root.msaa_3d;tree.root.add_child(view)
  var node:=MultiMeshInstance3D.new();node.multimesh=MultiMesh.new();node.multimesh.transform_format=MultiMesh.TRANSFORM_3D;node.multimesh.use_custom_data=true;node.multimesh.mesh=MESH;node.multimesh.instance_count=1;node.multimesh.set_instance_transform(0,Transform3D(Basis.IDENTITY.scaled(Vector3(.25,1,.25)),Vector3.ZERO));node.multimesh.set_instance_custom_data(0,Color(0,.3,.5,1));node.material_override=MATERIAL;node.set_instance_shader_parameter("age",2.0);view.add_child(node)
  var model:=Wardrobe.CLIMBER.instantiate();view.add_child(model)
  for skin in model.find_children("*","MeshInstance3D",true,false):skin.material_override=FILM;skin.set_instance_shader_parameter("stone_progress",1.0)
@@ -54,9 +54,7 @@ static func prepare() -> void:
  var warm:=new();model.add_child(warm);await warm.begin(model,false,true)
  for model_mesh in MODELS:
   node.multimesh.mesh=model_mesh
-  for i in 2:
-   if DisplayServer.get_name()=="headless":await tree.process_frame
-   else:await RenderingServer.frame_post_draw
+  await preload("res://ui3d/drawn_frames.gd").wait(2)
  view.queue_free();prepared=true
 static func prepare_unit(_index: int) -> bool:
  if not preparing:prepare()

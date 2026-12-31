@@ -6,7 +6,7 @@ const GameScript := preload("res://game/game.gd")
 const Drivers := preload("res://climber/drivers.gd")
 const BadLine := preload("res://tests/bad_line_peer.gd")
 ## The network test NPC's grips (F4, host only) are its own test harness's.
-const ORDERED_OK := ["_rpc_dev_npc_force"]
+const ORDERED_OK := []
 var fails := 0
 
 

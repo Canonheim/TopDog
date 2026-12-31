@@ -43,7 +43,7 @@ static func prepare() -> void:
  preparing=true
  var tree:=Engine.get_main_loop() as SceneTree
  await tree.process_frame
- var view:=SubViewport.new();view.size=Vector2i(32,32);view.own_world_3d=true;view.msaa_3d=tree.root.msaa_3d;tree.root.add_child(view)
+ var view:=SubViewport.new();view.size=Vector2i(32,32);view.own_world_3d=true;view.render_target_update_mode=SubViewport.UPDATE_ALWAYS;view.msaa_3d=tree.root.msaa_3d;tree.root.add_child(view)
  var model:=Wardrobe.CLIMBER.instantiate();view.add_child(model)
  var fx:=new();model.add_child(fx);fx.setup(model,false)
  var camera:=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3;camera.position=Vector3(0,1,5);view.add_child(camera)
@@ -57,9 +57,9 @@ static func prepare() -> void:
  fx.grip_puff.restart()
  for sound in SIZZLES+HISSES+AUDIO.ENCASING+[loop_stream]:
   muted.stream=sound;muted.play()
-  await RenderingServer.frame_post_draw
+  await preload("res://ui3d/drawn_frames.gd").wait()
  muted.stop()
- for frame in 4:await RenderingServer.frame_post_draw
+ await preload("res://ui3d/drawn_frames.gd").wait(4)
  view.queue_free();prepared=true
 static func attach_owner(owner_node: Node,animate:=true) -> Node:
  var old:=owner_node.get_node_or_null("Magma")

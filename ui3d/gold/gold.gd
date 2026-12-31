@@ -113,7 +113,7 @@ static func warm_pipeline() -> void:
  var light:=DirectionalLight3D.new();view.add_child(light)
  var star:=MeshInstance3D.new();star.mesh=star_mesh;star.material_override=star_material;star.position=Vector3(0,1,1);star.scale=Vector3.ONE*.2;view.add_child(star)
  var camera:=Camera3D.new();camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=3;camera.position=Vector3(0,1,5);view.add_child(camera)
- for frame in 4:await RenderingServer.frame_post_draw
+ await preload("res://ui3d/drawn_frames.gd").wait(4)
  view.queue_free();pipeline_ready=true
 static func prepare_unit(_index: int) -> bool:
  prepare()

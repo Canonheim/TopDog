@@ -6,8 +6,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var count := 0
 	var total_bytes := 0
-	for index in 32:
-		var scene: PackedScene = Wardrobe.PUG if index<16 else Wardrobe.SPIRAL
+	for index in 16:
+		var scene: PackedScene = Wardrobe.CLIMBER
 		var name: String = Layout.PIECES[Layout.ORDER[index%16]].mesh
 		var state := scene.get_state()
 		var data := {}

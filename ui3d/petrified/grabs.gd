@@ -14,7 +14,7 @@ static func watch(effect: Node, owner_node: Climber) -> Node:
  return watcher
 func _ready() -> void:
  get_tree().node_added.connect(track)
- for node in get_tree().root.find_children("*","Node",true,false):track(node)
+ for node in get_tree().get_nodes_in_group("climbers"):track(node)  # (it walked every node of the game at the lock)
 func track(node: Node) -> void:
  if node is Climber and node.multiplayer==multiplayer and not node.grab_made.is_connected(on_grab):
   node.grab_made.connect(on_grab)

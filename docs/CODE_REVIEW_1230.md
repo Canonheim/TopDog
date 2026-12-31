@@ -167,15 +167,23 @@ push yet when this was written.
 - The ring rope was read back from the graphics card every frame of a bounce. Four Del Mar pieces were not loaded ahead. The highlight could be
   "not a number" on some cards.
 
-## For Dan (not touched)
+## In Dan's work: fixed 12-31 (Parker: "you can fix the bugs, we just are not changing the look of dans work")
 
-- **Climber:** catching something shoves it for a moment (`load_speed` starts at 0: `climber.gd` ~1671, 1771, 1939); a one-tick tug when a borrowed grip
-  becomes one's own (~1501).
-- **Lock-ins:** the same wait on a drawn frame in crystal_growth, crystal_caverns, magma, petrified, fungal, gold and lock_collection (hangs minimised);
-  Lightning's sky camera should have its own empty compositor (at 1440p or 4K at Del Mar the two views fight over one ink texture); its rain is
-  unit 41 of 40 and never prepared; it bakes PUG and SPIRAL, which nobody wears; five warm-up views never draw (`UPDATE_ALWAYS`); Condor splats stay
-  on the ring after the match; `petrified/grabs.gd` walks the whole scene; `vines.gd` never reports a failed load.
-- "Test" prizes are still in `data/pinata_rewards.json`.
+- **Climber:** catching somebody who was moving sent them a shove (the held point's smoothed speed began at nothing); a tug as a borrowed grip became
+  one's own (the tie's move on the piece was read as the piece's speed). `tests/link_start_probe`.
+- **Warm-ups** (crystal growth, crystal caverns, magma, petrified, fungal, gold, lock_collection): they waited on a drawn frame, for ever if the window
+  was minimised: `ui3d/drawn_frames.gd`. Five of the warm-up views never drew at all, so nothing was warmed: they draw now.
+- **Lightning:** its sky view has its own empty compositor (the world's ink pass ran on it for nothing and fought the main view over one texture): the
+  picture is the same to the pixel, `tests/lightning_look_probe`. The rain is prepared now (it was unit 41 of 40). It prepares the climber everybody wears,
+  not two models nobody does, and finds what it prepared on a recoloured climber (it never did: each strike read sixteen meshes back from the graphics card).
+  `kit/effects/lightning_vertices/part_16` to `31` are no longer read.
+- **Condor:** what it leaves on the ring goes when the match does. **Petrified, magma:** the grab watch asks for the climbers, not every node in the game.
+- **Vines:** a load that failed is reported and tried again next match (a match waited its whole 90 s for it).
+- **Network test partner:** its grip message no longer uses the send Steam does not have; a count drops late ones.
+
+## Left for Dan
+
+- "Test" prizes are still in `data/pinata_rewards.json`: they want real prizes, not a fix.
 
 ## Known and left
 

@@ -142,7 +142,7 @@ static var REGISTRY := {
 
 	"onions":["onions_effect","scene:onion_",14,81,41769],
 	"grass":["grass_effect","scene:grass_",12,90,7300],
-	"lightning":["lightning_effect", "lightning", 40, 3, 9350],
+	"lightning":["lightning_effect", "lightning", 25, 3, 9350],
 	"railroad_spikes":["railroad_spikes_effect","scene:railroad_",1,4,370],
 	"space":["space_effect","space",15,72,4300],
 	"lipsticks": ["lipsticks_effect", "scene:lipstick_", 12, 72, 21500],
@@ -671,6 +671,7 @@ static func prepare_step(id: String) -> bool:
 				script.request_allowed = not draining and in_flight() < MAX_IN_FLIGHT
 				finished = script.prepare_unit(index)
 				script.request_allowed = true
+				if not script.preparation_errors.is_empty(): failed_effects[id] = str(script.preparation_errors)
 			"lightning":
 				script.request_allowed = not draining and in_flight() < MAX_IN_FLIGHT
 				finished = script.prepare_unit(index)
@@ -848,13 +849,13 @@ static func retry_failed(ids: Array = []) -> void:
 		if not failed_effects.has(id): continue
 		var path: String = failed_effect_paths.get(id,"")
 		if path != "" and permanent_failures.has(path): continue
-		if id == "lightning":
-			var errors: Dictionary = SCRIPTS.lightning.preparation_errors
+		if id == "lightning" or id == "vines":
+			var errors: Dictionary = SCRIPTS[id].preparation_errors
 			for error_path in errors.keys():
 				if not str(errors[error_path]).begins_with("Missing"): errors.erase(error_path)
 			if not errors.is_empty(): continue
 			# A failed bolt mesh unit counted as done; run the mesh units again.
-			progress[id] = mini(int(progress.get(id,0)),1)
+			if id == "lightning": progress[id] = mini(int(progress.get(id,0)),1)
 		failed_effects.erase(id)
 		failed_effect_paths.erase(id)
 		if path != "": failed_paths.erase(path)

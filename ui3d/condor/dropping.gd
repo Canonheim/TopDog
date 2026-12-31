@@ -72,6 +72,7 @@ func settle(hit:Dictionary):
  settled.emit(target)
  mark=Node3D.new()
  mark.name="CondorSplat"
+ mark.add_to_group("condor_splat")  # (game.gd end_match wipes the ring)
  mark.set_meta("ink",get_meta("ink"))
  target.add_child(mark)
  mark.global_position=hit.position

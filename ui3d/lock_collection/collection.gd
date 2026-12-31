@@ -193,7 +193,7 @@ static func prime_shader(host: Node) -> void:
 	view.add_child(DirectionalLight3D.new())
 	sample_skin(view, mat)
 	for frame in 4:
-		await RenderingServer.frame_post_draw
+		await preload("res://ui3d/drawn_frames.gd").wait()
 		if not is_instance_valid(view) or not view.is_inside_tree(): return
 	view.queue_free()
 	primed[level] = true

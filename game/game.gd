@@ -2987,13 +2987,17 @@ func _rpc_dev_npc_pose(id: int,stamp: int,data: PackedByteArray,supported: bool,
 	_store_pose(id,stamp,PoseWire.unpack(data),supported,false,stamp)
 	climbers[id].accept_grip_strain(strain,stamp)
 
-@rpc("authority","call_local","unreliable_ordered")
-func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool,lead: Vector3 = Vector3.INF,hanging: bool = false,mode: int = Climber.GRIP_SOFT,end: Vector3 = Vector3.INF) -> void:
+var _dev_force_serial := 0  # the host's own count; Steam cannot send "unreliable_ordered", so a late one is known by it
+
+@rpc("authority","call_local","unreliable")
+func _rpc_dev_npc_force(serial: int,id: int,target: int,limb: int,piece: String,offset: Vector3,force: Vector3,supported: bool,connected: bool,lead: Vector3 = Vector3.INF,hanging: bool = false,mode: int = Climber.GRIP_SOFT,end: Vector3 = Vector3.INF) -> void:
 	if not _stream_ok("npc_grip",4) or piece.length() > 40 or not Wire.vector(offset,3) or not Wire.vector(force,1000000.0): return
 	if lead != Vector3.INF and not Wire.vector(lead): return
 	if end != Vector3.INF and not Wire.vector(end,3): return
 	if not Net.tools_allowed(): return
 	if id!=dev_npc_cid or limb<0 or limb>=4:return
+	if serial <= int(_dev_force_seen.get(Vector2i(target,limb),0)): return
+	_dev_force_seen[Vector2i(target,limb)] = serial
 	var c: Climber=climbers.get(target)
 	if c==null or c.owner_peer!=me() or c.state!=Climber.State.LIVE:return
 	var key:=Vector2i(id,limb)
@@ -3008,7 +3012,10 @@ func _rpc_dev_npc_force(id: int,target: int,limb: int,piece: String,offset: Vect
 		if lead.is_finite():_pulls[target][key]["lead"]=lead
 	c.remote_grabbed=_pulls[target].size()
 
+var _dev_force_seen := {}  # Vector2i(climber, limb) -> the newest serial taken
+
 func _clear_dev_npc() -> void:
+	_dev_force_seen.clear()
 	if is_instance_valid(dev_network_npc):dev_network_npc.stop();dev_network_npc.queue_free()
 	dev_network_npc=null
 	var c: Climber=climbers.get(dev_npc_cid)
@@ -3025,6 +3032,7 @@ func _clear_dev_npc() -> void:
 
 
 func _clear_climbers() -> void:
+	if is_inside_tree(): get_tree().call_group("condor_splat", "queue_free")  # (what the bird left on the ring goes with its match)
 	_round_reset_spawns.clear();_reset_used_at.clear()
 	for burst in _reset_bursts.values():
 		if is_instance_valid(burst):burst.queue_free()

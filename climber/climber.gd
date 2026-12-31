@@ -214,6 +214,7 @@ static func sync_server(b: CollisionObject3D) -> void:
 ## root: a Node3D in the world (physics and visuals share it). model: the knight
 ## glb, or null for a headless battery.
 func build(feet: Vector2, root: Node3D, model: PackedScene = null) -> void:
+	add_to_group("climbers")
 	body_scale = Feel.get_k("body_scale")
 	spawn_at = feet
 	_root = root
@@ -524,7 +525,7 @@ func _build_limbs() -> void:
 			"live_anchor": null,
 			"live_joint": RID(),  # the spring joint of a grip on a live climber (_tick_live_contact)
 			"contact_lead": Vector3.ZERO,  # online: the point this grip's pull leads the held piece to
-			"load_force": Vector3.ZERO, "load_speed": Vector3.ZERO,  # online: the smoothed pull, and the held point's smoothed speed
+			"load_force": Vector3.ZERO, "load_speed": Vector3.INF,  # online: the smoothed pull, and the held point's smoothed speed (INF: none yet)
 			"load_hanging": false,  # online: this body hangs by this grip (its weight is on what it holds)
 			"mode": -1, "mode_time": 0.0, "load_mode": GRIP_SOFT,  # how the grip is held (GRIP_*), and what is sent
 			"hold": {},  # online: the held one's last word on this grip (accept_hold)
@@ -1501,8 +1502,10 @@ func _tick_live_contact(i: int, dt: float) -> void:
 	var borrowed := (l.end_offset as Vector3) != Vector3.ZERO  # (the pair's tie is the other grip's: attach)
 	if borrowed and (not held_back or mode == GRIP_TIGHT):
 		# The other grip of the pair is gone (or I hang by this one now): this one holds, through my own middle.
+		var tie_was := other.to_global(l.contact_offset)
 		l.end_offset = Vector3.ZERO
 		l.contact_offset = other.to_local(end.global_position)
+		l.last_anchor = (l.last_anchor as Vector3) + end.global_position - tie_was  # (the tie moved on the piece: that is not the piece's speed)
 		borrowed = false
 	if l.end_offset != l.built_end or l.contact_offset != l.built_contact:
 		# (the tie was moved: the joint goes where the grip now says it is)
@@ -1660,6 +1663,7 @@ func _measure_link(st: Dictionary, mine: RigidBody3D, mine_off: Vector3, theirs:
 func _send_link(st: Dictionary, pull: Vector3, m: Dictionary, rival: Climber, carried_there: bool, silent: bool, dt: float) -> void:
 	if silent:
 		st.load_force = Vector3.ZERO
+		st.load_speed = Vector3.INF
 		st.contact_force = Vector3.ZERO
 		st.contact_lead = m.point
 		return
@@ -1670,12 +1674,16 @@ func _send_link(st: Dictionary, pull: Vector3, m: Dictionary, rival: Climber, ca
 		# once (_carry: its weight while this body hangs by the tie, and what it takes to move it along).
 		# Only the rest crosses, smoothed: a pull by hand, a body braced against something.
 		var before: Vector3 = st.load_speed
+		if not before.is_finite():
+			before = m.speed  # (just tied: its speed is what it is, not a jump up from standing, which shoved the caught one)
 		st.load_speed = before.lerp(m.speed, blend)
 		var carried := total_mass * Feel.get_k("grapple_carried_mass") / maxf(1.0, float(_tight_links(rival)))
 		var along := ((st.load_speed as Vector3) - before) / dt  # (the held point's smoothed acceleration)
 		var hanging := 1.0 if bool(st.load_hanging) else 0.0
 		pull -= Vector3(0.0, -carried * 9.8 * Feel.climber_gravity(true) * hanging, 0.0) - along * carried
 		pull *= Feel.get_k("grapple_load_gain")
+	else:
+		st.load_speed = Vector3.INF
 	st.load_force = (st.load_force as Vector3).lerp(pull, blend)
 	st.contact_force = st.load_force
 	# (and the point the pull leads to: as far along it as this body's middle is from the tie)
@@ -1769,7 +1777,7 @@ func _tick_follow(key: Vector2i, info: Dictionary, piece: RigidBody3D, source: C
 		# a little since; taking that up at once would read as a tear)
 		var here: Vector3 = piece.to_local(hand.to_global(info.end))
 		e = {"body": null, "joint": _make_live_spring(piece, here, hand, info.end), "piece": str(info.piece), "follow": true, "off": here, "built": here,
-			"last_anchor": hand.to_global(info.end), "contact_age": 0.0, "load_force": Vector3.ZERO, "load_speed": Vector3.ZERO,
+			"last_anchor": hand.to_global(info.end), "contact_age": 0.0, "load_force": Vector3.ZERO, "load_speed": Vector3.INF,
 			"contact_force": Vector3.ZERO, "contact_lead": Vector3.ZERO, "load_hanging": false, "tight": tight}
 		_carried[key] = e
 		_share_carried(source.climber_id, source.total_mass * Feel.get_k("grapple_carried_mass"))
@@ -1937,7 +1945,7 @@ func attach(i: int, other: Object) -> void:
 		l.last_anchor = ob.to_global(l.contact_offset)
 		l.contact_force = Vector3.ZERO
 		l.load_force = Vector3.ZERO
-		l.load_speed = Vector3.ZERO
+		l.load_speed = Vector3.INF
 		l.contact_lead = l.last_anchor
 		l.strain_time = 0.0
 		l.contact_age = 0.0

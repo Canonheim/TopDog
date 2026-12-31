@@ -22,11 +22,13 @@ static func selected(roster: Array) -> Array[String]:
   if not ids.has(id):ids.append(id)
  ids.sort()
  return ids
+var worn: Array=[]
 func start(roster: Array, show_ui:=true) -> void:
  started=Time.get_ticks_msec()
  if show_ui:
   overlay=CanvasLayer.new();overlay.layer=100;add_child(overlay)
   card=preload("res://ui/loading_screen.gd").new();card.peak_mode=bool(get_parent().get("peak_on"));overlay.add_child(card)
+ worn=roster
  report.effects=selected(roster)
  total_units=report.effects.size()+6
  # An earlier failure (a load that failed once) gets a fresh try every match.
@@ -192,6 +194,9 @@ func warm_effect(id: String) -> void:
   gather(script.meshes,meshes,scenes)
   if id=="roses":gather(script.rose_meshes,meshes,scenes)
   if id=="lightning":
+   for row in worn:  # (each head it will strike, read now and not at the lock)
+    var head:=int(Wardrobe.clean(row.get("appearance",{})).head)
+    if head>0:script.vertices(Wardrobe._head_mesh(head))
    gather([script.cloud_mesh,script.rain_mesh],meshes,scenes);materials=[script.weather_material,script.material]
   if id=="math":materials=[script.shared_material]
  if id in ["absolute_zero","gold"]:

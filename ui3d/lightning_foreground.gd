@@ -35,6 +35,9 @@ func _ready() -> void:
 	add_child(view)
 	eye = Camera3D.new()
 	eye.cull_mask = EFFECT_LAYER
+	# (its own, empty: the world's ink pass ran for this view too, found nothing to ink, clouds and bolts being see-through,
+	# and at another size than the main view's the two made the one ink texture again every frame)
+	eye.compositor = Compositor.new()
 	view.add_child(eye)
 	eye.make_current()
 	display = TextureRect.new()

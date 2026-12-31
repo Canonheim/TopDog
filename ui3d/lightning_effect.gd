@@ -11,8 +11,9 @@ const CLOUD_HEIGHT := 1.0
 const RAIN_COUNT := 24
 const STRIKE_COUNT := 3
 const CLOUD_COUNT := 5
-const PREPARATION_UNITS := 41
+const PREPARATION_UNITS := 25  # (0 shared, 1-6 the bolts, 7-22 the climber's pieces, 23 the cloud, 24 the rain)
 const CLOUD_PUFFS := [[Vector3(0,-.04,0),Vector3(.53,.19,.28)],[Vector3(-.43,.03,0),Vector3(.22,.21,.24)],[Vector3(-.25,.16,.01),Vector3(.27,.29,.25)],[Vector3(.03,.24,-.01),Vector3(.30,.34,.27)],[Vector3(.31,.13,0),Vector3(.25,.27,.24)],[Vector3(.49,.01,.02),Vector3(.18,.18,.21)],[Vector3(-.25,.01,.19),Vector3(.23,.20,.21)],[Vector3(.04,.09,.22),Vector3(.24,.24,.22)],[Vector3(.29,-.01,.18),Vector3(.23,.18,.19)]]
+const CLOUD_UNIT := 23
 static var cloud_mesh: ArrayMesh
 static var rain_mesh: ArrayMesh
 const CLOUD_POSITIONS := [Vector3(-.35,.97,.03),Vector3(0,1.13,0),Vector3(.35,1.00,.02),Vector3(-.72,1.10,-.25),Vector3(.70,1.18,-.28)]
@@ -43,13 +44,13 @@ var launched := [false,false,false]
 
 # One shared palette/material job, six mesh jobs, then one skin part per job.
 static func prepare_unit(index: int) -> bool:
-	if index == 39 or index == 40:
-		var path := "res://kit/effects/prepared/lightning_cloud.res" if index==39 else "res://kit/effects/prepared/lightning_rain.res"
+	if index >= CLOUD_UNIT:
+		var path := "res://kit/effects/prepared/lightning_cloud.res" if index==CLOUD_UNIT else "res://kit/effects/prepared/lightning_rain.res"
 		if not ResourceLoader.exists(path):
 			preparation_errors[path] = "Missing weather mesh bake"
 			return true
-		if index==39 and cloud_mesh==null: cloud_mesh = load(path)
-		if index==40 and rain_mesh==null: rain_mesh = load(path)
+		if index==CLOUD_UNIT and cloud_mesh==null: cloud_mesh = load(path)
+		if index==CLOUD_UNIT+1 and rain_mesh==null: rain_mesh = load(path)
 		return true
 	if index == 0:
 		# Both shared materials/textures are preloaded with this script. Atlas
@@ -58,8 +59,8 @@ static func prepare_unit(index: int) -> bool:
 	if index <= VARIANTS:
 		return prepare_mesh_unit(index-1)
 	var part_index := index-VARIANTS-1
-	var scene: PackedScene = Wardrobe.PUG if part_index<Layout.ORDER.size() else Wardrobe.SPIRAL
-	var name: String = Layout.PIECES[Layout.ORDER[part_index%Layout.ORDER.size()]].mesh
+	var scene: PackedScene = Wardrobe.CLIMBER
+	var name: String = Layout.PIECES[Layout.ORDER[part_index]].mesh
 	var state := scene.get_state()
 	var path := "res://kit/effects/lightning_vertices/part_%02d.bin" % part_index
 	var saved: Dictionary = {}
@@ -221,6 +222,12 @@ static func vertices(mesh: Mesh) -> PackedVector3Array:
 	vertex_cache[mesh] = points
 	return points
 
+## The mesh a piece's height is measured on. Dressing only recolours a piece's own mesh, into a new one for every look:
+## measured on that, nothing prepared was ever found and each strike read sixteen meshes back from the graphics card.
+static func shape_of(item: MeshInstance3D) -> Mesh:
+	if item.mesh.has_meta("lock_geometry_source") and item.has_meta("dress_src"): return item.get_meta("dress_src")
+	return item.mesh
+
 static func skin_meshes(owner_node: Node) -> Array[MeshInstance3D]:
 	var result: Array[MeshInstance3D] = []
 	var seen := {}
@@ -247,7 +254,7 @@ static func highest_surface(owner_node: Node) -> Dictionary:
 	for item in skin_meshes(owner_node):
 		var transform := item.global_transform
 		var up_row := Vector3(transform.basis.x.y,transform.basis.y.y,transform.basis.z.y)
-		for point in vertices(item.mesh):
+		for point in vertices(shape_of(item)):
 			var y: float = up_row.dot(point)+transform.origin.y
 			if y > highest.y:
 				highest = transform*point
@@ -270,8 +277,8 @@ static func strike(owner_node: Node,camera: Camera3D,animate := true,once := tru
 	if not animate or not is_instance_valid(camera) or not owner_node.is_inside_tree(): return null
 	if once and owner_node.has_meta(MARKER): return null
 	if owner_node.has_node("LightningStrike"): return owner_node.get_node("LightningStrike")
-	if cloud_mesh==null: prepare_unit(39)
-	if rain_mesh==null: prepare_unit(40)
+	if cloud_mesh==null: prepare_unit(CLOUD_UNIT)
+	if rain_mesh==null: prepare_unit(CLOUD_UNIT+1)
 	if cloud_mesh==null or rain_mesh==null: return null
 	var skin := skin_meshes(owner_node)
 	if skin.is_empty(): return null
@@ -349,7 +356,7 @@ func _refresh_target() -> bool:
 			var row := Vector3(transform.basis.x.y,transform.basis.y.y,transform.basis.z.y)
 			var maximum := -INF
 			var local := Vector3.ZERO
-			for point in vertices(item.mesh):
+			for point in vertices(shape_of(item)):
 				var height: float = row.dot(point)
 				if height>maximum:
 					maximum = height

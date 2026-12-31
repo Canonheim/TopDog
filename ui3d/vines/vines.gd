@@ -43,6 +43,16 @@ static func prepare_part(skin: MeshInstance3D,key: String) -> bool:
 ## callers keep it true. drain() stops new requests for good (quit).
 static var request_allowed := true
 static var draining := false
+## path -> why: a load that failed. (It only looked like a slow one: a match waited its whole 90 s for it.)
+static var preparation_errors := {}
+## Whether this ticket has failed: it is collected and noted, so a later try asks anew.
+static func load_lost(path: String) -> bool:
+	var state := ResourceLoader.load_threaded_get_status(path)
+	if state != ResourceLoader.THREAD_LOAD_FAILED and state != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE: return false
+	if state == ResourceLoader.THREAD_LOAD_FAILED: ResourceLoader.load_threaded_get(path)
+	pending.erase(path)
+	preparation_errors[path]="Load failed"
+	return true
 static func may_request() -> bool:
 	return request_allowed and not draining
 ## Quit: stop new requests and block until every request in flight is collected.
@@ -66,6 +76,7 @@ static func prepare_variant(skin: MeshInstance3D,key: String,variant: int) -> bo
 		if not pending.has(shader_path):
 			if not may_request() and not authoring: return false
 			ResourceLoader.load_threaded_request(shader_path,"Shader");pending[shader_path]=true
+		if not authoring and load_lost(shader_path): return false
 		if ResourceLoader.load_threaded_get_status(shader_path)!=ResourceLoader.THREAD_LOAD_LOADED and not authoring: return false
 		material=CelPass.one().duplicate()
 		material.shader=ResourceLoader.load_threaded_get(shader_path)
@@ -82,6 +93,7 @@ static func prepare_variant(skin: MeshInstance3D,key: String,variant: int) -> bo
 			if not pending.has(path):
 				if not may_request(): return false
 				ResourceLoader.load_threaded_request(path,"ArrayMesh");pending[path]=true
+			if load_lost(path): return false
 			if ResourceLoader.load_threaded_get_status(path)!=ResourceLoader.THREAD_LOAD_LOADED:return false
 			connector=ResourceLoader.load_threaded_get(path);pending.erase(path)
 	var source_mesh: Mesh=skin.get_meta("dress_src",skin.mesh) if skin!=null else null
@@ -97,10 +109,13 @@ static func prepare_variant(skin: MeshInstance3D,key: String,variant: int) -> bo
 			if not may_request(): return false
 			ResourceLoader.load_threaded_request(path,"ArrayMesh")
 			pending[path]=true
+		if load_lost(path): return false
 		if ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_LOADED:
 			cache[cache_key]=ResourceLoader.load_threaded_get(path);pending.erase(path)
 			surfaces[key]=cache[cache_key].get_meta("fit_surface")
-	else: push_error("Vines requires prepared skin bake: "+path)
+	elif not preparation_errors.has(path):
+		preparation_errors[path]="Missing skin bake"
+		push_error("Vines requires prepared skin bake: "+path)
 	preparation_max_ms=maxf(preparation_max_ms,(Time.get_ticks_usec()-begin)/1000.0)
 	preparation_samples.append({"key":key,"ms":(Time.get_ticks_usec()-begin)/1000.0,"ready":cache.has(cache_key)})
 	return cache.has(cache_key)

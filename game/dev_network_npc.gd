@@ -142,7 +142,8 @@ func _deliver(kind: String,data: Dictionary) -> void:
   "force":
    if int(data.sequence)<=int(force_sequence.get(data.limb,-1)):return
    force_sequence[data.limb]=data.sequence
-   game._rpc_dev_npc_force.rpc(cid,data.target,data.limb,data.piece,data.offset,data.force,data.supported,data.connected,data.get("lead",Vector3.INF),data.get("hanging",false),data.get("mode",Climber.GRIP_SOFT),data.get("end",Vector3.INF))
+   game._dev_force_serial+=1
+   game._rpc_dev_npc_force.rpc(game._dev_force_serial,cid,data.target,data.limb,data.piece,data.offset,data.force,data.supported,data.connected,data.get("lead",Vector3.INF),data.get("hanging",false),data.get("mode",Climber.GRIP_SOFT),data.get("end",Vector3.INF))
 func _ensure_mirror(source: Climber) -> void:
  if mirrors.has(source.climber_id):return
  var copy:=Climber.new();copy.climber_id=source.climber_id;copy.owner_peer=source.owner_peer
