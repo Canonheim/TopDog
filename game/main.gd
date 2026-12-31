@@ -1299,12 +1299,10 @@ func _tick_peak(delta: float) -> void:
 		_peak_clock.offset_top = 18.0
 		_peak_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui.add_child(_peak_clock)
-	_peak_clock.visible = on and _peak_hud == null and screen in ["hud", "pause"]
+	_peak_clock.visible = on and screen in ["hud", "pause"]
 	if on:
 		var secs := int(game.peak.time_s)
 		_peak_clock.text = ("%d:%02d:%02d" % [secs / 3600, (secs / 60) % 60, secs % 60]) if secs >= 3600 else ("%d:%02d" % [secs / 60, secs % 60])
-		if _peak_hud != null:
-			_peak_hud.call("set_clock", _peak_clock.text)
 	if on != _peak_model_hidden:
 		# The model Peak behind the town steps aside while you're on the real one, and
 		# flies the flag once the bell has been rung.
