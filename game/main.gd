@@ -1957,7 +1957,9 @@ func _build_ui() -> void:
 	_build_tag.offset_bottom = -8
 	_build_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_build_tag.text = "BUILD " + Net.GAME_VERSION
-	_build_tag.add_theme_font_size_override("font_size", 22)
+	if ResourceLoader.exists(LuchaKit.TITLE_FONT):
+		_build_tag.add_theme_font_override("font", load(LuchaKit.TITLE_FONT))
+	_build_tag.add_theme_font_size_override("font_size", 20)
 	_build_tag.add_theme_constant_override("outline_size", 8)
 	_build_tag.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.05))
 	_build_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
