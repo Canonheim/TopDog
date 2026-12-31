@@ -516,7 +516,9 @@ func _fill_kick(animate := true) -> void:
 			"ALL %d PLAYERS ON THEIR PC" % count if count > 1 else _kick_description(_kick_id),
 			"NO REJOINING THIS LOBBY"]
 		for i in lines.size():
-			var t := LuchaKit.fit_text(lines[i], SIGN_SCALE * 1.9, 0.21, LuchaKit.RED if i == 0 else LuchaKit.INK, LuchaKit.INK if i == 0 else LuchaKit.CREAM)
+			# (fitted by the words' true width: guessed by the letter, a long name came out tiny. The UI pass, 12-30)
+			var t := LuchaKit.fit_words(lines[i], SIGN_SCALE * 1.92, 0.22, LuchaKit.RED if i == 0 else LuchaKit.INK, LuchaKit.CREAM)
+			LuchaKit.center_digits(t)
 			t.position = Vector3(0, (1 - i) * 0.245, 0.05 * SIGN_SCALE + 0.03)
 			card.add_child(t)
 		var row := m.add_row(card, Callable())
