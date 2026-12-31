@@ -1344,7 +1344,7 @@ func _build_summit_card(time_s: float, falls: int, best_shown: float, new_best: 
 	# The prompt.
 	var prompt := Node3D.new()
 	prompt.position = Vector3(0, mid - h * 0.5 - 0.42, 0.05)
-	var ribbon := _kit("status_ribbon")
+	var ribbon := _kit("status_ribbon", {"status_face": Color(1.16, 1.16, 1.2)})  # (its face to the poster's cream: nothing lights it here)
 	if ribbon != null:
 		ribbon.scale = Vector3.ONE * 1.5
 		prompt.add_child(ribbon)
