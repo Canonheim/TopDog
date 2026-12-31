@@ -5,7 +5,7 @@ signal launched(offset: float)
 ## (The UI pass, 12-30: they were added light, which all but vanished on the bright plaza; now they are painted.)
 ## One shared quad and three atlas materials; instanced trails avoid hundreds of nodes.
 const COLORS := [Color("ff3295"),Color("28e4ff"),Color("ffd34a")]
-const RAYS := 16
+const RAYS := 26
 const TRAIL := 3
 var simultaneous := false
 var elapsed := 0.0
@@ -32,8 +32,8 @@ void fragment() {
  float d = length(q) / r;
  float aa = fwidth(d);
  vec3 color = texture(atlas,swatch).rgb;
- color = mix(color, vec3(1.0, 0.97, 0.86), smoothstep(0.26 + aa * 0.5, 0.26 - aa * 0.5, d));
- color = mix(color, vec3(0.055, 0.02, 0.03), smoothstep(0.7 - aa * 0.5, 0.7 + aa * 0.5, d));
+ color = mix(color, vec3(1.0, 0.97, 0.86), smoothstep(0.42 + aa, 0.42 - aa, d));
+ color = mix(color, vec3(0.055, 0.02, 0.03), smoothstep(0.74 - aa, 0.74 + aa, d));
  ALBEDO = color;
  ALPHA = smoothstep(1.0, 1.0 - aa * 1.5, d) * COLOR.a;
 }
@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 			var index := RAYS*TRAIL+j
 			if t<0 and j<4:
 				var travel := clampf((age-j*.03)/.38,0,1)
-				point(mm,index,target*travel,Vector2(.5,.2) if j==0 else Vector2.ONE*(.18-j*.03),1.0 if travel>0.0 else 0.0,up)
+				point(mm,index,target*travel,Vector2(.34,.11) if j==0 else Vector2.ONE*(.11-j*.02),1.0 if travel>0.0 else 0.0,up)
 			elif t>=0 and j==0:
 				point(mm,index,target,Vector2.ONE*(.5+t*5.0)*(1.0 if t<.1 else maxf(0,1-(t-.1)/.1)),1.0 if t<.2 else 0.0)
 			else:
@@ -107,9 +107,9 @@ func _process(delta: float) -> void:
 			var girth := pow(left,.6)  # (it thins as it dies; a painted streak never goes see-through)
 			var head := trajectory(v,t)
 			var tail_at := trajectory(v,maxf(0,t-.17))
-			point(mm,j*TRAIL,target+(head+tail_at)*.5,Vector2(head.distance_to(tail_at)+.27*girth,.27*girth),left,v.angle())
+			point(mm,j*TRAIL,target+(head+tail_at)*.5,Vector2(maxf(head.distance_to(tail_at),.0)+.14*girth,.14*girth),left,v.angle())
 			for tail in range(1,TRAIL):
 				var pos := target+trajectory(v,maxf(0,t-.17-tail*.09))
 				var twinkle := .7+.3*sin(t*20+float(ray.phase)+tail)
-				point(mm,j*TRAIL+tail,pos,Vector2.ONE*(.2-tail*.04)*girth*twinkle,left if t>.2+tail*.09 else 0.0)
+				point(mm,j*TRAIL+tail,pos,Vector2.ONE*(.11-tail*.025)*girth*twinkle,left if t>.2+tail*.09 else 0.0)
 	if elapsed>2.7: queue_free()
