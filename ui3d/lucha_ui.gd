@@ -22,6 +22,7 @@ const PAUSE_DIST := 1.2  # the pause menu, nearer than anything in the world
 const LINE_HALF_W := 12.0  # the line's flag string spans the ring and the tower
 const LINE_Z := -0.8  # behind the play plane (the line node sits at z 0.35)
 const LINE_SAG := 0.12  # the flag string's sag at its middle (the lock-in judges it as drawn)
+const HUD_NEAR := 1.3  # metres from the lens to the match HUD
 const BANNER_KIT_SCALE := 2.0  # the kit's hud_banner at HUD size (notes x0.85)
 const BANNER_Y := 2.55  # the turn / announcement banner, high on the HUD (its flags reach the top)
 const UI_SCALE := 0.48  # the 3D menus at this size leave the stage and the plaza in view
@@ -1858,6 +1859,10 @@ func _tick_narrow() -> void:
 		# Written only when they differ (each write re-dirtied the root's whole subtree).
 		var want_p := Vector3((hp.x + dx) * ui_k, hp.y * ui_k, hp.z)
 		var want_s := hs * ui_k
+		# (hud_bottom hangs NEAR metres from the lens: the shrink pulled it back from there, and in a narrow window the
+		# clock and the names came out half size in the middle of the screen. The UI pass, 12-30)
+		if nd == _hud and hud_bottom != null:
+			hud_bottom.position.z = (MENU_DIST - HUD_NEAR) / (UI_SCALE * ui_k)
 		if nd.position != want_p:
 			nd.position = want_p
 		if nd.scale != want_s:
@@ -2102,7 +2107,7 @@ func _build_hud() -> void:
 	hud_bottom.add_child(_steam_tag)
 	# 1.3 m from the lens, shrunk to match: the same place on screen, but in front
 	# of the ring's apron, which the follow camera brings nearer than the HUD.
-	var near := 1.3
+	var near := HUD_NEAR
 	hud_bottom.position = Vector3(0, 0, (MENU_DIST - near) / UI_SCALE)
 	hud_bottom.scale = Vector3.ONE * near / MENU_DIST
 	_banner = Node3D.new()
