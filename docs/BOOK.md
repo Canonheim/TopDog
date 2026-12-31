@@ -1697,7 +1697,7 @@ Lock-in effects are Dan's: not judged, not touched.
 
 ### 12-30, night: three more heads, the draped coat on all of them
 
-- CAT, RAT KING and ALLEY RAT at the end of `Wardrobe.HEADS` (no `HEAD_MOVES` row needed: nothing moved). Furry heads (Husky, Fox, Golden, Donkey, Cat, both rats) wear a draped coat that lies on the traps. The Borzoi keeps his original wispy neck: Parker likes it best. Short-haired heads (Xolo, Boxer, Greyhound, Dachshund, Bulldog, Shar-Pei) have smooth skin that thins out onto the shoulders.
+- CAT, RAT KING and ALLEY RAT at the end of `Wardrobe.HEADS` (no `HEAD_MOVES` row needed: nothing moved). Furry heads (Husky, Fox, Golden, Donkey, Cat, Rat King) wear a draped coat that lies on the traps. The Borzoi keeps his original wispy neck: Parker likes it best. Short-haired heads (Xolo, Boxer, Greyhound, Dachshund, Bulldog, Shar-Pei) and the Alley Rat have smooth skin that thins out onto the shoulders.
 - The cat stands 14 mm higher and the rats 25 mm: their masks are narrower than the climber's neck.
 
 **0.3.182 (12-30, shared):** three new heads and all the new necks. The UI pass is not in it; it waits on `ui-pass-1230` for Parker's picks.
