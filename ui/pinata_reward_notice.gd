@@ -414,10 +414,10 @@ func _write_xp_3d(node: Node3D, entry: Dictionary) -> void:
 	if what == null or amount == null:
 		return
 	what.text = str(entry.name).to_upper()
-	_fit(what, .095, 1.18)
+	_fit(what, .13, 1.3)  # (.095 until the UI pass, 12-30: about 9 px tall at 1080p, too small to read in play)
 	LuchaKit.center_digits(what)
 	amount.text = _amount_text(entry)
-	_fit(amount, .12, .56)
+	_fit(amount, .15, .6)
 	LuchaKit.center_digits(amount)
 
 
