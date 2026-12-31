@@ -1250,9 +1250,15 @@ func _build_pause() -> void:
 	_near.add_child(_pause)
 	# A small poster: paper on kraft card, a red rule round it.
 	var w := 3.5
-	_pause.add_child(_card_rect(w + 0.4, 2.95, PAPER, Vector3(0, -0.08, -0.06)))
-	_pause.add_child(_frame(w + 0.2, 2.75, 0.04, LuchaKit.RED, Vector3(0, -0.08, -0.04)))
-	var head := LuchaKit.fit_words("THE PEAK OF DEGAYO", w * 0.86, 0.2, LuchaKit.INK, PAPER)
+	# (The UI pass, 12-30: the kit's board, gold and navy with a magenta head, at the old card's size.)
+	var board := _kit("peak_board")
+	if board != null:
+		board.position.z = -0.05
+		_pause.add_child(board)
+	else:
+		_pause.add_child(_card_rect(w + 0.4, 2.95, PAPER, Vector3(0, -0.08, -0.06)))
+		_pause.add_child(_frame(w + 0.2, 2.75, 0.04, LuchaKit.RED, Vector3(0, -0.08, -0.04)))
+	var head := LuchaKit.fit_words("THE PEAK OF DEGAYO", 2.7 if board != null else w * 0.86, 0.23 if board != null else 0.2, LuchaKit.CREAM if board != null else LuchaKit.INK, LuchaKit.INK if board != null else PAPER)
 	LuchaKit.center_digits(head)
 	head.position = Vector3(0, 1.0, 0)
 	_pause.add_child(head)
