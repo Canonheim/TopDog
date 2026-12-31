@@ -617,6 +617,7 @@ func set_glyphs(items: Array) -> void:
 			lb.render_priority = 20
 			node = lb
 		node.position = Vector3(0.0, 0.0, 0.3)
+		node.visible = strain_visible  # (made new while hidden, by a change of device, they came back over the menus)
 		end.add_child(node)
 		# The stuck look: the glyph baked onto a white disc with a dark rim (one image,
 		# so no sorting between two see-through sprites), swapped in while stuck.
