@@ -470,7 +470,7 @@ func _process(delta: float) -> void:
 	# Controls, the AI settings or the results board (it would wear them).
 	var glyphs_on := screen not in ["pause", "results", "options", "controls", "practice_ai", "customize"]
 	# (nor under the Peak's summit card: they draw over everything, so they showed through it. 12-23 sweep)
-	if glyphs_on and game.peak != null and game.peak.get("hud") != null and game.peak.hud.get("summit_up") == true:
+	if glyphs_on and _peak_hud != null and is_instance_valid(_peak_hud) and _peak_hud.get("summit_up") == true:
 		glyphs_on = false
 	if glyphs_on and game.peak != null and game.peak.ceremony != null:
 		glyphs_on = false
