@@ -199,7 +199,18 @@ func _ask_delete() -> void:
 	var question := "DELETE CLIMBER %d?\nARE YOU SURE?" % (Wardrobe.selected+1)
 	if Wardrobe.profiles.size() == 1:
 		question += "\nA NEW DEFAULT CLIMBER WILL REPLACE IT."
-	confirmation.set_header(LuchaKit.poster_text(question, 0.25, LuchaKit.GOLD, LuchaKit.RED), Vector3(-1.0, 1.8, 0))
+	# The question on the house's sign board, like the locked item's note (the UI pass, 12-30: loose words over the town).
+	var ask := Node3D.new()
+	var board := LuchaKit.sign_board()
+	board.scale = Vector3.ONE * 2.0
+	ask.add_child(board)
+	var lines := question.split("\n")
+	for i in lines.size():
+		var words := LuchaKit.fit_words(lines[i], 3.5, 0.25, LuchaKit.RED if i == 0 else LuchaKit.INK, LuchaKit.CREAM)
+		LuchaKit.center_digits(words)
+		words.position = Vector3(0, ((lines.size() - 1) * 0.5 - i) * 0.29 + 0.03, 0.18)
+		ask.add_child(words)
+	confirmation.set_header(ask, Vector3(-1.75, 2.05, 0))
 	AtlasPalette.theme_tree(confirmation)
 	confirming = true
 	menu.close()
