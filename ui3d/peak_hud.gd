@@ -384,6 +384,8 @@ func summit(time_s: float, falls: int, best_s: float) -> void:
 		ch.queue_free()
 	_summit_press = null
 	summit_up = true
+	_ach_until = 0.0
+	hide_tip()  # (no tip hangs on under the poster)
 	_alt.visible = false
 	var new_best := best_s <= 0.0 or time_s <= best_s + 0.05
 	var best_shown := time_s if new_best else best_s
@@ -1279,10 +1281,15 @@ func _build_summit_card(time_s: float, falls: int, best_shown: float, new_best: 
 	var h := 5.0
 	var mid := 0.2  # the poster's centre: top 2.7, bottom -2.3
 	# The poster: kraft card, cream paper, a sunburst behind the name.
-	card.add_child(_card_rect(w, h, PAPER, Vector3(0, mid, 0)))
+	var poster := _kit("peak_poster")  # (the UI pass, 12-30: gold frame, red band, the sunburst in the title's cream and gold)
+	if poster != null:
+		poster.position = Vector3(0, mid, 0.0)
+		card.add_child(poster)
+	else:
+		card.add_child(_card_rect(w, h, PAPER, Vector3(0, mid, 0)))
 	var sun := Vector2(0, 1.65)
 	var rect := PackedVector2Array([Vector2(-w * 0.5 + 0.12, mid - h * 0.5 + 0.12), Vector2(w * 0.5 - 0.12, mid - h * 0.5 + 0.12), Vector2(w * 0.5 - 0.12, mid + h * 0.5 - 0.12), Vector2(-w * 0.5 + 0.12, mid + h * 0.5 - 0.12)])
-	var rays := 20
+	var rays := 20 if poster == null else 0
 	for i in rays:
 		if i % 2 == 1:
 			continue
@@ -1291,7 +1298,8 @@ func _build_summit_card(time_s: float, falls: int, best_shown: float, new_best: 
 		var wedge := PackedVector2Array([sun, sun + Vector2(cos(a0), sin(a0)) * 9.0, sun + Vector2(cos(a1), sin(a1)) * 9.0])
 		for piece in Geometry2D.intersect_polygons(wedge, rect):
 			card.add_child(_prism(piece, 0.004, Color("#F6D78C"), Vector3(0, 0, 0.022)))
-	card.add_child(_frame(w - 0.24, h - 0.24, 0.05, LuchaKit.RED, Vector3(0, mid, 0.024)))
+	if poster == null:
+		card.add_child(_frame(w - 0.24, h - 0.24, 0.05, LuchaKit.RED, Vector3(0, mid, 0.024)))
 	# TOP DOG.
 	var logo := _kit("title_logo")
 	if logo != null:
