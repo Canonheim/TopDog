@@ -579,6 +579,7 @@ const TIP_W := 3.6
 const TIP_H := 0.5
 var _tip: Node3D
 var _tip_words: Node3D
+var _tip_paper: Node3D  # the tip's own plate
 var _tip_text := ""
 var _tip_in := 0.0
 
@@ -605,8 +606,10 @@ func show_tip_parts(parts: Array) -> void:
 		_tip = Node3D.new()
 		_tip.name = "ToolTip"
 		_near.add_child(_tip)
-		_tip.add_child(_box(Vector3(TIP_W + 0.1, TIP_H + 0.1, 0.03), KRAFT, Vector3(0, 0, -0.01)))
-		_tip.add_child(_box(Vector3(TIP_W, TIP_H, 0.03), PAPER, Vector3(0, 0, 0.01)))
+		# The house plate, cream-faced (the UI pass, 12-30: it was a plain square card).
+		_tip_paper = _plate(TIP_W + 0.1, TIP_H + 0.1, Color("#FFF6E0"))
+		_tip_paper.position.z = 0.025
+		_tip.add_child(_tip_paper)
 		_tip_words = Node3D.new()
 		_tip_words.position = Vector3(0, 0, 0.035)
 		_tip.add_child(_tip_words)
