@@ -31,11 +31,12 @@ const PULSE := 1.06  # the word's scale at a beat's peak (the logo keeps its fra
 const GEAR_RATIO := -16.0 / 12.0  # the first crest: the copper gear (12 teeth) turns against the brass (16): they stay meshed
 const GEAR_RATIO_B := -12.0 / 9.0  # the crest made again (studio_logo_b): 9 teeth against 12
 ## THE HEART DRIVES THE MACHINE (the UI pass, 12-30): each beat kicks the gears on by a tooth, throws the gauge's needle into
-## the red, and warms the light and the glow behind the crest.
+## the red, and warms the light on the crest.
 const NEEDLE_REST := 1.15  # rad from straight up: low in the teal
 const NEEDLE_STOP := -1.25  # the pin at the red's end
 const STUDIO_KEY := 0.62  # the crest's own light (its colours are painted, they need no more)
 const STUDIO_FILL := 0.5
+const BACKDROP := Color(0.035, 0.03, 0.03)  # behind the controller card
 
 var _black: ColorRect
 var _view: SubViewportContainer
@@ -59,7 +60,7 @@ var _gear_a := 0.0
 var _gear_v := 5.0  # they are spun up as the crest fades in, and settle
 var _gear_ratio := GEAR_RATIO
 var _glow := 0.0  # 1 at a LUB, falling
-var _glow_mat: ShaderMaterial
+var _crest_b := false  # the crest made again is in: the beat drives its gears, needle and light
 var _t := 0.0
 
 
@@ -98,7 +99,7 @@ func _build_stage() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.035, 0.03, 0.03)
+	e.background_color = BACKDROP
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.8, 0.78, 0.76)
 	e.ambient_light_energy = 0.6
@@ -128,7 +129,7 @@ func _build_stage() -> void:
 	if _studio != null:
 		_gear_ratio = GEAR_RATIO_B
 		_needle = _studio.find_child("studio_logo_needle", true, false) as Node3D
-		_build_glow()
+		_crest_b = true
 	else:
 		_studio = LuchaKit.kit_model("studio_logo")
 	if _studio != null:
@@ -222,7 +223,7 @@ func _beat(lub: bool) -> void:
 
 ## The rest of the crest answers the drum.
 func _kick(lub: bool) -> void:
-	if _glow_mat == null:
+	if not _crest_b:
 		return
 	_glow = 1.0 if lub else maxf(_glow, 0.6)
 	_gear_v += 5.0 if lub else 2.2
@@ -232,47 +233,17 @@ func _kick(lub: bool) -> void:
 ## The crest up or away, with its own light (the controller card keeps the light it was made in).
 func _show_studio(on: bool) -> void:
 	_studio.visible = on
-	if _glow_mat == null:
+	if not _crest_b:
 		return
-	_glow_quad.visible = on
 	_key.light_energy = STUDIO_KEY if on else 1.3
 	_rim.visible = not on
 	_env.ambient_light_energy = STUDIO_FILL if on else 0.6
-
-
-var _glow_quad: MeshInstance3D
-
-
-## A warm glow on the dark behind the crest, breathing with the beat. Dithered, so the dark never bands.
-func _build_glow() -> void:
-	var sh := Shader.new()
-	sh.code = """shader_type spatial;
-render_mode unshaded, shadows_disabled, fog_disabled;
-uniform float beat = 0.0;
-void fragment() {
-	vec2 p = (UV - 0.5) * vec2(16.0, 9.0);
-	float r = length(p * vec2(0.72, 1.0));
-	float g = exp(-r * r * 0.14) * (0.55 + 0.75 * beat);
-	float n = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-	ALBEDO = vec3(0.0028, 0.0023, 0.0023) + vec3(0.020, 0.0085, 0.0035) * g + n * 0.0016;
-}
-"""
-	_glow_mat = ShaderMaterial.new()
-	_glow_mat.shader = sh
-	_glow_quad = MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(24.0, 13.5)
-	_glow_quad.mesh = q
-	_glow_quad.material_override = _glow_mat
-	_glow_quad.position = Vector3(0, 0, -1.6)
-	_glow_quad.visible = false
-	_vp.add_child(_glow_quad)
+	_env.background_color = Color.BLACK if on else BACKDROP  # (Parker 12-30: the background stays black)
 
 
 ## The needle on its spring, the gears running down, the light falling back.
 func _tick_studio(delta: float) -> void:
 	_glow = maxf(0.0, _glow - delta * (_glow * 4.5 + 0.15))
-	_glow_mat.set_shader_parameter("beat", _glow)
 	_key.light_energy = STUDIO_KEY * (1.0 + 0.16 * _glow)
 	_gear_v = 0.35 + (_gear_v - 0.35) * exp(-5.0 * delta)
 	_gear_a += _gear_v * delta
@@ -317,9 +288,9 @@ func _lift() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _glow_mat != null and _studio.visible:
+	if _crest_b and _studio.visible:
 		_tick_studio(delta)
-	elif _glow_mat == null:
+	elif not _crest_b:
 		_gear_a = _t * 0.9
 	for i in _gears.size():
 		(_gears[i] as Node3D).rotation.z = _gear_a * (1.0 if i % 2 == 0 else _gear_ratio)
