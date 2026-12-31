@@ -208,7 +208,7 @@ func _ask_delete() -> void:
 	for i in lines.size():
 		var words := LuchaKit.fit_words(lines[i], 3.5, 0.25, LuchaKit.RED if i == 0 else LuchaKit.INK, LuchaKit.CREAM)
 		LuchaKit.center_digits(words)
-		words.position = Vector3(0, ((lines.size() - 1) * 0.5 - i) * 0.29 + 0.03, 0.18)
+		words.position = Vector3(0, ((lines.size() - 1) * 0.5 - i) * 0.27 - 0.03, 0.18)
 		ask.add_child(words)
 	confirmation.set_header(ask, Vector3(-1.75, 2.05, 0))
 	AtlasPalette.theme_tree(confirmation)
