@@ -23,6 +23,7 @@ const BLUE := Color("#2659D8")  # mask blue
 const STRAP_BLUE := Color("#2F5FB8")  # belt strap
 const TURQUOISE := Color("#1FB8AE")
 const CREAM := Color("#FFF2D0")
+const PLATE_NAVY := Color("#1B1857")  # the small plates' face (tag_plate)
 const PINK := MAGENTA
 const GREEN := Color(0.2, 0.7, 0.35)
 const INK := Color(0.12, 0.08, 0.06)
@@ -688,6 +689,29 @@ static func _focus_rings(root: Node3D, names: Array) -> Array:
 		f.visible = false
 		out.append(f)
 	return out
+
+
+## A rectangle with cut corners: the house plate's outline, counter-clockwise.
+static func cut_rect(w: float, h: float, cut: float) -> PackedVector2Array:
+	var x := w * 0.5
+	var y := h * 0.5
+	return PackedVector2Array([Vector2(-x, -y + cut), Vector2(-x + cut, -y), Vector2(x - cut, -y), Vector2(x, -y + cut),
+		Vector2(x, y - cut), Vector2(x - cut, y), Vector2(-x + cut, y), Vector2(-x, y - cut)])
+
+
+## A SMALL PLATE BEHIND WORDS (the UI pass, 12-30): a gold rim and a coloured face with cut corners, `w` x `h` to the
+## rim's outside. Its face is at z 0: words go at about z 0.02.
+static func tag_plate(w: float, h: float, face := PLATE_NAVY) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Plate"
+	var rim := _extrude(cut_rect(w, h, h * 0.24), 0.05, GOLD)
+	rim.position.z = -0.045
+	root.add_child(rim)
+	var t := 0.05
+	var inner := _extrude(cut_rect(w - 2.0 * t, h - 2.0 * t, h * 0.24 - t * 0.6), 0.05, face)
+	inner.position.z = -0.025
+	root.add_child(inner)
+	return root
 
 
 ## A placeholder plate for a missing part: a gold rim and a coloured face.
