@@ -30,6 +30,8 @@ void fragment() {
  float r = min(half_size.x, half_size.y);
  vec2 q = max(abs(p) - (half_size - vec2(r)), vec2(0.0));
  float d = length(q) / r;
+ // A long one tapers to its tail, like a spark flying.
+ if (half_size.x > r * 1.25) d = max(d, abs(p.y) / (r * mix(0.12, 1.0, smoothstep(-1.0, 0.75, p.x / half_size.x))));
  float aa = fwidth(d);
  vec3 color = texture(atlas,swatch).rgb;
  color = mix(color, vec3(1.0, 0.97, 0.86), smoothstep(0.26 + aa * 0.5, 0.26 - aa * 0.5, d));
@@ -107,7 +109,7 @@ func _process(delta: float) -> void:
 			var girth := pow(left,.6)  # (it thins as it dies; a painted streak never goes see-through)
 			var head := trajectory(v,t)
 			var tail_at := trajectory(v,maxf(0,t-.17))
-			point(mm,j*TRAIL,target+(head+tail_at)*.5,Vector2(head.distance_to(tail_at)+.27*girth,.27*girth),left,v.angle())
+			point(mm,j*TRAIL,target+(head+tail_at)*.5,Vector2(head.distance_to(tail_at)*1.25+.27*girth,.27*girth),left,v.angle())
 			for tail in range(1,TRAIL):
 				var pos := target+trajectory(v,maxf(0,t-.17-tail*.09))
 				var twinkle := .7+.3*sin(t*20+float(ray.phase)+tail)
