@@ -211,6 +211,54 @@ var _area_said := ""  # the area last announced
 var _area_said_t := -1.0e9  # ...and when (the HUD's own clock)
 
 
+## THE CLIMB'S CLOCK on a small plate, upper right (Parker 11-12 asked for it there; the UI pass, 12-30, put a plate
+## behind it). Every figure has its own place, so the clock never shuffles as the seconds turn.
+const CLOCK_CAP := 0.3
+const CLOCK_CELL := 0.215  # a figure's place; a colon's is 0.5 of it
+var _clock_tag: Node3D
+var _clock_figs: Array = []
+var _clock_text := ""
+
+
+func set_clock(text: String) -> void:
+	if text == _clock_text:
+		return
+	if _clock_tag == null or text.length() != _clock_text.length():
+		if _clock_tag != null:
+			_clock_tag.queue_free()
+		_clock_tag = Node3D.new()
+		_clock_tag.name = "Clock"
+		_near.add_child(_clock_tag)
+		_clock_figs = []
+		var wide := 0.0
+		for ch in text:
+			wide += CLOCK_CELL * (0.5 if ch == ":" else 1.0)
+		_clock_tag.add_child(_plate(wide + 0.36, 0.52))
+		_clock_tag.set_meta("half", (wide + 0.36) * 0.5)
+		var x := -wide * 0.5
+		for ch in text:
+			var cell := CLOCK_CELL * (0.5 if ch == ":" else 1.0)
+			var fig := LuchaKit.text3d(ch, CLOCK_CAP, LuchaKit.CREAM)
+			LuchaKit.center_digits(fig)
+			fig.position = Vector3(x + cell * 0.5, 0, 0.03)
+			_clock_tag.add_child(fig)
+			_clock_figs.append(fig)
+			x += cell
+		LuchaUI.no_shadows(_clock_tag)
+	for i in text.length():
+		(_clock_figs[i] as Label3D).text = text[i]
+	_clock_text = text
+
+
+## The house's small plate (LuchaKit.tag_plate) in this HUD's own unlit paint; its face at z 0.
+func _plate(w: float, h: float, face := Color("#1B1857")) -> Node3D:
+	var root := Node3D.new()
+	var cut := h * 0.24
+	root.add_child(_prism(LuchaKit.cut_rect(w, h, cut), 0.03, LuchaKit.GOLD, Vector3(0, 0, -0.035)))
+	root.add_child(_prism(LuchaKit.cut_rect(w - 0.1, h - 0.1, cut - 0.03), 0.03, face, Vector3(0, 0, -0.015)))
+	return root
+
+
 func top_busy() -> bool:
 	return area_up or (lucha != null and lucha.banner_up())
 
@@ -815,6 +863,8 @@ func _place() -> void:
 	_area.position = Vector3(0, hh - 0.72 + _area_off, 0.2)
 	_pause.position = Vector3(hw - 0.45 - 1.95 + (1.0 - _pause_in) * 5.2, 0.35, 0.1)
 	_summit.position = Vector3(0, 0.25 + _summit_off, 0.3)
+	if _clock_tag != null:
+		_clock_tag.position = Vector3(hw - 0.22 - float(_clock_tag.get_meta("half")), hh - 0.46, 0)
 	if _tip != null:
 		_tip.position = Vector3(hw - TIP_W * 0.5 - 0.3 + (1.0 - _tip_in) * (TIP_W + 0.6), -hh + 0.62, 0.15)
 		_tip.visible = _tip_in > 0.01
