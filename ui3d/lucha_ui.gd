@@ -60,6 +60,8 @@ var _vs: VsCard  # the VS card before each round (docs/VS_CARD.md)
 var _steam_tag: Node3D  # the nameplate climber's Steam name, top right over the clock (Parker 11-22; was top left)
 const STEAM_CHAR_W := 0.18  # the Steam name's width per letter at its 0.26 size (HUD units)
 var _steam_text := ""
+var _steam_half := 0.0  # half its plate's width
+const STEAM_WORDS_W := 4.2  # the longest a name runs before it shrinks to fit
 var _steam_src := ""  # the raw steam_shown _steam_up was made from (skips a per-frame to_upper)
 var _steam_up := ""
 var _buckle: Node3D  # hud_bottom's "Buckle" (looked up once, not by path five times a frame)
@@ -2309,7 +2311,7 @@ func _process(delta: float) -> void:
 		# centred over the buckle (0.6 tall, its top 0.75 under the edge), a long name kept on screen.
 		var buckle_x: float = _buckle.position.x
 		var steam_half := _steam_text.length() * STEAM_CHAR_W * 0.5
-		_steam_tag.position = Vector3(minf(buckle_x, half_w - 0.3 - steam_half), half_h - 0.4, 0)
+		_steam_tag.position = Vector3(minf(buckle_x, half_w - maxf(0.3 + steam_half, 0.12 + _steam_half)), half_h - 0.36, 0)
 		_info.visible = false
 		hud_bottom.tick(delta)
 		if _bell != null:
@@ -2327,9 +2329,15 @@ func _process(delta: float) -> void:
 			for ch in _steam_tag.get_children():
 				ch.queue_free()
 			if steam != "":
-				var st := LuchaKit.poster_text(steam, 0.26, LuchaKit.GOLD, LuchaKit.INK, 0.05)
+				# On a small plate (the UI pass, 12-30: gold words loose on the sky were hard to read).
+				var st := LuchaKit.fit_words(steam, STEAM_WORDS_W, 0.24, LuchaKit.GOLD, LuchaKit.INK)
+				LuchaKit.center_digits(st)
+				st.position.z = 0.025
+				var words_w := minf(STEAM_WORDS_W, LuchaKit.text_width(steam, 0.24))
+				_steam_half = words_w * 0.5 + 0.19
+				_steam_tag.add_child(LuchaKit.tag_plate(_steam_half * 2.0, 0.46))
 				_steam_tag.add_child(st)
-				no_shadows(st)
+				no_shadows(_steam_tag)
 		var v := int(ceil(g.clock)) if show else -1
 		if v != _clock_val:
 			_clock_val = v
