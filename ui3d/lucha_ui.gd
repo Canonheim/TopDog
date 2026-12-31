@@ -2206,7 +2206,8 @@ func _on_announce(text: String, big: bool) -> void:
 	if kit == null and not big:
 		kit = LuchaKit.kit_model("hud_banner")
 	if kit != null:
-		kit.scale = Vector3.ONE * (BANNER_KIT_SCALE if big else BANNER_KIT_SCALE * 0.85)
+		var room := clampf((virtual_half_w - 2.15) / 4.45, 0.75, 1.0)  # (in a narrow window its tail lay over the clock: the UI pass, 12-30)
+		kit.scale = Vector3.ONE * (BANNER_KIT_SCALE if big else BANNER_KIT_SCALE * 0.85) * room
 		_banner.add_child(kit)
 		var face := kit.find_child("banner_face", true, false) as MeshInstance3D
 		var fc := Vector3(0, 0, 0.08)
