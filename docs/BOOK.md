@@ -1688,3 +1688,9 @@ Lock-in effects are Dan's: not judged, not touched.
 - The climbers live in Dan's vault now. Their old head numbers are moved over there, once, whichever way a save comes in (`Wardrobe._move_heads`, `heads` in the vault's wardrobe part; `tests/head_probe`).
 - Our twelve area lock-ins stay out, as Parker asked: they were still in 0.3.180's list. Dan's 34 are all in. No area but the frogs' gives a lock-in until Dan puts an id in `core/peak_unlocks.gd` REWARDS.
 - Join and host failures are told by Dan's notice, not by the review's second sign. Dan's checks refuse a match over 180 s.
+
+### 12-30, evening: bending necks, and the draped coat (after 0.3.181)
+
+- A worn animal head's neck bends with the tilt: two shapes in the model, `neck_a` and `neck_b`, stored 100 times too small so they add nothing to the mesh's box, driven by `Wardrobe.bend_neck` from `Climber._draw_neck`. A new head must carry both.
+- Fox rebuilt (fur, eyes, muzzle, flat gold branch) and Husky (fur, muzzle, eyes). Their neck is one draped coat over the collar and shoulders with big clean points. Parker: "looks way more natural than all the others. Use that style for all of them", so the other animal heads get it next. Method: Top Dog Kit, `head_fit/FUR.md`.
+- After changing any head: import, then the spider bake (`tests/deep_freeze_review/bake_spider_geometry.gd`, run with `--script`).
