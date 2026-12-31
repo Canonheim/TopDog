@@ -1756,6 +1756,64 @@ var _narrow_menus := -1
 var _narrow_current := ""  # (_narrow_aspect NAN forces the first make)
 
 
+## A SHORT NOTE FROM THE GAME (a failed host, a closed lobby, a kick) on a plate at the bottom of the screen (the UI
+## pass, 12-30: it was loose words in the engine's own font). It slides up from below the edge and back down.
+const NOTE_WRAP := 44
+var _note: Node3D
+var _note_text := ""
+var _note_in := 0.0
+
+
+func tick_note(delta: float, text: String, on_title: bool) -> void:
+	if text == "" and _note_in <= 0.0:
+		return
+	if text != "" and text != _note_text:
+		_note_text = text
+		if _note != null:
+			_note.queue_free()
+		_note = _build_note(text.to_upper())
+	_note_in = move_toward(_note_in, 1.0 if text != "" else 0.0, delta / 0.22)
+	if _note == null:
+		return
+	_note.visible = _note_in > 0.0
+	if not _note.visible:
+		_note_text = ""
+		return
+	var u := _note_in - 1.0
+	var e := 1.0 + 2.2 * u * u * u + 1.2 * u * u  # (a small overshoot up)
+	var half: float = _note.get_meta("half_h")
+	var home := -virtual_half_h + 0.24 + half
+	# On the title it sits between the belts and the player's card.
+	_note.position = Vector3(-0.65 if on_title else 0.0, lerpf(-virtual_half_h - half - 0.3, home, e), 0.5) * Vector3(UI_SCALE * ui_k, UI_SCALE * ui_k, 1.0) + Vector3(0, 0, -MENU_DIST)
+	_note.scale = Vector3.ONE * UI_SCALE * ui_k
+
+
+func _build_note(text: String) -> Node3D:
+	var lines: Array[String] = [""]
+	for word in text.split(" ", false):
+		if lines[-1] != "" and lines[-1].length() + word.length() >= NOTE_WRAP and lines.size() < 3:
+			lines.append("")
+		lines[-1] = (lines[-1] + " " + word).strip_edges()
+	const CAP := 0.23
+	var wide := 0.0
+	for ln in lines:
+		wide = maxf(wide, LuchaKit.text_width(ln, CAP))
+	wide = minf(wide, 8.0)
+	var root := Node3D.new()
+	root.name = "Note"
+	var h := lines.size() * CAP * 1.3 + 0.24
+	root.add_child(LuchaKit.tag_plate(wide + 0.5, h))
+	for i in lines.size():
+		var words := LuchaKit.fit_words(lines[i], wide, CAP, LuchaKit.CREAM, LuchaKit.INK)
+		LuchaKit.center_digits(words)
+		words.position = Vector3(0, ((lines.size() - 1) * 0.5 - i) * CAP * 1.3, 0.025)
+		root.add_child(words)
+	root.set_meta("half_h", h * 0.5)
+	cam.add_child(root)
+	no_shadows(root)
+	return root
+
+
 func _tick_narrow() -> void:
 	var vs: Vector2 = main.get_viewport().get_visible_rect().size
 	var aspect := vs.x / maxf(1.0, vs.y)

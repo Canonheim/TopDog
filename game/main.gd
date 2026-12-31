@@ -463,6 +463,8 @@ func _process(delta: float) -> void:
 		var left := _net_notice_until - Time.get_ticks_msec()
 		_net_notice.modulate.a = clampf(left / 400.0, 0.0, 1.0)
 		if left <= 0: _net_notice.hide()
+	if lucha != null and _net_notice != null:
+		lucha.tick_note(delta, _net_notice.text if _net_notice.visible and _net_notice.modulate.a > 0.6 else "", screen == "title")
 	# The limb letters show only where you climb (Parker 11-23: "make sure these glyphs are not being drawn
 	# when you pause so they are not showing up on the menu screens"): never on the pause menu, Options,
 	# Controls, the AI settings or the results board (it would wear them).
@@ -1942,6 +1944,7 @@ func _build_ui() -> void:
 	_net_notice.add_theme_color_override("font_outline_color", Color("#201008"))
 	_net_notice.add_theme_constant_override("outline_size", 11)
 	_net_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_net_notice.self_modulate.a = 0.0  # (the words show on the 3D UI's plate: LuchaUI.tick_note)
 	_net_notice.hide()
 	root.add_child(_net_notice)
 	_build_tag = Label.new()
