@@ -615,6 +615,10 @@ func show_tip_parts(parts: Array) -> void:
 		_tip.add_child(_tip_words)
 	for ch in _tip_words.get_children():
 		ch.queue_free()
+	_tip_paper.visible = true
+	if _ach_plate != null:
+		_ach_plate.queue_free()
+		_ach_plate = null
 	# one line: each part's width at size 1, then all of it fitted to the card
 	const GLYPH_H := 1.5  # a picture's height against the words' size
 	const GAP := 0.3  # the space between parts, against the size
@@ -842,12 +846,52 @@ static func _screen_box(gis: Array, cam: Camera3D) -> Rect2:
 ## lucha ribbon it should drop in on is the UI director's to make.)
 const ACHIEVEMENT_S := 4.5
 var _ach_until := 0.0
+var _ach_plate: Node3D
 
 
 func achievement(title: String) -> void:
 	show_tip("ACHIEVEMENT: " + title.to_upper())
+	_dress_achievement(title.to_upper())
 	_ach_until = _t + ACHIEVEMENT_S
 	Sound.play("lock", -2.0)
+
+
+## The achievement's own dress on the tip's card (the UI pass, 12-30): a navy plate, a gold medal with a star hung over
+## its left end, a small gold line and the title large under it. Same place, same size as the tip.
+func _dress_achievement(title: String) -> void:
+	for ch in _tip_words.get_children():
+		ch.queue_free()
+	_tip_paper.visible = false
+	_ach_plate = Node3D.new()
+	_tip.add_child(_ach_plate)
+	_ach_plate.add_child(_plate(TIP_W + 0.1, TIP_H + 0.16))
+	var medal := Node3D.new()
+	medal.position = Vector3(-TIP_W * 0.5 + 0.2, 0, 0.03)
+	var rim := PackedVector2Array()
+	var star := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		rim.append(Vector2(cos(a), sin(a)) * (0.44 if i % 2 == 0 else 0.385))
+	for i in 10:
+		var a := TAU * i / 10.0 + PI * 0.5
+		star.append(Vector2(cos(a), sin(a)) * (0.27 if i % 2 == 0 else 0.125))
+	medal.add_child(_prism(rim, 0.03, LuchaKit.GOLD))
+	medal.add_child(_disc(0.32, LuchaKit.RED, Vector3(0, 0, 0.022)))
+	medal.add_child(_prism(star, 0.02, LuchaKit.GOLD, Vector3(0, 0, 0.036)))
+	_ach_plate.add_child(medal)
+	medal.scale = Vector3.ONE * 0.01
+	var tw := _tw()
+	tw.tween_interval(0.26)
+	tw.tween_property(medal, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var small := LuchaKit.text3d("ACHIEVEMENT", 0.145, LuchaKit.GOLD, 0.0, 2)
+	LuchaKit.center_digits(small)
+	small.position = Vector3(0.27, 0.155, 0.02)
+	_ach_plate.add_child(small)
+	var big := LuchaKit.fit_words(title, 2.75, 0.245, LuchaKit.CREAM, LuchaKit.INK)
+	LuchaKit.center_digits(big)
+	big.position = Vector3(0.27, -0.085, 0.02)
+	_ach_plate.add_child(big)
+	LuchaUI.no_shadows(_ach_plate)
 
 
 ## Where everything sits this frame: 1.25 m from the lens at the HUD's on-screen size,
