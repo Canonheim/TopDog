@@ -1786,8 +1786,10 @@ func tick_note(delta: float, text: String, on_title: bool) -> void:
 	var half: float = _note.get_meta("half_h")
 	var home := -virtual_half_h + 0.24 + half
 	# On the title it sits between the belts and the player's card.
-	_note.position = Vector3(-0.65 if on_title else 0.0, lerpf(-virtual_half_h - half - 0.3, home, e), 0.5) * Vector3(UI_SCALE * ui_k, UI_SCALE * ui_k, 1.0) + Vector3(0, 0, -MENU_DIST)
-	_note.scale = Vector3.ONE * UI_SCALE * ui_k
+	const D := MENU_DIST - 0.5  # (in front of the menus' own pieces, at their size on the screen)
+	var k := UI_SCALE * ui_k * D / MENU_DIST
+	_note.position = Vector3((-0.65 if on_title else 0.0) * k, lerpf(-virtual_half_h - half - 0.3, home, e) * k, -D)
+	_note.scale = Vector3.ONE * k
 
 
 func _build_note(text: String) -> Node3D:
