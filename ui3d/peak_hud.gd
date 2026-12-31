@@ -1237,9 +1237,11 @@ func _set_row(r: Node3D, value: String, note := "") -> void:
 		t.position = Vector3(-vw * 0.27, 0, 0)
 		val.add_child(t)
 		if note.strip_edges() != "":
-			var n := LuchaKit.fit_words(note, vw * 0.52, vh * 0.5, LuchaKit.INK, PAPER)
+			# From the value's own right edge to the plate's end, so a short value leaves the note more room.
+			var from := vw * -0.27 + minf(vw * 0.42, LuchaKit.text_width(value, vh)) * 0.5 + vw * 0.06
+			var n := LuchaKit.fit_words(note, vw * 0.52 - from, vh * 0.56, LuchaKit.INK, PAPER)
 			LuchaKit.center_digits(n)
-			n.position = Vector3(vw * 0.24, 0, 0)
+			n.position = Vector3((from + vw * 0.52) * 0.5, 0, 0)
 			val.add_child(n)
 	LuchaUI.no_shadows(val)
 
@@ -1344,8 +1346,11 @@ func _build_summit_card(time_s: float, falls: int, best_shown: float, new_best: 
 	# The prompt.
 	var prompt := Node3D.new()
 	prompt.position = Vector3(0, mid - h * 0.5 - 0.42, 0.05)
-	var ribbon := _kit("status_ribbon", {"status_face": Color(1.16, 1.16, 1.2)})  # (its face to the poster's cream: nothing lights it here)
+	var ribbon := _kit("status_ribbon")
 	if ribbon != null:
+		var face := ribbon.find_child("status_face", true, false) as MeshInstance3D
+		if face != null:
+			face.material_override = _mat(Color("#FFF6E0"))  # (the poster's cream: nothing lights it here, and it looked dull)
 		ribbon.scale = Vector3.ONE * 1.5
 		prompt.add_child(ribbon)
 	else:
