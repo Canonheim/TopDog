@@ -40,7 +40,7 @@ func _ready() -> void:
 			burst.queue_free()
 			await get_tree().process_frame
 		results[label] = samples
-	var file := FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top dog 2/trash-preview/coverage.json",FileAccess.WRITE)
+	var file := FileAccess.open("user://trash_coverage.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(results))
 	file.close()
 	print("TRASH_COVERAGE_COMPLETE before/after/Pan, 34deg, 16:10, eight activations each")

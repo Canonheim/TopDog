@@ -55,6 +55,10 @@ func _ready() -> void:
 		if lo.x > WALL_X - 0.4 and hi.x < WALL_X + 0.4 and lo.y > 473.0 and hi.y < 480.0:
 			var hold: Dictionary = s.get("hold", meta.kinds.brittle.hold)
 			pegs.append([(lo.y + hi.y) * 0.5, float(hold.t), float(hold.get("respawn", 8.0))])
+	if pegs.is_empty():
+		print("PEGS the course has no cracked pegs any more (note 258, 12-08, took them out): nothing to measure")
+		get_tree().quit(0)
+		return
 	pegs.sort_custom(func(a, b): return a[0] < b[0])
 	var ys: Array = pegs.map(func(p): return p[0])
 	print("PEGS %d cracked pegs at y %s; each breaks %.2f s after it is touched and grows back %.1f s later (a5.json, the brittle kind's hold)" % [pegs.size(), str(ys), pegs[0][1], pegs[0][2]])

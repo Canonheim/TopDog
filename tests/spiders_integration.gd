@@ -75,5 +75,5 @@ func _ready() -> void:
 	game.queue_free();world.queue_free();main.queue_free();await get_tree().process_frame;await get_tree().process_frame
 	check(get_tree().get_nodes_in_group(Effect.WEB_GROUP).is_empty(),"Owner removal releases reservations")
 	var report={"errors":errors,"match_web_counts":counts,"preview_profiles":profiles.size(),"max_triangles":max_triangles,"max_nodes":max_nodes,"cache_bytes":bytes,"prepare_max_ms":Prep.step_max_ms.get("spiders",0),"build_performed":false}
-	var f:=FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top Dog/effect-reviews/spider-webs/installation/checks.json",FileAccess.WRITE);f.store_string(JSON.stringify(report,"  "));f.close()
+	var f:=FileAccess.open("user://spiders_integration.json",FileAccess.WRITE);f.store_string(JSON.stringify(report,"  "));f.close()
 	print("SPIDERS_INTEGRATION ",JSON.stringify(report));get_tree().quit(0 if errors.is_empty() else 1)

@@ -26,6 +26,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.4).timeout
 	print("screen after B: ", main.screen)
 	if main.screen != "title": fails += 1
+	await get_tree().create_timer(1.0).timeout  # (the belts fall in first, and take no press meanwhile)
 	var k := InputEventKey.new()
 	k.physical_keycode = KEY_DOWN
 	k.keycode = KEY_DOWN

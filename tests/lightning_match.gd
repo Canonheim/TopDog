@@ -33,6 +33,10 @@ func _ready() -> void:
 	check(main.screens.customize.preview.has_node("LightningStrike"),"Menu preview attaches transient")
 	await get_tree().create_timer(Effect.TOTAL_SECONDS+.25).timeout
 	main._start_practice()
+	# (the match loads its effects first now: until he is in the ring, not for a guess of seconds)
+	for i in 3600:
+		if not main.game.live_climbers().is_empty(): break
+		await get_tree().process_frame
 	await get_tree().create_timer(1).timeout
 	var climber: Climber = main.game.live_climbers()[0]
 	check(Effect.attach(climber,main.cam)==null,"No strikes before successful freeze")

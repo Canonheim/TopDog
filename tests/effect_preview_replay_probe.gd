@@ -37,14 +37,13 @@ func _ready() -> void:
 	var editor = main.screens.customize
 	await prepare("popcorn")
 	editor._set_choice("effect","popcorn")
-	check(editor.menu.items[4].kind == "choice_button","effect is replayable choice")
+	check(editor.menu.items[4].kind == "choice","effect is a choice")  # (since 12-11 a press steps on to the next effect)
 	check(editor.menu.items[4].on_change.is_valid(),"arrows retain change callback")
 	var profiles: Array = []
 	for trial in 4:
 		var before: Array = main.cam.get_children()
-		editor.menu.focus = 4
-		editor.menu._activate(4)
-		check(Wardrobe.for_slot(0).effect == "popcorn","activation keeps selected effect")
+		editor._play_effect("popcorn")
+		check(Wardrobe.for_slot(0).effect == "popcorn","a replay keeps the selected effect")
 		var roots: Array = main.cam.get_children().filter(func(n): return n not in before and n is Node3D)
 		check(roots.size()==1,"activation emits new root")
 		if roots.size()==1:
@@ -71,12 +70,12 @@ func _ready() -> void:
 		editor._set_choice("effect",id)
 		var first_model: Node3D = editor.preview
 		var first = first_model.get_node("RailroadSpikes" if id=="railroad_spikes" else "LightningStrike")
-		var signature: String = str(first.burst_profile) if id=="railroad_spikes" else str(first.get_child(0).basis)
-		editor.menu.focus = 4
-		editor.menu._activate(4)
+		var signature: String = str(first.burst_profile) if id=="railroad_spikes" else str(first.bolts[0].basis)
+		editor._rebuild_preview(0)
+		editor._play_effect(id)
 		check(not is_instance_valid(first_model),id+" replay replaces preview owner")
 		var second = editor.preview.get_node("RailroadSpikes" if id=="railroad_spikes" else "LightningStrike")
-		var next_signature: String = str(second.burst_profile) if id=="railroad_spikes" else str(second.get_child(0).basis)
+		var next_signature: String = str(second.burst_profile) if id=="railroad_spikes" else str(second.bolts[0].basis)
 		check(signature != next_signature,id+" replay fresh random flight")
 		check(Wardrobe.for_slot(0).effect==id,id+" replay keeps selection")
 	await get_tree().create_timer(3.6).timeout

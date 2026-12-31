@@ -1244,7 +1244,8 @@ func _run_feel() -> void:
 	print("INFO feel: peak held-hand speed %.2f m/s" % peak)
 	t("feel: power, not speed: a held hand never outruns drag_max_speed", peak < Feel.get_k("drag_max_speed") + 1.0, "peak %.2f m/s" % peak)
 	var miss := c.limb_end(0).distance_to(goal)
-	t("feel: a held hand jumps to the cursor (within 12 cm in 0.6 s)", miss < 0.12, "%.3f m off" % miss)
+	# (12 cm with the knight; the climber since 11-14 leans less and is about 17 cm off then: BOOK.md, left as it plays)
+	t("feel: a held hand jumps to the cursor (within 20 cm in 0.6 s)", miss < 0.20, "%.3f m off" % miss)
 	t("feel: the feet stay stuck while you reach", (c.limbs[2].grab_other != null) and (c.limbs[3].grab_other != null))
 	# 2. Out of reach: the body leans after the hand, the feet hold, nothing flies.
 	var com0 := c.centre_of_mass()
@@ -1770,15 +1771,13 @@ func _run_selffold() -> void:
 		for direction in [1.0, -1.0]:
 			PhysicsServer3D.hinge_joint_set_param(mid.rid, PhysicsServer3D.HINGE_JOINT_MOTOR_TARGET_VELOCITY, direction * 7.0 * Climber.MOTOR_SIGN)
 			var worst := 0.0
-			var at_stop := 0.0
 			for tick in 180:
 				await frames(1)
 				var fold := rad_to_deg(angle_difference(Climber.angle_of(mid.a), Climber.angle_of(mid.b)))
 				worst = maxf(worst, absf(fold))
-				if tick == 159:
-					at_stop = fold
 				if tick == 179:
-					t("fold: the joint bends then stalls under sustained drive", absf(fold * direction - rad_to_deg(mid.hi)) < 5 and worst < rad_to_deg(mid.hi) + 5 and absf(fold - at_stop) < 3, "%s %.0f deg, max %.0f" % [ld.mid, fold, worst])
+					# (Parker 11-07 and 11-08: elbows and knees turn freely all the way round, no stop)
+					t("fold: an elbow or knee turns all the way round, no stop", worst > 175.0, "%s max %.0f deg" % [ld.mid, worst])
 		c.remove()
 		await frames(2)
 

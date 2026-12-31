@@ -107,6 +107,10 @@ func _ready() -> void:
 	check(Wardrobe.profiles[Wardrobe.selected].effect == "pickles","Pickles saved selection")
 	check(Net._clean_players([{"name":"Test","slot":0,"appearance":Wardrobe.for_slot(0)}])[0].appearance.effect == "pickles","Network preserves Pickles")
 	main._start_practice()
+	# (the match loads its effects first now: until he is in the ring, not for a guess of seconds)
+	for i in 3600:
+		if not main.game.live_climbers().is_empty(): break
+		await get_tree().process_frame
 	await get_tree().create_timer(.8).timeout
 	var climbers: Array = main.game.live_climbers()
 	check(not climbers.is_empty(),"Practice climber exists")
@@ -116,9 +120,9 @@ func _ready() -> void:
 		main.game.lock_effect.connect(func(effect): emitted.append(effect))
 		main.game._rpc_freeze(climber.climber_id,climber.pose(),"made","locked",2.0,2.0,true)
 		check(emitted == ["pickles"],"Actual match dispatch uses selected Pickles")
-		check(not main.cam.find_children("PicklesBurst*","Node3D",false,false).is_empty(),"Actual match creates Pickles")
+		check(not main.find_children("PicklesBurst*","Node3D",true,false).is_empty(),"Actual match creates Pickles")
 	await get_tree().create_timer(3.4).timeout
-	check(main.cam.find_children("PicklesBurst*","Node3D",false,false).is_empty(),"Match effect cleans up")
+	check(main.find_children("PicklesBurst*","Node3D",true,false).is_empty(),"Match effect cleans up")
 	main.game.end_match()
 	Wardrobe.profiles = original
 	Wardrobe.selected = original_selected

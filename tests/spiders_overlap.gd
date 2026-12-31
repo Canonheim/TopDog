@@ -24,7 +24,7 @@ func _ready() -> void:
 	var total:=get_tree().get_nodes_in_group(Effect.WEB_GROUP).size()
 	b.free();viewport.free()
 	check(get_tree().get_nodes_in_group(Effect.WEB_GROUP).is_empty(),"No stale reservations after cleanup")
-	var f:=FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top Dog/effect-reviews/spider-webs/overlap-checks.json",FileAccess.WRITE)
+	var f:=FileAccess.open("user://spiders_overlap.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"errors":errors,"registered_before_cleanup":total,"cross_owner":true,"in_progress_reserved":true},"  "));f.close()
 	print("WEB_OVERLAP ",JSON.stringify({"errors":errors,"registered_before_cleanup":total}))
 	get_tree().quit(0 if errors.is_empty() else 1)

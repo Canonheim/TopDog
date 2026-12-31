@@ -16,7 +16,7 @@ func _ready() -> void:
 	Net.add_child(si)
 	Net.steam_input = si
 	si.devices[3000] = {"handle": 1, "type": 3, "buttons": {}, "stick": Vector2.ZERO}
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(1.2).timeout  # (the belts fall in first)
 	var vp := get_viewport()
 	_main = main
 	var seen: Array = [_f(vp)]
@@ -47,11 +47,14 @@ func _ready() -> void:
 		main.show_screen(origin)
 		main._on_session_started()
 		await _press("menu_back")
-		if main.screen != origin:
+		if main.screen != "lobby" or not main.lucha.online.leave_shown:
 			fails += 1
-			print("FAIL lobby B from ", origin, " returned to ", main.screen)
+			print("FAIL lobby B (come from ", origin, ") did not bring up LEAVE: ", main.screen)
 		else:
-			print("PASS lobby B returns to ", origin)
+			print("PASS lobby B brings up LEAVE, come from ", origin)
+		await get_tree().create_timer(0.2).timeout
+		main._leave_lobby()
+		await get_tree().create_timer(0.2).timeout
 	main.show_screen("online")
 	main._ensure_player()
 	var test_peer := ENetMultiplayerPeer.new()
@@ -62,11 +65,14 @@ func _ready() -> void:
 		fails += 1
 		print("FAIL test host lobby did not open")
 	await _press("menu_back")
-	if main.screen != "online" or Net.online:
+	await get_tree().create_timer(1.2).timeout
+	main._leave_lobby()  # (B alone brings up the LEAVE belt: nobody is thrown out by one press)
+	await get_tree().create_timer(0.3).timeout
+	if main.screen == "lobby" or Net.online:
 		fails += 1
-		print("FAIL host B did not leave the session and return to Online")
+		print("FAIL host B did not leave the session")
 	else:
-		print("PASS host B left the test lobby and returned to Online")
+		print("PASS host left the test lobby")
 	print("ONLINE PAD RESULT fails=", fails)
 	get_tree().quit(fails)
 

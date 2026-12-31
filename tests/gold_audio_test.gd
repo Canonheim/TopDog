@@ -15,12 +15,18 @@ func model() -> Node3D:
 func _ready() -> void:
  var actor:=model()
  var effect=Gold.attach_owner(actor,true)
+ for frame in 600:  # (it gets itself ready first, over some frames)
+  if effect.get_meta("ready"):break
+  await get_tree().process_frame
  var voice=effect.get_node_or_null("GoldTransformSound")
  check("sound begins with gold material applied", voice!=null and voice.playing and effect.skins[0].node.material_override==Gold.gold_material)
  check("approved sound at authored pitch on Effects bus", voice.stream==Gold.TRANSFORM_SOUND and voice.pitch_scale==1.0 and voice.bus=="Effects")
  check("repeated attach does not replay transformation", Gold.attach_owner(actor,true)==effect and effect.get_node("GoldTransformSound")==voice)
  var restored:=model()
  var silent=Gold.attach_owner(restored,false)
+ for frame in 600:
+  if silent.get_meta("ready"):break
+  await get_tree().process_frame
  check("restoring existing gold is silent", silent.get_node_or_null("GoldTransformSound")==null)
  actor.queue_free()
  restored.queue_free()

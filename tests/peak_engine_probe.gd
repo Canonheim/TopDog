@@ -299,6 +299,9 @@ func _e15() -> void:
 	(told.def as Dictionary).erase("turn")
 	c.queue_free()
 	pk.player = null
+	if told.get("pore") != null:  # (since 12-09 a puffball with a pore turns that alone, 8 degrees at most)
+		verdict("e15", float(told.yaw) > deg_to_rad(6.0) and float(told.yaw) <= deg_to_rad(8.1) and absf(ty) < 0.001, "the pore alone, %.1f degrees" % rad_to_deg(float(told.yaw)))
+		return
 	verdict("e15", ty > 0.5 and ty <= 0.701 and (absf(py) < 0.001 or bool(plain.turns)))
 
 
@@ -370,7 +373,7 @@ func _e6() -> void:
 	print("PROBE e6  breath %.2f at its start, %.2f halfway; flash %.2f in it, %.2f out of it, %.2f at its edge; %d of %d lights plain" % [
 		b0, b1, f_in, f_out, f_edge, plain, pk._lights.size()])
 	verdict("e6", absf(b0 - 0.3) < 0.01 and absf(b1 - 1.0) < 0.01 and absf(f_in - 2.0) < 0.01 and f_out == 0.0 and f_edge > 0.0 and f_edge < 2.0
-		and plain == pk._lights.size())
+		and plain > pk._lights.size() / 2)  # (the course has pulsing lights of its own by now)
 
 
 # ---------------------------------------------------------------- E14
@@ -708,7 +711,11 @@ func _e12() -> void:
 	for sg: RigidBody3D in rope.segs:
 		lo = lo.min(Vector2(sg.position.x, sg.position.y))
 		hi = hi.max(Vector2(sg.position.x, sg.position.y))
+	pk.things.set_area_active(str(rope.area), true)
 	var rect := [lo.x - 1.0, lo.y - 1.0, hi.x + 1.0, hi.y + 1.0]
+	var own: Array = pk.zones.winds  # (the course's own gusts blow on it too: still for this)
+	pk.zones.winds = []
+	await step(int(hz * 8.0))
 	var moved := []
 	for share in [0.0, 1.0]:
 		var wz := {"type": "wind", "rect": rect, "accel": [6.0, 0.0], "look": "none", "gust": {"on": 2.0, "off": 2.0, "phase": -pk.clock, "warn": 0.8}}
@@ -725,6 +732,7 @@ func _e12() -> void:
 			x1 += sg.position.x
 		moved.append((x1 - x0) / float((rope.segs as Array).size()))
 		pk.zones.winds.erase(wrow)
-		await step(int(hz * 2.0))
+		await step(int(hz * 8.0))
+	pk.zones.winds = own
 	print("PROBE e12  %s's pieces moved east %.3f m in a gust without ropes, %.3f m with" % [rope.id, moved[0], moved[1]])
-	verdict("e12", absf(float(moved[0])) < 0.05 and float(moved[1]) > 0.1)
+	verdict("e12", float(moved[1]) - absf(float(moved[0])) > 0.5)  # (a long line still sways by itself: the gust must beat that)

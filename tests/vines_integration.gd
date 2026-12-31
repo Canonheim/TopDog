@@ -59,7 +59,7 @@ func _ready() -> void:
 	game.queue_free();world.queue_free();main.queue_free()
 	await get_tree().process_frame
 	var report={"errors":errors,"preview_profiles":profiles.size(),"cached_meshes":Effect.cache.size()+1,"prepare_max_ms":Prep.step_max_ms.get("vines",0),"build_performed":false}
-	var f:=FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top Dog/effect-reviews/vines-new-model/installation/integration.json",FileAccess.WRITE)
+	var f:=FileAccess.open("user://vines_integration.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report,"  "));f.close()
 	print("VINES_INTEGRATION ",JSON.stringify(report))
 	get_tree().quit(0 if errors.is_empty() else 1)

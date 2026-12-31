@@ -16,7 +16,7 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("TEMP").path_join("xp-levelup.png"))
 	await bar.gain_finished
-	assert(celebrated == [2] and bar.level_text.text == "2" and bar.amount_text.text == "4,000 / 11,000 XP")
+	assert(celebrated == [2] and bar.level_text.text == "2" and bar.amount_text.text == "4,000 / 11,000")
 	bar.animate_to_total(36000)
 	await bar.gain_finished
 	assert(celebrated == [2,3,4])

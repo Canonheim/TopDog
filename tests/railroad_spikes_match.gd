@@ -28,6 +28,10 @@ func _ready() -> void:
 	check(main.screens.customize.preview.has_meta(Effect.MARKER),"Menu previews attached effect")
 	await get_tree().create_timer(.8).timeout
 	main._start_practice()
+	# (the match loads its effects first now: until he is in the ring, not for a guess of seconds)
+	for i in 3600:
+		if not main.game.live_climbers().is_empty(): break
+		await get_tree().process_frame
 	await get_tree().create_timer(1.2).timeout
 	var players: Array = main.game.live_climbers()
 	check(not players.is_empty(),"Actual practice climber")

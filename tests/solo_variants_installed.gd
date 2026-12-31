@@ -1,7 +1,7 @@
 extends Node3D
 const Prep=preload("res://ui3d/lock_effect_preparation.gd")
 const Loader=preload("res://game/match_effect_preloader.gd")
-const OUT="C:/Users/growi/Documents/ChatGPT/Top Dog/effect-reviews/solo-variants/"
+const OUT="user://"
 var errors: Array=[]
 func check(ok: bool,label: String) -> void:
  if not ok:errors.append(label);push_error(label)

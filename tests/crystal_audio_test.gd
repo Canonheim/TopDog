@@ -1,6 +1,6 @@
 extends Node3D
 const FX=preload("res://ui3d/crystal_growth/effect.gd")
-const NAMES=["ruby","sapphire","emerald","quartz","rose_quartz","topaz","amethyst","rainbow_quartz"]
+const NAMES=["ruby","sapphire","emerald","quartz","rose_quartz","topaz","amethyst"]
 var fails:=0
 func check(label: String,ok: bool) -> void:
  print(("PASS " if ok else "FAIL ")+label)

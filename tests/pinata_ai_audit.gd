@@ -17,7 +17,7 @@ func _ready():
  for mode in ["tower"]:
   for trial in trials:
    await run_match(mode,trial)
- var file := FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top dog 2/kit/pinata-ai-audit.json",FileAccess.WRITE)
+ var file := FileAccess.open("user://pinata-ai-audit.json",FileAccess.WRITE)
  file.store_string(JSON.stringify({"climber_height":h,"matches":output},"  "))
  print("STRESS COMPLETE matches=",output.size())
  get_tree().quit()
@@ -98,7 +98,7 @@ func run_match(mode: String,trial: int):
   if tick%(ticks*120)==0: print("PROGRESS ",mode," seed=",trial," seconds=",elapsed," rounds=",rounds," peak=",peak)
  var row := {"mode":mode,"trial":trial,"sim_seconds":elapsed,"completed":game.phase=="over","rounds":rounds,"base_height":base,"peak_tower_height":peak,"peak_above_base":peak-base,"peak_climber_lengths":(peak-base)/h,"time_average_above_base":sampled_sum/maxi(1,samples),"max_frozen_bodies":max_bodies,"five_percent_roll_hits":rolls,"offers":offers.duplicate(true)}
  output.append(row)
- var checkpoint := FileAccess.open("C:/Users/growi/Documents/ChatGPT/Top dog 2/kit/pinata-ai-audit.json",FileAccess.WRITE)
+ var checkpoint := FileAccess.open("user://pinata-ai-audit.json",FileAccess.WRITE)
  checkpoint.store_string(JSON.stringify({"climber_height":h,"matches":output},"  "))
  checkpoint.close()
  print("MATCH ",JSON.stringify({"mode":mode,"trial":trial,"seconds":elapsed,"rounds":rounds,"peak_lengths":row.peak_climber_lengths,"bodies":max_bodies,"offers":offers.size(),"collected":offers.filter(func(r):return r.collected).size()}))

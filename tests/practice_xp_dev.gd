@@ -1,6 +1,6 @@
 extends Node
 const P=preload("res://core/player_progression.gd")
-var folder := "C:/Users/growi/AppData/Local/Temp/topdog-complete-star-falls-gif"
+var folder := OS.get_user_data_dir().path_join("xp_dev")
 func key(main: Node, code: int, echo := false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code

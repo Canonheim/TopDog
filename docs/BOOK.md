@@ -1709,3 +1709,9 @@ Lock-in effects are Dan's: not judged, not touched.
 - Put back as they were: the VS card, the level-up fireworks, the climb clock.
 
 **0.3.183 (12-30, shared):** the UI pass and the Alley Rat's smooth neck, his head further forward.
+
+### 12-30 to 12-31: the full code check
+
+- Every script read, faults fixed, all 201 tests run and the 44 stale ones put right: `docs/CODE_REVIEW_1230.md`, from "The full check". Not shared yet.
+- The one that mattered most: in 0.3.183 a guest refused every waiting room, so no guest saw it and nobody was brought back from it. Fixed; only a real Steam
+  match on the same version proves it.

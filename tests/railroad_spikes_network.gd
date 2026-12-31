@@ -34,9 +34,14 @@ func replica(label: String, api: SceneMultiplayer, camera_x: float) -> Game:
 	actor.set_physics_process(false)
 	game.climbers[42] = actor
 	game.live[0] = 42
+	game.phase = "round"  # (a guest takes a freeze only in a round)
 	game.attached_lock_effect.connect(func(id: String, c: Climber): Prep.attach(id,c,camera))
 	return game
 func _ready() -> void:
+	var by := Time.get_ticks_msec() + 30000  # (a match has its effects loaded before it begins)
+	while not Prep.is_prepared("railroad_spikes") and Time.get_ticks_msec() < by:
+		Prep.prepare_step("railroad_spikes")
+		await get_tree().process_frame
 	var server := ENetMultiplayerPeer.new()
 	var client := ENetMultiplayerPeer.new()
 	if server.create_server(38977,2) != OK or client.create_client("127.0.0.1",38977) != OK:

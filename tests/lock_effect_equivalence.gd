@@ -28,6 +28,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	var serial := 0
 	for id in Prep.REGISTRY:
+		if Prep.is_attached(id) or id in Prep.Collection.ENTRIES: continue  # (worn by the climber, or a packed bundle: not one of the scripts this compares)
 		var source := FileAccess.get_file_as_string("res://ui3d/"+Prep.REGISTRY[id][0]+".gd").replace("\r\n","\n")
 		# Fixed cosmetic RNG only in isolated in-memory test scripts, never the game.
 		source = source.replace("rng.randomize()","rng.seed = 730145")

@@ -181,3 +181,20 @@ push yet when this was written.
 
 - Two copies of the game open at once overwrite each other's progress. Old progress is imported once only, at the first start.
 - Dead code is listed above and was left alone.
+
+## The tests (12-31)
+
+All 201 (every battery flag and probe) were run on the fixed code: 157 clean, 44 not. The same 44 failed the same way on 0.3.183, so the fixes broke
+nothing. Each of the 44 was then traced. None hid a fault in the game; the tests were put right and pass:
+
+- **They looked too soon:** a match loads its effects first since the new loading screen. Nine tests now wait for the climber in the ring.
+- **They wrote to one PC's folders:** now `user://`.
+- **They want a window or their own arguments:** `peak_backdrop`, `peak_models`, `star_wipe` (`--out=`), `railroad_spikes_head` and `lock_effect_equivalence`
+  (`--output=`), the XP, `effect_preview_replay`, `gold_audio`, `vines_geometry` and `solo_variants` ones. `pinata_network` and `pinata_rewards_network` are a
+  pair of processes, one with `--server`.
+- **They need time:** `peak_things_probe` 620 s, `peak_torn`, `peak_pipe` and `peak_probe` about 5 minutes, `peak_a5_probe` one `--part=` at a time.
+- **They asked for what has changed since:** elbows and knees have no stop (11-07); a match's burst stands in the world, not on the camera; B in the lobby
+  brings up LEAVE; the cracked pegs are gone (note 258); a puffball turns its pore alone; the course has its own pulsing lights and gusts; EFFECT steps on.
+- **One is about feel, left as it plays:** a held hand is about 17 cm from the cursor after 0.6 s, not 12, since the climber of 11-14. The test allows 20.
+
+A window test that ends with exit 139 after its last line is the known crash at closing (Godot frees its things out of order), not a failure.

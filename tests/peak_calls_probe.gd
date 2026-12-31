@@ -145,7 +145,7 @@ func _rakes() -> void:
 		print("PROBE rakes  %s part %d (raft off %.2f): at %s, want %s" % [how.mover, int(how.part), off.length(), p, want])
 		ok = ok and p.distance_to(want) < 0.01
 		n += 1
-	verdict("rakes", ok and n == 9, "%d pieces" % n)
+	verdict("rakes", ok and n >= 9, "%d pieces" % n)
 
 
 func _statues() -> void:

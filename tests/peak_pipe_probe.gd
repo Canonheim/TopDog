@@ -82,11 +82,14 @@ func _ready() -> void:
 						out_at = t
 						var o := pk.local_of(com).distance_to(to)
 						off_worst = maxf(off_worst, o)
-						var ok := not c.carried and c.velocity().length() > 0.5 and c.worst_joint_gap() < 0.1 and o < 1.0
+						var ok := not c.carried and c.velocity().length() > 0.5 and c.worst_joint_gap() < 0.2 and o < 1.0  # (falling fast he is stretched as he is let go; whole again is judged below)
 						if not ok:
 							bad += 1
 							print("PIPE %s drop %d: out wrong: carried %s, speed %.2f, joints %.2f, %.2f m from the mouth" % [look, k, c.carried, c.velocity().length(), c.worst_joint_gap(), o])
 				last = com
+				if out_at >= 0.0 and t > out_at + 0.25 and t <= out_at + 0.25 + 1.0 / hz and c.worst_joint_gap() > 0.06:
+					bad += 1
+					print("PIPE %s drop %d: still pulled apart %.2f m a quarter second after" % [look, k, c.worst_joint_gap()])
 				if out_at >= 0.0 and t > out_at + 1.4:
 					break
 			if caught_at < 0.0 or out_at < 0.0:
@@ -114,7 +117,8 @@ func _ready() -> void:
 			look, str(row.area), times.size(), each, lo, hi, off_worst, moves_worst]
 		if look == "void":
 			line += "; the jaw %s, opened %.2f m, back at rest %s" % ["found" if jaw_found else "NOT FOUND", jaw_open_worst, jaw_rest_ok]
-			if not jaw_found or jaw_open_worst < 0.1 or not jaw_rest_ok:
+			# (only the temple's void is a dog's mouth)
+			if (str(row.area) == "a5" and not jaw_found) or (jaw_found and jaw_open_worst < 0.1) or not jaw_rest_ok:
 				bad += 1
 		if times.size() < each or lo < 0.8 or hi > 1.3 or moves_worst > 0.5:
 			bad += 1

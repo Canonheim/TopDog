@@ -1,6 +1,6 @@
 extends Node3D
 const Effect=preload("res://ui3d/vines/vines.gd")
-const OUT="C:/Users/growi/Documents/ChatGPT/Top Dog/effect-reviews/vines-new-model/installation/"
+const OUT="user://vines_"
 var errors: Array[String]=[]
 var bridge_samples:=0
 var bridge_ray_samples:=0

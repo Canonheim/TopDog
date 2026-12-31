@@ -15,6 +15,10 @@ func _ready() -> void:
 		Prep.prepare_step("lightning")
 		await get_tree().process_frame
 	main._start_practice()
+	# (the match loads its effects first now: until he is in the ring, not for a guess of seconds)
+	for i in 3600:
+		if not main.game.live_climbers().is_empty(): break
+		await get_tree().process_frame
 	await get_tree().create_timer(.7).timeout
 	var climber: Climber = main.game.live_climbers()[0]
 	main.game._rpc_freeze(climber.climber_id,climber.pose(),"made","locked",2.0,2.0,true)
