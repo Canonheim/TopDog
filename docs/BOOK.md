@@ -1697,5 +1697,5 @@ Lock-in effects are Dan's: not judged, not touched.
 
 ### 12-30, night: three more heads, the draped coat on all of them
 
-- CAT, RAT KING and ALLEY RAT at the end of `Wardrobe.HEADS` (no `HEAD_MOVES` row needed: nothing moved). Every animal head wears the draped coat; the Xolo is hairless, so his is smooth skin that thins out onto the shoulders.
+- CAT, RAT KING and ALLEY RAT at the end of `Wardrobe.HEADS` (no `HEAD_MOVES` row needed: nothing moved). Furry heads (Husky, Fox, Golden, Donkey, Cat, both rats, Borzoi) wear a draped coat that lies on the traps, the Borzoi in three layers of locks. Short-haired heads (Xolo, Boxer, Greyhound, Dachshund, Bulldog, Shar-Pei) have smooth skin that thins out onto the shoulders.
 - The cat stands 14 mm higher and the rats 25 mm: their masks are narrower than the climber's neck.
